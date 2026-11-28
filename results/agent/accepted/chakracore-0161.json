@@ -1,0 +1,329 @@
+{
+  "version": 1,
+  "candidate_id": "chakracore-0161",
+  "sink": {
+    "path": "lib/Runtime/Library/JavascriptString.cpp",
+    "line": 639,
+    "target_type": "ConcatString"
+  },
+  "routes": [
+    {
+      "id": "chakracore-0161-route-0001",
+      "allocated_type": "CompoundString",
+      "source_path": "lib/Runtime/Library/CompoundString.cpp",
+      "source_line": 547,
+      "path_evidence": "results/chakracore/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "The only caller of the casting function guards the call with an exact vtable check VirtualTableInfo<ConcatString>::HasVirtualTable(pstLeft) (JavascriptString.cpp:562); HasVirtualTable is exact vtable-pointer equality (vtinfo.h:101) and ConcatString is sealed (ConcatString.h:137), so a CompoundString allocation (distinct asserted-unique vtable) can never reach line 639. CompoundStrings entering Concat() are diverted at line 557 by VarIs<CompoundString>.",
+      "evidence": [
+        {
+          "claim": "Concat_ConcatToCompound, which contains the static_cast<const ConcatString*>(pstLeft) at line 639, has exactly one caller: JavascriptString::Concat at line 564, reached only when VirtualTableInfo<ConcatString>::HasVirtualTable(pstLeft) is true (line 562) after !pstLeft->IsFinalized() (line 555).",
+          "kind": "source",
+          "line": 562,
+          "path": "sources/ChakraCore-codeql-2024/lib/Runtime/Library/JavascriptString.cpp"
+        },
+        {
+          "claim": "VirtualTableInfo<T>::HasVirtualTable(ptr) is exact pointer equality (GetVirtualTable(ptr) == Address), so only objects whose vtable is exactly ConcatString's pass the guard; VirtualTableRecorder additionally asserts vtable uniqueness per type (vtinfo.h RecordVirtualTableAddress).",
+          "kind": "source",
+          "line": 101,
+          "path": "sources/ChakraCore-codeql-2024/lib/Common/Common/vtinfo.h"
+        },
+        {
+          "claim": "class ConcatString is declared sealed, so no derived class can share or reuse its vtable; only genuine ConcatString allocations pass the guard.",
+          "kind": "source",
+          "line": 137,
+          "path": "sources/ChakraCore-codeql-2024/lib/Runtime/Library/ConcatString.h"
+        },
+        {
+          "claim": "This route allocates a CompoundString via CompoundString::NewWithBufferCharCapacity; a CompoundString reaching Concat() is intercepted earlier by VarIs<CompoundString>(pstLeft) at line 557 (Concat_Compound) and its vtable differs from ConcatString's, so HasVirtualTable is false and the cast is unreachable for this allocation.",
+          "kind": "source",
+          "line": 547,
+          "path": "sources/ChakraCore-codeql-2024/lib/Runtime/Library/CompoundString.cpp"
+        }
+      ]
+    },
+    {
+      "id": "chakracore-0161-route-0002",
+      "allocated_type": "CompoundString",
+      "source_path": "lib/Runtime/Library/CompoundString.cpp",
+      "source_line": 554,
+      "path_evidence": "results/chakracore/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Same single-call-site vtable guard as route-0001: ConcatString's sealed, exact-vtable check (JavascriptString.cpp:562, vtinfo.h:101, ConcatString.h:137) rejects any CompoundString allocation; CompoundString reaching Concat() is intercepted earlier by VarIs<CompoundString> at line 557.",
+      "evidence": [
+        {
+          "claim": "The cast at line 639 is only reachable from JavascriptString::Concat at line 564 behind the exact vtable guard VirtualTableInfo<ConcatString>::HasVirtualTable(pstLeft) (line 562) and !pstLeft->IsFinalized() (line 555).",
+          "kind": "source",
+          "line": 562,
+          "path": "sources/ChakraCore-codeql-2024/lib/Runtime/Library/JavascriptString.cpp"
+        },
+        {
+          "claim": "HasVirtualTable is exact vtable-pointer equality (GetVirtualTable(ptr) == Address), with per-type vtable uniqueness asserted in VirtualTableRecorder::RecordVirtualTableAddress.",
+          "kind": "source",
+          "line": 101,
+          "path": "sources/ChakraCore-codeql-2024/lib/Common/Common/vtinfo.h"
+        },
+        {
+          "claim": "class ConcatString is sealed, so no other allocated type can carry ConcatString's vtable.",
+          "kind": "source",
+          "line": 137,
+          "path": "sources/ChakraCore-codeql-2024/lib/Runtime/Library/ConcatString.h"
+        },
+        {
+          "claim": "This route allocates CompoundString via CompoundString::NewWithBlockSize; its vtable is CompoundString's, not ConcatString's, and CompoundString inputs to Concat() are diverted at line 557 by VarIs<CompoundString>(pstLeft), so the guard fails and line 639 is unreachable for this allocation.",
+          "kind": "source",
+          "line": 554,
+          "path": "sources/ChakraCore-codeql-2024/lib/Runtime/Library/CompoundString.cpp"
+        }
+      ]
+    },
+    {
+      "id": "chakracore-0161-route-0003",
+      "allocated_type": "CompoundString",
+      "source_path": "lib/Runtime/Library/CompoundString.cpp",
+      "source_line": 581,
+      "path_evidence": "results/chakracore/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "CompoundString::Clone produces an object with CompoundString's distinct vtable; the sole call site of the casting function requires exact ConcatString vtable (JavascriptString.cpp:562, vtinfo.h:101, ConcatString.h:137) and CompoundStrings are diverted earlier at line 557.",
+      "evidence": [
+        {
+          "claim": "The cast at line 639 is only reachable from JavascriptString::Concat at line 564 behind the exact vtable guard VirtualTableInfo<ConcatString>::HasVirtualTable(pstLeft) (line 562) and !pstLeft->IsFinalized() (line 555).",
+          "kind": "source",
+          "line": 562,
+          "path": "sources/ChakraCore-codeql-2024/lib/Runtime/Library/JavascriptString.cpp"
+        },
+        {
+          "claim": "HasVirtualTable is exact vtable-pointer equality with per-type vtable uniqueness asserted.",
+          "kind": "source",
+          "line": 101,
+          "path": "sources/ChakraCore-codeql-2024/lib/Common/Common/vtinfo.h"
+        },
+        {
+          "claim": "class ConcatString is sealed, so only genuine ConcatString allocations pass the guard.",
+          "kind": "source",
+          "line": 137,
+          "path": "sources/ChakraCore-codeql-2024/lib/Runtime/Library/ConcatString.h"
+        },
+        {
+          "claim": "This route allocates CompoundString via CompoundString::Clone; the cloned object still has CompoundString's vtable, Concat() diverts CompoundString inputs at line 557 (VarIs<CompoundString>), and the vtable guard at 562 is false for it, so the cast is unreachable.",
+          "kind": "source",
+          "line": 581,
+          "path": "sources/ChakraCore-codeql-2024/lib/Runtime/Library/CompoundString.cpp"
+        }
+      ]
+    },
+    {
+      "id": "chakracore-0161-route-0004",
+      "allocated_type": "JavascriptBigInt",
+      "source_path": "lib/Runtime/Library/JavascriptBigInt.cpp",
+      "source_line": 21,
+      "path_evidence": "results/chakracore/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "JavascriptBigInt allocation has its own distinct vtable and is not a JavascriptString; the sole caller of the cast site requires exact ConcatString vtable (JavascriptString.cpp:562, vtinfo.h:101, ConcatString.h:137), which a JavascriptBigInt can never satisfy.",
+      "evidence": [
+        {
+          "claim": "The cast at line 639 is only reachable from JavascriptString::Concat at line 564 behind the exact vtable guard VirtualTableInfo<ConcatString>::HasVirtualTable(pstLeft) (line 562) and !pstLeft->IsFinalized() (line 555).",
+          "kind": "source",
+          "line": 562,
+          "path": "sources/ChakraCore-codeql-2024/lib/Runtime/Library/JavascriptString.cpp"
+        },
+        {
+          "claim": "HasVirtualTable is exact vtable-pointer equality with per-type vtable uniqueness asserted.",
+          "kind": "source",
+          "line": 101,
+          "path": "sources/ChakraCore-codeql-2024/lib/Common/Common/vtinfo.h"
+        },
+        {
+          "claim": "class ConcatString is sealed, so only genuine ConcatString allocations pass the guard.",
+          "kind": "source",
+          "line": 137,
+          "path": "sources/ChakraCore-codeql-2024/lib/Runtime/Library/ConcatString.h"
+        },
+        {
+          "claim": "This route allocates a JavascriptBigInt (RecyclerNew(scriptContext->GetRecycler(), JavascriptBigInt, ...)); a JavascriptBigInt is not a JavascriptString at all and has JavascriptBigInt's own vtable, so it can never satisfy the ConcatString vtable check at the sole call site.",
+          "kind": "source",
+          "line": 21,
+          "path": "sources/ChakraCore-codeql-2024/lib/Runtime/Library/JavascriptBigInt.cpp"
+        }
+      ]
+    },
+    {
+      "id": "chakracore-0161-route-0005",
+      "allocated_type": "HeapArgumentsObject",
+      "source_path": "lib/Runtime/Library/JavascriptLibrary.cpp",
+      "source_line": 5916,
+      "path_evidence": "results/chakracore/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "HeapArgumentsObject has its own vtable and is not a JavascriptString; the sole caller of the cast site requires exact ConcatString vtable (JavascriptString.cpp:562, vtinfo.h:101, ConcatString.h:137), which it cannot satisfy.",
+      "evidence": [
+        {
+          "claim": "The cast at line 639 is only reachable from JavascriptString::Concat at line 564 behind the exact vtable guard VirtualTableInfo<ConcatString>::HasVirtualTable(pstLeft) (line 562) and !pstLeft->IsFinalized() (line 555).",
+          "kind": "source",
+          "line": 562,
+          "path": "sources/ChakraCore-codeql-2024/lib/Runtime/Library/JavascriptString.cpp"
+        },
+        {
+          "claim": "HasVirtualTable is exact vtable-pointer equality with per-type vtable uniqueness asserted.",
+          "kind": "source",
+          "line": 101,
+          "path": "sources/ChakraCore-codeql-2024/lib/Common/Common/vtinfo.h"
+        },
+        {
+          "claim": "class ConcatString is sealed, so only genuine ConcatString allocations pass the guard.",
+          "kind": "source",
+          "line": 137,
+          "path": "sources/ChakraCore-codeql-2024/lib/Runtime/Library/ConcatString.h"
+        },
+        {
+          "claim": "This route allocates a HeapArgumentsObject via RecyclerNewPlusZ in JavascriptLibrary::NewHeapArgumentsObject; HeapArgumentsObject is a DynamicObject (arguments object), not a JavascriptString, and carries HeapArgumentsObject's own vtable, so the exact ConcatString vtable check fails.",
+          "kind": "source",
+          "line": 5916,
+          "path": "sources/ChakraCore-codeql-2024/lib/Runtime/Library/JavascriptLibrary.cpp"
+        }
+      ]
+    },
+    {
+      "id": "chakracore-0161-route-0006",
+      "allocated_type": "JavascriptExternalFunction",
+      "source_path": "lib/Runtime/Library/JavascriptLibrary.cpp",
+      "source_line": 6702,
+      "path_evidence": "results/chakracore/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "JavascriptExternalFunction has its own vtable and is not a JavascriptString; the sole caller of the cast site requires exact ConcatString vtable (JavascriptString.cpp:562, vtinfo.h:101, ConcatString.h:137), which it cannot satisfy.",
+      "evidence": [
+        {
+          "claim": "The cast at line 639 is only reachable from JavascriptString::Concat at line 564 behind the exact vtable guard VirtualTableInfo<ConcatString>::HasVirtualTable(pstLeft) (line 562) and !pstLeft->IsFinalized() (line 555).",
+          "kind": "source",
+          "line": 562,
+          "path": "sources/ChakraCore-codeql-2024/lib/Runtime/Library/JavascriptString.cpp"
+        },
+        {
+          "claim": "HasVirtualTable is exact vtable-pointer equality with per-type vtable uniqueness asserted.",
+          "kind": "source",
+          "line": 101,
+          "path": "sources/ChakraCore-codeql-2024/lib/Common/Common/vtinfo.h"
+        },
+        {
+          "claim": "class ConcatString is sealed, so only genuine ConcatString allocations pass the guard.",
+          "kind": "source",
+          "line": 137,
+          "path": "sources/ChakraCore-codeql-2024/lib/Runtime/Library/ConcatString.h"
+        },
+        {
+          "claim": "This route allocates a JavascriptExternalFunction via RecyclerNew in CreateWrappedExternalFunction; a JavascriptExternalFunction is a JavascriptFunction, not a JavascriptString, and carries its own vtable, so the exact ConcatString vtable check fails.",
+          "kind": "source",
+          "line": 6702,
+          "path": "sources/ChakraCore-codeql-2024/lib/Runtime/Library/JavascriptLibrary.cpp"
+        }
+      ]
+    },
+    {
+      "id": "chakracore-0161-route-0007",
+      "allocated_type": "PropertyString",
+      "source_path": "lib/Runtime/Library/PropertyString.cpp",
+      "source_line": 20,
+      "path_evidence": "results/chakracore/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "PropertyString is a finalized static-type string: !pstLeft->IsFinalized() at JavascriptString.cpp:555 already excludes it, and its distinct vtable would fail the exact HasVirtualTable check at line 562 regardless (vtinfo.h:101, ConcatString.h:137).",
+      "evidence": [
+        {
+          "claim": "The cast at line 639 is only reachable from JavascriptString::Concat at line 564 behind the exact vtable guard VirtualTableInfo<ConcatString>::HasVirtualTable(pstLeft) (line 562) and !pstLeft->IsFinalized() (line 555).",
+          "kind": "source",
+          "line": 562,
+          "path": "sources/ChakraCore-codeql-2024/lib/Runtime/Library/JavascriptString.cpp"
+        },
+        {
+          "claim": "HasVirtualTable is exact vtable-pointer equality with per-type vtable uniqueness asserted.",
+          "kind": "source",
+          "line": 101,
+          "path": "sources/ChakraCore-codeql-2024/lib/Common/Common/vtinfo.h"
+        },
+        {
+          "claim": "class ConcatString is sealed, so only genuine ConcatString allocations pass the guard.",
+          "kind": "source",
+          "line": 137,
+          "path": "sources/ChakraCore-codeql-2024/lib/Runtime/Library/ConcatString.h"
+        },
+        {
+          "claim": "This route allocates a PropertyString (RecyclerNewZ(recycler, PropertyString, ...)); PropertyString is a finalized LiteralString-derived static-type string, so IsFinalized() is true, Concat() takes the finalized branch (line 555 is false), and even otherwise its vtable differs from ConcatString's, failing the exact check.",
+          "kind": "source",
+          "line": 20,
+          "path": "sources/ChakraCore-codeql-2024/lib/Runtime/Library/PropertyString.cpp"
+        }
+      ]
+    },
+    {
+      "id": "chakracore-0161-route-0008",
+      "allocated_type": "SingleCharString",
+      "source_path": "lib/Runtime/Library/SingleCharString.cpp",
+      "source_line": 25,
+      "path_evidence": "results/chakracore/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "SingleCharString is a finalized static-type string with a distinct vtable; excluded by !IsFinalized() at JavascriptString.cpp:555 and by the exact ConcatString vtable check at 562 (vtinfo.h:101, ConcatString.h:137).",
+      "evidence": [
+        {
+          "claim": "The cast at line 639 is only reachable from JavascriptString::Concat at line 564 behind the exact vtable guard VirtualTableInfo<ConcatString>::HasVirtualTable(pstLeft) (line 562) and !pstLeft->IsFinalized() (line 555).",
+          "kind": "source",
+          "line": 562,
+          "path": "sources/ChakraCore-codeql-2024/lib/Runtime/Library/JavascriptString.cpp"
+        },
+        {
+          "claim": "HasVirtualTable is exact vtable-pointer equality with per-type vtable uniqueness asserted.",
+          "kind": "source",
+          "line": 101,
+          "path": "sources/ChakraCore-codeql-2024/lib/Common/Common/vtinfo.h"
+        },
+        {
+          "claim": "class ConcatString is sealed, so only genuine ConcatString allocations pass the guard.",
+          "kind": "source",
+          "line": 137,
+          "path": "sources/ChakraCore-codeql-2024/lib/Runtime/Library/ConcatString.h"
+        },
+        {
+          "claim": "This route allocates a SingleCharString (RecyclerNew(scriptContext->GetRecycler(), SingleCharString, ch, GetStringTypeStatic())); it is a finalized static-type string with a distinct vtable, so !IsFinalized() at line 555 excludes it and the exact vtable check at 562 would fail anyway.",
+          "kind": "source",
+          "line": 25,
+          "path": "sources/ChakraCore-codeql-2024/lib/Runtime/Library/SingleCharString.cpp"
+        }
+      ]
+    },
+    {
+      "id": "chakracore-0161-route-0009",
+      "allocated_type": "SubString",
+      "source_path": "lib/Runtime/Library/SubString.cpp",
+      "source_line": 48,
+      "path_evidence": "results/chakracore/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "SubString is a finalized static-type string with a distinct vtable; excluded by !IsFinalized() at JavascriptString.cpp:555 and by the exact ConcatString vtable check at 562 (vtinfo.h:101, ConcatString.h:137).",
+      "evidence": [
+        {
+          "claim": "The cast at line 639 is only reachable from JavascriptString::Concat at line 564 behind the exact vtable guard VirtualTableInfo<ConcatString>::HasVirtualTable(pstLeft) (line 562) and !pstLeft->IsFinalized() (line 555).",
+          "kind": "source",
+          "line": 562,
+          "path": "sources/ChakraCore-codeql-2024/lib/Runtime/Library/JavascriptString.cpp"
+        },
+        {
+          "claim": "HasVirtualTable is exact vtable-pointer equality with per-type vtable uniqueness asserted.",
+          "kind": "source",
+          "line": 101,
+          "path": "sources/ChakraCore-codeql-2024/lib/Common/Common/vtinfo.h"
+        },
+        {
+          "claim": "class ConcatString is sealed, so only genuine ConcatString allocations pass the guard.",
+          "kind": "source",
+          "line": 137,
+          "path": "sources/ChakraCore-codeql-2024/lib/Runtime/Library/ConcatString.h"
+        },
+        {
+          "claim": "This route allocates a SubString (RecyclerNew(recycler, SubString, ...)); SubString is a finalized static-type string with a distinct vtable, so !IsFinalized() at line 555 excludes it and the exact vtable check at 562 would fail anyway.",
+          "kind": "source",
+          "line": 48,
+          "path": "sources/ChakraCore-codeql-2024/lib/Runtime/Library/SubString.cpp"
+        }
+      ]
+    }
+  ],
+  "finished": true,
+  "candidate_label": "blocked",
+  "summary": "Sink static_cast<const ConcatString*>(pstLeft) at lib/Runtime/Library/JavascriptString.cpp:639 (Concat_ConcatToCompound) has exactly one caller, JavascriptString::Concat line 564, guarded by !pstLeft->IsFinalized() and VirtualTableInfo<ConcatString>::HasVirtualTable(pstLeft) — an exact vtable-pointer equality check (vtinfo.h:101) on a sealed class (ConcatString.h:137) with per-type vtable uniqueness asserted. All 9 incompatible allocation sites (3x CompoundString, JavascriptBigInt, HeapArgumentsObject, JavascriptExternalFunction, PropertyString, SingleCharString, SubString) carry distinct vtables and/or are finalized static-type strings, so none can reach the cast. Genuine ConcatString (ConcatString.cpp:321) is the compatible source and is the only type passing the guard. No runtime confirmation needed: the invariant is a hard runtime check, not merely a CodeQL suppression."
+}

@@ -1,0 +1,1242 @@
+{
+  "version": 1,
+  "candidate_id": "chakracore-0145",
+  "sink": {
+    "path": "lib/Runtime/Language/JavascriptOperators.cpp",
+    "line": 11436,
+    "target_type": "RootObjectBase"
+  },
+  "routes": [
+    {
+      "id": "chakracore-0145-route-0001",
+      "allocated_type": "JavascriptArrayBuffer",
+      "source_path": "lib/Runtime/Library/ArrayBuffer.cpp",
+      "source_line": 803,
+      "path_evidence": "results/chakracore/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Blocked: every dataflow path into GetRootSetter's instance parameter supplies a GlobalObject or ModuleRoot (TryFromVar<GlobalObject>-guarded direct call; virtual SetRootProperty dispatch only on RootObjectBase subclasses; OP_SetRootProperty's GetRootObject()/LoadRootObject root register). A JavascriptArrayBuffer allocated at ArrayBuffer.cpp:803 has no path to become that instance argument, so the incompatible allocation and the cast cannot occur together.",
+      "evidence": [
+        {
+          "claim": "GetRootSetter specialization asserts GetTypeId(instance) == TypeIds_GlobalObject || TypeIds_ModuleRoot before the static_cast<RootObjectBase*>.",
+          "kind": "source",
+          "line": 11432,
+          "path": "sources/ChakraCore-codeql-2024/lib/Runtime/Language/JavascriptOperators.cpp"
+        },
+        {
+          "claim": "The only direct call to the PropertyId GetRootSetter overload passes a pointer produced by TryFromVar<Js::GlobalObject>, so instance is always a GlobalObject there.",
+          "kind": "source",
+          "line": 3263,
+          "path": "sources/ChakraCore-codeql-2024/lib/Runtime/Language/JavascriptOperators.cpp"
+        },
+        {
+          "claim": "The isRoot=true path is entered only through JavascriptOperators::SetRootProperty, which passes instance itself as object; SetRootProperty is a virtual overridden only on GlobalObject (GlobalObject.h:166) and ModuleRoot (ModuleRoot.h:49).",
+          "kind": "source",
+          "line": 2680,
+          "path": "sources/ChakraCore-codeql-2024/lib/Runtime/Language/JavascriptOperators.cpp"
+        },
+        {
+          "claim": "OP_SetRootProperty bytecode handler passes this->GetRootObject() as the set target, which reaches GetRootSetter only via RootObjectBase::SetRootProperty dispatch.",
+          "kind": "source",
+          "line": 4774,
+          "path": "sources/ChakraCore-codeql-2024/lib/Runtime/Language/InterpreterStackFrame.cpp"
+        },
+        {
+          "claim": "LoadRootObject returns OP_LdRoot(scriptContext) (the scriptContext global object) or GetModuleRoot(moduleID); both are RootObjectBase-derived.",
+          "kind": "source",
+          "line": 3337,
+          "path": "sources/ChakraCore-codeql-2024/lib/Runtime/Base/FunctionBody.cpp"
+        },
+        {
+          "claim": "OP_LdRoot returns scriptContext->GetGlobalObject(), so the interpreter root register can only hold a GlobalObject or a ModuleRoot.",
+          "kind": "source",
+          "line": 6939,
+          "path": "sources/ChakraCore-codeql-2024/lib/Runtime/Language/JavascriptOperators.cpp"
+        },
+        {
+          "claim": "JavascriptArrayBuffer is allocated here by JavascriptArrayBuffer::Create; this construction flow instantiates an ArrayBuffer library object and never supplies the object as the instance argument of JavascriptOperators::GetRootSetter.",
+          "kind": "source",
+          "line": 803,
+          "path": "sources/ChakraCore-codeql-2024/lib/Runtime/Library/ArrayBuffer.cpp"
+        }
+      ]
+    },
+    {
+      "id": "chakracore-0145-route-0002",
+      "allocated_type": "JavascriptArray",
+      "source_path": "lib/Runtime/Library/JavascriptArray.inl",
+      "source_line": 184,
+      "path_evidence": "results/chakracore/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Blocked: every dataflow path into GetRootSetter's instance parameter supplies a GlobalObject or ModuleRoot (TryFromVar<GlobalObject>-guarded direct call; virtual SetRootProperty dispatch only on RootObjectBase subclasses; OP_SetRootProperty's GetRootObject()/LoadRootObject root register). A JavascriptArray allocated at JavascriptArray.inl:184 has no path to become that instance argument, so the incompatible allocation and the cast cannot occur together.",
+      "evidence": [
+        {
+          "claim": "GetRootSetter specialization asserts GetTypeId(instance) == TypeIds_GlobalObject || TypeIds_ModuleRoot before the static_cast<RootObjectBase*>.",
+          "kind": "source",
+          "line": 11432,
+          "path": "sources/ChakraCore-codeql-2024/lib/Runtime/Language/JavascriptOperators.cpp"
+        },
+        {
+          "claim": "The only direct call to the PropertyId GetRootSetter overload passes a pointer produced by TryFromVar<Js::GlobalObject>, so instance is always a GlobalObject there.",
+          "kind": "source",
+          "line": 3263,
+          "path": "sources/ChakraCore-codeql-2024/lib/Runtime/Language/JavascriptOperators.cpp"
+        },
+        {
+          "claim": "The isRoot=true path is entered only through JavascriptOperators::SetRootProperty, which passes instance itself as object; SetRootProperty is a virtual overridden only on GlobalObject (GlobalObject.h:166) and ModuleRoot (ModuleRoot.h:49).",
+          "kind": "source",
+          "line": 2680,
+          "path": "sources/ChakraCore-codeql-2024/lib/Runtime/Language/JavascriptOperators.cpp"
+        },
+        {
+          "claim": "OP_SetRootProperty bytecode handler passes this->GetRootObject() as the set target, which reaches GetRootSetter only via RootObjectBase::SetRootProperty dispatch.",
+          "kind": "source",
+          "line": 4774,
+          "path": "sources/ChakraCore-codeql-2024/lib/Runtime/Language/InterpreterStackFrame.cpp"
+        },
+        {
+          "claim": "LoadRootObject returns OP_LdRoot(scriptContext) (the scriptContext global object) or GetModuleRoot(moduleID); both are RootObjectBase-derived.",
+          "kind": "source",
+          "line": 3337,
+          "path": "sources/ChakraCore-codeql-2024/lib/Runtime/Base/FunctionBody.cpp"
+        },
+        {
+          "claim": "JavascriptArray (className template parameter) is allocated here by JavascriptArray::New; arrays are ordinary library objects whose construction flow never supplies the object as the instance argument of JavascriptOperators::GetRootSetter.",
+          "kind": "source",
+          "line": 184,
+          "path": "sources/ChakraCore-codeql-2024/lib/Runtime/Library/JavascriptArray.inl"
+        }
+      ]
+    },
+    {
+      "id": "chakracore-0145-route-0003",
+      "allocated_type": "JavascriptArray",
+      "source_path": "lib/Runtime/Library/JavascriptArray.inl",
+      "source_line": 197,
+      "path_evidence": "results/chakracore/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Blocked: every dataflow path into GetRootSetter's instance parameter supplies a GlobalObject or ModuleRoot (TryFromVar<GlobalObject>-guarded direct call; virtual SetRootProperty dispatch only on RootObjectBase subclasses; OP_SetRootProperty's GetRootObject()/LoadRootObject root register). A JavascriptArray allocated at JavascriptArray.inl:197 has no path to become that instance argument, so the incompatible allocation and the cast cannot occur together.",
+      "evidence": [
+        {
+          "claim": "GetRootSetter specialization asserts GetTypeId(instance) == TypeIds_GlobalObject || TypeIds_ModuleRoot before the static_cast<RootObjectBase*>.",
+          "kind": "source",
+          "line": 11432,
+          "path": "sources/ChakraCore-codeql-2024/lib/Runtime/Language/JavascriptOperators.cpp"
+        },
+        {
+          "claim": "The only direct call to the PropertyId GetRootSetter overload passes a pointer produced by TryFromVar<Js::GlobalObject>, so instance is always a GlobalObject there.",
+          "kind": "source",
+          "line": 3263,
+          "path": "sources/ChakraCore-codeql-2024/lib/Runtime/Language/JavascriptOperators.cpp"
+        },
+        {
+          "claim": "The isRoot=true path is entered only through JavascriptOperators::SetRootProperty, which passes instance itself as object; SetRootProperty is a virtual overridden only on GlobalObject (GlobalObject.h:166) and ModuleRoot (ModuleRoot.h:49).",
+          "kind": "source",
+          "line": 2680,
+          "path": "sources/ChakraCore-codeql-2024/lib/Runtime/Language/JavascriptOperators.cpp"
+        },
+        {
+          "claim": "OP_SetRootProperty bytecode handler passes this->GetRootObject() as the set target, which reaches GetRootSetter only via RootObjectBase::SetRootProperty dispatch.",
+          "kind": "source",
+          "line": 4774,
+          "path": "sources/ChakraCore-codeql-2024/lib/Runtime/Language/InterpreterStackFrame.cpp"
+        },
+        {
+          "claim": "LoadRootObject returns OP_LdRoot(scriptContext) (the scriptContext global object) or GetModuleRoot(moduleID); both are RootObjectBase-derived.",
+          "kind": "source",
+          "line": 3337,
+          "path": "sources/ChakraCore-codeql-2024/lib/Runtime/Base/FunctionBody.cpp"
+        },
+        {
+          "claim": "The className template parameter (JavascriptArray here) is allocated here by JavascriptArray::New; array construction flow never supplies the object as the instance argument of JavascriptOperators::GetRootSetter.",
+          "kind": "source",
+          "line": 197,
+          "path": "sources/ChakraCore-codeql-2024/lib/Runtime/Library/JavascriptArray.inl"
+        }
+      ]
+    },
+    {
+      "id": "chakracore-0145-route-0004",
+      "allocated_type": "JavascriptNativeFloatArray",
+      "source_path": "lib/Runtime/Library/JavascriptArray.inl",
+      "source_line": 197,
+      "path_evidence": "results/chakracore/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Blocked: every dataflow path into GetRootSetter's instance parameter supplies a GlobalObject or ModuleRoot (TryFromVar<GlobalObject>-guarded direct call; virtual SetRootProperty dispatch only on RootObjectBase subclasses; OP_SetRootProperty's GetRootObject()/LoadRootObject root register). A JavascriptNativeFloatArray allocated at JavascriptArray.inl:197 has no path to become that instance argument, so the incompatible allocation and the cast cannot occur together.",
+      "evidence": [
+        {
+          "claim": "GetRootSetter specialization asserts GetTypeId(instance) == TypeIds_GlobalObject || TypeIds_ModuleRoot before the static_cast<RootObjectBase*>.",
+          "kind": "source",
+          "line": 11432,
+          "path": "sources/ChakraCore-codeql-2024/lib/Runtime/Language/JavascriptOperators.cpp"
+        },
+        {
+          "claim": "The only direct call to the PropertyId GetRootSetter overload passes a pointer produced by TryFromVar<Js::GlobalObject>, so instance is always a GlobalObject there.",
+          "kind": "source",
+          "line": 3263,
+          "path": "sources/ChakraCore-codeql-2024/lib/Runtime/Language/JavascriptOperators.cpp"
+        },
+        {
+          "claim": "The isRoot=true path is entered only through JavascriptOperators::SetRootProperty, which passes instance itself as object; SetRootProperty is a virtual overridden only on GlobalObject (GlobalObject.h:166) and ModuleRoot (ModuleRoot.h:49).",
+          "kind": "source",
+          "line": 2680,
+          "path": "sources/ChakraCore-codeql-2024/lib/Runtime/Language/JavascriptOperators.cpp"
+        },
+        {
+          "claim": "OP_SetRootProperty bytecode handler passes this->GetRootObject() as the set target, which reaches GetRootSetter only via RootObjectBase::SetRootProperty dispatch.",
+          "kind": "source",
+          "line": 4774,
+          "path": "sources/ChakraCore-codeql-2024/lib/Runtime/Language/InterpreterStackFrame.cpp"
+        },
+        {
+          "claim": "LoadRootObject returns OP_LdRoot(scriptContext) (the scriptContext global object) or GetModuleRoot(moduleID); both are RootObjectBase-derived.",
+          "kind": "source",
+          "line": 3337,
+          "path": "sources/ChakraCore-codeql-2024/lib/Runtime/Base/FunctionBody.cpp"
+        },
+        {
+          "claim": "The className template parameter (JavascriptNativeFloatArray here) is allocated here by JavascriptArray::New; native float array construction flow never supplies the object as the instance argument of JavascriptOperators::GetRootSetter.",
+          "kind": "source",
+          "line": 197,
+          "path": "sources/ChakraCore-codeql-2024/lib/Runtime/Library/JavascriptArray.inl"
+        }
+      ]
+    },
+    {
+      "id": "chakracore-0145-route-0005",
+      "allocated_type": "JavascriptNativeIntArray",
+      "source_path": "lib/Runtime/Library/JavascriptArray.inl",
+      "source_line": 197,
+      "path_evidence": "results/chakracore/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Blocked: every dataflow path into GetRootSetter's instance parameter supplies a GlobalObject or ModuleRoot (TryFromVar<GlobalObject>-guarded direct call; virtual SetRootProperty dispatch only on RootObjectBase subclasses; OP_SetRootProperty's GetRootObject()/LoadRootObject root register). A JavascriptNativeIntArray allocated at JavascriptArray.inl:197 has no path to become that instance argument, so the incompatible allocation and the cast cannot occur together.",
+      "evidence": [
+        {
+          "claim": "GetRootSetter specialization asserts GetTypeId(instance) == TypeIds_GlobalObject || TypeIds_ModuleRoot before the static_cast<RootObjectBase*>.",
+          "kind": "source",
+          "line": 11432,
+          "path": "sources/ChakraCore-codeql-2024/lib/Runtime/Language/JavascriptOperators.cpp"
+        },
+        {
+          "claim": "The only direct call to the PropertyId GetRootSetter overload passes a pointer produced by TryFromVar<Js::GlobalObject>, so instance is always a GlobalObject there.",
+          "kind": "source",
+          "line": 3263,
+          "path": "sources/ChakraCore-codeql-2024/lib/Runtime/Language/JavascriptOperators.cpp"
+        },
+        {
+          "claim": "The isRoot=true path is entered only through JavascriptOperators::SetRootProperty, which passes instance itself as object; SetRootProperty is a virtual overridden only on GlobalObject (GlobalObject.h:166) and ModuleRoot (ModuleRoot.h:49).",
+          "kind": "source",
+          "line": 2680,
+          "path": "sources/ChakraCore-codeql-2024/lib/Runtime/Language/JavascriptOperators.cpp"
+        },
+        {
+          "claim": "OP_SetRootProperty bytecode handler passes this->GetRootObject() as the set target, which reaches GetRootSetter only via RootObjectBase::SetRootProperty dispatch.",
+          "kind": "source",
+          "line": 4774,
+          "path": "sources/ChakraCore-codeql-2024/lib/Runtime/Language/InterpreterStackFrame.cpp"
+        },
+        {
+          "claim": "LoadRootObject returns OP_LdRoot(scriptContext) (the scriptContext global object) or GetModuleRoot(moduleID); both are RootObjectBase-derived.",
+          "kind": "source",
+          "line": 3337,
+          "path": "sources/ChakraCore-codeql-2024/lib/Runtime/Base/FunctionBody.cpp"
+        },
+        {
+          "claim": "The className template parameter (JavascriptNativeIntArray here) is allocated here by JavascriptArray::New; native int array construction flow never supplies the object as the instance argument of JavascriptOperators::GetRootSetter.",
+          "kind": "source",
+          "line": 197,
+          "path": "sources/ChakraCore-codeql-2024/lib/Runtime/Library/JavascriptArray.inl"
+        }
+      ]
+    },
+    {
+      "id": "chakracore-0145-route-0006",
+      "allocated_type": "JavascriptArray",
+      "source_path": "lib/Runtime/Library/JavascriptArray.inl",
+      "source_line": 206,
+      "path_evidence": "results/chakracore/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Blocked: every dataflow path into GetRootSetter's instance parameter supplies a GlobalObject or ModuleRoot (TryFromVar<GlobalObject>-guarded direct call; virtual SetRootProperty dispatch only on RootObjectBase subclasses; OP_SetRootProperty's GetRootObject()/LoadRootObject root register). A JavascriptArray allocated at JavascriptArray.inl:206 has no path to become that instance argument, so the incompatible allocation and the cast cannot occur together.",
+      "evidence": [
+        {
+          "claim": "GetRootSetter specialization asserts GetTypeId(instance) == TypeIds_GlobalObject || TypeIds_ModuleRoot before the static_cast<RootObjectBase*>.",
+          "kind": "source",
+          "line": 11432,
+          "path": "sources/ChakraCore-codeql-2024/lib/Runtime/Language/JavascriptOperators.cpp"
+        },
+        {
+          "claim": "The only direct call to the PropertyId GetRootSetter overload passes a pointer produced by TryFromVar<Js::GlobalObject>, so instance is always a GlobalObject there.",
+          "kind": "source",
+          "line": 3263,
+          "path": "sources/ChakraCore-codeql-2024/lib/Runtime/Language/JavascriptOperators.cpp"
+        },
+        {
+          "claim": "The isRoot=true path is entered only through JavascriptOperators::SetRootProperty, which passes instance itself as object; SetRootProperty is a virtual overridden only on GlobalObject (GlobalObject.h:166) and ModuleRoot (ModuleRoot.h:49).",
+          "kind": "source",
+          "line": 2680,
+          "path": "sources/ChakraCore-codeql-2024/lib/Runtime/Language/JavascriptOperators.cpp"
+        },
+        {
+          "claim": "OP_SetRootProperty bytecode handler passes this->GetRootObject() as the set target, which reaches GetRootSetter only via RootObjectBase::SetRootProperty dispatch.",
+          "kind": "source",
+          "line": 4774,
+          "path": "sources/ChakraCore-codeql-2024/lib/Runtime/Language/InterpreterStackFrame.cpp"
+        },
+        {
+          "claim": "LoadRootObject returns OP_LdRoot(scriptContext) (the scriptContext global object) or GetModuleRoot(moduleID); both are RootObjectBase-derived.",
+          "kind": "source",
+          "line": 3337,
+          "path": "sources/ChakraCore-codeql-2024/lib/Runtime/Base/FunctionBody.cpp"
+        },
+        {
+          "claim": "The className template parameter (JavascriptArray here) is allocated here by JavascriptArray::New via RecyclerNewPlusZ; array construction flow never supplies the object as the instance argument of JavascriptOperators::GetRootSetter.",
+          "kind": "source",
+          "line": 206,
+          "path": "sources/ChakraCore-codeql-2024/lib/Runtime/Library/JavascriptArray.inl"
+        }
+      ]
+    },
+    {
+      "id": "chakracore-0145-route-0007",
+      "allocated_type": "JavascriptNativeFloatArray",
+      "source_path": "lib/Runtime/Library/JavascriptArray.inl",
+      "source_line": 206,
+      "path_evidence": "results/chakracore/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Blocked: every dataflow path into GetRootSetter's instance parameter supplies a GlobalObject or ModuleRoot (TryFromVar<GlobalObject>-guarded direct call; virtual SetRootProperty dispatch only on RootObjectBase subclasses; OP_SetRootProperty's GetRootObject()/LoadRootObject root register). A JavascriptNativeFloatArray allocated at JavascriptArray.inl:206 has no path to become that instance argument, so the incompatible allocation and the cast cannot occur together.",
+      "evidence": [
+        {
+          "claim": "GetRootSetter specialization asserts GetTypeId(instance) == TypeIds_GlobalObject || TypeIds_ModuleRoot before the static_cast<RootObjectBase*>.",
+          "kind": "source",
+          "line": 11432,
+          "path": "sources/ChakraCore-codeql-2024/lib/Runtime/Language/JavascriptOperators.cpp"
+        },
+        {
+          "claim": "The only direct call to the PropertyId GetRootSetter overload passes a pointer produced by TryFromVar<Js::GlobalObject>, so instance is always a GlobalObject there.",
+          "kind": "source",
+          "line": 3263,
+          "path": "sources/ChakraCore-codeql-2024/lib/Runtime/Language/JavascriptOperators.cpp"
+        },
+        {
+          "claim": "The isRoot=true path is entered only through JavascriptOperators::SetRootProperty, which passes instance itself as object; SetRootProperty is a virtual overridden only on GlobalObject (GlobalObject.h:166) and ModuleRoot (ModuleRoot.h:49).",
+          "kind": "source",
+          "line": 2680,
+          "path": "sources/ChakraCore-codeql-2024/lib/Runtime/Language/JavascriptOperators.cpp"
+        },
+        {
+          "claim": "OP_SetRootProperty bytecode handler passes this->GetRootObject() as the set target, which reaches GetRootSetter only via RootObjectBase::SetRootProperty dispatch.",
+          "kind": "source",
+          "line": 4774,
+          "path": "sources/ChakraCore-codeql-2024/lib/Runtime/Language/InterpreterStackFrame.cpp"
+        },
+        {
+          "claim": "LoadRootObject returns OP_LdRoot(scriptContext) (the scriptContext global object) or GetModuleRoot(moduleID); both are RootObjectBase-derived.",
+          "kind": "source",
+          "line": 3337,
+          "path": "sources/ChakraCore-codeql-2024/lib/Runtime/Base/FunctionBody.cpp"
+        },
+        {
+          "claim": "The className template parameter (JavascriptNativeFloatArray here) is allocated here by JavascriptArray::New via RecyclerNewPlusZ; construction flow never supplies the object as the instance argument of JavascriptOperators::GetRootSetter.",
+          "kind": "source",
+          "line": 206,
+          "path": "sources/ChakraCore-codeql-2024/lib/Runtime/Library/JavascriptArray.inl"
+        }
+      ]
+    },
+    {
+      "id": "chakracore-0145-route-0008",
+      "allocated_type": "JavascriptNativeIntArray",
+      "source_path": "lib/Runtime/Library/JavascriptArray.inl",
+      "source_line": 206,
+      "path_evidence": "results/chakracore/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Blocked: every dataflow path into GetRootSetter's instance parameter supplies a GlobalObject or ModuleRoot (TryFromVar<GlobalObject>-guarded direct call; virtual SetRootProperty dispatch only on RootObjectBase subclasses; OP_SetRootProperty's GetRootObject()/LoadRootObject root register). A JavascriptNativeIntArray allocated at JavascriptArray.inl:206 has no path to become that instance argument, so the incompatible allocation and the cast cannot occur together.",
+      "evidence": [
+        {
+          "claim": "GetRootSetter specialization asserts GetTypeId(instance) == TypeIds_GlobalObject || TypeIds_ModuleRoot before the static_cast<RootObjectBase*>.",
+          "kind": "source",
+          "line": 11432,
+          "path": "sources/ChakraCore-codeql-2024/lib/Runtime/Language/JavascriptOperators.cpp"
+        },
+        {
+          "claim": "The only direct call to the PropertyId GetRootSetter overload passes a pointer produced by TryFromVar<Js::GlobalObject>, so instance is always a GlobalObject there.",
+          "kind": "source",
+          "line": 3263,
+          "path": "sources/ChakraCore-codeql-2024/lib/Runtime/Language/JavascriptOperators.cpp"
+        },
+        {
+          "claim": "The isRoot=true path is entered only through JavascriptOperators::SetRootProperty, which passes instance itself as object; SetRootProperty is a virtual overridden only on GlobalObject (GlobalObject.h:166) and ModuleRoot (ModuleRoot.h:49).",
+          "kind": "source",
+          "line": 2680,
+          "path": "sources/ChakraCore-codeql-2024/lib/Runtime/Language/JavascriptOperators.cpp"
+        },
+        {
+          "claim": "OP_SetRootProperty bytecode handler passes this->GetRootObject() as the set target, which reaches GetRootSetter only via RootObjectBase::SetRootProperty dispatch.",
+          "kind": "source",
+          "line": 4774,
+          "path": "sources/ChakraCore-codeql-2024/lib/Runtime/Language/InterpreterStackFrame.cpp"
+        },
+        {
+          "claim": "LoadRootObject returns OP_LdRoot(scriptContext) (the scriptContext global object) or GetModuleRoot(moduleID); both are RootObjectBase-derived.",
+          "kind": "source",
+          "line": 3337,
+          "path": "sources/ChakraCore-codeql-2024/lib/Runtime/Base/FunctionBody.cpp"
+        },
+        {
+          "claim": "The className template parameter (JavascriptNativeIntArray here) is allocated here by JavascriptArray::New via RecyclerNewPlusZ; construction flow never supplies the object as the instance argument of JavascriptOperators::GetRootSetter.",
+          "kind": "source",
+          "line": 206,
+          "path": "sources/ChakraCore-codeql-2024/lib/Runtime/Library/JavascriptArray.inl"
+        }
+      ]
+    },
+    {
+      "id": "chakracore-0145-route-0009",
+      "allocated_type": "HeapArgumentsObject",
+      "source_path": "lib/Runtime/Library/JavascriptLibrary.cpp",
+      "source_line": 5916,
+      "path_evidence": "results/chakracore/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Blocked: every dataflow path into GetRootSetter's instance parameter supplies a GlobalObject or ModuleRoot (TryFromVar<GlobalObject>-guarded direct call; virtual SetRootProperty dispatch only on RootObjectBase subclasses; OP_SetRootProperty's GetRootObject()/LoadRootObject root register). A HeapArgumentsObject allocated at JavascriptLibrary.cpp:5916 has no path to become that instance argument, so the incompatible allocation and the cast cannot occur together.",
+      "evidence": [
+        {
+          "claim": "GetRootSetter specialization asserts GetTypeId(instance) == TypeIds_GlobalObject || TypeIds_ModuleRoot before the static_cast<RootObjectBase*>.",
+          "kind": "source",
+          "line": 11432,
+          "path": "sources/ChakraCore-codeql-2024/lib/Runtime/Language/JavascriptOperators.cpp"
+        },
+        {
+          "claim": "The only direct call to the PropertyId GetRootSetter overload passes a pointer produced by TryFromVar<Js::GlobalObject>, so instance is always a GlobalObject there.",
+          "kind": "source",
+          "line": 3263,
+          "path": "sources/ChakraCore-codeql-2024/lib/Runtime/Language/JavascriptOperators.cpp"
+        },
+        {
+          "claim": "The isRoot=true path is entered only through JavascriptOperators::SetRootProperty, which passes instance itself as object; SetRootProperty is a virtual overridden only on GlobalObject (GlobalObject.h:166) and ModuleRoot (ModuleRoot.h:49).",
+          "kind": "source",
+          "line": 2680,
+          "path": "sources/ChakraCore-codeql-2024/lib/Runtime/Language/JavascriptOperators.cpp"
+        },
+        {
+          "claim": "OP_SetRootProperty bytecode handler passes this->GetRootObject() as the set target, which reaches GetRootSetter only via RootObjectBase::SetRootProperty dispatch.",
+          "kind": "source",
+          "line": 4774,
+          "path": "sources/ChakraCore-codeql-2024/lib/Runtime/Language/InterpreterStackFrame.cpp"
+        },
+        {
+          "claim": "LoadRootObject returns OP_LdRoot(scriptContext) (the scriptContext global object) or GetModuleRoot(moduleID); both are RootObjectBase-derived.",
+          "kind": "source",
+          "line": 3337,
+          "path": "sources/ChakraCore-codeql-2024/lib/Runtime/Base/FunctionBody.cpp"
+        },
+        {
+          "claim": "HeapArgumentsObject is allocated here by JavascriptLibrary::CreateHeapArguments; arguments-object construction flow never supplies the object as the instance argument of JavascriptOperators::GetRootSetter.",
+          "kind": "source",
+          "line": 5916,
+          "path": "sources/ChakraCore-codeql-2024/lib/Runtime/Library/JavascriptLibrary.cpp"
+        }
+      ]
+    },
+    {
+      "id": "chakracore-0145-route-0010",
+      "allocated_type": "JavascriptError",
+      "source_path": "lib/Runtime/Library/JavascriptLibrary.cpp",
+      "source_line": 6239,
+      "path_evidence": "results/chakracore/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Blocked: every dataflow path into GetRootSetter's instance parameter supplies a GlobalObject or ModuleRoot (TryFromVar<GlobalObject>-guarded direct call; virtual SetRootProperty dispatch only on RootObjectBase subclasses; OP_SetRootProperty's GetRootObject()/LoadRootObject root register). A JavascriptError allocated at JavascriptLibrary.cpp:6239 has no path to become that instance argument, so the incompatible allocation and the cast cannot occur together.",
+      "evidence": [
+        {
+          "claim": "GetRootSetter specialization asserts GetTypeId(instance) == TypeIds_GlobalObject || TypeIds_ModuleRoot before the static_cast<RootObjectBase*>.",
+          "kind": "source",
+          "line": 11432,
+          "path": "sources/ChakraCore-codeql-2024/lib/Runtime/Language/JavascriptOperators.cpp"
+        },
+        {
+          "claim": "The only direct call to the PropertyId GetRootSetter overload passes a pointer produced by TryFromVar<Js::GlobalObject>, so instance is always a GlobalObject there.",
+          "kind": "source",
+          "line": 3263,
+          "path": "sources/ChakraCore-codeql-2024/lib/Runtime/Language/JavascriptOperators.cpp"
+        },
+        {
+          "claim": "The isRoot=true path is entered only through JavascriptOperators::SetRootProperty, which passes instance itself as object; SetRootProperty is a virtual overridden only on GlobalObject (GlobalObject.h:166) and ModuleRoot (ModuleRoot.h:49).",
+          "kind": "source",
+          "line": 2680,
+          "path": "sources/ChakraCore-codeql-2024/lib/Runtime/Language/JavascriptOperators.cpp"
+        },
+        {
+          "claim": "OP_SetRootProperty bytecode handler passes this->GetRootObject() as the set target, which reaches GetRootSetter only via RootObjectBase::SetRootProperty dispatch.",
+          "kind": "source",
+          "line": 4774,
+          "path": "sources/ChakraCore-codeql-2024/lib/Runtime/Language/InterpreterStackFrame.cpp"
+        },
+        {
+          "claim": "LoadRootObject returns OP_LdRoot(scriptContext) (the scriptContext global object) or GetModuleRoot(moduleID); both are RootObjectBase-derived.",
+          "kind": "source",
+          "line": 3337,
+          "path": "sources/ChakraCore-codeql-2024/lib/Runtime/Base/FunctionBody.cpp"
+        },
+        {
+          "claim": "JavascriptError is allocated here (JavascriptLibrary::CreateError); error-object construction flow never supplies the object as the instance argument of JavascriptOperators::GetRootSetter.",
+          "kind": "source",
+          "line": 6239,
+          "path": "sources/ChakraCore-codeql-2024/lib/Runtime/Library/JavascriptLibrary.cpp"
+        }
+      ]
+    },
+    {
+      "id": "chakracore-0145-route-0011",
+      "allocated_type": "JavascriptError",
+      "source_path": "lib/Runtime/Library/JavascriptLibrary.cpp",
+      "source_line": 6328,
+      "path_evidence": "results/chakracore/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Blocked: every dataflow path into GetRootSetter's instance parameter supplies a GlobalObject or ModuleRoot (TryFromVar<GlobalObject>-guarded direct call; virtual SetRootProperty dispatch only on RootObjectBase subclasses; OP_SetRootProperty's GetRootObject()/LoadRootObject root register). A JavascriptError allocated at JavascriptLibrary.cpp:6328 (EvalError) has no path to become that instance argument, so the incompatible allocation and the cast cannot occur together.",
+      "evidence": [
+        {
+          "claim": "GetRootSetter specialization asserts GetTypeId(instance) == TypeIds_GlobalObject || TypeIds_ModuleRoot before the static_cast<RootObjectBase*>.",
+          "kind": "source",
+          "line": 11432,
+          "path": "sources/ChakraCore-codeql-2024/lib/Runtime/Language/JavascriptOperators.cpp"
+        },
+        {
+          "claim": "The only direct call to the PropertyId GetRootSetter overload passes a pointer produced by TryFromVar<Js::GlobalObject>, so instance is always a GlobalObject there.",
+          "kind": "source",
+          "line": 3263,
+          "path": "sources/ChakraCore-codeql-2024/lib/Runtime/Language/JavascriptOperators.cpp"
+        },
+        {
+          "claim": "The isRoot=true path is entered only through JavascriptOperators::SetRootProperty, which passes instance itself as object; SetRootProperty is a virtual overridden only on GlobalObject (GlobalObject.h:166) and ModuleRoot (ModuleRoot.h:49).",
+          "kind": "source",
+          "line": 2680,
+          "path": "sources/ChakraCore-codeql-2024/lib/Runtime/Language/JavascriptOperators.cpp"
+        },
+        {
+          "claim": "OP_SetRootProperty bytecode handler passes this->GetRootObject() as the set target, which reaches GetRootSetter only via RootObjectBase::SetRootProperty dispatch.",
+          "kind": "source",
+          "line": 4774,
+          "path": "sources/ChakraCore-codeql-2024/lib/Runtime/Language/InterpreterStackFrame.cpp"
+        },
+        {
+          "claim": "LoadRootObject returns OP_LdRoot(scriptContext) (the scriptContext global object) or GetModuleRoot(moduleID); both are RootObjectBase-derived.",
+          "kind": "source",
+          "line": 3337,
+          "path": "sources/ChakraCore-codeql-2024/lib/Runtime/Base/FunctionBody.cpp"
+        },
+        {
+          "claim": "The CREATE_ERROR macro instantiates a JavascriptError subclass (EvalError) here; error-object construction flow never supplies the object as the instance argument of JavascriptOperators::GetRootSetter.",
+          "kind": "source",
+          "line": 6328,
+          "path": "sources/ChakraCore-codeql-2024/lib/Runtime/Library/JavascriptLibrary.cpp"
+        }
+      ]
+    },
+    {
+      "id": "chakracore-0145-route-0012",
+      "allocated_type": "JavascriptError",
+      "source_path": "lib/Runtime/Library/JavascriptLibrary.cpp",
+      "source_line": 6329,
+      "path_evidence": "results/chakracore/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Blocked: every dataflow path into GetRootSetter's instance parameter supplies a GlobalObject or ModuleRoot (TryFromVar<GlobalObject>-guarded direct call; virtual SetRootProperty dispatch only on RootObjectBase subclasses; OP_SetRootProperty's GetRootObject()/LoadRootObject root register). A JavascriptError allocated at JavascriptLibrary.cpp:6329 (RangeError) has no path to become that instance argument, so the incompatible allocation and the cast cannot occur together.",
+      "evidence": [
+        {
+          "claim": "GetRootSetter specialization asserts GetTypeId(instance) == TypeIds_GlobalObject || TypeIds_ModuleRoot before the static_cast<RootObjectBase*>.",
+          "kind": "source",
+          "line": 11432,
+          "path": "sources/ChakraCore-codeql-2024/lib/Runtime/Language/JavascriptOperators.cpp"
+        },
+        {
+          "claim": "The only direct call to the PropertyId GetRootSetter overload passes a pointer produced by TryFromVar<Js::GlobalObject>, so instance is always a GlobalObject there.",
+          "kind": "source",
+          "line": 3263,
+          "path": "sources/ChakraCore-codeql-2024/lib/Runtime/Language/JavascriptOperators.cpp"
+        },
+        {
+          "claim": "The isRoot=true path is entered only through JavascriptOperators::SetRootProperty, which passes instance itself as object; SetRootProperty is a virtual overridden only on GlobalObject (GlobalObject.h:166) and ModuleRoot (ModuleRoot.h:49).",
+          "kind": "source",
+          "line": 2680,
+          "path": "sources/ChakraCore-codeql-2024/lib/Runtime/Language/JavascriptOperators.cpp"
+        },
+        {
+          "claim": "OP_SetRootProperty bytecode handler passes this->GetRootObject() as the set target, which reaches GetRootSetter only via RootObjectBase::SetRootProperty dispatch.",
+          "kind": "source",
+          "line": 4774,
+          "path": "sources/ChakraCore-codeql-2024/lib/Runtime/Language/InterpreterStackFrame.cpp"
+        },
+        {
+          "claim": "LoadRootObject returns OP_LdRoot(scriptContext) (the scriptContext global object) or GetModuleRoot(moduleID); both are RootObjectBase-derived.",
+          "kind": "source",
+          "line": 3337,
+          "path": "sources/ChakraCore-codeql-2024/lib/Runtime/Base/FunctionBody.cpp"
+        },
+        {
+          "claim": "The CREATE_ERROR macro instantiates a JavascriptError subclass (RangeError) here; error-object construction flow never supplies the object as the instance argument of JavascriptOperators::GetRootSetter.",
+          "kind": "source",
+          "line": 6329,
+          "path": "sources/ChakraCore-codeql-2024/lib/Runtime/Library/JavascriptLibrary.cpp"
+        }
+      ]
+    },
+    {
+      "id": "chakracore-0145-route-0013",
+      "allocated_type": "JavascriptError",
+      "source_path": "lib/Runtime/Library/JavascriptLibrary.cpp",
+      "source_line": 6330,
+      "path_evidence": "results/chakracore/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Blocked: every dataflow path into GetRootSetter's instance parameter supplies a GlobalObject or ModuleRoot (TryFromVar<GlobalObject>-guarded direct call; virtual SetRootProperty dispatch only on RootObjectBase subclasses; OP_SetRootProperty's GetRootObject()/LoadRootObject root register). A JavascriptError allocated at JavascriptLibrary.cpp:6330 (ReferenceError) has no path to become that instance argument, so the incompatible allocation and the cast cannot occur together.",
+      "evidence": [
+        {
+          "claim": "GetRootSetter specialization asserts GetTypeId(instance) == TypeIds_GlobalObject || TypeIds_ModuleRoot before the static_cast<RootObjectBase*>.",
+          "kind": "source",
+          "line": 11432,
+          "path": "sources/ChakraCore-codeql-2024/lib/Runtime/Language/JavascriptOperators.cpp"
+        },
+        {
+          "claim": "The only direct call to the PropertyId GetRootSetter overload passes a pointer produced by TryFromVar<Js::GlobalObject>, so instance is always a GlobalObject there.",
+          "kind": "source",
+          "line": 3263,
+          "path": "sources/ChakraCore-codeql-2024/lib/Runtime/Language/JavascriptOperators.cpp"
+        },
+        {
+          "claim": "The isRoot=true path is entered only through JavascriptOperators::SetRootProperty, which passes instance itself as object; SetRootProperty is a virtual overridden only on GlobalObject (GlobalObject.h:166) and ModuleRoot (ModuleRoot.h:49).",
+          "kind": "source",
+          "line": 2680,
+          "path": "sources/ChakraCore-codeql-2024/lib/Runtime/Language/JavascriptOperators.cpp"
+        },
+        {
+          "claim": "OP_SetRootProperty bytecode handler passes this->GetRootObject() as the set target, which reaches GetRootSetter only via RootObjectBase::SetRootProperty dispatch.",
+          "kind": "source",
+          "line": 4774,
+          "path": "sources/ChakraCore-codeql-2024/lib/Runtime/Language/InterpreterStackFrame.cpp"
+        },
+        {
+          "claim": "LoadRootObject returns OP_LdRoot(scriptContext) (the scriptContext global object) or GetModuleRoot(moduleID); both are RootObjectBase-derived.",
+          "kind": "source",
+          "line": 3337,
+          "path": "sources/ChakraCore-codeql-2024/lib/Runtime/Base/FunctionBody.cpp"
+        },
+        {
+          "claim": "The CREATE_ERROR macro instantiates a JavascriptError subclass (ReferenceError) here; error-object construction flow never supplies the object as the instance argument of JavascriptOperators::GetRootSetter.",
+          "kind": "source",
+          "line": 6330,
+          "path": "sources/ChakraCore-codeql-2024/lib/Runtime/Library/JavascriptLibrary.cpp"
+        }
+      ]
+    },
+    {
+      "id": "chakracore-0145-route-0014",
+      "allocated_type": "JavascriptError",
+      "source_path": "lib/Runtime/Library/JavascriptLibrary.cpp",
+      "source_line": 6331,
+      "path_evidence": "results/chakracore/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Blocked: every dataflow path into GetRootSetter's instance parameter supplies a GlobalObject or ModuleRoot (TryFromVar<GlobalObject>-guarded direct call; virtual SetRootProperty dispatch only on RootObjectBase subclasses; OP_SetRootProperty's GetRootObject()/LoadRootObject root register). A JavascriptError allocated at JavascriptLibrary.cpp:6331 (SyntaxError) has no path to become that instance argument, so the incompatible allocation and the cast cannot occur together.",
+      "evidence": [
+        {
+          "claim": "GetRootSetter specialization asserts GetTypeId(instance) == TypeIds_GlobalObject || TypeIds_ModuleRoot before the static_cast<RootObjectBase*>.",
+          "kind": "source",
+          "line": 11432,
+          "path": "sources/ChakraCore-codeql-2024/lib/Runtime/Language/JavascriptOperators.cpp"
+        },
+        {
+          "claim": "The only direct call to the PropertyId GetRootSetter overload passes a pointer produced by TryFromVar<Js::GlobalObject>, so instance is always a GlobalObject there.",
+          "kind": "source",
+          "line": 3263,
+          "path": "sources/ChakraCore-codeql-2024/lib/Runtime/Language/JavascriptOperators.cpp"
+        },
+        {
+          "claim": "The isRoot=true path is entered only through JavascriptOperators::SetRootProperty, which passes instance itself as object; SetRootProperty is a virtual overridden only on GlobalObject (GlobalObject.h:166) and ModuleRoot (ModuleRoot.h:49).",
+          "kind": "source",
+          "line": 2680,
+          "path": "sources/ChakraCore-codeql-2024/lib/Runtime/Language/JavascriptOperators.cpp"
+        },
+        {
+          "claim": "OP_SetRootProperty bytecode handler passes this->GetRootObject() as the set target, which reaches GetRootSetter only via RootObjectBase::SetRootProperty dispatch.",
+          "kind": "source",
+          "line": 4774,
+          "path": "sources/ChakraCore-codeql-2024/lib/Runtime/Language/InterpreterStackFrame.cpp"
+        },
+        {
+          "claim": "LoadRootObject returns OP_LdRoot(scriptContext) (the scriptContext global object) or GetModuleRoot(moduleID); both are RootObjectBase-derived.",
+          "kind": "source",
+          "line": 3337,
+          "path": "sources/ChakraCore-codeql-2024/lib/Runtime/Base/FunctionBody.cpp"
+        },
+        {
+          "claim": "The CREATE_ERROR macro instantiates a JavascriptError subclass (SyntaxError) here; error-object construction flow never supplies the object as the instance argument of JavascriptOperators::GetRootSetter.",
+          "kind": "source",
+          "line": 6331,
+          "path": "sources/ChakraCore-codeql-2024/lib/Runtime/Library/JavascriptLibrary.cpp"
+        }
+      ]
+    },
+    {
+      "id": "chakracore-0145-route-0015",
+      "allocated_type": "JavascriptError",
+      "source_path": "lib/Runtime/Library/JavascriptLibrary.cpp",
+      "source_line": 6332,
+      "path_evidence": "results/chakracore/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Blocked: every dataflow path into GetRootSetter's instance parameter supplies a GlobalObject or ModuleRoot (TryFromVar<GlobalObject>-guarded direct call; virtual SetRootProperty dispatch only on RootObjectBase subclasses; OP_SetRootProperty's GetRootObject()/LoadRootObject root register). A JavascriptError allocated at JavascriptLibrary.cpp:6332 (TypeError) has no path to become that instance argument, so the incompatible allocation and the cast cannot occur together.",
+      "evidence": [
+        {
+          "claim": "GetRootSetter specialization asserts GetTypeId(instance) == TypeIds_GlobalObject || TypeIds_ModuleRoot before the static_cast<RootObjectBase*>.",
+          "kind": "source",
+          "line": 11432,
+          "path": "sources/ChakraCore-codeql-2024/lib/Runtime/Language/JavascriptOperators.cpp"
+        },
+        {
+          "claim": "The only direct call to the PropertyId GetRootSetter overload passes a pointer produced by TryFromVar<Js::GlobalObject>, so instance is always a GlobalObject there.",
+          "kind": "source",
+          "line": 3263,
+          "path": "sources/ChakraCore-codeql-2024/lib/Runtime/Language/JavascriptOperators.cpp"
+        },
+        {
+          "claim": "The isRoot=true path is entered only through JavascriptOperators::SetRootProperty, which passes instance itself as object; SetRootProperty is a virtual overridden only on GlobalObject (GlobalObject.h:166) and ModuleRoot (ModuleRoot.h:49).",
+          "kind": "source",
+          "line": 2680,
+          "path": "sources/ChakraCore-codeql-2024/lib/Runtime/Language/JavascriptOperators.cpp"
+        },
+        {
+          "claim": "OP_SetRootProperty bytecode handler passes this->GetRootObject() as the set target, which reaches GetRootSetter only via RootObjectBase::SetRootProperty dispatch.",
+          "kind": "source",
+          "line": 4774,
+          "path": "sources/ChakraCore-codeql-2024/lib/Runtime/Language/InterpreterStackFrame.cpp"
+        },
+        {
+          "claim": "LoadRootObject returns OP_LdRoot(scriptContext) (the scriptContext global object) or GetModuleRoot(moduleID); both are RootObjectBase-derived.",
+          "kind": "source",
+          "line": 3337,
+          "path": "sources/ChakraCore-codeql-2024/lib/Runtime/Base/FunctionBody.cpp"
+        },
+        {
+          "claim": "The CREATE_ERROR macro instantiates a JavascriptError subclass (TypeError) here; error-object construction flow never supplies the object as the instance argument of JavascriptOperators::GetRootSetter.",
+          "kind": "source",
+          "line": 6332,
+          "path": "sources/ChakraCore-codeql-2024/lib/Runtime/Library/JavascriptLibrary.cpp"
+        }
+      ]
+    },
+    {
+      "id": "chakracore-0145-route-0016",
+      "allocated_type": "JavascriptError",
+      "source_path": "lib/Runtime/Library/JavascriptLibrary.cpp",
+      "source_line": 6333,
+      "path_evidence": "results/chakracore/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Blocked: every dataflow path into GetRootSetter's instance parameter supplies a GlobalObject or ModuleRoot (TryFromVar<GlobalObject>-guarded direct call; virtual SetRootProperty dispatch only on RootObjectBase subclasses; OP_SetRootProperty's GetRootObject()/LoadRootObject root register). A JavascriptError allocated at JavascriptLibrary.cpp:6333 (URIError) has no path to become that instance argument, so the incompatible allocation and the cast cannot occur together.",
+      "evidence": [
+        {
+          "claim": "GetRootSetter specialization asserts GetTypeId(instance) == TypeIds_GlobalObject || TypeIds_ModuleRoot before the static_cast<RootObjectBase*>.",
+          "kind": "source",
+          "line": 11432,
+          "path": "sources/ChakraCore-codeql-2024/lib/Runtime/Language/JavascriptOperators.cpp"
+        },
+        {
+          "claim": "The only direct call to the PropertyId GetRootSetter overload passes a pointer produced by TryFromVar<Js::GlobalObject>, so instance is always a GlobalObject there.",
+          "kind": "source",
+          "line": 3263,
+          "path": "sources/ChakraCore-codeql-2024/lib/Runtime/Language/JavascriptOperators.cpp"
+        },
+        {
+          "claim": "The isRoot=true path is entered only through JavascriptOperators::SetRootProperty, which passes instance itself as object; SetRootProperty is a virtual overridden only on GlobalObject (GlobalObject.h:166) and ModuleRoot (ModuleRoot.h:49).",
+          "kind": "source",
+          "line": 2680,
+          "path": "sources/ChakraCore-codeql-2024/lib/Runtime/Language/JavascriptOperators.cpp"
+        },
+        {
+          "claim": "OP_SetRootProperty bytecode handler passes this->GetRootObject() as the set target, which reaches GetRootSetter only via RootObjectBase::SetRootProperty dispatch.",
+          "kind": "source",
+          "line": 4774,
+          "path": "sources/ChakraCore-codeql-2024/lib/Runtime/Language/InterpreterStackFrame.cpp"
+        },
+        {
+          "claim": "LoadRootObject returns OP_LdRoot(scriptContext) (the scriptContext global object) or GetModuleRoot(moduleID); both are RootObjectBase-derived.",
+          "kind": "source",
+          "line": 3337,
+          "path": "sources/ChakraCore-codeql-2024/lib/Runtime/Base/FunctionBody.cpp"
+        },
+        {
+          "claim": "The CREATE_ERROR macro instantiates a JavascriptError subclass (URIError) here; error-object construction flow never supplies the object as the instance argument of JavascriptOperators::GetRootSetter.",
+          "kind": "source",
+          "line": 6333,
+          "path": "sources/ChakraCore-codeql-2024/lib/Runtime/Library/JavascriptLibrary.cpp"
+        }
+      ]
+    },
+    {
+      "id": "chakracore-0145-route-0017",
+      "allocated_type": "JavascriptError",
+      "source_path": "lib/Runtime/Library/JavascriptLibrary.cpp",
+      "source_line": 6334,
+      "path_evidence": "results/chakracore/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Blocked: every dataflow path into GetRootSetter's instance parameter supplies a GlobalObject or ModuleRoot (TryFromVar<GlobalObject>-guarded direct call; virtual SetRootProperty dispatch only on RootObjectBase subclasses; OP_SetRootProperty's GetRootObject()/LoadRootObject root register). A JavascriptError allocated at JavascriptLibrary.cpp:6334 (AggregateError) has no path to become that instance argument, so the incompatible allocation and the cast cannot occur together.",
+      "evidence": [
+        {
+          "claim": "GetRootSetter specialization asserts GetTypeId(instance) == TypeIds_GlobalObject || TypeIds_ModuleRoot before the static_cast<RootObjectBase*>.",
+          "kind": "source",
+          "line": 11432,
+          "path": "sources/ChakraCore-codeql-2024/lib/Runtime/Language/JavascriptOperators.cpp"
+        },
+        {
+          "claim": "The only direct call to the PropertyId GetRootSetter overload passes a pointer produced by TryFromVar<Js::GlobalObject>, so instance is always a GlobalObject there.",
+          "kind": "source",
+          "line": 3263,
+          "path": "sources/ChakraCore-codeql-2024/lib/Runtime/Language/JavascriptOperators.cpp"
+        },
+        {
+          "claim": "The isRoot=true path is entered only through JavascriptOperators::SetRootProperty, which passes instance itself as object; SetRootProperty is a virtual overridden only on GlobalObject (GlobalObject.h:166) and ModuleRoot (ModuleRoot.h:49).",
+          "kind": "source",
+          "line": 2680,
+          "path": "sources/ChakraCore-codeql-2024/lib/Runtime/Language/JavascriptOperators.cpp"
+        },
+        {
+          "claim": "OP_SetRootProperty bytecode handler passes this->GetRootObject() as the set target, which reaches GetRootSetter only via RootObjectBase::SetRootProperty dispatch.",
+          "kind": "source",
+          "line": 4774,
+          "path": "sources/ChakraCore-codeql-2024/lib/Runtime/Language/InterpreterStackFrame.cpp"
+        },
+        {
+          "claim": "LoadRootObject returns OP_LdRoot(scriptContext) (the scriptContext global object) or GetModuleRoot(moduleID); both are RootObjectBase-derived.",
+          "kind": "source",
+          "line": 3337,
+          "path": "sources/ChakraCore-codeql-2024/lib/Runtime/Base/FunctionBody.cpp"
+        },
+        {
+          "claim": "The CREATE_ERROR macro instantiates a JavascriptError subclass (AggregateError) here; error-object construction flow never supplies the object as the instance argument of JavascriptOperators::GetRootSetter.",
+          "kind": "source",
+          "line": 6334,
+          "path": "sources/ChakraCore-codeql-2024/lib/Runtime/Library/JavascriptLibrary.cpp"
+        }
+      ]
+    },
+    {
+      "id": "chakracore-0145-route-0018",
+      "allocated_type": "JavascriptError",
+      "source_path": "lib/Runtime/Library/JavascriptLibrary.cpp",
+      "source_line": 6335,
+      "path_evidence": "results/chakracore/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Blocked: every dataflow path into GetRootSetter's instance parameter supplies a GlobalObject or ModuleRoot (TryFromVar<GlobalObject>-guarded direct call; virtual SetRootProperty dispatch only on RootObjectBase subclasses; OP_SetRootProperty's GetRootObject()/LoadRootObject root register). A JavascriptError allocated at JavascriptLibrary.cpp:6335 (WebAssemblyCompileError) has no path to become that instance argument, so the incompatible allocation and the cast cannot occur together.",
+      "evidence": [
+        {
+          "claim": "GetRootSetter specialization asserts GetTypeId(instance) == TypeIds_GlobalObject || TypeIds_ModuleRoot before the static_cast<RootObjectBase*>.",
+          "kind": "source",
+          "line": 11432,
+          "path": "sources/ChakraCore-codeql-2024/lib/Runtime/Language/JavascriptOperators.cpp"
+        },
+        {
+          "claim": "The only direct call to the PropertyId GetRootSetter overload passes a pointer produced by TryFromVar<Js::GlobalObject>, so instance is always a GlobalObject there.",
+          "kind": "source",
+          "line": 3263,
+          "path": "sources/ChakraCore-codeql-2024/lib/Runtime/Language/JavascriptOperators.cpp"
+        },
+        {
+          "claim": "The isRoot=true path is entered only through JavascriptOperators::SetRootProperty, which passes instance itself as object; SetRootProperty is a virtual overridden only on GlobalObject (GlobalObject.h:166) and ModuleRoot (ModuleRoot.h:49).",
+          "kind": "source",
+          "line": 2680,
+          "path": "sources/ChakraCore-codeql-2024/lib/Runtime/Language/JavascriptOperators.cpp"
+        },
+        {
+          "claim": "OP_SetRootProperty bytecode handler passes this->GetRootObject() as the set target, which reaches GetRootSetter only via RootObjectBase::SetRootProperty dispatch.",
+          "kind": "source",
+          "line": 4774,
+          "path": "sources/ChakraCore-codeql-2024/lib/Runtime/Language/InterpreterStackFrame.cpp"
+        },
+        {
+          "claim": "LoadRootObject returns OP_LdRoot(scriptContext) (the scriptContext global object) or GetModuleRoot(moduleID); both are RootObjectBase-derived.",
+          "kind": "source",
+          "line": 3337,
+          "path": "sources/ChakraCore-codeql-2024/lib/Runtime/Base/FunctionBody.cpp"
+        },
+        {
+          "claim": "The CREATE_ERROR macro instantiates a JavascriptError subclass (WebAssemblyCompileError) here; error-object construction flow never supplies the object as the instance argument of JavascriptOperators::GetRootSetter.",
+          "kind": "source",
+          "line": 6335,
+          "path": "sources/ChakraCore-codeql-2024/lib/Runtime/Library/JavascriptLibrary.cpp"
+        }
+      ]
+    },
+    {
+      "id": "chakracore-0145-route-0019",
+      "allocated_type": "JavascriptError",
+      "source_path": "lib/Runtime/Library/JavascriptLibrary.cpp",
+      "source_line": 6336,
+      "path_evidence": "results/chakracore/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Blocked: every dataflow path into GetRootSetter's instance parameter supplies a GlobalObject or ModuleRoot (TryFromVar<GlobalObject>-guarded direct call; virtual SetRootProperty dispatch only on RootObjectBase subclasses; OP_SetRootProperty's GetRootObject()/LoadRootObject root register). A JavascriptError allocated at JavascriptLibrary.cpp:6336 (WebAssemblyRuntimeError) has no path to become that instance argument, so the incompatible allocation and the cast cannot occur together.",
+      "evidence": [
+        {
+          "claim": "GetRootSetter specialization asserts GetTypeId(instance) == TypeIds_GlobalObject || TypeIds_ModuleRoot before the static_cast<RootObjectBase*>.",
+          "kind": "source",
+          "line": 11432,
+          "path": "sources/ChakraCore-codeql-2024/lib/Runtime/Language/JavascriptOperators.cpp"
+        },
+        {
+          "claim": "The only direct call to the PropertyId GetRootSetter overload passes a pointer produced by TryFromVar<Js::GlobalObject>, so instance is always a GlobalObject there.",
+          "kind": "source",
+          "line": 3263,
+          "path": "sources/ChakraCore-codeql-2024/lib/Runtime/Language/JavascriptOperators.cpp"
+        },
+        {
+          "claim": "The isRoot=true path is entered only through JavascriptOperators::SetRootProperty, which passes instance itself as object; SetRootProperty is a virtual overridden only on GlobalObject (GlobalObject.h:166) and ModuleRoot (ModuleRoot.h:49).",
+          "kind": "source",
+          "line": 2680,
+          "path": "sources/ChakraCore-codeql-2024/lib/Runtime/Language/JavascriptOperators.cpp"
+        },
+        {
+          "claim": "OP_SetRootProperty bytecode handler passes this->GetRootObject() as the set target, which reaches GetRootSetter only via RootObjectBase::SetRootProperty dispatch.",
+          "kind": "source",
+          "line": 4774,
+          "path": "sources/ChakraCore-codeql-2024/lib/Runtime/Language/InterpreterStackFrame.cpp"
+        },
+        {
+          "claim": "LoadRootObject returns OP_LdRoot(scriptContext) (the scriptContext global object) or GetModuleRoot(moduleID); both are RootObjectBase-derived.",
+          "kind": "source",
+          "line": 3337,
+          "path": "sources/ChakraCore-codeql-2024/lib/Runtime/Base/FunctionBody.cpp"
+        },
+        {
+          "claim": "The CREATE_ERROR macro instantiates a JavascriptError subclass (WebAssemblyRuntimeError) here; error-object construction flow never supplies the object as the instance argument of JavascriptOperators::GetRootSetter.",
+          "kind": "source",
+          "line": 6336,
+          "path": "sources/ChakraCore-codeql-2024/lib/Runtime/Library/JavascriptLibrary.cpp"
+        }
+      ]
+    },
+    {
+      "id": "chakracore-0145-route-0020",
+      "allocated_type": "JavascriptError",
+      "source_path": "lib/Runtime/Library/JavascriptLibrary.cpp",
+      "source_line": 6337,
+      "path_evidence": "results/chakracore/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Blocked: every dataflow path into GetRootSetter's instance parameter supplies a GlobalObject or ModuleRoot (TryFromVar<GlobalObject>-guarded direct call; virtual SetRootProperty dispatch only on RootObjectBase subclasses; OP_SetRootProperty's GetRootObject()/LoadRootObject root register). A JavascriptError allocated at JavascriptLibrary.cpp:6337 (WebAssemblyLinkError) has no path to become that instance argument, so the incompatible allocation and the cast cannot occur together.",
+      "evidence": [
+        {
+          "claim": "GetRootSetter specialization asserts GetTypeId(instance) == TypeIds_GlobalObject || TypeIds_ModuleRoot before the static_cast<RootObjectBase*>.",
+          "kind": "source",
+          "line": 11432,
+          "path": "sources/ChakraCore-codeql-2024/lib/Runtime/Language/JavascriptOperators.cpp"
+        },
+        {
+          "claim": "The only direct call to the PropertyId GetRootSetter overload passes a pointer produced by TryFromVar<Js::GlobalObject>, so instance is always a GlobalObject there.",
+          "kind": "source",
+          "line": 3263,
+          "path": "sources/ChakraCore-codeql-2024/lib/Runtime/Language/JavascriptOperators.cpp"
+        },
+        {
+          "claim": "The isRoot=true path is entered only through JavascriptOperators::SetRootProperty, which passes instance itself as object; SetRootProperty is a virtual overridden only on GlobalObject (GlobalObject.h:166) and ModuleRoot (ModuleRoot.h:49).",
+          "kind": "source",
+          "line": 2680,
+          "path": "sources/ChakraCore-codeql-2024/lib/Runtime/Language/JavascriptOperators.cpp"
+        },
+        {
+          "claim": "OP_SetRootProperty bytecode handler passes this->GetRootObject() as the set target, which reaches GetRootSetter only via RootObjectBase::SetRootProperty dispatch.",
+          "kind": "source",
+          "line": 4774,
+          "path": "sources/ChakraCore-codeql-2024/lib/Runtime/Language/InterpreterStackFrame.cpp"
+        },
+        {
+          "claim": "LoadRootObject returns OP_LdRoot(scriptContext) (the scriptContext global object) or GetModuleRoot(moduleID); both are RootObjectBase-derived.",
+          "kind": "source",
+          "line": 3337,
+          "path": "sources/ChakraCore-codeql-2024/lib/Runtime/Base/FunctionBody.cpp"
+        },
+        {
+          "claim": "The CREATE_ERROR macro instantiates a JavascriptError subclass (WebAssemblyLinkError) here; error-object construction flow never supplies the object as the instance argument of JavascriptOperators::GetRootSetter.",
+          "kind": "source",
+          "line": 6337,
+          "path": "sources/ChakraCore-codeql-2024/lib/Runtime/Library/JavascriptLibrary.cpp"
+        }
+      ]
+    },
+    {
+      "id": "chakracore-0145-route-0021",
+      "allocated_type": "JavascriptExternalFunction",
+      "source_path": "lib/Runtime/Library/JavascriptLibrary.cpp",
+      "source_line": 6702,
+      "path_evidence": "results/chakracore/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Blocked: every dataflow path into GetRootSetter's instance parameter supplies a GlobalObject or ModuleRoot (TryFromVar<GlobalObject>-guarded direct call; virtual SetRootProperty dispatch only on RootObjectBase subclasses; OP_SetRootProperty's GetRootObject()/LoadRootObject root register). A JavascriptExternalFunction allocated at JavascriptLibrary.cpp:6702 has no path to become that instance argument, so the incompatible allocation and the cast cannot occur together.",
+      "evidence": [
+        {
+          "claim": "GetRootSetter specialization asserts GetTypeId(instance) == TypeIds_GlobalObject || TypeIds_ModuleRoot before the static_cast<RootObjectBase*>.",
+          "kind": "source",
+          "line": 11432,
+          "path": "sources/ChakraCore-codeql-2024/lib/Runtime/Language/JavascriptOperators.cpp"
+        },
+        {
+          "claim": "The only direct call to the PropertyId GetRootSetter overload passes a pointer produced by TryFromVar<Js::GlobalObject>, so instance is always a GlobalObject there.",
+          "kind": "source",
+          "line": 3263,
+          "path": "sources/ChakraCore-codeql-2024/lib/Runtime/Language/JavascriptOperators.cpp"
+        },
+        {
+          "claim": "The isRoot=true path is entered only through JavascriptOperators::SetRootProperty, which passes instance itself as object; SetRootProperty is a virtual overridden only on GlobalObject (GlobalObject.h:166) and ModuleRoot (ModuleRoot.h:49).",
+          "kind": "source",
+          "line": 2680,
+          "path": "sources/ChakraCore-codeql-2024/lib/Runtime/Language/JavascriptOperators.cpp"
+        },
+        {
+          "claim": "OP_SetRootProperty bytecode handler passes this->GetRootObject() as the set target, which reaches GetRootSetter only via RootObjectBase::SetRootProperty dispatch.",
+          "kind": "source",
+          "line": 4774,
+          "path": "sources/ChakraCore-codeql-2024/lib/Runtime/Language/InterpreterStackFrame.cpp"
+        },
+        {
+          "claim": "LoadRootObject returns OP_LdRoot(scriptContext) (the scriptContext global object) or GetModuleRoot(moduleID); both are RootObjectBase-derived.",
+          "kind": "source",
+          "line": 3337,
+          "path": "sources/ChakraCore-codeql-2024/lib/Runtime/Base/FunctionBody.cpp"
+        },
+        {
+          "claim": "JavascriptExternalFunction is allocated here by JavascriptLibrary::CreateExternalFunction; external-function construction flow never supplies the object as the instance argument of JavascriptOperators::GetRootSetter.",
+          "kind": "source",
+          "line": 6702,
+          "path": "sources/ChakraCore-codeql-2024/lib/Runtime/Library/JavascriptLibrary.cpp"
+        }
+      ]
+    },
+    {
+      "id": "chakracore-0145-route-0022",
+      "allocated_type": "JavascriptNumberObject",
+      "source_path": "lib/Runtime/Library/JavascriptLibrary.cpp",
+      "source_line": 7046,
+      "path_evidence": "results/chakracore/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Blocked: every dataflow path into GetRootSetter's instance parameter supplies a GlobalObject or ModuleRoot (TryFromVar<GlobalObject>-guarded direct call; virtual SetRootProperty dispatch only on RootObjectBase subclasses; OP_SetRootProperty's GetRootObject()/LoadRootObject root register). A JavascriptNumberObject allocated at JavascriptLibrary.cpp:7046 has no path to become that instance argument, so the incompatible allocation and the cast cannot occur together.",
+      "evidence": [
+        {
+          "claim": "GetRootSetter specialization asserts GetTypeId(instance) == TypeIds_GlobalObject || TypeIds_ModuleRoot before the static_cast<RootObjectBase*>.",
+          "kind": "source",
+          "line": 11432,
+          "path": "sources/ChakraCore-codeql-2024/lib/Runtime/Language/JavascriptOperators.cpp"
+        },
+        {
+          "claim": "The only direct call to the PropertyId GetRootSetter overload passes a pointer produced by TryFromVar<Js::GlobalObject>, so instance is always a GlobalObject there.",
+          "kind": "source",
+          "line": 3263,
+          "path": "sources/ChakraCore-codeql-2024/lib/Runtime/Language/JavascriptOperators.cpp"
+        },
+        {
+          "claim": "The isRoot=true path is entered only through JavascriptOperators::SetRootProperty, which passes instance itself as object; SetRootProperty is a virtual overridden only on GlobalObject (GlobalObject.h:166) and ModuleRoot (ModuleRoot.h:49).",
+          "kind": "source",
+          "line": 2680,
+          "path": "sources/ChakraCore-codeql-2024/lib/Runtime/Language/JavascriptOperators.cpp"
+        },
+        {
+          "claim": "OP_SetRootProperty bytecode handler passes this->GetRootObject() as the set target, which reaches GetRootSetter only via RootObjectBase::SetRootProperty dispatch.",
+          "kind": "source",
+          "line": 4774,
+          "path": "sources/ChakraCore-codeql-2024/lib/Runtime/Language/InterpreterStackFrame.cpp"
+        },
+        {
+          "claim": "LoadRootObject returns OP_LdRoot(scriptContext) (the scriptContext global object) or GetModuleRoot(moduleID); both are RootObjectBase-derived.",
+          "kind": "source",
+          "line": 3337,
+          "path": "sources/ChakraCore-codeql-2024/lib/Runtime/Base/FunctionBody.cpp"
+        },
+        {
+          "claim": "JavascriptNumberObject is allocated here by JavascriptLibrary::CreateNumber; number-object construction flow never supplies the object as the instance argument of JavascriptOperators::GetRootSetter.",
+          "kind": "source",
+          "line": 7046,
+          "path": "sources/ChakraCore-codeql-2024/lib/Runtime/Library/JavascriptLibrary.cpp"
+        }
+      ]
+    },
+    {
+      "id": "chakracore-0145-route-0023",
+      "allocated_type": "JavascriptRegExp",
+      "source_path": "lib/Runtime/Library/JavascriptLibrary.cpp",
+      "source_line": 7070,
+      "path_evidence": "results/chakracore/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Blocked: every dataflow path into GetRootSetter's instance parameter supplies a GlobalObject or ModuleRoot (TryFromVar<GlobalObject>-guarded direct call; virtual SetRootProperty dispatch only on RootObjectBase subclasses; OP_SetRootProperty's GetRootObject()/LoadRootObject root register). A JavascriptRegExp allocated at JavascriptLibrary.cpp:7070 has no path to become that instance argument, so the incompatible allocation and the cast cannot occur together.",
+      "evidence": [
+        {
+          "claim": "GetRootSetter specialization asserts GetTypeId(instance) == TypeIds_GlobalObject || TypeIds_ModuleRoot before the static_cast<RootObjectBase*>.",
+          "kind": "source",
+          "line": 11432,
+          "path": "sources/ChakraCore-codeql-2024/lib/Runtime/Language/JavascriptOperators.cpp"
+        },
+        {
+          "claim": "The only direct call to the PropertyId GetRootSetter overload passes a pointer produced by TryFromVar<Js::GlobalObject>, so instance is always a GlobalObject there.",
+          "kind": "source",
+          "line": 3263,
+          "path": "sources/ChakraCore-codeql-2024/lib/Runtime/Language/JavascriptOperators.cpp"
+        },
+        {
+          "claim": "The isRoot=true path is entered only through JavascriptOperators::SetRootProperty, which passes instance itself as object; SetRootProperty is a virtual overridden only on GlobalObject (GlobalObject.h:166) and ModuleRoot (ModuleRoot.h:49).",
+          "kind": "source",
+          "line": 2680,
+          "path": "sources/ChakraCore-codeql-2024/lib/Runtime/Language/JavascriptOperators.cpp"
+        },
+        {
+          "claim": "OP_SetRootProperty bytecode handler passes this->GetRootObject() as the set target, which reaches GetRootSetter only via RootObjectBase::SetRootProperty dispatch.",
+          "kind": "source",
+          "line": 4774,
+          "path": "sources/ChakraCore-codeql-2024/lib/Runtime/Language/InterpreterStackFrame.cpp"
+        },
+        {
+          "claim": "LoadRootObject returns OP_LdRoot(scriptContext) (the scriptContext global object) or GetModuleRoot(moduleID); both are RootObjectBase-derived.",
+          "kind": "source",
+          "line": 3337,
+          "path": "sources/ChakraCore-codeql-2024/lib/Runtime/Base/FunctionBody.cpp"
+        },
+        {
+          "claim": "JavascriptRegExp is allocated here by JavascriptLibrary::CreateRegExp; regexp construction flow never supplies the object as the instance argument of JavascriptOperators::GetRootSetter.",
+          "kind": "source",
+          "line": 7070,
+          "path": "sources/ChakraCore-codeql-2024/lib/Runtime/Library/JavascriptLibrary.cpp"
+        }
+      ]
+    },
+    {
+      "id": "chakracore-0145-route-0024",
+      "allocated_type": "JavascriptListIterator",
+      "source_path": "lib/Runtime/Library/JavascriptLibrary.cpp",
+      "source_line": 7119,
+      "path_evidence": "results/chakracore/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Blocked: every dataflow path into GetRootSetter's instance parameter supplies a GlobalObject or ModuleRoot (TryFromVar<GlobalObject>-guarded direct call; virtual SetRootProperty dispatch only on RootObjectBase subclasses; OP_SetRootProperty's GetRootObject()/LoadRootObject root register). A JavascriptListIterator allocated at JavascriptLibrary.cpp:7119 has no path to become that instance argument, so the incompatible allocation and the cast cannot occur together.",
+      "evidence": [
+        {
+          "claim": "GetRootSetter specialization asserts GetTypeId(instance) == TypeIds_GlobalObject || TypeIds_ModuleRoot before the static_cast<RootObjectBase*>.",
+          "kind": "source",
+          "line": 11432,
+          "path": "sources/ChakraCore-codeql-2024/lib/Runtime/Language/JavascriptOperators.cpp"
+        },
+        {
+          "claim": "The only direct call to the PropertyId GetRootSetter overload passes a pointer produced by TryFromVar<Js::GlobalObject>, so instance is always a GlobalObject there.",
+          "kind": "source",
+          "line": 3263,
+          "path": "sources/ChakraCore-codeql-2024/lib/Runtime/Language/JavascriptOperators.cpp"
+        },
+        {
+          "claim": "The isRoot=true path is entered only through JavascriptOperators::SetRootProperty, which passes instance itself as object; SetRootProperty is a virtual overridden only on GlobalObject (GlobalObject.h:166) and ModuleRoot (ModuleRoot.h:49).",
+          "kind": "source",
+          "line": 2680,
+          "path": "sources/ChakraCore-codeql-2024/lib/Runtime/Language/JavascriptOperators.cpp"
+        },
+        {
+          "claim": "OP_SetRootProperty bytecode handler passes this->GetRootObject() as the set target, which reaches GetRootSetter only via RootObjectBase::SetRootProperty dispatch.",
+          "kind": "source",
+          "line": 4774,
+          "path": "sources/ChakraCore-codeql-2024/lib/Runtime/Language/InterpreterStackFrame.cpp"
+        },
+        {
+          "claim": "LoadRootObject returns OP_LdRoot(scriptContext) (the scriptContext global object) or GetModuleRoot(moduleID); both are RootObjectBase-derived.",
+          "kind": "source",
+          "line": 3337,
+          "path": "sources/ChakraCore-codeql-2024/lib/Runtime/Base/FunctionBody.cpp"
+        },
+        {
+          "claim": "JavascriptListIterator is allocated here by JavascriptLibrary::CreateListIterator; iterator construction flow never supplies the object as the instance argument of JavascriptOperators::GetRootSetter.",
+          "kind": "source",
+          "line": 7119,
+          "path": "sources/ChakraCore-codeql-2024/lib/Runtime/Library/JavascriptLibrary.cpp"
+        }
+      ]
+    },
+    {
+      "id": "chakracore-0145-route-0025",
+      "allocated_type": "PropertyString",
+      "source_path": "lib/Runtime/Library/PropertyString.cpp",
+      "source_line": 20,
+      "path_evidence": "results/chakracore/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Blocked: every dataflow path into GetRootSetter's instance parameter supplies a GlobalObject or ModuleRoot (TryFromVar<GlobalObject>-guarded direct call; virtual SetRootProperty dispatch only on RootObjectBase subclasses; OP_SetRootProperty's GetRootObject()/LoadRootObject root register). A PropertyString allocated at PropertyString.cpp:20 has no path to become that instance argument, so the incompatible allocation and the cast cannot occur together.",
+      "evidence": [
+        {
+          "claim": "GetRootSetter specialization asserts GetTypeId(instance) == TypeIds_GlobalObject || TypeIds_ModuleRoot before the static_cast<RootObjectBase*>.",
+          "kind": "source",
+          "line": 11432,
+          "path": "sources/ChakraCore-codeql-2024/lib/Runtime/Language/JavascriptOperators.cpp"
+        },
+        {
+          "claim": "The only direct call to the PropertyId GetRootSetter overload passes a pointer produced by TryFromVar<Js::GlobalObject>, so instance is always a GlobalObject there.",
+          "kind": "source",
+          "line": 3263,
+          "path": "sources/ChakraCore-codeql-2024/lib/Runtime/Language/JavascriptOperators.cpp"
+        },
+        {
+          "claim": "The isRoot=true path is entered only through JavascriptOperators::SetRootProperty, which passes instance itself as object; SetRootProperty is a virtual overridden only on GlobalObject (GlobalObject.h:166) and ModuleRoot (ModuleRoot.h:49).",
+          "kind": "source",
+          "line": 2680,
+          "path": "sources/ChakraCore-codeql-2024/lib/Runtime/Language/JavascriptOperators.cpp"
+        },
+        {
+          "claim": "OP_SetRootProperty bytecode handler passes this->GetRootObject() as the set target, which reaches GetRootSetter only via RootObjectBase::SetRootProperty dispatch.",
+          "kind": "source",
+          "line": 4774,
+          "path": "sources/ChakraCore-codeql-2024/lib/Runtime/Language/InterpreterStackFrame.cpp"
+        },
+        {
+          "claim": "LoadRootObject returns OP_LdRoot(scriptContext) (the scriptContext global object) or GetModuleRoot(moduleID); both are RootObjectBase-derived.",
+          "kind": "source",
+          "line": 3337,
+          "path": "sources/ChakraCore-codeql-2024/lib/Runtime/Base/FunctionBody.cpp"
+        },
+        {
+          "claim": "PropertyString is allocated here by PropertyString::New; string construction flow never supplies the object as the instance argument of JavascriptOperators::GetRootSetter.",
+          "kind": "source",
+          "line": 20,
+          "path": "sources/ChakraCore-codeql-2024/lib/Runtime/Library/PropertyString.cpp"
+        }
+      ]
+    },
+    {
+      "id": "chakracore-0145-route-0026",
+      "allocated_type": "SingleCharString",
+      "source_path": "lib/Runtime/Library/SingleCharString.cpp",
+      "source_line": 25,
+      "path_evidence": "results/chakracore/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Blocked: every dataflow path into GetRootSetter's instance parameter supplies a GlobalObject or ModuleRoot (TryFromVar<GlobalObject>-guarded direct call; virtual SetRootProperty dispatch only on RootObjectBase subclasses; OP_SetRootProperty's GetRootObject()/LoadRootObject root register). A SingleCharString allocated at SingleCharString.cpp:25 has no path to become that instance argument, so the incompatible allocation and the cast cannot occur together.",
+      "evidence": [
+        {
+          "claim": "GetRootSetter specialization asserts GetTypeId(instance) == TypeIds_GlobalObject || TypeIds_ModuleRoot before the static_cast<RootObjectBase*>.",
+          "kind": "source",
+          "line": 11432,
+          "path": "sources/ChakraCore-codeql-2024/lib/Runtime/Language/JavascriptOperators.cpp"
+        },
+        {
+          "claim": "The only direct call to the PropertyId GetRootSetter overload passes a pointer produced by TryFromVar<Js::GlobalObject>, so instance is always a GlobalObject there.",
+          "kind": "source",
+          "line": 3263,
+          "path": "sources/ChakraCore-codeql-2024/lib/Runtime/Language/JavascriptOperators.cpp"
+        },
+        {
+          "claim": "The isRoot=true path is entered only through JavascriptOperators::SetRootProperty, which passes instance itself as object; SetRootProperty is a virtual overridden only on GlobalObject (GlobalObject.h:166) and ModuleRoot (ModuleRoot.h:49).",
+          "kind": "source",
+          "line": 2680,
+          "path": "sources/ChakraCore-codeql-2024/lib/Runtime/Language/JavascriptOperators.cpp"
+        },
+        {
+          "claim": "OP_SetRootProperty bytecode handler passes this->GetRootObject() as the set target, which reaches GetRootSetter only via RootObjectBase::SetRootProperty dispatch.",
+          "kind": "source",
+          "line": 4774,
+          "path": "sources/ChakraCore-codeql-2024/lib/Runtime/Language/InterpreterStackFrame.cpp"
+        },
+        {
+          "claim": "LoadRootObject returns OP_LdRoot(scriptContext) (the scriptContext global object) or GetModuleRoot(moduleID); both are RootObjectBase-derived.",
+          "kind": "source",
+          "line": 3337,
+          "path": "sources/ChakraCore-codeql-2024/lib/Runtime/Base/FunctionBody.cpp"
+        },
+        {
+          "claim": "SingleCharString is allocated here by SingleCharString::New; string construction flow never supplies the object as the instance argument of JavascriptOperators::GetRootSetter.",
+          "kind": "source",
+          "line": 25,
+          "path": "sources/ChakraCore-codeql-2024/lib/Runtime/Library/SingleCharString.cpp"
+        }
+      ]
+    }
+  ],
+  "finished": true,
+  "candidate_label": "blocked",
+  "summary": "All 26 incompatible allocation-to-cast routes into the static_cast<RootObjectBase*>(instance) at JavascriptOperators.cpp:11436 are blocked by a demonstrated source invariant: the PropertyId GetRootSetter specialization is reachable only with a GlobalObject or ModuleRoot. Direct call at JavascriptOperators.cpp:3263 is guarded by TryFromVar<Js::GlobalObject>; the isRoot=true template path is entered only via virtual SetRootProperty (overridden only on GlobalObject.h:166 and ModuleRoot.h:49) and via OP_SetRootProperty, whose target comes from InterpreterStackFrame::GetRootObject() -> FunctionBody::LoadRootObject() -> OP_LdRoot(scriptContext->GetGlobalObject()) or GetModuleRoot. None of the 26 incompatible allocation types (arrays, buffers, errors, strings, regexp, iterators, etc.) can occupy that instance slot, so no runtime confirmation was required."
+}

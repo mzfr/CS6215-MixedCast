@@ -1,0 +1,230 @@
+{
+  "version": 1,
+  "candidate_id": "chakracore-0071",
+  "sink": {
+    "path": "lib/Backend/Security.cpp",
+    "line": 457,
+    "target_type": "RegOpnd"
+  },
+  "routes": [
+    {
+      "id": "chakracore-0071-route-0001",
+      "allocated_type": "SymOpnd",
+      "source_path": "lib/Backend/Opnd.cpp",
+      "source_line": 678,
+      "path_evidence": "results/chakracore/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "The cast at Security.cpp:457 casts newOpnd, which is only ever assigned from EncodeValue/EncodeAddress out-params, and both always store a freshly allocated IR::RegOpnd; a SymOpnd allocation can therefore never be the object being cast.",
+      "evidence": [
+        {
+          "claim": "In Security::EncodeOpnd the cast operand newOpnd is a local IR::RegOpnd* assigned only at lines 381, 391, and 423 from EncodeValue out-params",
+          "kind": "source",
+          "line": 357,
+          "path": "sources/ChakraCore-codeql-2024/lib/Backend/Security.cpp"
+        },
+        {
+          "claim": "Security::EncodeValue sets *pNewOpnd to a fresh IR::RegOpnd::New allocation in both the TyInt*/TyUint* branches and delegates the remaining x64 branch to EncodeAddress",
+          "kind": "source",
+          "line": 529,
+          "path": "sources/ChakraCore-codeql-2024/lib/Backend/Security.cpp"
+        },
+        {
+          "claim": "Security::EncodeAddress also assigns *pNewOpnd a freshly allocated IR::RegOpnd",
+          "kind": "source",
+          "line": 596,
+          "path": "sources/ChakraCore-codeql-2024/lib/Backend/Security.cpp"
+        },
+        {
+          "claim": "The only non-RegOpnd assignment (*pNewOpnd = nullptr) lives in the 32-bit else branch of EncodeValue, while the cast at Security.cpp:457 is compiled only under TARGET_64, so no other-typed or null newOpnd can reach the cast",
+          "kind": "source",
+          "line": 585,
+          "path": "sources/ChakraCore-codeql-2024/lib/Backend/Security.cpp"
+        }
+      ]
+    },
+    {
+      "id": "chakracore-0071-route-0002",
+      "allocated_type": "PropertySymOpnd",
+      "source_path": "lib/Backend/Opnd.cpp",
+      "source_line": 855,
+      "path_evidence": "results/chakracore/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Same invariant as the other routes: newOpnd is only ever a RegOpnd allocated inside EncodeValue/EncodeAddress, so a PropertySymOpnd allocation can never be the object cast at Security.cpp:457.",
+      "evidence": [
+        {
+          "claim": "In Security::EncodeOpnd the cast operand newOpnd is a local IR::RegOpnd* assigned only at lines 381, 391, and 423 from EncodeValue out-params",
+          "kind": "source",
+          "line": 357,
+          "path": "sources/ChakraCore-codeql-2024/lib/Backend/Security.cpp"
+        },
+        {
+          "claim": "Security::EncodeValue sets *pNewOpnd to a fresh IR::RegOpnd::New allocation in both the TyInt*/TyUint* branches and delegates the remaining x64 branch to EncodeAddress",
+          "kind": "source",
+          "line": 529,
+          "path": "sources/ChakraCore-codeql-2024/lib/Backend/Security.cpp"
+        },
+        {
+          "claim": "Security::EncodeAddress also assigns *pNewOpnd a freshly allocated IR::RegOpnd",
+          "kind": "source",
+          "line": 596,
+          "path": "sources/ChakraCore-codeql-2024/lib/Backend/Security.cpp"
+        },
+        {
+          "claim": "The only non-RegOpnd assignment (*pNewOpnd = nullptr) lives in the 32-bit else branch of EncodeValue, while the cast at Security.cpp:457 is compiled only under TARGET_64, so no other-typed or null newOpnd can reach the cast",
+          "kind": "source",
+          "line": 585,
+          "path": "sources/ChakraCore-codeql-2024/lib/Backend/Security.cpp"
+        }
+      ]
+    },
+    {
+      "id": "chakracore-0071-route-0003",
+      "allocated_type": "DiagHelperCallOpnd",
+      "source_path": "lib/Backend/Opnd.cpp",
+      "source_line": 2030,
+      "path_evidence": "results/chakracore/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Same invariant: newOpnd is only ever a RegOpnd from EncodeValue/EncodeAddress, so a DiagHelperCallOpnd allocation can never be cast at Security.cpp:457.",
+      "evidence": [
+        {
+          "claim": "In Security::EncodeOpnd the cast operand newOpnd is a local IR::RegOpnd* assigned only at lines 381, 391, and 423 from EncodeValue out-params",
+          "kind": "source",
+          "line": 357,
+          "path": "sources/ChakraCore-codeql-2024/lib/Backend/Security.cpp"
+        },
+        {
+          "claim": "Security::EncodeValue sets *pNewOpnd to a fresh IR::RegOpnd::New allocation in both the TyInt*/TyUint* branches and delegates the remaining x64 branch to EncodeAddress",
+          "kind": "source",
+          "line": 529,
+          "path": "sources/ChakraCore-codeql-2024/lib/Backend/Security.cpp"
+        },
+        {
+          "claim": "Security::EncodeAddress also assigns *pNewOpnd a freshly allocated IR::RegOpnd",
+          "kind": "source",
+          "line": 596,
+          "path": "sources/ChakraCore-codeql-2024/lib/Backend/Security.cpp"
+        },
+        {
+          "claim": "The only non-RegOpnd assignment (*pNewOpnd = nullptr) lives in the 32-bit else branch of EncodeValue, while the cast at Security.cpp:457 is compiled only under TARGET_64, so no other-typed or null newOpnd can reach the cast",
+          "kind": "source",
+          "line": 585,
+          "path": "sources/ChakraCore-codeql-2024/lib/Backend/Security.cpp"
+        }
+      ]
+    },
+    {
+      "id": "chakracore-0071-route-0004",
+      "allocated_type": "AddrOpnd",
+      "source_path": "lib/Backend/Opnd.cpp",
+      "source_line": 2118,
+      "path_evidence": "results/chakracore/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "In the OpndKindAddr case, newOpnd is overwritten by EncodeValue's out-param (a fresh RegOpnd) before the cast; the original AddrOpnd pointer is never assigned to newOpnd, so the cast cannot observe an AddrOpnd.",
+      "evidence": [
+        {
+          "claim": "In Security::EncodeOpnd the cast operand newOpnd is a local IR::RegOpnd* assigned only at lines 381, 391, and 423 from EncodeValue out-params",
+          "kind": "source",
+          "line": 357,
+          "path": "sources/ChakraCore-codeql-2024/lib/Backend/Security.cpp"
+        },
+        {
+          "claim": "Security::EncodeValue sets *pNewOpnd to a fresh IR::RegOpnd::New allocation in both the TyInt*/TyUint* branches and delegates the remaining x64 branch to EncodeAddress",
+          "kind": "source",
+          "line": 529,
+          "path": "sources/ChakraCore-codeql-2024/lib/Backend/Security.cpp"
+        },
+        {
+          "claim": "Security::EncodeAddress also assigns *pNewOpnd a freshly allocated IR::RegOpnd",
+          "kind": "source",
+          "line": 596,
+          "path": "sources/ChakraCore-codeql-2024/lib/Backend/Security.cpp"
+        },
+        {
+          "claim": "The only non-RegOpnd assignment (*pNewOpnd = nullptr) lives in the 32-bit else branch of EncodeValue, while the cast at Security.cpp:457 is compiled only under TARGET_64, so no other-typed or null newOpnd can reach the cast",
+          "kind": "source",
+          "line": 585,
+          "path": "sources/ChakraCore-codeql-2024/lib/Backend/Security.cpp"
+        }
+      ]
+    },
+    {
+      "id": "chakracore-0071-route-0005",
+      "allocated_type": "ListOpnd",
+      "source_path": "lib/Backend/Opnd.cpp",
+      "source_line": 2344,
+      "path_evidence": "results/chakracore/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "ListOpnd allocations are never assigned to newOpnd anywhere in EncodeOpnd; the cast operand is always a RegOpnd produced by EncodeValue/EncodeAddress.",
+      "evidence": [
+        {
+          "claim": "In Security::EncodeOpnd the cast operand newOpnd is a local IR::RegOpnd* assigned only at lines 381, 391, and 423 from EncodeValue out-params",
+          "kind": "source",
+          "line": 357,
+          "path": "sources/ChakraCore-codeql-2024/lib/Backend/Security.cpp"
+        },
+        {
+          "claim": "Security::EncodeValue sets *pNewOpnd to a fresh IR::RegOpnd::New allocation in both the TyInt*/TyUint* branches and delegates the remaining x64 branch to EncodeAddress",
+          "kind": "source",
+          "line": 529,
+          "path": "sources/ChakraCore-codeql-2024/lib/Backend/Security.cpp"
+        },
+        {
+          "claim": "Security::EncodeAddress also assigns *pNewOpnd a freshly allocated IR::RegOpnd",
+          "kind": "source",
+          "line": 596,
+          "path": "sources/ChakraCore-codeql-2024/lib/Backend/Security.cpp"
+        },
+        {
+          "claim": "The only non-RegOpnd assignment (*pNewOpnd = nullptr) lives in the 32-bit else branch of EncodeValue, while the cast at Security.cpp:457 is compiled only under TARGET_64, so no other-typed or null newOpnd can reach the cast",
+          "kind": "source",
+          "line": 585,
+          "path": "sources/ChakraCore-codeql-2024/lib/Backend/Security.cpp"
+        }
+      ]
+    },
+    {
+      "id": "chakracore-0071-route-0006",
+      "allocated_type": "IndirOpnd",
+      "source_path": "lib/Backend/Opnd.cpp",
+      "source_line": 2451,
+      "path_evidence": "results/chakracore/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "An IndirOpnd is handled in the OpndKindIndir case which returns true before reaching the cast; even on that path newOpnd comes only from EncodeValue and is always a RegOpnd. IndirOpnd allocations can never be the cast object.",
+      "evidence": [
+        {
+          "claim": "In Security::EncodeOpnd the cast operand newOpnd is a local IR::RegOpnd* assigned only at lines 381, 391, and 423 from EncodeValue out-params",
+          "kind": "source",
+          "line": 357,
+          "path": "sources/ChakraCore-codeql-2024/lib/Backend/Security.cpp"
+        },
+        {
+          "claim": "Security::EncodeValue sets *pNewOpnd to a fresh IR::RegOpnd::New allocation in both the TyInt*/TyUint* branches and delegates the remaining x64 branch to EncodeAddress",
+          "kind": "source",
+          "line": 529,
+          "path": "sources/ChakraCore-codeql-2024/lib/Backend/Security.cpp"
+        },
+        {
+          "claim": "Security::EncodeAddress also assigns *pNewOpnd a freshly allocated IR::RegOpnd",
+          "kind": "source",
+          "line": 596,
+          "path": "sources/ChakraCore-codeql-2024/lib/Backend/Security.cpp"
+        },
+        {
+          "claim": "The only non-RegOpnd assignment (*pNewOpnd = nullptr) lives in the 32-bit else branch of EncodeValue, while the cast at Security.cpp:457 is compiled only under TARGET_64, so no other-typed or null newOpnd can reach the cast",
+          "kind": "source",
+          "line": 585,
+          "path": "sources/ChakraCore-codeql-2024/lib/Backend/Security.cpp"
+        },
+        {
+          "claim": "The OpndKindIndir case returns true on every path (inner fast path returns true at line 412 and the case ends with return true at line 448), so control from an IndirOpnd never reaches the cast at line 457 at all",
+          "kind": "source",
+          "line": 412,
+          "path": "sources/ChakraCore-codeql-2024/lib/Backend/Security.cpp"
+        }
+      ]
+    }
+  ],
+  "finished": true,
+  "candidate_label": "blocked",
+  "summary": "All 6 incompatible routes are blocked by one invariant: the C-style RegOpnd cast at Security.cpp:457 casts the local newOpnd, which EncodeOpnd assigns only from the out-params of Security::EncodeValue/EncodeAddress (Security.cpp:381,391,423). Both of those functions always store a freshly allocated IR::RegOpnd (Security.cpp:529,596); the sole other assignment (*pNewOpnd = nullptr, Security.cpp:585) is in the 32-bit else branch while the cast is compiled only under TARGET_64. The Indir case returns before the cast. No SymOpnd/PropertySymOpnd/DiagHelperCallOpnd/AddrOpnd/ListOpnd/IndirOpnd allocation can be the cast object, so the cast is sound and CodeQL's suppression is correct."
+}

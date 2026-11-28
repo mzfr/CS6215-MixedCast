@@ -1,0 +1,209 @@
+{
+  "version": 1,
+  "candidate_id": "chakracore-0099",
+  "sink": {
+    "path": "lib/Parser/ptree.cpp",
+    "line": 48,
+    "target_type": "ParseNodeBigInt"
+  },
+  "routes": [
+    {
+      "id": "chakracore-0099-route-0001",
+      "allocated_type": "ParseNodeBlock",
+      "source_path": "lib/Parser/Parse.cpp",
+      "source_line": 1011,
+      "path_evidence": "results/chakracore/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "The only type-unguarded path to the sink cast is the bigintToRegister lambda (ByteCodeEmitter.cpp:5855), fed exclusively through EnregisterBigIntConstant whose sole call site is `case knopBigInt:` (ByteCodeGenerator.cpp:5023) in a switch on pnode->nop. A ParseNodeBlock is born with nop knopBlock (ptlist.h:140) and no code assigns knopBigInt to an existing node's nop (only retags are to knopIncPre/knopDecPre, knopProg, knopDot, knopYieldStar/knopYieldLeaf, knopArrayPattern). knopBigInt is set only in the ParseNodeBigInt constructor (ptree.cpp:360). Hence a block allocation can never satisfy the guard protecting the cast: the incompatible execution cannot be completed.",
+      "evidence": [
+        {
+          "claim": "The only caller of AsParseNodeBigInt that can receive an arbitrary parse node is the bigintToRegister.Map lambda at lines 5855-5858; the other callers (Parse.cpp:9003, 13723) are guarded by explicit pnode->nop == knopBigInt checks.",
+          "kind": "source",
+          "line": 5855,
+          "path": "sources/ChakraCore-codeql-2024/lib/Runtime/ByteCode/ByteCodeEmitter.cpp"
+        },
+        {
+          "claim": "bigintToRegister is populated only by EnregisterBigIntConstant, whose sole call site is `case knopBigInt:` at lines 5023-5024 in a switch on pnode->nop, so a node must carry nop==knopBigInt to enter the map that feeds the cast.",
+          "kind": "source",
+          "line": 5023,
+          "path": "sources/ChakraCore-codeql-2024/lib/Runtime/ByteCode/ByteCodeGenerator.cpp"
+        },
+        {
+          "claim": "The ParseNodeBigInt constructor is the only place that initializes a parse node's nop to knopBigInt.",
+          "kind": "source",
+          "line": 360,
+          "path": "sources/ChakraCore-codeql-2024/lib/Parser/ptree.cpp"
+        },
+        {
+          "claim": "grep across lib/ shows the only assignments to a parse node's nop field are knopIncPre/knopDecPre (ByteCodeEmitter.cpp:11300), knopProg (Parse.cpp:1125), knopDot (Parse.cpp:4159), knopYieldStar/knopYieldLeaf (Parse.cpp:8918/8925), and knopArrayPattern (Parse.cpp:13033); no code ever retags an existing node's nop to knopBigInt.",
+          "kind": "command"
+        },
+        {
+          "claim": "knopBlock is defined with type Block (ParseNodeBlock); block nodes are created with nop knopBlock, which is never changed to knopBigInt.",
+          "kind": "source",
+          "line": 140,
+          "path": "sources/ChakraCore-codeql-2024/lib/Parser/ptlist.h"
+        }
+      ]
+    },
+    {
+      "id": "chakracore-0099-route-0002",
+      "allocated_type": "ParseNodeSuperReference",
+      "source_path": "lib/Parser/Parse.cpp",
+      "source_line": 1106,
+      "path_evidence": "results/chakracore/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Same invariant chain as the other routes: the cast is only reachable via bigintToRegister (ByteCodeEmitter.cpp:5855), whose entries come solely from `case knopBigInt:` (ByteCodeGenerator.cpp:5023). A ParseNodeSuperReference is allocated with nop knopDot or knopIndex (Parse.cpp:1104-1106), and no code assigns knopBigInt to an existing node's nop; knopBigInt is set only by the ParseNodeBigInt constructor (ptree.cpp:360). The incompatible allocation therefore cannot co-occur with the cast.",
+      "evidence": [
+        {
+          "claim": "The only caller of AsParseNodeBigInt that can receive an arbitrary parse node is the bigintToRegister.Map lambda at lines 5855-5858; the other callers (Parse.cpp:9003, 13723) are guarded by explicit pnode->nop == knopBigInt checks.",
+          "kind": "source",
+          "line": 5855,
+          "path": "sources/ChakraCore-codeql-2024/lib/Runtime/ByteCode/ByteCodeEmitter.cpp"
+        },
+        {
+          "claim": "bigintToRegister is populated only by EnregisterBigIntConstant, whose sole call site is `case knopBigInt:` at lines 5023-5024 in a switch on pnode->nop, so a node must carry nop==knopBigInt to enter the map that feeds the cast.",
+          "kind": "source",
+          "line": 5023,
+          "path": "sources/ChakraCore-codeql-2024/lib/Runtime/ByteCode/ByteCodeGenerator.cpp"
+        },
+        {
+          "claim": "The ParseNodeBigInt constructor is the only place that initializes a parse node's nop to knopBigInt.",
+          "kind": "source",
+          "line": 360,
+          "path": "sources/ChakraCore-codeql-2024/lib/Parser/ptree.cpp"
+        },
+        {
+          "claim": "grep across lib/ shows the only assignments to a parse node's nop field are knopIncPre/knopDecPre (ByteCodeEmitter.cpp:11300), knopProg (Parse.cpp:1125), knopDot (Parse.cpp:4159), knopYieldStar/knopYieldLeaf (Parse.cpp:8918/8925), and knopArrayPattern (Parse.cpp:13033); no code ever retags an existing node's nop to knopBigInt.",
+          "kind": "command"
+        },
+        {
+          "claim": "CreateSuperReferenceNode asserts nop == knopDot || nop == knopIndex at line 1104 and allocates ParseNodeSuperReference with that nop; those nops are typed Bin in ptlist.h and are never retagged to knopBigInt anywhere in lib/.",
+          "kind": "source",
+          "line": 1104,
+          "path": "sources/ChakraCore-codeql-2024/lib/Parser/Parse.cpp"
+        }
+      ]
+    },
+    {
+      "id": "chakracore-0099-route-0003",
+      "allocated_type": "ParseNodeSuperCall",
+      "source_path": "lib/Parser/Parse.cpp",
+      "source_line": 1186,
+      "path_evidence": "results/chakracore/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Same invariant chain: the cast is only reachable via bigintToRegister (ByteCodeEmitter.cpp:5855), fed solely from `case knopBigInt:` (ByteCodeGenerator.cpp:5023). ParseNodeSuperCall is allocated with nop knopCall (Parse.cpp:1186), and no code assigns knopBigInt to an existing node's nop; knopBigInt is set only by the ParseNodeBigInt constructor (ptree.cpp:360). The incompatible allocation cannot co-occur with the cast.",
+      "evidence": [
+        {
+          "claim": "The only caller of AsParseNodeBigInt that can receive an arbitrary parse node is the bigintToRegister.Map lambda at lines 5855-5858; the other callers (Parse.cpp:9003, 13723) are guarded by explicit pnode->nop == knopBigInt checks.",
+          "kind": "source",
+          "line": 5855,
+          "path": "sources/ChakraCore-codeql-2024/lib/Runtime/ByteCode/ByteCodeEmitter.cpp"
+        },
+        {
+          "claim": "bigintToRegister is populated only by EnregisterBigIntConstant, whose sole call site is `case knopBigInt:` at lines 5023-5024 in a switch on pnode->nop, so a node must carry nop==knopBigInt to enter the map that feeds the cast.",
+          "kind": "source",
+          "line": 5023,
+          "path": "sources/ChakraCore-codeql-2024/lib/Runtime/ByteCode/ByteCodeGenerator.cpp"
+        },
+        {
+          "claim": "The ParseNodeBigInt constructor is the only place that initializes a parse node's nop to knopBigInt.",
+          "kind": "source",
+          "line": 360,
+          "path": "sources/ChakraCore-codeql-2024/lib/Parser/ptree.cpp"
+        },
+        {
+          "claim": "grep across lib/ shows the only assignments to a parse node's nop field are knopIncPre/knopDecPre (ByteCodeEmitter.cpp:11300), knopProg (Parse.cpp:1125), knopDot (Parse.cpp:4159), knopYieldStar/knopYieldLeaf (Parse.cpp:8918/8925), and knopArrayPattern (Parse.cpp:13033); no code ever retags an existing node's nop to knopBigInt.",
+          "kind": "command"
+        },
+        {
+          "claim": "CreateSuperCallNode allocates ParseNodeSuperCall with nop knopCall at line 1186; knopCall is typed Call in ptlist.h (line 81) and is never retagged to knopBigInt anywhere in lib/.",
+          "kind": "source",
+          "line": 1186,
+          "path": "sources/ChakraCore-codeql-2024/lib/Parser/Parse.cpp"
+        }
+      ]
+    },
+    {
+      "id": "chakracore-0099-route-0004",
+      "allocated_type": "ParseNodeArrLit",
+      "source_path": "lib/Parser/Parse.h",
+      "source_line": 371,
+      "path_evidence": "results/chakracore/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Same invariant chain: the cast is only reachable via bigintToRegister (ByteCodeEmitter.cpp:5855), fed solely from `case knopBigInt:` (ByteCodeGenerator.cpp:5023). ParseNodeArrLit nodes are created via StaticCreateNodeT with nop knopArray (Parse.h:371 uses OpCodeTrait<nop>::ParseNodeType with the same compile-time nop), and no code assigns knopBigInt to an existing node's nop; knopBigInt is set only by the ParseNodeBigInt constructor (ptree.cpp:360). The incompatible allocation cannot co-occur with the cast.",
+      "evidence": [
+        {
+          "claim": "The only caller of AsParseNodeBigInt that can receive an arbitrary parse node is the bigintToRegister.Map lambda at lines 5855-5858; the other callers (Parse.cpp:9003, 13723) are guarded by explicit pnode->nop == knopBigInt checks.",
+          "kind": "source",
+          "line": 5855,
+          "path": "sources/ChakraCore-codeql-2024/lib/Runtime/ByteCode/ByteCodeEmitter.cpp"
+        },
+        {
+          "claim": "bigintToRegister is populated only by EnregisterBigIntConstant, whose sole call site is `case knopBigInt:` at lines 5023-5024 in a switch on pnode->nop, so a node must carry nop==knopBigInt to enter the map that feeds the cast.",
+          "kind": "source",
+          "line": 5023,
+          "path": "sources/ChakraCore-codeql-2024/lib/Runtime/ByteCode/ByteCodeGenerator.cpp"
+        },
+        {
+          "claim": "The ParseNodeBigInt constructor is the only place that initializes a parse node's nop to knopBigInt.",
+          "kind": "source",
+          "line": 360,
+          "path": "sources/ChakraCore-codeql-2024/lib/Parser/ptree.cpp"
+        },
+        {
+          "claim": "grep across lib/ shows the only assignments to a parse node's nop field are knopIncPre/knopDecPre (ByteCodeEmitter.cpp:11300), knopProg (Parse.cpp:1125), knopDot (Parse.cpp:4159), knopYieldStar/knopYieldLeaf (Parse.cpp:8918/8925), and knopArrayPattern (Parse.cpp:13033); no code ever retags an existing node's nop to knopBigInt.",
+          "kind": "command"
+        },
+        {
+          "claim": "StaticCreateNodeT<nop> allocates `typename OpCodeTrait<nop>::ParseNodeType` with that same compile-time nop; for array/object literals nop is knopArray (typed ArrLit, ptlist.h:55) or knopObject (typed Uni, ptlist.h:56), and OpCodeTrait maps each nop to a matching node type, so an ArrLit node cannot carry knopBigInt.",
+          "kind": "source",
+          "line": 371,
+          "path": "sources/ChakraCore-codeql-2024/lib/Parser/Parse.h"
+        }
+      ]
+    },
+    {
+      "id": "chakracore-0099-route-0005",
+      "allocated_type": "ParseNodeObjLit",
+      "source_path": "lib/Parser/Parse.h",
+      "source_line": 371,
+      "path_evidence": "results/chakracore/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Same invariant chain: the cast is only reachable via bigintToRegister (ByteCodeEmitter.cpp:5855), fed solely from `case knopBigInt:` (ByteCodeGenerator.cpp:5023). ParseNodeObjLit nodes are created via StaticCreateNodeT with nop knopObject (Parse.h:371 uses OpCodeTrait<nop>::ParseNodeType with the same compile-time nop; even a hypothetical StaticCreateNodeT<knopBigInt> would allocate ParseNodeBigInt per OpCodeTrait), and no code assigns knopBigInt to an existing node's nop; knopBigInt is set only by the ParseNodeBigInt constructor (ptree.cpp:360). The incompatible allocation cannot co-occur with the cast.",
+      "evidence": [
+        {
+          "claim": "The only caller of AsParseNodeBigInt that can receive an arbitrary parse node is the bigintToRegister.Map lambda at lines 5855-5858; the other callers (Parse.cpp:9003, 13723) are guarded by explicit pnode->nop == knopBigInt checks.",
+          "kind": "source",
+          "line": 5855,
+          "path": "sources/ChakraCore-codeql-2024/lib/Runtime/ByteCode/ByteCodeEmitter.cpp"
+        },
+        {
+          "claim": "bigintToRegister is populated only by EnregisterBigIntConstant, whose sole call site is `case knopBigInt:` at lines 5023-5024 in a switch on pnode->nop, so a node must carry nop==knopBigInt to enter the map that feeds the cast.",
+          "kind": "source",
+          "line": 5023,
+          "path": "sources/ChakraCore-codeql-2024/lib/Runtime/ByteCode/ByteCodeGenerator.cpp"
+        },
+        {
+          "claim": "The ParseNodeBigInt constructor is the only place that initializes a parse node's nop to knopBigInt.",
+          "kind": "source",
+          "line": 360,
+          "path": "sources/ChakraCore-codeql-2024/lib/Parser/ptree.cpp"
+        },
+        {
+          "claim": "grep across lib/ shows the only assignments to a parse node's nop field are knopIncPre/knopDecPre (ByteCodeEmitter.cpp:11300), knopProg (Parse.cpp:1125), knopDot (Parse.cpp:4159), knopYieldStar/knopYieldLeaf (Parse.cpp:8918/8925), and knopArrayPattern (Parse.cpp:13033); no code ever retags an existing node's nop to knopBigInt.",
+          "kind": "command"
+        },
+        {
+          "claim": "StaticCreateNodeT<nop> allocates `typename OpCodeTrait<nop>::ParseNodeType` with that same compile-time nop; for object literals nop is knopObject (typed Uni, ptlist.h:56), so an ObjLit node cannot carry knopBigInt, and knopBigInt's OpCodeTrait type is BigInt anyway.",
+          "kind": "source",
+          "line": 371,
+          "path": "sources/ChakraCore-codeql-2024/lib/Parser/Parse.h"
+        }
+      ]
+    }
+  ],
+  "finished": true,
+  "candidate_label": "blocked",
+  "summary": "All 5 incompatible routes blocked by a single demonstrated invariant: the AsParseNodeBigInt cast (ptree.cpp:48) is reachable from arbitrary parse nodes only through the bigintToRegister map (ByteCodeEmitter.cpp:5855-5858), which is populated solely by `case knopBigInt:` in ByteCodeGenerator.cpp:5023-5024. Nodes of the five incompatible allocation types (ParseNodeBlock, ParseNodeSuperReference, ParseNodeSuperCall, ParseNodeArrLit, ParseNodeObjLit) are created with nops knopBlock, knopDot/knopIndex, knopCall, knopArray, knopObject respectively, and no code anywhere in lib/ assigns knopBigInt to an existing node's nop (knopBigInt is set only in the ParseNodeBigInt constructor, ptree.cpp:360). Thus nop==knopBigInt implies ParseNodeBigInt allocation, and none of the incompatible allocations can be present at the cast."
+}

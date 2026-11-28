@@ -1,0 +1,710 @@
+{
+  "version": 1,
+  "candidate_id": "scummvm-0143",
+  "sink": {
+    "path": "engines/nancy/action/puzzle/rippedletterpuzzle.cpp",
+    "line": 207,
+    "target_type": "RippedLetterPuzzleData"
+  },
+  "routes": [
+    {
+      "id": "scummvm-0143-route-0001",
+      "allocated_type": "BuildPuzzleData",
+      "source_path": "engines/nancy/puzzledata.cpp",
+      "source_line": 767,
+      "path_evidence": "results/scummvm/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "BuildPuzzleData is allocated only when makePuzzleData is called with tag 'BLDP'; the sink at rippedletterpuzzle.cpp:207 queries unique tag 'RIPL', which lazily creates and stores only RippedLetterPuzzleData (compatible allocation, puzzledata.cpp:781). No other write to _puzzleData exists, so a BuildPuzzleData instance can never be the value returned at the cast.",
+      "evidence": [
+        {
+          "claim": "makePuzzleData switch dispatches strictly on the tag argument, so each case allocates only for its own tag",
+          "kind": "source",
+          "line": 765,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/puzzledata.cpp"
+        },
+        {
+          "claim": "BuildPuzzleData::getTag() returns MKTAG('B','L','D','P'), distinct from RippedLetterPuzzleData's MKTAG('R','I','P','L') (puzzledata.h:59); all 25 tags in puzzledata.h are unique",
+          "kind": "source",
+          "line": 539,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/puzzledata.h"
+        },
+        {
+          "claim": "Scene::_puzzleData is a HashMap<uint32,PuzzleData*> whose only write is setVal(tag, makePuzzleData(tag)) at line 1833, keyed by the queried tag",
+          "kind": "source",
+          "line": 1833,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/state/scene.cpp"
+        }
+      ]
+    },
+    {
+      "id": "scummvm-0143-route-0002",
+      "allocated_type": "MirrorLightData",
+      "source_path": "engines/nancy/puzzledata.cpp",
+      "source_line": 769,
+      "path_evidence": "results/scummvm/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "MirrorLightData is allocated only for tag 'MIRL'; the sink queries unique tag 'RIPL', which can only hold RippedLetterPuzzleData (compatible allocation, puzzledata.cpp:781). The tag-keyed map makes this route impossible.",
+      "evidence": [
+        {
+          "claim": "makePuzzleData switch dispatches strictly on the tag argument, so each case allocates only for its own tag",
+          "kind": "source",
+          "line": 765,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/puzzledata.cpp"
+        },
+        {
+          "claim": "MirrorLightData::getTag() returns MKTAG('M','I','R','L'), distinct from RippedLetterPuzzleData's MKTAG('R','I','P','L') (puzzledata.h:59); all 25 tags in puzzledata.h are unique",
+          "kind": "source",
+          "line": 526,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/puzzledata.h"
+        },
+        {
+          "claim": "Scene::_puzzleData's only write is setVal(tag, makePuzzleData(tag)) at line 1833, keyed by the queried tag",
+          "kind": "source",
+          "line": 1833,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/state/scene.cpp"
+        }
+      ]
+    },
+    {
+      "id": "scummvm-0143-route-0003",
+      "allocated_type": "DrivingData",
+      "source_path": "engines/nancy/puzzledata.cpp",
+      "source_line": 771,
+      "path_evidence": "results/scummvm/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "DrivingData is allocated only for tag 'DRVG'; the sink queries unique tag 'RIPL', which can only hold RippedLetterPuzzleData (compatible allocation, puzzledata.cpp:781).",
+      "evidence": [
+        {
+          "claim": "makePuzzleData switch dispatches strictly on the tag argument, so each case allocates only for its own tag",
+          "kind": "source",
+          "line": 765,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/puzzledata.cpp"
+        },
+        {
+          "claim": "DrivingData::getTag() returns MKTAG('D','R','V','G'), distinct from RippedLetterPuzzleData's MKTAG('R','I','P','L') (puzzledata.h:59); all 25 tags in puzzledata.h are unique",
+          "kind": "source",
+          "line": 506,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/puzzledata.h"
+        },
+        {
+          "claim": "Scene::_puzzleData's only write is setVal(tag, makePuzzleData(tag)) at line 1833, keyed by the queried tag",
+          "kind": "source",
+          "line": 1833,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/state/scene.cpp"
+        }
+      ]
+    },
+    {
+      "id": "scummvm-0143-route-0004",
+      "allocated_type": "WordFindPuzzleData",
+      "source_path": "engines/nancy/puzzledata.cpp",
+      "source_line": 773,
+      "path_evidence": "results/scummvm/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "WordFindPuzzleData is allocated only for tag 'WFND'; the sink queries unique tag 'RIPL', which can only hold RippedLetterPuzzleData (compatible allocation, puzzledata.cpp:781).",
+      "evidence": [
+        {
+          "claim": "makePuzzleData switch dispatches strictly on the tag argument, so each case allocates only for its own tag",
+          "kind": "source",
+          "line": 765,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/puzzledata.cpp"
+        },
+        {
+          "claim": "WordFindPuzzleData::getTag() returns MKTAG('W','F','N','D'), distinct from RippedLetterPuzzleData's MKTAG('R','I','P','L') (puzzledata.h:59); all 25 tags in puzzledata.h are unique",
+          "kind": "source",
+          "line": 463,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/puzzledata.h"
+        },
+        {
+          "claim": "Scene::_puzzleData's only write is setVal(tag, makePuzzleData(tag)) at line 1833, keyed by the queried tag",
+          "kind": "source",
+          "line": 1833,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/state/scene.cpp"
+        }
+      ]
+    },
+    {
+      "id": "scummvm-0143-route-0005",
+      "allocated_type": "HangmanData",
+      "source_path": "engines/nancy/puzzledata.cpp",
+      "source_line": 775,
+      "path_evidence": "results/scummvm/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "HangmanData is allocated only for tag 'HANG'; the sink queries unique tag 'RIPL', which can only hold RippedLetterPuzzleData (compatible allocation, puzzledata.cpp:781).",
+      "evidence": [
+        {
+          "claim": "makePuzzleData switch dispatches strictly on the tag argument, so each case allocates only for its own tag",
+          "kind": "source",
+          "line": 765,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/puzzledata.cpp"
+        },
+        {
+          "claim": "HangmanData::getTag() returns MKTAG('H','A','N','G'), distinct from RippedLetterPuzzleData's MKTAG('R','I','P','L') (puzzledata.h:59); all 25 tags in puzzledata.h are unique",
+          "kind": "source",
+          "line": 477,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/puzzledata.h"
+        },
+        {
+          "claim": "Scene::_puzzleData's only write is setVal(tag, makePuzzleData(tag)) at line 1833, keyed by the queried tag",
+          "kind": "source",
+          "line": 1833,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/state/scene.cpp"
+        }
+      ]
+    },
+    {
+      "id": "scummvm-0143-route-0006",
+      "allocated_type": "DecoderData",
+      "source_path": "engines/nancy/puzzledata.cpp",
+      "source_line": 777,
+      "path_evidence": "results/scummvm/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "DecoderData is allocated only for tag 'DCDR'; the sink queries unique tag 'RIPL', which can only hold RippedLetterPuzzleData (compatible allocation, puzzledata.cpp:781).",
+      "evidence": [
+        {
+          "claim": "makePuzzleData switch dispatches strictly on the tag argument, so each case allocates only for its own tag",
+          "kind": "source",
+          "line": 765,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/puzzledata.cpp"
+        },
+        {
+          "claim": "DecoderData::getTag() returns MKTAG('D','C','D','R'), distinct from RippedLetterPuzzleData's MKTAG('R','I','P','L') (puzzledata.h:59); all 25 tags in puzzledata.h are unique",
+          "kind": "source",
+          "line": 490,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/puzzledata.h"
+        },
+        {
+          "claim": "Scene::_puzzleData's only write is setVal(tag, makePuzzleData(tag)) at line 1833, keyed by the queried tag",
+          "kind": "source",
+          "line": 1833,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/state/scene.cpp"
+        }
+      ]
+    },
+    {
+      "id": "scummvm-0143-route-0007",
+      "allocated_type": "SliderPuzzleData",
+      "source_path": "engines/nancy/puzzledata.cpp",
+      "source_line": 779,
+      "path_evidence": "results/scummvm/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "SliderPuzzleData is allocated only for tag 'SLID'; the sink queries unique tag 'RIPL', which can only hold RippedLetterPuzzleData (compatible allocation, puzzledata.cpp:781).",
+      "evidence": [
+        {
+          "claim": "makePuzzleData switch dispatches strictly on the tag argument, so each case allocates only for its own tag",
+          "kind": "source",
+          "line": 765,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/puzzledata.cpp"
+        },
+        {
+          "claim": "SliderPuzzleData::getTag() returns MKTAG('S','L','I','D'), distinct from RippedLetterPuzzleData's MKTAG('R','I','P','L') (puzzledata.h:59); all 25 tags in puzzledata.h are unique",
+          "kind": "source",
+          "line": 48,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/puzzledata.h"
+        },
+        {
+          "claim": "Scene::_puzzleData's only write is setVal(tag, makePuzzleData(tag)) at line 1833, keyed by the queried tag",
+          "kind": "source",
+          "line": 1833,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/state/scene.cpp"
+        }
+      ]
+    },
+    {
+      "id": "scummvm-0143-route-0008",
+      "allocated_type": "TowerPuzzleData",
+      "source_path": "engines/nancy/puzzledata.cpp",
+      "source_line": 783,
+      "path_evidence": "results/scummvm/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "TowerPuzzleData is allocated only for tag 'TOWR'; the sink queries unique tag 'RIPL', which can only hold RippedLetterPuzzleData (compatible allocation, puzzledata.cpp:781).",
+      "evidence": [
+        {
+          "claim": "makePuzzleData switch dispatches strictly on the tag argument, so each case allocates only for its own tag",
+          "kind": "source",
+          "line": 765,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/puzzledata.cpp"
+        },
+        {
+          "claim": "TowerPuzzleData::getTag() returns MKTAG('T','O','W','R'), distinct from RippedLetterPuzzleData's MKTAG('R','I','P','L') (puzzledata.h:59); all 25 tags in puzzledata.h are unique",
+          "kind": "source",
+          "line": 79,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/puzzledata.h"
+        },
+        {
+          "claim": "Scene::_puzzleData's only write is setVal(tag, makePuzzleData(tag)) at line 1833, keyed by the queried tag",
+          "kind": "source",
+          "line": 1833,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/state/scene.cpp"
+        }
+      ]
+    },
+    {
+      "id": "scummvm-0143-route-0009",
+      "allocated_type": "RiddlePuzzleData",
+      "source_path": "engines/nancy/puzzledata.cpp",
+      "source_line": 785,
+      "path_evidence": "results/scummvm/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "RiddlePuzzleData is allocated only for tag 'RIDL'; the sink queries unique tag 'RIPL', which can only hold RippedLetterPuzzleData (compatible allocation, puzzledata.cpp:781).",
+      "evidence": [
+        {
+          "claim": "makePuzzleData switch dispatches strictly on the tag argument, so each case allocates only for its own tag",
+          "kind": "source",
+          "line": 765,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/puzzledata.cpp"
+        },
+        {
+          "claim": "RiddlePuzzleData::getTag() returns MKTAG('R','I','D','L'), distinct from RippedLetterPuzzleData's MKTAG('R','I','P','L') (puzzledata.h:59); all 25 tags in puzzledata.h are unique",
+          "kind": "source",
+          "line": 90,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/puzzledata.h"
+        },
+        {
+          "claim": "Scene::_puzzleData's only write is setVal(tag, makePuzzleData(tag)) at line 1833, keyed by the queried tag",
+          "kind": "source",
+          "line": 1833,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/state/scene.cpp"
+        }
+      ]
+    },
+    {
+      "id": "scummvm-0143-route-0010",
+      "allocated_type": "SoundEqualizerPuzzleData",
+      "source_path": "engines/nancy/puzzledata.cpp",
+      "source_line": 787,
+      "path_evidence": "results/scummvm/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "SoundEqualizerPuzzleData is allocated only for tag 'SEQL'; the sink queries unique tag 'RIPL', which can only hold RippedLetterPuzzleData (compatible allocation, puzzledata.cpp:781).",
+      "evidence": [
+        {
+          "claim": "makePuzzleData switch dispatches strictly on the tag argument, so each case allocates only for its own tag",
+          "kind": "source",
+          "line": 765,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/puzzledata.cpp"
+        },
+        {
+          "claim": "SoundEqualizerPuzzleData::getTag() returns MKTAG('S','E','Q','L'), distinct from RippedLetterPuzzleData's MKTAG('R','I','P','L') (puzzledata.h:59); all 25 tags in puzzledata.h are unique",
+          "kind": "source",
+          "line": 101,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/puzzledata.h"
+        },
+        {
+          "claim": "Scene::_puzzleData's only write is setVal(tag, makePuzzleData(tag)) at line 1833, keyed by the queried tag",
+          "kind": "source",
+          "line": 1833,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/state/scene.cpp"
+        }
+      ]
+    },
+    {
+      "id": "scummvm-0143-route-0011",
+      "allocated_type": "AssemblyPuzzleData",
+      "source_path": "engines/nancy/puzzledata.cpp",
+      "source_line": 789,
+      "path_evidence": "results/scummvm/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "AssemblyPuzzleData is allocated only for tag 'ASMB'; the sink queries unique tag 'RIPL', which can only hold RippedLetterPuzzleData (compatible allocation, puzzledata.cpp:781).",
+      "evidence": [
+        {
+          "claim": "makePuzzleData switch dispatches strictly on the tag argument, so each case allocates only for its own tag",
+          "kind": "source",
+          "line": 765,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/puzzledata.cpp"
+        },
+        {
+          "claim": "AssemblyPuzzleData::getTag() returns MKTAG('A','S','M','B'), distinct from RippedLetterPuzzleData's MKTAG('R','I','P','L') (puzzledata.h:59); all 25 tags in puzzledata.h are unique",
+          "kind": "source",
+          "line": 118,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/puzzledata.h"
+        },
+        {
+          "claim": "Scene::_puzzleData's only write is setVal(tag, makePuzzleData(tag)) at line 1833, keyed by the queried tag",
+          "kind": "source",
+          "line": 1833,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/state/scene.cpp"
+        }
+      ]
+    },
+    {
+      "id": "scummvm-0143-route-0012",
+      "allocated_type": "QuizPuzzleData",
+      "source_path": "engines/nancy/puzzledata.cpp",
+      "source_line": 791,
+      "path_evidence": "results/scummvm/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "QuizPuzzleData is allocated only for tag 'QUIZ'; the sink queries unique tag 'RIPL', which can only hold RippedLetterPuzzleData (compatible allocation, puzzledata.cpp:781).",
+      "evidence": [
+        {
+          "claim": "makePuzzleData switch dispatches strictly on the tag argument, so each case allocates only for its own tag",
+          "kind": "source",
+          "line": 765,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/puzzledata.cpp"
+        },
+        {
+          "claim": "QuizPuzzleData::getTag() returns MKTAG('Q','U','I','Z'), distinct from RippedLetterPuzzleData's MKTAG('R','I','P','L') (puzzledata.h:59); all 25 tags in puzzledata.h are unique",
+          "kind": "source",
+          "line": 176,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/puzzledata.h"
+        },
+        {
+          "claim": "Scene::_puzzleData's only write is setVal(tag, makePuzzleData(tag)) at line 1833, keyed by the queried tag",
+          "kind": "source",
+          "line": 1833,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/state/scene.cpp"
+        }
+      ]
+    },
+    {
+      "id": "scummvm-0143-route-0013",
+      "allocated_type": "BeadPuzzleData",
+      "source_path": "engines/nancy/puzzledata.cpp",
+      "source_line": 793,
+      "path_evidence": "results/scummvm/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "BeadPuzzleData is allocated only for tag 'BEAD'; the sink queries unique tag 'RIPL', which can only hold RippedLetterPuzzleData (compatible allocation, puzzledata.cpp:781).",
+      "evidence": [
+        {
+          "claim": "makePuzzleData switch dispatches strictly on the tag argument, so each case allocates only for its own tag",
+          "kind": "source",
+          "line": 765,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/puzzledata.cpp"
+        },
+        {
+          "claim": "BeadPuzzleData::getTag() returns MKTAG('B','E','A','D'), distinct from RippedLetterPuzzleData's MKTAG('R','I','P','L') (puzzledata.h:59); all 25 tags in puzzledata.h are unique",
+          "kind": "source",
+          "line": 126,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/puzzledata.h"
+        },
+        {
+          "claim": "Scene::_puzzleData's only write is setVal(tag, makePuzzleData(tag)) at line 1833, keyed by the queried tag",
+          "kind": "source",
+          "line": 1833,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/state/scene.cpp"
+        }
+      ]
+    },
+    {
+      "id": "scummvm-0143-route-0014",
+      "allocated_type": "SortPuzzleData",
+      "source_path": "engines/nancy/puzzledata.cpp",
+      "source_line": 795,
+      "path_evidence": "results/scummvm/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "SortPuzzleData is allocated only for tag 'SORT'; the sink queries unique tag 'RIPL', which can only hold RippedLetterPuzzleData (compatible allocation, puzzledata.cpp:781).",
+      "evidence": [
+        {
+          "claim": "makePuzzleData switch dispatches strictly on the tag argument, so each case allocates only for its own tag",
+          "kind": "source",
+          "line": 765,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/puzzledata.cpp"
+        },
+        {
+          "claim": "SortPuzzleData::getTag() returns MKTAG('S','O','R','T'), distinct from RippedLetterPuzzleData's MKTAG('R','I','P','L') (puzzledata.h:59); all 25 tags in puzzledata.h are unique",
+          "kind": "source",
+          "line": 139,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/puzzledata.h"
+        },
+        {
+          "claim": "Scene::_puzzleData's only write is setVal(tag, makePuzzleData(tag)) at line 1833, keyed by the queried tag",
+          "kind": "source",
+          "line": 1833,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/state/scene.cpp"
+        }
+      ]
+    },
+    {
+      "id": "scummvm-0143-route-0015",
+      "allocated_type": "MagnetMazePuzzleData",
+      "source_path": "engines/nancy/puzzledata.cpp",
+      "source_line": 797,
+      "path_evidence": "results/scummvm/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "MagnetMazePuzzleData is allocated only for tag 'MMAZ'; the sink queries unique tag 'RIPL', which can only hold RippedLetterPuzzleData (compatible allocation, puzzledata.cpp:781).",
+      "evidence": [
+        {
+          "claim": "makePuzzleData switch dispatches strictly on the tag argument, so each case allocates only for its own tag",
+          "kind": "source",
+          "line": 765,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/puzzledata.cpp"
+        },
+        {
+          "claim": "MagnetMazePuzzleData::getTag() returns MKTAG('M','M','A','Z'), distinct from RippedLetterPuzzleData's MKTAG('R','I','P','L') (puzzledata.h:59); all 25 tags in puzzledata.h are unique",
+          "kind": "source",
+          "line": 153,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/puzzledata.h"
+        },
+        {
+          "claim": "Scene::_puzzleData's only write is setVal(tag, makePuzzleData(tag)) at line 1833, keyed by the queried tag",
+          "kind": "source",
+          "line": 1833,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/state/scene.cpp"
+        }
+      ]
+    },
+    {
+      "id": "scummvm-0143-route-0016",
+      "allocated_type": "GridMapPuzzleData",
+      "source_path": "engines/nancy/puzzledata.cpp",
+      "source_line": 799,
+      "path_evidence": "results/scummvm/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "GridMapPuzzleData is allocated only for tag 'GMAP'; the sink queries unique tag 'RIPL', which can only hold RippedLetterPuzzleData (compatible allocation, puzzledata.cpp:781).",
+      "evidence": [
+        {
+          "claim": "makePuzzleData switch dispatches strictly on the tag argument, so each case allocates only for its own tag",
+          "kind": "source",
+          "line": 765,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/puzzledata.cpp"
+        },
+        {
+          "claim": "GridMapPuzzleData::getTag() returns MKTAG('G','M','A','P'), distinct from RippedLetterPuzzleData's MKTAG('R','I','P','L') (puzzledata.h:59); all 25 tags in puzzledata.h are unique",
+          "kind": "source",
+          "line": 166,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/puzzledata.h"
+        },
+        {
+          "claim": "Scene::_puzzleData's only write is setVal(tag, makePuzzleData(tag)) at line 1833, keyed by the queried tag",
+          "kind": "source",
+          "line": 1833,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/state/scene.cpp"
+        }
+      ]
+    },
+    {
+      "id": "scummvm-0143-route-0017",
+      "allocated_type": "JournalData",
+      "source_path": "engines/nancy/puzzledata.cpp",
+      "source_line": 801,
+      "path_evidence": "results/scummvm/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "JournalData is allocated only for tag 'JOUR'; the sink queries unique tag 'RIPL', which can only hold RippedLetterPuzzleData (compatible allocation, puzzledata.cpp:781).",
+      "evidence": [
+        {
+          "claim": "makePuzzleData switch dispatches strictly on the tag argument, so each case allocates only for its own tag",
+          "kind": "source",
+          "line": 765,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/puzzledata.cpp"
+        },
+        {
+          "claim": "JournalData::getTag() returns MKTAG('J','O','U','R'), distinct from RippedLetterPuzzleData's MKTAG('R','I','P','L') (puzzledata.h:59); all 25 tags in puzzledata.h are unique",
+          "kind": "source",
+          "line": 199,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/puzzledata.h"
+        },
+        {
+          "claim": "Scene::_puzzleData's only write is setVal(tag, makePuzzleData(tag)) at line 1833, keyed by the queried tag",
+          "kind": "source",
+          "line": 1833,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/state/scene.cpp"
+        }
+      ]
+    },
+    {
+      "id": "scummvm-0143-route-0018",
+      "allocated_type": "TableData",
+      "source_path": "engines/nancy/puzzledata.cpp",
+      "source_line": 803,
+      "path_evidence": "results/scummvm/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "TableData is allocated only for tag 'TABL'; the sink queries unique tag 'RIPL', which can only hold RippedLetterPuzzleData (compatible allocation, puzzledata.cpp:781).",
+      "evidence": [
+        {
+          "claim": "makePuzzleData switch dispatches strictly on the tag argument, so each case allocates only for its own tag",
+          "kind": "source",
+          "line": 765,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/puzzledata.cpp"
+        },
+        {
+          "claim": "TableData::getTag() returns MKTAG('T','A','B','L'), distinct from RippedLetterPuzzleData's MKTAG('R','I','P','L') (puzzledata.h:59); all 25 tags in puzzledata.h are unique",
+          "kind": "source",
+          "line": 227,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/puzzledata.h"
+        },
+        {
+          "claim": "Scene::_puzzleData's only write is setVal(tag, makePuzzleData(tag)) at line 1833, keyed by the queried tag",
+          "kind": "source",
+          "line": 1833,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/state/scene.cpp"
+        }
+      ]
+    },
+    {
+      "id": "scummvm-0143-route-0019",
+      "allocated_type": "CellPhoneData",
+      "source_path": "engines/nancy/puzzledata.cpp",
+      "source_line": 805,
+      "path_evidence": "results/scummvm/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "CellPhoneData is allocated only for tag 'CELL'; the sink queries unique tag 'RIPL', which can only hold RippedLetterPuzzleData (compatible allocation, puzzledata.cpp:781).",
+      "evidence": [
+        {
+          "claim": "makePuzzleData switch dispatches strictly on the tag argument, so each case allocates only for its own tag",
+          "kind": "source",
+          "line": 765,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/puzzledata.cpp"
+        },
+        {
+          "claim": "CellPhoneData::getTag() returns MKTAG('C','E','L','L'), distinct from RippedLetterPuzzleData's MKTAG('R','I','P','L') (puzzledata.h:59); all 25 tags in puzzledata.h are unique",
+          "kind": "source",
+          "line": 262,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/puzzledata.h"
+        },
+        {
+          "claim": "Scene::_puzzleData's only write is setVal(tag, makePuzzleData(tag)) at line 1833, keyed by the queried tag",
+          "kind": "source",
+          "line": 1833,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/state/scene.cpp"
+        }
+      ]
+    },
+    {
+      "id": "scummvm-0143-route-0020",
+      "allocated_type": "CellPhonePictureData",
+      "source_path": "engines/nancy/puzzledata.cpp",
+      "source_line": 807,
+      "path_evidence": "results/scummvm/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "CellPhonePictureData is allocated only for tag 'CPIC'; the sink queries unique tag 'RIPL', which can only hold RippedLetterPuzzleData (compatible allocation, puzzledata.cpp:781).",
+      "evidence": [
+        {
+          "claim": "makePuzzleData switch dispatches strictly on the tag argument, so each case allocates only for its own tag",
+          "kind": "source",
+          "line": 765,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/puzzledata.cpp"
+        },
+        {
+          "claim": "CellPhonePictureData::getTag() returns MKTAG('C','P','I','C'), distinct from RippedLetterPuzzleData's MKTAG('R','I','P','L') (puzzledata.h:59); all 25 tags in puzzledata.h are unique",
+          "kind": "source",
+          "line": 313,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/puzzledata.h"
+        },
+        {
+          "claim": "Scene::_puzzleData's only write is setVal(tag, makePuzzleData(tag)) at line 1833, keyed by the queried tag",
+          "kind": "source",
+          "line": 1833,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/state/scene.cpp"
+        }
+      ]
+    },
+    {
+      "id": "scummvm-0143-route-0021",
+      "allocated_type": "TimerData",
+      "source_path": "engines/nancy/puzzledata.cpp",
+      "source_line": 809,
+      "path_evidence": "results/scummvm/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "TimerData is allocated only for tag 'TMRS'; the sink queries unique tag 'RIPL', which can only hold RippedLetterPuzzleData (compatible allocation, puzzledata.cpp:781).",
+      "evidence": [
+        {
+          "claim": "makePuzzleData switch dispatches strictly on the tag argument, so each case allocates only for its own tag",
+          "kind": "source",
+          "line": 765,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/puzzledata.cpp"
+        },
+        {
+          "claim": "TimerData::getTag() returns MKTAG('T','M','R','S'), distinct from RippedLetterPuzzleData's MKTAG('R','I','P','L') (puzzledata.h:59); all 25 tags in puzzledata.h are unique",
+          "kind": "source",
+          "line": 368,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/puzzledata.h"
+        },
+        {
+          "claim": "Scene::_puzzleData's only write is setVal(tag, makePuzzleData(tag)) at line 1833, keyed by the queried tag",
+          "kind": "source",
+          "line": 1833,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/state/scene.cpp"
+        }
+      ]
+    },
+    {
+      "id": "scummvm-0143-route-0022",
+      "allocated_type": "UIResourceData",
+      "source_path": "engines/nancy/puzzledata.cpp",
+      "source_line": 811,
+      "path_evidence": "results/scummvm/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "UIResourceData is allocated only for tag 'URES'; the sink queries unique tag 'RIPL', which can only hold RippedLetterPuzzleData (compatible allocation, puzzledata.cpp:781).",
+      "evidence": [
+        {
+          "claim": "makePuzzleData switch dispatches strictly on the tag argument, so each case allocates only for its own tag",
+          "kind": "source",
+          "line": 765,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/puzzledata.cpp"
+        },
+        {
+          "claim": "UIResourceData::getTag() returns MKTAG('U','R','E','S'), distinct from RippedLetterPuzzleData's MKTAG('R','I','P','L') (puzzledata.h:59); all 25 tags in puzzledata.h are unique",
+          "kind": "source",
+          "line": 381,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/puzzledata.h"
+        },
+        {
+          "claim": "Scene::_puzzleData's only write is setVal(tag, makePuzzleData(tag)) at line 1833, keyed by the queried tag",
+          "kind": "source",
+          "line": 1833,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/state/scene.cpp"
+        }
+      ]
+    },
+    {
+      "id": "scummvm-0143-route-0023",
+      "allocated_type": "TaskbarData",
+      "source_path": "engines/nancy/puzzledata.cpp",
+      "source_line": 813,
+      "path_evidence": "results/scummvm/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "TaskbarData is allocated only for tag 'TSKB'; the sink queries unique tag 'RIPL', which can only hold RippedLetterPuzzleData (compatible allocation, puzzledata.cpp:781).",
+      "evidence": [
+        {
+          "claim": "makePuzzleData switch dispatches strictly on the tag argument, so each case allocates only for its own tag",
+          "kind": "source",
+          "line": 765,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/puzzledata.cpp"
+        },
+        {
+          "claim": "TaskbarData::getTag() returns MKTAG('T','S','K','B'), distinct from RippedLetterPuzzleData's MKTAG('R','I','P','L') (puzzledata.h:59); all 25 tags in puzzledata.h are unique",
+          "kind": "source",
+          "line": 415,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/puzzledata.h"
+        },
+        {
+          "claim": "Scene::_puzzleData's only write is setVal(tag, makePuzzleData(tag)) at line 1833, keyed by the queried tag",
+          "kind": "source",
+          "line": 1833,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/state/scene.cpp"
+        }
+      ]
+    },
+    {
+      "id": "scummvm-0143-route-0024",
+      "allocated_type": "PlayerCharacterData",
+      "source_path": "engines/nancy/puzzledata.cpp",
+      "source_line": 815,
+      "path_evidence": "results/scummvm/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "PlayerCharacterData is allocated only for tag 'PCHR'; the sink queries unique tag 'RIPL', which can only hold RippedLetterPuzzleData (compatible allocation, puzzledata.cpp:781).",
+      "evidence": [
+        {
+          "claim": "makePuzzleData switch dispatches strictly on the tag argument, so each case allocates only for its own tag",
+          "kind": "source",
+          "line": 765,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/puzzledata.cpp"
+        },
+        {
+          "claim": "PlayerCharacterData::getTag() returns MKTAG('P','C','H','R'), distinct from RippedLetterPuzzleData's MKTAG('R','I','P','L') (puzzledata.h:59); all 25 tags in puzzledata.h are unique",
+          "kind": "source",
+          "line": 442,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/puzzledata.h"
+        },
+        {
+          "claim": "Scene::_puzzleData's only write is setVal(tag, makePuzzleData(tag)) at line 1833, keyed by the queried tag",
+          "kind": "source",
+          "line": 1833,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/state/scene.cpp"
+        }
+      ]
+    }
+  ],
+  "finished": true,
+  "candidate_label": "blocked",
+  "summary": "All 24 incompatible allocation-to-cast routes for scummvm-0143 are blocked by tag-keyed dispatch. The sink cast at engines/nancy/action/puzzle/rippedletterpuzzle.cpp:207 queries NancySceneState.getPuzzleData(RippedLetterPuzzleData::getTag()); Scene::getPuzzleData (engines/nancy/state/scene.cpp:1824-1836) lazily allocates via makePuzzleData(tag) and stores the result in _puzzleData keyed by the exact tag queried — the only write to the map (scene.cpp:1833). makePuzzleData (engines/nancy/puzzledata.cpp:764-816) allocates each incompatible type only under its own distinct tag constant; every one of the 25 getTag() constants in engines/nancy/puzzledata.h is a unique MKTAG, including RippedLetterPuzzleData's 'RIPL' (puzzledata.h:59) versus e.g. BuildPuzzleData's 'BLDP' (puzzledata.h:539). Therefore the map value for tag 'RIPL' can only ever be a RippedLetterPuzzleData (the compatible allocation at puzzledata.cpp:781), and no incompatible type can reach the cast. Dynamic confirmation was unnecessary since the blocking invariant is a source-level uniqueness proof."
+}

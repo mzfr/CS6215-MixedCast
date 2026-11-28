@@ -1,0 +1,565 @@
+{
+  "version": 1,
+  "candidate_id": "scummvm-0252",
+  "sink": {
+    "path": "video/video_decoder.cpp",
+    "line": 826,
+    "target_type": "AudioTrack"
+  },
+  "routes": [
+    {
+      "id": "scummvm-0252-route-0001",
+      "allocated_type": "CfoVideoTrack",
+      "source_path": "engines/chewy/video/cfo_decoder.cpp",
+      "source_line": 73,
+      "path_evidence": "results/scummvm/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "The sink cast at video/video_decoder.cpp:826 is guarded by `if (track->getTrackType() == Track::kTrackTypeAudio)` using virtual dispatch. CfoVideoTrack derives from Video::FlicDecoder::FlicVideoTrack -> VideoTrack; VideoTrack::getTrackType() returns kTrackTypeVideo and no class in the CfoVideoTrack hierarchy overrides getTrackType. The guard is therefore never true for a CfoVideoTrack allocation and the (AudioTrack*)cast at line 826 cannot execute on this route.",
+      "evidence": [
+        {
+          "claim": "The cast at the sink is guarded by a virtual type check: `if (track->getTrackType() == Track::kTrackTypeAudio)` immediately precedes the (AudioTrack*)track casts, so the cast body runs only for tracks whose dynamic getTrackType() returns kTrackTypeAudio.",
+          "kind": "source",
+          "line": 824,
+          "path": "agent/runs/final-corrected-497-glm/workspaces/scummvm-0252/src/work/replacement2/sources/scummvm/video/video_decoder.cpp"
+        },
+        {
+          "claim": "CfoVideoTrack derives from Video::FlicDecoder::FlicVideoTrack and does not override getTrackType anywhere in its hierarchy (grep of engines/chewy/video shows no getTrackType override).",
+          "kind": "source",
+          "line": 46,
+          "path": "agent/runs/final-corrected-497-glm/workspaces/scummvm-0252/src/work/replacement2/sources/scummvm/engines/chewy/video/cfo_decoder.h"
+        },
+        {
+          "claim": "FlicDecoder::FlicVideoTrack derives from VideoTrack, whose getTrackType() override returns kTrackTypeVideo (video_decoder.h line 621), so every CfoVideoTrack allocation reports kTrackTypeVideo at the sink guard.",
+          "kind": "source",
+          "line": 62,
+          "path": "agent/runs/final-corrected-497-glm/workspaces/scummvm-0252/src/work/replacement2/sources/scummvm/video/flic_decoder.h"
+        }
+      ]
+    },
+    {
+      "id": "scummvm-0252-route-0002",
+      "allocated_type": "VQAVideoTrack",
+      "source_path": "engines/kyra/graphics/vqa.cpp",
+      "source_line": 162,
+      "path_evidence": "results/scummvm/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "VQAVideoTrack : FixedRateVideoTrack -> VideoTrack; inherits getTrackType() returning kTrackTypeVideo with no override anywhere in the hierarchy, so the kTrackTypeAudio guard at video_decoder.cpp:824 is never true and the (AudioTrack*) cast at 826 cannot execute for this allocation.",
+      "evidence": [
+        {
+          "claim": "The sink cast at video/video_decoder.cpp:826 is guarded by `if (track->getTrackType() == Track::kTrackTypeAudio)` (virtual dispatch), so the (AudioTrack*) casts run only for tracks reporting kTrackTypeAudio.",
+          "kind": "source",
+          "line": 824,
+          "path": "agent/runs/final-corrected-497-glm/workspaces/scummvm-0252/src/work/replacement2/sources/scummvm/video/video_decoder.cpp"
+        },
+        {
+          "claim": "VQAVideoTrack derives from FixedRateVideoTrack and does not override getTrackType (no getTrackType in engines/kyra/graphics/vqa.h).",
+          "kind": "source",
+          "line": 96,
+          "path": "agent/runs/final-corrected-497-glm/workspaces/scummvm-0252/src/work/replacement2/sources/scummvm/engines/kyra/graphics/vqa.h"
+        },
+        {
+          "claim": "FixedRateVideoTrack derives from VideoTrack and VideoTrack::getTrackType() returns kTrackTypeVideo (video_decoder.h:621), so VQAVideoTrack allocations always fail the kTrackTypeAudio guard at the sink.",
+          "kind": "source",
+          "line": 734,
+          "path": "agent/runs/final-corrected-497-glm/workspaces/scummvm-0252/src/work/replacement2/sources/scummvm/video/video_decoder.h"
+        }
+      ]
+    },
+    {
+      "id": "scummvm-0252-route-0003",
+      "allocated_type": "AVFVideoTrack",
+      "source_path": "engines/nancy/video.cpp",
+      "source_line": 106,
+      "path_evidence": "results/scummvm/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "AVFVideoTrack : FixedRateVideoTrack -> VideoTrack; inherits getTrackType() returning kTrackTypeVideo with no override, so the kTrackTypeAudio guard at video_decoder.cpp:824 is never true for an AVFVideoTrack allocation and the cast at 826 cannot execute.",
+      "evidence": [
+        {
+          "claim": "The sink cast at video/video_decoder.cpp:826 is guarded by `if (track->getTrackType() == Track::kTrackTypeAudio)` (virtual dispatch), so the (AudioTrack*) casts run only for tracks reporting kTrackTypeAudio.",
+          "kind": "source",
+          "line": 824,
+          "path": "agent/runs/final-corrected-497-glm/workspaces/scummvm-0252/src/work/replacement2/sources/scummvm/video/video_decoder.cpp"
+        },
+        {
+          "claim": "AVFVideoTrack derives from FixedRateVideoTrack and does not override getTrackType (no getTrackType in engines/nancy/video.h).",
+          "kind": "source",
+          "line": 56,
+          "path": "agent/runs/final-corrected-497-glm/workspaces/scummvm-0252/src/work/replacement2/sources/scummvm/engines/nancy/video.h"
+        },
+        {
+          "claim": "FixedRateVideoTrack derives from VideoTrack and VideoTrack::getTrackType() returns kTrackTypeVideo (video_decoder.h:621).",
+          "kind": "source",
+          "line": 734,
+          "path": "agent/runs/final-corrected-497-glm/workspaces/scummvm-0252/src/work/replacement2/sources/scummvm/video/video_decoder.h"
+        }
+      ]
+    },
+    {
+      "id": "scummvm-0252-route-0004",
+      "allocated_type": "FlicVideoTrack",
+      "source_path": "engines/petka/flc.cpp",
+      "source_line": 59,
+      "path_evidence": "results/scummvm/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Petka FlicVideoTrack : Video::FlicDecoder::FlicVideoTrack -> VideoTrack; inherits kTrackTypeVideo with no override, so the sink guard at video_decoder.cpp:824 is never true and the (AudioTrack*) cast cannot execute.",
+      "evidence": [
+        {
+          "claim": "The sink cast at video/video_decoder.cpp:826 is guarded by `if (track->getTrackType() == Track::kTrackTypeAudio)` (virtual dispatch).",
+          "kind": "source",
+          "line": 824,
+          "path": "agent/runs/final-corrected-497-glm/workspaces/scummvm-0252/src/work/replacement2/sources/scummvm/video/video_decoder.cpp"
+        },
+        {
+          "claim": "Petka FlicVideoTrack derives from Video::FlicDecoder::FlicVideoTrack and does not override getTrackType (no getTrackType in engines/petka/flc.h).",
+          "kind": "source",
+          "line": 42,
+          "path": "agent/runs/final-corrected-497-glm/workspaces/scummvm-0252/src/work/replacement2/sources/scummvm/engines/petka/flc.h"
+        },
+        {
+          "claim": "FlicDecoder::FlicVideoTrack derives from VideoTrack whose getTrackType() returns kTrackTypeVideo (flic_decoder.h:62, video_decoder.h:621).",
+          "kind": "source",
+          "line": 62,
+          "path": "agent/runs/final-corrected-497-glm/workspaces/scummvm-0252/src/work/replacement2/sources/scummvm/video/flic_decoder.h"
+        }
+      ]
+    },
+    {
+      "id": "scummvm-0252-route-0005",
+      "allocated_type": "CelVideoTrack",
+      "source_path": "engines/pink/cel_decoder.cpp",
+      "source_line": 53,
+      "path_evidence": "results/scummvm/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Pink CelVideoTrack : Video::FlicVideoTrack -> VideoTrack; inherits kTrackTypeVideo with no override, so the sink guard at video_decoder.cpp:824 is never true and the (AudioTrack*) cast cannot execute.",
+      "evidence": [
+        {
+          "claim": "The sink cast at video/video_decoder.cpp:826 is guarded by `if (track->getTrackType() == Track::kTrackTypeAudio)` (virtual dispatch).",
+          "kind": "source",
+          "line": 824,
+          "path": "agent/runs/final-corrected-497-glm/workspaces/scummvm-0252/src/work/replacement2/sources/scummvm/video/video_decoder.cpp"
+        },
+        {
+          "claim": "Pink CelVideoTrack (namespace Pink, cel_decoder.h) derives from Video::FlicVideoTrack (video/flic_decoder.h) via the file's include of video/flic_decoder.h, and does not override getTrackType.",
+          "kind": "source",
+          "line": 42,
+          "path": "agent/runs/final-corrected-497-glm/workspaces/scummvm-0252/src/work/replacement2/sources/scummvm/engines/pink/cel_decoder.h"
+        },
+        {
+          "claim": "Video::FlicVideoTrack derives from VideoTrack whose getTrackType() returns kTrackTypeVideo (flic_decoder.h:62, video_decoder.h:621).",
+          "kind": "source",
+          "line": 62,
+          "path": "agent/runs/final-corrected-497-glm/workspaces/scummvm-0252/src/work/replacement2/sources/scummvm/video/flic_decoder.h"
+        }
+      ]
+    },
+    {
+      "id": "scummvm-0252-route-0006",
+      "allocated_type": "SEQVideoTrack",
+      "source_path": "engines/sci/video/seq_decoder.cpp",
+      "source_line": 53,
+      "path_evidence": "results/scummvm/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "SEQVideoTrack : FixedRateVideoTrack -> VideoTrack; inherits kTrackTypeVideo with no override, so the sink guard at video_decoder.cpp:824 is never true and the (AudioTrack*) cast cannot execute.",
+      "evidence": [
+        {
+          "claim": "The sink cast at video/video_decoder.cpp:826 is guarded by `if (track->getTrackType() == Track::kTrackTypeAudio)` (virtual dispatch).",
+          "kind": "source",
+          "line": 824,
+          "path": "agent/runs/final-corrected-497-glm/workspaces/scummvm-0252/src/work/replacement2/sources/scummvm/video/video_decoder.cpp"
+        },
+        {
+          "claim": "SEQVideoTrack derives from FixedRateVideoTrack and does not override getTrackType (no getTrackType in engines/sci/video/seq_decoder.h).",
+          "kind": "source",
+          "line": 50,
+          "path": "agent/runs/final-corrected-497-glm/workspaces/scummvm-0252/src/work/replacement2/sources/scummvm/engines/sci/video/seq_decoder.h"
+        },
+        {
+          "claim": "FixedRateVideoTrack derives from VideoTrack whose getTrackType() returns kTrackTypeVideo (video_decoder.h:734, 621).",
+          "kind": "source",
+          "line": 734,
+          "path": "agent/runs/final-corrected-497-glm/workspaces/scummvm-0252/src/work/replacement2/sources/scummvm/video/video_decoder.h"
+        }
+      ]
+    },
+    {
+      "id": "scummvm-0252-route-0007",
+      "allocated_type": "TotVideoTrack",
+      "source_path": "engines/tot/decoder/TotFlicDecoder.cpp",
+      "source_line": 60,
+      "path_evidence": "results/scummvm/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "TotVideoTrack : FlicDecoder::FlicVideoTrack -> VideoTrack; inherits kTrackTypeVideo with no override, so the sink guard at video_decoder.cpp:824 is never true and the (AudioTrack*) cast cannot execute.",
+      "evidence": [
+        {
+          "claim": "The sink cast at video/video_decoder.cpp:826 is guarded by `if (track->getTrackType() == Track::kTrackTypeAudio)` (virtual dispatch).",
+          "kind": "source",
+          "line": 824,
+          "path": "agent/runs/final-corrected-497-glm/workspaces/scummvm-0252/src/work/replacement2/sources/scummvm/video/video_decoder.cpp"
+        },
+        {
+          "claim": "TotVideoTrack derives from Video::FlicDecoder::FlicVideoTrack and does not override getTrackType (no getTrackType in engines/tot/decoder/TotFlicDecoder.h).",
+          "kind": "source",
+          "line": 37,
+          "path": "agent/runs/final-corrected-497-glm/workspaces/scummvm-0252/src/work/replacement2/sources/scummvm/engines/tot/decoder/TotFlicDecoder.h"
+        },
+        {
+          "claim": "FlicDecoder::FlicVideoTrack derives from VideoTrack whose getTrackType() returns kTrackTypeVideo (flic_decoder.h:62, video_decoder.h:621).",
+          "kind": "source",
+          "line": 62,
+          "path": "agent/runs/final-corrected-497-glm/workspaces/scummvm-0252/src/work/replacement2/sources/scummvm/video/flic_decoder.h"
+        }
+      ]
+    },
+    {
+      "id": "scummvm-0252-route-0008",
+      "allocated_type": "AmigaVideoTrack",
+      "source_path": "engines/trecision/video.cpp",
+      "source_line": 185,
+      "path_evidence": "results/scummvm/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "AmigaVideoTrack : VideoTrack; inherits kTrackTypeVideo with no override, so the sink guard at video_decoder.cpp:824 is never true and the (AudioTrack*) cast cannot execute.",
+      "evidence": [
+        {
+          "claim": "The sink cast at video/video_decoder.cpp:826 is guarded by `if (track->getTrackType() == Track::kTrackTypeAudio)` (virtual dispatch).",
+          "kind": "source",
+          "line": 824,
+          "path": "agent/runs/final-corrected-497-glm/workspaces/scummvm-0252/src/work/replacement2/sources/scummvm/video/video_decoder.cpp"
+        },
+        {
+          "claim": "AmigaVideoTrack derives from VideoTrack and does not override getTrackType (no getTrackType in engines/trecision/video.h).",
+          "kind": "source",
+          "line": 63,
+          "path": "agent/runs/final-corrected-497-glm/workspaces/scummvm-0252/src/work/replacement2/sources/scummvm/engines/trecision/video.h"
+        },
+        {
+          "claim": "VideoTrack::getTrackType() returns kTrackTypeVideo (video_decoder.h:621).",
+          "kind": "source",
+          "line": 621,
+          "path": "agent/runs/final-corrected-497-glm/workspaces/scummvm-0252/src/work/replacement2/sources/scummvm/video/video_decoder.h"
+        }
+      ]
+    },
+    {
+      "id": "scummvm-0252-route-0009",
+      "allocated_type": "RLFVideoTrack",
+      "source_path": "engines/zvision/video/rlf_decoder.cpp",
+      "source_line": 43,
+      "path_evidence": "results/scummvm/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "RLFVideoTrack : FixedRateVideoTrack -> VideoTrack; inherits kTrackTypeVideo with no override, so the sink guard at video_decoder.cpp:824 is never true and the (AudioTrack*) cast cannot execute.",
+      "evidence": [
+        {
+          "claim": "The sink cast at video/video_decoder.cpp:826 is guarded by `if (track->getTrackType() == Track::kTrackTypeAudio)` (virtual dispatch).",
+          "kind": "source",
+          "line": 824,
+          "path": "agent/runs/final-corrected-497-glm/workspaces/scummvm-0252/src/work/replacement2/sources/scummvm/video/video_decoder.cpp"
+        },
+        {
+          "claim": "RLFVideoTrack derives from FixedRateVideoTrack and does not override getTrackType (no getTrackType in engines/zvision/video/rlf_decoder.h).",
+          "kind": "source",
+          "line": 39,
+          "path": "agent/runs/final-corrected-497-glm/workspaces/scummvm-0252/src/work/replacement2/sources/scummvm/engines/zvision/video/rlf_decoder.h"
+        },
+        {
+          "claim": "FixedRateVideoTrack derives from VideoTrack whose getTrackType() returns kTrackTypeVideo (video_decoder.h:734, 621).",
+          "kind": "source",
+          "line": 734,
+          "path": "agent/runs/final-corrected-497-glm/workspaces/scummvm-0252/src/work/replacement2/sources/scummvm/video/video_decoder.h"
+        }
+      ]
+    },
+    {
+      "id": "scummvm-0252-route-0010",
+      "allocated_type": "AVIVideoTrack",
+      "source_path": "video/avi_decoder.cpp",
+      "source_line": 356,
+      "path_evidence": "results/scummvm/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "AVIVideoTrack : FixedRateVideoTrack -> VideoTrack; inherits kTrackTypeVideo with no override, so the sink guard at video_decoder.cpp:824 is never true and the (AudioTrack*) cast cannot execute.",
+      "evidence": [
+        {
+          "claim": "The sink cast at video/video_decoder.cpp:826 is guarded by `if (track->getTrackType() == Track::kTrackTypeAudio)` (virtual dispatch).",
+          "kind": "source",
+          "line": 824,
+          "path": "agent/runs/final-corrected-497-glm/workspaces/scummvm-0252/src/work/replacement2/sources/scummvm/video/video_decoder.cpp"
+        },
+        {
+          "claim": "AVIVideoTrack derives from FixedRateVideoTrack and does not override getTrackType (no getTrackType in video/avi_decoder.h).",
+          "kind": "source",
+          "line": 204,
+          "path": "agent/runs/final-corrected-497-glm/workspaces/scummvm-0252/src/work/replacement2/sources/scummvm/video/avi_decoder.h"
+        },
+        {
+          "claim": "FixedRateVideoTrack derives from VideoTrack whose getTrackType() returns kTrackTypeVideo (video_decoder.h:734, 621).",
+          "kind": "source",
+          "line": 734,
+          "path": "agent/runs/final-corrected-497-glm/workspaces/scummvm-0252/src/work/replacement2/sources/scummvm/video/video_decoder.h"
+        }
+      ]
+    },
+    {
+      "id": "scummvm-0252-route-0011",
+      "allocated_type": "BinkVideoTrack",
+      "source_path": "video/bink_decoder.cpp",
+      "source_line": 111,
+      "path_evidence": "results/scummvm/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "BinkVideoTrack : FixedRateVideoTrack -> VideoTrack; inherits kTrackTypeVideo with no override, so the sink guard at video_decoder.cpp:824 is never true and the (AudioTrack*) cast cannot execute.",
+      "evidence": [
+        {
+          "claim": "The sink cast at video/video_decoder.cpp:826 is guarded by `if (track->getTrackType() == Track::kTrackTypeAudio)` (virtual dispatch).",
+          "kind": "source",
+          "line": 824,
+          "path": "agent/runs/final-corrected-497-glm/workspaces/scummvm-0252/src/work/replacement2/sources/scummvm/video/video_decoder.cpp"
+        },
+        {
+          "claim": "BinkVideoTrack derives from FixedRateVideoTrack and does not override getTrackType (no getTrackType in video/bink_decoder.h).",
+          "kind": "source",
+          "line": 148,
+          "path": "agent/runs/final-corrected-497-glm/workspaces/scummvm-0252/src/work/replacement2/sources/scummvm/video/bink_decoder.h"
+        },
+        {
+          "claim": "FixedRateVideoTrack derives from VideoTrack whose getTrackType() returns kTrackTypeVideo (video_decoder.h:734, 621).",
+          "kind": "source",
+          "line": 734,
+          "path": "agent/runs/final-corrected-497-glm/workspaces/scummvm-0252/src/work/replacement2/sources/scummvm/video/video_decoder.h"
+        }
+      ]
+    },
+    {
+      "id": "scummvm-0252-route-0012",
+      "allocated_type": "DXAVideoTrack",
+      "source_path": "video/dxa_decoder.cpp",
+      "source_line": 55,
+      "path_evidence": "results/scummvm/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "DXAVideoTrack : FixedRateVideoTrack -> VideoTrack; inherits kTrackTypeVideo with no override, so the sink guard at video_decoder.cpp:824 is never true and the (AudioTrack*) cast cannot execute.",
+      "evidence": [
+        {
+          "claim": "The sink cast at video/video_decoder.cpp:826 is guarded by `if (track->getTrackType() == Track::kTrackTypeAudio)` (virtual dispatch).",
+          "kind": "source",
+          "line": 824,
+          "path": "agent/runs/final-corrected-497-glm/workspaces/scummvm-0252/src/work/replacement2/sources/scummvm/video/video_decoder.cpp"
+        },
+        {
+          "claim": "DXAVideoTrack derives from FixedRateVideoTrack and does not override getTrackType (no getTrackType in video/dxa_decoder.h).",
+          "kind": "source",
+          "line": 58,
+          "path": "agent/runs/final-corrected-497-glm/workspaces/scummvm-0252/src/work/replacement2/sources/scummvm/video/dxa_decoder.h"
+        },
+        {
+          "claim": "FixedRateVideoTrack derives from VideoTrack whose getTrackType() returns kTrackTypeVideo (video_decoder.h:734, 621).",
+          "kind": "source",
+          "line": 734,
+          "path": "agent/runs/final-corrected-497-glm/workspaces/scummvm-0252/src/work/replacement2/sources/scummvm/video/video_decoder.h"
+        }
+      ]
+    },
+    {
+      "id": "scummvm-0252-route-0013",
+      "allocated_type": "FlicVideoTrack",
+      "source_path": "video/flic_decoder.cpp",
+      "source_line": 62,
+      "path_evidence": "results/scummvm/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "FlicVideoTrack : VideoTrack; inherits kTrackTypeVideo with no override, so the sink guard at video_decoder.cpp:824 is never true and the (AudioTrack*) cast cannot execute.",
+      "evidence": [
+        {
+          "claim": "The sink cast at video/video_decoder.cpp:826 is guarded by `if (track->getTrackType() == Track::kTrackTypeAudio)` (virtual dispatch).",
+          "kind": "source",
+          "line": 824,
+          "path": "agent/runs/final-corrected-497-glm/workspaces/scummvm-0252/src/work/replacement2/sources/scummvm/video/video_decoder.cpp"
+        },
+        {
+          "claim": "FlicDecoder::FlicVideoTrack derives from VideoTrack and does not override getTrackType (no getTrackType in video/flic_decoder.h).",
+          "kind": "source",
+          "line": 62,
+          "path": "agent/runs/final-corrected-497-glm/workspaces/scummvm-0252/src/work/replacement2/sources/scummvm/video/flic_decoder.h"
+        },
+        {
+          "claim": "VideoTrack::getTrackType() returns kTrackTypeVideo (video_decoder.h:621).",
+          "kind": "source",
+          "line": 621,
+          "path": "agent/runs/final-corrected-497-glm/workspaces/scummvm-0252/src/work/replacement2/sources/scummvm/video/video_decoder.h"
+        }
+      ]
+    },
+    {
+      "id": "scummvm-0252-route-0014",
+      "allocated_type": "MPEGVideoTrack",
+      "source_path": "video/mpegps_decoder.cpp",
+      "source_line": 213,
+      "path_evidence": "results/scummvm/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "MPEGVideoTrack : VideoTrack (+MPEGStream); the Track base inherits kTrackTypeVideo with no override, so the sink guard at video_decoder.cpp:824 is never true and the (AudioTrack*) cast cannot execute.",
+      "evidence": [
+        {
+          "claim": "The sink cast at video/video_decoder.cpp:826 is guarded by `if (track->getTrackType() == Track::kTrackTypeAudio)` (virtual dispatch).",
+          "kind": "source",
+          "line": 824,
+          "path": "agent/runs/final-corrected-497-glm/workspaces/scummvm-0252/src/work/replacement2/sources/scummvm/video/video_decoder.cpp"
+        },
+        {
+          "claim": "MPEGVideoTrack derives from VideoTrack (and non-Track base MPEGStream) and does not override getTrackType (no getTrackType in video/mpegps_decoder.h).",
+          "kind": "source",
+          "line": 129,
+          "path": "agent/runs/final-corrected-497-glm/workspaces/scummvm-0252/src/work/replacement2/sources/scummvm/video/mpegps_decoder.h"
+        },
+        {
+          "claim": "VideoTrack::getTrackType() returns kTrackTypeVideo (video_decoder.h:621).",
+          "kind": "source",
+          "line": 621,
+          "path": "agent/runs/final-corrected-497-glm/workspaces/scummvm-0252/src/work/replacement2/sources/scummvm/video/video_decoder.h"
+        }
+      ]
+    },
+    {
+      "id": "scummvm-0252-route-0015",
+      "allocated_type": "MveVideoTrack",
+      "source_path": "video/mve_decoder.cpp",
+      "source_line": 379,
+      "path_evidence": "results/scummvm/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "MveVideoTrack : FixedRateVideoTrack -> VideoTrack; inherits kTrackTypeVideo with no override, so the sink guard at video_decoder.cpp:824 is never true and the (AudioTrack*) cast cannot execute.",
+      "evidence": [
+        {
+          "claim": "The sink cast at video/video_decoder.cpp:826 is guarded by `if (track->getTrackType() == Track::kTrackTypeAudio)` (virtual dispatch).",
+          "kind": "source",
+          "line": 824,
+          "path": "agent/runs/final-corrected-497-glm/workspaces/scummvm-0252/src/work/replacement2/sources/scummvm/video/video_decoder.cpp"
+        },
+        {
+          "claim": "MveVideoTrack derives from FixedRateVideoTrack and does not override getTrackType (no getTrackType in video/mve_decoder.h).",
+          "kind": "source",
+          "line": 100,
+          "path": "agent/runs/final-corrected-497-glm/workspaces/scummvm-0252/src/work/replacement2/sources/scummvm/video/mve_decoder.h"
+        },
+        {
+          "claim": "FixedRateVideoTrack derives from VideoTrack whose getTrackType() returns kTrackTypeVideo (video_decoder.h:734, 621).",
+          "kind": "source",
+          "line": 734,
+          "path": "agent/runs/final-corrected-497-glm/workspaces/scummvm-0252/src/work/replacement2/sources/scummvm/video/video_decoder.h"
+        }
+      ]
+    },
+    {
+      "id": "scummvm-0252-route-0016",
+      "allocated_type": "VideoTrackHandler",
+      "source_path": "video/qt_decoder.cpp",
+      "source_line": 247,
+      "path_evidence": "results/scummvm/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "VideoTrackHandler : VideoTrack; inherits kTrackTypeVideo with no override, so the sink guard at video_decoder.cpp:824 is never true and the (AudioTrack*) cast cannot execute.",
+      "evidence": [
+        {
+          "claim": "The sink cast at video/video_decoder.cpp:826 is guarded by `if (track->getTrackType() == Track::kTrackTypeAudio)` (virtual dispatch).",
+          "kind": "source",
+          "line": 824,
+          "path": "agent/runs/final-corrected-497-glm/workspaces/scummvm-0252/src/work/replacement2/sources/scummvm/video/video_decoder.cpp"
+        },
+        {
+          "claim": "QT VideoTrackHandler derives from VideoTrack and does not override getTrackType (no getTrackType in video/qt_decoder.h).",
+          "kind": "source",
+          "line": 329,
+          "path": "agent/runs/final-corrected-497-glm/workspaces/scummvm-0252/src/work/replacement2/sources/scummvm/video/qt_decoder.h"
+        },
+        {
+          "claim": "VideoTrack::getTrackType() returns kTrackTypeVideo (video_decoder.h:621).",
+          "kind": "source",
+          "line": 621,
+          "path": "agent/runs/final-corrected-497-glm/workspaces/scummvm-0252/src/work/replacement2/sources/scummvm/video/video_decoder.h"
+        }
+      ]
+    },
+    {
+      "id": "scummvm-0252-route-0017",
+      "allocated_type": "PanoTrackHandler",
+      "source_path": "video/qt_decoder.cpp",
+      "source_line": 253,
+      "path_evidence": "results/scummvm/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "PanoTrackHandler : VideoTrack; inherits kTrackTypeVideo with no override, so the sink guard at video_decoder.cpp:824 is never true and the (AudioTrack*) cast cannot execute.",
+      "evidence": [
+        {
+          "claim": "The sink cast at video/video_decoder.cpp:826 is guarded by `if (track->getTrackType() == Track::kTrackTypeAudio)` (virtual dispatch).",
+          "kind": "source",
+          "line": 824,
+          "path": "agent/runs/final-corrected-497-glm/workspaces/scummvm-0252/src/work/replacement2/sources/scummvm/video/video_decoder.cpp"
+        },
+        {
+          "claim": "PanoTrackHandler derives from VideoTrack and does not override getTrackType (no getTrackType in video/qt_decoder.h).",
+          "kind": "source",
+          "line": 387,
+          "path": "agent/runs/final-corrected-497-glm/workspaces/scummvm-0252/src/work/replacement2/sources/scummvm/video/qt_decoder.h"
+        },
+        {
+          "claim": "VideoTrack::getTrackType() returns kTrackTypeVideo (video_decoder.h:621).",
+          "kind": "source",
+          "line": 621,
+          "path": "agent/runs/final-corrected-497-glm/workspaces/scummvm-0252/src/work/replacement2/sources/scummvm/video/video_decoder.h"
+        }
+      ]
+    },
+    {
+      "id": "scummvm-0252-route-0018",
+      "allocated_type": "SmackerEmptyTrack",
+      "source_path": "video/smk_decoder.cpp",
+      "source_line": 406,
+      "path_evidence": "results/scummvm/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "SmackerEmptyTrack overrides getTrackType() to return kTrackTypeNone (smk_decoder.h:207). At the sink guard (video_decoder.cpp:824) kTrackTypeNone != kTrackTypeAudio, so the (AudioTrack*) cast at 826 never executes for this allocation.",
+      "evidence": [
+        {
+          "claim": "The sink cast at video/video_decoder.cpp:826 is guarded by `if (track->getTrackType() == Track::kTrackTypeAudio)` (virtual dispatch).",
+          "kind": "source",
+          "line": 824,
+          "path": "agent/runs/final-corrected-497-glm/workspaces/scummvm-0252/src/work/replacement2/sources/scummvm/video/video_decoder.cpp"
+        },
+        {
+          "claim": "SmackerEmptyTrack derives directly from Track and overrides getTrackType() to return kTrackTypeNone, which also fails the kTrackTypeAudio guard.",
+          "kind": "source",
+          "line": 207,
+          "path": "agent/runs/final-corrected-497-glm/workspaces/scummvm-0252/src/work/replacement2/sources/scummvm/video/smk_decoder.h"
+        },
+        {
+          "claim": "SmackerEmptyTrack is allocated and added via addTrack(new SmackerEmptyTrack()) in the no-audio branch of the Smacker header loader.",
+          "kind": "source",
+          "line": 406,
+          "path": "agent/runs/final-corrected-497-glm/workspaces/scummvm-0252/src/work/replacement2/sources/scummvm/video/smk_decoder.cpp"
+        }
+      ]
+    },
+    {
+      "id": "scummvm-0252-route-0019",
+      "allocated_type": "SmackerVideoTrack",
+      "source_path": "video/smk_decoder.cpp",
+      "source_line": 960,
+      "path_evidence": "results/scummvm/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "SmackerVideoTrack : FixedRateVideoTrack -> VideoTrack; inherits kTrackTypeVideo with no override, so the sink guard at video_decoder.cpp:824 is never true and the (AudioTrack*) cast cannot execute.",
+      "evidence": [
+        {
+          "claim": "The sink cast at video/video_decoder.cpp:826 is guarded by `if (track->getTrackType() == Track::kTrackTypeAudio)` (virtual dispatch).",
+          "kind": "source",
+          "line": 824,
+          "path": "agent/runs/final-corrected-497-glm/workspaces/scummvm-0252/src/work/replacement2/sources/scummvm/video/video_decoder.cpp"
+        },
+        {
+          "claim": "SmackerVideoTrack derives from FixedRateVideoTrack and does not override getTrackType (the getTrackType override at smk_decoder.h:207 belongs to the separate SmackerEmptyTrack class, not SmackerVideoTrack which starts at line 100).",
+          "kind": "source",
+          "line": 100,
+          "path": "agent/runs/final-corrected-497-glm/workspaces/scummvm-0252/src/work/replacement2/sources/scummvm/video/smk_decoder.h"
+        },
+        {
+          "claim": "FixedRateVideoTrack derives from VideoTrack whose getTrackType() returns kTrackTypeVideo (video_decoder.h:734, 621).",
+          "kind": "source",
+          "line": 734,
+          "path": "agent/runs/final-corrected-497-glm/workspaces/scummvm-0252/src/work/replacement2/sources/scummvm/video/video_decoder.h"
+        }
+      ]
+    }
+  ],
+  "finished": true,
+  "candidate_label": "blocked",
+  "summary": "scummvm-0252: every incompatible allocation route to the (AudioTrack*) cast in VideoDecoder::addTrack is blocked by the sink's own virtual getTrackType()==kTrackTypeAudio guard; all 18 VideoTrack-derived classes report kTrackTypeVideo and SmackerEmptyTrack reports kTrackTypeNone, so the cast is unreachable for all of them."
+}

@@ -1,0 +1,164 @@
+{
+  "version": 1,
+  "candidate_id": "chakracore-0159",
+  "sink": {
+    "path": "lib/Runtime/Library/JavascriptArray.cpp",
+    "line": 12982,
+    "target_type": "JavascriptNativeFloatArray"
+  },
+  "routes": [
+    {
+      "id": "chakracore-0159-route-0001",
+      "allocated_type": "JavascriptNativeIntArray",
+      "source_path": "lib/Runtime/Library/JavascriptArray.inl",
+      "source_line": 197,
+      "path_evidence": "results/chakracore/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "The allocation at JavascriptArray.inl:197 is a JavascriptNativeIntArray. The cast to JavascriptNativeFloatArray* at the sink executes only when TrySetNativeIntArrayItem returned TypeIds_NativeFloatArray, which occurs only after JavascriptNativeIntArray::ToNativeFloatArray(this) has retyped the very same object in place: it sets the dynamic type to NativeFloatArray (JavascriptArray.cpp:1784), swaps the vtable to JavascriptNativeFloatArray (line 1815), and returns (JavascriptNativeFloatArray*)intArray (line 1819). This is ChakraCore's designed int-array-to-float-array transition; the allocation-time incompatible type never coexists with the cast, so the route is blocked by a demonstrated invariant.",
+      "evidence": [
+        {
+          "claim": "The sink cast at line 12982 is reached only when TrySetNativeIntArrayItem returns TypeIds_NativeFloatArray, which happens exclusively on the path that first calls JavascriptNativeIntArray::ToNativeFloatArray(this) to convert the object in place.",
+          "kind": "source",
+          "line": 13018,
+          "path": "sources/ChakraCore-codeql-2024/lib/Runtime/Library/JavascriptArray.cpp"
+        },
+        {
+          "claim": "ToNativeFloatArray assigns the NativeFloatArray dynamic type to the same object (intArray->type) before returning it.",
+          "kind": "source",
+          "line": 1784,
+          "path": "sources/ChakraCore-codeql-2024/lib/Runtime/Library/JavascriptArray.cpp"
+        },
+        {
+          "claim": "ToNativeFloatArray swaps the object's vtable to JavascriptNativeFloatArray and returns (JavascriptNativeFloatArray*)intArray, so at the cast site the object genuinely is a JavascriptNativeFloatArray.",
+          "kind": "source",
+          "line": 1815,
+          "path": "sources/ChakraCore-codeql-2024/lib/Runtime/Library/JavascriptArray.cpp"
+        }
+      ]
+    },
+    {
+      "id": "chakracore-0159-route-0002",
+      "allocated_type": "JavascriptNativeIntArray",
+      "source_path": "lib/Runtime/Library/JavascriptArray.inl",
+      "source_line": 206,
+      "path_evidence": "results/chakracore/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Same blocking invariant as route 0001: the JavascriptNativeIntArray allocated at JavascriptArray.inl:206 (RecyclerNewPlusZ with className) is the object on which JavascriptNativeIntArray::SetItem runs; before the reinterpret_cast at JavascriptArray.cpp:12982 can execute, TrySetNativeIntArrayItem must return TypeIds_NativeFloatArray, which is only produced after ToNativeFloatArray(this) retypes the same storage in place (dynamic type set to NativeFloatArray at line 1784, vtable swapped at line 1815, returns (JavascriptNativeFloatArray*)intArray). The cast therefore always operates on a genuine JavascriptNativeFloatArray.",
+      "evidence": [
+        {
+          "claim": "The sink cast at line 12982 is reached only when TrySetNativeIntArrayItem returns TypeIds_NativeFloatArray, which happens exclusively on the path that first calls JavascriptNativeIntArray::ToNativeFloatArray(this) to convert the object in place.",
+          "kind": "source",
+          "line": 13018,
+          "path": "sources/ChakraCore-codeql-2024/lib/Runtime/Library/JavascriptArray.cpp"
+        },
+        {
+          "claim": "ToNativeFloatArray assigns the NativeFloatArray dynamic type to the same object (intArray->type) before returning it.",
+          "kind": "source",
+          "line": 1784,
+          "path": "sources/ChakraCore-codeql-2024/lib/Runtime/Library/JavascriptArray.cpp"
+        },
+        {
+          "claim": "ToNativeFloatArray swaps the object's vtable to JavascriptNativeFloatArray and returns (JavascriptNativeFloatArray*)intArray, so at the cast site the object genuinely is a JavascriptNativeFloatArray.",
+          "kind": "source",
+          "line": 1815,
+          "path": "sources/ChakraCore-codeql-2024/lib/Runtime/Library/JavascriptArray.cpp"
+        }
+      ]
+    },
+    {
+      "id": "chakracore-0159-route-0003",
+      "allocated_type": "HeapArgumentsObject",
+      "source_path": "lib/Runtime/Library/JavascriptLibrary.cpp",
+      "source_line": 5916,
+      "path_evidence": "results/chakracore/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "The HeapArgumentsObject allocated at JavascriptLibrary.cpp:5916 derives from ArgumentsObject (ArgumentsObject.h:51), which is a DynamicObject, not a JavascriptArray. The sink cast lives in JavascriptNativeIntArray::SetItem, a virtual member function; virtual dispatch guarantees 'this' is a JavascriptNativeIntArray (or derived) object. A HeapArgumentsObject can never be the receiver of this method, so the incompatible allocation and the cast cannot occur together. CodeQL's flow is a field/this-insensitivity artifact.",
+      "evidence": [
+        {
+          "claim": "HeapArgumentsObject derives from ArgumentsObject (a DynamicObject), not from JavascriptArray/JavascriptNativeIntArray, so it can never be the 'this' of the JavascriptNativeIntArray::SetItem member function containing the sink cast.",
+          "kind": "source",
+          "line": 51,
+          "path": "sources/ChakraCore-codeql-2024/lib/Runtime/Library/ArgumentsObject.h"
+        },
+        {
+          "claim": "The sink cast is inside JavascriptNativeIntArray::SetItem (defined at line 12992), a virtual override of JavascriptArray::SetItem, so it can only execute with a JavascriptNativeIntArray-derived object as this.",
+          "kind": "source",
+          "line": 12992,
+          "path": "sources/ChakraCore-codeql-2024/lib/Runtime/Library/JavascriptArray.cpp"
+        }
+      ]
+    },
+    {
+      "id": "chakracore-0159-route-0004",
+      "allocated_type": "JavascriptExternalFunction",
+      "source_path": "lib/Runtime/Library/JavascriptLibrary.cpp",
+      "source_line": 6702,
+      "path_evidence": "results/chakracore/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "The JavascriptExternalFunction allocated at JavascriptLibrary.cpp:6702 derives from RuntimeFunction (JavascriptExternalFunction.h:21), not from JavascriptArray. The sink cast is in JavascriptNativeIntArray::SetItem, reachable only via virtual dispatch on a JavascriptNativeIntArray receiver. A function object can never be the receiver of this array member function, so the route is blocked.",
+      "evidence": [
+        {
+          "claim": "JavascriptExternalFunction derives from RuntimeFunction, not from JavascriptArray/JavascriptNativeIntArray, so it can never be the 'this' of the JavascriptNativeIntArray::SetItem member function containing the sink cast.",
+          "kind": "source",
+          "line": 21,
+          "path": "sources/ChakraCore-codeql-2024/lib/Runtime/Library/JavascriptExternalFunction.h"
+        },
+        {
+          "claim": "The sink cast is inside JavascriptNativeIntArray::SetItem (defined at line 12992), a virtual override of JavascriptArray::SetItem, so it can only execute with a JavascriptNativeIntArray-derived object as this.",
+          "kind": "source",
+          "line": 12992,
+          "path": "sources/ChakraCore-codeql-2024/lib/Runtime/Library/JavascriptArray.cpp"
+        }
+      ]
+    },
+    {
+      "id": "chakracore-0159-route-0005",
+      "allocated_type": "PropertyString",
+      "source_path": "lib/Runtime/Library/PropertyString.cpp",
+      "source_line": 20,
+      "path_evidence": "results/chakracore/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "The PropertyString allocated at PropertyString.cpp:20 derives from JavascriptString (PropertyString.h:9), not from JavascriptArray. The sink cast is in JavascriptNativeIntArray::SetItem, reachable only via virtual dispatch on a JavascriptNativeIntArray receiver. A string object can never be the receiver of this member function, so the route is blocked.",
+      "evidence": [
+        {
+          "claim": "PropertyString derives from JavascriptString, not from JavascriptArray/JavascriptNativeIntArray, so it can never be the 'this' of the JavascriptNativeIntArray::SetItem member function containing the sink cast.",
+          "kind": "source",
+          "line": 9,
+          "path": "sources/ChakraCore-codeql-2024/lib/Runtime/Library/PropertyString.h"
+        },
+        {
+          "claim": "The sink cast is inside JavascriptNativeIntArray::SetItem (defined at line 12992), a virtual override of JavascriptArray::SetItem, so it can only execute with a JavascriptNativeIntArray-derived object as this.",
+          "kind": "source",
+          "line": 12992,
+          "path": "sources/ChakraCore-codeql-2024/lib/Runtime/Library/JavascriptArray.cpp"
+        }
+      ]
+    },
+    {
+      "id": "chakracore-0159-route-0006",
+      "allocated_type": "SingleCharString",
+      "source_path": "lib/Runtime/Library/SingleCharString.cpp",
+      "source_line": 25,
+      "path_evidence": "results/chakracore/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "The SingleCharString allocated at SingleCharString.cpp:25 is a sealed JavascriptString derivative (SingleCharString.h:13), not a JavascriptArray. The sink cast is in JavascriptNativeIntArray::SetItem, reachable only via virtual dispatch on a JavascriptNativeIntArray receiver. A single-character string can never be the receiver of this member function, so the route is blocked.",
+      "evidence": [
+        {
+          "claim": "SingleCharString is a sealed class deriving from JavascriptString, not from JavascriptArray/JavascriptNativeIntArray, so it can never be the 'this' of the JavascriptNativeIntArray::SetItem member function containing the sink cast.",
+          "kind": "source",
+          "line": 13,
+          "path": "sources/ChakraCore-codeql-2024/lib/Runtime/Library/SingleCharString.h"
+        },
+        {
+          "claim": "The sink cast is inside JavascriptNativeIntArray::SetItem (defined at line 12992), a virtual override of JavascriptArray::SetItem, so it can only execute with a JavascriptNativeIntArray-derived object as this.",
+          "kind": "source",
+          "line": 12992,
+          "path": "sources/ChakraCore-codeql-2024/lib/Runtime/Library/JavascriptArray.cpp"
+        }
+      ]
+    }
+  ],
+  "finished": true,
+  "candidate_label": "blocked",
+  "summary": "All 6 incompatible routes blocked. The reinterpret_cast<JavascriptNativeFloatArray*>(this) in JavascriptNativeIntArray::SetItem (JavascriptArray.cpp:12982) is ChakraCore's designed int-to-float array transition: it is only reachable when TrySetNativeIntArrayItem returns TypeIds_NativeFloatArray, which occurs exclusively after ToNativeFloatArray(this) retypes the same object in place (dynamic type set to NativeFloatArray at line 1784, vtable swapped at line 1815), so the cast always operates on a genuine JavascriptNativeFloatArray. The four non-array allocations (HeapArgumentsObject, JavascriptExternalFunction, PropertyString, SingleCharString) cannot be the receiver of JavascriptNativeIntArray::SetItem because virtual dispatch guarantees 'this' is a JavascriptNativeIntArray-derived object."
+}

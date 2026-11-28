@@ -1,0 +1,716 @@
+{
+  "version": 1,
+  "candidate_id": "scummvm-0193",
+  "sink": {
+    "path": "engines/nancy/ui/taskbar.cpp",
+    "line": 322,
+    "target_type": "TaskbarData"
+  },
+  "routes": [
+    {
+      "id": "scummvm-0193-route-0001",
+      "allocated_type": "BuildPuzzleData",
+      "source_path": "engines/nancy/puzzledata.cpp",
+      "source_line": 767,
+      "path_evidence": "results/scummvm/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Blocked: getPuzzleData (engines/nancy/state/scene.cpp:1824) is a tag-keyed HashMap lookup; the only insertion site (scene.cpp:1833) stores makePuzzleData(tag)'s result under the same tag. BuildPuzzleData's tag ('BLDP', puzzledata.h:539) differs from TaskbarData's 'TSKB' (puzzledata.h:415), so a BuildPuzzleData instance is stored under key 'BLDP' and can never be returned by the sink's getPuzzleData('TSKB') call. The value under 'TSKB' is only ever new TaskbarData() (puzzledata.cpp:813). All 25 subclass tags are distinct MKTAG constants.",
+      "evidence": [
+        {
+          "kind": "source",
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/puzzledata.cpp",
+          "line": 767,
+          "claim": "new BuildPuzzleData() is returned by makePuzzleData only for BuildPuzzleData::getTag()"
+        },
+        {
+          "kind": "source",
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/puzzledata.h",
+          "line": 415,
+          "claim": "TaskbarData::getTag() is MKTAG('T','S','K','B'), distinct from BuildPuzzleData's tag 'BLDP' (puzzledata.h:539)"
+        },
+        {
+          "kind": "source",
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/state/scene.cpp",
+          "line": 1833,
+          "claim": "_puzzleData.setVal(tag, newData) is the sole insertion into the tag-keyed map; the value for key TSKB can only come from makePuzzleData(TSKB)"
+        },
+        {
+          "kind": "source",
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/ui/taskbar.cpp",
+          "line": 322,
+          "claim": "sink queries getPuzzleData(TaskbarData::getTag()) so only the value stored under key TSKB can reach the cast"
+        }
+      ]
+    },
+    {
+      "id": "scummvm-0193-route-0002",
+      "allocated_type": "MirrorLightData",
+      "source_path": "engines/nancy/puzzledata.cpp",
+      "source_line": 769,
+      "path_evidence": "results/scummvm/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Blocked: MirrorLightData is stored under tag 'MIRL' (puzzledata.h:526), never under the sink's key 'TSKB' (puzzledata.h:415); the tag-keyed map at scene.cpp:1824/1833 can only return TaskbarData for key 'TSKB'.",
+      "evidence": [
+        {
+          "kind": "source",
+          "claim": "new MirrorLightData() is returned by makePuzzleData only for MirrorLightData::getTag()",
+          "line": 769,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/puzzledata.cpp"
+        },
+        {
+          "kind": "source",
+          "claim": "MirrorLightData::getTag() is MKTAG('M','I','R','L'), distinct from TaskbarData's 'TSKB'",
+          "line": 526,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/puzzledata.h"
+        },
+        {
+          "kind": "source",
+          "claim": "sole map insertion stores the allocation under the same tag key used by the lookup",
+          "line": 1833,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/state/scene.cpp"
+        }
+      ]
+    },
+    {
+      "id": "scummvm-0193-route-0003",
+      "allocated_type": "DrivingData",
+      "source_path": "engines/nancy/puzzledata.cpp",
+      "source_line": 771,
+      "path_evidence": "results/scummvm/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Blocked: DrivingData is stored under tag 'DRVG' (puzzledata.h:506), never under the sink's key 'TSKB' (puzzledata.h:415); the tag-keyed map can only return TaskbarData for key 'TSKB'.",
+      "evidence": [
+        {
+          "kind": "source",
+          "claim": "new DrivingData() is returned by makePuzzleData only for DrivingData::getTag()",
+          "line": 771,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/puzzledata.cpp"
+        },
+        {
+          "kind": "source",
+          "claim": "DrivingData::getTag() is MKTAG('D','R','V','G'), distinct from TaskbarData's 'TSKB'",
+          "line": 506,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/puzzledata.h"
+        },
+        {
+          "kind": "source",
+          "claim": "sole map insertion stores the allocation under the same tag key used by the lookup",
+          "line": 1833,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/state/scene.cpp"
+        }
+      ]
+    },
+    {
+      "id": "scummvm-0193-route-0004",
+      "allocated_type": "WordFindPuzzleData",
+      "source_path": "engines/nancy/puzzledata.cpp",
+      "source_line": 773,
+      "path_evidence": "results/scummvm/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Blocked: WordFindPuzzleData is stored under tag 'WFND' (puzzledata.h:463), never under the sink's key 'TSKB' (puzzledata.h:415); the tag-keyed map can only return TaskbarData for key 'TSKB'.",
+      "evidence": [
+        {
+          "kind": "source",
+          "claim": "new WordFindPuzzleData() is returned by makePuzzleData only for WordFindPuzzleData::getTag()",
+          "line": 773,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/puzzledata.cpp"
+        },
+        {
+          "kind": "source",
+          "claim": "WordFindPuzzleData::getTag() is MKTAG('W','F','N','D'), distinct from TaskbarData's 'TSKB'",
+          "line": 463,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/puzzledata.h"
+        },
+        {
+          "kind": "source",
+          "claim": "sole map insertion stores the allocation under the same tag key used by the lookup",
+          "line": 1833,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/state/scene.cpp"
+        }
+      ]
+    },
+    {
+      "id": "scummvm-0193-route-0005",
+      "allocated_type": "HangmanData",
+      "source_path": "engines/nancy/puzzledata.cpp",
+      "source_line": 775,
+      "path_evidence": "results/scummvm/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Blocked: HangmanData is stored under tag 'HANG' (puzzledata.h:477), never under the sink's key 'TSKB' (puzzledata.h:415); the tag-keyed map can only return TaskbarData for key 'TSKB'.",
+      "evidence": [
+        {
+          "kind": "source",
+          "claim": "new HangmanData() is returned by makePuzzleData only for HangmanData::getTag()",
+          "line": 775,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/puzzledata.cpp"
+        },
+        {
+          "kind": "source",
+          "claim": "HangmanData::getTag() is MKTAG('H','A','N','G'), distinct from TaskbarData's 'TSKB'",
+          "line": 477,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/puzzledata.h"
+        },
+        {
+          "kind": "source",
+          "claim": "sole map insertion stores the allocation under the same tag key used by the lookup",
+          "line": 1833,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/state/scene.cpp"
+        }
+      ]
+    },
+    {
+      "id": "scummvm-0193-route-0006",
+      "allocated_type": "DecoderData",
+      "source_path": "engines/nancy/puzzledata.cpp",
+      "source_line": 777,
+      "path_evidence": "results/scummvm/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Blocked: DecoderData is stored under tag 'DCDR' (puzzledata.h:490), never under the sink's key 'TSKB' (puzzledata.h:415); the tag-keyed map can only return TaskbarData for key 'TSKB'.",
+      "evidence": [
+        {
+          "kind": "source",
+          "claim": "new DecoderData() is returned by makePuzzleData only for DecoderData::getTag()",
+          "line": 777,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/puzzledata.cpp"
+        },
+        {
+          "kind": "source",
+          "claim": "DecoderData::getTag() is MKTAG('D','C','D','R'), distinct from TaskbarData's 'TSKB'",
+          "line": 490,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/puzzledata.h"
+        },
+        {
+          "kind": "source",
+          "claim": "sole map insertion stores the allocation under the same tag key used by the lookup",
+          "line": 1833,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/state/scene.cpp"
+        }
+      ]
+    },
+    {
+      "id": "scummvm-0193-route-0007",
+      "allocated_type": "SliderPuzzleData",
+      "source_path": "engines/nancy/puzzledata.cpp",
+      "source_line": 779,
+      "path_evidence": "results/scummvm/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Blocked: SliderPuzzleData is stored under tag 'SLID' (puzzledata.h:48), never under the sink's key 'TSKB' (puzzledata.h:415); the tag-keyed map can only return TaskbarData for key 'TSKB'.",
+      "evidence": [
+        {
+          "kind": "source",
+          "claim": "new SliderPuzzleData() is returned by makePuzzleData only for SliderPuzzleData::getTag()",
+          "line": 779,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/puzzledata.cpp"
+        },
+        {
+          "kind": "source",
+          "claim": "SliderPuzzleData::getTag() is MKTAG('S','L','I','D'), distinct from TaskbarData's 'TSKB'",
+          "line": 48,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/puzzledata.h"
+        },
+        {
+          "kind": "source",
+          "claim": "sole map insertion stores the allocation under the same tag key used by the lookup",
+          "line": 1833,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/state/scene.cpp"
+        }
+      ]
+    },
+    {
+      "id": "scummvm-0193-route-0008",
+      "allocated_type": "RippedLetterPuzzleData",
+      "source_path": "engines/nancy/puzzledata.cpp",
+      "source_line": 781,
+      "path_evidence": "results/scummvm/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Blocked: RippedLetterPuzzleData is stored under tag 'RIPL' (puzzledata.h:59), never under the sink's key 'TSKB' (puzzledata.h:415); the tag-keyed map can only return TaskbarData for key 'TSKB'.",
+      "evidence": [
+        {
+          "kind": "source",
+          "claim": "new RippedLetterPuzzleData() is returned by makePuzzleData only for RippedLetterPuzzleData::getTag()",
+          "line": 781,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/puzzledata.cpp"
+        },
+        {
+          "kind": "source",
+          "claim": "RippedLetterPuzzleData::getTag() is MKTAG('R','I','P','L'), distinct from TaskbarData's 'TSKB'",
+          "line": 59,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/puzzledata.h"
+        },
+        {
+          "kind": "source",
+          "claim": "sole map insertion stores the allocation under the same tag key used by the lookup",
+          "line": 1833,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/state/scene.cpp"
+        }
+      ]
+    },
+    {
+      "id": "scummvm-0193-route-0009",
+      "allocated_type": "TowerPuzzleData",
+      "source_path": "engines/nancy/puzzledata.cpp",
+      "source_line": 783,
+      "path_evidence": "results/scummvm/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Blocked: TowerPuzzleData is stored under tag 'TOWR' (puzzledata.h:79), never under the sink's key 'TSKB' (puzzledata.h:415); the tag-keyed map can only return TaskbarData for key 'TSKB'.",
+      "evidence": [
+        {
+          "kind": "source",
+          "claim": "new TowerPuzzleData() is returned by makePuzzleData only for TowerPuzzleData::getTag()",
+          "line": 783,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/puzzledata.cpp"
+        },
+        {
+          "kind": "source",
+          "claim": "TowerPuzzleData::getTag() is MKTAG('T','O','W','R'), distinct from TaskbarData's 'TSKB'",
+          "line": 79,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/puzzledata.h"
+        },
+        {
+          "kind": "source",
+          "claim": "sole map insertion stores the allocation under the same tag key used by the lookup",
+          "line": 1833,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/state/scene.cpp"
+        }
+      ]
+    },
+    {
+      "id": "scummvm-0193-route-0010",
+      "allocated_type": "RiddlePuzzleData",
+      "source_path": "engines/nancy/puzzledata.cpp",
+      "source_line": 785,
+      "path_evidence": "results/scummvm/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Blocked: RiddlePuzzleData is stored under tag 'RIDL' (puzzledata.h:90), never under the sink's key 'TSKB' (puzzledata.h:415); the tag-keyed map can only return TaskbarData for key 'TSKB'.",
+      "evidence": [
+        {
+          "kind": "source",
+          "claim": "new RiddlePuzzleData() is returned by makePuzzleData only for RiddlePuzzleData::getTag()",
+          "line": 785,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/puzzledata.cpp"
+        },
+        {
+          "kind": "source",
+          "claim": "RiddlePuzzleData::getTag() is MKTAG('R','I','D','L'), distinct from TaskbarData's 'TSKB'",
+          "line": 90,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/puzzledata.h"
+        },
+        {
+          "kind": "source",
+          "claim": "sole map insertion stores the allocation under the same tag key used by the lookup",
+          "line": 1833,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/state/scene.cpp"
+        }
+      ]
+    },
+    {
+      "id": "scummvm-0193-route-0011",
+      "allocated_type": "SoundEqualizerPuzzleData",
+      "source_path": "engines/nancy/puzzledata.cpp",
+      "source_line": 787,
+      "path_evidence": "results/scummvm/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Blocked: SoundEqualizerPuzzleData is stored under tag 'SEQL' (puzzledata.h:101), never under the sink's key 'TSKB' (puzzledata.h:415); the tag-keyed map can only return TaskbarData for key 'TSKB'.",
+      "evidence": [
+        {
+          "kind": "source",
+          "claim": "new SoundEqualizerPuzzleData() is returned by makePuzzleData only for SoundEqualizerPuzzleData::getTag()",
+          "line": 787,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/puzzledata.cpp"
+        },
+        {
+          "kind": "source",
+          "claim": "SoundEqualizerPuzzleData::getTag() is MKTAG('S','E','Q','L'), distinct from TaskbarData's 'TSKB'",
+          "line": 101,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/puzzledata.h"
+        },
+        {
+          "kind": "source",
+          "claim": "sole map insertion stores the allocation under the same tag key used by the lookup",
+          "line": 1833,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/state/scene.cpp"
+        }
+      ]
+    },
+    {
+      "id": "scummvm-0193-route-0012",
+      "allocated_type": "AssemblyPuzzleData",
+      "source_path": "engines/nancy/puzzledata.cpp",
+      "source_line": 789,
+      "path_evidence": "results/scummvm/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Blocked: AssemblyPuzzleData is stored under tag 'ASMB' (puzzledata.h:118), never under the sink's key 'TSKB' (puzzledata.h:415); the tag-keyed map can only return TaskbarData for key 'TSKB'.",
+      "evidence": [
+        {
+          "kind": "source",
+          "claim": "new AssemblyPuzzleData() is returned by makePuzzleData only for AssemblyPuzzleData::getTag()",
+          "line": 789,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/puzzledata.cpp"
+        },
+        {
+          "kind": "source",
+          "claim": "AssemblyPuzzleData::getTag() is MKTAG('A','S','M','B'), distinct from TaskbarData's 'TSKB'",
+          "line": 118,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/puzzledata.h"
+        },
+        {
+          "kind": "source",
+          "claim": "sole map insertion stores the allocation under the same tag key used by the lookup",
+          "line": 1833,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/state/scene.cpp"
+        }
+      ]
+    },
+    {
+      "id": "scummvm-0193-route-0013",
+      "allocated_type": "QuizPuzzleData",
+      "source_path": "engines/nancy/puzzledata.cpp",
+      "source_line": 791,
+      "path_evidence": "results/scummvm/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Blocked: QuizPuzzleData is stored under tag 'QUIZ' (puzzledata.h:176), never under the sink's key 'TSKB' (puzzledata.h:415); the tag-keyed map can only return TaskbarData for key 'TSKB'.",
+      "evidence": [
+        {
+          "kind": "source",
+          "claim": "new QuizPuzzleData() is returned by makePuzzleData only for QuizPuzzleData::getTag()",
+          "line": 791,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/puzzledata.cpp"
+        },
+        {
+          "kind": "source",
+          "claim": "QuizPuzzleData::getTag() is MKTAG('Q','U','I','Z'), distinct from TaskbarData's 'TSKB'",
+          "line": 176,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/puzzledata.h"
+        },
+        {
+          "kind": "source",
+          "claim": "sole map insertion stores the allocation under the same tag key used by the lookup",
+          "line": 1833,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/state/scene.cpp"
+        }
+      ]
+    },
+    {
+      "id": "scummvm-0193-route-0014",
+      "allocated_type": "BeadPuzzleData",
+      "source_path": "engines/nancy/puzzledata.cpp",
+      "source_line": 793,
+      "path_evidence": "results/scummvm/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Blocked: BeadPuzzleData is stored under tag 'BEAD' (puzzledata.h:126), never under the sink's key 'TSKB' (puzzledata.h:415); the tag-keyed map can only return TaskbarData for key 'TSKB'.",
+      "evidence": [
+        {
+          "kind": "source",
+          "claim": "new BeadPuzzleData() is returned by makePuzzleData only for BeadPuzzleData::getTag()",
+          "line": 793,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/puzzledata.cpp"
+        },
+        {
+          "kind": "source",
+          "claim": "BeadPuzzleData::getTag() is MKTAG('B','E','A','D'), distinct from TaskbarData's 'TSKB'",
+          "line": 126,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/puzzledata.h"
+        },
+        {
+          "kind": "source",
+          "claim": "sole map insertion stores the allocation under the same tag key used by the lookup",
+          "line": 1833,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/state/scene.cpp"
+        }
+      ]
+    },
+    {
+      "id": "scummvm-0193-route-0015",
+      "allocated_type": "SortPuzzleData",
+      "source_path": "engines/nancy/puzzledata.cpp",
+      "source_line": 795,
+      "path_evidence": "results/scummvm/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Blocked: SortPuzzleData is stored under tag 'SORT' (puzzledata.h:139), never under the sink's key 'TSKB' (puzzledata.h:415); the tag-keyed map can only return TaskbarData for key 'TSKB'.",
+      "evidence": [
+        {
+          "kind": "source",
+          "claim": "new SortPuzzleData() is returned by makePuzzleData only for SortPuzzleData::getTag()",
+          "line": 795,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/puzzledata.cpp"
+        },
+        {
+          "kind": "source",
+          "claim": "SortPuzzleData::getTag() is MKTAG('S','O','R','T'), distinct from TaskbarData's 'TSKB'",
+          "line": 139,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/puzzledata.h"
+        },
+        {
+          "kind": "source",
+          "claim": "sole map insertion stores the allocation under the same tag key used by the lookup",
+          "line": 1833,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/state/scene.cpp"
+        }
+      ]
+    },
+    {
+      "id": "scummvm-0193-route-0016",
+      "allocated_type": "MagnetMazePuzzleData",
+      "source_path": "engines/nancy/puzzledata.cpp",
+      "source_line": 797,
+      "path_evidence": "results/scummvm/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Blocked: MagnetMazePuzzleData is stored under tag 'MMAZ' (puzzledata.h:153), never under the sink's key 'TSKB' (puzzledata.h:415); the tag-keyed map can only return TaskbarData for key 'TSKB'.",
+      "evidence": [
+        {
+          "kind": "source",
+          "claim": "new MagnetMazePuzzleData() is returned by makePuzzleData only for MagnetMazePuzzleData::getTag()",
+          "line": 797,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/puzzledata.cpp"
+        },
+        {
+          "kind": "source",
+          "claim": "MagnetMazePuzzleData::getTag() is MKTAG('M','M','A','Z'), distinct from TaskbarData's 'TSKB'",
+          "line": 153,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/puzzledata.h"
+        },
+        {
+          "kind": "source",
+          "claim": "sole map insertion stores the allocation under the same tag key used by the lookup",
+          "line": 1833,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/state/scene.cpp"
+        }
+      ]
+    },
+    {
+      "id": "scummvm-0193-route-0017",
+      "allocated_type": "GridMapPuzzleData",
+      "source_path": "engines/nancy/puzzledata.cpp",
+      "source_line": 799,
+      "path_evidence": "results/scummvm/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Blocked: GridMapPuzzleData is stored under tag 'GMAP' (puzzledata.h:166), never under the sink's key 'TSKB' (puzzledata.h:415); the tag-keyed map can only return TaskbarData for key 'TSKB'.",
+      "evidence": [
+        {
+          "kind": "source",
+          "claim": "new GridMapPuzzleData() is returned by makePuzzleData only for GridMapPuzzleData::getTag()",
+          "line": 799,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/puzzledata.cpp"
+        },
+        {
+          "kind": "source",
+          "claim": "GridMapPuzzleData::getTag() is MKTAG('G','M','A','P'), distinct from TaskbarData's 'TSKB'",
+          "line": 166,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/puzzledata.h"
+        },
+        {
+          "kind": "source",
+          "claim": "sole map insertion stores the allocation under the same tag key used by the lookup",
+          "line": 1833,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/state/scene.cpp"
+        }
+      ]
+    },
+    {
+      "id": "scummvm-0193-route-0018",
+      "allocated_type": "JournalData",
+      "source_path": "engines/nancy/puzzledata.cpp",
+      "source_line": 801,
+      "path_evidence": "results/scummvm/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Blocked: JournalData is stored under tag 'JOUR' (puzzledata.h:199), never under the sink's key 'TSKB' (puzzledata.h:415); the tag-keyed map can only return TaskbarData for key 'TSKB'.",
+      "evidence": [
+        {
+          "kind": "source",
+          "claim": "new JournalData() is returned by makePuzzleData only for JournalData::getTag()",
+          "line": 801,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/puzzledata.cpp"
+        },
+        {
+          "kind": "source",
+          "claim": "JournalData::getTag() is MKTAG('J','O','U','R'), distinct from TaskbarData's 'TSKB'",
+          "line": 199,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/puzzledata.h"
+        },
+        {
+          "kind": "source",
+          "claim": "sole map insertion stores the allocation under the same tag key used by the lookup",
+          "line": 1833,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/state/scene.cpp"
+        }
+      ]
+    },
+    {
+      "id": "scummvm-0193-route-0019",
+      "allocated_type": "TableData",
+      "source_path": "engines/nancy/puzzledata.cpp",
+      "source_line": 803,
+      "path_evidence": "results/scummvm/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Blocked: TableData is stored under tag 'TABL' (puzzledata.h:227), never under the sink's key 'TSKB' (puzzledata.h:415); the tag-keyed map can only return TaskbarData for key 'TSKB'.",
+      "evidence": [
+        {
+          "kind": "source",
+          "claim": "new TableData() is returned by makePuzzleData only for TableData::getTag()",
+          "line": 803,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/puzzledata.cpp"
+        },
+        {
+          "kind": "source",
+          "claim": "TableData::getTag() is MKTAG('T','A','B','L'), distinct from TaskbarData's 'TSKB'",
+          "line": 227,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/puzzledata.h"
+        },
+        {
+          "kind": "source",
+          "claim": "sole map insertion stores the allocation under the same tag key used by the lookup",
+          "line": 1833,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/state/scene.cpp"
+        }
+      ]
+    },
+    {
+      "id": "scummvm-0193-route-0020",
+      "allocated_type": "CellPhoneData",
+      "source_path": "engines/nancy/puzzledata.cpp",
+      "source_line": 805,
+      "path_evidence": "results/scummvm/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Blocked: CellPhoneData is stored under tag 'CELL' (puzzledata.h:262), never under the sink's key 'TSKB' (puzzledata.h:415); the tag-keyed map can only return TaskbarData for key 'TSKB'.",
+      "evidence": [
+        {
+          "kind": "source",
+          "claim": "new CellPhoneData() is returned by makePuzzleData only for CellPhoneData::getTag()",
+          "line": 805,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/puzzledata.cpp"
+        },
+        {
+          "kind": "source",
+          "claim": "CellPhoneData::getTag() is MKTAG('C','E','L','L'), distinct from TaskbarData's 'TSKB'",
+          "line": 262,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/puzzledata.h"
+        },
+        {
+          "kind": "source",
+          "claim": "sole map insertion stores the allocation under the same tag key used by the lookup",
+          "line": 1833,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/state/scene.cpp"
+        }
+      ]
+    },
+    {
+      "id": "scummvm-0193-route-0021",
+      "allocated_type": "CellPhonePictureData",
+      "source_path": "engines/nancy/puzzledata.cpp",
+      "source_line": 807,
+      "path_evidence": "results/scummvm/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Blocked: CellPhonePictureData is stored under tag 'CPIC' (puzzledata.h:313), never under the sink's key 'TSKB' (puzzledata.h:415); the tag-keyed map can only return TaskbarData for key 'TSKB'.",
+      "evidence": [
+        {
+          "kind": "source",
+          "claim": "new CellPhonePictureData() is returned by makePuzzleData only for CellPhonePictureData::getTag()",
+          "line": 807,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/puzzledata.cpp"
+        },
+        {
+          "kind": "source",
+          "claim": "CellPhonePictureData::getTag() is MKTAG('C','P','I','C'), distinct from TaskbarData's 'TSKB'",
+          "line": 313,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/puzzledata.h"
+        },
+        {
+          "kind": "source",
+          "claim": "sole map insertion stores the allocation under the same tag key used by the lookup",
+          "line": 1833,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/state/scene.cpp"
+        }
+      ]
+    },
+    {
+      "id": "scummvm-0193-route-0022",
+      "allocated_type": "TimerData",
+      "source_path": "engines/nancy/puzzledata.cpp",
+      "source_line": 809,
+      "path_evidence": "results/scummvm/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Blocked: TimerData is stored under tag 'TMRS' (puzzledata.h:368), never under the sink's key 'TSKB' (puzzledata.h:415); the tag-keyed map can only return TaskbarData for key 'TSKB'.",
+      "evidence": [
+        {
+          "kind": "source",
+          "claim": "new TimerData() is returned by makePuzzleData only for TimerData::getTag()",
+          "line": 809,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/puzzledata.cpp"
+        },
+        {
+          "kind": "source",
+          "claim": "TimerData::getTag() is MKTAG('T','M','R','S'), distinct from TaskbarData's 'TSKB'",
+          "line": 368,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/puzzledata.h"
+        },
+        {
+          "kind": "source",
+          "claim": "sole map insertion stores the allocation under the same tag key used by the lookup",
+          "line": 1833,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/state/scene.cpp"
+        }
+      ]
+    },
+    {
+      "id": "scummvm-0193-route-0023",
+      "allocated_type": "UIResourceData",
+      "source_path": "engines/nancy/puzzledata.cpp",
+      "source_line": 811,
+      "path_evidence": "results/scummvm/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Blocked: UIResourceData is stored under tag 'URES' (puzzledata.h:381), never under the sink's key 'TSKB' (puzzledata.h:415); the tag-keyed map can only return TaskbarData for key 'TSKB'.",
+      "evidence": [
+        {
+          "kind": "source",
+          "claim": "new UIResourceData() is returned by makePuzzleData only for UIResourceData::getTag()",
+          "line": 811,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/puzzledata.cpp"
+        },
+        {
+          "kind": "source",
+          "claim": "UIResourceData::getTag() is MKTAG('U','R','E','S'), distinct from TaskbarData's 'TSKB'",
+          "line": 381,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/puzzledata.h"
+        },
+        {
+          "kind": "source",
+          "claim": "sole map insertion stores the allocation under the same tag key used by the lookup",
+          "line": 1833,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/state/scene.cpp"
+        }
+      ]
+    },
+    {
+      "id": "scummvm-0193-route-0024",
+      "allocated_type": "PlayerCharacterData",
+      "source_path": "engines/nancy/puzzledata.cpp",
+      "source_line": 815,
+      "path_evidence": "results/scummvm/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Blocked: PlayerCharacterData is stored under tag 'PCHR' (puzzledata.h:442), never under the sink's key 'TSKB' (puzzledata.h:415); the tag-keyed map can only return TaskbarData for key 'TSKB'.",
+      "evidence": [
+        {
+          "kind": "source",
+          "claim": "new PlayerCharacterData() is returned by makePuzzleData only for PlayerCharacterData::getTag()",
+          "line": 815,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/puzzledata.cpp"
+        },
+        {
+          "kind": "source",
+          "claim": "PlayerCharacterData::getTag() is MKTAG('P','C','H','R'), distinct from TaskbarData's 'TSKB'",
+          "line": 442,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/puzzledata.h"
+        },
+        {
+          "kind": "source",
+          "claim": "sole map insertion stores the allocation under the same tag key used by the lookup",
+          "line": 1833,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/state/scene.cpp"
+        }
+      ]
+    }
+  ],
+  "finished": true,
+  "candidate_label": "blocked",
+  "summary": "All 24 incompatible allocation routes are blocked by the tag-keyed map invariant: Scene::getPuzzleData (engines/nancy/state/scene.cpp:1824) looks up Common::HashMap<uint32, PuzzleData*> _puzzleData by tag, and its sole insertion site (scene.cpp:1833) stores makePuzzleData(tag)'s result under that same tag. makePuzzleData (engines/nancy/puzzledata.cpp:764-821) is a tag switch whose TaskbarData case ('TSKB') returns new TaskbarData(); every incompatible type X is allocated only in the case for X::getTag(), and all 25 PuzzleData subclasses define distinct MKTAG constants in engines/nancy/puzzledata.h. Hence the sink cast at engines/nancy/ui/taskbar.cpp:322, which queries getPuzzleData(TaskbarData::getTag()), can only ever receive a TaskbarData instance. Official CodeQL suppression is sound."
+}

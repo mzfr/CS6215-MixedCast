@@ -1,0 +1,294 @@
+{
+  "version": 1,
+  "candidate_id": "chakracore-0120",
+  "sink": {
+    "path": "lib/Parser/ptree.cpp",
+    "line": 184,
+    "target_type": "ParseNodeCase"
+  },
+  "routes": [
+    {
+      "id": "chakracore-0120-route-0001",
+      "allocated_type": "ParseNodeUni",
+      "source_path": "lib/Parser/Parse.cpp",
+      "source_line": 891,
+      "path_evidence": "results/chakracore/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "AsParseNodeCase is only reached behind `case knopCase:` dispatches (ByteCodeGenerator.cpp:436-437, pnodewalk.h:505, AsmJsModule.cpp:479-480, Parse.cpp:14363-14364) plus its own Assert(nop==knopCase). Nodes carrying nop==knopCase are exclusively allocated as genuine ParseNodeCase objects via CreateNodeForOpT<knopCase> at Parse.cpp:10092/10671, which routes through StaticCreateNodeT (Parse.h:371) and Anews ParseNodeCase. A ParseNodeUni allocation (Parse.cpp:891) is created with a uni-kind nop enforced by VerifyNodeSize, and nop is never reassigned to knopCase anywhere (only knopProg, knopDot, knopYieldStar/Leaf, knopArrayPattern). So the incompatible ParseNodeUni allocation and the ParseNodeCase cast cannot occur together.",
+      "evidence": [
+        {
+          "claim": "The only AsParseNodeCase call sites are guarded by a dispatch on pnode->nop == knopCase (e.g. ByteCodeGenerator.cpp:435, pnodewalk.h:504, AsmJsModule.cpp:478, Parse.cpp:14360), so a ParseNodeUni allocation can reach the cast only if its nop were knopCase.",
+          "kind": "source",
+          "line": 435,
+          "path": "sources/ChakraCore-codeql-2024/lib/Runtime/ByteCode/ByteCodeGenerator.cpp"
+        },
+        {
+          "claim": "Every node with nop == knopCase is allocated as ParseNodeCase via CreateNodeForOpT<knopCase> (Parse.cpp:10092 and Parse.cpp:10671), which calls StaticCreateNodeT (Parse.h:371) doing Anew of OpCodeTrait<knopCase>::ParseNodeType = ParseNodeCase, never ParseNodeUni.",
+          "kind": "source",
+          "line": 10092,
+          "path": "sources/ChakraCore-codeql-2024/lib/Parser/Parse.cpp"
+        },
+        {
+          "claim": "CreateUniNode allocates ParseNodeUni only with uni-kind nops: DebugOnly(VerifyNodeSize(nop, sizeof(ParseNodeUni))) asserts g_mpnopcbNode[nop] == sizeof(ParseNodeUni), and knopCase maps to sizeof(ParseNodeCase), so nop==knopCase can never accompany a ParseNodeUni allocation.",
+          "kind": "source",
+          "line": 890,
+          "path": "sources/ChakraCore-codeql-2024/lib/Parser/Parse.cpp"
+        },
+        {
+          "claim": "No code mutates pnode->nop to knopCase after allocation; the only nop assignment sites set knopProg (Parse.cpp:1125), knopDot (Parse.cpp:4159), knopYieldStar/knopYieldLeaf (Parse.cpp:8918/8925), and knopArrayPattern (Parse.cpp:13033).",
+          "kind": "source",
+          "line": 1125,
+          "path": "sources/ChakraCore-codeql-2024/lib/Parser/Parse.cpp"
+        }
+      ]
+    },
+    {
+      "id": "chakracore-0120-route-0002",
+      "allocated_type": "ParseNodeBin",
+      "source_path": "lib/Parser/Parse.cpp",
+      "source_line": 900,
+      "path_evidence": "results/chakracore/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "The incompatible ParseNodeBin allocation (Parse.cpp:900) is gated by VerifyNodeSize(nop, sizeof(ParseNodeBin)); since g_mpnopcbNode[knopCase] == sizeof(ParseNodeCase) != sizeof(ParseNodeBin), a ParseNodeBin object can never carry nop == knopCase. All AsParseNodeCase call sites dispatch on nop == knopCase, and knopCase nodes are exclusively allocated as ParseNodeCase at Parse.cpp:10092/10671. nop is never mutated to knopCase. Therefore the allocation and cast cannot co-occur.",
+      "evidence": [
+        {
+          "claim": "All AsParseNodeCase call sites are guarded by a dispatch on pnode->nop == knopCase (ByteCodeGenerator.cpp:435, pnodewalk.h:504, AsmJsModule.cpp:478, Parse.cpp:14360), so only a node whose nop is knopCase can reach the cast.",
+          "kind": "source",
+          "line": 435,
+          "path": "sources/ChakraCore-codeql-2024/lib/Runtime/ByteCode/ByteCodeGenerator.cpp"
+        },
+        {
+          "claim": "knopCase nodes are only created at Parse.cpp:10092 and Parse.cpp:10671 via CreateNodeForOpT<knopCase>, which Anews the type OpCodeTrait<knopCase>::ParseNodeType == ParseNodeCase (Parse.h:371), never ParseNodeBin.",
+          "kind": "source",
+          "line": 10671,
+          "path": "sources/ChakraCore-codeql-2024/lib/Parser/Parse.cpp"
+        },
+        {
+          "claim": "StaticCreateBinNode asserts in debug that the allocated nop's size equals sizeof(ParseNodeBin) (VerifyNodeSize, Parse.cpp:857-863 with g_mpnopcbNode mapping knopCase to sizeof(ParseNodeCase)), so a ParseNodeBin allocation can never carry nop == knopCase.",
+          "kind": "source",
+          "line": 899,
+          "path": "sources/ChakraCore-codeql-2024/lib/Parser/Parse.cpp"
+        },
+        {
+          "claim": "pnode->nop is never assigned knopCase anywhere in the codebase; the only nop assignments write knopProg, knopDot, knopYieldStar, knopYieldLeaf, and knopArrayPattern.",
+          "kind": "source",
+          "line": 13033,
+          "path": "sources/ChakraCore-codeql-2024/lib/Parser/Parse.cpp"
+        }
+      ]
+    },
+    {
+      "id": "chakracore-0120-route-0003",
+      "allocated_type": "ParseNodeTri",
+      "source_path": "lib/Parser/Parse.cpp",
+      "source_line": 997,
+      "path_evidence": "results/chakracore/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "ParseNodeTri allocations (Parse.cpp:997) carry only tri-kind nops, enforced by VerifyNodeSize against g_mpnopcbNode where knopCase maps to sizeof(ParseNodeCase). The cast site is reachable only via `case knopCase:` dispatches, and all knopCase nodes are genuine ParseNodeCase allocations. nop is never reassigned to knopCase. Hence an incompatible ParseNodeTri allocation can never be reinterpret_cast at ptree.cpp:184.",
+      "evidence": [
+        {
+          "claim": "CreateTriNode asserts DebugOnly(VerifyNodeSize(nop, sizeof(ParseNodeTri))); g_mpnopcbNode maps each nop to sizeof of its own node kind and knopCase to sizeof(ParseNodeCase), so a ParseNodeTri allocation can never have nop == knopCase (Parse.cpp:857-863).",
+          "kind": "source",
+          "line": 996,
+          "path": "sources/ChakraCore-codeql-2024/lib/Parser/Parse.cpp"
+        },
+        {
+          "claim": "AsParseNodeCase is invoked only inside `case knopCase:` arms of nop-dispatch switches (ByteCodeGenerator.cpp:435-437, ByteCodeGenerator.cpp:4925-4926, pnodewalk.h:504-505, AsmJsModule.cpp:478-480, Parse.cpp:14360-14364).",
+          "kind": "source",
+          "line": 436,
+          "path": "sources/ChakraCore-codeql-2024/lib/Runtime/ByteCode/ByteCodeGenerator.cpp"
+        },
+        {
+          "claim": "Nodes with nop == knopCase are allocated only as ParseNodeCase via CreateNodeForOpT<knopCase> at Parse.cpp:10092 and Parse.cpp:10671, which uses Anew(alloc, ParseNodeCase, ...) through StaticCreateNodeT (Parse.h:371).",
+          "kind": "source",
+          "line": 371,
+          "path": "sources/ChakraCore-codeql-2024/lib/Parser/Parse.h"
+        },
+        {
+          "claim": "No assignment of the form pnode->nop = knopCase exists; the only nop reassignments set knopProg, knopDot, knopYieldStar, knopYieldLeaf, and knopArrayPattern (Parse.cpp:1125, 4159, 8918, 8925, 13033).",
+          "kind": "source",
+          "line": 4159,
+          "path": "sources/ChakraCore-codeql-2024/lib/Parser/Parse.cpp"
+        }
+      ]
+    },
+    {
+      "id": "chakracore-0120-route-0004",
+      "allocated_type": "ParseNodeName",
+      "source_path": "lib/Parser/Parse.cpp",
+      "source_line": 1068,
+      "path_evidence": "results/chakracore/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "A ParseNodeName allocation (Parse.cpp:1068) can never carry nop == knopCase: knopCase nodes are produced exclusively by CreateNodeForOpT<knopCase>, which allocates ParseNodeCase; no code path assigns nop = knopCase to an existing node; and every AsParseNodeCase call site sits inside a `case knopCase:` dispatch arm. Therefore the incompatible allocation and the cast cannot occur together.",
+      "evidence": [
+        {
+          "claim": "CreateNameNode allocates ParseNodeName with no nop parameter carrying knopCase; the constructor receives the name-node nop and ParseNodeName is never constructed with nop == knopCase (VerifyNodeSize-style kind mapping gives knopCase sizeof(ParseNodeCase)).",
+          "kind": "source",
+          "line": 1068,
+          "path": "sources/ChakraCore-codeql-2024/lib/Parser/Parse.cpp"
+        },
+        {
+          "claim": "Every AsParseNodeCase call site is reached only when pnode->nop == knopCase, as shown by the enclosing switch arms (ByteCodeGenerator.cpp:435, pnodewalk.h:504, AsmJsModule.cpp:478, Parse.cpp:14360).",
+          "kind": "source",
+          "line": 505,
+          "path": "sources/ChakraCore-codeql-2024/lib/Parser/pnodewalk.h"
+        },
+        {
+          "claim": "The sole producers of knopCase nodes are CreateNodeForOpT<knopCase> calls at Parse.cpp:10092 and Parse.cpp:10671; CreateNodeForOpT (Parse.cpp:832-838) allocates OpCodeTrait<nop>::ParseNodeType which for knopCase is ParseNodeCase, not ParseNodeName.",
+          "kind": "source",
+          "line": 832,
+          "path": "sources/ChakraCore-codeql-2024/lib/Parser/Parse.cpp"
+        },
+        {
+          "claim": "pnode->nop is never reassigned to knopCase anywhere in lib/; the only nop assignments target knopProg, knopDot, knopYieldStar, knopYieldLeaf, and knopArrayPattern.",
+          "kind": "source",
+          "line": 8918,
+          "path": "sources/ChakraCore-codeql-2024/lib/Parser/Parse.cpp"
+        }
+      ]
+    },
+    {
+      "id": "chakracore-0120-route-0005",
+      "allocated_type": "ParseNodeCall",
+      "source_path": "lib/Parser/Parse.cpp",
+      "source_line": 1175,
+      "path_evidence": "results/chakracore/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "The incompatible ParseNodeCall allocation (Parse.cpp:1175) can never hold nop == knopCase: the ParseNodeCase static type is exclusively allocated for knopCase via CreateNodeForOpT<knopCase>, no nop reassignment ever writes knopCase, and every AsParseNodeCase call site is behind a knopCase dispatch. The allocation and cast cannot co-occur.",
+      "evidence": [
+        {
+          "claim": "The ParseNodeCall allocation site (Anew of ParseNodeCall at Parse.cpp:1175) is used for call-family nops; g_mpnopcbNode maps knopCase to sizeof(ParseNodeCase), so a ParseNodeCall allocation cannot carry nop == knopCase (VerifyNodeSize logic, Parse.cpp:857-863).",
+          "kind": "source",
+          "line": 1175,
+          "path": "sources/ChakraCore-codeql-2024/lib/Parser/Parse.cpp"
+        },
+        {
+          "claim": "AsParseNodeCase is only called from switch arms guarded by `case knopCase:` in ByteCodeGenerator.cpp:435-437, ByteCodeGenerator.cpp:4925-4926, pnodewalk.h:504-505, AsmJsModule.cpp:478-480, and Parse.cpp:14360-14364.",
+          "kind": "source",
+          "line": 4925,
+          "path": "sources/ChakraCore-codeql-2024/lib/Runtime/ByteCode/ByteCodeGenerator.cpp"
+        },
+        {
+          "claim": "All knopCase nodes are allocated as ParseNodeCase by CreateNodeForOpT<knopCase> at Parse.cpp:10092 (case statements) and Parse.cpp:10671 (default clauses of switch), routed through StaticCreateNodeT's Anew of ParseNodeCase at Parse.h:371.",
+          "kind": "source",
+          "line": 10092,
+          "path": "sources/ChakraCore-codeql-2024/lib/Parser/Parse.cpp"
+        },
+        {
+          "claim": "There is no write of knopCase into pnode->nop anywhere in the codebase; the only nop mutations are at Parse.cpp:1125 (knopProg), 4159 (knopDot), 8918/8925 (knopYieldStar/knopYieldLeaf), and 13033 (knopArrayPattern).",
+          "kind": "source",
+          "line": 1120,
+          "path": "sources/ChakraCore-codeql-2024/lib/Parser/Parse.cpp"
+        }
+      ]
+    },
+    {
+      "id": "chakracore-0120-route-0006",
+      "allocated_type": "ParseNodeVar",
+      "source_path": "lib/Parser/Parse.cpp",
+      "source_line": 12803,
+      "path_evidence": "results/chakracore/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "A ParseNodeVar allocation (Parse.cpp:12803) can never be the operand of the ParseNodeCase reinterpret_cast: the cast is reached only for nodes whose nop is knopCase, every knopCase node is a genuine ParseNodeCase allocation from CreateNodeForOpT<knopCase>, and no code path mutates an existing node's nop to knopCase.",
+      "evidence": [
+        {
+          "claim": "ParseNodeVar nodes are allocated with knopVarDecl-family nops (e.g. Parse.cpp:12803 Anew of ParseNodeVar with knopVarDecl); VerifyNodeSize (Parse.cpp:857-863) maps knopCase to sizeof(ParseNodeCase), so a ParseNodeVar allocation cannot carry nop == knopCase.",
+          "kind": "source",
+          "line": 12803,
+          "path": "sources/ChakraCore-codeql-2024/lib/Parser/Parse.cpp"
+        },
+        {
+          "claim": "All AsParseNodeCase call sites are guarded by `case knopCase:` dispatch arms (ByteCodeGenerator.cpp:435-437, ByteCodeGenerator.cpp:4925-4926, pnodewalk.h:504-505, AsmJsModule.cpp:478-480, Parse.cpp:14360-14364).",
+          "kind": "source",
+          "line": 478,
+          "path": "sources/ChakraCore-codeql-2024/lib/Runtime/Language/AsmJsModule.cpp"
+        },
+        {
+          "claim": "knopCase nodes originate only from CreateNodeForOpT<knopCase> at Parse.cpp:10092 and Parse.cpp:10671, which allocates ParseNodeCase (OpCodeTrait<knopCase>::ParseNodeType) via Anew in StaticCreateNodeT (Parse.h:371), never ParseNodeVar.",
+          "kind": "source",
+          "line": 371,
+          "path": "sources/ChakraCore-codeql-2024/lib/Parser/Parse.h"
+        },
+        {
+          "claim": "nop is never reassigned to knopCase; the complete set of pnode->nop assignments in lib/ writes knopProg, knopDot, knopYieldStar, knopYieldLeaf, and knopArrayPattern only.",
+          "kind": "source",
+          "line": 13033,
+          "path": "sources/ChakraCore-codeql-2024/lib/Parser/Parse.cpp"
+        }
+      ]
+    },
+    {
+      "id": "chakracore-0120-route-0007",
+      "allocated_type": "ParseNodeModule",
+      "source_path": "lib/Parser/Parse.h",
+      "source_line": 371,
+      "path_evidence": "results/chakracore/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "The ParseNodeModule allocation at Parse.h:371 (via CreateNodeForOpT<knopModule> at Parse.cpp:1119) is the program root; its nop is immediately set to knopProg, and program-root nodes flow only to program-level handling, never into the knopCase-dispatched AsParseNodeCase call sites. No mutation path sets nop to knopCase, so a ParseNodeModule allocation can never be reinterpreted as ParseNodeCase at ptree.cpp:184.",
+      "evidence": [
+        {
+          "claim": "The ParseNodeModule allocation for knopModule (Anew of OpCodeTrait<knopModule>::ParseNodeType in StaticCreateNodeT) is immediately after creation reassigned pnodeProg->nop = knopProg, and the knopProg/knopModule node is used as the program root, never passed to AsParseNodeCase.",
+          "kind": "source",
+          "line": 1119,
+          "path": "sources/ChakraCore-codeql-2024/lib/Parser/Parse.cpp"
+        },
+        {
+          "claim": "AsParseNodeCase is called only under `case knopCase:` dispatch arms in ByteCodeGenerator.cpp:435-437, ByteCodeGenerator.cpp:4925-4926, pnodewalk.h:504-505, AsmJsModule.cpp:478-480, and Parse.cpp:14360-14364, so a knopProg/knopModule-tagged program root cannot reach it.",
+          "kind": "source",
+          "line": 436,
+          "path": "sources/ChakraCore-codeql-2024/lib/Runtime/ByteCode/ByteCodeGenerator.cpp"
+        },
+        {
+          "claim": "pnodeProg is only used as the global program root (returned and stored as m_pnodeProg), not inserted as a case node; the comment at Parse.cpp:1121-1124 states knopModule is only used to get the correct size for PnProg.",
+          "kind": "source",
+          "line": 1121,
+          "path": "sources/ChakraCore-codeql-2024/lib/Parser/Parse.cpp"
+        },
+        {
+          "claim": "No pnode->nop assignment ever writes knopCase; the only mutations are knopProg, knopDot, knopYieldStar, knopYieldLeaf, knopArrayPattern (Parse.cpp:1125, 4159, 8918, 8925, 13033).",
+          "kind": "source",
+          "line": 1125,
+          "path": "sources/ChakraCore-codeql-2024/lib/Parser/Parse.cpp"
+        }
+      ]
+    },
+    {
+      "id": "chakracore-0120-route-0008",
+      "allocated_type": "ParseNodeProg",
+      "source_path": "lib/Parser/Parse.h",
+      "source_line": 371,
+      "path_evidence": "results/chakracore/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "A ParseNodeProg allocation (Parse.h:371 via CreateNodeForOpT<knopProg>) is the global program root tagged knopProg. All AsParseNodeCase call sites are behind `case knopCase:` dispatches, all knopCase nodes are genuine ParseNodeCase allocations, and nop is never reassigned to knopCase. A ParseNodeProg allocation therefore can never be the operand of the cast at ptree.cpp:184.",
+      "evidence": [
+        {
+          "claim": "The ParseNodeProg allocation at Parse.h:371 (CreateNodeForOpT<knopProg> at Parse.cpp:1125 region) produces the program root with nop == knopProg, and the program root is consumed as the top-level AST, never dispatched through the `case knopCase:` arms that are the only AsParseNodeCase call sites.",
+          "kind": "source",
+          "line": 1125,
+          "path": "sources/ChakraCore-codeql-2024/lib/Parser/Parse.cpp"
+        },
+        {
+          "claim": "AsParseNodeCase is invoked only inside `case knopCase:` switch arms (ByteCodeGenerator.cpp:435-437, ByteCodeGenerator.cpp:4925-4926, pnodewalk.h:504-505, AsmJsModule.cpp:478-480, Parse.cpp:14360-14364).",
+          "kind": "source",
+          "line": 437,
+          "path": "sources/ChakraCore-codeql-2024/lib/Runtime/ByteCode/ByteCodeGenerator.cpp"
+        },
+        {
+          "claim": "Every node with nop == knopCase is allocated as ParseNodeCase by CreateNodeForOpT<knopCase> at Parse.cpp:10092 and Parse.cpp:10671; VerifyNodeSize (Parse.cpp:857-863) ties knopCase to sizeof(ParseNodeCase), excluding ParseNodeProg allocations from carrying that tag.",
+          "kind": "source",
+          "line": 10092,
+          "path": "sources/ChakraCore-codeql-2024/lib/Parser/Parse.cpp"
+        },
+        {
+          "claim": "No assignment pnode->nop = knopCase exists anywhere; the only nop mutations write knopProg, knopDot, knopYieldStar, knopYieldLeaf, and knopArrayPattern.",
+          "kind": "source",
+          "line": 4159,
+          "path": "sources/ChakraCore-codeql-2024/lib/Parser/Parse.cpp"
+        }
+      ]
+    }
+  ],
+  "finished": true,
+  "candidate_label": "blocked",
+  "summary": "All 8 incompatible routes blocked. The sink ParseNode::AsParseNodeCase (lib/Parser/ptree.cpp:184) is a reinterpret_cast guarded by Assert(nop == knopCase) and every call site (ByteCodeGenerator.cpp:436-437/4926, pnodewalk.h:505, AsmJsModule.cpp:479-480, Parse.cpp:14363-14364) sits inside a `case knopCase:` dispatch arm. Nodes tagged knopCase are exclusively allocated as genuine ParseNodeCase objects via CreateNodeForOpT<knopCase> (Parse.cpp:10092, 10671) through StaticCreateNodeT's Anew of OpCodeTrait<knopCase>::ParseNodeType (Parse.h:371). Incompatible allocations (ParseNodeUni/Bin/Tri/Name/Call/Var at their factories, plus ParseNodeModule/ParseNodeProg for the program root) are size-tag-verified against their own nops (VerifyNodeSize, Parse.cpp:857-863), and no code path ever assigns pnode->nop = knopCase (only knopProg, knopDot, knopYieldStar/Leaf, knopArrayPattern mutations exist). Hence no incompatible allocation can ever be the operand of this cast; official CodeQL suppression is consistent with a structural invariant, and this is CodeQL cross-type noise rather than a bug."
+}

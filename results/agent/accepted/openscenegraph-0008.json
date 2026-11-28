@@ -1,0 +1,53 @@
+{
+  "version": 1,
+  "candidate_id": "openscenegraph-0008",
+  "sink": {
+    "path": "src/osg/NodeVisitor.cpp",
+    "line": 132,
+    "target_type": "Group"
+  },
+  "routes": [
+    {
+      "id": "openscenegraph-0008-route-0001",
+      "allocated_type": "Geometry",
+      "source_path": "src/osgPlugins/obj/ReaderWriterOBJ.cpp",
+      "source_line": 539,
+      "path_evidence": "results/openscenegraph/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "The sink cast static_cast<Group&>(node) in NodeVisitor::apply(TexGenNode&) is a static upcast because TexGenNode : public Group (include/osg/TexGenNode:23). META_Node (include/osg/Node:66) binds nv.apply(*this) statically per concrete class, so apply(TexGenNode&) is entered only via TexGenNode::accept on a genuinely TexGenNode-typed object. The incompatible allocation, new osg::Geometry at src/osgPlugins/obj/ReaderWriterOBJ.cpp:539, lives on the Drawable branch (include/osg/Geometry:30); its accept() dispatches only to apply(Drawable&)/apply(Geometry&). Repo-wide search shows no other entry into apply(TexGenNode&) (only NodeVisitor.cpp:130 definition and CullVisitor.cpp:1114 override reached via TexGenNode::accept). The allocation and the cast therefore cannot co-occur on any execution; the CodeQL path is an abstract-flow artifact.",
+      "evidence": [
+        {
+          "artifact": "",
+          "claim": "TexGenNode derives publicly from Group, so static_cast<Group&>(node) in NodeVisitor::apply(TexGenNode&) is an upcast that cannot be invalid for any object typed as TexGenNode.",
+          "kind": "source",
+          "line": 23,
+          "path": "build/docker-analysis/parallel/sources/openscenegraph/include/osg/TexGenNode"
+        },
+        {
+          "artifact": "",
+          "claim": "META_Node defines accept() so that nv.apply(*this) is statically bound to the concrete class's apply overload, meaning apply(TexGenNode&) is only ever entered from TexGenNode::accept on a genuinely TexGenNode object.",
+          "kind": "source",
+          "line": 66,
+          "path": "build/docker-analysis/parallel/sources/openscenegraph/include/osg/Node"
+        },
+        {
+          "artifact": "",
+          "claim": "osg::Geometry derives from Drawable, a sibling branch of the Node hierarchy's visitor dispatch; Geometry::accept dispatches to apply(Drawable&)/apply(Geometry&), never apply(TexGenNode&).",
+          "kind": "source",
+          "line": 30,
+          "path": "build/docker-analysis/parallel/sources/openscenegraph/include/osg/Geometry"
+        },
+        {
+          "artifact": "",
+          "claim": "The only definitions/overrides of apply(TexGenNode&) are NodeVisitor.cpp:130 and CullVisitor.cpp:1114, both reached only via TexGenNode::accept; no call site passes a non-TexGenNode object as TexGenNode&, so the incompatible Geometry allocation at ReaderWriterOBJ.cpp:539 can never reach the sink cast.",
+          "kind": "source",
+          "line": 1114,
+          "path": "build/docker-analysis/parallel/sources/openscenegraph/src/osgUtil/CullVisitor.cpp"
+        }
+      ]
+    }
+  ],
+  "finished": true,
+  "candidate_label": "blocked",
+  "summary": "openscenegraph-0008: single incompatible route (new osg::Geometry, src/osgPlugins/obj/ReaderWriterOBJ.cpp:539 -> static_cast<Group&>(node) in NodeVisitor::apply(TexGenNode&), src/osg/NodeVisitor.cpp:132) is blocked. TexGenNode derives from Group (include/osg/TexGenNode:23) so the cast is a safe upcast; META_NODE accept() statically binds nv.apply(*this) so apply(TexGenNode&) is entered only via TexGenNode::accept on a genuinely TexGenNode object; Geometry is on the Drawable branch and its accept() never dispatches to apply(TexGenNode&). The incompatible allocation and the cast cannot co-occur on any execution; the CodeQL path is an abstract-flow artifact. No dynamic confirmation needed since no route is feasible."
+}

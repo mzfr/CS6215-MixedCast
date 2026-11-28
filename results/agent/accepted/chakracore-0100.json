@@ -1,0 +1,181 @@
+{
+  "version": 1,
+  "candidate_id": "chakracore-0100",
+  "sink": {
+    "path": "lib/Parser/ptree.cpp",
+    "line": 54,
+    "target_type": "ParseNodeFloat"
+  },
+  "routes": [
+    {
+      "id": "chakracore-0100-route-0001",
+      "allocated_type": "ParseNodeBlock",
+      "source_path": "lib/Parser/Parse.cpp",
+      "source_line": 1011,
+      "path_evidence": "results/chakracore/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "ParseNodeBlock is allocated with block-statement nop (knopBlock) and every AsParseNodeFloat call site is guarded by nop==knopFlt; node nops are never reassigned to knopFlt, so the cast cannot execute on this allocation.",
+      "evidence": [
+        {
+          "claim": "ParseNodeBlock nodes are created only via StaticCreateBlockNode and are used as block statements with nop knopBlock (PushStmt with knopBlock at Parse.cpp:1609), never knopFlt",
+          "kind": "source",
+          "line": 1609,
+          "path": "sources/ChakraCore-codeql-2024/lib/Parser/Parse.cpp"
+        },
+        {
+          "claim": "AsParseNodeFloat is only called under a nop==knopFlt guard, e.g. 'else if (op == knopFlt)' before pNode->AsParseNodeFloat()->dbl",
+          "kind": "source",
+          "line": 8457,
+          "path": "sources/ChakraCore-codeql-2024/lib/Parser/Parse.cpp"
+        },
+        {
+          "claim": "No code assigns a node's nop to knopFlt after allocation; grep of 'nop = knop' shows only knopProg, knopDot, knopYieldStar, knopYieldLeaf, knopArrayPattern",
+          "kind": "source",
+          "line": 1125,
+          "path": "sources/ChakraCore-codeql-2024/lib/Parser/Parse.cpp"
+        }
+      ]
+    },
+    {
+      "id": "chakracore-0100-route-0002",
+      "allocated_type": "ParseNodeSuperReference",
+      "source_path": "lib/Parser/Parse.cpp",
+      "source_line": 1106,
+      "path_evidence": "results/chakracore/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "ParseNodeSuperReference is allocated only with nop knopDot or knopIndex (asserted at the single allocation site); all AsParseNodeFloat call sites are guarded by nop==knopFlt and nops are never reassigned to knopFlt, so the cast cannot fire on this allocation.",
+      "evidence": [
+        {
+          "claim": "CreateSuperReferenceNode asserts nop == knopDot || nop == knopIndex at allocation, never knopFlt",
+          "kind": "source",
+          "line": 1102,
+          "path": "sources/ChakraCore-codeql-2024/lib/Parser/Parse.cpp"
+        },
+        {
+          "claim": "AsParseNodeFloat is only reached under a nop==knopFlt guard, e.g. 'pnodeT->nop == knopFlt' short-circuit before the cast at Parse.cpp:8992",
+          "kind": "source",
+          "line": 8992,
+          "path": "sources/ChakraCore-codeql-2024/lib/Parser/Parse.cpp"
+        }
+      ]
+    },
+    {
+      "id": "chakracore-0100-route-0003",
+      "allocated_type": "ParseNodeSuperCall",
+      "source_path": "lib/Parser/Parse.cpp",
+      "source_line": 1186,
+      "path_evidence": "results/chakracore/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "ParseNodeSuperCall is allocated only with nop knopCall; all AsParseNodeFloat call sites (Parse.cpp:4499, 8459, 8992/9007, 13728, ParseTreeComparer.h:184/420) are guarded by knopFlt checks, and nops are never reassigned to knopFlt.",
+      "evidence": [
+        {
+          "claim": "CreateSuperCallNode allocates ParseNodeSuperCall with nop knopCall at the single allocation site",
+          "kind": "source",
+          "line": 1186,
+          "path": "sources/ChakraCore-codeql-2024/lib/Parser/Parse.cpp"
+        },
+        {
+          "claim": "The AST-dump call site casts via AsParseNodeFloat only inside 'case knopFlt:' of a switch on pnode->nop (Parse.cpp:13725-13728)",
+          "kind": "source",
+          "line": 13725,
+          "path": "sources/ChakraCore-codeql-2024/lib/Parser/Parse.cpp"
+        }
+      ]
+    },
+    {
+      "id": "chakracore-0100-route-0004",
+      "allocated_type": "ParseNodeArrLit",
+      "source_path": "lib/Parser/Parse.h",
+      "source_line": 371,
+      "path_evidence": "results/chakracore/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "ParseNodeArrLit nodes carry an array-literal nop, which is never knopFlt and is never mutated to knopFlt; all cast sites are nop-guarded, so the incompatible allocation cannot reach AsParseNodeFloat.",
+      "evidence": [
+        {
+          "claim": "ParseNodeArrLit allocations go through the StaticCreateNodeT template instantiated for array-literal ops, giving nop knopArrLit-family values, not knopFlt; node nop is set in the ParseNode constructor and only reassigned in 5 sites (knopProg, knopDot, knopYieldStar, knopYieldLeaf, knopArrayPattern), none to knopFlt",
+          "kind": "source",
+          "line": 1125,
+          "path": "sources/ChakraCore-codeql-2024/lib/Parser/Parse.cpp"
+        },
+        {
+          "claim": "Every AsParseNodeFloat use is guarded: Parse.cpp:4497 'pnodeArg->nop != knopFlt' check, Parse.cpp:8457 'else if (op == knopFlt)', Parse.cpp:8992 'pnodeT->nop == knopFlt &&', Parse.cpp:13726 'case knopFlt:'",
+          "kind": "source",
+          "line": 4497,
+          "path": "sources/ChakraCore-codeql-2024/lib/Parser/Parse.cpp"
+        }
+      ]
+    },
+    {
+      "id": "chakracore-0100-route-0005",
+      "allocated_type": "ParseNodeModule",
+      "source_path": "lib/Parser/Parse.h",
+      "source_line": 371,
+      "path_evidence": "results/chakracore/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "The module-typed allocation is the program node with nop knopProg; nops are never reassigned to knopFlt and all AsParseNodeFloat call sites guard on nop==knopFlt, so the cast cannot execute on this allocation.",
+      "evidence": [
+        {
+          "claim": "Module-source parse creates ParseNodeProg via CreateProgNode (isModuleSource flag), not a distinct module-typed node with knopFlt; CreateProgNode sets pnodeProg->nop = knopProg at Parse.cpp:1125",
+          "kind": "source",
+          "line": 1125,
+          "path": "sources/ChakraCore-codeql-2024/lib/Parser/Parse.cpp"
+        },
+        {
+          "claim": "AsParseNodeFloat call sites are all nop-guarded (Parse.cpp:4497, 8457, 8992, 13726; ParseTreeComparer.h:183 'case knopFlt:')",
+          "kind": "source",
+          "line": 183,
+          "path": "sources/ChakraCore-codeql-2024/lib/Parser/ParseTreeComparer.h"
+        }
+      ]
+    },
+    {
+      "id": "chakracore-0100-route-0006",
+      "allocated_type": "ParseNodeObjLit",
+      "source_path": "lib/Parser/Parse.h",
+      "source_line": 371,
+      "path_evidence": "results/chakracore/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Object-literal nodes never carry nop knopFlt and nop is immutable apart from five non-knopFlt reassignments; every AsParseNodeFloat cast is behind a nop==knopFlt guard, so this route cannot execute.",
+      "evidence": [
+        {
+          "claim": "ParseNodeObjLit is allocated via the StaticCreateNodeT/CreateNodeForOpT template family with the object-literal nop, and the only nop reassignments in the parser set knopProg (1125), knopDot (4159), knopYieldStar (8918), knopYieldLeaf (8925), knopArrayPattern (13033) - never knopFlt",
+          "kind": "source",
+          "line": 13033,
+          "path": "sources/ChakraCore-codeql-2024/lib/Parser/Parse.cpp"
+        },
+        {
+          "claim": "The unary-operator fold path reaches AsParseNodeFloat only after checking 'pnodeT->nop == knopFlt' (Parse.cpp:8992) and then operates on pnode whose nop equals pnodeT's checked nop",
+          "kind": "source",
+          "line": 8992,
+          "path": "sources/ChakraCore-codeql-2024/lib/Parser/Parse.cpp"
+        }
+      ]
+    },
+    {
+      "id": "chakracore-0100-route-0007",
+      "allocated_type": "ParseNodeProg",
+      "source_path": "lib/Parser/Parse.h",
+      "source_line": 371,
+      "path_evidence": "results/chakracore/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "The program node's nop is knopProg for its whole lifetime; all AsParseNodeFloat call sites (Parse.cpp:4499, 8459, 8992, 9007, 13728; ParseTreeComparer.h:184, 420) are nop-guarded and no code rewrites nop to knopFlt, so the cast cannot fire on this allocation.",
+      "evidence": [
+        {
+          "claim": "CreateProgNode explicitly assigns pnodeProg->nop = knopProg to the program node",
+          "kind": "source",
+          "line": 1125,
+          "path": "sources/ChakraCore-codeql-2024/lib/Parser/Parse.cpp"
+        },
+        {
+          "claim": "ParseTreeComparer compares via AsParseNodeFloat only in 'case knopFlt:' of a switch over node nop (lines 183-184 and 419-420), so a knopProg node can never be cast",
+          "kind": "source",
+          "line": 419,
+          "path": "sources/ChakraCore-codeql-2024/lib/Parser/ParseTreeComparer.h"
+        }
+      ]
+    }
+  ],
+  "finished": true,
+  "candidate_label": "blocked",
+  "summary": "All 7 incompatible routes to ParseNode::AsParseNodeFloat (ptree.cpp:54) are blocked. Each allocates a ParseNode subtype whose nop is fixed at allocation (ParseNodeBlock=knopBlock, ParseNodeSuperReference=knopDot/knopIndex, ParseNodeSuperCall=knopCall, ParseNodeArrLit/ObjLit=array/object-literal ops, ParseNodeProg/Module=knopProg). Every call site of AsParseNodeFloat (Parse.cpp:4499, 8459, 8992, 9007, 13728; ParseTreeComparer.h:184, 420) is guarded by an explicit nop==knopFlt check or switch case, and the only nop reassignments in the parser (Parse.cpp:1125, 4159, 8918, 8925, 13033) never set knopFlt. The CodeQL paths arise from the shared Anew/ParseNode type umbrella, not from a real execution path."
+}

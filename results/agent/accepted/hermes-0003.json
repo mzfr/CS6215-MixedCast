@@ -1,0 +1,118 @@
+{
+  "version": 1,
+  "candidate_id": "hermes-0003",
+  "sink": {
+    "path": "include/hermes/AST/RecursiveVisitor.h",
+    "line": 60,
+    "target_type": "AwaitExpressionNode"
+  },
+  "routes": [
+    {
+      "id": "hermes-0003-route-0001",
+      "allocated_type": "FunctionDeclarationNode",
+      "source_path": "include/hermes/AST/TransformationsBase.h",
+      "source_line": 105,
+      "path_evidence": "results/hermes/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Blocked by dispatch invariant: the static_cast<N*>(*node) at RecursiveVisitor.h:60 is only reachable through `switch (node->getKind())` case NodeKind::N (RecursiveVisitor.h:204-210), and every ESTree node constructor sets kind_ to its own class's kind (ESTree.h:87, 603). A FunctionDeclarationNode allocated at TransformationsBase.h:105 therefore carries kind FunctionDeclaration and can only enter the visitCaller<FunctionDeclarationNode> instantiation; the CodeQL dataflow path to a differently-typed instantiation cannot be executed at runtime because the value cannot traverse a switch case whose NodeKind differs from its tag.",
+      "evidence": [
+        {
+          "claim": "RecursiveVisitorDispatch::visit switches on node->getKind() before every visitCaller<N> call, and the VISIT macro instantiates visitCaller<NAME##Node> only in case NodeKind::NAME, so the static_cast at line 60 executes only when the node's runtime kind equals N.",
+          "kind": "source",
+          "line": 204,
+          "path": "agent/runs/final-corrected-497-glm/workspaces/hermes-0002/tmp/hsrc/opt/subjects/hermes/include/hermes/AST/RecursiveVisitor.h"
+        },
+        {
+          "claim": "Each ESTree node subclass constructor initializes the base Node with its own NodeKind::NAME, so kind_ always matches the dynamic type of the allocated object.",
+          "kind": "source",
+          "line": 603,
+          "path": "agent/runs/final-corrected-497-glm/workspaces/hermes-0002/tmp/hsrc/opt/subjects/hermes/include/hermes/AST/ESTree.h"
+        },
+        {
+          "claim": "createTransformedNode<T> allocates via new (context_) T(...), invoking T's own constructor which sets kind_ = NodeKind::T, so a FunctionDeclarationNode allocated here carries kind FunctionExpression-compatible tag matching its dynamic type and can only be cast at line 60 inside case FunctionDeclaration.",
+          "kind": "source",
+          "line": 105,
+          "path": "agent/runs/final-corrected-497-glm/workspaces/hermes-0002/tmp/hsrc/opt/subjects/hermes/include/hermes/AST/TransformationsBase.h"
+        }
+      ]
+    },
+    {
+      "id": "hermes-0003-route-0002",
+      "allocated_type": "FunctionExpressionNode",
+      "source_path": "include/hermes/AST/TransformationsBase.h",
+      "source_line": 105,
+      "path_evidence": "results/hermes/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Blocked: a FunctionExpressionNode allocated at TransformationsBase.h:105 (via createTransformedNode<FunctionExpressionNode>) has kind_ = NodeKind::FunctionExpression set by its own constructor (ESTree.h:603/87). The line-60 cast only executes inside case NodeKind::N of the getKind() switch, so this object can only be cast to FunctionExpressionNode — never to one of the other target types — making the incompatible (allocation type, cast type) pair unreachable at runtime.",
+      "evidence": [
+        {
+          "claim": "visitCaller<N> is only instantiated from the switch case whose NodeKind equals N, so the cast at line 60 requires getKind() == NodeKind::N at runtime.",
+          "kind": "source",
+          "line": 209,
+          "path": "agent/runs/final-corrected-497-glm/workspaces/hermes-0002/tmp/hsrc/opt/subjects/hermes/include/hermes/AST/RecursiveVisitor.h"
+        },
+        {
+          "claim": "AsyncGenerator::visit(FunctionExpressionNode*) replaces *ppNode via createTransformedNode<ESTree::FunctionExpressionNode>, producing a node whose constructor sets kind_ = NodeKind::FunctionExpression; downstream traversal re-dispatches on that tag before any cast.",
+          "kind": "source",
+          "line": 84,
+          "path": "agent/runs/final-corrected-497-glm/workspaces/hermes-0002/tmp/hsrc/opt/subjects/hermes/lib/AST/AsyncGenerator.cpp"
+        }
+      ]
+    },
+    {
+      "id": "hermes-0003-route-0003",
+      "allocated_type": "YieldExpressionNode",
+      "source_path": "include/hermes/AST/TransformationsBase.h",
+      "source_line": 105,
+      "path_evidence": "results/hermes/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Blocked: YieldExpressionNode allocated at TransformationsBase.h:105 carries NodeKind::YieldExpression from its constructor. The visitCaller<N> cast at line 60 is reachable only through the matching switch case, so this object can never be cast to a different target type; the mixed-source dataflow path does not correspond to any executable route.",
+      "evidence": [
+        {
+          "claim": "AsyncGenerator::visit(YieldExpressionNode*) and the await path create YieldExpressionNode objects via createTransformedNode<ESTree::YieldExpressionNode>; each such node's constructor sets kind_ = NodeKind::YieldExpression.",
+          "kind": "source",
+          "line": 106,
+          "path": "agent/runs/final-corrected-497-glm/workspaces/hermes-0002/tmp/hsrc/opt/subjects/hermes/lib/AST/AsyncGenerator.cpp"
+        },
+        {
+          "claim": "RecursiveVisitorDispatch::visit dispatches visitCaller<N> strictly by node->getKind(), so a YieldExpression-tagged node can only be cast to YieldExpressionNode at line 60, never to AwaitExpressionNode, BinaryExpressionNode, UnaryExpressionNode, etc.",
+          "kind": "source",
+          "line": 204,
+          "path": "agent/runs/final-corrected-497-glm/workspaces/hermes-0002/tmp/hsrc/opt/subjects/hermes/include/hermes/AST/RecursiveVisitor.h"
+        }
+      ]
+    },
+    {
+      "id": "hermes-0003-route-0004",
+      "allocated_type": "FunctionExpressionNode",
+      "source_path": "lib/AST/CommonJS.cpp",
+      "source_line": 33,
+      "path_evidence": "results/hermes/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Blocked: the FunctionExpressionNode allocated at CommonJS.cpp:33 is tagged NodeKind::FunctionExpression at construction. Any traversal reaching the RecursiveVisitor.h:60 cast goes through the getKind() switch, so this object can only be cast to FunctionExpressionNode. There is no executable path in which it is cast to any of the other sink target types, so the incompatible allocation-to-cast route cannot occur.",
+      "evidence": [
+        {
+          "claim": "CommonJS.cpp allocates wrappedFn as ESTree::FunctionExpressionNode with a direct constructor call, and the ESTree_NODE macro constructor sets kind_ = NodeKind::FunctionExpression for this object.",
+          "kind": "source",
+          "line": 33,
+          "path": "agent/runs/final-corrected-497-glm/workspaces/hermes-0002/tmp/hsrc/opt/subjects/hermes/lib/AST/CommonJS.cpp"
+        },
+        {
+          "claim": "The visitCaller<N> static_cast at RecursiveVisitor.h:60 executes only under `case NodeKind::NAME` where NAME matches N, after switching on node->getKind().",
+          "kind": "source",
+          "line": 207,
+          "path": "agent/runs/final-corrected-497-glm/workspaces/hermes-0002/tmp/hsrc/opt/subjects/hermes/include/hermes/AST/RecursiveVisitor.h"
+        },
+        {
+          "claim": "The base Node class stores kind_ as a const-set member initialized from the constructor argument, so the runtime tag cannot diverge from the dynamic type after allocation.",
+          "kind": "source",
+          "line": 87,
+          "path": "agent/runs/final-corrected-497-glm/workspaces/hermes-0002/tmp/hsrc/opt/subjects/hermes/include/hermes/AST/ESTree.h"
+        }
+      ]
+    }
+  ],
+  "finished": true,
+  "candidate_label": "blocked",
+  "summary": "All 4 incompatible routes are blocked by the same demonstrated runtime-tag invariant. The sink (RecursiveVisitor.h:60, static_cast<N*>(*node) in visitCaller) is only reachable from RecursiveVisitorDispatch::visit's `switch (node->getKind())` where the VISIT macro instantiates visitCaller<NAME##Node> solely in `case NodeKind::NAME` (RecursiveVisitor.h:204-210). Every ESTree node subclass constructor initializes Node::kind_ to its own NodeKind (ESTree.h:87, :603), so an object allocated as FunctionDeclarationNode / FunctionExpressionNode / YieldExpressionNode (TransformationsBase.h:105 createTransformedNode, used in AsyncGenerator.cpp) or FunctionExpressionNode (CommonJS.cpp:33) always carries a tag matching its dynamic type and can only enter the dispatch case that casts it to its true type. The CodeQL mixed-source paths traverse the switch without modeling the kind guard, so no incompatible (allocation, cast) pair is executable."
+}

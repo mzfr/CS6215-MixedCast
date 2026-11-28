@@ -1,0 +1,131 @@
+{
+  "version": 1,
+  "candidate_id": "scummvm-0077",
+  "sink": {
+    "path": "engines/hpl1/engine/libraries/newton/physics/dgCollisionConvexModifier.cpp",
+    "line": 60,
+    "target_type": "dgCollisionConvex"
+  },
+  "routes": [
+    {
+      "id": "scummvm-0077-route-0001",
+      "allocated_type": "dgCollisionScene",
+      "source_path": "engines/hpl1/engine/libraries/newton/physics/dgNarrowPhaseCollision.cpp",
+      "source_line": 431,
+      "path_evidence": "results/scummvm/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Blocked: the dgCollisionScene deserialization allocation at dgNarrowPhaseCollision.cpp:431 executes only inside dgWorld::CreateFromSerialization. The sole non-recursive entry into that factory is NewtonCreateCollisionFromSerialization (Newton.cpp:4281-4286), and a repo-wide grep shows it has no callers anywhere in the ScummVM tree; the remaining callers (dgCollisionCompound.cpp:366, dgCollisionScene.cpp:135) are deserialization constructors only reachable through CreateFromSerialization itself. The sink constructor dgCollisionConvexModifier(dgWorld*, dgDeserialize, void*) is therefore unreachable at runtime, so this incompatible allocation can never be cast to dgCollisionConvex.",
+      "evidence": [
+        {
+          "claim": "The dgCollisionScene allocation is inside the switch of dgWorld::CreateFromSerialization; this function is the factory producing all five incompatible types.",
+          "kind": "source",
+          "line": 431,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/hpl1/engine/libraries/newton/physics/dgNarrowPhaseCollision.cpp"
+        },
+        {
+          "claim": "NewtonCreateCollisionFromSerialization, which wraps dgWorld::CreateFromSerialization, has its call at Newton.cpp:4286; a repo-wide grep for NewtonCreateCollisionFromSerialization outside libraries/newton returns no matches, so the deserialization entry point is never invoked by any engine or game code.",
+          "kind": "source",
+          "line": 4286,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/hpl1/engine/libraries/newton/Newton.cpp"
+        },
+        {
+          "claim": "The only other callers of dgWorld::CreateFromSerialization are the dgCollisionCompound and dgCollisionScene deserialization constructors (dgCollisionCompound.cpp:366, dgCollisionScene.cpp:135), which are themselves only reachable through CreateFromSerialization, making the whole deserialization component dead code in this project (saved grep artifact: tmp/reachability-grep.txt).",
+          "kind": "command",
+          "path": "tmp/reachability-grep.txt"
+        }
+      ]
+    },
+    {
+      "id": "scummvm-0077-route-0002",
+      "allocated_type": "dgCollisionHeightField",
+      "source_path": "engines/hpl1/engine/libraries/newton/physics/dgNarrowPhaseCollision.cpp",
+      "source_line": 437,
+      "path_evidence": "results/scummvm/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Blocked by the same dead-code invariant: the dgCollisionHeightField deserialization constructor is only instantiated inside dgWorld::CreateFromSerialization, whose only non-recursive entry point NewtonCreateCollisionFromSerialization has no callers in the ScummVM tree, so the sink cast at dgCollisionConvexModifier.cpp:60 is unreachable.",
+      "evidence": [
+        {
+          "claim": "The dgCollisionHeightField deserialization allocation is inside the switch of dgWorld::CreateFromSerialization (case m_heightField).",
+          "kind": "source",
+          "line": 437,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/hpl1/engine/libraries/newton/physics/dgNarrowPhaseCollision.cpp"
+        },
+        {
+          "claim": "The only external wrapper of dgWorld::CreateFromSerialization is NewtonCreateCollisionFromSerialization at Newton.cpp:4286; grep for NewtonCreateCollisionFromSerialization outside libraries/newton finds no callers (tmp/reachability-grep.txt).",
+          "kind": "command",
+          "path": "tmp/reachability-grep.txt"
+        }
+      ]
+    },
+    {
+      "id": "scummvm-0077-route-0003",
+      "allocated_type": "dgCollisionBVH",
+      "source_path": "engines/hpl1/engine/libraries/newton/physics/dgNarrowPhaseCollision.cpp",
+      "source_line": 442,
+      "path_evidence": "results/scummvm/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Blocked: the dgCollisionBVH deserialization allocation executes only within dgWorld::CreateFromSerialization, which is unreachable because its external entry point NewtonCreateCollisionFromSerialization is never called anywhere in ScummVM; hence the cast at dgCollisionConvexModifier.cpp:60 cannot receive this allocation.",
+      "evidence": [
+        {
+          "claim": "The dgCollisionBVH deserialization allocation is inside the switch of dgWorld::CreateFromSerialization (case m_boundingBoxHierachy); the only other dgCollisionBVH ctor used in the tree (dgMeshEffect.cpp:2211) is the allocator ctor, not this deserialization ctor.",
+          "kind": "source",
+          "line": 442,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/hpl1/engine/libraries/newton/physics/dgNarrowPhaseCollision.cpp"
+        },
+        {
+          "claim": "grep artifact shows NewtonCreateCollisionFromSerialization has no callers outside libraries/newton and all callers of dgWorld::CreateFromSerialization are within the dead deserialization component.",
+          "kind": "command",
+          "path": "tmp/reachability-grep.txt"
+        }
+      ]
+    },
+    {
+      "id": "scummvm-0077-route-0004",
+      "allocated_type": "dgCollisionCompound",
+      "source_path": "engines/hpl1/engine/libraries/newton/physics/dgNarrowPhaseCollision.cpp",
+      "source_line": 503,
+      "path_evidence": "results/scummvm/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Blocked: the dgCollisionCompound deserialization allocation is reachable only through the CreateFromSerialization component, whose sole external entry NewtonCreateCollisionFromSerialization is never invoked by ScummVM code, making the cast at dgCollisionConvexModifier.cpp:60 unreachable for this allocation.",
+      "evidence": [
+        {
+          "claim": "The dgCollisionCompound deserialization allocation is inside the switch of dgWorld::CreateFromSerialization (case m_compoundCollision).",
+          "kind": "source",
+          "line": 503,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/hpl1/engine/libraries/newton/physics/dgNarrowPhaseCollision.cpp"
+        },
+        {
+          "claim": "dgCollisionCompound's only call to CreateFromSerialization (dgCollisionCompound.cpp:366) is in its own deserialization constructor, so the recursion is rooted solely in NewtonCreateCollisionFromSerialization, which grep shows has no callers (tmp/reachability-grep.txt).",
+          "kind": "source",
+          "line": 366,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/hpl1/engine/libraries/newton/physics/dgCollisionCompound.cpp"
+        }
+      ]
+    },
+    {
+      "id": "scummvm-0077-route-0005",
+      "allocated_type": "dgCollisionCompoundBreakable",
+      "source_path": "engines/hpl1/engine/libraries/newton/physics/dgNarrowPhaseCollision.cpp",
+      "source_line": 509,
+      "path_evidence": "results/scummvm/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Blocked: the dgCollisionCompoundBreakable deserialization allocation only occurs inside dgWorld::CreateFromSerialization, which is dead code in this project because its only non-recursive entry point NewtonCreateCollisionFromSerialization is never called; the cast target at dgCollisionConvexModifier.cpp:60 is thus unreachable for this allocation.",
+      "evidence": [
+        {
+          "claim": "The dgCollisionCompoundBreakable deserialization allocation is inside the switch of dgWorld::CreateFromSerialization (case m_compoundBreakable).",
+          "kind": "source",
+          "line": 509,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/hpl1/engine/libraries/newton/physics/dgNarrowPhaseCollision.cpp"
+        },
+        {
+          "claim": "Repo-wide grep (tmp/reachability-grep.txt) shows NewtonCreateCollisionFromSerialization, the only external entry to dgWorld::CreateFromSerialization, has no callers outside libraries/newton in the ScummVM tree.",
+          "kind": "command",
+          "path": "tmp/reachability-grep.txt"
+        }
+      ]
+    }
+  ],
+  "finished": true,
+  "candidate_label": "blocked",
+  "summary": "scummvm-0077: all 5 incompatible routes (dgCollisionScene/HeightField/BVH/Compound/CompoundBreakable allocated in dgWorld::CreateFromSerialization, dgNarrowPhaseCollision.cpp:431-509) are blocked. These deserialization constructors execute only inside dgWorld::CreateFromSerialization, whose sole non-recursive entry point is NewtonCreateCollisionFromSerialization (Newton.cpp:4281-4286); a repo-wide grep shows it has no callers anywhere in ScummVM, so the entire deserialization component — including the dgCollisionConvexModifier deserialization ctor containing the downcast at dgCollisionConvexModifier.cpp:60 — is dead code and the cast can never execute. No runtime confirmation was needed; unreachability is a static fact."
+}

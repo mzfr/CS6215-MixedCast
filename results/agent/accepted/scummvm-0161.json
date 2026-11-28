@@ -1,0 +1,710 @@
+{
+  "version": 1,
+  "candidate_id": "scummvm-0161",
+  "sink": {
+    "path": "engines/nancy/state/scene.cpp",
+    "line": 724,
+    "target_type": "UIResourceData"
+  },
+  "routes": [
+    {
+      "id": "scummvm-0161-route-0001",
+      "allocated_type": "BuildPuzzleData",
+      "source_path": "engines/nancy/puzzledata.cpp",
+      "source_line": 767,
+      "path_evidence": "results/scummvm/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Blocked by the tag-keyed map invariant: a BuildPuzzleData instance is only ever stored under key 'BLDP' (its own tag), while the scene.cpp:724 cast only ever receives the object stored under key 'URES' (UIResourceData::getTag()), which makePuzzleData only fills with new UIResourceData() (puzzledata.cpp:810-811). _puzzleData has no other write path (setVal only at scene.cpp:1833, cleared at scene.cpp:2625), so an incompatible allocation can never reach this cast.",
+      "evidence": [
+        {
+          "claim": "Scene::getPuzzleData(tag) inserts the object returned by makePuzzleData(tag) under the map key tag itself (scene.cpp:1824-1837), so the value for any tag always has the type that tag's switch case creates; the only insert is at scene.cpp:1833.",
+          "kind": "source",
+          "line": 1831,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/state/scene.cpp"
+        },
+        {
+          "claim": "makePuzzleData's switch creates each incompatible class only under its own distinct tag; class tags are distinct constexpr MKTAG constants (puzzledata.h), so no key maps to two types.",
+          "kind": "source",
+          "line": 764,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/puzzledata.cpp"
+        },
+        {
+          "claim": "The sink queries getPuzzleData(UIResourceData::getTag()) i.e. key 'URES'; the value under that key can only be a UIResourceData created at puzzledata.cpp:811 or nullptr.",
+          "kind": "source",
+          "line": 724,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/state/scene.cpp"
+        }
+      ]
+    },
+    {
+      "id": "scummvm-0161-route-0002",
+      "allocated_type": "MirrorLightData",
+      "source_path": "engines/nancy/puzzledata.cpp",
+      "source_line": 769,
+      "path_evidence": "results/scummvm/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Blocked: MirrorLightData is only ever stored under key 'MIRL'; the scene.cpp:724 cast only sees the object stored under 'URES', which makePuzzleData only fills with UIResourceData. The tag-keyed map invariant (scene.cpp:1824-1837, only insert at 1833) prevents any incompatible allocation from reaching the cast.",
+      "evidence": [
+        {
+          "claim": "Scene::getPuzzleData(tag) inserts the object returned by makePuzzleData(tag) under the map key tag itself (scene.cpp:1824-1837), so the value for any tag always has the type that tag's switch case creates; the only insert is at scene.cpp:1833.",
+          "kind": "source",
+          "line": 1831,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/state/scene.cpp"
+        },
+        {
+          "claim": "new MirrorLightData() is returned only for case MirrorLightData::getTag() ('MIRL', puzzledata.h:526), a distinct key from 'URES'.",
+          "kind": "source",
+          "line": 769,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/puzzledata.cpp"
+        },
+        {
+          "claim": "The sink queries key UIResourceData::getTag() 'URES' at scene.cpp:724; makePuzzleData fills that key only with new UIResourceData() at puzzledata.cpp:810-811.",
+          "kind": "source",
+          "line": 810,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/puzzledata.cpp"
+        }
+      ]
+    },
+    {
+      "id": "scummvm-0161-route-0003",
+      "allocated_type": "DrivingData",
+      "source_path": "engines/nancy/puzzledata.cpp",
+      "source_line": 771,
+      "path_evidence": "results/scummvm/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Blocked: DrivingData only ever lives under map key 'DRVG'; the scene.cpp:724 cast only sees the object under key 'URES', which is always UIResourceData or nullptr per the tag-keyed map invariant.",
+      "evidence": [
+        {
+          "claim": "Scene::getPuzzleData(tag) inserts the object returned by makePuzzleData(tag) under the map key tag itself (scene.cpp:1824-1837); the only insert is at scene.cpp:1833.",
+          "kind": "source",
+          "line": 1831,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/state/scene.cpp"
+        },
+        {
+          "claim": "new DrivingData() is returned only for case DrivingData::getTag() ('DRVG', puzzledata.h:506), a key distinct from 'URES'.",
+          "kind": "source",
+          "line": 771,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/puzzledata.cpp"
+        },
+        {
+          "claim": "makePuzzleData fills key UIResourceData::getTag() 'URES' only with new UIResourceData() (puzzledata.cpp:810-811).",
+          "kind": "source",
+          "line": 811,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/puzzledata.cpp"
+        }
+      ]
+    },
+    {
+      "id": "scummvm-0161-route-0004",
+      "allocated_type": "WordFindPuzzleData",
+      "source_path": "engines/nancy/puzzledata.cpp",
+      "source_line": 773,
+      "path_evidence": "results/scummvm/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Blocked: WordFindPuzzleData only ever lives under map key 'WFND'; the scene.cpp:724 cast only sees the object under key 'URES', always UIResourceData or nullptr per the tag-keyed map invariant.",
+      "evidence": [
+        {
+          "claim": "Scene::getPuzzleData(tag) inserts the object returned by makePuzzleData(tag) under the map key tag itself (scene.cpp:1824-1837); the only insert is at scene.cpp:1833.",
+          "kind": "source",
+          "line": 1831,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/state/scene.cpp"
+        },
+        {
+          "claim": "new WordFindPuzzleData() is returned only for case WordFindPuzzleData::getTag() ('WFND', puzzledata.h:463), a key distinct from 'URES'.",
+          "kind": "source",
+          "line": 773,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/puzzledata.cpp"
+        },
+        {
+          "claim": "makePuzzleData fills key UIResourceData::getTag() 'URES' only with new UIResourceData() (puzzledata.cpp:810-811).",
+          "kind": "source",
+          "line": 811,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/puzzledata.cpp"
+        }
+      ]
+    },
+    {
+      "id": "scummvm-0161-route-0005",
+      "allocated_type": "HangmanData",
+      "source_path": "engines/nancy/puzzledata.cpp",
+      "source_line": 775,
+      "path_evidence": "results/scummvm/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Blocked: HangmanData only ever lives under map key 'HANG'; the scene.cpp:724 cast only sees the object under key 'URES', always UIResourceData or nullptr per the tag-keyed map invariant.",
+      "evidence": [
+        {
+          "claim": "Scene::getPuzzleData(tag) inserts the object returned by makePuzzleData(tag) under the map key tag itself (scene.cpp:1824-1837); the only insert is at scene.cpp:1833.",
+          "kind": "source",
+          "line": 1831,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/state/scene.cpp"
+        },
+        {
+          "claim": "new HangmanData() is returned only for case HangmanData::getTag() ('HANG', puzzledata.h:477), a key distinct from 'URES'.",
+          "kind": "source",
+          "line": 775,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/puzzledata.cpp"
+        },
+        {
+          "claim": "makePuzzleData fills key UIResourceData::getTag() 'URES' only with new UIResourceData() (puzzledata.cpp:810-811).",
+          "kind": "source",
+          "line": 811,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/puzzledata.cpp"
+        }
+      ]
+    },
+    {
+      "id": "scummvm-0161-route-0006",
+      "allocated_type": "DecoderData",
+      "source_path": "engines/nancy/puzzledata.cpp",
+      "source_line": 777,
+      "path_evidence": "results/scummvm/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Blocked: DecoderData only ever lives under map key 'DCDR'; the scene.cpp:724 cast only sees the object under key 'URES', always UIResourceData or nullptr per the tag-keyed map invariant.",
+      "evidence": [
+        {
+          "claim": "Scene::getPuzzleData(tag) inserts the object returned by makePuzzleData(tag) under the map key tag itself (scene.cpp:1824-1837); the only insert is at scene.cpp:1833.",
+          "kind": "source",
+          "line": 1831,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/state/scene.cpp"
+        },
+        {
+          "claim": "new DecoderData() is returned only for case DecoderData::getTag() ('DCDR', puzzledata.h:490), a key distinct from 'URES'.",
+          "kind": "source",
+          "line": 777,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/puzzledata.cpp"
+        },
+        {
+          "claim": "makePuzzleData fills key UIResourceData::getTag() 'URES' only with new UIResourceData() (puzzledata.cpp:810-811).",
+          "kind": "source",
+          "line": 811,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/puzzledata.cpp"
+        }
+      ]
+    },
+    {
+      "id": "scummvm-0161-route-0007",
+      "allocated_type": "SliderPuzzleData",
+      "source_path": "engines/nancy/puzzledata.cpp",
+      "source_line": 779,
+      "path_evidence": "results/scummvm/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Blocked: SliderPuzzleData only ever lives under map key 'SLID'; the scene.cpp:724 cast only sees the object under key 'URES', always UIResourceData or nullptr per the tag-keyed map invariant.",
+      "evidence": [
+        {
+          "claim": "Scene::getPuzzleData(tag) inserts the object returned by makePuzzleData(tag) under the map key tag itself (scene.cpp:1824-1837); the only insert is at scene.cpp:1833.",
+          "kind": "source",
+          "line": 1831,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/state/scene.cpp"
+        },
+        {
+          "claim": "new SliderPuzzleData() is returned only for case SliderPuzzleData::getTag() ('SLID', puzzledata.h:48), a key distinct from 'URES'.",
+          "kind": "source",
+          "line": 779,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/puzzledata.cpp"
+        },
+        {
+          "claim": "makePuzzleData fills key UIResourceData::getTag() 'URES' only with new UIResourceData() (puzzledata.cpp:810-811).",
+          "kind": "source",
+          "line": 811,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/puzzledata.cpp"
+        }
+      ]
+    },
+    {
+      "id": "scummvm-0161-route-0008",
+      "allocated_type": "RippedLetterPuzzleData",
+      "source_path": "engines/nancy/puzzledata.cpp",
+      "source_line": 781,
+      "path_evidence": "results/scummvm/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Blocked: RippedLetterPuzzleData only ever lives under map key 'RIPL'; the scene.cpp:724 cast only sees the object under key 'URES', always UIResourceData or nullptr per the tag-keyed map invariant.",
+      "evidence": [
+        {
+          "claim": "Scene::getPuzzleData(tag) inserts the object returned by makePuzzleData(tag) under the map key tag itself (scene.cpp:1824-1837); the only insert is at scene.cpp:1833.",
+          "kind": "source",
+          "line": 1831,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/state/scene.cpp"
+        },
+        {
+          "claim": "new RippedLetterPuzzleData() is returned only for case RippedLetterPuzzleData::getTag() ('RIPL', puzzledata.h:59), a key distinct from 'URES'.",
+          "kind": "source",
+          "line": 781,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/puzzledata.cpp"
+        },
+        {
+          "claim": "makePuzzleData fills key UIResourceData::getTag() 'URES' only with new UIResourceData() (puzzledata.cpp:810-811).",
+          "kind": "source",
+          "line": 811,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/puzzledata.cpp"
+        }
+      ]
+    },
+    {
+      "id": "scummvm-0161-route-0009",
+      "allocated_type": "TowerPuzzleData",
+      "source_path": "engines/nancy/puzzledata.cpp",
+      "source_line": 783,
+      "path_evidence": "results/scummvm/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Blocked: TowerPuzzleData only ever lives under map key 'TOWR'; the scene.cpp:724 cast only sees the object under key 'URES', always UIResourceData or nullptr per the tag-keyed map invariant.",
+      "evidence": [
+        {
+          "claim": "Scene::getPuzzleData(tag) inserts the object returned by makePuzzleData(tag) under the map key tag itself (scene.cpp:1824-1837); the only insert is at scene.cpp:1833.",
+          "kind": "source",
+          "line": 1831,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/state/scene.cpp"
+        },
+        {
+          "claim": "new TowerPuzzleData() is returned only for case TowerPuzzleData::getTag() ('TOWR', puzzledata.h:79), a key distinct from 'URES'.",
+          "kind": "source",
+          "line": 783,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/puzzledata.cpp"
+        },
+        {
+          "claim": "makePuzzleData fills key UIResourceData::getTag() 'URES' only with new UIResourceData() (puzzledata.cpp:810-811).",
+          "kind": "source",
+          "line": 811,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/puzzledata.cpp"
+        }
+      ]
+    },
+    {
+      "id": "scummvm-0161-route-0010",
+      "allocated_type": "RiddlePuzzleData",
+      "source_path": "engines/nancy/puzzledata.cpp",
+      "source_line": 785,
+      "path_evidence": "results/scummvm/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Blocked: RiddlePuzzleData only ever lives under map key 'RIDL'; the scene.cpp:724 cast only sees the object under key 'URES', always UIResourceData or nullptr per the tag-keyed map invariant.",
+      "evidence": [
+        {
+          "claim": "Scene::getPuzzleData(tag) inserts the object returned by makePuzzleData(tag) under the map key tag itself (scene.cpp:1824-1837); the only insert is at scene.cpp:1833.",
+          "kind": "source",
+          "line": 1831,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/state/scene.cpp"
+        },
+        {
+          "claim": "new RiddlePuzzleData() is returned only for case RiddlePuzzleData::getTag() ('RIDL', puzzledata.h:90), a key distinct from 'URES'.",
+          "kind": "source",
+          "line": 785,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/puzzledata.cpp"
+        },
+        {
+          "claim": "makePuzzleData fills key UIResourceData::getTag() 'URES' only with new UIResourceData() (puzzledata.cpp:810-811).",
+          "kind": "source",
+          "line": 811,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/puzzledata.cpp"
+        }
+      ]
+    },
+    {
+      "id": "scummvm-0161-route-0011",
+      "allocated_type": "SoundEqualizerPuzzleData",
+      "source_path": "engines/nancy/puzzledata.cpp",
+      "source_line": 787,
+      "path_evidence": "results/scummvm/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Blocked: SoundEqualizerPuzzleData only ever lives under map key 'SEQL'; the scene.cpp:724 cast only sees the object under key 'URES', always UIResourceData or nullptr per the tag-keyed map invariant.",
+      "evidence": [
+        {
+          "claim": "Scene::getPuzzleData(tag) inserts the object returned by makePuzzleData(tag) under the map key tag itself (scene.cpp:1824-1837); the only insert is at scene.cpp:1833.",
+          "kind": "source",
+          "line": 1831,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/state/scene.cpp"
+        },
+        {
+          "claim": "new SoundEqualizerPuzzleData() is returned only for case SoundEqualizerPuzzleData::getTag() ('SEQL', puzzledata.h:101), a key distinct from 'URES'.",
+          "kind": "source",
+          "line": 787,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/puzzledata.cpp"
+        },
+        {
+          "claim": "makePuzzleData fills key UIResourceData::getTag() 'URES' only with new UIResourceData() (puzzledata.cpp:810-811).",
+          "kind": "source",
+          "line": 811,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/puzzledata.cpp"
+        }
+      ]
+    },
+    {
+      "id": "scummvm-0161-route-0012",
+      "allocated_type": "AssemblyPuzzleData",
+      "source_path": "engines/nancy/puzzledata.cpp",
+      "source_line": 789,
+      "path_evidence": "results/scummvm/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Blocked: AssemblyPuzzleData only ever lives under map key 'ASMB'; the scene.cpp:724 cast only sees the object under key 'URES', always UIResourceData or nullptr per the tag-keyed map invariant.",
+      "evidence": [
+        {
+          "claim": "Scene::getPuzzleData(tag) inserts the object returned by makePuzzleData(tag) under the map key tag itself (scene.cpp:1824-1837); the only insert is at scene.cpp:1833.",
+          "kind": "source",
+          "line": 1831,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/state/scene.cpp"
+        },
+        {
+          "claim": "new AssemblyPuzzleData() is returned only for case AssemblyPuzzleData::getTag() ('ASMB', puzzledata.h:118), a key distinct from 'URES'.",
+          "kind": "source",
+          "line": 789,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/puzzledata.cpp"
+        },
+        {
+          "claim": "makePuzzleData fills key UIResourceData::getTag() 'URES' only with new UIResourceData() (puzzledata.cpp:810-811).",
+          "kind": "source",
+          "line": 811,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/puzzledata.cpp"
+        }
+      ]
+    },
+    {
+      "id": "scummvm-0161-route-0013",
+      "allocated_type": "QuizPuzzleData",
+      "source_path": "engines/nancy/puzzledata.cpp",
+      "source_line": 791,
+      "path_evidence": "results/scummvm/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Blocked: QuizPuzzleData only ever lives under map key 'QUIZ'; the scene.cpp:724 cast only sees the object under key 'URES', always UIResourceData or nullptr per the tag-keyed map invariant.",
+      "evidence": [
+        {
+          "claim": "Scene::getPuzzleData(tag) inserts the object returned by makePuzzleData(tag) under the map key tag itself (scene.cpp:1824-1837); the only insert is at scene.cpp:1833.",
+          "kind": "source",
+          "line": 1831,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/state/scene.cpp"
+        },
+        {
+          "claim": "new QuizPuzzleData() is returned only for case QuizPuzzleData::getTag() ('QUIZ', puzzledata.h:176), a key distinct from 'URES'.",
+          "kind": "source",
+          "line": 791,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/puzzledata.cpp"
+        },
+        {
+          "claim": "makePuzzleData fills key UIResourceData::getTag() 'URES' only with new UIResourceData() (puzzledata.cpp:810-811).",
+          "kind": "source",
+          "line": 811,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/puzzledata.cpp"
+        }
+      ]
+    },
+    {
+      "id": "scummvm-0161-route-0014",
+      "allocated_type": "BeadPuzzleData",
+      "source_path": "engines/nancy/puzzledata.cpp",
+      "source_line": 793,
+      "path_evidence": "results/scummvm/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Blocked: BeadPuzzleData only ever lives under map key 'BEAD'; the scene.cpp:724 cast only sees the object under key 'URES', always UIResourceData or nullptr per the tag-keyed map invariant.",
+      "evidence": [
+        {
+          "claim": "Scene::getPuzzleData(tag) inserts the object returned by makePuzzleData(tag) under the map key tag itself (scene.cpp:1824-1837); the only insert is at scene.cpp:1833.",
+          "kind": "source",
+          "line": 1831,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/state/scene.cpp"
+        },
+        {
+          "claim": "new BeadPuzzleData() is returned only for case BeadPuzzleData::getTag() ('BEAD', puzzledata.h:126), a key distinct from 'URES'.",
+          "kind": "source",
+          "line": 793,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/puzzledata.cpp"
+        },
+        {
+          "claim": "makePuzzleData fills key UIResourceData::getTag() 'URES' only with new UIResourceData() (puzzledata.cpp:810-811).",
+          "kind": "source",
+          "line": 811,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/puzzledata.cpp"
+        }
+      ]
+    },
+    {
+      "id": "scummvm-0161-route-0015",
+      "allocated_type": "SortPuzzleData",
+      "source_path": "engines/nancy/puzzledata.cpp",
+      "source_line": 795,
+      "path_evidence": "results/scummvm/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Blocked: SortPuzzleData only ever lives under map key 'SORT'; the scene.cpp:724 cast only sees the object under key 'URES', always UIResourceData or nullptr per the tag-keyed map invariant.",
+      "evidence": [
+        {
+          "claim": "Scene::getPuzzleData(tag) inserts the object returned by makePuzzleData(tag) under the map key tag itself (scene.cpp:1824-1837); the only insert is at scene.cpp:1833.",
+          "kind": "source",
+          "line": 1831,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/state/scene.cpp"
+        },
+        {
+          "claim": "new SortPuzzleData() is returned only for case SortPuzzleData::getTag() ('SORT', puzzledata.h:139), a key distinct from 'URES'.",
+          "kind": "source",
+          "line": 795,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/puzzledata.cpp"
+        },
+        {
+          "claim": "makePuzzleData fills key UIResourceData::getTag() 'URES' only with new UIResourceData() (puzzledata.cpp:810-811).",
+          "kind": "source",
+          "line": 811,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/puzzledata.cpp"
+        }
+      ]
+    },
+    {
+      "id": "scummvm-0161-route-0016",
+      "allocated_type": "MagnetMazePuzzleData",
+      "source_path": "engines/nancy/puzzledata.cpp",
+      "source_line": 797,
+      "path_evidence": "results/scummvm/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Blocked: MagnetMazePuzzleData only ever lives under map key 'MMAZ'; the scene.cpp:724 cast only sees the object under key 'URES', always UIResourceData or nullptr per the tag-keyed map invariant.",
+      "evidence": [
+        {
+          "claim": "Scene::getPuzzleData(tag) inserts the object returned by makePuzzleData(tag) under the map key tag itself (scene.cpp:1824-1837); the only insert is at scene.cpp:1833.",
+          "kind": "source",
+          "line": 1831,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/state/scene.cpp"
+        },
+        {
+          "claim": "new MagnetMazePuzzleData() is returned only for case MagnetMazePuzzleData::getTag() ('MMAZ', puzzledata.h:153), a key distinct from 'URES'.",
+          "kind": "source",
+          "line": 797,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/puzzledata.cpp"
+        },
+        {
+          "claim": "makePuzzleData fills key UIResourceData::getTag() 'URES' only with new UIResourceData() (puzzledata.cpp:810-811).",
+          "kind": "source",
+          "line": 811,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/puzzledata.cpp"
+        }
+      ]
+    },
+    {
+      "id": "scummvm-0161-route-0017",
+      "allocated_type": "GridMapPuzzleData",
+      "source_path": "engines/nancy/puzzledata.cpp",
+      "source_line": 799,
+      "path_evidence": "results/scummvm/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Blocked: GridMapPuzzleData only ever lives under map key 'GMAP'; the scene.cpp:724 cast only sees the object under key 'URES', always UIResourceData or nullptr per the tag-keyed map invariant.",
+      "evidence": [
+        {
+          "claim": "Scene::getPuzzleData(tag) inserts the object returned by makePuzzleData(tag) under the map key tag itself (scene.cpp:1824-1837); the only insert is at scene.cpp:1833.",
+          "kind": "source",
+          "line": 1831,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/state/scene.cpp"
+        },
+        {
+          "claim": "new GridMapPuzzleData() is returned only for case GridMapPuzzleData::getTag() ('GMAP', puzzledata.h:166), a key distinct from 'URES'.",
+          "kind": "source",
+          "line": 799,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/puzzledata.cpp"
+        },
+        {
+          "claim": "makePuzzleData fills key UIResourceData::getTag() 'URES' only with new UIResourceData() (puzzledata.cpp:810-811).",
+          "kind": "source",
+          "line": 811,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/puzzledata.cpp"
+        }
+      ]
+    },
+    {
+      "id": "scummvm-0161-route-0018",
+      "allocated_type": "JournalData",
+      "source_path": "engines/nancy/puzzledata.cpp",
+      "source_line": 801,
+      "path_evidence": "results/scummvm/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Blocked: JournalData only ever lives under map key 'JOUR'; the scene.cpp:724 cast only sees the object under key 'URES', always UIResourceData or nullptr per the tag-keyed map invariant.",
+      "evidence": [
+        {
+          "claim": "Scene::getPuzzleData(tag) inserts the object returned by makePuzzleData(tag) under the map key tag itself (scene.cpp:1824-1837); the only insert is at scene.cpp:1833.",
+          "kind": "source",
+          "line": 1831,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/state/scene.cpp"
+        },
+        {
+          "claim": "new JournalData() is returned only for case JournalData::getTag() ('JOUR', puzzledata.h:199), a key distinct from 'URES'.",
+          "kind": "source",
+          "line": 801,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/puzzledata.cpp"
+        },
+        {
+          "claim": "makePuzzleData fills key UIResourceData::getTag() 'URES' only with new UIResourceData() (puzzledata.cpp:810-811).",
+          "kind": "source",
+          "line": 811,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/puzzledata.cpp"
+        }
+      ]
+    },
+    {
+      "id": "scummvm-0161-route-0019",
+      "allocated_type": "TableData",
+      "source_path": "engines/nancy/puzzledata.cpp",
+      "source_line": 803,
+      "path_evidence": "results/scummvm/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Blocked: TableData only ever lives under map key 'TABL'; the scene.cpp:724 cast only sees the object under key 'URES', always UIResourceData or nullptr per the tag-keyed map invariant.",
+      "evidence": [
+        {
+          "claim": "Scene::getPuzzleData(tag) inserts the object returned by makePuzzleData(tag) under the map key tag itself (scene.cpp:1824-1837); the only insert is at scene.cpp:1833.",
+          "kind": "source",
+          "line": 1831,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/state/scene.cpp"
+        },
+        {
+          "claim": "new TableData() is returned only for case TableData::getTag() ('TABL', puzzledata.h:227), a key distinct from 'URES'.",
+          "kind": "source",
+          "line": 803,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/puzzledata.cpp"
+        },
+        {
+          "claim": "makePuzzleData fills key UIResourceData::getTag() 'URES' only with new UIResourceData() (puzzledata.cpp:810-811).",
+          "kind": "source",
+          "line": 811,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/puzzledata.cpp"
+        }
+      ]
+    },
+    {
+      "id": "scummvm-0161-route-0020",
+      "allocated_type": "CellPhoneData",
+      "source_path": "engines/nancy/puzzledata.cpp",
+      "source_line": 805,
+      "path_evidence": "results/scummvm/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Blocked: CellPhoneData only ever lives under map key 'CELL'; the scene.cpp:724 cast only sees the object under key 'URES', always UIResourceData or nullptr per the tag-keyed map invariant.",
+      "evidence": [
+        {
+          "claim": "Scene::getPuzzleData(tag) inserts the object returned by makePuzzleData(tag) under the map key tag itself (scene.cpp:1824-1837); the only insert is at scene.cpp:1833.",
+          "kind": "source",
+          "line": 1831,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/state/scene.cpp"
+        },
+        {
+          "claim": "new CellPhoneData() is returned only for case CellPhoneData::getTag() ('CELL', puzzledata.h:262), a key distinct from 'URES'.",
+          "kind": "source",
+          "line": 805,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/puzzledata.cpp"
+        },
+        {
+          "claim": "makePuzzleData fills key UIResourceData::getTag() 'URES' only with new UIResourceData() (puzzledata.cpp:810-811).",
+          "kind": "source",
+          "line": 811,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/puzzledata.cpp"
+        }
+      ]
+    },
+    {
+      "id": "scummvm-0161-route-0021",
+      "allocated_type": "CellPhonePictureData",
+      "source_path": "engines/nancy/puzzledata.cpp",
+      "source_line": 807,
+      "path_evidence": "results/scummvm/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Blocked: CellPhonePictureData only ever lives under map key 'CPIC'; the scene.cpp:724 cast only sees the object under key 'URES', always UIResourceData or nullptr per the tag-keyed map invariant.",
+      "evidence": [
+        {
+          "claim": "Scene::getPuzzleData(tag) inserts the object returned by makePuzzleData(tag) under the map key tag itself (scene.cpp:1824-1837); the only insert is at scene.cpp:1833.",
+          "kind": "source",
+          "line": 1831,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/state/scene.cpp"
+        },
+        {
+          "claim": "new CellPhonePictureData() is returned only for case CellPhonePictureData::getTag() ('CPIC', puzzledata.h:313), a key distinct from 'URES'.",
+          "kind": "source",
+          "line": 807,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/puzzledata.cpp"
+        },
+        {
+          "claim": "makePuzzleData fills key UIResourceData::getTag() 'URES' only with new UIResourceData() (puzzledata.cpp:810-811).",
+          "kind": "source",
+          "line": 811,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/puzzledata.cpp"
+        }
+      ]
+    },
+    {
+      "id": "scummvm-0161-route-0022",
+      "allocated_type": "TimerData",
+      "source_path": "engines/nancy/puzzledata.cpp",
+      "source_line": 809,
+      "path_evidence": "results/scummvm/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Blocked: TimerData only ever lives under map key 'TMRS'; the scene.cpp:724 cast only sees the object under key 'URES', always UIResourceData or nullptr per the tag-keyed map invariant.",
+      "evidence": [
+        {
+          "claim": "Scene::getPuzzleData(tag) inserts the object returned by makePuzzleData(tag) under the map key tag itself (scene.cpp:1824-1837); the only insert is at scene.cpp:1833.",
+          "kind": "source",
+          "line": 1831,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/state/scene.cpp"
+        },
+        {
+          "claim": "new TimerData() is returned only for case TimerData::getTag() ('TMRS', puzzledata.h:368), a key distinct from 'URES'.",
+          "kind": "source",
+          "line": 809,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/puzzledata.cpp"
+        },
+        {
+          "claim": "makePuzzleData fills key UIResourceData::getTag() 'URES' only with new UIResourceData() (puzzledata.cpp:810-811).",
+          "kind": "source",
+          "line": 811,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/puzzledata.cpp"
+        }
+      ]
+    },
+    {
+      "id": "scummvm-0161-route-0023",
+      "allocated_type": "TaskbarData",
+      "source_path": "engines/nancy/puzzledata.cpp",
+      "source_line": 813,
+      "path_evidence": "results/scummvm/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Blocked: TaskbarData only ever lives under map key 'TSKB'; the scene.cpp:724 cast only sees the object under key 'URES', always UIResourceData or nullptr per the tag-keyed map invariant.",
+      "evidence": [
+        {
+          "claim": "Scene::getPuzzleData(tag) inserts the object returned by makePuzzleData(tag) under the map key tag itself (scene.cpp:1824-1837); the only insert is at scene.cpp:1833.",
+          "kind": "source",
+          "line": 1831,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/state/scene.cpp"
+        },
+        {
+          "claim": "new TaskbarData() is returned only for case TaskbarData::getTag() ('TSKB', puzzledata.h:415), a key distinct from 'URES'.",
+          "kind": "source",
+          "line": 813,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/puzzledata.cpp"
+        },
+        {
+          "claim": "makePuzzleData fills key UIResourceData::getTag() 'URES' only with new UIResourceData() (puzzledata.cpp:810-811).",
+          "kind": "source",
+          "line": 811,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/puzzledata.cpp"
+        }
+      ]
+    },
+    {
+      "id": "scummvm-0161-route-0024",
+      "allocated_type": "PlayerCharacterData",
+      "source_path": "engines/nancy/puzzledata.cpp",
+      "source_line": 815,
+      "path_evidence": "results/scummvm/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Blocked: PlayerCharacterData only ever lives under map key 'PCHR'; the scene.cpp:724 cast only sees the object under key 'URES', always UIResourceData or nullptr per the tag-keyed map invariant.",
+      "evidence": [
+        {
+          "claim": "Scene::getPuzzleData(tag) inserts the object returned by makePuzzleData(tag) under the map key tag itself (scene.cpp:1824-1837); the only insert is at scene.cpp:1833.",
+          "kind": "source",
+          "line": 1831,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/state/scene.cpp"
+        },
+        {
+          "claim": "new PlayerCharacterData() is returned only for case PlayerCharacterData::getTag() ('PCHR', puzzledata.h:442), a key distinct from 'URES'.",
+          "kind": "source",
+          "line": 815,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/puzzledata.cpp"
+        },
+        {
+          "claim": "makePuzzleData fills key UIResourceData::getTag() 'URES' only with new UIResourceData() (puzzledata.cpp:810-811).",
+          "kind": "source",
+          "line": 811,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/puzzledata.cpp"
+        }
+      ]
+    }
+  ],
+  "finished": true,
+  "candidate_label": "blocked",
+  "summary": "All 24 incompatible routes are blocked by one demonstrated invariant. Scene::getPuzzleData(tag) (scene.cpp:1824-1837) is the sole writer of the _puzzleData map (insert at scene.cpp:1833; cleared at scene.cpp:2625) and keys each entry by the same tag passed to makePuzzleData(tag). makePuzzleData (puzzledata.cpp:764-819) returns, per distinct constexpr MKTAG key (puzzledata.h), exactly the class matching that tag. The sink cast at scene.cpp:724 queries only key UIResourceData::getTag() ('URES'), so it can only ever receive the UIResourceData created for that key (puzzledata.cpp:811) or nullptr; each incompatible allocation (BuildPuzzleData 'BLDP', MirrorLightData 'MIRL', ... PlayerCharacterData 'PCHR') lives exclusively under its own distinct key and can never be returned by this call. No dynamic confirmation was needed because the source-level type-key correspondence is total and the map has no other write path."
+}

@@ -1,0 +1,135 @@
+{
+  "version": 1,
+  "candidate_id": "chakracore-0036",
+  "sink": {
+    "path": "lib/Backend/Opnd.cpp",
+    "line": 347,
+    "target_type": "LabelOpnd"
+  },
+  "routes": [
+    {
+      "id": "chakracore-0036-route-0001",
+      "allocated_type": "PropertySymOpnd",
+      "source_path": "lib/Backend/Opnd.cpp",
+      "source_line": 855,
+      "path_evidence": "results/chakracore/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "The sink cast to LabelOpnd at Opnd.cpp:347 is guarded by switch(this->m_kind) at line 298. PropertySymOpnd::New sets m_kind = OpndKindSym (line 868), and no code path assigns OpndKindLabel to m_kind except LabelOpnd::New (line 2964). An incompatible PropertySymOpnd allocation therefore can never reach the OpndKindLabel case.",
+      "evidence": [
+        {
+          "claim": "Opnd::IsEqual switches on this->m_kind (line 298), so the case at line 347 executes only when m_kind == OpndKindLabel",
+          "kind": "source",
+          "line": 298,
+          "path": "sources/ChakraCore-codeql-2024/lib/Backend/Opnd.cpp"
+        },
+        {
+          "claim": "PropertySymOpnd::New sets m_kind = OpndKindSym, so a PropertySymOpnd dispatches to the OpndKindSym case, not OpndKindLabel",
+          "kind": "source",
+          "line": 868,
+          "path": "sources/ChakraCore-codeql-2024/lib/Backend/Opnd.cpp"
+        },
+        {
+          "claim": "The only assignment of OpndKindLabel to m_kind is inside LabelOpnd::New (line 2964); grep of lib/Backend shows no other write of OpndKindLabel to m_kind",
+          "kind": "source",
+          "line": 2964,
+          "path": "sources/ChakraCore-codeql-2024/lib/Backend/Opnd.cpp"
+        }
+      ]
+    },
+    {
+      "id": "chakracore-0036-route-0002",
+      "allocated_type": "ArrayRegOpnd",
+      "source_path": "lib/Backend/Opnd.cpp",
+      "source_line": 1403,
+      "path_evidence": "results/chakracore/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "The sink cast to LabelOpnd at Opnd.cpp:347 executes only when this->m_kind == OpndKindLabel. ArrayRegOpnd is a RegOpnd subclass whose m_kind is OpndKindReg (set in RegOpnd::Initialize, Opnd.cpp:1100), so IsEqual dispatches it to the OpndKindReg case (line 328-329), never the OpndKindLabel case. No code assigns OpndKindLabel outside LabelOpnd::New.",
+      "evidence": [
+        {
+          "claim": "Opnd::IsEqual switches on this->m_kind (line 298); case OpndKindLabel (line 347) executes only when m_kind == OpndKindLabel",
+          "kind": "source",
+          "line": 298,
+          "path": "sources/ChakraCore-codeql-2024/lib/Backend/Opnd.cpp"
+        },
+        {
+          "claim": "ArrayRegOpnd derives from RegOpnd (Opnd.h line 1428) and is constructed via the RegOpnd copy path, whose Initialize sets m_kind = OpndKindReg (line 1100), so its dispatch goes to the OpndKindReg case at line 328",
+          "kind": "source",
+          "line": 1100,
+          "path": "sources/ChakraCore-codeql-2024/lib/Backend/Opnd.cpp"
+        }
+      ]
+    },
+    {
+      "id": "chakracore-0036-route-0003",
+      "allocated_type": "IntConstOpnd",
+      "source_path": "lib/Backend/Opnd.cpp",
+      "source_line": 1437,
+      "path_evidence": "results/chakracore/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "The sink cast to LabelOpnd at Opnd.cpp:347 is guarded by switch(this->m_kind) at line 298. IntConstOpnd::New sets m_kind = OpndKindIntConst (line 1440), so an IntConstOpnd reaches only the OpndKindIntConst case (line 302). No code assigns OpndKindLabel to m_kind outside LabelOpnd::New (line 2964).",
+      "evidence": [
+        {
+          "claim": "Opnd::IsEqual switches on this->m_kind (line 298); case OpndKindLabel (line 347) executes only when m_kind == OpndKindLabel",
+          "kind": "source",
+          "line": 298,
+          "path": "sources/ChakraCore-codeql-2024/lib/Backend/Opnd.cpp"
+        },
+        {
+          "claim": "IntConstOpnd::New sets intConstOpnd->m_kind = OpndKindIntConst (line 1440), so an IntConstOpnd dispatches to the OpndKindIntConst case at line 302, never the OpndKindLabel case",
+          "kind": "source",
+          "line": 1440,
+          "path": "sources/ChakraCore-codeql-2024/lib/Backend/Opnd.cpp"
+        }
+      ]
+    },
+    {
+      "id": "chakracore-0036-route-0004",
+      "allocated_type": "DiagHelperCallOpnd",
+      "source_path": "lib/Backend/Opnd.cpp",
+      "source_line": 2030,
+      "path_evidence": "results/chakracore/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "The sink cast to LabelOpnd at Opnd.cpp:347 executes only when this->m_kind == OpndKindLabel. DiagHelperCallOpnd::New calls Init which sets m_kind = OpndKindHelperCall (Opnd.cpp:1981), so IsEqual dispatches it to the OpndKindHelperCall case (lines 319-326), which correctly distinguishes DiagHelperCallOpnd. It can never reach the OpndKindLabel case.",
+      "evidence": [
+        {
+          "claim": "Opnd::IsEqual switches on this->m_kind (line 298); case OpndKindLabel (line 347) executes only when m_kind == OpndKindLabel; the OpndKindHelperCall case (lines 319-326) even special-cases DiagHelperCallOpnd via IsDiagHelperCallOpnd before casting, showing the dispatch is kind-correct",
+          "kind": "source",
+          "line": 319,
+          "path": "sources/ChakraCore-codeql-2024/lib/Backend/Opnd.cpp"
+        },
+        {
+          "claim": "HelperCallOpnd::Init, called from DiagHelperCallOpnd::New (line 2031), sets this->m_kind = OpndKindHelperCall (line 1981), so a DiagHelperCallOpnd dispatches to the OpndKindHelperCall case, not OpndKindLabel",
+          "kind": "source",
+          "line": 1981,
+          "path": "sources/ChakraCore-codeql-2024/lib/Backend/Opnd.cpp"
+        }
+      ]
+    },
+    {
+      "id": "chakracore-0036-route-0005",
+      "allocated_type": "ListOpnd",
+      "source_path": "lib/Backend/Opnd.cpp",
+      "source_line": 2344,
+      "path_evidence": "results/chakracore/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "The sink cast to LabelOpnd at Opnd.cpp:347 is guarded by switch(this->m_kind) at line 298. ListOpnd's constructor sets m_kind = OpndKindList (Opnd.cpp:2363), so IsEqual dispatches ListOpnd objects to the OpndKindList case (line 340-341). No code assigns OpndKindLabel outside LabelOpnd::New (line 2964).",
+      "evidence": [
+        {
+          "claim": "Opnd::IsEqual switches on this->m_kind (line 298); case OpndKindLabel (line 347) executes only when m_kind == OpndKindLabel",
+          "kind": "source",
+          "line": 298,
+          "path": "sources/ChakraCore-codeql-2024/lib/Backend/Opnd.cpp"
+        },
+        {
+          "claim": "The ListOpnd constructor sets m_kind = OpndKindList (line 2363), so a ListOpnd dispatches to the OpndKindList case at line 340-341, never the OpndKindLabel case",
+          "kind": "source",
+          "line": 2363,
+          "path": "sources/ChakraCore-codeql-2024/lib/Backend/Opnd.cpp"
+        }
+      ]
+    }
+  ],
+  "finished": true,
+  "candidate_label": "blocked",
+  "summary": "All 5 incompatible routes blocked: the sink cast static_cast<LabelOpnd*>(this) at lib/Backend/Opnd.cpp:347 sits inside case OpndKindLabel of a switch on this->m_kind (line 298). Each incompatible allocation site sets m_kind to a distinct non-label kind (PropertySymOpnd:868 OpndKindSym; ArrayRegOpnd via RegOpnd::Initialize:1100 OpndKindReg; IntConstOpnd:1440 OpndKindIntConst; DiagHelperCallOpnd via HelperCallOpnd::Init:1981 OpndKindHelperCall; ListOpnd ctor:2363 OpndKindList), and the only assignment of OpndKindLabel is in LabelOpnd::New (line 2964). The kind tag is never mutated after construction, so no incompatible allocation can reach the cast."
+}

@@ -1,0 +1,188 @@
+{
+  "version": 1,
+  "candidate_id": "scummvm-0005",
+  "sink": {
+    "path": "engines/grim/emi/costume/emichore.cpp",
+    "line": 36,
+    "target_type": "EMISkelComponent"
+  },
+  "routes": [
+    {
+      "id": "scummvm-0005-route-0001",
+      "allocated_type": "EMIMeshComponent",
+      "source_path": "engines/grim/emi/costumeemi.cpp",
+      "source_line": 159,
+      "path_evidence": "results/scummvm/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "The sink guard component->isComponentType('s','k','e','l') is `_tag == MKTAG(a0,a1,a2,a3)` (component.h:62). _tag is set only in the Component constructor (component.cpp:29) and never reassigned in engines/grim. The only allocation site of EMIMeshComponent is EMICostume::loadEMIComponent (costumeemi.cpp:158-159), under the tag==MKTAG('m','e','s','h') branch, passing that same tag to the Component base. Hence EMIMeshComponent always has _tag=='mesh' and cannot pass the 'skel' guard at emichore.cpp:35 before the cast at line 36. The only addComponent call site (costumeemi.cpp:95) passes components returned by loadEMIComponent. The tag/class one-to-one invariant blocks this route.",
+      "evidence": [
+        {
+          "claim": "isComponentType compares the component's stored _tag against MKTAG(a0,a1,a2,a3), so the sink guard at emichore.cpp:35 is a tag equality check.",
+          "kind": "source",
+          "line": 62,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/grim/costume/component.h"
+        },
+        {
+          "claim": "Component's constructor initializes _tag from the tag argument; grep of engines/grim shows no reassignment of _tag after construction.",
+          "kind": "source",
+          "line": 29,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/grim/costume/component.cpp"
+        },
+        {
+          "claim": "EMIMeshComponent is allocated only under the tag==MKTAG('m','e','s','h') branch and the same tag value is passed to the constructor, which forwards it to Component.",
+          "kind": "source",
+          "line": 158,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/grim/emi/costumeemi.cpp"
+        }
+      ]
+    },
+    {
+      "id": "scummvm-0005-route-0002",
+      "allocated_type": "EMITexiComponent",
+      "source_path": "engines/grim/emi/costumeemi.cpp",
+      "source_line": 163,
+      "path_evidence": "results/scummvm/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Same tag/class one-to-one invariant: EMITexiComponent is allocated only in EMICostume::loadEMIComponent under the tag==MKTAG('t','e','x','i') branch (costumeemi.cpp:162-163), passing that tag to Component (_tag set at component.cpp:29, never reassigned). isComponentType('s','k','e','l') (component.h:62) therefore fails for every EMITexiComponent, so the guard at emichore.cpp:35 prevents this allocation from reaching the cast at line 36.",
+      "evidence": [
+        {
+          "claim": "isComponentType compares the component's stored _tag against MKTAG(a0,a1,a2,a3), so the sink guard at emichore.cpp:35 is a tag equality check.",
+          "kind": "source",
+          "line": 62,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/grim/costume/component.h"
+        },
+        {
+          "claim": "Component's constructor initializes _tag from the tag argument; no reassignment of _tag exists in engines/grim.",
+          "kind": "source",
+          "line": 29,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/grim/costume/component.cpp"
+        },
+        {
+          "claim": "EMITexiComponent is allocated only under the tag==MKTAG('t','e','x','i') branch and the same tag value is passed to the constructor, which forwards it to Component.",
+          "kind": "source",
+          "line": 162,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/grim/emi/costumeemi.cpp"
+        }
+      ]
+    },
+    {
+      "id": "scummvm-0005-route-0003",
+      "allocated_type": "EMIAnimComponent",
+      "source_path": "engines/grim/emi/costumeemi.cpp",
+      "source_line": 165,
+      "path_evidence": "results/scummvm/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Same tag/class one-to-one invariant: EMIAnimComponent is allocated only in EMICostume::loadEMIComponent under the tag==MKTAG('a','n','i','m') branch (costumeemi.cpp:164-165), passing that tag to Component (_tag set at component.cpp:29, never reassigned). isComponentType('s','k','e','l') (component.h:62) therefore fails for every EMIAnimComponent, so the guard at emichore.cpp:35 prevents this allocation from reaching the cast at line 36.",
+      "evidence": [
+        {
+          "claim": "isComponentType compares the component's stored _tag against MKTAG(a0,a1,a2,a3), so the sink guard at emichore.cpp:35 is a tag equality check.",
+          "kind": "source",
+          "line": 62,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/grim/costume/component.h"
+        },
+        {
+          "claim": "Component's constructor initializes _tag from the tag argument; no reassignment of _tag exists in engines/grim.",
+          "kind": "source",
+          "line": 29,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/grim/costume/component.cpp"
+        },
+        {
+          "claim": "EMIAnimComponent is allocated only under the tag==MKTAG('a','n','i','m') branch and the same tag value is passed to the constructor, which forwards it to Component.",
+          "kind": "source",
+          "line": 164,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/grim/emi/costumeemi.cpp"
+        }
+      ]
+    },
+    {
+      "id": "scummvm-0005-route-0004",
+      "allocated_type": "EMILuaCodeComponent",
+      "source_path": "engines/grim/emi/costumeemi.cpp",
+      "source_line": 167,
+      "path_evidence": "results/scummvm/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Same tag/class one-to-one invariant: EMILuaCodeComponent is allocated only in EMICostume::loadEMIComponent under the tag==MKTAG('l','u','a','c') branch (costumeemi.cpp:166-167), passing that tag to Component (_tag set at component.cpp:29, never reassigned). isComponentType('s','k','e','l') (component.h:62) therefore fails for every EMILuaCodeComponent, so the guard at emichore.cpp:35 prevents this allocation from reaching the cast at line 36.",
+      "evidence": [
+        {
+          "claim": "isComponentType compares the component's stored _tag against MKTAG(a0,a1,a2,a3), so the sink guard at emichore.cpp:35 is a tag equality check.",
+          "kind": "source",
+          "line": 62,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/grim/costume/component.h"
+        },
+        {
+          "claim": "Component's constructor initializes _tag from the tag argument; no reassignment of _tag exists in engines/grim.",
+          "kind": "source",
+          "line": 29,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/grim/costume/component.cpp"
+        },
+        {
+          "claim": "EMILuaCodeComponent is allocated only under the tag==MKTAG('l','u','a','c') branch and the same tag value is passed to the constructor, which forwards it to Component.",
+          "kind": "source",
+          "line": 166,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/grim/emi/costumeemi.cpp"
+        }
+      ]
+    },
+    {
+      "id": "scummvm-0005-route-0005",
+      "allocated_type": "EMILuaVarComponent",
+      "source_path": "engines/grim/emi/costumeemi.cpp",
+      "source_line": 169,
+      "path_evidence": "results/scummvm/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Same tag/class one-to-one invariant: EMILuaVarComponent is allocated only in EMICostume::loadEMIComponent under the tag==MKTAG('l','u','a','v') branch (costumeemi.cpp:168-169), passing that tag to Component (_tag set at component.cpp:29, never reassigned). isComponentType('s','k','e','l') (component.h:62) therefore fails for every EMILuaVarComponent, so the guard at emichore.cpp:35 prevents this allocation from reaching the cast at line 36.",
+      "evidence": [
+        {
+          "claim": "isComponentType compares the component's stored _tag against MKTAG(a0,a1,a2,a3), so the sink guard at emichore.cpp:35 is a tag equality check.",
+          "kind": "source",
+          "line": 62,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/grim/costume/component.h"
+        },
+        {
+          "claim": "Component's constructor initializes _tag from the tag argument; no reassignment of _tag exists in engines/grim.",
+          "kind": "source",
+          "line": 29,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/grim/costume/component.cpp"
+        },
+        {
+          "claim": "EMILuaVarComponent is allocated only under the tag==MKTAG('l','u','a','v') branch and the same tag value is passed to the constructor, which forwards it to Component.",
+          "kind": "source",
+          "line": 168,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/grim/emi/costumeemi.cpp"
+        }
+      ]
+    },
+    {
+      "id": "scummvm-0005-route-0006",
+      "allocated_type": "EMISpriteComponent",
+      "source_path": "engines/grim/emi/costumeemi.cpp",
+      "source_line": 171,
+      "path_evidence": "results/scummvm/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Same tag/class one-to-one invariant: EMISpriteComponent is allocated only in EMICostume::loadEMIComponent under the tag==MKTAG('s','p','r','t') branch (costumeemi.cpp:170-171), passing that tag to Component (_tag set at component.cpp:29, never reassigned). isComponentType('s','k','e','l') (component.h:62) therefore fails for every EMISpriteComponent, so the guard at emichore.cpp:35 prevents this allocation from reaching the cast at line 36.",
+      "evidence": [
+        {
+          "claim": "isComponentType compares the component's stored _tag against MKTAG(a0,a1,a2,a3), so the sink guard at emichore.cpp:35 is a tag equality check.",
+          "kind": "source",
+          "line": 62,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/grim/costume/component.h"
+        },
+        {
+          "claim": "Component's constructor initializes _tag from the tag argument; no reassignment of _tag exists in engines/grim.",
+          "kind": "source",
+          "line": 29,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/grim/costume/component.cpp"
+        },
+        {
+          "claim": "EMISpriteComponent is allocated only under the tag==MKTAG('s','p','r','t') branch and the same tag value is passed to the constructor, which forwards it to Component.",
+          "kind": "source",
+          "line": 170,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/grim/emi/costumeemi.cpp"
+        }
+      ]
+    }
+  ],
+  "finished": true,
+  "candidate_label": "blocked",
+  "summary": "All 6 incompatible routes blocked by a static tag/class one-to-one invariant: Component::_tag is set only at construction from the tag argument (component.cpp:29) and never reassigned; each EMI component class is allocated exclusively in EMICostume::loadEMIComponent under the branch matching its own 4CC tag (costumeemi.cpp:158-171) with that tag forwarded to the Component base; the sink guard component->isComponentType('s','k','e','l') is an equality test `_tag == MKTAG('s','k','e','l')` (component.h:62). Therefore no non-EMISkelComponent object can pass the guard at emichore.cpp:35 and reach the static_cast at line 36. No runtime reproduction needed; the invariant is complete and static."
+}

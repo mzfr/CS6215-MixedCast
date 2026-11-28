@@ -1,0 +1,55 @@
+{
+  "version": 1,
+  "candidate_id": "openscenegraph-0002",
+  "sink": {
+    "path": "src/osg/NodeVisitor.cpp",
+    "line": 97,
+    "target_type": "Group"
+  },
+  "routes": [
+    {
+      "id": "openscenegraph-0002-route-0001",
+      "allocated_type": "Geometry",
+      "source_path": "src/osgPlugins/obj/ReaderWriterOBJ.cpp",
+      "source_line": 539,
+      "path_evidence": "results/openscenegraph/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "The sink cast static_cast<Group&>(node) in NodeVisitor::apply(Geode&) at src/osg/NodeVisitor.cpp:97 cannot receive the incompatible Geometry allocation from src/osgPlugins/obj/ReaderWriterOBJ.cpp:539. Dispatch into apply(Geode&) occurs exclusively through the META_Node-generated accept() (include/osg/Node:66), which is virtual and calls nv.apply(*this) with the static type of the actual object: Geode::accept only runs on real Geode objects and Billboard::accept on real Billboard objects (both derive from Geode : public Group per include/osg/Geode:27). Geometry derives from Drawable and uses META_Node(osg, Geometry) (include/osg/Geometry:39), so its accept dispatches to apply(Geometry&) -> apply(Drawable&) -> apply(Node&) and never reaches apply(Geode&). The CodeQL flow conflates the virtual accept dispatch across the NodeVisitor::apply overload set; no source-level execution can bind a Geometry reference to the Geode& parameter. The cast is therefore always valid for every object that can reach it.",
+      "evidence": [
+        {
+          "claim": "Geode derives publicly from Group, so the static_cast<Geode& -> Group&> at the sink is valid for every real Geode object.",
+          "kind": "source",
+          "line": 27,
+          "path": "build/docker-analysis/parallel/sources/openscenegraph/include/osg/Geode"
+        },
+        {
+          "claim": "META_Node defines accept(NodeVisitor&) as nv.apply(*this), so the apply overload reached is fixed by the static type of *this; a Geode object only ever calls apply(Geode&).",
+          "kind": "source",
+          "line": 66,
+          "path": "build/docker-analysis/parallel/sources/openscenegraph/include/osg/Node"
+        },
+        {
+          "claim": "Geometry uses META_Node(osg, Geometry) and derives from Drawable, so its virtual accept dispatches to apply(Geometry&), never apply(Geode&).",
+          "kind": "source",
+          "line": 39,
+          "path": "build/docker-analysis/parallel/sources/openscenegraph/include/osg/Geometry"
+        },
+        {
+          "claim": "The only call sites of apply(Geode&) in the entire source tree are Geode::accept (via META_Node) and NodeVisitor::apply(Billboard&) at line 102; Billboard also derives from Geode and hence Group.",
+          "kind": "source",
+          "line": 95,
+          "path": "build/docker-analysis/parallel/sources/openscenegraph/src/osg/NodeVisitor.cpp"
+        },
+        {
+          "claim": "ReaderWriterOBJ allocates osg::Geometry which is only ever attached to the scene graph as a Drawable, so it can only be traversed through apply(Geometry&)/apply(Drawable&), never passed to apply(Geode&) at line 97.",
+          "kind": "source",
+          "line": 539,
+          "path": "build/docker-analysis/parallel/sources/openscenegraph/src/osgPlugins/obj/ReaderWriterOBJ.cpp"
+        }
+      ]
+    }
+  ],
+  "finished": true,
+  "candidate_label": "blocked",
+  "summary": "The single incompatible route (osg::Geometry allocated at src/osgPlugins/obj/ReaderWriterOBJ.cpp:539 reaching static_cast<Group&> in NodeVisitor::apply(Geode&) at src/osg/NodeVisitor.cpp:97) is blocked by an object-layout invariant: apply(Geode&) is only ever entered through the virtual META_Node-generated accept() (include/osg/Node:66), so it only executes on genuine Geode or Billboard objects, and Geode derives publicly from Group (include/osg/Geode:27), making the cast valid for every reachable object. Geometry uses META_Node(osg, Geometry) (include/osg/Geometry:39), so traversal of the OBJ-plugin geometry dispatches through apply(Geometry&)->apply(Drawable&)->apply(Node&) and never binds a Geometry reference to the Geode& parameter. The CodeQL flow conflates virtual accept dispatch across the NodeVisitor::apply overload set; no runtime confirmation is possible because no execution can reach the cast with a Geometry object."
+}

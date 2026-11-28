@@ -1,0 +1,113 @@
+{
+  "version": 1,
+  "candidate_id": "scummvm-0003",
+  "sink": {
+    "path": "engines/glk/comprehend/comprehend.cpp",
+    "line": 284,
+    "target_type": "GraphicsWindow"
+  },
+  "routes": [
+    {
+      "id": "scummvm-0003-route-0001",
+      "allocated_type": "BlankWindow",
+      "source_path": "engines/glk/windows.cpp",
+      "source_line": 232,
+      "path_evidence": "results/scummvm/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "The sink at comprehend.cpp:284 calls glk_window_open with the compile-time constant wintype_Graphics (=5, glk_types.h:153). GlkAPI::glk_window_open forwards wintype unchanged (glk_api.cpp:172) to Windows::windowOpen, which passes it to Windows::newWindow; the switch there can only reach case wintype_Graphics (windows.cpp:241, the compatible GraphicsWindow allocation). The BlankWindow allocation requires wintype==wintype_Blank (=2), which cannot occur for this sink; the sole caller of this cast site is Comprehend::showGraphics.",
+      "evidence": [
+        {
+          "claim": "Sink call passes the literal constant wintype_Graphics as the wintype argument to glk_window_open",
+          "kind": "source",
+          "line": 286,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/glk/comprehend/comprehend.cpp"
+        },
+        {
+          "claim": "glk_window_open forwards wintype unchanged to Windows::windowOpen",
+          "kind": "source",
+          "line": 172,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/glk/glk_api.cpp"
+        },
+        {
+          "claim": "Windows::newWindow switches on the wintype argument; BlankWindow is allocated only in case wintype_Blank",
+          "kind": "source",
+          "line": 230,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/glk/windows.cpp"
+        },
+        {
+          "claim": "wintype_Graphics=5 and wintype_Blank=2 are distinct enum constants",
+          "kind": "source",
+          "line": 153,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/glk/glk_types.h"
+        }
+      ]
+    },
+    {
+      "id": "scummvm-0003-route-0002",
+      "allocated_type": "TextGridWindow",
+      "source_path": "engines/glk/windows.cpp",
+      "source_line": 235,
+      "path_evidence": "results/scummvm/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Same blocking fact as route-0001: the sink passes constant wintype_Graphics (=5) and windowOpen forwards it unchanged, so newWindow's switch (windows.cpp:230-242) can only select case wintype_Graphics. The TextGridWindow allocation at windows.cpp:235 requires wintype==wintype_TextGrid (=4), unreachable from this cast site. The other Comprehend cast at comprehend.cpp:268 casts to TextGridWindow, not GraphicsWindow, so it does not feed this sink.",
+      "evidence": [
+        {
+          "claim": "Sink call passes the literal constant wintype_Graphics as the wintype argument to glk_window_open",
+          "kind": "source",
+          "line": 286,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/glk/comprehend/comprehend.cpp"
+        },
+        {
+          "claim": "Windows::newWindow allocates TextGridWindow only in case wintype_TextGrid",
+          "kind": "source",
+          "line": 235,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/glk/windows.cpp"
+        },
+        {
+          "claim": "wintype_Graphics=5 and wintype_TextGrid=4 are distinct enum constants",
+          "kind": "source",
+          "line": 153,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/glk/glk_types.h"
+        }
+      ]
+    },
+    {
+      "id": "scummvm-0003-route-0003",
+      "allocated_type": "TextBufferWindow",
+      "source_path": "engines/glk/windows.cpp",
+      "source_line": 238,
+      "path_evidence": "results/scummvm/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Same blocking fact as routes 0001-0002: the sink passes constant wintype_Graphics (=5), forwarded unchanged to newWindow's switch, which can only reach case wintype_Graphics. The TextBufferWindow allocation at windows.cpp:238 requires wintype==wintype_TextBuffer (=3), unreachable from this cast site. Comprehend's _bottomWindow is created with wintype_TextBuffer but is cast to TextBufferWindow* (comprehend.cpp:85), never to GraphicsWindow.",
+      "evidence": [
+        {
+          "claim": "Sink call passes the literal constant wintype_Graphics as the wintype argument to glk_window_open",
+          "kind": "source",
+          "line": 286,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/glk/comprehend/comprehend.cpp"
+        },
+        {
+          "claim": "Windows::newWindow allocates TextBufferWindow only in case wintype_TextBuffer",
+          "kind": "source",
+          "line": 238,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/glk/windows.cpp"
+        },
+        {
+          "claim": "wintype_Graphics=5 and wintype_TextBuffer=3 are distinct enum constants",
+          "kind": "source",
+          "line": 153,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/glk/glk_types.h"
+        },
+        {
+          "claim": "The TextBufferWindow allocation with wintype_TextBuffer at comprehend.cpp:85 is cast to TextBufferWindow, not to GraphicsWindow, so it does not feed this sink",
+          "kind": "source",
+          "line": 85,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/glk/comprehend/comprehend.cpp"
+        }
+      ]
+    }
+  ],
+  "finished": true,
+  "candidate_label": "blocked",
+  "summary": "All three incompatible routes are blocked by the same demonstrated invariant: the sink at comprehend.cpp:284 calls glk_window_open with the compile-time constant wintype_Graphics (=5). GlkAPI::glk_window_open forwards wintype unchanged (glk_api.cpp:172) to Windows::windowOpen, which passes it to Windows::newWindow; the switch there (windows.cpp:230-242) can only reach case wintype_Graphics, allocating GraphicsWindow — the compatible source. BlankWindow (route-0001, requires wintype=2), TextGridWindow (route-0002, wintype=4), and TextBufferWindow (route-0003, wintype=3) allocations are unreachable from this cast site; no runtime confirmation was needed."
+}

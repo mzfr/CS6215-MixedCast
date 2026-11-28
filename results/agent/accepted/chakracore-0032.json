@@ -1,0 +1,246 @@
+{
+  "version": 1,
+  "candidate_id": "chakracore-0032",
+  "sink": {
+    "path": "lib/Backend/Opnd.cpp",
+    "line": 335,
+    "target_type": "AddrOpnd"
+  },
+  "routes": [
+    {
+      "id": "chakracore-0032-route-0001",
+      "allocated_type": "SymOpnd",
+      "source_path": "lib/Backend/Opnd.cpp",
+      "source_line": 678,
+      "path_evidence": "results/chakracore/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "The sink cast static_cast<AddrOpnd*>(this) at Opnd.cpp:335 executes only when this->m_kind == OpndKindAddr (switch at Opnd.cpp:306). A SymOpnd allocated at line 678 has m_kind set to OpndKindSym at line 686 and m_kind is never reassigned after construction (only ctor assignments exist: Opnd.h:137,151), so the switch can never take the OpndKindAddr branch for this object. The incompatible allocation and the cast cannot co-occur.",
+      "evidence": [
+        {
+          "kind": "source",
+          "line": 306,
+          "path": "sources/ChakraCore-codeql-2024/lib/Backend/Opnd.cpp",
+          "claim": "Opnd::IsEqual dispatches the line-335 AddrOpnd cast only under case OpndKindAddr, guarded by this->m_kind"
+        },
+        {
+          "kind": "source",
+          "line": 686,
+          "path": "sources/ChakraCore-codeql-2024/lib/Backend/Opnd.cpp",
+          "claim": "SymOpnd::New sets m_kind = OpndKindSym immediately after allocating the SymOpnd at line 678"
+        },
+        {
+          "kind": "source",
+          "line": 137,
+          "path": "sources/ChakraCore-codeql-2024/lib/Backend/Opnd.h",
+          "claim": "Opnd::m_kind is assigned only in Opnd constructors (Opnd.h:137 and 151); no code assigns it after construction"
+        }
+      ]
+    },
+    {
+      "id": "chakracore-0032-route-0002",
+      "allocated_type": "PropertySymOpnd",
+      "source_path": "lib/Backend/Opnd.cpp",
+      "source_line": 855,
+      "path_evidence": "results/chakracore/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "PropertySymOpnd derives from SymOpnd and is allocated at line 855 with m_kind = OpndKindSym (line 868). IsEqual reaches the AddrOpnd cast only for m_kind == OpndKindAddr (switch at line 306), and m_kind is immutable after construction (assignments only at Opnd.h:137/151 and factory lines). Therefore the object allocated at 855 can never be the receiver of the cast at 335.",
+      "evidence": [
+        {
+          "claim": "Opnd::IsEqual dispatches the line-335 AddrOpnd cast only under case OpndKindAddr, guarded by this->m_kind",
+          "kind": "source",
+          "line": 306,
+          "path": "sources/ChakraCore-codeql-2024/lib/Backend/Opnd.cpp"
+        },
+        {
+          "claim": "PropertySymOpnd::New sets m_kind = OpndKindSym at line 868 after allocating the PropertySymOpnd at line 855",
+          "kind": "source",
+          "line": 868,
+          "path": "sources/ChakraCore-codeql-2024/lib/Backend/Opnd.cpp"
+        },
+        {
+          "claim": "Opnd::m_kind is assigned only in Opnd constructors (Opnd.h:137 and 151); no code assigns it after construction",
+          "kind": "source",
+          "line": 137,
+          "path": "sources/ChakraCore-codeql-2024/lib/Backend/Opnd.h"
+        }
+      ]
+    },
+    {
+      "id": "chakracore-0032-route-0003",
+      "allocated_type": "RegOpnd",
+      "source_path": "lib/Backend/Opnd.cpp",
+      "source_line": 1148,
+      "path_evidence": "results/chakracore/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "The RegOpnd allocated at line 1148 has m_kind = OpndKindReg (RegOpnd::Initialize, line 1100). The AddrOpnd cast at line 335 only executes for m_kind == OpndKindAddr (switch at line 306). m_kind is immutable after construction (assignments only in ctors, Opnd.h:137/151), so this RegOpnd can never reach the cast.",
+      "evidence": [
+        {
+          "claim": "Opnd::IsEqual dispatches the line-335 AddrOpnd cast only under case OpndKindAddr, guarded by this->m_kind",
+          "kind": "source",
+          "line": 306,
+          "path": "sources/ChakraCore-codeql-2024/lib/Backend/Opnd.cpp"
+        },
+        {
+          "claim": "RegOpnd::Initialize sets m_kind = OpndKindReg at line 1100",
+          "kind": "source",
+          "line": 1100,
+          "path": "sources/ChakraCore-codeql-2024/lib/Backend/Opnd.cpp"
+        },
+        {
+          "claim": "Opnd::m_kind is assigned only in Opnd constructors (Opnd.h:137 and 151); no code assigns it after construction",
+          "kind": "source",
+          "line": 137,
+          "path": "sources/ChakraCore-codeql-2024/lib/Backend/Opnd.h"
+        }
+      ]
+    },
+    {
+      "id": "chakracore-0032-route-0004",
+      "allocated_type": "RegOpnd",
+      "source_path": "lib/Backend/Opnd.cpp",
+      "source_line": 1162,
+      "path_evidence": "results/chakracore/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "The RegOpnd allocated by the copy at line 1162 (JitAnew with IR::RegOpnd, *this, sym) is constructed via the copy constructor RegOpnd(const RegOpnd&, StackSym*) at Opnd.cpp:1081, which calls Initialize and sets m_kind = OpndKindReg (line 1100). The AddrOpnd cast at line 335 executes only for m_kind == OpndKindAddr (switch at line 306) and m_kind is immutable after construction (Opnd.h:137/151), so the cast can never receive this object.",
+      "evidence": [
+        {
+          "claim": "Opnd::IsEqual dispatches the line-335 AddrOpnd cast only under case OpndKindAddr, guarded by this->m_kind",
+          "kind": "source",
+          "line": 306,
+          "path": "sources/ChakraCore-codeql-2024/lib/Backend/Opnd.cpp"
+        },
+        {
+          "claim": "RegOpnd::Initialize sets m_kind = OpndKindReg at line 1100",
+          "kind": "source",
+          "line": 1100,
+          "path": "sources/ChakraCore-codeql-2024/lib/Backend/Opnd.cpp"
+        },
+        {
+          "claim": "RegOpnd copy constructor at Opnd.cpp:1081-1083 calls Initialize(sym, other.m_reg, other.m_type), so a copy-constructed RegOpnd also gets OpndKindReg",
+          "kind": "source",
+          "line": 1083,
+          "path": "sources/ChakraCore-codeql-2024/lib/Backend/Opnd.cpp"
+        }
+      ]
+    },
+    {
+      "id": "chakracore-0032-route-0005",
+      "allocated_type": "ArrayRegOpnd",
+      "source_path": "lib/Backend/Opnd.cpp",
+      "source_line": 1403,
+      "path_evidence": "results/chakracore/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "The ArrayRegOpnd allocated at line 1403 is copy-constructed from a RegOpnd; its ctor (Opnd.cpp:1282) delegates to RegOpnd's copy ctor which calls Initialize, setting m_kind = OpndKindReg (line 1100). The AddrOpnd cast at line 335 executes only for m_kind == OpndKindAddr (switch at line 306) and m_kind is immutable after construction (Opnd.h:137/151). The comment at Opnd.cpp:331 confirms ArrayRegOpnd is intentionally treated as RegOpnd, not AddrOpnd.",
+      "evidence": [
+        {
+          "claim": "Opnd::IsEqual dispatches the line-335 AddrOpnd cast only under case OpndKindAddr, guarded by this->m_kind",
+          "kind": "source",
+          "line": 306,
+          "path": "sources/ChakraCore-codeql-2024/lib/Backend/Opnd.cpp"
+        },
+        {
+          "claim": "ArrayRegOpnd's copy constructor at Opnd.cpp:1282-1292 delegates to RegOpnd(other, arraySym), and RegOpnd's ctor calls Initialize which sets m_kind = OpndKindReg (line 1100)",
+          "kind": "source",
+          "line": 1292,
+          "path": "sources/ChakraCore-codeql-2024/lib/Backend/Opnd.cpp"
+        },
+        {
+          "claim": "Opnd::m_kind is assigned only in Opnd constructors (Opnd.h:137 and 151); no code assigns it after construction",
+          "kind": "source",
+          "line": 137,
+          "path": "sources/ChakraCore-codeql-2024/lib/Backend/Opnd.h"
+        }
+      ]
+    },
+    {
+      "id": "chakracore-0032-route-0006",
+      "allocated_type": "DiagHelperCallOpnd",
+      "source_path": "lib/Backend/Opnd.cpp",
+      "source_line": 2030,
+      "path_evidence": "results/chakracore/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "The DiagHelperCallOpnd allocated at line 2030 gets m_kind = OpndKindHelperCall via HelperCallOpnd::Init (line 1981). In IsEqual, the OpndKindHelperCall branch (line 323) routes DiagHelperCallOpnd to IsEqualInternalSub; the AddrOpnd cast at line 335 only executes for m_kind == OpndKindAddr (switch at line 306), which this object can never have since m_kind is immutable after construction (Opnd.h:137/151).",
+      "evidence": [
+        {
+          "claim": "Opnd::IsEqual dispatches the line-335 AddrOpnd cast only under case OpndKindAddr, guarded by this->m_kind",
+          "kind": "source",
+          "line": 306,
+          "path": "sources/ChakraCore-codeql-2024/lib/Backend/Opnd.cpp"
+        },
+        {
+          "claim": "HelperCallOpnd::Init sets m_kind = OpndKindHelperCall at line 1981 and DiagHelperCallOpnd::New calls Init after allocating at line 2030",
+          "kind": "source",
+          "line": 1981,
+          "path": "sources/ChakraCore-codeql-2024/lib/Backend/Opnd.cpp"
+        },
+        {
+          "claim": "Opnd::m_kind is assigned only in Opnd constructors (Opnd.h:137 and 151); no code assigns it after construction",
+          "kind": "source",
+          "line": 137,
+          "path": "sources/ChakraCore-codeql-2024/lib/Backend/Opnd.h"
+        }
+      ]
+    },
+    {
+      "id": "chakracore-0032-route-0007",
+      "allocated_type": "IndirOpnd",
+      "source_path": "lib/Backend/Opnd.cpp",
+      "source_line": 2451,
+      "path_evidence": "results/chakracore/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "The IndirOpnd allocated at line 2451 has m_kind = OpndKindIndir (line 2460). The AddrOpnd cast at line 335 executes only for m_kind == OpndKindAddr (switch at line 306), and m_kind is immutable after construction (Opnd.h:137/151), so this object can never be the receiver of the cast.",
+      "evidence": [
+        {
+          "claim": "Opnd::IsEqual dispatches the line-335 AddrOpnd cast only under case OpndKindAddr, guarded by this->m_kind",
+          "kind": "source",
+          "line": 306,
+          "path": "sources/ChakraCore-codeql-2024/lib/Backend/Opnd.cpp"
+        },
+        {
+          "claim": "IndirOpnd::New sets m_kind = OpndKindIndir at line 2460 after allocating the IndirOpnd at line 2451",
+          "kind": "source",
+          "line": 2460,
+          "path": "sources/ChakraCore-codeql-2024/lib/Backend/Opnd.cpp"
+        },
+        {
+          "claim": "Opnd::m_kind is assigned only in Opnd constructors (Opnd.h:137 and 151); no code assigns it after construction",
+          "kind": "source",
+          "line": 137,
+          "path": "sources/ChakraCore-codeql-2024/lib/Backend/Opnd.h"
+        }
+      ]
+    },
+    {
+      "id": "chakracore-0032-route-0008",
+      "allocated_type": "IndirOpnd",
+      "source_path": "lib/Backend/Opnd.cpp",
+      "source_line": 2525,
+      "path_evidence": "results/chakracore/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "The IndirOpnd allocated at line 2525 by the second IndirOpnd::New overload likewise has m_kind = OpndKindIndir. The AddrOpnd cast at line 335 executes only for m_kind == OpndKindAddr (switch at line 306), and m_kind is immutable after construction (Opnd.h:137/151), so this object can never be the receiver of the cast.",
+      "evidence": [
+        {
+          "claim": "Opnd::IsEqual dispatches the line-335 AddrOpnd cast only under case OpndKindAddr, guarded by this->m_kind",
+          "kind": "source",
+          "line": 306,
+          "path": "sources/ChakraCore-codeql-2024/lib/Backend/Opnd.cpp"
+        },
+        {
+          "claim": "The second IndirOpnd::New overload allocates at line 2525 and sets m_kind = OpndKindIndir (same assignment pattern as the first overload, line 2460)",
+          "kind": "source",
+          "line": 2525,
+          "path": "sources/ChakraCore-codeql-2024/lib/Backend/Opnd.cpp"
+        },
+        {
+          "claim": "Opnd::m_kind is assigned only in Opnd constructors (Opnd.h:137 and 151); no code assigns it after construction",
+          "kind": "source",
+          "line": 137,
+          "path": "sources/ChakraCore-codeql-2024/lib/Backend/Opnd.h"
+        }
+      ]
+    }
+  ],
+  "finished": true,
+  "candidate_label": "blocked",
+  "summary": "Sink Opnd.cpp:335 casts this to AddrOpnd inside Opnd::IsEqual, reached only when this->m_kind == OpndKindAddr (switch at Opnd.cpp:306). Opnd::m_kind is assigned exclusively in constructors/factory News (Opnd.h:137,151 plus factory lines in Opnd.cpp) and never modified after construction. Each of the 8 incompatible allocation sites stamps its object with a kind different from OpndKindAddr: SymOpnd (678 -> OpndKindSym at 686), PropertySymOpnd (855 -> OpndKindSym at 868), RegOpnd (1148, 1162 -> OpndKindReg at 1100, including copy ctor 1081), ArrayRegOpnd (1403 -> OpndKindReg via RegOpnd base ctor), DiagHelperCallOpnd (2030 -> OpndKindHelperCall at 1981), IndirOpnd (2451, 2525 -> OpndKindIndir at 2460). The OpndKindAddr branch is therefore unreachable for every incompatible allocation, so no route can realize the type confusion. All 8 routes blocked."
+}

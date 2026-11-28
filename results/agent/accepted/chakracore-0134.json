@@ -1,0 +1,55 @@
+{
+  "version": 1,
+  "candidate_id": "chakracore-0134",
+  "sink": {
+    "path": "lib/Runtime/Base/FunctionBody.cpp",
+    "line": 2083,
+    "target_type": "DeferDeserializeFunctionInfo"
+  },
+  "routes": [
+    {
+      "id": "chakracore-0134-route-0001",
+      "allocated_type": "FunctionBody",
+      "source_path": "lib/Runtime/Base/FunctionBody.cpp",
+      "source_line": 504,
+      "path_evidence": "results/chakracore/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Demonstrated invariant: the guard IsDeferredDeserializeFunction() at the sink reads the DeferredDeserialize attribute of the associated FunctionInfo (FunctionBody.h:1327). That attribute bit is set only when a DeferDeserializeFunctionInfo proxy is created (FunctionBody.cpp:1598). Any code path that installs a FunctionBody as a FunctionInfo's proxy — UpdateFunctionBodyImpl (FunctionBody.cpp:2063), used both by deferred re-parse and by DeferDeserializeFunctionInfo::Deserialize (line 2230) — explicitly clears the DeferredDeserialize bit from the FunctionInfo. Therefore a FunctionBody allocated at FunctionBody.cpp:504 can never be reached as `this` at the sink with the guard true; the cast only executes on DeferDeserializeFunctionInfo objects. Route blocked.",
+      "evidence": [
+        {
+          "claim": "IsDeferredDeserializeFunction() returns GetFunctionInfo()->IsDeferredDeserializeFunction(), which tests the FunctionInfo's DeferredDeserialize attribute bit, not the type of `this`",
+          "kind": "source",
+          "line": 1327,
+          "path": "sources/ChakraCore-codeql-2024/lib/Runtime/Base/FunctionBody.h"
+        },
+        {
+          "claim": "The DeferredDeserialize attribute is set on a FunctionInfo only at DeferDeserializeFunctionInfo::New (FunctionBody.cpp:1598), whose paired proxy is a DeferDeserializeFunctionInfo",
+          "kind": "source",
+          "line": 1598,
+          "path": "sources/ChakraCore-codeql-2024/lib/Runtime/Base/FunctionBody.cpp"
+        },
+        {
+          "claim": "Whenever a FunctionBody is installed as a FunctionInfo's proxy, UpdateFunctionBodyImpl explicitly clears the DeferredDeserialize (and DeferredParse) bits from the FunctionInfo attributes before the FunctionBody can be reached through that FunctionInfo",
+          "kind": "source",
+          "line": 2063,
+          "path": "sources/ChakraCore-codeql-2024/lib/Runtime/Base/FunctionBody.cpp"
+        },
+        {
+          "claim": "DeferDeserializeFunctionInfo::Deserialize attaches the resulting FunctionBody only via UpdateFunctionBodyImpl (line 2230), which clears the DeferredDeserialize bit, so even after deserialization the FunctionInfo never keeps that bit while pointing at a FunctionBody",
+          "kind": "source",
+          "line": 2230,
+          "path": "sources/ChakraCore-codeql-2024/lib/Runtime/Base/FunctionBody.cpp"
+        },
+        {
+          "claim": "FunctionInfo::SetParseableFunctionInfo and GetParseableFunctionInfo assert functionBodyImpl is never installed while IsDeferredDeserializeFunction() holds, encoding the same invariant in the accessor API",
+          "kind": "source",
+          "line": 97,
+          "path": "sources/ChakraCore-codeql-2024/lib/Runtime/Base/FunctionInfo.h"
+        }
+      ]
+    }
+  ],
+  "finished": true,
+  "candidate_label": "blocked",
+  "summary": "Single incompatible route blocked by a demonstrated type/attribute invariant."
+}

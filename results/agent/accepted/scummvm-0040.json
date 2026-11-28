@@ -1,0 +1,43 @@
+{
+  "version": 1,
+  "candidate_id": "scummvm-0040",
+  "sink": {
+    "path": "engines/hpl1/engine/impl/MeshLoaderColladaLoader.cpp",
+    "line": 539,
+    "target_type": "TiXmlText"
+  },
+  "routes": [
+    {
+      "id": "scummvm-0040-route-0001",
+      "allocated_type": "TiXmlElement",
+      "source_path": "engines/hpl1/engine/impl/tinyXML/tinyxml.cpp",
+      "source_line": 655,
+      "path_evidence": "results/scummvm/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "At sink line 539 (CreateXMLTextChild macro, MeshLoaderColladaLoader.cpp:288), the sole argument to InsertEndChild is a temporary TiXmlText. InsertEndChild (tinyxml.cpp:145-155) calls addThis.Clone() via virtual dispatch on that temporary, which can only resolve to TiXmlText::Clone (tinyxml.cpp:1072-1074), never TiXmlElement::Clone. TiXmlElement::Clone (tinyxml.cpp:654-655) is reachable only via CopyTo child-clone loops (tinyxml.cpp:640, 887), whose results are consumed by LinkEndChild inside CopyTo and never flow to this static_cast. The static_cast<TiXmlText*> therefore always receives a TiXmlText.",
+      "evidence": [
+        {
+          "claim": "The CreateXMLTextChild macro casts the result of parent->InsertEndChild(TiXmlText(name)), so the object passed to InsertEndChild is always a TiXmlText.",
+          "kind": "source",
+          "line": 288,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/hpl1/engine/impl/MeshLoaderColladaLoader.cpp"
+        },
+        {
+          "claim": "TiXmlNode::InsertEndChild calls addThis.Clone() on its argument, so the object created at the sink comes from the virtual Clone of a TiXmlText temporary.",
+          "kind": "source",
+          "line": 150,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/hpl1/engine/impl/tinyXML/tinyxml.cpp"
+        },
+        {
+          "claim": "TiXmlElement::Clone results are only consumed by CopyTo child-clone loops via LinkEndChild inside CopyTo, never by the CreateXMLTextChild cast.",
+          "kind": "source",
+          "line": 640,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/hpl1/engine/impl/tinyXML/tinyxml.cpp"
+        }
+      ]
+    }
+  ],
+  "finished": true,
+  "candidate_label": "blocked",
+  "summary": "Single incompatible route (TiXmlElement::Clone allocation at tinyxml.cpp:655 flowing to the static_cast<TiXmlText*> at MeshLoaderColladaLoader.cpp:539) is blocked: the CreateXMLTextChild macro always passes a TiXmlText temporary to InsertEndChild, whose virtual Clone dispatch can only yield TiXmlText::Clone; TiXmlElement::Clone results are consumed only inside CopyTo clone loops and never reach this cast."
+}

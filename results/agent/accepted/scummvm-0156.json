@@ -1,0 +1,854 @@
+{
+  "version": 1,
+  "candidate_id": "scummvm-0156",
+  "sink": {
+    "path": "engines/nancy/state/scene.cpp",
+    "line": 544,
+    "target_type": "PlayerCharacterData"
+  },
+  "routes": [
+    {
+      "id": "scummvm-0156-route-0001",
+      "allocated_type": "BuildPuzzleData",
+      "source_path": "engines/nancy/puzzledata.cpp",
+      "source_line": 767,
+      "path_evidence": "results/scummvm/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Blocked: the cast at scene.cpp:544 calls getPuzzleData(PlayerCharacterData::getTag()); getPuzzleData (scene.cpp:1824-1836) returns either an existing _puzzleData entry keyed by that tag or nullptr, and the only stored value for the 'PCHR' key comes from makePuzzleData, which returns exclusively new PlayerCharacterData() (puzzledata.cpp:815). All getTag() constants are distinct MKTAG literals (puzzledata.h:48-539), so no other subclass instance can be stored under or returned for 'PCHR'. A BuildPuzzleData object can therefore never reach the cast.",
+      "evidence": [
+        {
+          "claim": "makePuzzleData(tag) returns, for tag==PlayerCharacterData::getTag() ('PCHR'), exclusively new PlayerCharacterData(); each other case returns the subclass matching its own distinct tag",
+          "kind": "source",
+          "line": 815,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/puzzledata.cpp"
+        },
+        {
+          "claim": "Scene::getPuzzleData(tag) is the only writer of _puzzleData; it returns the entry stored under the queried tag or a newly made makePuzzleData(tag) object",
+          "kind": "source",
+          "line": 1824,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/state/scene.cpp"
+        },
+        {
+          "claim": "_puzzleData is HashMap<uint32, PuzzleData*> keyed by tag, so each tag maps to exactly one object",
+          "kind": "source",
+          "line": 446,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/state/scene.h"
+        },
+        {
+          "claim": "All 25 PuzzleData subclasses declare distinct constexpr MKTAG getTag() constants (e.g. PlayerCharacterData 'PCHR' at line 442), so no tag collision can alias another type",
+          "kind": "source",
+          "line": 442,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/puzzledata.h"
+        }
+      ]
+    },
+    {
+      "id": "scummvm-0156-route-0002",
+      "allocated_type": "MirrorLightData",
+      "source_path": "engines/nancy/puzzledata.cpp",
+      "source_line": 769,
+      "path_evidence": "results/scummvm/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Blocked: same tag-keyed factory invariant. getPuzzleData(PlayerCharacterData::getTag()) can only return nullptr or the PlayerCharacterData stored under the 'PCHR' key; makePuzzleData creates a MirrorLightData only for the distinct 'MIRL' tag (puzzledata.cpp:769, puzzledata.h:526). MirrorLightData can never reach the cast at scene.cpp:544.",
+      "evidence": [
+        {
+          "claim": "makePuzzleData(tag) returns, for tag==PlayerCharacterData::getTag() ('PCHR'), exclusively new PlayerCharacterData(); the MirrorLightData case only fires for tag 'MIRL'",
+          "kind": "source",
+          "line": 815,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/puzzledata.cpp"
+        },
+        {
+          "claim": "Scene::getPuzzleData(tag) is the only writer of _puzzleData; it returns the entry stored under the queried tag or a newly made makePuzzleData(tag) object",
+          "kind": "source",
+          "line": 1824,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/state/scene.cpp"
+        },
+        {
+          "claim": "_puzzleData is HashMap<uint32, PuzzleData*> keyed by tag, so each tag maps to exactly one object",
+          "kind": "source",
+          "line": 446,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/state/scene.h"
+        },
+        {
+          "claim": "All 25 PuzzleData subclasses declare distinct constexpr MKTAG getTag() constants (MirrorLightData 'MIRL' at line 526 vs PlayerCharacterData 'PCHR' at line 442)",
+          "kind": "source",
+          "line": 526,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/puzzledata.h"
+        }
+      ]
+    },
+    {
+      "id": "scummvm-0156-route-0003",
+      "allocated_type": "DrivingData",
+      "source_path": "engines/nancy/puzzledata.cpp",
+      "source_line": 771,
+      "path_evidence": "results/scummvm/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Blocked: same tag-keyed factory invariant. getPuzzleData(PlayerCharacterData::getTag()) can only return nullptr or the PlayerCharacterData stored under the 'PCHR' key; makePuzzleData creates a DrivingData only for the distinct 'DRVG' tag (puzzledata.cpp:771, puzzledata.h:506). DrivingData can never reach the cast at scene.cpp:544.",
+      "evidence": [
+        {
+          "claim": "makePuzzleData(tag) returns, for tag==PlayerCharacterData::getTag() ('PCHR'), exclusively new PlayerCharacterData(); the DrivingData case only fires for tag 'DRVG'",
+          "kind": "source",
+          "line": 815,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/puzzledata.cpp"
+        },
+        {
+          "claim": "Scene::getPuzzleData(tag) is the only writer of _puzzleData; it returns the entry stored under the queried tag or a newly made makePuzzleData(tag) object",
+          "kind": "source",
+          "line": 1824,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/state/scene.cpp"
+        },
+        {
+          "claim": "_puzzleData is HashMap<uint32, PuzzleData*> keyed by tag, so each tag maps to exactly one object",
+          "kind": "source",
+          "line": 446,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/state/scene.h"
+        },
+        {
+          "claim": "All 25 PuzzleData subclasses declare distinct constexpr MKTAG getTag() constants (DrivingData 'DRVG' at line 506 vs PlayerCharacterData 'PCHR' at line 442)",
+          "kind": "source",
+          "line": 506,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/puzzledata.h"
+        }
+      ]
+    },
+    {
+      "id": "scummvm-0156-route-0004",
+      "allocated_type": "WordFindPuzzleData",
+      "source_path": "engines/nancy/puzzledata.cpp",
+      "source_line": 773,
+      "path_evidence": "results/scummvm/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Blocked: same tag-keyed factory invariant. getPuzzleData(PlayerCharacterData::getTag()) can only return nullptr or the PlayerCharacterData stored under the 'PCHR' key; makePuzzleData creates a WordFindPuzzleData only for the distinct 'WFND' tag (puzzledata.cpp:773, puzzledata.h:463). WordFindPuzzleData can never reach the cast at scene.cpp:544.",
+      "evidence": [
+        {
+          "claim": "makePuzzleData(tag) returns, for tag==PlayerCharacterData::getTag() ('PCHR'), exclusively new PlayerCharacterData(); the WordFindPuzzleData case only fires for tag 'WFND'",
+          "kind": "source",
+          "line": 815,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/puzzledata.cpp"
+        },
+        {
+          "claim": "Scene::getPuzzleData(tag) is the only writer of _puzzleData; it returns the entry stored under the queried tag or a newly made makePuzzleData(tag) object",
+          "kind": "source",
+          "line": 1824,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/state/scene.cpp"
+        },
+        {
+          "claim": "_puzzleData is HashMap<uint32, PuzzleData*> keyed by tag, so each tag maps to exactly one object",
+          "kind": "source",
+          "line": 446,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/state/scene.h"
+        },
+        {
+          "claim": "All 25 PuzzleData subclasses declare distinct constexpr MKTAG getTag() constants (WordFindPuzzleData 'WFND' at line 463 vs PlayerCharacterData 'PCHR' at line 442)",
+          "kind": "source",
+          "line": 463,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/puzzledata.h"
+        }
+      ]
+    },
+    {
+      "id": "scummvm-0156-route-0005",
+      "allocated_type": "HangmanData",
+      "source_path": "engines/nancy/puzzledata.cpp",
+      "source_line": 775,
+      "path_evidence": "results/scummvm/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Blocked: same tag-keyed factory invariant. getPuzzleData(PlayerCharacterData::getTag()) can only return nullptr or the PlayerCharacterData stored under the 'PCHR' key; makePuzzleData creates a HangmanData only for the distinct 'HANG' tag (puzzledata.cpp:775, puzzledata.h:477). HangmanData can never reach the cast at scene.cpp:544.",
+      "evidence": [
+        {
+          "claim": "makePuzzleData(tag) returns, for tag==PlayerCharacterData::getTag() ('PCHR'), exclusively new PlayerCharacterData(); the HangmanData case only fires for tag 'HANG'",
+          "kind": "source",
+          "line": 815,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/puzzledata.cpp"
+        },
+        {
+          "claim": "Scene::getPuzzleData(tag) is the only writer of _puzzleData; it returns the entry stored under the queried tag or a newly made makePuzzleData(tag) object",
+          "kind": "source",
+          "line": 1824,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/state/scene.cpp"
+        },
+        {
+          "claim": "_puzzleData is HashMap<uint32, PuzzleData*> keyed by tag, so each tag maps to exactly one object",
+          "kind": "source",
+          "line": 446,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/state/scene.h"
+        },
+        {
+          "claim": "All 25 PuzzleData subclasses declare distinct constexpr MKTAG getTag() constants (HangmanData 'HANG' at line 477 vs PlayerCharacterData 'PCHR' at line 442)",
+          "kind": "source",
+          "line": 477,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/puzzledata.h"
+        }
+      ]
+    },
+    {
+      "id": "scummvm-0156-route-0006",
+      "allocated_type": "DecoderData",
+      "source_path": "engines/nancy/puzzledata.cpp",
+      "source_line": 777,
+      "path_evidence": "results/scummvm/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Blocked: same tag-keyed factory invariant. getPuzzleData(PlayerCharacterData::getTag()) can only return nullptr or the PlayerCharacterData stored under the 'PCHR' key; makePuzzleData creates a DecoderData only for the distinct 'DCDR' tag (puzzledata.cpp:777, puzzledata.h:490). DecoderData can never reach the cast at scene.cpp:544.",
+      "evidence": [
+        {
+          "claim": "makePuzzleData(tag) returns, for tag==PlayerCharacterData::getTag() ('PCHR'), exclusively new PlayerCharacterData(); the DecoderData case only fires for tag 'DCDR'",
+          "kind": "source",
+          "line": 815,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/puzzledata.cpp"
+        },
+        {
+          "claim": "Scene::getPuzzleData(tag) is the only writer of _puzzleData; it returns the entry stored under the queried tag or a newly made makePuzzleData(tag) object",
+          "kind": "source",
+          "line": 1824,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/state/scene.cpp"
+        },
+        {
+          "claim": "_puzzleData is HashMap<uint32, PuzzleData*> keyed by tag, so each tag maps to exactly one object",
+          "kind": "source",
+          "line": 446,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/state/scene.h"
+        },
+        {
+          "claim": "All 25 PuzzleData subclasses declare distinct constexpr MKTAG getTag() constants (DecoderData 'DCDR' at line 490 vs PlayerCharacterData 'PCHR' at line 442)",
+          "kind": "source",
+          "line": 490,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/puzzledata.h"
+        }
+      ]
+    },
+    {
+      "id": "scummvm-0156-route-0007",
+      "allocated_type": "SliderPuzzleData",
+      "source_path": "engines/nancy/puzzledata.cpp",
+      "source_line": 779,
+      "path_evidence": "results/scummvm/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Blocked: same tag-keyed factory invariant. getPuzzleData(PlayerCharacterData::getTag()) can only return nullptr or the PlayerCharacterData stored under the 'PCHR' key; makePuzzleData creates a SliderPuzzleData only for the distinct 'SLID' tag (puzzledata.cpp:779, puzzledata.h:48). SliderPuzzleData can never reach the cast at scene.cpp:544.",
+      "evidence": [
+        {
+          "claim": "makePuzzleData(tag) returns, for tag==PlayerCharacterData::getTag() ('PCHR'), exclusively new PlayerCharacterData(); the SliderPuzzleData case only fires for tag 'SLID'",
+          "kind": "source",
+          "line": 815,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/puzzledata.cpp"
+        },
+        {
+          "claim": "Scene::getPuzzleData(tag) is the only writer of _puzzleData; it returns the entry stored under the queried tag or a newly made makePuzzleData(tag) object",
+          "kind": "source",
+          "line": 1824,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/state/scene.cpp"
+        },
+        {
+          "claim": "_puzzleData is HashMap<uint32, PuzzleData*> keyed by tag, so each tag maps to exactly one object",
+          "kind": "source",
+          "line": 446,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/state/scene.h"
+        },
+        {
+          "claim": "All 25 PuzzleData subclasses declare distinct constexpr MKTAG getTag() constants (SliderPuzzleData 'SLID' at line 48 vs PlayerCharacterData 'PCHR' at line 442)",
+          "kind": "source",
+          "line": 48,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/puzzledata.h"
+        }
+      ]
+    },
+    {
+      "id": "scummvm-0156-route-0008",
+      "allocated_type": "RippedLetterPuzzleData",
+      "source_path": "engines/nancy/puzzledata.cpp",
+      "source_line": 781,
+      "path_evidence": "results/scummvm/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Blocked: same tag-keyed factory invariant. getPuzzleData(PlayerCharacterData::getTag()) can only return nullptr or the PlayerCharacterData stored under the 'PCHR' key; makePuzzleData creates a RippedLetterPuzzleData only for the distinct 'RIPL' tag (puzzledata.cpp:781, puzzledata.h:59). RippedLetterPuzzleData can never reach the cast at scene.cpp:544.",
+      "evidence": [
+        {
+          "claim": "makePuzzleData(tag) returns, for tag==PlayerCharacterData::getTag() ('PCHR'), exclusively new PlayerCharacterData(); the RippedLetterPuzzleData case only fires for tag 'RIPL'",
+          "kind": "source",
+          "line": 815,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/puzzledata.cpp"
+        },
+        {
+          "claim": "Scene::getPuzzleData(tag) is the only writer of _puzzleData; it returns the entry stored under the queried tag or a newly made makePuzzleData(tag) object",
+          "kind": "source",
+          "line": 1824,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/state/scene.cpp"
+        },
+        {
+          "claim": "_puzzleData is HashMap<uint32, PuzzleData*> keyed by tag, so each tag maps to exactly one object",
+          "kind": "source",
+          "line": 446,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/state/scene.h"
+        },
+        {
+          "claim": "All 25 PuzzleData subclasses declare distinct constexpr MKTAG getTag() constants (RippedLetterPuzzleData 'RIPL' at line 59 vs PlayerCharacterData 'PCHR' at line 442)",
+          "kind": "source",
+          "line": 59,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/puzzledata.h"
+        }
+      ]
+    },
+    {
+      "id": "scummvm-0156-route-0009",
+      "allocated_type": "TowerPuzzleData",
+      "source_path": "engines/nancy/puzzledata.cpp",
+      "source_line": 783,
+      "path_evidence": "results/scummvm/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Blocked: same tag-keyed factory invariant. getPuzzleData(PlayerCharacterData::getTag()) can only return nullptr or the PlayerCharacterData stored under the 'PCHR' key; makePuzzleData creates a TowerPuzzleData only for the distinct 'TOWR' tag (puzzledata.cpp:783, puzzledata.h:79). TowerPuzzleData can never reach the cast at scene.cpp:544.",
+      "evidence": [
+        {
+          "claim": "makePuzzleData(tag) returns, for tag==PlayerCharacterData::getTag() ('PCHR'), exclusively new PlayerCharacterData(); the TowerPuzzleData case only fires for tag 'TOWR'",
+          "kind": "source",
+          "line": 815,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/puzzledata.cpp"
+        },
+        {
+          "claim": "Scene::getPuzzleData(tag) is the only writer of _puzzleData; it returns the entry stored under the queried tag or a newly made makePuzzleData(tag) object",
+          "kind": "source",
+          "line": 1824,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/state/scene.cpp"
+        },
+        {
+          "claim": "_puzzleData is HashMap<uint32, PuzzleData*> keyed by tag, so each tag maps to exactly one object",
+          "kind": "source",
+          "line": 446,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/state/scene.h"
+        },
+        {
+          "claim": "All 25 PuzzleData subclasses declare distinct constexpr MKTAG getTag() constants (TowerPuzzleData 'TOWR' at line 79 vs PlayerCharacterData 'PCHR' at line 442)",
+          "kind": "source",
+          "line": 79,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/puzzledata.h"
+        }
+      ]
+    },
+    {
+      "id": "scummvm-0156-route-0010",
+      "allocated_type": "RiddlePuzzleData",
+      "source_path": "engines/nancy/puzzledata.cpp",
+      "source_line": 785,
+      "path_evidence": "results/scummvm/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Blocked: same tag-keyed factory invariant. getPuzzleData(PlayerCharacterData::getTag()) can only return nullptr or the PlayerCharacterData stored under the 'PCHR' key; makePuzzleData creates a RiddlePuzzleData only for the distinct 'RIDL' tag (puzzledata.cpp:785, puzzledata.h:90). RiddlePuzzleData can never reach the cast at scene.cpp:544.",
+      "evidence": [
+        {
+          "claim": "makePuzzleData(tag) returns, for tag==PlayerCharacterData::getTag() ('PCHR'), exclusively new PlayerCharacterData(); the RiddlePuzzleData case only fires for tag 'RIDL'",
+          "kind": "source",
+          "line": 815,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/puzzledata.cpp"
+        },
+        {
+          "claim": "Scene::getPuzzleData(tag) is the only writer of _puzzleData; it returns the entry stored under the queried tag or a newly made makePuzzleData(tag) object",
+          "kind": "source",
+          "line": 1824,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/state/scene.cpp"
+        },
+        {
+          "claim": "_puzzleData is HashMap<uint32, PuzzleData*> keyed by tag, so each tag maps to exactly one object",
+          "kind": "source",
+          "line": 446,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/state/scene.h"
+        },
+        {
+          "claim": "All 25 PuzzleData subclasses declare distinct constexpr MKTAG getTag() constants (RiddlePuzzleData 'RIDL' at line 90 vs PlayerCharacterData 'PCHR' at line 442)",
+          "kind": "source",
+          "line": 90,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/puzzledata.h"
+        }
+      ]
+    },
+    {
+      "id": "scummvm-0156-route-0011",
+      "allocated_type": "SoundEqualizerPuzzleData",
+      "source_path": "engines/nancy/puzzledata.cpp",
+      "source_line": 787,
+      "path_evidence": "results/scummvm/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Blocked: same tag-keyed factory invariant. getPuzzleData(PlayerCharacterData::getTag()) can only return nullptr or the PlayerCharacterData stored under the 'PCHR' key; makePuzzleData creates a SoundEqualizerPuzzleData only for the distinct 'SEQL' tag (puzzledata.cpp:787, puzzledata.h:101). SoundEqualizerPuzzleData can never reach the cast at scene.cpp:544.",
+      "evidence": [
+        {
+          "claim": "makePuzzleData(tag) returns, for tag==PlayerCharacterData::getTag() ('PCHR'), exclusively new PlayerCharacterData(); the SoundEqualizerPuzzleData case only fires for tag 'SEQL'",
+          "kind": "source",
+          "line": 815,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/puzzledata.cpp"
+        },
+        {
+          "claim": "Scene::getPuzzleData(tag) is the only writer of _puzzleData; it returns the entry stored under the queried tag or a newly made makePuzzleData(tag) object",
+          "kind": "source",
+          "line": 1824,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/state/scene.cpp"
+        },
+        {
+          "claim": "_puzzleData is HashMap<uint32, PuzzleData*> keyed by tag, so each tag maps to exactly one object",
+          "kind": "source",
+          "line": 446,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/state/scene.h"
+        },
+        {
+          "claim": "All 25 PuzzleData subclasses declare distinct constexpr MKTAG getTag() constants (SoundEqualizerPuzzleData 'SEQL' at line 101 vs PlayerCharacterData 'PCHR' at line 442)",
+          "kind": "source",
+          "line": 101,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/puzzledata.h"
+        }
+      ]
+    },
+    {
+      "id": "scummvm-0156-route-0012",
+      "allocated_type": "AssemblyPuzzleData",
+      "source_path": "engines/nancy/puzzledata.cpp",
+      "source_line": 789,
+      "path_evidence": "results/scummvm/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Blocked: same tag-keyed factory invariant. getPuzzleData(PlayerCharacterData::getTag()) can only return nullptr or the PlayerCharacterData stored under the 'PCHR' key; makePuzzleData creates an AssemblyPuzzleData only for the distinct 'ASMB' tag (puzzledata.cpp:789, puzzledata.h:118). AssemblyPuzzleData can never reach the cast at scene.cpp:544.",
+      "evidence": [
+        {
+          "claim": "makePuzzleData(tag) returns, for tag==PlayerCharacterData::getTag() ('PCHR'), exclusively new PlayerCharacterData(); the AssemblyPuzzleData case only fires for tag 'ASMB'",
+          "kind": "source",
+          "line": 815,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/puzzledata.cpp"
+        },
+        {
+          "claim": "Scene::getPuzzleData(tag) is the only writer of _puzzleData; it returns the entry stored under the queried tag or a newly made makePuzzleData(tag) object",
+          "kind": "source",
+          "line": 1824,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/state/scene.cpp"
+        },
+        {
+          "claim": "_puzzleData is HashMap<uint32, PuzzleData*> keyed by tag, so each tag maps to exactly one object",
+          "kind": "source",
+          "line": 446,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/state/scene.h"
+        },
+        {
+          "claim": "All 25 PuzzleData subclasses declare distinct constexpr MKTAG getTag() constants (AssemblyPuzzleData 'ASMB' at line 118 vs PlayerCharacterData 'PCHR' at line 442)",
+          "kind": "source",
+          "line": 118,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/puzzledata.h"
+        }
+      ]
+    },
+    {
+      "id": "scummvm-0156-route-0013",
+      "allocated_type": "QuizPuzzleData",
+      "source_path": "engines/nancy/puzzledata.cpp",
+      "source_line": 791,
+      "path_evidence": "results/scummvm/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Blocked: same tag-keyed factory invariant. getPuzzleData(PlayerCharacterData::getTag()) can only return nullptr or the PlayerCharacterData stored under the 'PCHR' key; makePuzzleData creates a QuizPuzzleData only for the distinct 'QUIZ' tag (puzzledata.cpp:791, puzzledata.h:176). QuizPuzzleData can never reach the cast at scene.cpp:544.",
+      "evidence": [
+        {
+          "claim": "makePuzzleData(tag) returns, for tag==PlayerCharacterData::getTag() ('PCHR'), exclusively new PlayerCharacterData(); the QuizPuzzleData case only fires for tag 'QUIZ'",
+          "kind": "source",
+          "line": 815,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/puzzledata.cpp"
+        },
+        {
+          "claim": "Scene::getPuzzleData(tag) is the only writer of _puzzleData; it returns the entry stored under the queried tag or a newly made makePuzzleData(tag) object",
+          "kind": "source",
+          "line": 1824,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/state/scene.cpp"
+        },
+        {
+          "claim": "_puzzleData is HashMap<uint32, PuzzleData*> keyed by tag, so each tag maps to exactly one object",
+          "kind": "source",
+          "line": 446,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/state/scene.h"
+        },
+        {
+          "claim": "All 25 PuzzleData subclasses declare distinct constexpr MKTAG getTag() constants (QuizPuzzleData 'QUIZ' at line 176 vs PlayerCharacterData 'PCHR' at line 442)",
+          "kind": "source",
+          "line": 176,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/puzzledata.h"
+        }
+      ]
+    },
+    {
+      "id": "scummvm-0156-route-0014",
+      "allocated_type": "BeadPuzzleData",
+      "source_path": "engines/nancy/puzzledata.cpp",
+      "source_line": 793,
+      "path_evidence": "results/scummvm/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Blocked: same tag-keyed factory invariant. getPuzzleData(PlayerCharacterData::getTag()) can only return nullptr or the PlayerCharacterData stored under the 'PCHR' key; makePuzzleData creates a BeadPuzzleData only for the distinct 'BEAD' tag (puzzledata.cpp:793, puzzledata.h:126). BeadPuzzleData can never reach the cast at scene.cpp:544.",
+      "evidence": [
+        {
+          "claim": "makePuzzleData(tag) returns, for tag==PlayerCharacterData::getTag() ('PCHR'), exclusively new PlayerCharacterData(); the BeadPuzzleData case only fires for tag 'BEAD'",
+          "kind": "source",
+          "line": 815,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/puzzledata.cpp"
+        },
+        {
+          "claim": "Scene::getPuzzleData(tag) is the only writer of _puzzleData; it returns the entry stored under the queried tag or a newly made makePuzzleData(tag) object",
+          "kind": "source",
+          "line": 1824,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/state/scene.cpp"
+        },
+        {
+          "claim": "_puzzleData is HashMap<uint32, PuzzleData*> keyed by tag, so each tag maps to exactly one object",
+          "kind": "source",
+          "line": 446,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/state/scene.h"
+        },
+        {
+          "claim": "All 25 PuzzleData subclasses declare distinct constexpr MKTAG getTag() constants (BeadPuzzleData 'BEAD' at line 126 vs PlayerCharacterData 'PCHR' at line 442)",
+          "kind": "source",
+          "line": 126,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/puzzledata.h"
+        }
+      ]
+    },
+    {
+      "id": "scummvm-0156-route-0015",
+      "allocated_type": "SortPuzzleData",
+      "source_path": "engines/nancy/puzzledata.cpp",
+      "source_line": 795,
+      "path_evidence": "results/scummvm/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Blocked: same tag-keyed factory invariant. getPuzzleData(PlayerCharacterData::getTag()) can only return nullptr or the PlayerCharacterData stored under the 'PCHR' key; makePuzzleData creates a SortPuzzleData only for the distinct 'SORT' tag (puzzledata.cpp:795, puzzledata.h:139). SortPuzzleData can never reach the cast at scene.cpp:544.",
+      "evidence": [
+        {
+          "claim": "makePuzzleData(tag) returns, for tag==PlayerCharacterData::getTag() ('PCHR'), exclusively new PlayerCharacterData(); the SortPuzzleData case only fires for tag 'SORT'",
+          "kind": "source",
+          "line": 815,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/puzzledata.cpp"
+        },
+        {
+          "claim": "Scene::getPuzzleData(tag) is the only writer of _puzzleData; it returns the entry stored under the queried tag or a newly made makePuzzleData(tag) object",
+          "kind": "source",
+          "line": 1824,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/state/scene.cpp"
+        },
+        {
+          "claim": "_puzzleData is HashMap<uint32, PuzzleData*> keyed by tag, so each tag maps to exactly one object",
+          "kind": "source",
+          "line": 446,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/state/scene.h"
+        },
+        {
+          "claim": "All 25 PuzzleData subclasses declare distinct constexpr MKTAG getTag() constants (SortPuzzleData 'SORT' at line 139 vs PlayerCharacterData 'PCHR' at line 442)",
+          "kind": "source",
+          "line": 139,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/puzzledata.h"
+        }
+      ]
+    },
+    {
+      "id": "scummvm-0156-route-0016",
+      "allocated_type": "MagnetMazePuzzleData",
+      "source_path": "engines/nancy/puzzledata.cpp",
+      "source_line": 797,
+      "path_evidence": "results/scummvm/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Blocked: same tag-keyed factory invariant. getPuzzleData(PlayerCharacterData::getTag()) can only return nullptr or the PlayerCharacterData stored under the 'PCHR' key; makePuzzleData creates a MagnetMazePuzzleData only for the distinct 'MMAZ' tag (puzzledata.cpp:797, puzzledata.h:153). MagnetMazePuzzleData can never reach the cast at scene.cpp:544.",
+      "evidence": [
+        {
+          "claim": "makePuzzleData(tag) returns, for tag==PlayerCharacterData::getTag() ('PCHR'), exclusively new PlayerCharacterData(); the MagnetMazePuzzleData case only fires for tag 'MMAZ'",
+          "kind": "source",
+          "line": 815,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/puzzledata.cpp"
+        },
+        {
+          "claim": "Scene::getPuzzleData(tag) is the only writer of _puzzleData; it returns the entry stored under the queried tag or a newly made makePuzzleData(tag) object",
+          "kind": "source",
+          "line": 1824,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/state/scene.cpp"
+        },
+        {
+          "claim": "_puzzleData is HashMap<uint32, PuzzleData*> keyed by tag, so each tag maps to exactly one object",
+          "kind": "source",
+          "line": 446,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/state/scene.h"
+        },
+        {
+          "claim": "All 25 PuzzleData subclasses declare distinct constexpr MKTAG getTag() constants (MagnetMazePuzzleData 'MMAZ' at line 153 vs PlayerCharacterData 'PCHR' at line 442)",
+          "kind": "source",
+          "line": 153,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/puzzledata.h"
+        }
+      ]
+    },
+    {
+      "id": "scummvm-0156-route-0017",
+      "allocated_type": "GridMapPuzzleData",
+      "source_path": "engines/nancy/puzzledata.cpp",
+      "source_line": 799,
+      "path_evidence": "results/scummvm/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Blocked: same tag-keyed factory invariant. getPuzzleData(PlayerCharacterData::getTag()) can only return nullptr or the PlayerCharacterData stored under the 'PCHR' key; makePuzzleData creates a GridMapPuzzleData only for the distinct 'GMAP' tag (puzzledata.cpp:799, puzzledata.h:166). GridMapPuzzleData can never reach the cast at scene.cpp:544.",
+      "evidence": [
+        {
+          "claim": "makePuzzleData(tag) returns, for tag==PlayerCharacterData::getTag() ('PCHR'), exclusively new PlayerCharacterData(); the GridMapPuzzleData case only fires for tag 'GMAP'",
+          "kind": "source",
+          "line": 815,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/puzzledata.cpp"
+        },
+        {
+          "claim": "Scene::getPuzzleData(tag) is the only writer of _puzzleData; it returns the entry stored under the queried tag or a newly made makePuzzleData(tag) object",
+          "kind": "source",
+          "line": 1824,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/state/scene.cpp"
+        },
+        {
+          "claim": "_puzzleData is HashMap<uint32, PuzzleData*> keyed by tag, so each tag maps to exactly one object",
+          "kind": "source",
+          "line": 446,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/state/scene.h"
+        },
+        {
+          "claim": "All 25 PuzzleData subclasses declare distinct constexpr MKTAG getTag() constants (GridMapPuzzleData 'GMAP' at line 166 vs PlayerCharacterData 'PCHR' at line 442)",
+          "kind": "source",
+          "line": 166,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/puzzledata.h"
+        }
+      ]
+    },
+    {
+      "id": "scummvm-0156-route-0018",
+      "allocated_type": "JournalData",
+      "source_path": "engines/nancy/puzzledata.cpp",
+      "source_line": 801,
+      "path_evidence": "results/scummvm/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Blocked: same tag-keyed factory invariant. getPuzzleData(PlayerCharacterData::getTag()) can only return nullptr or the PlayerCharacterData stored under the 'PCHR' key; makePuzzleData creates a JournalData only for the distinct 'JOUR' tag (puzzledata.cpp:801, puzzledata.h:199). JournalData can never reach the cast at scene.cpp:544.",
+      "evidence": [
+        {
+          "claim": "makePuzzleData(tag) returns, for tag==PlayerCharacterData::getTag() ('PCHR'), exclusively new PlayerCharacterData(); the JournalData case only fires for tag 'JOUR'",
+          "kind": "source",
+          "line": 815,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/puzzledata.cpp"
+        },
+        {
+          "claim": "Scene::getPuzzleData(tag) is the only writer of _puzzleData; it returns the entry stored under the queried tag or a newly made makePuzzleData(tag) object",
+          "kind": "source",
+          "line": 1824,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/state/scene.cpp"
+        },
+        {
+          "claim": "_puzzleData is HashMap<uint32, PuzzleData*> keyed by tag, so each tag maps to exactly one object",
+          "kind": "source",
+          "line": 446,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/state/scene.h"
+        },
+        {
+          "claim": "All 25 PuzzleData subclasses declare distinct constexpr MKTAG getTag() constants (JournalData 'JOUR' at line 199 vs PlayerCharacterData 'PCHR' at line 442)",
+          "kind": "source",
+          "line": 199,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/puzzledata.h"
+        }
+      ]
+    },
+    {
+      "id": "scummvm-0156-route-0019",
+      "allocated_type": "TableData",
+      "source_path": "engines/nancy/puzzledata.cpp",
+      "source_line": 803,
+      "path_evidence": "results/scummvm/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Blocked: same tag-keyed factory invariant. getPuzzleData(PlayerCharacterData::getTag()) can only return nullptr or the PlayerCharacterData stored under the 'PCHR' key; makePuzzleData creates a TableData only for the distinct 'TABL' tag (puzzledata.cpp:803, puzzledata.h:227). TableData can never reach the cast at scene.cpp:544.",
+      "evidence": [
+        {
+          "claim": "makePuzzleData(tag) returns, for tag==PlayerCharacterData::getTag() ('PCHR'), exclusively new PlayerCharacterData(); the TableData case only fires for tag 'TABL'",
+          "kind": "source",
+          "line": 815,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/puzzledata.cpp"
+        },
+        {
+          "claim": "Scene::getPuzzleData(tag) is the only writer of _puzzleData; it returns the entry stored under the queried tag or a newly made makePuzzleData(tag) object",
+          "kind": "source",
+          "line": 1824,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/state/scene.cpp"
+        },
+        {
+          "claim": "_puzzleData is HashMap<uint32, PuzzleData*> keyed by tag, so each tag maps to exactly one object",
+          "kind": "source",
+          "line": 446,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/state/scene.h"
+        },
+        {
+          "claim": "All 25 PuzzleData subclasses declare distinct constexpr MKTAG getTag() constants (TableData 'TABL' at line 227 vs PlayerCharacterData 'PCHR' at line 442)",
+          "kind": "source",
+          "line": 227,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/puzzledata.h"
+        }
+      ]
+    },
+    {
+      "id": "scummvm-0156-route-0020",
+      "allocated_type": "CellPhoneData",
+      "source_path": "engines/nancy/puzzledata.cpp",
+      "source_line": 805,
+      "path_evidence": "results/scummvm/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Blocked: same tag-keyed factory invariant. getPuzzleData(PlayerCharacterData::getTag()) can only return nullptr or the PlayerCharacterData stored under the 'PCHR' key; makePuzzleData creates a CellPhoneData only for the distinct 'CELL' tag (puzzledata.cpp:805, puzzledata.h:262). CellPhoneData can never reach the cast at scene.cpp:544.",
+      "evidence": [
+        {
+          "claim": "makePuzzleData(tag) returns, for tag==PlayerCharacterData::getTag() ('PCHR'), exclusively new PlayerCharacterData(); the CellPhoneData case only fires for tag 'CELL'",
+          "kind": "source",
+          "line": 815,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/puzzledata.cpp"
+        },
+        {
+          "claim": "Scene::getPuzzleData(tag) is the only writer of _puzzleData; it returns the entry stored under the queried tag or a newly made makePuzzleData(tag) object",
+          "kind": "source",
+          "line": 1824,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/state/scene.cpp"
+        },
+        {
+          "claim": "_puzzleData is HashMap<uint32, PuzzleData*> keyed by tag, so each tag maps to exactly one object",
+          "kind": "source",
+          "line": 446,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/state/scene.h"
+        },
+        {
+          "claim": "All 25 PuzzleData subclasses declare distinct constexpr MKTAG getTag() constants (CellPhoneData 'CELL' at line 262 vs PlayerCharacterData 'PCHR' at line 442)",
+          "kind": "source",
+          "line": 262,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/puzzledata.h"
+        }
+      ]
+    },
+    {
+      "id": "scummvm-0156-route-0021",
+      "allocated_type": "CellPhonePictureData",
+      "source_path": "engines/nancy/puzzledata.cpp",
+      "source_line": 807,
+      "path_evidence": "results/scummvm/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Blocked: same tag-keyed factory invariant. getPuzzleData(PlayerCharacterData::getTag()) can only return nullptr or the PlayerCharacterData stored under the 'PCHR' key; makePuzzleData creates a CellPhonePictureData only for the distinct 'CPIC' tag (puzzledata.cpp:807, puzzledata.h:313). CellPhonePictureData can never reach the cast at scene.cpp:544.",
+      "evidence": [
+        {
+          "claim": "makePuzzleData(tag) returns, for tag==PlayerCharacterData::getTag() ('PCHR'), exclusively new PlayerCharacterData(); the CellPhonePictureData case only fires for tag 'CPIC'",
+          "kind": "source",
+          "line": 815,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/puzzledata.cpp"
+        },
+        {
+          "claim": "Scene::getPuzzleData(tag) is the only writer of _puzzleData; it returns the entry stored under the queried tag or a newly made makePuzzleData(tag) object",
+          "kind": "source",
+          "line": 1824,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/state/scene.cpp"
+        },
+        {
+          "claim": "_puzzleData is HashMap<uint32, PuzzleData*> keyed by tag, so each tag maps to exactly one object",
+          "kind": "source",
+          "line": 446,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/state/scene.h"
+        },
+        {
+          "claim": "All 25 PuzzleData subclasses declare distinct constexpr MKTAG getTag() constants (CellPhonePictureData 'CPIC' at line 313 vs PlayerCharacterData 'PCHR' at line 442)",
+          "kind": "source",
+          "line": 313,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/puzzledata.h"
+        }
+      ]
+    },
+    {
+      "id": "scummvm-0156-route-0022",
+      "allocated_type": "TimerData",
+      "source_path": "engines/nancy/puzzledata.cpp",
+      "source_line": 809,
+      "path_evidence": "results/scummvm/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Blocked: same tag-keyed factory invariant. getPuzzleData(PlayerCharacterData::getTag()) can only return nullptr or the PlayerCharacterData stored under the 'PCHR' key; makePuzzleData creates a TimerData only for the distinct 'TMRS' tag (puzzledata.cpp:809, puzzledata.h:368). TimerData can never reach the cast at scene.cpp:544.",
+      "evidence": [
+        {
+          "claim": "makePuzzleData(tag) returns, for tag==PlayerCharacterData::getTag() ('PCHR'), exclusively new PlayerCharacterData(); the TimerData case only fires for tag 'TMRS'",
+          "kind": "source",
+          "line": 815,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/puzzledata.cpp"
+        },
+        {
+          "claim": "Scene::getPuzzleData(tag) is the only writer of _puzzleData; it returns the entry stored under the queried tag or a newly made makePuzzleData(tag) object",
+          "kind": "source",
+          "line": 1824,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/state/scene.cpp"
+        },
+        {
+          "claim": "_puzzleData is HashMap<uint32, PuzzleData*> keyed by tag, so each tag maps to exactly one object",
+          "kind": "source",
+          "line": 446,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/state/scene.h"
+        },
+        {
+          "claim": "All 25 PuzzleData subclasses declare distinct constexpr MKTAG getTag() constants (TimerData 'TMRS' at line 368 vs PlayerCharacterData 'PCHR' at line 442)",
+          "kind": "source",
+          "line": 368,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/puzzledata.h"
+        }
+      ]
+    },
+    {
+      "id": "scummvm-0156-route-0023",
+      "allocated_type": "UIResourceData",
+      "source_path": "engines/nancy/puzzledata.cpp",
+      "source_line": 811,
+      "path_evidence": "results/scummvm/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Blocked: same tag-keyed factory invariant. getPuzzleData(PlayerCharacterData::getTag()) can only return nullptr or the PlayerCharacterData stored under the 'PCHR' key; makePuzzleData creates a UIResourceData only for the distinct 'URES' tag (puzzledata.cpp:811, puzzledata.h:381). UIResourceData can never reach the cast at scene.cpp:544.",
+      "evidence": [
+        {
+          "claim": "makePuzzleData(tag) returns, for tag==PlayerCharacterData::getTag() ('PCHR'), exclusively new PlayerCharacterData(); the UIResourceData case only fires for tag 'URES'",
+          "kind": "source",
+          "line": 815,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/puzzledata.cpp"
+        },
+        {
+          "claim": "Scene::getPuzzleData(tag) is the only writer of _puzzleData; it returns the entry stored under the queried tag or a newly made makePuzzleData(tag) object",
+          "kind": "source",
+          "line": 1824,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/state/scene.cpp"
+        },
+        {
+          "claim": "_puzzleData is HashMap<uint32, PuzzleData*> keyed by tag, so each tag maps to exactly one object",
+          "kind": "source",
+          "line": 446,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/state/scene.h"
+        },
+        {
+          "claim": "All 25 PuzzleData subclasses declare distinct constexpr MKTAG getTag() constants (UIResourceData 'URES' at line 381 vs PlayerCharacterData 'PCHR' at line 442)",
+          "kind": "source",
+          "line": 381,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/puzzledata.h"
+        }
+      ]
+    },
+    {
+      "id": "scummvm-0156-route-0024",
+      "allocated_type": "TaskbarData",
+      "source_path": "engines/nancy/puzzledata.cpp",
+      "source_line": 813,
+      "path_evidence": "results/scummvm/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Blocked: same tag-keyed factory invariant. getPuzzleData(PlayerCharacterData::getTag()) can only return nullptr or the PlayerCharacterData stored under the 'PCHR' key; makePuzzleData creates a TaskbarData only for the distinct 'TSKB' tag (puzzledata.cpp:813, puzzledata.h:415). TaskbarData can never reach the cast at scene.cpp:544.",
+      "evidence": [
+        {
+          "claim": "makePuzzleData(tag) returns, for tag==PlayerCharacterData::getTag() ('PCHR'), exclusively new PlayerCharacterData(); the TaskbarData case only fires for tag 'TSKB'",
+          "kind": "source",
+          "line": 815,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/puzzledata.cpp"
+        },
+        {
+          "claim": "Scene::getPuzzleData(tag) is the only writer of _puzzleData; it returns the entry stored under the queried tag or a newly made makePuzzleData(tag) object",
+          "kind": "source",
+          "line": 1824,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/state/scene.cpp"
+        },
+        {
+          "claim": "_puzzleData is HashMap<uint32, PuzzleData*> keyed by tag, so each tag maps to exactly one object",
+          "kind": "source",
+          "line": 446,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/state/scene.h"
+        },
+        {
+          "claim": "All 25 PuzzleData subclasses declare distinct constexpr MKTAG getTag() constants (TaskbarData 'TSKB' at line 415 vs PlayerCharacterData 'PCHR' at line 442)",
+          "kind": "source",
+          "line": 415,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/puzzledata.h"
+        }
+      ]
+    }
+  ],
+  "finished": true,
+  "candidate_label": "blocked",
+  "summary": "scummvm-0156: all 24 incompatible allocation-to-cast routes blocked by the tag-keyed factory invariant in Scene::getPuzzleData/makePuzzleData."
+}

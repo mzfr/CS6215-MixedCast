@@ -1,0 +1,426 @@
+{
+  "version": 1,
+  "candidate_id": "chakracore-0028",
+  "sink": {
+    "path": "lib/Backend/Opnd.cpp",
+    "line": 322,
+    "target_type": "DiagHelperCallOpnd"
+  },
+  "routes": [
+    {
+      "id": "chakracore-0028-route-0001",
+      "allocated_type": "SymOpnd",
+      "source_path": "lib/Backend/Opnd.cpp",
+      "source_line": 678,
+      "path_evidence": "results/chakracore/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "The guard chain (m_kind switch plus IsDiagHelperCallOpnd flag) prevents any SymOpnd from reaching the cast: its m_kind is OpndKindSym, assigned at construction and never reassigned outside New functions, and the diag flag is false on every non-DiagHelperCallOpnd object. The incompatible allocation and the cast cannot occur together.",
+      "evidence": [
+        {
+          "claim": "The DiagHelperCallOpnd cast at line 322 executes only inside case OpndKindHelperCall of a switch on this->m_kind in Opnd::IsEqual.",
+          "kind": "source",
+          "line": 319,
+          "path": "sources/ChakraCore-codeql-2024/lib/Backend/Opnd.cpp"
+        },
+        {
+          "claim": "isDiagHelperCallOpnd is initialized false in the Opnd base constructor, so a non-diag HelperCallOpnd fails the guard at line 320 and takes the safe HelperCallOpnd branch at line 324.",
+          "kind": "source",
+          "line": 130,
+          "path": "sources/ChakraCore-codeql-2024/lib/Backend/Opnd.h"
+        },
+        {
+          "claim": "The only assignment isDiagHelperCallOpnd = true in the codebase is in DiagHelperCallOpnd::New, applied to a freshly allocated IR::DiagHelperCallOpnd.",
+          "kind": "source",
+          "line": 2033,
+          "path": "sources/ChakraCore-codeql-2024/lib/Backend/Opnd.cpp"
+        },
+        {
+          "claim": "SymOpnd::New sets m_kind = OpndKindSym on the object allocated at line 678, so this object is dispatched to case OpndKindSym and can never reach the OpndKindHelperCall case.",
+          "kind": "source",
+          "line": 686,
+          "path": "sources/ChakraCore-codeql-2024/lib/Backend/Opnd.cpp"
+        }
+      ]
+    },
+    {
+      "id": "chakracore-0028-route-0002",
+      "allocated_type": "PropertySymOpnd",
+      "source_path": "lib/Backend/Opnd.cpp",
+      "source_line": 855,
+      "path_evidence": "results/chakracore/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "PropertySymOpnd carries m_kind = OpndKindSym for its whole lifetime, so the kind-switch dispatch can never route it into the guarded cast.",
+      "evidence": [
+        {
+          "claim": "The DiagHelperCallOpnd cast at line 322 executes only inside case OpndKindHelperCall of a switch on this->m_kind in Opnd::IsEqual.",
+          "kind": "source",
+          "line": 319,
+          "path": "sources/ChakraCore-codeql-2024/lib/Backend/Opnd.cpp"
+        },
+        {
+          "claim": "PropertySymOpnd::New sets newOpnd->m_kind = OpndKindSym (line 868) on the PropertySymOpnd allocated at line 855, so it dispatches to case OpndKindSym, never the OpndKindHelperCall case.",
+          "kind": "source",
+          "line": 868,
+          "path": "sources/ChakraCore-codeql-2024/lib/Backend/Opnd.cpp"
+        },
+        {
+          "claim": "The only assignment isDiagHelperCallOpnd = true is in DiagHelperCallOpnd::New on a freshly allocated IR::DiagHelperCallOpnd; the flag is initialized false in the Opnd constructor (Opnd.h:130).",
+          "kind": "source",
+          "line": 2033,
+          "path": "sources/ChakraCore-codeql-2024/lib/Backend/Opnd.cpp"
+        }
+      ]
+    },
+    {
+      "id": "chakracore-0028-route-0003",
+      "allocated_type": "RegOpnd",
+      "source_path": "lib/Backend/Opnd.cpp",
+      "source_line": 1148,
+      "path_evidence": "results/chakracore/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "RegOpnd carries m_kind = OpndKindReg for its whole lifetime; the kind-switch dispatch cannot route it into the guarded cast.",
+      "evidence": [
+        {
+          "claim": "The DiagHelperCallOpnd cast at line 322 executes only inside case OpndKindHelperCall of a switch on this->m_kind in Opnd::IsEqual.",
+          "kind": "source",
+          "line": 319,
+          "path": "sources/ChakraCore-codeql-2024/lib/Backend/Opnd.cpp"
+        },
+        {
+          "claim": "RegOpnd sets m_kind = OpndKindReg (line 1100, in the RegOpnd constructor used by RegOpnd::New at line 1148), dispatching it to case OpndKindReg, not OpndKindHelperCall.",
+          "kind": "source",
+          "line": 1100,
+          "path": "sources/ChakraCore-codeql-2024/lib/Backend/Opnd.cpp"
+        },
+        {
+          "claim": "The only assignment isDiagHelperCallOpnd = true is in DiagHelperCallOpnd::New on a freshly allocated IR::DiagHelperCallOpnd; the flag is initialized false in the Opnd constructor (Opnd.h:130).",
+          "kind": "source",
+          "line": 2033,
+          "path": "sources/ChakraCore-codeql-2024/lib/Backend/Opnd.cpp"
+        }
+      ]
+    },
+    {
+      "id": "chakracore-0028-route-0004",
+      "allocated_type": "RegOpnd",
+      "source_path": "lib/Backend/Opnd.cpp",
+      "source_line": 1162,
+      "path_evidence": "results/chakracore/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "The RegOpnd allocated by CopyInternal has m_kind = OpndKindReg for its whole lifetime; the kind-switch dispatch cannot route it into the guarded cast.",
+      "evidence": [
+        {
+          "claim": "The DiagHelperCallOpnd cast at line 322 executes only inside case OpndKindHelperCall of a switch on this->m_kind in Opnd::IsEqual.",
+          "kind": "source",
+          "line": 319,
+          "path": "sources/ChakraCore-codeql-2024/lib/Backend/Opnd.cpp"
+        },
+        {
+          "claim": "RegOpnd::CopyInternal asserts m_kind == OpndKindReg and allocates a new IR::RegOpnd (line 1162) via the RegOpnd constructor, which sets m_kind = OpndKindReg (line 1100).",
+          "kind": "source",
+          "line": 1161,
+          "path": "sources/ChakraCore-codeql-2024/lib/Backend/Opnd.cpp"
+        },
+        {
+          "claim": "The only assignment isDiagHelperCallOpnd = true is in DiagHelperCallOpnd::New on a freshly allocated IR::DiagHelperCallOpnd; the flag is initialized false in the Opnd constructor (Opnd.h:130).",
+          "kind": "source",
+          "line": 2033,
+          "path": "sources/ChakraCore-codeql-2024/lib/Backend/Opnd.cpp"
+        }
+      ]
+    },
+    {
+      "id": "chakracore-0028-route-0005",
+      "allocated_type": "ArrayRegOpnd",
+      "source_path": "lib/Backend/Opnd.cpp",
+      "source_line": 1403,
+      "path_evidence": "results/chakracore/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "ArrayRegOpnd inherits m_kind = OpndKindReg from the RegOpnd constructor; the kind-switch dispatch cannot route it into the guarded cast.",
+      "evidence": [
+        {
+          "claim": "The DiagHelperCallOpnd cast at line 322 executes only inside case OpndKindHelperCall of a switch on this->m_kind in Opnd::IsEqual.",
+          "kind": "source",
+          "line": 319,
+          "path": "sources/ChakraCore-codeql-2024/lib/Backend/Opnd.cpp"
+        },
+        {
+          "claim": "ArrayRegOpnd derives from RegOpnd, whose constructor sets m_kind = OpndKindReg (line 1100); the clone allocated at line 1403 therefore dispatches to case OpndKindReg, not OpndKindHelperCall.",
+          "kind": "source",
+          "line": 1428,
+          "path": "sources/ChakraCore-codeql-2024/lib/Backend/Opnd.h"
+        },
+        {
+          "claim": "The only assignment isDiagHelperCallOpnd = true is in DiagHelperCallOpnd::New on a freshly allocated IR::DiagHelperCallOpnd; the flag is initialized false in the Opnd constructor (Opnd.h:130).",
+          "kind": "source",
+          "line": 2033,
+          "path": "sources/ChakraCore-codeql-2024/lib/Backend/Opnd.cpp"
+        }
+      ]
+    },
+    {
+      "id": "chakracore-0028-route-0006",
+      "allocated_type": "IntConstOpnd",
+      "source_path": "lib/Backend/Opnd.cpp",
+      "source_line": 1437,
+      "path_evidence": "results/chakracore/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "IntConstOpnd carries m_kind = OpndKindIntConst for its whole lifetime; the kind-switch dispatch cannot route it into the guarded cast.",
+      "evidence": [
+        {
+          "claim": "The DiagHelperCallOpnd cast at line 322 executes only inside case OpndKindHelperCall of a switch on this->m_kind in Opnd::IsEqual.",
+          "kind": "source",
+          "line": 319,
+          "path": "sources/ChakraCore-codeql-2024/lib/Backend/Opnd.cpp"
+        },
+        {
+          "claim": "IntConstOpnd::New sets m_kind = OpndKindIntConst (line 1440) on the object allocated at line 1437, dispatching it to case OpndKindIntConst, not OpndKindHelperCall.",
+          "kind": "source",
+          "line": 1440,
+          "path": "sources/ChakraCore-codeql-2024/lib/Backend/Opnd.cpp"
+        },
+        {
+          "claim": "The only assignment isDiagHelperCallOpnd = true is in DiagHelperCallOpnd::New on a freshly allocated IR::DiagHelperCallOpnd; the flag is initialized false in the Opnd constructor (Opnd.h:130).",
+          "kind": "source",
+          "line": 2033,
+          "path": "sources/ChakraCore-codeql-2024/lib/Backend/Opnd.cpp"
+        }
+      ]
+    },
+    {
+      "id": "chakracore-0028-route-0007",
+      "allocated_type": "RegBVOpnd",
+      "source_path": "lib/Backend/Opnd.cpp",
+      "source_line": 1653,
+      "path_evidence": "results/chakracore/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "RegBVOpnd carries m_kind = OpndKindRegBV for its whole lifetime; the kind-switch dispatch cannot route it into the guarded cast.",
+      "evidence": [
+        {
+          "claim": "The DiagHelperCallOpnd cast at line 322 executes only inside case OpndKindHelperCall of a switch on this->m_kind in Opnd::IsEqual.",
+          "kind": "source",
+          "line": 319,
+          "path": "sources/ChakraCore-codeql-2024/lib/Backend/Opnd.cpp"
+        },
+        {
+          "claim": "RegBVOpnd::New sets m_kind = OpndKindRegBV (line 1658) on the object allocated at line 1653, dispatching it to case OpndKindRegBV, not OpndKindHelperCall.",
+          "kind": "source",
+          "line": 1658,
+          "path": "sources/ChakraCore-codeql-2024/lib/Backend/Opnd.cpp"
+        },
+        {
+          "claim": "The only assignment isDiagHelperCallOpnd = true is in DiagHelperCallOpnd::New on a freshly allocated IR::DiagHelperCallOpnd; the flag is initialized false in the Opnd constructor (Opnd.h:130).",
+          "kind": "source",
+          "line": 2033,
+          "path": "sources/ChakraCore-codeql-2024/lib/Backend/Opnd.cpp"
+        }
+      ]
+    },
+    {
+      "id": "chakracore-0028-route-0008",
+      "allocated_type": "FloatConstOpnd",
+      "source_path": "lib/Backend/Opnd.cpp",
+      "source_line": 1722,
+      "path_evidence": "results/chakracore/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "FloatConstOpnd carries m_kind = OpndKindFloatConst for its whole lifetime; the kind-switch dispatch cannot route it into the guarded cast.",
+      "evidence": [
+        {
+          "claim": "The DiagHelperCallOpnd cast at line 322 executes only inside case OpndKindHelperCall of a switch on this->m_kind in Opnd::IsEqual.",
+          "kind": "source",
+          "line": 319,
+          "path": "sources/ChakraCore-codeql-2024/lib/Backend/Opnd.cpp"
+        },
+        {
+          "claim": "FloatConstOpnd::New sets m_kind = OpndKindFloatConst (line 1730) on the object allocated at line 1722, dispatching it to case OpndKindFloatConst, not OpndKindHelperCall.",
+          "kind": "source",
+          "line": 1730,
+          "path": "sources/ChakraCore-codeql-2024/lib/Backend/Opnd.cpp"
+        },
+        {
+          "claim": "The only assignment isDiagHelperCallOpnd = true is in DiagHelperCallOpnd::New on a freshly allocated IR::DiagHelperCallOpnd; the flag is initialized false in the Opnd constructor (Opnd.h:130).",
+          "kind": "source",
+          "line": 2033,
+          "path": "sources/ChakraCore-codeql-2024/lib/Backend/Opnd.cpp"
+        }
+      ]
+    },
+    {
+      "id": "chakracore-0028-route-0009",
+      "allocated_type": "AddrOpnd",
+      "source_path": "lib/Backend/Opnd.cpp",
+      "source_line": 2118,
+      "path_evidence": "results/chakracore/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "AddrOpnd carries m_kind = OpndKindAddr for its whole lifetime; the kind-switch dispatch cannot route it into the guarded cast.",
+      "evidence": [
+        {
+          "claim": "The DiagHelperCallOpnd cast at line 322 executes only inside case OpndKindHelperCall of a switch on this->m_kind in Opnd::IsEqual.",
+          "kind": "source",
+          "line": 319,
+          "path": "sources/ChakraCore-codeql-2024/lib/Backend/Opnd.cpp"
+        },
+        {
+          "claim": "AddrOpnd::New sets m_kind = OpndKindAddr (line 2108) on the object allocated at line 2118, dispatching it to case OpndKindAddr, not OpndKindHelperCall.",
+          "kind": "source",
+          "line": 2108,
+          "path": "sources/ChakraCore-codeql-2024/lib/Backend/Opnd.cpp"
+        },
+        {
+          "claim": "The only assignment isDiagHelperCallOpnd = true is in DiagHelperCallOpnd::New on a freshly allocated IR::DiagHelperCallOpnd; the flag is initialized false in the Opnd constructor (Opnd.h:130).",
+          "kind": "source",
+          "line": 2033,
+          "path": "sources/ChakraCore-codeql-2024/lib/Backend/Opnd.cpp"
+        }
+      ]
+    },
+    {
+      "id": "chakracore-0028-route-0010",
+      "allocated_type": "ListOpnd",
+      "source_path": "lib/Backend/Opnd.cpp",
+      "source_line": 2344,
+      "path_evidence": "results/chakracore/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "ListOpnd carries m_kind = OpndKindList for its whole lifetime; the kind-switch dispatch cannot route it into the guarded cast.",
+      "evidence": [
+        {
+          "claim": "The DiagHelperCallOpnd cast at line 322 executes only inside case OpndKindHelperCall of a switch on this->m_kind in Opnd::IsEqual.",
+          "kind": "source",
+          "line": 319,
+          "path": "sources/ChakraCore-codeql-2024/lib/Backend/Opnd.cpp"
+        },
+        {
+          "claim": "ListOpnd::New sets m_kind = OpndKindList (line 2363) on the object allocated at line 2344, dispatching it to case OpndKindList, not OpndKindHelperCall.",
+          "kind": "source",
+          "line": 2363,
+          "path": "sources/ChakraCore-codeql-2024/lib/Backend/Opnd.cpp"
+        },
+        {
+          "claim": "The only assignment isDiagHelperCallOpnd = true is in DiagHelperCallOpnd::New on a freshly allocated IR::DiagHelperCallOpnd; the flag is initialized false in the Opnd constructor (Opnd.h:130).",
+          "kind": "source",
+          "line": 2033,
+          "path": "sources/ChakraCore-codeql-2024/lib/Backend/Opnd.cpp"
+        }
+      ]
+    },
+    {
+      "id": "chakracore-0028-route-0011",
+      "allocated_type": "IndirOpnd",
+      "source_path": "lib/Backend/Opnd.cpp",
+      "source_line": 2451,
+      "path_evidence": "results/chakracore/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "IndirOpnd carries m_kind = OpndKindIndir for its whole lifetime; the kind-switch dispatch cannot route it into the guarded cast.",
+      "evidence": [
+        {
+          "claim": "The DiagHelperCallOpnd cast at line 322 executes only inside case OpndKindHelperCall of a switch on this->m_kind in Opnd::IsEqual.",
+          "kind": "source",
+          "line": 319,
+          "path": "sources/ChakraCore-codeql-2024/lib/Backend/Opnd.cpp"
+        },
+        {
+          "claim": "IndirOpnd::New sets m_kind = OpndKindIndir (line 2460) on the object allocated at line 2451, dispatching it to case OpndKindIndir, not OpndKindHelperCall.",
+          "kind": "source",
+          "line": 2460,
+          "path": "sources/ChakraCore-codeql-2024/lib/Backend/Opnd.cpp"
+        },
+        {
+          "claim": "The only assignment isDiagHelperCallOpnd = true is in DiagHelperCallOpnd::New on a freshly allocated IR::DiagHelperCallOpnd; the flag is initialized false in the Opnd constructor (Opnd.h:130).",
+          "kind": "source",
+          "line": 2033,
+          "path": "sources/ChakraCore-codeql-2024/lib/Backend/Opnd.cpp"
+        }
+      ]
+    },
+    {
+      "id": "chakracore-0028-route-0012",
+      "allocated_type": "IndirOpnd",
+      "source_path": "lib/Backend/Opnd.cpp",
+      "source_line": 2525,
+      "path_evidence": "results/chakracore/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "IndirOpnd carries m_kind = OpndKindIndir for its whole lifetime; the kind-switch dispatch cannot route it into the guarded cast.",
+      "evidence": [
+        {
+          "claim": "The DiagHelperCallOpnd cast at line 322 executes only inside case OpndKindHelperCall of a switch on this->m_kind in Opnd::IsEqual.",
+          "kind": "source",
+          "line": 319,
+          "path": "sources/ChakraCore-codeql-2024/lib/Backend/Opnd.cpp"
+        },
+        {
+          "claim": "The second IndirOpnd::New overload sets m_kind = OpndKindIndir (line 2536) on the object allocated at line 2525, dispatching it to case OpndKindIndir, not OpndKindHelperCall.",
+          "kind": "source",
+          "line": 2536,
+          "path": "sources/ChakraCore-codeql-2024/lib/Backend/Opnd.cpp"
+        },
+        {
+          "claim": "The only assignment isDiagHelperCallOpnd = true is in DiagHelperCallOpnd::New on a freshly allocated IR::DiagHelperCallOpnd; the flag is initialized false in the Opnd constructor (Opnd.h:130).",
+          "kind": "source",
+          "line": 2033,
+          "path": "sources/ChakraCore-codeql-2024/lib/Backend/Opnd.cpp"
+        }
+      ]
+    },
+    {
+      "id": "chakracore-0028-route-0013",
+      "allocated_type": "MemRefOpnd",
+      "source_path": "lib/Backend/Opnd.cpp",
+      "source_line": 2864,
+      "path_evidence": "results/chakracore/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "MemRefOpnd carries m_kind = OpndKindMemRef for its whole lifetime; the kind-switch dispatch cannot route it into the guarded cast.",
+      "evidence": [
+        {
+          "claim": "The DiagHelperCallOpnd cast at line 322 executes only inside case OpndKindHelperCall of a switch on this->m_kind in Opnd::IsEqual.",
+          "kind": "source",
+          "line": 319,
+          "path": "sources/ChakraCore-codeql-2024/lib/Backend/Opnd.cpp"
+        },
+        {
+          "claim": "MemRefOpnd::New sets m_kind = OpndKindMemRef (line 2868) on the object allocated at line 2864, dispatching it to case OpndKindMemRef, not OpndKindHelperCall.",
+          "kind": "source",
+          "line": 2868,
+          "path": "sources/ChakraCore-codeql-2024/lib/Backend/Opnd.cpp"
+        },
+        {
+          "claim": "The only assignment isDiagHelperCallOpnd = true is in DiagHelperCallOpnd::New on a freshly allocated IR::DiagHelperCallOpnd; the flag is initialized false in the Opnd constructor (Opnd.h:130).",
+          "kind": "source",
+          "line": 2033,
+          "path": "sources/ChakraCore-codeql-2024/lib/Backend/Opnd.cpp"
+        }
+      ]
+    },
+    {
+      "id": "chakracore-0028-route-0014",
+      "allocated_type": "LabelOpnd",
+      "source_path": "lib/Backend/Opnd.cpp",
+      "source_line": 2956,
+      "path_evidence": "results/chakracore/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "LabelOpnd carries m_kind = OpndKindLabel for its whole lifetime; the kind-switch dispatch cannot route it into the guarded cast.",
+      "evidence": [
+        {
+          "claim": "The DiagHelperCallOpnd cast at line 322 executes only inside case OpndKindHelperCall of a switch on this->m_kind in Opnd::IsEqual.",
+          "kind": "source",
+          "line": 319,
+          "path": "sources/ChakraCore-codeql-2024/lib/Backend/Opnd.cpp"
+        },
+        {
+          "claim": "LabelOpnd::New sets m_kind = OpndKindLabel (line 2964) on the object allocated at line 2956, dispatching it to case OpndKindLabel, not OpndKindHelperCall.",
+          "kind": "source",
+          "line": 2964,
+          "path": "sources/ChakraCore-codeql-2024/lib/Backend/Opnd.cpp"
+        },
+        {
+          "claim": "The only assignment isDiagHelperCallOpnd = true is in DiagHelperCallOpnd::New on a freshly allocated IR::DiagHelperCallOpnd; the flag is initialized false in the Opnd constructor (Opnd.h:130).",
+          "kind": "source",
+          "line": 2033,
+          "path": "sources/ChakraCore-codeql-2024/lib/Backend/Opnd.cpp"
+        }
+      ]
+    }
+  ],
+  "finished": true,
+  "candidate_label": "blocked",
+  "summary": "All 14 incompatible routes blocked. The DiagHelperCallOpnd cast at Opnd.cpp:322 is guarded by (1) a switch on this->m_kind that only routes OpndKindHelperCall objects into the case, and (2) the isDiagHelperCallOpnd bit, initialized false in the Opnd ctor (Opnd.h:130) and set true only in DiagHelperCallOpnd::New (Opnd.cpp:2033) on a freshly allocated DiagHelperCallOpnd. Each incompatible allocation (SymOpnd, PropertySymOpnd, RegOpnd x2, ArrayRegOpnd, IntConstOpnd, RegBVOpnd, FloatConstOpnd, AddrOpnd, ListOpnd, IndirOpnd x2, MemRefOpnd, LabelOpnd) fixes a different m_kind at construction that is never reassigned, so it can never reach the guarded cast; no dynamic confirmation was needed."
+}

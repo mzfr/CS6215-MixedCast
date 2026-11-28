@@ -1,0 +1,159 @@
+{
+  "version": 1,
+  "candidate_id": "chakracore-0023",
+  "sink": {
+    "path": "lib/Backend/Opnd.cpp",
+    "line": 284,
+    "target_type": "RegBVOpnd"
+  },
+  "routes": [
+    {
+      "id": "chakracore-0023-route-0001",
+      "allocated_type": "PropertySymOpnd",
+      "source_path": "lib/Backend/Opnd.cpp",
+      "source_line": 855,
+      "path_evidence": "results/chakracore/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Runtime kind-tag invariant blocks the route: Opnd::Free (Opnd.cpp:227) dispatches on this->m_kind; a PropertySymOpnd has m_kind == OpndKindSym (set in PropertySymOpnd::New, Opnd.cpp:868) and m_kind is never reassigned outside per-subclass constructors (repo-wide grep over lib/ confirms; Opnd copy ctor at Opnd.h:151 copies m_kind from a same-kind object). The RegBVOpnd cast at line 284 executes only when m_kind == OpndKindRegBV, assigned solely in RegBVOpnd::New (Opnd.cpp:1658).",
+      "evidence": [
+        {
+          "kind": "source",
+          "line": 227,
+          "path": "sources/ChakraCore-codeql-2024/lib/Backend/Opnd.cpp",
+          "claim": "Opnd::Free switches on this->m_kind; the RegBVOpnd cast at line 284 executes only when m_kind == OpndKindRegBV"
+        },
+        {
+          "kind": "source",
+          "line": 868,
+          "path": "sources/ChakraCore-codeql-2024/lib/Backend/Opnd.cpp",
+          "claim": "PropertySymOpnd::New sets newOpnd->m_kind = OpndKindSym, so a PropertySymOpnd dispatches to the OpndKindSym case, never line 284"
+        },
+        {
+          "kind": "source",
+          "line": 151,
+          "path": "sources/ChakraCore-codeql-2024/lib/Backend/Opnd.h",
+          "claim": "The Opnd copy constructor copies m_kind from a same-kind source opnd; repo-wide grep over lib/ shows m_kind is assigned only in per-subclass New/constructors"
+        }
+      ]
+    },
+    {
+      "id": "chakracore-0023-route-0002",
+      "allocated_type": "ArrayRegOpnd",
+      "source_path": "lib/Backend/Opnd.cpp",
+      "source_line": 1403,
+      "path_evidence": "results/chakracore/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Kind-tag invariant: ArrayRegOpnd inherits m_kind = OpndKindReg from RegOpnd construction (Opnd.cpp:1100); m_kind is never reassigned outside per-subclass constructors, so an ArrayRegOpnd can only reach the OpndKindReg case in Opnd::Free, never the RegBVOpnd cast at line 284 which requires OpndKindRegBV (assigned only at Opnd.cpp:1658).",
+      "evidence": [
+        {
+          "claim": "Opnd::Free switches on this->m_kind; the RegBVOpnd cast at line 284 executes only when m_kind == OpndKindRegBV",
+          "kind": "source",
+          "line": 227,
+          "path": "sources/ChakraCore-codeql-2024/lib/Backend/Opnd.cpp"
+        },
+        {
+          "claim": "RegOpnd::New sets m_kind = OpndKindReg (Opnd.cpp:1100) and ArrayRegOpnd derives from RegOpnd without changing the tag; it dispatches to the OpndKindReg case, never line 284",
+          "kind": "source",
+          "line": 1100,
+          "path": "sources/ChakraCore-codeql-2024/lib/Backend/Opnd.cpp"
+        },
+        {
+          "claim": "The only assignment of OpndKindRegBV to any Opnd's m_kind in lib/ is regBVOpnd->m_kind = OpndKindRegBV inside RegBVOpnd::New",
+          "kind": "source",
+          "line": 1658,
+          "path": "sources/ChakraCore-codeql-2024/lib/Backend/Opnd.cpp"
+        }
+      ]
+    },
+    {
+      "id": "chakracore-0023-route-0003",
+      "allocated_type": "IntConstOpnd",
+      "source_path": "lib/Backend/Opnd.cpp",
+      "source_line": 1437,
+      "path_evidence": "results/chakracore/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Kind-tag invariant: IntConstOpnd::New sets m_kind = OpndKindIntConst (Opnd.cpp:1440); m_kind is never reassigned outside per-subclass constructors, so an IntConstOpnd can only reach the OpndKindIntConst case in Opnd::Free, never the RegBVOpnd cast at line 284 which requires OpndKindRegBV (assigned only at Opnd.cpp:1658).",
+      "evidence": [
+        {
+          "claim": "Opnd::Free switches on this->m_kind; the RegBVOpnd cast at line 284 executes only when m_kind == OpndKindRegBV",
+          "kind": "source",
+          "line": 227,
+          "path": "sources/ChakraCore-codeql-2024/lib/Backend/Opnd.cpp"
+        },
+        {
+          "claim": "IntConstOpnd::New sets intConstOpnd->m_kind = OpndKindIntConst (also asserted in IntConstOpnd::FreeInternal), so it dispatches to the OpndKindIntConst case, never line 284",
+          "kind": "source",
+          "line": 1440,
+          "path": "sources/ChakraCore-codeql-2024/lib/Backend/Opnd.cpp"
+        },
+        {
+          "claim": "The only assignment of OpndKindRegBV to any Opnd's m_kind in lib/ is regBVOpnd->m_kind = OpndKindRegBV inside RegBVOpnd::New",
+          "kind": "source",
+          "line": 1658,
+          "path": "sources/ChakraCore-codeql-2024/lib/Backend/Opnd.cpp"
+        }
+      ]
+    },
+    {
+      "id": "chakracore-0023-route-0004",
+      "allocated_type": "DiagHelperCallOpnd",
+      "source_path": "lib/Backend/Opnd.cpp",
+      "source_line": 2030,
+      "path_evidence": "results/chakracore/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Kind-tag invariant: DiagHelperCallOpnd::New (Opnd.cpp:2030) goes through HelperCallOpnd::Init which sets m_kind = OpndKindHelperCall (Opnd.cpp:1981) and only then sets m_argCount/isDiagHelperCallOpnd; m_kind is never reassigned outside per-subclass constructors, so the object reaches the OpndKindHelperCall case in Opnd::Free, never the RegBVOpnd cast at line 284 which requires OpndKindRegBV (assigned only at Opnd.cpp:1658).",
+      "evidence": [
+        {
+          "claim": "Opnd::Free switches on this->m_kind; the RegBVOpnd cast at line 284 executes only when m_kind == OpndKindRegBV",
+          "kind": "source",
+          "line": 227,
+          "path": "sources/ChakraCore-codeql-2024/lib/Backend/Opnd.cpp"
+        },
+        {
+          "claim": "DiagHelperCallOpnd::New calls HelperCallOpnd::Init, which sets this->m_kind = OpndKindHelperCall, so a DiagHelperCallOpnd dispatches to the OpndKindHelperCall case, never line 284",
+          "kind": "source",
+          "line": 1981,
+          "path": "sources/ChakraCore-codeql-2024/lib/Backend/Opnd.cpp"
+        },
+        {
+          "claim": "DiagHelperCallOpnd::New only adds m_argCount and isDiagHelperCallOpnd after Init; it does not change m_kind",
+          "kind": "source",
+          "line": 2030,
+          "path": "sources/ChakraCore-codeql-2024/lib/Backend/Opnd.cpp"
+        }
+      ]
+    },
+    {
+      "id": "chakracore-0023-route-0005",
+      "allocated_type": "ListOpnd",
+      "source_path": "lib/Backend/Opnd.cpp",
+      "source_line": 2344,
+      "path_evidence": "results/chakracore/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Kind-tag invariant: the ListOpnd constructor sets m_kind = OpndKindList (Opnd.cpp:2363); m_kind is never reassigned outside per-subclass constructors (repo-wide grep over lib/), so a ListOpnd can only reach the OpndKindList case in Opnd::Free, never the RegBVOpnd cast at line 284 which requires OpndKindRegBV (assigned only at Opnd.cpp:1658).",
+      "evidence": [
+        {
+          "claim": "Opnd::Free switches on this->m_kind; the RegBVOpnd cast at line 284 executes only when m_kind == OpndKindRegBV",
+          "kind": "source",
+          "line": 227,
+          "path": "sources/ChakraCore-codeql-2024/lib/Backend/Opnd.cpp"
+        },
+        {
+          "claim": "The ListOpnd constructor sets m_kind = OpndKindList, so a ListOpnd dispatches to the OpndKindList case, never line 284",
+          "kind": "source",
+          "line": 2363,
+          "path": "sources/ChakraCore-codeql-2024/lib/Backend/Opnd.cpp"
+        },
+        {
+          "claim": "The only assignment of OpndKindRegBV to any Opnd's m_kind in lib/ is regBVOpnd->m_kind = OpndKindRegBV inside RegBVOpnd::New",
+          "kind": "source",
+          "line": 1658,
+          "path": "sources/ChakraCore-codeql-2024/lib/Backend/Opnd.cpp"
+        }
+      ]
+    }
+  ],
+  "finished": true,
+  "candidate_label": "blocked",
+  "summary": "All 5 incompatible routes (PropertySymOpnd, ArrayRegOpnd, IntConstOpnd, DiagHelperCallOpnd, ListOpnd) are blocked by the Opnd kind-tag invariant: Opnd::Free (lib/Backend/Opnd.cpp:227) dispatches on this->m_kind, and m_kind is set exactly once per subclass in its New/constructor (PropertySymOpnd: OpndKindSym at 868; ArrayRegOpnd: OpndKindReg via RegOpnd at 1100; IntConstOpnd: OpndKindIntConst at 1440; DiagHelperCallOpnd: OpndKindHelperCall via Init at 1981; ListOpnd: OpndKindList at 2363). The RegBVOpnd cast at line 284 executes only when m_kind == OpndKindRegBV, whose sole assignment in lib/ is inside RegBVOpnd::New (line 1658); the Opnd copy constructor (Opnd.h:151) copies m_kind from a same-kind object, so no retagging path exists. CodeQL flagged the casts in the shared Free switch, but each incompatible allocation deterministically reaches its own devirtualized case."
+}

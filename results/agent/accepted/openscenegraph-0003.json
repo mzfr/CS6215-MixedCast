@@ -1,0 +1,490 @@
+{
+  "version": 1,
+  "candidate_id": "openscenegraph-0003",
+  "sink": {
+    "path": "src/osg/NodeVisitor.cpp",
+    "line": 102,
+    "target_type": "Geode"
+  },
+  "routes": [
+    {
+      "id": "openscenegraph-0003-route-0001",
+      "allocated_type": "MatrixTransform",
+      "source_path": "src/osgPlugins/3ds/ReaderWriter3DS.cpp",
+      "source_line": 577,
+      "path_evidence": "results/openscenegraph/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Blocked by the visitor-dispatch invariant: apply(Billboard&) is only called from Billboard::accept (META_Node, include/osg/Node:66) with a genuine Billboard, and Billboard : public Geode (include/osg/Billboard:26) makes the Geode& cast an upcast. The MatrixTransform allocated at ReaderWriter3DS.cpp:577 flows only through Group*/Node* APIs and cannot reach this cast.",
+      "evidence": [
+        {
+          "claim": "Billboard is a direct subclass of Geode, so the cast in NodeVisitor::apply(Billboard&) at NodeVisitor.cpp:102 is an upcast and is valid for every real Billboard object.",
+          "kind": "source",
+          "line": 26,
+          "path": "build/docker-analysis/parallel/sources/openscenegraph/include/osg/Billboard"
+        },
+        {
+          "claim": "META_Node defines accept() to call nv.apply(*this) with the defining class's own static type, so NodeVisitor::apply(Billboard&) is a non-virtual overload only ever invoked with an argument statically typed Billboard& (a genuine Billboard).",
+          "kind": "source",
+          "line": 66,
+          "path": "build/docker-analysis/parallel/sources/openscenegraph/include/osg/Node"
+        },
+        {
+          "claim": "The only Billboard subclass in the tree derives from osg::Billboard and therefore remains a Geode; no incompatible dynamic type can arrive in apply(Billboard&).",
+          "kind": "source",
+          "line": 8,
+          "path": "build/docker-analysis/parallel/sources/openscenegraph/src/osgPlugins/ive/Billboard.h"
+        },
+        {
+          "claim": "The osg::MatrixTransform allocated at ReaderWriter3DS.cpp:577 is used only as osg::Group* (group->addChild/accept paths) and can never be bound to the Billboard& parameter of NodeVisitor::apply(Billboard&).",
+          "kind": "source",
+          "line": 577,
+          "path": "build/docker-analysis/parallel/sources/openscenegraph/src/osgPlugins/3ds/ReaderWriter3DS.cpp"
+        }
+      ]
+    },
+    {
+      "id": "openscenegraph-0003-route-0002",
+      "allocated_type": "MatrixTransform",
+      "source_path": "src/osgPlugins/3ds/ReaderWriter3DS.cpp",
+      "source_line": 620,
+      "path_evidence": "results/openscenegraph/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Blocked: the MatrixTransform from ReaderWriter3DS.cpp:620 only traverses the scene graph as Group*/Node* via addChild/accept; visitor dispatch means apply(Billboard&) is only ever called from Billboard::accept with a genuine Billboard, and Billboard : public Geode makes the cast an upcast.",
+      "evidence": [
+        {
+          "claim": "Billboard is a direct subclass of Geode, so the cast in NodeVisitor::apply(Billboard&) at NodeVisitor.cpp:102 is an upcast, valid for every real Billboard.",
+          "kind": "source",
+          "line": 26,
+          "path": "build/docker-analysis/parallel/sources/openscenegraph/include/osg/Billboard"
+        },
+        {
+          "claim": "META_Node defines accept() to call nv.apply(*this) with the defining class's own static type, so apply(Billboard&) is only invoked with an argument statically typed Billboard& (a genuine Billboard).",
+          "kind": "source",
+          "line": 66,
+          "path": "build/docker-analysis/parallel/sources/openscenegraph/include/osg/Node"
+        },
+        {
+          "claim": "The osg::MatrixTransform allocated at ReaderWriter3DS.cpp:620 (meshTransform) is used as osg::Group* via group->addChild(meshTransform) and mesh paths; it is never bound to the Billboard& parameter of NodeVisitor::apply(Billboard&).",
+          "kind": "source",
+          "line": 620,
+          "path": "build/docker-analysis/parallel/sources/openscenegraph/src/osgPlugins/3ds/ReaderWriter3DS.cpp"
+        }
+      ]
+    },
+    {
+      "id": "openscenegraph-0003-route-0003",
+      "allocated_type": "Geometry",
+      "source_path": "src/osgPlugins/obj/ReaderWriterOBJ.cpp",
+      "source_line": 539,
+      "path_evidence": "results/openscenegraph/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Blocked: the Geometry from ReaderWriterOBJ.cpp:539 is stored inside Geodes as a Drawable and dispatches to apply(Geometry&)/apply(Drawable&), never to apply(Billboard&); apply(Billboard&) is only called from Billboard::accept with a genuine Billboard (Billboard : public Geode, include/osg/Billboard:26), making the cast an upcast.",
+      "evidence": [
+        {
+          "claim": "Billboard is a direct subclass of Geode, so the cast in NodeVisitor::apply(Billboard&) at NodeVisitor.cpp:102 is an upcast, valid for every real Billboard.",
+          "kind": "source",
+          "line": 26,
+          "path": "build/docker-analysis/parallel/sources/openscenegraph/include/osg/Billboard"
+        },
+        {
+          "claim": "META_Node defines accept() to call nv.apply(*this) with the defining class's own static type, so apply(Billboard&) is only invoked with an argument statically typed Billboard& (a genuine Billboard).",
+          "kind": "source",
+          "line": 66,
+          "path": "build/docker-analysis/parallel/sources/openscenegraph/include/osg/Node"
+        },
+        {
+          "claim": "The osg::Geometry allocated at ReaderWriterOBJ.cpp:539 is a Drawable added to Geode objects via addDrawable; it never reaches NodeVisitor::apply(Billboard&) because no call site passes a Geometry& to that overload.",
+          "kind": "source",
+          "line": 539,
+          "path": "build/docker-analysis/parallel/sources/openscenegraph/src/osgPlugins/obj/ReaderWriterOBJ.cpp"
+        }
+      ]
+    },
+    {
+      "id": "openscenegraph-0003-route-0004",
+      "allocated_type": "MatrixTransform",
+      "source_path": "src/osgPresentation/SlideShowConstructor.cpp",
+      "source_line": 1430,
+      "path_evidence": "results/openscenegraph/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Blocked: the MatrixTransform from SlideShowConstructor.cpp:1430 is only visited via MatrixTransform::accept -> apply(MatrixTransform&)/apply(Transform&); apply(Billboard&) is only called from Billboard::accept with a genuine Billboard (Billboard : public Geode), making the cast an upcast.",
+      "evidence": [
+        {
+          "claim": "Billboard is a direct subclass of Geode, so the cast in NodeVisitor::apply(Billboard&) at NodeVisitor.cpp:102 is an upcast, valid for every real Billboard.",
+          "kind": "source",
+          "line": 26,
+          "path": "build/docker-analysis/parallel/sources/openscenegraph/include/osg/Billboard"
+        },
+        {
+          "claim": "META_Node defines accept() to call nv.apply(*this) with the defining class's own static type, so apply(Billboard&) is only invoked with an argument statically typed Billboard& (a genuine Billboard).",
+          "kind": "source",
+          "line": 66,
+          "path": "build/docker-analysis/parallel/sources/openscenegraph/include/osg/Node"
+        },
+        {
+          "claim": "The osg::MatrixTransform allocated at SlideShowConstructor.cpp:1430 (animation_transform) is added to the scene graph via addChild and passed to accept as Node&; it is never bound to the Billboard& parameter of NodeVisitor::apply(Billboard&).",
+          "kind": "source",
+          "line": 1430,
+          "path": "build/docker-analysis/parallel/sources/openscenegraph/src/osgPresentation/SlideShowConstructor.cpp"
+        }
+      ]
+    },
+    {
+      "id": "openscenegraph-0003-route-0005",
+      "allocated_type": "MatrixTransform",
+      "source_path": "src/osgPresentation/SlideShowConstructor.cpp",
+      "source_line": 1655,
+      "path_evidence": "results/openscenegraph/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Blocked: MatrixTransform from SlideShowConstructor.cpp:1655 dispatches to apply(MatrixTransform&)/apply(Transform&); apply(Billboard&) is only called from Billboard::accept with a genuine Billboard, and Billboard : public Geode makes the cast an upcast.",
+      "evidence": [
+        {
+          "claim": "Billboard is a direct subclass of Geode, so the cast in NodeVisitor::apply(Billboard&) at NodeVisitor.cpp:102 is an upcast, valid for every real Billboard.",
+          "kind": "source",
+          "line": 26,
+          "path": "build/docker-analysis/parallel/sources/openscenegraph/include/osg/Billboard"
+        },
+        {
+          "claim": "META_Node defines accept() to call nv.apply(*this) with the defining class's own static type, so apply(Billboard&) is only invoked with an argument statically typed Billboard& (a genuine Billboard).",
+          "kind": "source",
+          "line": 66,
+          "path": "build/docker-analysis/parallel/sources/openscenegraph/include/osg/Node"
+        },
+        {
+          "claim": "The osg::MatrixTransform allocated at SlideShowConstructor.cpp:1655 is added to the scene graph via addChild and visited through Transform dispatch; it is never bound to the Billboard& parameter of NodeVisitor::apply(Billboard&).",
+          "kind": "source",
+          "line": 1655,
+          "path": "build/docker-analysis/parallel/sources/openscenegraph/src/osgPresentation/SlideShowConstructor.cpp"
+        }
+      ]
+    },
+    {
+      "id": "openscenegraph-0003-route-0006",
+      "allocated_type": "MatrixTransform",
+      "source_path": "src/osgPresentation/SlideShowConstructor.cpp",
+      "source_line": 1895,
+      "path_evidence": "results/openscenegraph/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Blocked: MatrixTransform from SlideShowConstructor.cpp:1895 dispatches through Transform/Meta dispatch, never apply(Billboard&); apply(Billboard&) is only invoked from Billboard::accept with a genuine Billboard, and Billboard : public Geode makes the cast an upcast.",
+      "evidence": [
+        {
+          "claim": "Billboard is a direct subclass of Geode, so the cast in NodeVisitor::apply(Billboard&) at NodeVisitor.cpp:102 is an upcast, valid for every real Billboard.",
+          "kind": "source",
+          "line": 26,
+          "path": "build/docker-analysis/parallel/sources/openscenegraph/include/osg/Billboard"
+        },
+        {
+          "claim": "META_Node defines accept() to call nv.apply(*this) with the defining class's own static type, so apply(Billboard&) is only invoked with an argument statically typed Billboard& (a genuine Billboard).",
+          "kind": "source",
+          "line": 66,
+          "path": "build/docker-analysis/parallel/sources/openscenegraph/include/osg/Node"
+        },
+        {
+          "claim": "The osg::MatrixTransform allocated at SlideShowConstructor.cpp:1895 (picture transform around a Billboard) is added via addChild and visited through Transform dispatch; it is never bound to the Billboard& parameter of apply(Billboard&).",
+          "kind": "source",
+          "line": 1895,
+          "path": "build/docker-analysis/parallel/sources/openscenegraph/src/osgPresentation/SlideShowConstructor.cpp"
+        }
+      ]
+    },
+    {
+      "id": "openscenegraph-0003-route-0007",
+      "allocated_type": "PositionAttitudeTransform",
+      "source_path": "src/osgPresentation/SlideShowConstructor.cpp",
+      "source_line": 1918,
+      "path_evidence": "results/openscenegraph/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Blocked: PositionAttitudeTransform from SlideShowConstructor.cpp:1918 dispatches to apply(PositionAttitudeTransform&)/apply(Transform&); apply(Billboard&) is only called from Billboard::accept with a genuine Billboard, and Billboard : public Geode makes the cast an upcast.",
+      "evidence": [
+        {
+          "claim": "Billboard is a direct subclass of Geode, so the cast in NodeVisitor::apply(Billboard&) at NodeVisitor.cpp:102 is an upcast, valid for every real Billboard.",
+          "kind": "source",
+          "line": 26,
+          "path": "build/docker-analysis/parallel/sources/openscenegraph/include/osg/Billboard"
+        },
+        {
+          "claim": "META_Node defines accept() to call nv.apply(*this) with the defining class's own static type, so apply(Billboard&) is only invoked with an argument statically typed Billboard& (a genuine Billboard).",
+          "kind": "source",
+          "line": 66,
+          "path": "build/docker-analysis/parallel/sources/openscenegraph/include/osg/Node"
+        },
+        {
+          "claim": "The osg::PositionAttitudeTransform allocated at SlideShowConstructor.cpp:1918 (animation_transform) is added to the scene graph via addChild and visited through its own accept dispatch; it is never bound to the Billboard& parameter of apply(Billboard&).",
+          "kind": "source",
+          "line": 1918,
+          "path": "build/docker-analysis/parallel/sources/openscenegraph/src/osgPresentation/SlideShowConstructor.cpp"
+        }
+      ]
+    },
+    {
+      "id": "openscenegraph-0003-route-0008",
+      "allocated_type": "HUDTransform",
+      "source_path": "src/osgPresentation/SlideShowConstructor.cpp",
+      "source_line": 1936,
+      "path_evidence": "results/openscenegraph/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Blocked: HUDTransform (a Transform subclass) dispatches to Transform/Group overloads, never apply(Billboard&); apply(Billboard&) is only called from Billboard::accept with a genuine Billboard, and Billboard : public Geode makes the cast an upcast.",
+      "evidence": [
+        {
+          "claim": "Billboard is a direct subclass of Geode, so the cast in NodeVisitor::apply(Billboard&) at NodeVisitor.cpp:102 is an upcast, valid for every real Billboard.",
+          "kind": "source",
+          "line": 26,
+          "path": "build/docker-analysis/parallel/sources/openscenegraph/include/osg/Billboard"
+        },
+        {
+          "claim": "META_Node defines accept() to call nv.apply(*this) with the defining class's own static type, so apply(Billboard&) is only invoked with an argument statically typed Billboard& (a genuine Billboard).",
+          "kind": "source",
+          "line": 66,
+          "path": "build/docker-analysis/parallel/sources/openscenegraph/include/osg/Node"
+        },
+        {
+          "claim": "HUDTransform allocated at SlideShowConstructor.cpp:1936 derives from osg::Transform (include/osgPresentation/SlideShowConstructor line 46) and is added via addChild; it dispatches to Transform/Group overloads and is never bound to the Billboard& parameter of apply(Billboard&).",
+          "kind": "source",
+          "line": 1936,
+          "path": "build/docker-analysis/parallel/sources/openscenegraph/src/osgPresentation/SlideShowConstructor.cpp"
+        }
+      ]
+    },
+    {
+      "id": "openscenegraph-0003-route-0009",
+      "allocated_type": "MatrixTransform",
+      "source_path": "src/osgPresentation/SlideShowConstructor.cpp",
+      "source_line": 2156,
+      "path_evidence": "results/openscenegraph/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Blocked: MatrixTransform from SlideShowConstructor.cpp:2156 dispatches to Transform overloads; apply(Billboard&) is only called from Billboard::accept with a genuine Billboard, and Billboard : public Geode makes the cast an upcast.",
+      "evidence": [
+        {
+          "claim": "Billboard is a direct subclass of Geode, so the cast in NodeVisitor::apply(Billboard&) at NodeVisitor.cpp:102 is an upcast, valid for every real Billboard.",
+          "kind": "source",
+          "line": 26,
+          "path": "build/docker-analysis/parallel/sources/openscenegraph/include/osg/Billboard"
+        },
+        {
+          "claim": "META_Node defines accept() to call nv.apply(*this) with the defining class's own static type, so apply(Billboard&) is only invoked with an argument statically typed Billboard& (a genuine Billboard).",
+          "kind": "source",
+          "line": 66,
+          "path": "build/docker-analysis/parallel/sources/openscenegraph/include/osg/Node"
+        },
+        {
+          "claim": "The osg::MatrixTransform allocated at SlideShowConstructor.cpp:2156 is added to the scene graph via addChild and visited through Transform dispatch; it is never bound to the Billboard& parameter of apply(Billboard&).",
+          "kind": "source",
+          "line": 2156,
+          "path": "build/docker-analysis/parallel/sources/openscenegraph/src/osgPresentation/SlideShowConstructor.cpp"
+        }
+      ]
+    },
+    {
+      "id": "openscenegraph-0003-route-0010",
+      "allocated_type": "MatrixTransform",
+      "source_path": "src/osgPresentation/SlideShowConstructor.cpp",
+      "source_line": 2176,
+      "path_evidence": "results/openscenegraph/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Blocked: MatrixTransform from SlideShowConstructor.cpp:2176 dispatches to Transform overloads; apply(Billboard&) is only called from Billboard::accept with a genuine Billboard, and Billboard : public Geode makes the cast an upcast.",
+      "evidence": [
+        {
+          "claim": "Billboard is a direct subclass of Geode, so the cast in NodeVisitor::apply(Billboard&) at NodeVisitor.cpp:102 is an upcast, valid for every real Billboard.",
+          "kind": "source",
+          "line": 26,
+          "path": "build/docker-analysis/parallel/sources/openscenegraph/include/osg/Billboard"
+        },
+        {
+          "claim": "META_Node defines accept() to call nv.apply(*this) with the defining class's own static type, so apply(Billboard&) is only invoked with an argument statically typed Billboard& (a genuine Billboard).",
+          "kind": "source",
+          "line": 66,
+          "path": "build/docker-analysis/parallel/sources/openscenegraph/include/osg/Node"
+        },
+        {
+          "claim": "The osg::MatrixTransform allocated at SlideShowConstructor.cpp:2176 is added to the scene graph via addChild and visited through Transform dispatch; it is never bound to the Billboard& parameter of apply(Billboard&).",
+          "kind": "source",
+          "line": 2176,
+          "path": "build/docker-analysis/parallel/sources/openscenegraph/src/osgPresentation/SlideShowConstructor.cpp"
+        }
+      ]
+    },
+    {
+      "id": "openscenegraph-0003-route-0011",
+      "allocated_type": "MatrixTransform",
+      "source_path": "src/osgPresentation/SlideShowConstructor.cpp",
+      "source_line": 2193,
+      "path_evidence": "results/openscenegraph/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Blocked: MatrixTransform from SlideShowConstructor.cpp:2193 dispatches to Transform overloads; apply(Billboard&) is only called from Billboard::accept with a genuine Billboard, and Billboard : public Geode makes the cast an upcast.",
+      "evidence": [
+        {
+          "claim": "Billboard is a direct subclass of Geode, so the cast in NodeVisitor::apply(Billboard&) at NodeVisitor.cpp:102 is an upcast, valid for every real Billboard.",
+          "kind": "source",
+          "line": 26,
+          "path": "build/docker-analysis/parallel/sources/openscenegraph/include/osg/Billboard"
+        },
+        {
+          "claim": "META_Node defines accept() to call nv.apply(*this) with the defining class's own static type, so apply(Billboard&) is only invoked with an argument statically typed Billboard& (a genuine Billboard).",
+          "kind": "source",
+          "line": 66,
+          "path": "build/docker-analysis/parallel/sources/openscenegraph/include/osg/Node"
+        },
+        {
+          "claim": "The osg::MatrixTransform allocated at SlideShowConstructor.cpp:2193 (animation_transform) is added to the scene graph via addChild and visited through Transform dispatch; it is never bound to the Billboard& parameter of apply(Billboard&).",
+          "kind": "source",
+          "line": 2193,
+          "path": "build/docker-analysis/parallel/sources/openscenegraph/src/osgPresentation/SlideShowConstructor.cpp"
+        }
+      ]
+    },
+    {
+      "id": "openscenegraph-0003-route-0012",
+      "allocated_type": "PositionAttitudeTransform",
+      "source_path": "src/osgPresentation/SlideShowConstructor.cpp",
+      "source_line": 2278,
+      "path_evidence": "results/openscenegraph/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Blocked: PositionAttitudeTransform from SlideShowConstructor.cpp:2278 dispatches to Transform overloads; apply(Billboard&) is only called from Billboard::accept with a genuine Billboard, and Billboard : public Geode makes the cast an upcast.",
+      "evidence": [
+        {
+          "claim": "Billboard is a direct subclass of Geode, so the cast in NodeVisitor::apply(Billboard&) at NodeVisitor.cpp:102 is an upcast, valid for every real Billboard.",
+          "kind": "source",
+          "line": 26,
+          "path": "build/docker-analysis/parallel/sources/openscenegraph/include/osg/Billboard"
+        },
+        {
+          "claim": "META_Node defines accept() to call nv.apply(*this) with the defining class's own static type, so apply(Billboard&) is only invoked with an argument statically typed Billboard& (a genuine Billboard).",
+          "kind": "source",
+          "line": 66,
+          "path": "build/docker-analysis/parallel/sources/openscenegraph/include/osg/Node"
+        },
+        {
+          "claim": "The osg::PositionAttitudeTransform allocated at SlideShowConstructor.cpp:2278 (animation_transform) is added to the scene graph via addChild and visited through Transform dispatch; it is never bound to the Billboard& parameter of apply(Billboard&).",
+          "kind": "source",
+          "line": 2278,
+          "path": "build/docker-analysis/parallel/sources/openscenegraph/src/osgPresentation/SlideShowConstructor.cpp"
+        }
+      ]
+    },
+    {
+      "id": "openscenegraph-0003-route-0013",
+      "allocated_type": "SpecularHighlights",
+      "source_path": "src/osgPresentation/SlideShowConstructor.cpp",
+      "source_line": 2303,
+      "path_evidence": "results/openscenegraph/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Blocked: SpecularHighlights is an osgFX::Effect (StateAttribute), not a Node; it never reaches any NodeVisitor apply overload, and apply(Billboard&) is only called from Billboard::accept with a genuine Billboard (Billboard : public Geode), making the cast an upcast.",
+      "evidence": [
+        {
+          "claim": "Billboard is a direct subclass of Geode, so the cast in NodeVisitor::apply(Billboard&) at NodeVisitor.cpp:102 is an upcast, valid for every real Billboard.",
+          "kind": "source",
+          "line": 26,
+          "path": "build/docker-analysis/parallel/sources/openscenegraph/include/osg/Billboard"
+        },
+        {
+          "claim": "META_Node defines accept() to call nv.apply(*this) with the defining class's own static type, so apply(Billboard&) is only invoked with an argument statically typed Billboard& (a genuine Billboard).",
+          "kind": "source",
+          "line": 66,
+          "path": "build/docker-analysis/parallel/sources/openscenegraph/include/osg/Node"
+        },
+        {
+          "claim": "The osgFX::SpecularHighlights allocated at SlideShowConstructor.cpp:2303 is an osgFX::Effect (include/osgFX/SpecularHighlights line 33), a StateAttribute, not a Node; it is applied to statesets and never bound to the Billboard& parameter of apply(Billboard&).",
+          "kind": "source",
+          "line": 2303,
+          "path": "build/docker-analysis/parallel/sources/openscenegraph/src/osgPresentation/SlideShowConstructor.cpp"
+        },
+        {
+          "claim": "osgFX::SpecularHighlights derives from Effect (a StateAttribute), so it cannot participate in NodeVisitor dispatch at all.",
+          "kind": "source",
+          "line": 33,
+          "path": "build/docker-analysis/parallel/sources/openscenegraph/include/osgFX/SpecularHighlights"
+        }
+      ]
+    },
+    {
+      "id": "openscenegraph-0003-route-0014",
+      "allocated_type": "Camera",
+      "source_path": "src/osgSim/Impostor.cpp",
+      "source_line": 393,
+      "path_evidence": "results/openscenegraph/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Blocked: the Camera from Impostor.cpp:393 dispatches to apply(Camera&)/apply(Group&); apply(Billboard&) is only called from Billboard::accept with a genuine Billboard, and Billboard : public Geode makes the cast an upcast.",
+      "evidence": [
+        {
+          "claim": "Billboard is a direct subclass of Geode, so the cast in NodeVisitor::apply(Billboard&) at NodeVisitor.cpp:102 is an upcast, valid for every real Billboard.",
+          "kind": "source",
+          "line": 26,
+          "path": "build/docker-analysis/parallel/sources/openscenegraph/include/osg/Billboard"
+        },
+        {
+          "claim": "META_Node defines accept() to call nv.apply(*this) with the defining class's own static type, so apply(Billboard&) is only invoked with an argument statically typed Billboard& (a genuine Billboard).",
+          "kind": "source",
+          "line": 66,
+          "path": "build/docker-analysis/parallel/sources/openscenegraph/include/osg/Node"
+        },
+        {
+          "claim": "The osg::Camera allocated at Impostor.cpp:393 is added to the scene graph via addChild and visited through Camera/Group dispatch; it is never bound to the Billboard& parameter of apply(Billboard&).",
+          "kind": "source",
+          "line": 393,
+          "path": "build/docker-analysis/parallel/sources/openscenegraph/src/osgSim/Impostor.cpp"
+        }
+      ]
+    },
+    {
+      "id": "openscenegraph-0003-route-0015",
+      "allocated_type": "Impostor",
+      "source_path": "src/osgSim/InsertImpostorsVisitor.cpp",
+      "source_line": 101,
+      "path_evidence": "results/openscenegraph/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Blocked: Impostor (an LOD/Group subclass) from InsertImpostorsVisitor.cpp:101 dispatches to LOD/Group overloads; apply(Billboard&) is only called from Billboard::accept with a genuine Billboard, and Billboard : public Geode makes the cast an upcast.",
+      "evidence": [
+        {
+          "claim": "Billboard is a direct subclass of Geode, so the cast in NodeVisitor::apply(Billboard&) at NodeVisitor.cpp:102 is an upcast, valid for every real Billboard.",
+          "kind": "source",
+          "line": 26,
+          "path": "build/docker-analysis/parallel/sources/openscenegraph/include/osg/Billboard"
+        },
+        {
+          "claim": "META_Node defines accept() to call nv.apply(*this) with the defining class's own static type, so apply(Billboard&) is only invoked with an argument statically typed Billboard& (a genuine Billboard).",
+          "kind": "source",
+          "line": 66,
+          "path": "build/docker-analysis/parallel/sources/openscenegraph/include/osg/Node"
+        },
+        {
+          "claim": "The Impostor allocated at InsertImpostorsVisitor.cpp:101 derives from osg::LOD (include/osgSim/Impostor line 64), is inserted into the scene graph via addChild, and dispatches to apply(LOD&)/apply(Group&); it is never bound to the Billboard& parameter of apply(Billboard&).",
+          "kind": "source",
+          "line": 101,
+          "path": "build/docker-analysis/parallel/sources/openscenegraph/src/osgSim/InsertImpostorsVisitor.cpp"
+        }
+      ]
+    },
+    {
+      "id": "openscenegraph-0003-route-0016",
+      "allocated_type": "Impostor",
+      "source_path": "src/osgSim/InsertImpostorsVisitor.cpp",
+      "source_line": 148,
+      "path_evidence": "results/openscenegraph/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Blocked: Impostor (an LOD/Group subclass) from InsertImpostorsVisitor.cpp:148 dispatches to LOD/Group overloads; apply(Billboard&) is only called from Billboard::accept with a genuine Billboard, and Billboard : public Geode makes the cast an upcast.",
+      "evidence": [
+        {
+          "claim": "Billboard is a direct subclass of Geode, so the cast in NodeVisitor::apply(Billboard&) at NodeVisitor.cpp:102 is an upcast, valid for every real Billboard.",
+          "kind": "source",
+          "line": 26,
+          "path": "build/docker-analysis/parallel/sources/openscenegraph/include/osg/Billboard"
+        },
+        {
+          "claim": "META_Node defines accept() to call nv.apply(*this) with the defining class's own static type, so apply(Billboard&) is only invoked with an argument statically typed Billboard& (a genuine Billboard).",
+          "kind": "source",
+          "line": 66,
+          "path": "build/docker-analysis/parallel/sources/openscenegraph/include/osg/Node"
+        },
+        {
+          "claim": "The Impostor allocated at InsertImpostorsVisitor.cpp:148 derives from osg::LOD (include/osgSim/Impostor line 64), is inserted into the scene graph via addChild, and dispatches to apply(LOD&)/apply(Group&); it is never bound to the Billboard& parameter of apply(Billboard&).",
+          "kind": "source",
+          "line": 148,
+          "path": "build/docker-analysis/parallel/sources/openscenegraph/src/osgSim/InsertImpostorsVisitor.cpp"
+        }
+      ]
+    }
+  ],
+  "finished": true,
+  "candidate_label": "blocked",
+  "summary": "All 16 incompatible routes blocked: NodeVisitor::apply(Billboard&) casts its parameter to Geode&, but Billboard derives from Geode (include/osg/Billboard:26) so the cast is an upcast. apply(Billboard&) is a non-virtual overload invoked only from Billboard::accept via META_Node's nv.apply(*this) (include/osg/Node:66), so the parameter is always a genuine Billboard (the only subclass, ive::Billboard, still derives from osg::Billboard). None of the incompatible allocations (MatrixTransform, Geometry, PositionAttitudeTransform, HUDTransform, SpecularHighlights/Effect, Camera, Impostor/LOD) can ever be bound to the Billboard& parameter; they dispatch to other apply overloads or are not Nodes at all."
+}

@@ -1,0 +1,55 @@
+{
+  "version": 1,
+  "candidate_id": "scummvm-0009",
+  "sink": {
+    "path": "engines/hpl1/engine/ai/AINodeContainer.cpp",
+    "line": 528,
+    "target_type": "TiXmlElement"
+  },
+  "routes": [
+    {
+      "id": "scummvm-0009-route-0001",
+      "allocated_type": "TiXmlText",
+      "source_path": "engines/hpl1/engine/impl/tinyXML/tinyxml.cpp",
+      "source_line": 1074,
+      "path_evidence": "results/scummvm/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "The incompatible route is blocked by a demonstrated type invariant: the sink at AINodeContainer.cpp:528 passes a concrete TiXmlElement temporary to InsertEndChild, whose return value is addThis.Clone() (tinyxml.cpp:151). Virtual dispatch resolves Clone to TiXmlElement::Clone, which allocates only TiXmlElement (tinyxml.cpp:655). The TiXmlText allocation at tinyxml.cpp:1074 is produced by TiXmlText::Clone, selectable only if the argument is a TiXmlText; SaveToFile never passes any node type other than TiXmlElement (lines 524, 528, 534), and the Clone override set is closed (tinyxml.h:643) with no TiXmlElement subclass. Therefore the incompatible allocation and the cast can never occur together.",
+      "evidence": [
+        {
+          "claim": "The cast at line 528 consumes InsertEndChild(TiXmlElement(\"Node\")); the sole argument is a prvalue of concrete type TiXmlElement.",
+          "kind": "source",
+          "line": 528,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/hpl1/engine/ai/AINodeContainer.cpp"
+        },
+        {
+          "claim": "InsertEndChild returns addThis.Clone() (line 151), so the returned node's dynamic type equals the argument's dynamic type; only a DOCUMENT-typed argument (returns 0) or a failed clone takes a different path.",
+          "kind": "source",
+          "line": 151,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/hpl1/engine/impl/tinyXML/tinyxml.cpp"
+        },
+        {
+          "claim": "TiXmlElement::Clone (declared virtual at tinyxml.h:1016) allocates only new TiXmlElement at line 655, so the virtual dispatch for the TiXmlElement argument cannot produce a TiXmlText.",
+          "kind": "source",
+          "line": 655,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/hpl1/engine/impl/tinyXML/tinyxml.cpp"
+        },
+        {
+          "claim": "TiXmlText::Clone (declared at tinyxml.h:1143) allocates TiXmlText at line 1074, reachable only when the InsertEndChild argument is a TiXmlText; SaveToFile passes only TiXmlElement temporaries (lines 524, 528, 534).",
+          "kind": "source",
+          "line": 1074,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/hpl1/engine/impl/tinyXML/tinyxml.cpp"
+        },
+        {
+          "claim": "Clone is a closed virtual family: only TiXmlElement, TiXmlComment, TiXmlText, TiXmlDeclaration, TiXmlUnknown and TiXmlDocument override it; no subclass of TiXmlElement exists that could return a TiXmlText.",
+          "kind": "source",
+          "line": 643,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/hpl1/engine/impl/tinyXML/tinyxml.h"
+        }
+      ]
+    }
+  ],
+  "finished": true,
+  "candidate_label": "blocked",
+  "summary": "Candidate scummvm-0009 has a single incompatible route: the TiXmlText allocation in TiXmlText::Clone (engines/hpl1/engine/impl/tinyXML/tinyxml.cpp:1074) allegedly reaching the static_cast<TiXmlElement*> on the result of InsertEndChild at engines/hpl1/engine/ai/AINodeContainer.cpp:528. This route is blocked by a type invariant. InsertEndChild returns addThis.Clone() (tinyxml.cpp:151), so the returned node's dynamic type always equals the argument's dynamic type. At the sink the argument is a prvalue of concrete type TiXmlElement (lines 524, 528, 534 — SaveToFile never passes any other node type), so virtual Clone dispatch resolves to TiXmlElement::Clone, which allocates only TiXmlElement (tinyxml.cpp:655). The Clone virtual family is closed (tinyxml.h:643 pure virtual; overridden only by TiXmlElement, TiXmlComment, TiXmlText, TiXmlDeclaration, TiXmlUnknown, TiXmlDocument), with no TiXmlElement subclass that could yield a TiXmlText. The CodeQL flow is a polymorphic-summary artifact: the return edge of InsertEndChild is parameterized by any Clone implementation, but at this call site only TiXmlElement::Clone is selectable. No runtime confirmation was needed since the route is blocked by source-level invariant; no runtime artifacts were produced."
+}

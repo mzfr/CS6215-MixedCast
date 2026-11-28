@@ -1,0 +1,159 @@
+{
+  "version": 1,
+  "candidate_id": "chakracore-0121",
+  "sink": {
+    "path": "lib/Parser/ptree.cpp",
+    "line": 190,
+    "target_type": "ParseNodeReturn"
+  },
+  "routes": [
+    {
+      "id": "chakracore-0121-route-0001",
+      "allocated_type": "ParseNodeUni",
+      "source_path": "lib/Parser/Parse.cpp",
+      "source_line": 891,
+      "path_evidence": "results/chakracore/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Invariant: AsParseNodeReturn is only invoked under a nop==knopReturn dispatch (ByteCodeEmitter.cpp:12106-12109, ByteCodeGenerator.cpp:389-392, pnodewalk.h:487-489, Parse.cpp:12855-12858 and 14311-14316, AsmJs.cpp:792-797, AsmJsByteCodeGenerator.cpp:401 and 737, AsmJsModule.cpp:464-465), and every knopReturn node is allocated as ParseNodeReturn via CreateNodeForOpT<knopReturn> -> StaticCreateNodeT (Parse.cpp:832-838; creation sites Parse.cpp:7308, 11102, 12857). CreateUniNode (Parse.cpp:887-894) is only called with unary/object nops, and no code assigns nop = knopReturn to an existing node, so a ParseNodeUni can never reach the ParseNodeReturn cast.",
+      "evidence": [
+        {
+          "claim": "CreateNodeForOpT<knopReturn> allocates knopReturn nodes via StaticCreateNodeT, which Anews exactly OpCodeTrait<knopReturn>::ParseNodeType = ParseNodeReturn, so a knopReturn node is never a ParseNodeUni",
+          "kind": "source",
+          "line": 835,
+          "path": "sources/ChakraCore-codeql-2024/lib/Parser/Parse.cpp"
+        },
+        {
+          "claim": "All callers of AsParseNodeReturn are guarded by a nop==knopReturn switch case immediately preceding the cast (case knopReturn in EmitStatement), so an incompatible allocation cannot reach the cast",
+          "kind": "source",
+          "line": 12109,
+          "path": "sources/ChakraCore-codeql-2024/lib/Runtime/ByteCode/ByteCodeEmitter.cpp"
+        },
+        {
+          "claim": "CreateUniNode call sites pass only knopObject, knopComputedName, knopEllipsis, unary-expression nops, knopThrow, and knopIncPost/knopDecPost, never knopReturn; no code assigns nop = knopReturn to an existing node",
+          "kind": "source",
+          "line": 9012,
+          "path": "sources/ChakraCore-codeql-2024/lib/Parser/Parse.cpp"
+        }
+      ]
+    },
+    {
+      "id": "chakracore-0121-route-0002",
+      "allocated_type": "ParseNodeBin",
+      "source_path": "lib/Parser/Parse.cpp",
+      "source_line": 900,
+      "path_evidence": "results/chakracore/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Invariant: AsParseNodeReturn is only reached through nop==knopReturn dispatch (ByteCodeEmitter.cpp:12106-12109, ByteCodeGenerator.cpp:389-392, pnodewalk.h:487-489, Parse.cpp:12855-12858, Parse.cpp:14311-14316, AsmJs.cpp:792-797, AsmJsByteCodeGenerator.cpp:401/737, AsmJsModule.cpp:464-465). All knopReturn nodes are allocated as ParseNodeReturn (Parse.cpp:832-838, creation sites 7308/11102/12857); ParseNodeBin (Parse.cpp:900) is only created for binary-expression nops and nothing retags a node to knopReturn, so a ParseNodeBin can never reach the cast.",
+      "evidence": [
+        {
+          "claim": "Every knopReturn node is allocated as ParseNodeReturn via CreateNodeForOpT<knopReturn> -> StaticCreateNodeT, which Anews exactly OpCodeTrait<knopReturn>::ParseNodeType; ParseNodeBin is only produced by StaticCreateBinNode/CreateBinNode for binary-expression nops",
+          "kind": "source",
+          "line": 835,
+          "path": "sources/ChakraCore-codeql-2024/lib/Parser/Parse.cpp"
+        },
+        {
+          "claim": "The AsParseNodeReturn call in CopyPnode is inside case knopReturn of the nop switch, and the copy node is created with CreateNodeForOpT<knopReturn> (a real ParseNodeReturn), so no ParseNodeBin is ever cast",
+          "kind": "source",
+          "line": 12857,
+          "path": "sources/ChakraCore-codeql-2024/lib/Parser/Parse.cpp"
+        },
+        {
+          "claim": "No code assigns nop = knopReturn to an existing node; grep shows nop rewrites only to knopProg, knopDot, knopYieldStar, knopYieldLeaf, and knopArrayPattern",
+          "kind": "source",
+          "line": 13033,
+          "path": "sources/ChakraCore-codeql-2024/lib/Parser/Parse.cpp"
+        }
+      ]
+    },
+    {
+      "id": "chakracore-0121-route-0003",
+      "allocated_type": "ParseNodeCall",
+      "source_path": "lib/Parser/Parse.cpp",
+      "source_line": 1175,
+      "path_evidence": "results/chakracore/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Invariant: AsParseNodeReturn is only reached under nop==knopReturn dispatch (ByteCodeEmitter.cpp:12106-12109, ByteCodeGenerator.cpp:389-392, pnodewalk.h:487-489, Parse.cpp:12855-12858, Parse.cpp:14311-14316, AsmJs.cpp:792-797, AsmJsByteCodeGenerator.cpp:401/737, AsmJsModule.cpp:464-465). All knopReturn nodes are allocated as ParseNodeReturn (Parse.cpp:832-838, creation sites 7308/11102/12857); ParseNodeCall (Parse.cpp:1175) is only created for call-expression nops (knopCall, knopNew, knopImport, super calls) and nothing retags a node to knopReturn, so a ParseNodeCall can never reach the cast.",
+      "evidence": [
+        {
+          "claim": "Every knopReturn node is allocated as ParseNodeReturn via CreateNodeForOpT<knopReturn> -> StaticCreateNodeT, which Anews exactly OpCodeTrait<knopReturn>::ParseNodeType = ParseNodeReturn; ParseNodeCall is created only by CreateCallNode for call-expression nops",
+          "kind": "source",
+          "line": 835,
+          "path": "sources/ChakraCore-codeql-2024/lib/Parser/Parse.cpp"
+        },
+        {
+          "claim": "The AsParseNodeReturn call in the AST dumper is inside case knopReturn of the nop switch, so only nodes whose nop is knopReturn reach the cast",
+          "kind": "source",
+          "line": 14312,
+          "path": "sources/ChakraCore-codeql-2024/lib/Parser/Parse.cpp"
+        },
+        {
+          "claim": "No code assigns nop = knopReturn to an existing node; the only nop rewrites set knopProg, knopDot, knopYieldStar, knopYieldLeaf, and knopArrayPattern",
+          "kind": "source",
+          "line": 13033,
+          "path": "sources/ChakraCore-codeql-2024/lib/Parser/Parse.cpp"
+        }
+      ]
+    },
+    {
+      "id": "chakracore-0121-route-0004",
+      "allocated_type": "ParseNodeModule",
+      "source_path": "lib/Parser/Parse.h",
+      "source_line": 371,
+      "path_evidence": "results/chakracore/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Invariant: the template Anew at Parse.h:371 always allocates OpCodeTrait<nop>::ParseNodeType. For the confusion to occur, a node allocated here would have to be a ParseNodeProg/ParseNodeModule yet be passed to AsParseNodeReturn; but AsParseNodeReturn is only called under nop==knopReturn dispatch and knopProg/knopModule nodes are never retagged (the only nop rewrites are knopProg at Parse.cpp:1125, knopDot, knopYieldStar/knopYieldLeaf, knopArrayPattern). Prog/Module nodes are allocated as ParseNodeProg/ParseNodeModule via CreateNodeForOpT<knopProg>/<knopModule> (Parse.cpp:1118/1129) and reach AsParseNodeProg/AsParseNodeModule, not AsParseNodeReturn. Route is blocked.",
+      "evidence": [
+        {
+          "claim": "The shared allocation site is StaticCreateNodeT<nop>, which Anews exactly typename OpCodeTrait<nop>::ParseNodeType, so instantiating it with knopReturn allocates ParseNodeReturn itself, the very type the sink casts to",
+          "kind": "source",
+          "line": 371,
+          "path": "sources/ChakraCore-codeql-2024/lib/Parser/Parse.h"
+        },
+        {
+          "claim": "knopReturn nodes are only created through this exact template path via CreateNodeForOpT<knopReturn> at the return-statement parse sites, so the template allocation and the cast target type always coincide",
+          "kind": "source",
+          "line": 11102,
+          "path": "sources/ChakraCore-codeql-2024/lib/Parser/Parse.cpp"
+        },
+        {
+          "claim": "The only direct StaticCreateNodeT instantiations outside CreateNodeForOpT/CreateAllowDeferNodeForOpT use knopFor (ParseNodeFor), never knopReturn or any op reaching AsParseNodeReturn",
+          "kind": "source",
+          "line": 4015,
+          "path": "sources/ChakraCore-codeql-2024/lib/Runtime/ByteCode/ByteCodeGenerator.cpp"
+        }
+      ]
+    },
+    {
+      "id": "chakracore-0121-route-0005",
+      "allocated_type": "ParseNodeProg",
+      "source_path": "lib/Parser/Parse.h",
+      "source_line": 371,
+      "path_evidence": "results/chakracore/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Invariant: the template Anew at Parse.h:371 always allocates OpCodeTrait<nop>::ParseNodeType. A ParseNodeProg is created only for knopProg (Parse.cpp:1129) and a ParseNodeModule for knopModule (Parse.cpp:1118); AsParseNodeReturn is only reached under nop==knopReturn dispatch (ByteCodeEmitter.cpp:12106-12109, ByteCodeGenerator.cpp:389-392, pnodewalk.h:487-489, Parse.cpp:12855-12858, Parse.cpp:14311-14316, AsmJs.cpp:792-797, AsmJsByteCodeGenerator.cpp:401/737, AsmJsModule.cpp:464-465), and nothing retags a node to knopReturn (only nop rewrites are knopProg, knopDot, knopYieldStar, knopYieldLeaf, knopArrayPattern). A knopReturn node is itself allocated by this template as ParseNodeReturn, which is the compatible case. Route is blocked.",
+      "evidence": [
+        {
+          "claim": "The shared allocation site is StaticCreateNodeT<nop>, which Anews exactly typename OpCodeTrait<nop>::ParseNodeType, so instantiating it with knopReturn allocates ParseNodeReturn itself, the very type the sink casts to",
+          "kind": "source",
+          "line": 371,
+          "path": "sources/ChakraCore-codeql-2024/lib/Parser/Parse.h"
+        },
+        {
+          "claim": "knopReturn nodes are only created through this exact template path via CreateNodeForOpT<knopReturn> at the return-statement parse sites, so the template allocation and the cast target type always coincide",
+          "kind": "source",
+          "line": 7308,
+          "path": "sources/ChakraCore-codeql-2024/lib/Parser/Parse.cpp"
+        },
+        {
+          "claim": "Every AsParseNodeReturn call site is guarded by a nop==knopReturn switch case or explicit check, e.g. the pnodewalk dispatch, so a knopProg node allocated via the template can never reach the cast",
+          "kind": "source",
+          "line": 489,
+          "path": "sources/ChakraCore-codeql-2024/lib/Parser/pnodewalk.h"
+        }
+      ]
+    }
+  ],
+  "finished": true,
+  "candidate_label": "blocked",
+  "summary": "All 5 incompatible routes blocked. The sink (ptree.cpp:190, AsParseNodeReturn) is only reachable under nop==knopReturn dispatch at every call site (ByteCodeEmitter.cpp:12109, ByteCodeGenerator.cpp:391, pnodewalk.h:489, Parse.cpp:12857/14315, AsmJs paths). All knopReturn nodes are allocated as ParseNodeReturn via CreateNodeForOpT<knopReturn> -> StaticCreateNodeT (Parse.cpp:835, sites 7308/11102/12857); the template at Parse.h:371 allocates exactly OpCodeTrait<nop>::ParseNodeType, so it yields ParseNodeReturn for knopReturn. CreateUniNode/CreateBinNode/CreateCallNode are never invoked with knopReturn, and no code retags a node's nop to knopReturn. Hence an incompatible allocation can never co-occur with the cast; official CodeQL suppression is sound here."
+}

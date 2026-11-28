@@ -1,0 +1,49 @@
+{
+  "version": 1,
+  "candidate_id": "scummvm-0050",
+  "sink": {
+    "path": "engines/hpl1/engine/impl/MeshLoaderColladaLoader.cpp",
+    "line": 622,
+    "target_type": "TiXmlText"
+  },
+  "routes": [
+    {
+      "id": "scummvm-0050-route-0001",
+      "allocated_type": "TiXmlElement",
+      "source_path": "engines/hpl1/engine/impl/tinyXML/tinyxml.cpp",
+      "source_line": 655,
+      "path_evidence": "results/scummvm/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "The TiXmlElement allocation in TiXmlElement::Clone (tinyxml.cpp:655) reaches the TiXmlText downcast at MeshLoaderColladaLoader.cpp:622 only through the virtual call addThis.Clone() inside TiXmlNode::InsertEndChild. At that sink, InsertEndChild is invoked exclusively via the CreateXMLTextChild macro (MeshLoaderColladaLoader.cpp:288) with a TiXmlText prvalue argument (line 622: TiXmlText(\\\"Data\\\")), so the virtual dispatch resolves to TiXmlText::Clone (tinyxml.cpp:1072-1074). Clone is pure virtual (tinyxml.h:643) and TiXmlText has no conversion to TiXmlElement, so the TiXmlElement::Clone allocation can never be the object returned by InsertEndChild at this cast. The demonstrated type invariant blocks the route; the allocation is a spurious polymorphic fallback considered by the mixed-source query.",
+      "evidence": [
+        {
+          "claim": "The cast at line 622 is created solely by the macro CreateXMLTextChild(parent, name) = static_cast<TiXmlText *>(parent->InsertEndChild(TiXmlText(name))), whose argument expression is always a TiXmlText prvalue.",
+          "kind": "source",
+          "line": 288,
+          "path": "agent/runs/final-corrected-497-glm/workspaces/scummvm-0050/scummvm-src/engines/hpl1/engine/impl/MeshLoaderColladaLoader.cpp"
+        },
+        {
+          "claim": "InsertEndChild allocates via the virtual call addThis.Clone() on a const TiXmlNode&; it does not itself construct a TiXmlElement.",
+          "kind": "source",
+          "line": 151,
+          "path": "agent/runs/final-corrected-497-glm/workspaces/scummvm-0050/scummvm-src/engines/hpl1/engine/impl/tinyXML/tinyxml.cpp"
+        },
+        {
+          "claim": "Clone() is a pure virtual member of TiXmlNode, so the allocation at TiXmlElement::Clone (tinyxml.cpp:655) is reached only when the dynamic type of addThis is TiXmlElement.",
+          "kind": "source",
+          "line": 643,
+          "path": "agent/runs/final-corrected-497-glm/workspaces/scummvm-0050/scummvm-src/engines/hpl1/engine/impl/tinyXML/tinyxml.h"
+        },
+        {
+          "claim": "At the sink, InsertEndChild is invoked on the temporary TiXmlText(\"Data\"), so the virtual dispatch of Clone() resolves to TiXmlText::Clone (tinyxml.cpp:1072-1074), never to TiXmlElement::Clone; TiXmlText has no implicit conversion to TiXmlElement.",
+          "kind": "source",
+          "line": 622,
+          "path": "agent/runs/final-corrected-497-glm/workspaces/scummvm-0050/scummvm-src/engines/hpl1/engine/impl/MeshLoaderColladaLoader.cpp"
+        }
+      ]
+    }
+  ],
+  "finished": true,
+  "candidate_label": "blocked",
+  "summary": "scummvm-0050: the sole incompatible route (TiXmlElement allocated in TiXmlElement::Clone, tinyxml.cpp:655, flowing to the TiXmlText* downcast at MeshLoaderColladaLoader.cpp:622) is blocked. The cast exists only inside the CreateXMLTextChild macro (MeshLoaderColladaLoader.cpp:288), which always passes a TiXmlText prvalue to TiXmlNode::InsertEndChild; the allocation there happens via the virtual call addThis.Clone() (tinyxml.cpp:151), which with a TiXmlText dynamic type dispatches to TiXmlText::Clone (tinyxml.cpp:1072-1074). Clone is pure virtual (tinyxml.h:643) and TiXmlText has no conversion to TiXmlElement, so the TiXmlElement allocation is an unreachable polymorphic fallback and the downcast is always well-typed. No runtime harness was needed; the blocking invariant is a static type-level fact."
+}

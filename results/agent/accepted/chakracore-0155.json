@@ -1,0 +1,223 @@
+{
+  "version": 1,
+  "candidate_id": "chakracore-0155",
+  "sink": {
+    "path": "lib/Runtime/Library/JavascriptArray.cpp",
+    "line": 1819,
+    "target_type": "JavascriptNativeFloatArray"
+  },
+  "routes": [
+    {
+      "id": "chakracore-0155-route-0001",
+      "allocated_type": "JavascriptNativeIntArray",
+      "source_path": "lib/Runtime/Library/JavascriptArray.inl",
+      "source_line": 197,
+      "path_evidence": "results/chakracore/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Route allocates a genuine JavascriptNativeIntArray (JavascriptArray::New template with className=JavascriptNativeIntArray). The helper ToNativeFloatArray is reached only through the JIT-lowered site guarded by a runtime vtable compare against VtableJavascriptNativeIntArray (Lower.cpp:15454, sole call site :15470), so the pointer always denotes a NativeIntArray there. But the helper itself mutates the object in place before the cast: type set to NativeFloatArray (JavascriptArray.cpp:1784/1804) and vtable set to JavascriptNativeFloatArray (:1810/:1815). At line 1819 the cast therefore applies to an object whose runtime vtable is already JavascriptNativeFloatArray; the allocation-type mismatch is the intended in-place conversion pattern, not type confusion.",
+      "evidence": [
+        {
+          "claim": "The only caller of JavascriptNativeIntArray::ToNativeFloatArray is the JIT helper call site emitted in Lowerer::LowerArraySetElementFastPath, so the argument is always an object whose vtable the generated code just checked.",
+          "kind": "source",
+          "line": 15470,
+          "path": "sources/ChakraCore-codeql-2024/lib/Backend/Lower.cpp"
+        },
+        {
+          "claim": "Before the IntArr_ToNativeFloatArray helper call is emitted, the generated code compares the object's vtable against VtableValue::VtableJavascriptNativeIntArray and branches to isNotArrayLabel on mismatch, so only objects with the JavascriptNativeIntArray vtable reach the helper.",
+          "kind": "source",
+          "line": 15454,
+          "path": "sources/ChakraCore-codeql-2024/lib/Backend/Lower.cpp"
+        },
+        {
+          "claim": "Inside ToNativeFloatArray the int array is converted in place: its vtable is explicitly set to JavascriptNativeFloatArray (or CrossSiteObject<JavascriptNativeFloatArray>) immediately before the cast at line 1819, so a genuine JavascriptNativeIntArray allocation reaches the cast already re-typed as a float array.",
+          "kind": "source",
+          "line": 1815,
+          "path": "sources/ChakraCore-codeql-2024/lib/Runtime/Library/JavascriptArray.cpp"
+        },
+        {
+          "claim": "The dynamic type of the array is set to NativeFloatArray (type id TypeIds_NativeFloatArray) before the cast, completing the in-place conversion that makes the downcast at line 1819 type-correct at runtime.",
+          "kind": "source",
+          "line": 1804,
+          "path": "sources/ChakraCore-codeql-2024/lib/Runtime/Library/JavascriptArray.cpp"
+        }
+      ]
+    },
+    {
+      "id": "chakracore-0155-route-0002",
+      "allocated_type": "JavascriptNativeIntArray",
+      "source_path": "lib/Runtime/Library/JavascriptArray.inl",
+      "source_line": 206,
+      "path_evidence": "results/chakracore/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Same pattern as route-0001: the allocation at JavascriptArray.inl:206 instantiates the template with className=JavascriptNativeIntArray. The sole path into the cast is the JIT helper site guarded by a runtime vtable check for JavascriptNativeIntArray (Lower.cpp:15428/:15454/:15470), and the helper performs an in-place type/vtable conversion to JavascriptNativeFloatArray (JavascriptArray.cpp:1784/1804/:1810/:1815) before casting. The allocation type and cast target differ only because of the documented in-place conversion; no incompatible object with an unconverted IntArray vtable is ever cast, so the route cannot produce type confusion.",
+      "evidence": [
+        {
+          "claim": "The only caller of JavascriptNativeIntArray::ToNativeFloatArray is the JIT helper call site emitted at Lower.cpp:15470, after the generated code compared the object's vtable against VtableValue::VtableJavascriptNativeIntArray at line 15454.",
+          "kind": "source",
+          "line": 15470,
+          "path": "sources/ChakraCore-codeql-2024/lib/Backend/Lower.cpp"
+        },
+        {
+          "claim": "Inside ToNativeFloatArray the object's vtable is explicitly set to JavascriptNativeFloatArray (or CrossSiteObject<JavascriptNativeFloatArray>) at lines 1810/1815 immediately before the cast at line 1819, so the cast applies to an object already re-vtabled as a float array.",
+          "kind": "source",
+          "line": 1815,
+          "path": "sources/ChakraCore-codeql-2024/lib/Runtime/Library/JavascriptArray.cpp"
+        },
+        {
+          "claim": "The helper path is entered only when the JIT expected a likely native float array and the object failed the float-vtable compare but matched the native-int-array vtable (forceFloat && baseValueType.IsLikelyNativeFloatArray() at line 15428).",
+          "kind": "source",
+          "line": 15428,
+          "path": "sources/ChakraCore-codeql-2024/lib/Backend/Lower.cpp"
+        }
+      ]
+    },
+    {
+      "id": "chakracore-0155-route-0003",
+      "allocated_type": "HeapArgumentsObject",
+      "source_path": "lib/Runtime/Library/JavascriptLibrary.cpp",
+      "source_line": 5916,
+      "path_evidence": "results/chakracore/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "A HeapArgumentsObject allocated at JavascriptLibrary.cpp:5916 cannot reach the cast: the sole caller of ToNativeFloatArray is the JIT helper site (Lower.cpp:15470), and the lowering emits a hard runtime vtable compare against VtableJavascriptNativeIntArray immediately before the call (Lower.cpp:15454), branching away on mismatch. A HeapArgumentsObject has a different vtable and a different DynamicType (not an array type), so it is rejected before the helper and the cast at JavascriptArray.cpp:1819 can never receive this allocation.",
+      "evidence": [
+        {
+          "claim": "CreateHeapArguments allocates a HeapArgumentsObject via RecyclerNewPlusZ, an arguments object that is never a JavascriptNativeIntArray.",
+          "kind": "source",
+          "line": 5916,
+          "path": "sources/ChakraCore-codeql-2024/lib/Runtime/Library/JavascriptLibrary.cpp"
+        },
+        {
+          "claim": "The generated code compares the candidate array's vtable against VtableValue::VtableJavascriptNativeIntArray and branches to isNotArrayLabel on mismatch, so an object whose vtable is not JavascriptNativeIntArray's cannot be passed to the IntArr_ToNativeFloatArray helper emitted at line 15470.",
+          "kind": "source",
+          "line": 15454,
+          "path": "sources/ChakraCore-codeql-2024/lib/Backend/Lower.cpp"
+        },
+        {
+          "claim": "Lower.cpp:15470 is the only call site of JavascriptNativeIntArray::ToNativeFloatArray in the tree (helper list entry at JnHelperMethodList.h:325 only names the same function), so no other path can deliver a HeapArgumentsObject to the cast.",
+          "kind": "source",
+          "line": 15470,
+          "path": "sources/ChakraCore-codeql-2024/lib/Backend/Lower.cpp"
+        }
+      ]
+    },
+    {
+      "id": "chakracore-0155-route-0004",
+      "allocated_type": "JavascriptExternalFunction",
+      "source_path": "lib/Runtime/Library/JavascriptLibrary.cpp",
+      "source_line": 6702,
+      "path_evidence": "results/chakracore/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "A JavascriptExternalFunction allocated at JavascriptLibrary.cpp:6702 cannot be the argument of the cast: ToNativeFloatArray has exactly one caller, the JIT helper site (Lower.cpp:15470), which is guarded by a vtable equality check against VtableJavascriptNativeIntArray (Lower.cpp:15454) and only emitted on array-typed value flow (Lower.cpp:15428). A function object has a disjoint vtable and is never classified as a native array, so it is excluded before the helper is invoked and never reaches JavascriptArray.cpp:1819.",
+      "evidence": [
+        {
+          "claim": "CreateWrappedExternalFunction allocates a JavascriptExternalFunction via RecyclerNew, a function object that is never a JavascriptNativeIntArray.",
+          "kind": "source",
+          "line": 6702,
+          "path": "sources/ChakraCore-codeql-2024/lib/Runtime/Library/JavascriptLibrary.cpp"
+        },
+        {
+          "claim": "The JIT lowering passes an object to the IntArr_ToNativeFloatArray helper only after a runtime vtable compare against VtableValue::VtableJavascriptNativeIntArray succeeds; mismatching objects branch to isNotArrayLabel instead of the helper call at line 15470.",
+          "kind": "source",
+          "line": 15454,
+          "path": "sources/ChakraCore-codeql-2024/lib/Backend/Lower.cpp"
+        },
+        {
+          "claim": "The helper path is emitted only for values whose baseValueType the JIT already classified as a likely native float/int array (line 15428), which a JavascriptExternalFunction value never satisfies.",
+          "kind": "source",
+          "line": 15428,
+          "path": "sources/ChakraCore-codeql-2024/lib/Backend/Lower.cpp"
+        }
+      ]
+    },
+    {
+      "id": "chakracore-0155-route-0005",
+      "allocated_type": "JavascriptNumberObject",
+      "source_path": "lib/Runtime/Library/JavascriptLibrary.cpp",
+      "source_line": 7046,
+      "path_evidence": "results/chakracore/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "A JavascriptNumberObject allocated at JavascriptLibrary.cpp:7046 is excluded by the same runtime guard: the only path into ToNativeFloatArray is the JIT helper call (Lower.cpp:15470) emitted behind a vtable compare against VtableJavascriptNativeIntArray (Lower.cpp:15454) on a value the JIT classified as a likely native float array (Lower.cpp:15428). A number object's vtable and TypeIds_Number type are disjoint from those of a native int array, so it can never pass the guard and the cast at JavascriptArray.cpp:1819 cannot receive this allocation.",
+      "evidence": [
+        {
+          "claim": "CreateNumberObject allocates a JavascriptNumberObject via RecyclerNew, a boxed number object that is never a JavascriptNativeIntArray.",
+          "kind": "source",
+          "line": 7046,
+          "path": "sources/ChakraCore-codeql-2024/lib/Runtime/Library/JavascriptLibrary.cpp"
+        },
+        {
+          "claim": "Objects reach the IntArr_ToNativeFloatArray helper call at Lower.cpp:15470 only if their vtable equals VtableValue::VtableJavascriptNativeIntArray per the compare at line 15454; all other objects branch to isNotArrayLabel.",
+          "kind": "source",
+          "line": 15454,
+          "path": "sources/ChakraCore-codeql-2024/lib/Backend/Lower.cpp"
+        },
+        {
+          "claim": "Lower.cpp:15470 is the sole invocation of JavascriptNativeIntArray::ToNativeFloatArray in the codebase, so no non-JIT path can pass a JavascriptNumberObject into the cast.",
+          "kind": "source",
+          "line": 15470,
+          "path": "sources/ChakraCore-codeql-2024/lib/Backend/Lower.cpp"
+        }
+      ]
+    },
+    {
+      "id": "chakracore-0155-route-0006",
+      "allocated_type": "PropertyString",
+      "source_path": "lib/Runtime/Library/PropertyString.cpp",
+      "source_line": 20,
+      "path_evidence": "results/chakracore/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "A PropertyString allocated at PropertyString.cpp:20 cannot reach the cast: ToNativeFloatArray's only caller is the JIT helper site (Lower.cpp:15470), protected by a vtable equality check against VtableJavascriptNativeIntArray (Lower.cpp:15454) and emitted only for values the JIT classified as likely native float arrays (Lower.cpp:15428). PropertyString has a string vtable and TypeIds_String-like behavior, disjoint from the native int array vtable, so it is rejected before the helper and never cast at JavascriptArray.cpp:1819.",
+      "evidence": [
+        {
+          "claim": "PropertyString::New allocates a PropertyString via RecyclerNewZ, a string subclass that is never a JavascriptNativeIntArray.",
+          "kind": "source",
+          "line": 20,
+          "path": "sources/ChakraCore-codeql-2024/lib/Runtime/Library/PropertyString.cpp"
+        },
+        {
+          "claim": "The JIT lowering only emits the IntArr_ToNativeFloatArray helper call (line 15470) after a successful runtime vtable compare against VtableValue::VtableJavascriptNativeIntArray at line 15454; mismatching objects branch to isNotArrayLabel.",
+          "kind": "source",
+          "line": 15454,
+          "path": "sources/ChakraCore-codeql-2024/lib/Backend/Lower.cpp"
+        },
+        {
+          "claim": "The helper path is reached only under forceFloat && baseValueType.IsLikelyNativeFloatArray() (line 15428), i.e. only on value flow the JIT typed as a native array, which string values never have.",
+          "kind": "source",
+          "line": 15428,
+          "path": "sources/ChakraCore-codeql-2024/lib/Backend/Lower.cpp"
+        }
+      ]
+    },
+    {
+      "id": "chakracore-0155-route-0007",
+      "allocated_type": "SingleCharString",
+      "source_path": "lib/Runtime/Library/SingleCharString.cpp",
+      "source_line": 25,
+      "path_evidence": "results/chakracore/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "A SingleCharString allocated at SingleCharString.cpp:25 is blocked by the same runtime invariant: the sole entry into ToNativeFloatArray is the JIT helper call (Lower.cpp:15470), emitted behind a hard vtable compare against VtableJavascriptNativeIntArray (Lower.cpp:15454) on flow the JIT typed as a likely native float array (Lower.cpp:15428). A SingleCharString's vtable and string type are disjoint from JavascriptNativeIntArray's, so it can never satisfy the guard and the cast at JavascriptArray.cpp:1819 cannot receive this allocation.",
+      "evidence": [
+        {
+          "claim": "SingleCharString::New allocates a SingleCharString via RecyclerNew, a one-character string that is never a JavascriptNativeIntArray.",
+          "kind": "source",
+          "line": 25,
+          "path": "sources/ChakraCore-codeql-2024/lib/Runtime/Library/SingleCharString.cpp"
+        },
+        {
+          "claim": "Objects are passed to the IntArr_ToNativeFloatArray helper call at Lower.cpp:15470 only when their vtable compares equal to VtableValue::VtableJavascriptNativeIntArray (line 15454); all other objects branch to isNotArrayLabel and never reach the helper.",
+          "kind": "source",
+          "line": 15454,
+          "path": "sources/ChakraCore-codeql-2024/lib/Backend/Lower.cpp"
+        },
+        {
+          "claim": "Lower.cpp:15470 is the only call site of JavascriptNativeIntArray::ToNativeFloatArray (JnHelperMethodList.h:325 merely registers the same helper), so no other route can deliver a SingleCharString to the cast.",
+          "kind": "source",
+          "line": 15470,
+          "path": "sources/ChakraCore-codeql-2024/lib/Backend/Lower.cpp"
+        }
+      ]
+    }
+  ],
+  "finished": true,
+  "candidate_label": "blocked",
+  "summary": "All 7 incompatible routes to the cast (JavascriptNativeFloatArray*)intArray at JavascriptNativeIntArray::ToNativeFloatArray (lib/Runtime/Library/JavascriptArray.cpp:1819) are blocked. The helper has exactly one caller: the JIT lowering at lib/Backend/Lower.cpp:15470, emitted only for values the JIT typed as likely native float arrays (:15428) and only after a runtime vtable compare against VtableJavascriptNativeIntArray (:15454) — so non-array allocations (HeapArgumentsObject, JavascriptExternalFunction, JavascriptNumberObject, PropertyString, SingleCharString; routes 0003–0007) can never reach the cast. The two genuine JavascriptNativeIntArray allocation routes (0001–0002, JavascriptArray.inl:197/:206) are the intended in-place conversion pattern: the helper sets the type to NativeFloatArray (:1784/:1804) and swaps the vtable to JavascriptNativeFloatArray (:1810/:1815) immediately before the cast, so the cast operates on an object whose runtime vtable is already JavascriptNativeFloatArray. No runtime confirmation needed since no incompatible execution exists to reproduce."
+}

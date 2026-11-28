@@ -1,0 +1,434 @@
+{
+  "version": 1,
+  "candidate_id": "chakracore-0010",
+  "sink": {
+    "path": "lib/Backend/Opnd.cpp",
+    "line": 235,
+    "target_type": "Simd128ConstOpnd"
+  },
+  "routes": [
+    {
+      "id": "chakracore-0010-route-0001",
+      "allocated_type": "SymOpnd",
+      "source_path": "lib/Backend/Opnd.cpp",
+      "source_line": 678,
+      "path_evidence": "results/chakracore/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "The sink case OpndKindSimd128Const (Opnd.cpp:234-236) only executes for operands whose m_kind equals OpndKindSimd128Const. A SymOpnd allocation gets m_kind = OpndKindSym at creation (Opnd.cpp:686) and no code path ever rewrites m_kind to OpndKindSimd128Const except inside Simd128ConstOpnd::New (Opnd.cpp:1902), which allocates a genuine Simd128ConstOpnd. Cloning copies m_kind unchanged (Opnd.h:151). The invariant kind-tag-implies-dynamic-type therefore prevents a SymOpnd from reaching the cast; official suppression is correct.",
+      "evidence": [
+        {
+          "claim": "SymOpnd::New assigns m_kind = OpndKindSym at allocation, so a SymOpnd never carries OpndKindSimd128Const.",
+          "kind": "source",
+          "line": 686,
+          "path": "sources/ChakraCore-codeql-2024/lib/Backend/Opnd.cpp"
+        },
+        {
+          "claim": "The only assignment of OpndKindSimd128Const to any m_kind is inside Simd128ConstOpnd::New, immediately after JitAnew of exactly Simd128ConstOpnd.",
+          "kind": "source",
+          "line": 1902,
+          "path": "sources/ChakraCore-codeql-2024/lib/Backend/Opnd.cpp"
+        },
+        {
+          "claim": "Simd128ConstOpnd is sealed, so no other dynamic type can legitimately share the OpndKindSimd128Const tag.",
+          "kind": "source",
+          "line": 465,
+          "path": "sources/ChakraCore-codeql-2024/lib/Backend/Opnd.h"
+        },
+        {
+          "claim": "The Opnd copy constructor copies m_kind from the source operand, so cloning preserves the allocation-time kind and cannot retag a SymOpnd.",
+          "kind": "source",
+          "line": 151,
+          "path": "sources/ChakraCore-codeql-2024/lib/Backend/Opnd.h"
+        }
+      ]
+    },
+    {
+      "id": "chakracore-0010-route-0002",
+      "allocated_type": "PropertySymOpnd",
+      "source_path": "lib/Backend/Opnd.cpp",
+      "source_line": 855,
+      "path_evidence": "results/chakracore/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "A PropertySymOpnd allocation gets m_kind = OpndKindSym at creation (Opnd.cpp:868); no code path rewrites m_kind to OpndKindSimd128Const except inside Simd128ConstOpnd::New (Opnd.cpp:1902), which allocates a genuine Simd128ConstOpnd, and the copy ctor preserves the source kind (Opnd.h:151). The kind-tag-implies-dynamic-type invariant blocks this route.",
+      "evidence": [
+        {
+          "claim": "PropertySymOpnd::New assigns m_kind = OpndKindSym at allocation, so it can never carry OpndKindSimd128Const.",
+          "kind": "source",
+          "line": 868,
+          "path": "sources/ChakraCore-codeql-2024/lib/Backend/Opnd.cpp"
+        },
+        {
+          "claim": "The only assignment of OpndKindSimd128Const to any m_kind is inside Simd128ConstOpnd::New, immediately after JitAnew of exactly Simd128ConstOpnd.",
+          "kind": "source",
+          "line": 1902,
+          "path": "sources/ChakraCore-codeql-2024/lib/Backend/Opnd.cpp"
+        },
+        {
+          "claim": "Simd128ConstOpnd is sealed, so no other dynamic type can share the OpndKindSimd128Const tag.",
+          "kind": "source",
+          "line": 465,
+          "path": "sources/ChakraCore-codeql-2024/lib/Backend/Opnd.h"
+        },
+        {
+          "claim": "The Opnd copy constructor copies m_kind from the source operand, so cloning preserves the allocation-time kind and cannot retag a PropertySymOpnd.",
+          "kind": "source",
+          "line": 151,
+          "path": "sources/ChakraCore-codeql-2024/lib/Backend/Opnd.h"
+        }
+      ]
+    },
+    {
+      "id": "chakracore-0010-route-0003",
+      "allocated_type": "RegOpnd",
+      "source_path": "lib/Backend/Opnd.cpp",
+      "source_line": 1148,
+      "path_evidence": "results/chakracore/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "A RegOpnd allocation gets m_kind = OpndKindReg in its constructor (Opnd.cpp:1100) and RegOpnd::New (Opnd.cpp:1148) never writes OpndKindSimd128Const; the only writer of that tag is Simd128ConstOpnd::New (Opnd.cpp:1902). The Free switch also routes OpndKindReg operands to the RegOpnd/ArrayRegOpnd cases, never the Simd128 case. Kind-tag invariant blocks this route.",
+      "evidence": [
+        {
+          "claim": "RegOpnd's constructor assigns m_kind = OpndKindReg, so every RegOpnd allocation carries OpndKindReg, not OpndKindSimd128Const.",
+          "kind": "source",
+          "line": 1100,
+          "path": "sources/ChakraCore-codeql-2024/lib/Backend/Opnd.cpp"
+        },
+        {
+          "claim": "RegOpnd::New uses JitAnew of exactly IR::RegOpnd and the constructor sets the kind; no Simd128 tag is written.",
+          "kind": "source",
+          "line": 1148,
+          "path": "sources/ChakraCore-codeql-2024/lib/Backend/Opnd.cpp"
+        },
+        {
+          "claim": "The only assignment of OpndKindSimd128Const to any m_kind is inside Simd128ConstOpnd::New (allocating a genuine Simd128ConstOpnd).",
+          "kind": "source",
+          "line": 1902,
+          "path": "sources/ChakraCore-codeql-2024/lib/Backend/Opnd.cpp"
+        },
+        {
+          "claim": "The Opnd copy constructor copies m_kind from the source operand, so cloning preserves the allocation-time kind.",
+          "kind": "source",
+          "line": 151,
+          "path": "sources/ChakraCore-codeql-2024/lib/Backend/Opnd.h"
+        }
+      ]
+    },
+    {
+      "id": "chakracore-0010-route-0004",
+      "allocated_type": "RegOpnd",
+      "source_path": "lib/Backend/Opnd.cpp",
+      "source_line": 1162,
+      "path_evidence": "results/chakracore/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "The RegOpnd::CopyInternal allocation (Opnd.cpp:1162) creates a genuine RegOpnd whose constructor sets m_kind = OpndKindReg (Opnd.cpp:1100). It cannot acquire OpndKindSimd128Const: the only writer of that tag is Simd128ConstOpnd::New (Opnd.cpp:1902). Kind-tag invariant blocks this route.",
+      "evidence": [
+        {
+          "claim": "RegOpnd::CopyInternal allocates with JitAnew of exactly IR::RegOpnd; the RegOpnd constructor assigns m_kind = OpndKindReg.",
+          "kind": "source",
+          "line": 1162,
+          "path": "sources/ChakraCore-codeql-2024/lib/Backend/Opnd.cpp"
+        },
+        {
+          "claim": "RegOpnd's constructor assigns m_kind = OpndKindReg for all RegOpnd allocations.",
+          "kind": "source",
+          "line": 1100,
+          "path": "sources/ChakraCore-codeql-2024/lib/Backend/Opnd.cpp"
+        },
+        {
+          "claim": "The only assignment of OpndKindSimd128Const to any m_kind is inside Simd128ConstOpnd::New (allocating a genuine Simd128ConstOpnd).",
+          "kind": "source",
+          "line": 1902,
+          "path": "sources/ChakraCore-codeql-2024/lib/Backend/Opnd.cpp"
+        },
+        {
+          "claim": "The Opnd copy constructor copies m_kind from the source operand, preserving allocation-time kind; it is also guarded by Assert(m_kind == OpndKindReg) at Opnd.cpp:1161.",
+          "kind": "source",
+          "line": 151,
+          "path": "sources/ChakraCore-codeql-2024/lib/Backend/Opnd.h"
+        }
+      ]
+    },
+    {
+      "id": "chakracore-0010-route-0005",
+      "allocated_type": "ArrayRegOpnd",
+      "source_path": "lib/Backend/Opnd.cpp",
+      "source_line": 1403,
+      "path_evidence": "results/chakracore/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "An ArrayRegOpnd allocation (Opnd.cpp:1403) is an ArrayRegOpnd/RegOpnd with m_kind = OpndKindReg (Opnd.cpp:1100). In Opnd::Free the OpndKindReg case handles it explicitly (Opnd.cpp:250-256); it can never take the OpndKindSimd128Const case because only Simd128ConstOpnd::New writes that tag (Opnd.cpp:1902). Kind-tag invariant blocks this route.",
+      "evidence": [
+        {
+          "claim": "ArrayRegOpnd::CopyInternal allocates with JitAnew of exactly ArrayRegOpnd, and the allocation is guarded by Assert(m_kind == OpndKindReg && this->IsArrayRegOpnd()).",
+          "kind": "source",
+          "line": 1418,
+          "path": "sources/ChakraCore-codeql-2024/lib/Backend/Opnd.cpp"
+        },
+        {
+          "claim": "ArrayRegOpnd derives from RegOpnd, whose constructor assigns m_kind = OpndKindReg; the Free switch dispatches OpndKindReg to the RegOpnd/ArrayRegOpnd cases, never the Simd128 case.",
+          "kind": "source",
+          "line": 1100,
+          "path": "sources/ChakraCore-codeql-2024/lib/Backend/Opnd.cpp"
+        },
+        {
+          "claim": "The only assignment of OpndKindSimd128Const to any m_kind is inside Simd128ConstOpnd::New (allocating a genuine Simd128ConstOpnd).",
+          "kind": "source",
+          "line": 1902,
+          "path": "sources/ChakraCore-codeql-2024/lib/Backend/Opnd.cpp"
+        },
+        {
+          "claim": "The Opnd copy constructor copies m_kind from the source operand, preserving allocation-time kind.",
+          "kind": "source",
+          "line": 151,
+          "path": "sources/ChakraCore-codeql-2024/lib/Backend/Opnd.h"
+        }
+      ]
+    },
+    {
+      "id": "chakracore-0010-route-0006",
+      "allocated_type": "IntConstOpnd",
+      "source_path": "lib/Backend/Opnd.cpp",
+      "source_line": 1437,
+      "path_evidence": "results/chakracore/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "An IntConstOpnd allocation gets m_kind = OpndKindIntConst at creation (Opnd.cpp:1440) and takes the OpndKindIntConst case of Opnd::Free (Opnd.cpp:226-229); only Simd128ConstOpnd::New writes OpndKindSimd128Const (Opnd.cpp:1902). Kind-tag invariant blocks this route.",
+      "evidence": [
+        {
+          "claim": "IntConstOpnd::New assigns m_kind = OpndKindIntConst at allocation.",
+          "kind": "source",
+          "line": 1440,
+          "path": "sources/ChakraCore-codeql-2024/lib/Backend/Opnd.cpp"
+        },
+        {
+          "claim": "The only assignment of OpndKindSimd128Const to any m_kind is inside Simd128ConstOpnd::New (allocating a genuine Simd128ConstOpnd).",
+          "kind": "source",
+          "line": 1902,
+          "path": "sources/ChakraCore-codeql-2024/lib/Backend/Opnd.cpp"
+        },
+        {
+          "claim": "Simd128ConstOpnd is sealed, so no other dynamic type can share the OpndKindSimd128Const tag.",
+          "kind": "source",
+          "line": 465,
+          "path": "sources/ChakraCore-codeql-2024/lib/Backend/Opnd.h"
+        },
+        {
+          "claim": "The Opnd copy constructor copies m_kind from the source operand, preserving allocation-time kind.",
+          "kind": "source",
+          "line": 151,
+          "path": "sources/ChakraCore-codeql-2024/lib/Backend/Opnd.h"
+        }
+      ]
+    },
+    {
+      "id": "chakracore-0010-route-0007",
+      "allocated_type": "DiagHelperCallOpnd",
+      "source_path": "lib/Backend/Opnd.cpp",
+      "source_line": 2030,
+      "path_evidence": "results/chakracore/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "A DiagHelperCallOpnd allocation derives from HelperCallOpnd whose constructor sets m_kind = OpndKindHelperCall (Opnd.cpp:1981); Opnd::Free routes that kind to the HelperCallOpnd case (Opnd.cpp:246-248). Only Simd128ConstOpnd::New writes OpndKindSimd128Const (Opnd.cpp:1902). Kind-tag invariant blocks this route.",
+      "evidence": [
+        {
+          "claim": "HelperCallOpnd's constructor assigns this->m_kind = OpndKindHelperCall for all HelperCallOpnd allocations.",
+          "kind": "source",
+          "line": 1981,
+          "path": "sources/ChakraCore-codeql-2024/lib/Backend/Opnd.cpp"
+        },
+        {
+          "claim": "DiagHelperCallOpnd keeps the OpndKindHelperCall tag; FreeInternal asserts m_kind == OpndKindHelperCall && IsDiagHelperCallOpnd(), and Opnd::Free dispatches OpndKindHelperCall through HelperCallOpnd, not the Simd128 case.",
+          "kind": "source",
+          "line": 2040,
+          "path": "sources/ChakraCore-codeql-2024/lib/Backend/Opnd.cpp"
+        },
+        {
+          "claim": "The only assignment of OpndKindSimd128Const to any m_kind is inside Simd128ConstOpnd::New (allocating a genuine Simd128ConstOpnd).",
+          "kind": "source",
+          "line": 1902,
+          "path": "sources/ChakraCore-codeql-2024/lib/Backend/Opnd.cpp"
+        },
+        {
+          "claim": "The Opnd copy constructor copies m_kind from the source operand, preserving allocation-time kind.",
+          "kind": "source",
+          "line": 151,
+          "path": "sources/ChakraCore-codeql-2024/lib/Backend/Opnd.h"
+        }
+      ]
+    },
+    {
+      "id": "chakracore-0010-route-0008",
+      "allocated_type": "AddrOpnd",
+      "source_path": "lib/Backend/Opnd.cpp",
+      "source_line": 2072,
+      "path_evidence": "results/chakracore/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Both AddrOpnd factories set m_kind = OpndKindAddr at allocation (Opnd.cpp:2108, 2158); Opnd::Free routes OpndKindAddr to the AddrOpnd case, never the Simd128 case. Only Simd128ConstOpnd::New writes OpndKindSimd128Const (Opnd.cpp:1902). Kind-tag invariant blocks this route.",
+      "evidence": [
+        {
+          "claim": "AddrOpnd::New (constant-address variant) assigns m_kind = OpndKindAddr at allocation.",
+          "kind": "source",
+          "line": 2108,
+          "path": "sources/ChakraCore-codeql-2024/lib/Backend/Opnd.cpp"
+        },
+        {
+          "claim": "The second AddrOpnd::New overload likewise assigns m_kind = OpndKindAddr.",
+          "kind": "source",
+          "line": 2158,
+          "path": "sources/ChakraCore-codeql-2024/lib/Backend/Opnd.cpp"
+        },
+        {
+          "claim": "The only assignment of OpndKindSimd128Const to any m_kind is inside Simd128ConstOpnd::New (allocating a genuine Simd128ConstOpnd).",
+          "kind": "source",
+          "line": 1902,
+          "path": "sources/ChakraCore-codeql-2024/lib/Backend/Opnd.cpp"
+        },
+        {
+          "claim": "The Opnd copy constructor copies m_kind from the source operand, preserving allocation-time kind.",
+          "kind": "source",
+          "line": 151,
+          "path": "sources/ChakraCore-codeql-2024/lib/Backend/Opnd.h"
+        }
+      ]
+    },
+    {
+      "id": "chakracore-0010-route-0009",
+      "allocated_type": "AddrOpnd",
+      "source_path": "lib/Backend/Opnd.cpp",
+      "source_line": 2118,
+      "path_evidence": "results/chakracore/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "This AddrOpnd allocation gets m_kind = OpndKindAddr at creation (Opnd.cpp:2158); only Simd128ConstOpnd::New ever writes OpndKindSimd128Const (Opnd.cpp:1902) and the copy ctor preserves the source kind (Opnd.h:151). Kind-tag invariant blocks this route.",
+      "evidence": [
+        {
+          "claim": "The second AddrOpnd::New overload assigns m_kind = OpndKindAddr at allocation.",
+          "kind": "source",
+          "line": 2158,
+          "path": "sources/ChakraCore-codeql-2024/lib/Backend/Opnd.cpp"
+        },
+        {
+          "claim": "The only assignment of OpndKindSimd128Const to any m_kind is inside Simd128ConstOpnd::New (allocating a genuine Simd128ConstOpnd).",
+          "kind": "source",
+          "line": 1902,
+          "path": "sources/ChakraCore-codeql-2024/lib/Backend/Opnd.cpp"
+        },
+        {
+          "claim": "Simd128ConstOpnd is sealed, so no other dynamic type can share the OpndKindSimd128Const tag.",
+          "kind": "source",
+          "line": 465,
+          "path": "sources/ChakraCore-codeql-2024/lib/Backend/Opnd.h"
+        },
+        {
+          "claim": "The Opnd copy constructor copies m_kind from the source operand, preserving allocation-time kind.",
+          "kind": "source",
+          "line": 151,
+          "path": "sources/ChakraCore-codeql-2024/lib/Backend/Opnd.h"
+        }
+      ]
+    },
+    {
+      "id": "chakracore-0010-route-0010",
+      "allocated_type": "ListOpnd",
+      "source_path": "lib/Backend/Opnd.cpp",
+      "source_line": 2344,
+      "path_evidence": "results/chakracore/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "A ListOpnd allocation gets m_kind = OpndKindList at creation (Opnd.cpp:2363) and takes the OpndKindList case of Opnd::Free; only Simd128ConstOpnd::New writes OpndKindSimd128Const (Opnd.cpp:1902). Kind-tag invariant blocks this route.",
+      "evidence": [
+        {
+          "claim": "ListOpnd::New assigns m_kind = OpndKindList at allocation.",
+          "kind": "source",
+          "line": 2363,
+          "path": "sources/ChakraCore-codeql-2024/lib/Backend/Opnd.cpp"
+        },
+        {
+          "claim": "The only assignment of OpndKindSimd128Const to any m_kind is inside Simd128ConstOpnd::New (allocating a genuine Simd128ConstOpnd).",
+          "kind": "source",
+          "line": 1902,
+          "path": "sources/ChakraCore-codeql-2024/lib/Backend/Opnd.cpp"
+        },
+        {
+          "claim": "Simd128ConstOpnd is sealed, so no other dynamic type can share the OpndKindSimd128Const tag.",
+          "kind": "source",
+          "line": 465,
+          "path": "sources/ChakraCore-codeql-2024/lib/Backend/Opnd.h"
+        },
+        {
+          "claim": "The Opnd copy constructor copies m_kind from the source operand, preserving allocation-time kind.",
+          "kind": "source",
+          "line": 151,
+          "path": "sources/ChakraCore-codeql-2024/lib/Backend/Opnd.h"
+        }
+      ]
+    },
+    {
+      "id": "chakracore-0010-route-0011",
+      "allocated_type": "IndirOpnd",
+      "source_path": "lib/Backend/Opnd.cpp",
+      "source_line": 2451,
+      "path_evidence": "results/chakracore/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "An IndirOpnd allocation gets m_kind = OpndKindIndir at creation (Opnd.cpp:2460) and takes the OpndKindIndir case of Opnd::Free; only Simd128ConstOpnd::New writes OpndKindSimd128Const (Opnd.cpp:1902). Kind-tag invariant blocks this route.",
+      "evidence": [
+        {
+          "claim": "IndirOpnd::New assigns m_kind = OpndKindIndir at allocation.",
+          "kind": "source",
+          "line": 2460,
+          "path": "sources/ChakraCore-codeql-2024/lib/Backend/Opnd.cpp"
+        },
+        {
+          "claim": "The only assignment of OpndKindSimd128Const to any m_kind is inside Simd128ConstOpnd::New (allocating a genuine Simd128ConstOpnd).",
+          "kind": "source",
+          "line": 1902,
+          "path": "sources/ChakraCore-codeql-2024/lib/Backend/Opnd.cpp"
+        },
+        {
+          "claim": "Simd128ConstOpnd is sealed, so no other dynamic type can share the OpndKindSimd128Const tag.",
+          "kind": "source",
+          "line": 465,
+          "path": "sources/ChakraCore-codeql-2024/lib/Backend/Opnd.h"
+        },
+        {
+          "claim": "The Opnd copy constructor copies m_kind from the source operand, preserving allocation-time kind.",
+          "kind": "source",
+          "line": 151,
+          "path": "sources/ChakraCore-codeql-2024/lib/Backend/Opnd.h"
+        }
+      ]
+    },
+    {
+      "id": "chakracore-0010-route-0012",
+      "allocated_type": "IndirOpnd",
+      "source_path": "lib/Backend/Opnd.cpp",
+      "source_line": 2525,
+      "path_evidence": "results/chakracore/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "This IndirOpnd allocation gets m_kind = OpndKindIndir at creation (Opnd.cpp:2505); only Simd128ConstOpnd::New ever writes OpndKindSimd128Const (Opnd.cpp:1902) and the copy ctor preserves the source kind (Opnd.h:151). Kind-tag invariant blocks this route.",
+      "evidence": [
+        {
+          "claim": "The second IndirOpnd::New overload likewise assigns m_kind = OpndKindIndir at allocation.",
+          "kind": "source",
+          "line": 2505,
+          "path": "sources/ChakraCore-codeql-2024/lib/Backend/Opnd.cpp"
+        },
+        {
+          "claim": "The only assignment of OpndKindSimd128Const to any m_kind is inside Simd128ConstOpnd::New (allocating a genuine Simd128ConstOpnd).",
+          "kind": "source",
+          "line": 1902,
+          "path": "sources/ChakraCore-codeql-2024/lib/Backend/Opnd.cpp"
+        },
+        {
+          "claim": "Simd128ConstOpnd is sealed, so no other dynamic type can share the OpndKindSimd128Const tag.",
+          "kind": "source",
+          "line": 465,
+          "path": "sources/ChakraCore-codeql-2024/lib/Backend/Opnd.h"
+        },
+        {
+          "claim": "The Opnd copy constructor copies m_kind from the source operand, preserving allocation-time kind.",
+          "kind": "source",
+          "line": 151,
+          "path": "sources/ChakraCore-codeql-2024/lib/Backend/Opnd.h"
+        }
+      ]
+    }
+  ],
+  "finished": true,
+  "candidate_label": "blocked",
+  "summary": "All 12 incompatible routes are blocked by the kind-tag invariant: Opnd::Free (lib/Backend/Opnd.cpp:224-236) casts to Simd128ConstOpnd only when m_kind == OpndKindSimd128Const, and that tag is written exactly once in the codebase, inside Simd128ConstOpnd::New (Opnd.cpp:1902) immediately after allocating a genuine Simd128ConstOpnd. Simd128ConstOpnd is sealed (Opnd.h:465) and the Opnd copy constructor copies m_kind unchanged (Opnd.h:151), so no SymOpnd, PropertySymOpnd, RegOpnd, ArrayRegOpnd, IntConstOpnd, DiagHelperCallOpnd, AddrOpnd, ListOpnd, or IndirOpnd allocation can ever reach the cast. This is a CodeQL false positive; no dynamic confirmation was needed because a source-level invariant excludes the incompatible types entirely."
+}

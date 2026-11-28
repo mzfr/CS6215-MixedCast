@@ -1,0 +1,43 @@
+{
+  "version": 1,
+  "candidate_id": "scummvm-0075",
+  "sink": {
+    "path": "engines/hpl1/engine/impl/MeshLoaderMSH.cpp",
+    "line": 289,
+    "target_type": "TiXmlElement"
+  },
+  "routes": [
+    {
+      "id": "scummvm-0075-route-0001",
+      "allocated_type": "TiXmlText",
+      "source_path": "engines/hpl1/engine/impl/tinyXML/tinyxml.cpp",
+      "source_line": 1074,
+      "path_evidence": "results/scummvm/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "InsertEndChild returns a clone of its own argument. In SaveFloatData (MeshLoaderMSH.cpp:288-289) the argument is the stack-local TiXmlElement XmlData, whose dynamic type is exactly TiXmlElement, so the virtual call addThis.Clone() dispatches to TiXmlElement::Clone (tinyxml.cpp:655, the compatible allocation). The incompatible TiXmlText allocation at tinyxml.cpp:1074 lives in TiXmlText::Clone, which would require the InsertEndChild argument's dynamic type to be TiXmlText — impossible for the concrete stack local at this sink. The value returned to the static_cast at line 289 is therefore always a TiXmlElement; the argument-identity invariant blocks the incompatible allocation and the cast from occurring together.",
+      "evidence": [
+        {
+          "claim": "TiXmlNode::InsertEndChild(const TiXmlNode &addThis) clones its argument and returns that clone: `TiXmlNode *node = addThis.Clone(); ... return LinkEndChild(node);`",
+          "kind": "source",
+          "line": 145,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/hpl1/engine/impl/tinyXML/tinyxml.cpp"
+        },
+        {
+          "claim": "At the sink, the argument to InsertEndChild is the stack-local TiXmlElement XmlData declared at line 288, so addThis.Clone() dispatches to TiXmlElement::Clone, which allocates TiXmlElement (tinyxml.cpp:655), not TiXmlText.",
+          "kind": "source",
+          "line": 289,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/hpl1/engine/impl/MeshLoaderMSH.cpp"
+        },
+        {
+          "claim": "The incompatible TiXmlText allocation is inside TiXmlText::Clone; Clone reaches InsertEndChild's return value only via the argument's virtual dispatch, and the argument at this sink is a concrete stack TiXmlElement, so a TiXmlText node can never be the value returned to line 289.",
+          "kind": "source",
+          "line": 1074,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/hpl1/engine/impl/tinyXML/tinyxml.cpp"
+        }
+      ]
+    }
+  ],
+  "finished": true,
+  "candidate_label": "blocked",
+  "summary": "Single incompatible route blocked: the static_cast<TiXmlElement*>(apRoot->InsertEndChild(XmlData)) at MeshLoaderMSH.cpp:289 can only receive a clone of its own argument, the stack-local TiXmlElement XmlData (dynamic type TiXmlElement), which dispatches to TiXmlElement::Clone (tinyxml.cpp:655). The incompatible TiXmlText allocation (TiXmlText::Clone, tinyxml.cpp:1074) can never reach this cast. No dynamic confirmation needed since the invariant is structural."
+}

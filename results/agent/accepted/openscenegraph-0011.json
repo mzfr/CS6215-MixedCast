@@ -1,0 +1,319 @@
+{
+  "version": 1,
+  "candidate_id": "openscenegraph-0011",
+  "sink": {
+    "path": "src/osg/NodeVisitor.cpp",
+    "line": 147,
+    "target_type": "Transform"
+  },
+  "routes": [
+    {
+      "id": "openscenegraph-0011-route-0001",
+      "allocated_type": "Geode",
+      "source_path": "src/osgPlugins/3ds/ReaderWriter3DS.cpp",
+      "source_line": 474,
+      "path_evidence": "results/openscenegraph/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Visitor dispatch invariant blocks this route: osg::Geode::accept (META_Node in include/osg/Node:66) calls nv.apply(*this) with static type Geode&, which binds to NodeVisitor::apply(Geode&) and upcasts Geode->Group along the true inheritance chain (include/osg/Geode:27). apply(Camera&) (sink NodeVisitor.cpp:147) is reachable only via Camera::accept or a call with static Camera&; Geode is not a Transform (Camera is, include/osg/Camera:44), so a 3DS-plugin Geode can never reach the Transform& cast. No intermediate downcast of the Geode to Camera&/Transform& exists in the flow.",
+      "evidence": [
+        {
+          "claim": "META_Node's accept() dispatches via nv.apply(*this) on the concrete node type, so each node class enters only its own apply overload",
+          "kind": "source",
+          "line": 66,
+          "path": "build/docker-analysis/parallel/sources/openscenegraph/include/osg/Node"
+        },
+        {
+          "claim": "Geode derives from Group, not Transform; its accept dispatch reaches NodeVisitor::apply(Geode&) which upcasts to Group& (NodeVisitor.cpp:132), never apply(Camera&)",
+          "kind": "source",
+          "line": 27,
+          "path": "build/docker-analysis/parallel/sources/openscenegraph/include/osg/Geode"
+        },
+        {
+          "claim": "Camera derives from Transform, so the sink cast static_cast<Transform&>(node) at NodeVisitor.cpp:147 is a valid upcast whenever reached via Camera::accept",
+          "kind": "source",
+          "line": 44,
+          "path": "build/docker-analysis/parallel/sources/openscenegraph/include/osg/Camera"
+        }
+      ]
+    },
+    {
+      "id": "openscenegraph-0011-route-0002",
+      "allocated_type": "Geometry",
+      "source_path": "src/osgPlugins/obj/ReaderWriterOBJ.cpp",
+      "source_line": 539,
+      "path_evidence": "results/openscenegraph/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "ReaderWriterOBJ allocates an osg::Geometry (Drawable). Its accept() (META_Node, include/osg/Node:66) dispatches to NodeVisitor::apply(Geometry&), which upcasts Geometry->Drawable (include/osg/Geometry:30) - a chain disjoint from Transform. apply(Camera&)/the Transform& cast at NodeVisitor.cpp:147 can only be reached with a true Camera (include/osg/Camera:44). The OBJ Geometry never reaches the sink.",
+      "evidence": [
+        {
+          "claim": "Geometry derives from Drawable, not Transform; META_Node accept dispatches nv.apply(*this) to NodeVisitor::apply(Geometry&) which upcasts to Drawable& (NodeVisitor.cpp:92)",
+          "kind": "source",
+          "line": 30,
+          "path": "build/docker-analysis/parallel/sources/openscenegraph/include/osg/Geometry"
+        },
+        {
+          "claim": "Sink apply(Camera&) is entered only via Camera::accept/calls with static Camera&; Camera is the Transform-derived type so the cast is a valid upcast",
+          "kind": "source",
+          "line": 44,
+          "path": "build/docker-analysis/parallel/sources/openscenegraph/include/osg/Camera"
+        }
+      ]
+    },
+    {
+      "id": "openscenegraph-0011-route-0003",
+      "allocated_type": "Geode",
+      "source_path": "src/osgPresentation/SlideShowConstructor.cpp",
+      "source_line": 533,
+      "path_evidence": "results/openscenegraph/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "SlideShowConstructor allocates an osg::Geode (line 533). Geode::accept dispatches to apply(Geode&) then upcasts Geode->Group (include/osg/Geode:27); Geode is not a Transform so it cannot reach the static_cast<Transform&> in apply(Camera&) at NodeVisitor.cpp:147. No code path re-casts this Geode to Camera&/Transform&.",
+      "evidence": [
+        {
+          "claim": "META_Node accept dispatches nv.apply(*this) on the concrete type; a Geode binds to NodeVisitor::apply(Geode&) which upcasts to Group& (NodeVisitor.cpp:132)",
+          "kind": "source",
+          "line": 66,
+          "path": "build/docker-analysis/parallel/sources/openscenegraph/include/osg/Node"
+        },
+        {
+          "claim": "Geode derives from Group, not Transform; Transform-derived dispatch (Camera etc.) is the only entry to the NodeVisitor.cpp:147 cast",
+          "kind": "source",
+          "line": 27,
+          "path": "build/docker-analysis/parallel/sources/openscenegraph/include/osg/Geode"
+        }
+      ]
+    },
+    {
+      "id": "openscenegraph-0011-route-0004",
+      "allocated_type": "Geode",
+      "source_path": "src/osgPresentation/SlideShowConstructor.cpp",
+      "source_line": 813,
+      "path_evidence": "results/openscenegraph/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "SlideShowConstructor allocates an osg::Geode (line 813). Same dispatch invariant: Geode::accept reaches apply(Geode&)->apply(Group&) (include/osg/Geode:27), never apply(Camera&)/the Transform& cast at NodeVisitor.cpp:147.",
+      "evidence": [
+        {
+          "claim": "META_Node accept dispatches nv.apply(*this) on the concrete type; a Geode binds to NodeVisitor::apply(Geode&) which upcasts to Group& (NodeVisitor.cpp:132)",
+          "kind": "source",
+          "line": 66,
+          "path": "build/docker-analysis/parallel/sources/openscenegraph/include/osg/Node"
+        },
+        {
+          "claim": "Geode derives from Group, not Transform; Transform-derived dispatch (Camera etc.) is the only entry to the NodeVisitor.cpp:147 cast",
+          "kind": "source",
+          "line": 27,
+          "path": "build/docker-analysis/parallel/sources/openscenegraph/include/osg/Geode"
+        }
+      ]
+    },
+    {
+      "id": "openscenegraph-0011-route-0005",
+      "allocated_type": "Geode",
+      "source_path": "src/osgPresentation/SlideShowConstructor.cpp",
+      "source_line": 863,
+      "path_evidence": "results/openscenegraph/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "SlideShowConstructor allocates an osg::Geode (line 863). Geode::accept dispatches to apply(Geode&)->apply(Group&) (include/osg/Geode:27); Geode is not Transform-derived, so the static_cast<Transform&>(node) in apply(Camera&) at NodeVisitor.cpp:147 is unreachable for this object.",
+      "evidence": [
+        {
+          "claim": "META_Node accept dispatches nv.apply(*this) on the concrete type; a Geode binds to NodeVisitor::apply(Geode&) which upcasts to Group& (NodeVisitor.cpp:132)",
+          "kind": "source",
+          "line": 66,
+          "path": "build/docker-analysis/parallel/sources/openscenegraph/include/osg/Node"
+        },
+        {
+          "claim": "Geode derives from Group, not Transform; Transform-derived dispatch (Camera etc.) is the only entry to the NodeVisitor.cpp:147 cast",
+          "kind": "source",
+          "line": 27,
+          "path": "build/docker-analysis/parallel/sources/openscenegraph/include/osg/Geode"
+        }
+      ]
+    },
+    {
+      "id": "openscenegraph-0011-route-0006",
+      "allocated_type": "Billboard",
+      "source_path": "src/osgPresentation/SlideShowConstructor.cpp",
+      "source_line": 1382,
+      "path_evidence": "results/openscenegraph/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "SlideShowConstructor allocates an osg::Billboard (line 1382). Billboard : Geode : Group (include/osg/Billboard:26); its accept dispatches to apply(Billboard&) which upcasts along Billboard->Geode (NodeVisitor.cpp:127). This chain never enters apply(Camera&), so the static_cast<Transform&> at NodeVisitor.cpp:147 cannot see this object.",
+      "evidence": [
+        {
+          "claim": "Billboard derives from Geode, which derives from Group; its accept dispatches to apply(Billboard&) which upcasts Billboard->Geode (NodeVisitor.cpp:127)",
+          "kind": "source",
+          "line": 26,
+          "path": "build/docker-analysis/parallel/sources/openscenegraph/include/osg/Billboard"
+        },
+        {
+          "claim": "META_Node accept dispatches nv.apply(*this) on the concrete type, confining Billboard to its own inheritance chain",
+          "kind": "source",
+          "line": 66,
+          "path": "build/docker-analysis/parallel/sources/openscenegraph/include/osg/Node"
+        }
+      ]
+    },
+    {
+      "id": "openscenegraph-0011-route-0007",
+      "allocated_type": "Geode",
+      "source_path": "src/osgPresentation/SlideShowConstructor.cpp",
+      "source_line": 1391,
+      "path_evidence": "results/openscenegraph/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "SlideShowConstructor allocates an osg::Geode (line 1391). Geode::accept dispatches to apply(Geode&)->apply(Group&) (include/osg/Geode:27); Geode is not Transform-derived, so the cast at NodeVisitor.cpp:147 is unreachable for this object.",
+      "evidence": [
+        {
+          "claim": "META_Node accept dispatches nv.apply(*this) on the concrete type; a Geode binds to NodeVisitor::apply(Geode&) which upcasts to Group& (NodeVisitor.cpp:132)",
+          "kind": "source",
+          "line": 66,
+          "path": "build/docker-analysis/parallel/sources/openscenegraph/include/osg/Node"
+        },
+        {
+          "claim": "Geode derives from Group, not Transform; Transform-derived dispatch (Camera etc.) is the only entry to the NodeVisitor.cpp:147 cast",
+          "kind": "source",
+          "line": 27,
+          "path": "build/docker-analysis/parallel/sources/openscenegraph/include/osg/Geode"
+        }
+      ]
+    },
+    {
+      "id": "openscenegraph-0011-route-0008",
+      "allocated_type": "Billboard",
+      "source_path": "src/osgPresentation/SlideShowConstructor.cpp",
+      "source_line": 1873,
+      "path_evidence": "results/openscenegraph/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "SlideShowConstructor allocates an osg::Billboard (line 1873). Billboard : Geode : Group (include/osg/Billboard:26); accept dispatch reaches apply(Billboard&)->apply(Geode&)->apply(Group&) (NodeVisitor.cpp:127/132), a chain that never enters apply(Camera&) or the Transform& cast at NodeVisitor.cpp:147.",
+      "evidence": [
+        {
+          "claim": "Billboard derives from Geode, which derives from Group; its accept dispatches to apply(Billboard&) which upcasts Billboard->Geode (NodeVisitor.cpp:127)",
+          "kind": "source",
+          "line": 26,
+          "path": "build/docker-analysis/parallel/sources/openscenegraph/include/osg/Billboard"
+        },
+        {
+          "claim": "META_Node accept dispatches nv.apply(*this) on the concrete type, confining Billboard to its own inheritance chain",
+          "kind": "source",
+          "line": 66,
+          "path": "build/docker-analysis/parallel/sources/openscenegraph/include/osg/Node"
+        }
+      ]
+    },
+    {
+      "id": "openscenegraph-0011-route-0009",
+      "allocated_type": "Geode",
+      "source_path": "src/osgPresentation/SlideShowConstructor.cpp",
+      "source_line": 1882,
+      "path_evidence": "results/openscenegraph/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "SlideShowConstructor allocates an osg::Geode (line 1882). Geode::accept dispatches to apply(Geode&)->apply(Group&) (include/osg/Geode:27); Geode is not Transform-derived, so the static_cast<Transform&>(node) in apply(Camera&) at NodeVisitor.cpp:147 cannot receive this object.",
+      "evidence": [
+        {
+          "claim": "META_Node accept dispatches nv.apply(*this) on the concrete type; a Geode binds to NodeVisitor::apply(Geode&) which upcasts to Group& (NodeVisitor.cpp:132)",
+          "kind": "source",
+          "line": 66,
+          "path": "build/docker-analysis/parallel/sources/openscenegraph/include/osg/Node"
+        },
+        {
+          "claim": "Geode derives from Group, not Transform; Transform-derived dispatch (Camera etc.) is the only entry to the NodeVisitor.cpp:147 cast",
+          "kind": "source",
+          "line": 27,
+          "path": "build/docker-analysis/parallel/sources/openscenegraph/include/osg/Geode"
+        }
+      ]
+    },
+    {
+      "id": "openscenegraph-0011-route-0010",
+      "allocated_type": "SpecularHighlights",
+      "source_path": "src/osgPresentation/SlideShowConstructor.cpp",
+      "source_line": 2303,
+      "path_evidence": "results/openscenegraph/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "SlideShowConstructor allocates an osgFX::SpecularHighlights (line 2303). SpecularHighlights : Effect : osg::Group (include/osgFX/SpecularHighlights:33, include/osgFX/Effect:66); META_Effect->META_Node accept dispatches nv.apply(*this) with static type SpecularHighlights&, whose only viable overload is apply(Group&) via the Group base. It is not Transform-derived, so the cast at NodeVisitor.cpp:147 is unreachable.",
+      "evidence": [
+        {
+          "claim": "osgFX::SpecularHighlights derives from osgFX::Effect which derives from osg::Group; its META_Effect accept dispatches nv.apply(*this) which resolves to apply(Group&)",
+          "kind": "source",
+          "line": 66,
+          "path": "build/docker-analysis/parallel/sources/openscenegraph/include/osgFX/Effect"
+        },
+        {
+          "claim": "META_Effect expands to META_Node, whose accept dispatches nv.apply(*this) on the concrete type",
+          "kind": "source",
+          "line": 36,
+          "path": "build/docker-analysis/parallel/sources/openscenegraph/include/osgFX/Effect"
+        }
+      ]
+    },
+    {
+      "id": "openscenegraph-0011-route-0011",
+      "allocated_type": "Impostor",
+      "source_path": "src/osgSim/InsertImpostorsVisitor.cpp",
+      "source_line": 101,
+      "path_evidence": "results/openscenegraph/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "InsertImpostorsVisitor allocates an osgSim::Impostor (line 101). Impostor : osg::LOD : Group (include/osgSim/Impostor:64, include/osg/LOD:35); its accept dispatches to apply(LOD&) which upcasts LOD->Group (NodeVisitor.cpp:187). This chain is disjoint from Transform, so the static_cast<Transform&> in apply(Camera&) at NodeVisitor.cpp:147 is unreachable. Ironically the visitor's purpose is to REPLACE the group with the Impostor, preserving dispatch correctness.",
+      "evidence": [
+        {
+          "claim": "osgSim::Impostor derives from osg::LOD which derives from Group; its accept dispatches to NodeVisitor::apply(LOD&) which upcasts LOD->Group (NodeVisitor.cpp:187)",
+          "kind": "source",
+          "line": 64,
+          "path": "build/docker-analysis/parallel/sources/openscenegraph/include/osgSim/Impostor"
+        },
+        {
+          "claim": "META_Node accept dispatches nv.apply(*this) on the concrete type, confining Impostor to the LOD/Group chain",
+          "kind": "source",
+          "line": 66,
+          "path": "build/docker-analysis/parallel/sources/openscenegraph/include/osg/Node"
+        }
+      ]
+    },
+    {
+      "id": "openscenegraph-0011-route-0012",
+      "allocated_type": "Impostor",
+      "source_path": "src/osgSim/InsertImpostorsVisitor.cpp",
+      "source_line": 148,
+      "path_evidence": "results/openscenegraph/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "InsertImpostorsVisitor allocates a second osgSim::Impostor (line 148). Same invariant: Impostor : LOD : Group (include/osgSim/Impostor:64); accept dispatch reaches apply(LOD&)->apply(Group&) (NodeVisitor.cpp:187), never apply(Camera&) or the Transform& cast at NodeVisitor.cpp:147.",
+      "evidence": [
+        {
+          "claim": "osgSim::Impostor derives from osg::LOD which derives from Group; its accept dispatches to NodeVisitor::apply(LOD&) which upcasts LOD->Group (NodeVisitor.cpp:187)",
+          "kind": "source",
+          "line": 64,
+          "path": "build/docker-analysis/parallel/sources/openscenegraph/include/osgSim/Impostor"
+        },
+        {
+          "claim": "META_Node accept dispatches nv.apply(*this) on the concrete type, confining Impostor to the LOD/Group chain",
+          "kind": "source",
+          "line": 66,
+          "path": "build/docker-analysis/parallel/sources/openscenegraph/include/osg/Node"
+        }
+      ]
+    },
+    {
+      "id": "openscenegraph-0011-route-0013",
+      "allocated_type": "Geode",
+      "source_path": "src/osgViewer/HelpHandler.cpp",
+      "source_line": 137,
+      "path_evidence": "results/openscenegraph/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "osgViewer::HelpHandler allocates an osg::Geode (line 137) for its HUD description text and adds it to a Switch. When traversed, Geode::accept dispatches nv.apply(*this) (META_Node, include/osg/Node:66) to apply(Geode&), which upcasts Geode->Group (include/osg/Geode:27). The chain never enters apply(Camera&), so the static_cast<Transform&>(node) at NodeVisitor.cpp:147 cannot receive this Geode.",
+      "evidence": [
+        {
+          "claim": "HelpHandler allocates an osg::Geode for HUD text and adds it as a child of a Switch; it is visited as a Geode, dispatching to apply(Geode&)",
+          "kind": "source",
+          "line": 137,
+          "path": "build/docker-analysis/parallel/sources/openscenegraph/src/osgViewer/HelpHandler.cpp"
+        },
+        {
+          "claim": "Geode derives from Group, not Transform; META_Node accept dispatches nv.apply(*this) to NodeVisitor::apply(Geode&) which upcasts to Group& (NodeVisitor.cpp:132)",
+          "kind": "source",
+          "line": 27,
+          "path": "build/docker-analysis/parallel/sources/openscenegraph/include/osg/Geode"
+        }
+      ]
+    }
+  ],
+  "finished": true,
+  "candidate_label": "blocked",
+  "summary": "All 13 incompatible routes blocked by the OSG visitor dispatch invariant. Sink NodeVisitor.cpp:147 casts Camera& to Transform&; Camera : public Transform (include/osg/Camera:44), so the cast is a valid upcast for every real Camera. apply(Camera&) is only entered via Camera::accept (META_Node, include/osg/Node:66) or calls with static Camera&; every incompatible allocation (Geode, Geometry, Billboard, osgSim::Impostor, osgFX::SpecularHighlights) dispatches through its own true inheritance chain (Geode->Group, Geometry->Drawable, Billboard->Geode->Group, Impostor->LOD->Group, SpecularHighlights->Effect->Group) and never reaches the sink. CodeQL flagged these only because virtual accept dispatch collapses flows across all node types; no source-level path delivers a non-Transform node to the Transform& cast, and no intermediate downcast to Camera&/Transform& exists in any flow."
+}

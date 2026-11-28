@@ -1,0 +1,50 @@
+{
+  "version": 1,
+  "candidate_id": "scummvm-0039",
+  "sink": {
+    "path": "engines/hpl1/engine/impl/MeshLoaderColladaLoader.cpp",
+    "line": 532,
+    "target_type": "TiXmlElement"
+  },
+  "routes": [
+    {
+      "id": "scummvm-0039-route-0001",
+      "allocated_type": "TiXmlText",
+      "source_path": "engines/hpl1/engine/impl/tinyXML/tinyxml.cpp",
+      "source_line": 1074,
+      "path_evidence": "results/scummvm/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Virtual dispatch invariant: InsertEndChild returns addThis.Clone(), and at the only sink (MeshLoaderColladaLoader.cpp:532 via the CreateXMLChild macro at line 286) the argument is a TiXmlElement temporary, so Clone() always binds to TiXmlElement::Clone (tinyxml.cpp:655), never TiXmlText::Clone (tinyxml.cpp:1074). TiXmlText arguments occur only at CreateXMLTextChild sites (line 288), whose cast target is TiXmlText (compatible). Runtime harness under UBSan/vptr confirms the returned clone's dynamic type is TiXmlElement at the sink pattern with no vptr diagnostic; artifact preserved in the candidate workspace.",
+      "evidence": [
+        {
+          "claim": "CreateXMLChild casts the result of parent->InsertEndChild(TiXmlElement(name)) to TiXmlElement, so the argument's dynamic type at the sink is TiXmlElement",
+          "kind": "source",
+          "line": 286,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/hpl1/engine/impl/MeshLoaderColladaLoader.cpp"
+        },
+        {
+          "claim": "InsertEndChild returns addThis.Clone(); Clone() is a virtual pure member of TiXmlNode (tinyxml.h line 643), so the returned allocation's type is determined by the dynamic type of the argument",
+          "kind": "source",
+          "line": 151,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/hpl1/engine/impl/tinyXML/tinyxml.cpp"
+        },
+        {
+          "claim": "The only cast-to-TiXmlElement InsertEndChild sites in the hpl1 engine all pass a TiXmlElement temporary (e.g. the CreateXMLChild macro at line 532), so the virtual Clone() dispatch always selects TiXmlElement::Clone (tinyxml.cpp:655); TiXmlText arguments occur only at CreateXMLTextChild sites cast to TiXmlText (line 288)",
+          "kind": "source",
+          "line": 532,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/hpl1/engine/impl/MeshLoaderColladaLoader.cpp"
+        },
+        {
+          "artifact": "agent/runs/final-corrected-497-glm/workspaces/scummvm-0039/artifacts/run_log.txt",
+          "claim": "Runtime harness reproducing the CreateXMLChild/InsertEndChild pattern under -fsanitize=undefined,vptr shows the clone returned at the TiXmlElement cast site has dynamic type TiXmlElement and the TiXmlText clone only appears at the TiXmlText cast site; no vptr/UBSan diagnostic, exit 0",
+          "kind": "runtime",
+          "line": 1,
+          "path": "$PROJECT_ROOT/agent/runs/final-corrected-497-glm/workspaces/scummvm-0039/artifacts/run_log.txt"
+        }
+      ]
+    }
+  ],
+  "finished": true,
+  "candidate_label": "blocked",
+  "summary": "Candidate scummvm-0039 (sink: static_cast<TiXmlElement*> of InsertEndChild result at MeshLoaderColladaLoader.cpp:532) has one incompatible route: the TiXmlText allocation in TiXmlText::Clone (tinyxml.cpp:1074). This route is blocked by a virtual-dispatch invariant: InsertEndChild returns addThis.Clone() (tinyxml.cpp:151, virtual per tinyxml.h:643), and every cast-to-TiXmlElement InsertEndChild site in the hpl1 engine passes a TiXmlElement temporary — including the sink via the CreateXMLChild macro (MeshLoaderColladaLoader.cpp:286) — so Clone() always dispatches to TiXmlElement::Clone (tinyxml.cpp:655) and can never return the TiXmlText allocation. TiXmlText temporaries appear only at CreateXMLTextChild sites (line 288), whose cast target is TiXmlText (compatible). A runtime harness in the candidate workspace (artifacts/run_log.txt, built with -fsanitize=undefined,vptr) reproducing the exact sink pattern prints dynamic type TiXmlElement at the sink cast and TiXmlText only at the TiXmlText cast, with no vptr/UBSan diagnostic and exit 0. No feasible or unconfirmed routes remain."
+}

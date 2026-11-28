@@ -1,0 +1,1074 @@
+{
+  "version": 1,
+  "candidate_id": "openscenegraph-0001",
+  "sink": {
+    "path": "src/osg/NodeVisitor.cpp",
+    "line": 92,
+    "target_type": "Drawable"
+  },
+  "routes": [
+    {
+      "id": "openscenegraph-0001-route-0001",
+      "allocated_type": "Geode",
+      "source_path": "src/osgPlugins/3ds/ReaderWriter3DS.cpp",
+      "source_line": 474,
+      "path_evidence": "results/openscenegraph/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "The only invocation of NodeVisitor::apply(Geometry&) is nv.apply(*this) inside Geometry's META_Node accept expansion (include/osg/Geometry:39). accept is virtual and each Node subclass gets its own META_Node expansion (include/osg/Node:66); dynamic dispatch always selects the expansion matching the object's dynamic type. An osg::Geode allocated at ReaderWriter3DS.cpp:474 therefore executes Geode's expansion (calling apply(Geode&)) and can never execute Geometry's. The CodeQL route joins shared macro code with the object flowing as Node& (via AntiSquish.cpp:96 / Node.cpp:175 generic accept bodies), which is a dataflow artifact: no cast to Geometry& exists on the path, and a static_cast<Drawable&> of a genuinely-Geometry reference at the sink is a safe upcast.",
+      "evidence": [
+        {
+          "claim": "META_Node expands a per-class virtual accept(osg::NodeVisitor&) whose body calls nv.apply(*this) with *this statically typed as the defining class, so overload resolution to apply(Geometry&) happens only inside Geometry's own expansion",
+          "kind": "source",
+          "line": 66,
+          "path": "build/docker-analysis/parallel/sources/openscenegraph/include/osg/Node"
+        },
+        {
+          "claim": "Geometry's META_Node expansion at this line is the only call site feeding NodeVisitor::apply(Geometry&) (NodeVisitor.cpp:90), and it is entered solely via virtual dispatch on an object whose dynamic type is Geometry or a subclass",
+          "kind": "source",
+          "line": 39,
+          "path": "build/docker-analysis/parallel/sources/openscenegraph/include/osg/Geometry"
+        },
+        {
+          "claim": "The route's object is allocated as osg::Geode, whose own META_Node accept expansion calls apply(Geode&), never apply(Geometry&)",
+          "kind": "source",
+          "line": 474,
+          "path": "build/docker-analysis/parallel/sources/openscenegraph/src/osgPlugins/3ds/ReaderWriter3DS.cpp"
+        },
+        {
+          "claim": "CodeQL path graph shows Geode flows as Node& into Geometry META_Node expansion",
+          "kind": "codeql",
+          "artifact": "build/docker-analysis/final/results/openscenegraph/mixed-paths.bqrs"
+        }
+      ]
+    },
+    {
+      "id": "openscenegraph-0001-route-0002",
+      "allocated_type": "Group",
+      "source_path": "src/osgPlugins/3ds/ReaderWriter3DS.cpp",
+      "source_line": 573,
+      "path_evidence": "results/openscenegraph/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Same shared invariant as route-0001: apply(Geometry&) is only entered from Geometry's META_Node accept expansion via virtual dispatch, which an osg::Group object can never execute; the CodeQL route joins shared accept/macro code with the object typed as Node&.",
+      "evidence": [
+        {
+          "claim": "META_Node expands a per-class virtual accept(osg::NodeVisitor&) whose body calls nv.apply(*this) with *this statically typed as the defining class",
+          "kind": "source",
+          "line": 66,
+          "path": "build/docker-analysis/parallel/sources/openscenegraph/include/osg/Node"
+        },
+        {
+          "claim": "Geometry's META_Node expansion is the only call site feeding NodeVisitor::apply(Geometry&), entered solely via virtual dispatch on an object whose dynamic type is Geometry or a subclass",
+          "kind": "source",
+          "line": 39,
+          "path": "build/docker-analysis/parallel/sources/openscenegraph/include/osg/Geometry"
+        },
+        {
+          "claim": "The object is allocated as osg::Group at this line in processNode; Group::accept calls apply(Group&), never apply(Geometry&)",
+          "kind": "source",
+          "line": 573,
+          "path": "build/docker-analysis/parallel/sources/openscenegraph/src/osgPlugins/3ds/ReaderWriter3DS.cpp"
+        },
+        {
+          "claim": "CodeQL path graph shows Group flowing as Node& into Geometry META_Node expansion",
+          "kind": "codeql",
+          "artifact": "build/docker-analysis/final/results/openscenegraph/mixed-paths.bqrs"
+        }
+      ]
+    },
+    {
+      "id": "openscenegraph-0001-route-0003",
+      "allocated_type": "MatrixTransform",
+      "source_path": "src/osgPlugins/3ds/ReaderWriter3DS.cpp",
+      "source_line": 577,
+      "path_evidence": "results/openscenegraph/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Shared invariant: apply(Geometry&) is only entered from Geometry's META_Node accept expansion via virtual dispatch; an osg::MatrixTransform object executes its own class expansion and can never reach the sink cast.",
+      "evidence": [
+        {
+          "claim": "META_Node expands a per-class virtual accept(osg::NodeVisitor&) whose body calls nv.apply(*this) with *this statically typed as the defining class",
+          "kind": "source",
+          "line": 66,
+          "path": "build/docker-analysis/parallel/sources/openscenegraph/include/osg/Node"
+        },
+        {
+          "claim": "Geometry's META_Node expansion is the only call site feeding NodeVisitor::apply(Geometry&), entered solely via virtual dispatch on an object whose dynamic type is Geometry or a subclass",
+          "kind": "source",
+          "line": 39,
+          "path": "build/docker-analysis/parallel/sources/openscenegraph/include/osg/Geometry"
+        },
+        {
+          "claim": "The object is allocated as osg::MatrixTransform at this line; MatrixTransform::accept calls apply(MatrixTransform&), never apply(Geometry&)",
+          "kind": "source",
+          "line": 577,
+          "path": "build/docker-analysis/parallel/sources/openscenegraph/src/osgPlugins/3ds/ReaderWriter3DS.cpp"
+        },
+        {
+          "claim": "CodeQL path graph shows MatrixTransform flowing as Node& into Geometry META_Node expansion",
+          "kind": "codeql",
+          "artifact": "build/docker-analysis/final/results/openscenegraph/mixed-paths.bqrs"
+        }
+      ]
+    },
+    {
+      "id": "openscenegraph-0001-route-0004",
+      "allocated_type": "MatrixTransform",
+      "source_path": "src/osgPlugins/3ds/ReaderWriter3DS.cpp",
+      "source_line": 620,
+      "path_evidence": "results/openscenegraph/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Shared invariant: apply(Geometry&) is only entered from Geometry's META_Node accept expansion via virtual dispatch; an osg::MatrixTransform object cannot reach the sink cast.",
+      "evidence": [
+        {
+          "claim": "META_Node expands a per-class virtual accept(osg::NodeVisitor&) whose body calls nv.apply(*this) with *this statically typed as the defining class",
+          "kind": "source",
+          "line": 66,
+          "path": "build/docker-analysis/parallel/sources/openscenegraph/include/osg/Node"
+        },
+        {
+          "claim": "Geometry's META_Node expansion is the only call site feeding NodeVisitor::apply(Geometry&), entered solely via virtual dispatch on an object whose dynamic type is Geometry or a subclass",
+          "kind": "source",
+          "line": 39,
+          "path": "build/docker-analysis/parallel/sources/openscenegraph/include/osg/Geometry"
+        },
+        {
+          "claim": "The object is allocated as osg::MatrixTransform (meshTransform) at this line; MatrixTransform::accept calls apply(MatrixTransform&)",
+          "kind": "source",
+          "line": 620,
+          "path": "build/docker-analysis/parallel/sources/openscenegraph/src/osgPlugins/3ds/ReaderWriter3DS.cpp"
+        },
+        {
+          "claim": "CodeQL path graph shows MatrixTransform flowing as Node& into Geometry META_Node expansion",
+          "kind": "codeql",
+          "artifact": "build/docker-analysis/final/results/openscenegraph/mixed-paths.bqrs"
+        }
+      ]
+    },
+    {
+      "id": "openscenegraph-0001-route-0005",
+      "allocated_type": "Group",
+      "source_path": "src/osgPlugins/3ds/ReaderWriter3DS.cpp",
+      "source_line": 846,
+      "path_evidence": "results/openscenegraph/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Shared invariant: apply(Geometry&) is only entered from Geometry's META_Node accept expansion via virtual dispatch; an osg::Group object cannot reach the sink cast.",
+      "evidence": [
+        {
+          "claim": "META_Node expands a per-class virtual accept(osg::NodeVisitor&) whose body calls nv.apply(*this) with *this statically typed as the defining class",
+          "kind": "source",
+          "line": 66,
+          "path": "build/docker-analysis/parallel/sources/openscenegraph/include/osg/Node"
+        },
+        {
+          "claim": "Geometry's META_Node expansion is the only call site feeding NodeVisitor::apply(Geometry&), entered solely via virtual dispatch on an object whose dynamic type is Geometry or a subclass",
+          "kind": "source",
+          "line": 39,
+          "path": "build/docker-analysis/parallel/sources/openscenegraph/include/osg/Geometry"
+        },
+        {
+          "claim": "The object is allocated as osg::Group at this line in processNode; Group::accept calls apply(Group&)",
+          "kind": "source",
+          "line": 846,
+          "path": "build/docker-analysis/parallel/sources/openscenegraph/src/osgPlugins/3ds/ReaderWriter3DS.cpp"
+        },
+        {
+          "claim": "CodeQL path graph shows Group flowing as Node& into Geometry META_Node expansion",
+          "kind": "codeql",
+          "artifact": "build/docker-analysis/final/results/openscenegraph/mixed-paths.bqrs"
+        }
+      ]
+    },
+    {
+      "id": "openscenegraph-0001-route-0006",
+      "allocated_type": "Group",
+      "source_path": "src/osgPlugins/3ds/ReaderWriter3DS.cpp",
+      "source_line": 861,
+      "path_evidence": "results/openscenegraph/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Shared invariant: apply(Geometry&) is only entered from Geometry's META_Node accept expansion via virtual dispatch; an osg::Group object cannot reach the sink cast.",
+      "evidence": [
+        {
+          "claim": "META_Node expands a per-class virtual accept(osg::NodeVisitor&) whose body calls nv.apply(*this) with *this statically typed as the defining class",
+          "kind": "source",
+          "line": 66,
+          "path": "build/docker-analysis/parallel/sources/openscenegraph/include/osg/Node"
+        },
+        {
+          "claim": "Geometry's META_Node expansion is the only call site feeding NodeVisitor::apply(Geometry&), entered solely via virtual dispatch on an object whose dynamic type is Geometry or a subclass",
+          "kind": "source",
+          "line": 39,
+          "path": "build/docker-analysis/parallel/sources/openscenegraph/include/osg/Geometry"
+        },
+        {
+          "claim": "The object is allocated as osg::Group at this line in processNode; Group::accept calls apply(Group&)",
+          "kind": "source",
+          "line": 861,
+          "path": "build/docker-analysis/parallel/sources/openscenegraph/src/osgPlugins/3ds/ReaderWriter3DS.cpp"
+        },
+        {
+          "claim": "CodeQL path graph shows Group flowing as Node& into Geometry META_Node expansion",
+          "kind": "codeql",
+          "artifact": "build/docker-analysis/final/results/openscenegraph/mixed-paths.bqrs"
+        }
+      ]
+    },
+    {
+      "id": "openscenegraph-0001-route-0007",
+      "allocated_type": "Group",
+      "source_path": "src/osgPlugins/txp/TXPArchive.cpp",
+      "source_line": 756,
+      "path_evidence": "results/openscenegraph/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Shared invariant: apply(Geometry&) is only entered from Geometry's META_Node accept expansion via virtual dispatch; an osg::Group object cannot reach the sink cast.",
+      "evidence": [
+        {
+          "claim": "META_Node expands a per-class virtual accept(osg::NodeVisitor&) whose body calls nv.apply(*this) with *this statically typed as the defining class",
+          "kind": "source",
+          "line": 66,
+          "path": "build/docker-analysis/parallel/sources/openscenegraph/include/osg/Node"
+        },
+        {
+          "claim": "Geometry's META_Node expansion is the only call site feeding NodeVisitor::apply(Geometry&), entered solely via virtual dispatch on an object whose dynamic type is Geometry or a subclass",
+          "kind": "source",
+          "line": 39,
+          "path": "build/docker-analysis/parallel/sources/openscenegraph/include/osg/Geometry"
+        },
+        {
+          "claim": "The object is allocated as osg::Group at this line in TXPArchive; Group::accept calls apply(Group&)",
+          "kind": "source",
+          "line": 756,
+          "path": "build/docker-analysis/parallel/sources/openscenegraph/src/osgPlugins/txp/TXPArchive.cpp"
+        },
+        {
+          "claim": "CodeQL path graph shows Group flowing as Node& into Geometry META_Node expansion",
+          "kind": "codeql",
+          "artifact": "build/docker-analysis/final/results/openscenegraph/mixed-paths.bqrs"
+        }
+      ]
+    },
+    {
+      "id": "openscenegraph-0001-route-0008",
+      "allocated_type": "Group",
+      "source_path": "src/osgPlugins/txp/TXPArchive.cpp",
+      "source_line": 845,
+      "path_evidence": "results/openscenegraph/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Shared invariant: apply(Geometry&) is only entered from Geometry's META_Node accept expansion via virtual dispatch; an osg::Group object cannot reach the sink cast.",
+      "evidence": [
+        {
+          "claim": "META_Node expands a per-class virtual accept(osg::NodeVisitor&) whose body calls nv.apply(*this) with *this statically typed as the defining class",
+          "kind": "source",
+          "line": 66,
+          "path": "build/docker-analysis/parallel/sources/openscenegraph/include/osg/Node"
+        },
+        {
+          "claim": "Geometry's META_Node expansion is the only call site feeding NodeVisitor::apply(Geometry&), entered solely via virtual dispatch on an object whose dynamic type is Geometry or a subclass",
+          "kind": "source",
+          "line": 39,
+          "path": "build/docker-analysis/parallel/sources/openscenegraph/include/osg/Geometry"
+        },
+        {
+          "claim": "The object is allocated as osg::Group at this line in TXPArchive; Group::accept calls apply(Group&)",
+          "kind": "source",
+          "line": 845,
+          "path": "build/docker-analysis/parallel/sources/openscenegraph/src/osgPlugins/txp/TXPArchive.cpp"
+        },
+        {
+          "claim": "CodeQL path graph shows Group flowing as Node& into Geometry META_Node expansion",
+          "kind": "codeql",
+          "artifact": "build/docker-analysis/final/results/openscenegraph/mixed-paths.bqrs"
+        }
+      ]
+    },
+    {
+      "id": "openscenegraph-0001-route-0009",
+      "allocated_type": "Geode",
+      "source_path": "src/osgPresentation/SlideShowConstructor.cpp",
+      "source_line": 533,
+      "path_evidence": "results/openscenegraph/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Shared invariant: apply(Geometry&) is only entered from Geometry's META_Node accept expansion via virtual dispatch; an osg::Geode object cannot reach the sink cast.",
+      "evidence": [
+        {
+          "claim": "META_Node expands a per-class virtual accept(osg::NodeVisitor&) whose body calls nv.apply(*this) with *this statically typed as the defining class",
+          "kind": "source",
+          "line": 66,
+          "path": "build/docker-analysis/parallel/sources/openscenegraph/include/osg/Node"
+        },
+        {
+          "claim": "Geometry's META_Node expansion is the only call site feeding NodeVisitor::apply(Geometry&), entered solely via virtual dispatch on an object whose dynamic type is Geometry or a subclass",
+          "kind": "source",
+          "line": 39,
+          "path": "build/docker-analysis/parallel/sources/openscenegraph/include/osg/Geometry"
+        },
+        {
+          "claim": "The object is allocated as osg::Geode at this line in SlideShowConstructor; Geode::accept calls apply(Geode&)",
+          "kind": "source",
+          "line": 533,
+          "path": "build/docker-analysis/parallel/sources/openscenegraph/src/osgPresentation/SlideShowConstructor.cpp"
+        },
+        {
+          "claim": "CodeQL path graph shows Geode flowing as Node& into Geometry META_Node expansion",
+          "kind": "codeql",
+          "artifact": "build/docker-analysis/final/results/openscenegraph/mixed-paths.bqrs"
+        }
+      ]
+    },
+    {
+      "id": "openscenegraph-0001-route-0010",
+      "allocated_type": "Geode",
+      "source_path": "src/osgPresentation/SlideShowConstructor.cpp",
+      "source_line": 813,
+      "path_evidence": "results/openscenegraph/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Shared invariant: apply(Geometry&) is only entered from Geometry's META_Node accept expansion via virtual dispatch; an osg::Geode object cannot reach the sink cast.",
+      "evidence": [
+        {
+          "claim": "META_Node expands a per-class virtual accept(osg::NodeVisitor&) whose body calls nv.apply(*this) with *this statically typed as the defining class",
+          "kind": "source",
+          "line": 66,
+          "path": "build/docker-analysis/parallel/sources/openscenegraph/include/osg/Node"
+        },
+        {
+          "claim": "Geometry's META_Node expansion is the only call site feeding NodeVisitor::apply(Geometry&), entered solely via virtual dispatch on an object whose dynamic type is Geometry or a subclass",
+          "kind": "source",
+          "line": 39,
+          "path": "build/docker-analysis/parallel/sources/openscenegraph/include/osg/Geometry"
+        },
+        {
+          "claim": "The object is allocated as osg::Geode at this line in SlideShowConstructor; Geode::accept calls apply(Geode&)",
+          "kind": "source",
+          "line": 813,
+          "path": "build/docker-analysis/parallel/sources/openscenegraph/src/osgPresentation/SlideShowConstructor.cpp"
+        },
+        {
+          "claim": "CodeQL path graph shows Geode flowing as Node& into Geometry META_Node expansion",
+          "kind": "codeql",
+          "artifact": "build/docker-analysis/final/results/openscenegraph/mixed-paths.bqrs"
+        }
+      ]
+    },
+    {
+      "id": "openscenegraph-0001-route-0011",
+      "allocated_type": "Geode",
+      "source_path": "src/osgPresentation/SlideShowConstructor.cpp",
+      "source_line": 863,
+      "path_evidence": "results/openscenegraph/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Shared invariant: apply(Geometry&) is only entered from Geometry's META_Node accept expansion via virtual dispatch; an osg::Geode object cannot reach the sink cast.",
+      "evidence": [
+        {
+          "claim": "META_Node expands a per-class virtual accept(osg::NodeVisitor&) whose body calls nv.apply(*this) with *this statically typed as the defining class",
+          "kind": "source",
+          "line": 66,
+          "path": "build/docker-analysis/parallel/sources/openscenegraph/include/osg/Node"
+        },
+        {
+          "claim": "Geometry's META_Node expansion is the only call site feeding NodeVisitor::apply(Geometry&), entered solely via virtual dispatch on an object whose dynamic type is Geometry or a subclass",
+          "kind": "source",
+          "line": 39,
+          "path": "build/docker-analysis/parallel/sources/openscenegraph/include/osg/Geometry"
+        },
+        {
+          "claim": "The object is allocated as osg::Geode at this line in SlideShowConstructor; Geode::accept calls apply(Geode&)",
+          "kind": "source",
+          "line": 863,
+          "path": "build/docker-analysis/parallel/sources/openscenegraph/src/osgPresentation/SlideShowConstructor.cpp"
+        },
+        {
+          "claim": "CodeQL path graph shows Geode flowing as Node& into Geometry META_Node expansion",
+          "kind": "codeql",
+          "artifact": "build/docker-analysis/final/results/openscenegraph/mixed-paths.bqrs"
+        }
+      ]
+    },
+    {
+      "id": "openscenegraph-0001-route-0012",
+      "allocated_type": "Billboard",
+      "source_path": "src/osgPresentation/SlideShowConstructor.cpp",
+      "source_line": 1382,
+      "path_evidence": "results/openscenegraph/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Shared invariant: apply(Geometry&) is only entered from Geometry's META_Node accept expansion via virtual dispatch; an osg::Billboard object cannot reach the sink cast.",
+      "evidence": [
+        {
+          "claim": "META_Node expands a per-class virtual accept(osg::NodeVisitor&) whose body calls nv.apply(*this) with *this statically typed as the defining class",
+          "kind": "source",
+          "line": 66,
+          "path": "build/docker-analysis/parallel/sources/openscenegraph/include/osg/Node"
+        },
+        {
+          "claim": "Geometry's META_Node expansion is the only call site feeding NodeVisitor::apply(Geometry&), entered solely via virtual dispatch on an object whose dynamic type is Geometry or a subclass",
+          "kind": "source",
+          "line": 39,
+          "path": "build/docker-analysis/parallel/sources/openscenegraph/include/osg/Geometry"
+        },
+        {
+          "claim": "The object is allocated as osg::Billboard at this line in SlideShowConstructor; Billboard::accept calls apply(Billboard&)",
+          "kind": "source",
+          "line": 1382,
+          "path": "build/docker-analysis/parallel/sources/openscenegraph/src/osgPresentation/SlideShowConstructor.cpp"
+        },
+        {
+          "claim": "CodeQL path graph shows Billboard flowing as Node& into Geometry META_Node expansion",
+          "kind": "codeql",
+          "artifact": "build/docker-analysis/final/results/openscenegraph/mixed-paths.bqrs"
+        }
+      ]
+    },
+    {
+      "id": "openscenegraph-0001-route-0013",
+      "allocated_type": "Geode",
+      "source_path": "src/osgPresentation/SlideShowConstructor.cpp",
+      "source_line": 1391,
+      "path_evidence": "results/openscenegraph/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Shared invariant: apply(Geometry&) is only entered from Geometry's META_Node accept expansion via virtual dispatch; an osg::Geode object cannot reach the sink cast.",
+      "evidence": [
+        {
+          "claim": "META_Node expands a per-class virtual accept(osg::NodeVisitor&) whose body calls nv.apply(*this) with *this statically typed as the defining class",
+          "kind": "source",
+          "line": 66,
+          "path": "build/docker-analysis/parallel/sources/openscenegraph/include/osg/Node"
+        },
+        {
+          "claim": "Geometry's META_Node expansion is the only call site feeding NodeVisitor::apply(Geometry&), entered solely via virtual dispatch on an object whose dynamic type is Geometry or a subclass",
+          "kind": "source",
+          "line": 39,
+          "path": "build/docker-analysis/parallel/sources/openscenegraph/include/osg/Geometry"
+        },
+        {
+          "claim": "The object is allocated as osg::Geode at this line in SlideShowConstructor; Geode::accept calls apply(Geode&)",
+          "kind": "source",
+          "line": 1391,
+          "path": "build/docker-analysis/parallel/sources/openscenegraph/src/osgPresentation/SlideShowConstructor.cpp"
+        },
+        {
+          "claim": "CodeQL path graph shows Geode flowing as Node& into Geometry META_Node expansion",
+          "kind": "codeql",
+          "artifact": "build/docker-analysis/final/results/openscenegraph/mixed-paths.bqrs"
+        }
+      ]
+    },
+    {
+      "id": "openscenegraph-0001-route-0014",
+      "allocated_type": "MatrixTransform",
+      "source_path": "src/osgPresentation/SlideShowConstructor.cpp",
+      "source_line": 1430,
+      "path_evidence": "results/openscenegraph/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Shared invariant: apply(Geometry&) is only entered from Geometry's META_Node accept expansion via virtual dispatch; an osg::MatrixTransform object cannot reach the sink cast.",
+      "evidence": [
+        {
+          "claim": "META_Node expands a per-class virtual accept(osg::NodeVisitor&) whose body calls nv.apply(*this) with *this statically typed as the defining class",
+          "kind": "source",
+          "line": 66,
+          "path": "build/docker-analysis/parallel/sources/openscenegraph/include/osg/Node"
+        },
+        {
+          "claim": "Geometry's META_Node expansion is the only call site feeding NodeVisitor::apply(Geometry&), entered solely via virtual dispatch on an object whose dynamic type is Geometry or a subclass",
+          "kind": "source",
+          "line": 39,
+          "path": "build/docker-analysis/parallel/sources/openscenegraph/include/osg/Geometry"
+        },
+        {
+          "claim": "The object is allocated as osg::MatrixTransform at this line in SlideShowConstructor; MatrixTransform::accept calls apply(MatrixTransform&)",
+          "kind": "source",
+          "line": 1430,
+          "path": "build/docker-analysis/parallel/sources/openscenegraph/src/osgPresentation/SlideShowConstructor.cpp"
+        },
+        {
+          "claim": "CodeQL path graph shows MatrixTransform flowing as Node& into Geometry META_Node expansion",
+          "kind": "codeql",
+          "artifact": "build/docker-analysis/final/results/openscenegraph/mixed-paths.bqrs"
+        }
+      ]
+    },
+    {
+      "id": "openscenegraph-0001-route-0015",
+      "allocated_type": "Group",
+      "source_path": "src/osgPresentation/SlideShowConstructor.cpp",
+      "source_line": 1615,
+      "path_evidence": "results/openscenegraph/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Shared invariant: apply(Geometry&) is only entered from Geometry's META_Node accept expansion via virtual dispatch; an osg::Group object cannot reach the sink cast.",
+      "evidence": [
+        {
+          "claim": "META_Node expands a per-class virtual accept(osg::NodeVisitor&) whose body calls nv.apply(*this) with *this statically typed as the defining class",
+          "kind": "source",
+          "line": 66,
+          "path": "build/docker-analysis/parallel/sources/openscenegraph/include/osg/Node"
+        },
+        {
+          "claim": "Geometry's META_Node expansion is the only call site feeding NodeVisitor::apply(Geometry&), entered solely via virtual dispatch on an object whose dynamic type is Geometry or a subclass",
+          "kind": "source",
+          "line": 39,
+          "path": "build/docker-analysis/parallel/sources/openscenegraph/include/osg/Geometry"
+        },
+        {
+          "claim": "The object is allocated as osg::Group at this line in SlideShowConstructor; Group::accept calls apply(Group&)",
+          "kind": "source",
+          "line": 1615,
+          "path": "build/docker-analysis/parallel/sources/openscenegraph/src/osgPresentation/SlideShowConstructor.cpp"
+        },
+        {
+          "claim": "CodeQL path graph shows Group flowing as Node& into Geometry META_Node expansion",
+          "kind": "codeql",
+          "artifact": "build/docker-analysis/final/results/openscenegraph/mixed-paths.bqrs"
+        }
+      ]
+    },
+    {
+      "id": "openscenegraph-0001-route-0016",
+      "allocated_type": "MatrixTransform",
+      "source_path": "src/osgPresentation/SlideShowConstructor.cpp",
+      "source_line": 1655,
+      "path_evidence": "results/openscenegraph/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Shared invariant: apply(Geometry&) is only entered from Geometry's META_Node accept expansion via virtual dispatch; an osg::MatrixTransform object cannot reach the sink cast.",
+      "evidence": [
+        {
+          "claim": "META_Node expands a per-class virtual accept(osg::NodeVisitor&) whose body calls nv.apply(*this) with *this statically typed as the defining class",
+          "kind": "source",
+          "line": 66,
+          "path": "build/docker-analysis/parallel/sources/openscenegraph/include/osg/Node"
+        },
+        {
+          "claim": "Geometry's META_Node expansion is the only call site feeding NodeVisitor::apply(Geometry&), entered solely via virtual dispatch on an object whose dynamic type is Geometry or a subclass",
+          "kind": "source",
+          "line": 39,
+          "path": "build/docker-analysis/parallel/sources/openscenegraph/include/osg/Geometry"
+        },
+        {
+          "claim": "The object is allocated as osg::MatrixTransform at this line in SlideShowConstructor; MatrixTransform::accept calls apply(MatrixTransform&)",
+          "kind": "source",
+          "line": 1655,
+          "path": "build/docker-analysis/parallel/sources/openscenegraph/src/osgPresentation/SlideShowConstructor.cpp"
+        },
+        {
+          "claim": "CodeQL path graph shows MatrixTransform flowing as Node& into Geometry META_Node expansion",
+          "kind": "codeql",
+          "artifact": "build/docker-analysis/final/results/openscenegraph/mixed-paths.bqrs"
+        }
+      ]
+    },
+    {
+      "id": "openscenegraph-0001-route-0017",
+      "allocated_type": "Billboard",
+      "source_path": "src/osgPresentation/SlideShowConstructor.cpp",
+      "source_line": 1873,
+      "path_evidence": "results/openscenegraph/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Shared invariant: apply(Geometry&) is only entered from Geometry's META_Node accept expansion via virtual dispatch; an osg::Billboard object cannot reach the sink cast.",
+      "evidence": [
+        {
+          "claim": "META_Node expands a per-class virtual accept(osg::NodeVisitor&) whose body calls nv.apply(*this) with *this statically typed as the defining class",
+          "kind": "source",
+          "line": 66,
+          "path": "build/docker-analysis/parallel/sources/openscenegraph/include/osg/Node"
+        },
+        {
+          "claim": "Geometry's META_Node expansion is the only call site feeding NodeVisitor::apply(Geometry&), entered solely via virtual dispatch on an object whose dynamic type is Geometry or a subclass",
+          "kind": "source",
+          "line": 39,
+          "path": "build/docker-analysis/parallel/sources/openscenegraph/include/osg/Geometry"
+        },
+        {
+          "claim": "The object is allocated as osg::Billboard at this line in SlideShowConstructor; Billboard::accept calls apply(Billboard&)",
+          "kind": "source",
+          "line": 1873,
+          "path": "build/docker-analysis/parallel/sources/openscenegraph/src/osgPresentation/SlideShowConstructor.cpp"
+        },
+        {
+          "claim": "CodeQL path graph shows Billboard flowing as Node& into Geometry META_Node expansion",
+          "kind": "codeql",
+          "artifact": "build/docker-analysis/final/results/openscenegraph/mixed-paths.bqrs"
+        }
+      ]
+    },
+    {
+      "id": "openscenegraph-0001-route-0018",
+      "allocated_type": "Geode",
+      "source_path": "src/osgPresentation/SlideShowConstructor.cpp",
+      "source_line": 1882,
+      "path_evidence": "results/openscenegraph/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Shared invariant: apply(Geometry&) is only entered from Geometry's META_Node accept expansion via virtual dispatch; an osg::Geode object cannot reach the sink cast.",
+      "evidence": [
+        {
+          "claim": "META_Node expands a per-class virtual accept(osg::NodeVisitor&) whose body calls nv.apply(*this) with *this statically typed as the defining class",
+          "kind": "source",
+          "line": 66,
+          "path": "build/docker-analysis/parallel/sources/openscenegraph/include/osg/Node"
+        },
+        {
+          "claim": "Geometry's META_Node expansion is the only call site feeding NodeVisitor::apply(Geometry&), entered solely via virtual dispatch on an object whose dynamic type is Geometry or a subclass",
+          "kind": "source",
+          "line": 39,
+          "path": "build/docker-analysis/parallel/sources/openscenegraph/include/osg/Geometry"
+        },
+        {
+          "claim": "The object is allocated as osg::Geode at this line in SlideShowConstructor; Geode::accept calls apply(Geode&)",
+          "kind": "source",
+          "line": 1882,
+          "path": "build/docker-analysis/parallel/sources/openscenegraph/src/osgPresentation/SlideShowConstructor.cpp"
+        },
+        {
+          "claim": "CodeQL path graph shows Geode flowing as Node& into Geometry META_Node expansion",
+          "kind": "codeql",
+          "artifact": "build/docker-analysis/final/results/openscenegraph/mixed-paths.bqrs"
+        }
+      ]
+    },
+    {
+      "id": "openscenegraph-0001-route-0019",
+      "allocated_type": "MatrixTransform",
+      "source_path": "src/osgPresentation/SlideShowConstructor.cpp",
+      "source_line": 1895,
+      "path_evidence": "results/openscenegraph/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Shared invariant: apply(Geometry&) is only entered from Geometry's META_Node accept expansion via virtual dispatch; an osg::MatrixTransform object cannot reach the sink cast.",
+      "evidence": [
+        {
+          "claim": "META_Node expands a per-class virtual accept(osg::NodeVisitor&) whose body calls nv.apply(*this) with *this statically typed as the defining class",
+          "kind": "source",
+          "line": 66,
+          "path": "build/docker-analysis/parallel/sources/openscenegraph/include/osg/Node"
+        },
+        {
+          "claim": "Geometry's META_Node expansion is the only call site feeding NodeVisitor::apply(Geometry&), entered solely via virtual dispatch on an object whose dynamic type is Geometry or a subclass",
+          "kind": "source",
+          "line": 39,
+          "path": "build/docker-analysis/parallel/sources/openscenegraph/include/osg/Geometry"
+        },
+        {
+          "claim": "The object is allocated as osg::MatrixTransform at this line in SlideShowConstructor; MatrixTransform::accept calls apply(MatrixTransform&)",
+          "kind": "source",
+          "line": 1895,
+          "path": "build/docker-analysis/parallel/sources/openscenegraph/src/osgPresentation/SlideShowConstructor.cpp"
+        },
+        {
+          "claim": "CodeQL path graph shows MatrixTransform flowing as Node& into Geometry META_Node expansion",
+          "kind": "codeql",
+          "artifact": "build/docker-analysis/final/results/openscenegraph/mixed-paths.bqrs"
+        }
+      ]
+    },
+    {
+      "id": "openscenegraph-0001-route-0020",
+      "allocated_type": "PositionAttitudeTransform",
+      "source_path": "src/osgPresentation/SlideShowConstructor.cpp",
+      "source_line": 1918,
+      "path_evidence": "results/openscenegraph/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Shared invariant: apply(Geometry&) is only entered from Geometry's META_Node accept expansion via virtual dispatch; an osg::PositionAttitudeTransform object cannot reach the sink cast.",
+      "evidence": [
+        {
+          "claim": "META_Node expands a per-class virtual accept(osg::NodeVisitor&) whose body calls nv.apply(*this) with *this statically typed as the defining class",
+          "kind": "source",
+          "line": 66,
+          "path": "build/docker-analysis/parallel/sources/openscenegraph/include/osg/Node"
+        },
+        {
+          "claim": "Geometry's META_Node expansion is the only call site feeding NodeVisitor::apply(Geometry&), entered solely via virtual dispatch on an object whose dynamic type is Geometry or a subclass",
+          "kind": "source",
+          "line": 39,
+          "path": "build/docker-analysis/parallel/sources/openscenegraph/include/osg/Geometry"
+        },
+        {
+          "claim": "The object is allocated as osg::PositionAttitudeTransform at this line in SlideShowConstructor; PositionAttitudeTransform::accept calls apply(PositionAttitudeTransform&)",
+          "kind": "source",
+          "line": 1918,
+          "path": "build/docker-analysis/parallel/sources/openscenegraph/src/osgPresentation/SlideShowConstructor.cpp"
+        },
+        {
+          "claim": "CodeQL path graph shows PositionAttitudeTransform flowing as Node& into Geometry META_Node expansion",
+          "kind": "codeql",
+          "artifact": "build/docker-analysis/final/results/openscenegraph/mixed-paths.bqrs"
+        }
+      ]
+    },
+    {
+      "id": "openscenegraph-0001-route-0021",
+      "allocated_type": "HUDTransform",
+      "source_path": "src/osgPresentation/SlideShowConstructor.cpp",
+      "source_line": 1936,
+      "path_evidence": "results/openscenegraph/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Shared invariant: apply(Geometry&) is only entered from Geometry's META_Node accept expansion via virtual dispatch; a HUDTransform object (not a Geometry) cannot reach the sink cast.",
+      "evidence": [
+        {
+          "claim": "META_Node expands a per-class virtual accept(osg::NodeVisitor&) whose body calls nv.apply(*this) with *this statically typed as the defining class",
+          "kind": "source",
+          "line": 66,
+          "path": "build/docker-analysis/parallel/sources/openscenegraph/include/osg/Node"
+        },
+        {
+          "claim": "Geometry's META_Node expansion is the only call site feeding NodeVisitor::apply(Geometry&), entered solely via virtual dispatch on an object whose dynamic type is Geometry or a subclass",
+          "kind": "source",
+          "line": 39,
+          "path": "build/docker-analysis/parallel/sources/openscenegraph/include/osg/Geometry"
+        },
+        {
+          "claim": "The object is allocated as HUDTransform (an osg::MatrixTransform subclass) at this line in SlideShowConstructor; HUDTransform::accept dispatches to its own class expansion",
+          "kind": "source",
+          "line": 1936,
+          "path": "build/docker-analysis/parallel/sources/openscenegraph/src/osgPresentation/SlideShowConstructor.cpp"
+        },
+        {
+          "claim": "CodeQL path graph shows HUDTransform flowing as Node& into Geometry META_Node expansion",
+          "kind": "codeql",
+          "artifact": "build/docker-analysis/final/results/openscenegraph/mixed-paths.bqrs"
+        }
+      ]
+    },
+    {
+      "id": "openscenegraph-0001-route-0022",
+      "allocated_type": "MatrixTransform",
+      "source_path": "src/osgPresentation/SlideShowConstructor.cpp",
+      "source_line": 2156,
+      "path_evidence": "results/openscenegraph/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Shared invariant: apply(Geometry&) is only entered from Geometry's META_Node accept expansion via virtual dispatch; an osg::MatrixTransform object cannot reach the sink cast.",
+      "evidence": [
+        {
+          "claim": "META_Node expands a per-class virtual accept(osg::NodeVisitor&) whose body calls nv.apply(*this) with *this statically typed as the defining class",
+          "kind": "source",
+          "line": 66,
+          "path": "build/docker-analysis/parallel/sources/openscenegraph/include/osg/Node"
+        },
+        {
+          "claim": "Geometry's META_Node expansion is the only call site feeding NodeVisitor::apply(Geometry&), entered solely via virtual dispatch on an object whose dynamic type is Geometry or a subclass",
+          "kind": "source",
+          "line": 39,
+          "path": "build/docker-analysis/parallel/sources/openscenegraph/include/osg/Geometry"
+        },
+        {
+          "claim": "The object is allocated as osg::MatrixTransform at this line in SlideShowConstructor; MatrixTransform::accept calls apply(MatrixTransform&)",
+          "kind": "source",
+          "line": 2156,
+          "path": "build/docker-analysis/parallel/sources/openscenegraph/src/osgPresentation/SlideShowConstructor.cpp"
+        },
+        {
+          "claim": "CodeQL path graph shows MatrixTransform flowing as Node& into Geometry META_Node expansion",
+          "kind": "codeql",
+          "artifact": "build/docker-analysis/final/results/openscenegraph/mixed-paths.bqrs"
+        }
+      ]
+    },
+    {
+      "id": "openscenegraph-0001-route-0023",
+      "allocated_type": "MatrixTransform",
+      "source_path": "src/osgPresentation/SlideShowConstructor.cpp",
+      "source_line": 2176,
+      "path_evidence": "results/openscenegraph/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Shared invariant: apply(Geometry&) is only entered from Geometry's META_Node accept expansion via virtual dispatch; an osg::MatrixTransform object cannot reach the sink cast.",
+      "evidence": [
+        {
+          "claim": "META_Node expands a per-class virtual accept(osg::NodeVisitor&) whose body calls nv.apply(*this) with *this statically typed as the defining class",
+          "kind": "source",
+          "line": 66,
+          "path": "build/docker-analysis/parallel/sources/openscenegraph/include/osg/Node"
+        },
+        {
+          "claim": "Geometry's META_Node expansion is the only call site feeding NodeVisitor::apply(Geometry&), entered solely via virtual dispatch on an object whose dynamic type is Geometry or a subclass",
+          "kind": "source",
+          "line": 39,
+          "path": "build/docker-analysis/parallel/sources/openscenegraph/include/osg/Geometry"
+        },
+        {
+          "claim": "The object is allocated as osg::MatrixTransform at this line in SlideShowConstructor; MatrixTransform::accept calls apply(MatrixTransform&)",
+          "kind": "source",
+          "line": 2176,
+          "path": "build/docker-analysis/parallel/sources/openscenegraph/src/osgPresentation/SlideShowConstructor.cpp"
+        },
+        {
+          "claim": "CodeQL path graph shows MatrixTransform flowing as Node& into Geometry META_Node expansion",
+          "kind": "codeql",
+          "artifact": "build/docker-analysis/final/results/openscenegraph/mixed-paths.bqrs"
+        }
+      ]
+    },
+    {
+      "id": "openscenegraph-0001-route-0024",
+      "allocated_type": "MatrixTransform",
+      "source_path": "src/osgPresentation/SlideShowConstructor.cpp",
+      "source_line": 2193,
+      "path_evidence": "results/openscenegraph/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Shared invariant: apply(Geometry&) is only entered from Geometry's META_Node accept expansion via virtual dispatch; an osg::MatrixTransform object cannot reach the sink cast.",
+      "evidence": [
+        {
+          "claim": "META_Node expands a per-class virtual accept(osg::NodeVisitor&) whose body calls nv.apply(*this) with *this statically typed as the defining class",
+          "kind": "source",
+          "line": 66,
+          "path": "build/docker-analysis/parallel/sources/openscenegraph/include/osg/Node"
+        },
+        {
+          "claim": "Geometry's META_Node expansion is the only call site feeding NodeVisitor::apply(Geometry&), entered solely via virtual dispatch on an object whose dynamic type is Geometry or a subclass",
+          "kind": "source",
+          "line": 39,
+          "path": "build/docker-analysis/parallel/sources/openscenegraph/include/osg/Geometry"
+        },
+        {
+          "claim": "The object is allocated as osg::MatrixTransform at this line in SlideShowConstructor; MatrixTransform::accept calls apply(MatrixTransform&)",
+          "kind": "source",
+          "line": 2193,
+          "path": "build/docker-analysis/parallel/sources/openscenegraph/src/osgPresentation/SlideShowConstructor.cpp"
+        },
+        {
+          "claim": "CodeQL path graph shows MatrixTransform flowing as Node& into Geometry META_Node expansion",
+          "kind": "codeql",
+          "artifact": "build/docker-analysis/final/results/openscenegraph/mixed-paths.bqrs"
+        }
+      ]
+    },
+    {
+      "id": "openscenegraph-0001-route-0025",
+      "allocated_type": "PositionAttitudeTransform",
+      "source_path": "src/osgPresentation/SlideShowConstructor.cpp",
+      "source_line": 2278,
+      "path_evidence": "results/openscenegraph/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Shared invariant: apply(Geometry&) is only entered from Geometry's META_Node accept expansion via virtual dispatch; an osg::PositionAttitudeTransform object cannot reach the sink cast.",
+      "evidence": [
+        {
+          "claim": "META_Node expands a per-class virtual accept(osg::NodeVisitor&) whose body calls nv.apply(*this) with *this statically typed as the defining class",
+          "kind": "source",
+          "line": 66,
+          "path": "build/docker-analysis/parallel/sources/openscenegraph/include/osg/Node"
+        },
+        {
+          "claim": "Geometry's META_Node expansion is the only call site feeding NodeVisitor::apply(Geometry&), entered solely via virtual dispatch on an object whose dynamic type is Geometry or a subclass",
+          "kind": "source",
+          "line": 39,
+          "path": "build/docker-analysis/parallel/sources/openscenegraph/include/osg/Geometry"
+        },
+        {
+          "claim": "The object is allocated as osg::PositionAttitudeTransform at this line in SlideShowConstructor; PositionAttitudeTransform::accept calls apply(PositionAttitudeTransform&)",
+          "kind": "source",
+          "line": 2278,
+          "path": "build/docker-analysis/parallel/sources/openscenegraph/src/osgPresentation/SlideShowConstructor.cpp"
+        },
+        {
+          "claim": "CodeQL path graph shows PositionAttitudeTransform flowing as Node& into Geometry META_Node expansion",
+          "kind": "codeql",
+          "artifact": "build/docker-analysis/final/results/openscenegraph/mixed-paths.bqrs"
+        }
+      ]
+    },
+    {
+      "id": "openscenegraph-0001-route-0026",
+      "allocated_type": "SpecularHighlights",
+      "source_path": "src/osgPresentation/SlideShowConstructor.cpp",
+      "source_line": 2303,
+      "path_evidence": "results/openscenegraph/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "osgFX::SpecularHighlights is an Effect (Group-derived) node, not a Geometry. apply(Geometry&) is only entered from Geometry's META_Node accept expansion via virtual dispatch, which this object can never execute.",
+      "evidence": [
+        {
+          "claim": "META_Node expands a per-class virtual accept(osg::NodeVisitor&) whose body calls nv.apply(*this) with *this statically typed as the defining class",
+          "kind": "source",
+          "line": 66,
+          "path": "build/docker-analysis/parallel/sources/openscenegraph/include/osg/Node"
+        },
+        {
+          "claim": "Geometry's META_Node expansion is the only call site feeding NodeVisitor::apply(Geometry&), entered solely via virtual dispatch on an object whose dynamic type is Geometry or a subclass",
+          "kind": "source",
+          "line": 39,
+          "path": "build/docker-analysis/parallel/sources/openscenegraph/include/osg/Geometry"
+        },
+        {
+          "claim": "osgFX::SpecularHighlights derives from osgFX::Effect (an osg::Group subclass), not from osg::Geometry, so its accept expansion dispatches to the Effect/Group overload",
+          "kind": "source",
+          "line": 33,
+          "path": "build/docker-analysis/parallel/sources/openscenegraph/include/osgFX/SpecularHighlights"
+        },
+        {
+          "claim": "The object is allocated as osgFX::SpecularHighlights at this line in SlideShowConstructor",
+          "kind": "source",
+          "line": 2303,
+          "path": "build/docker-analysis/parallel/sources/openscenegraph/src/osgPresentation/SlideShowConstructor.cpp"
+        },
+        {
+          "claim": "CodeQL path graph shows SpecularHighlights flowing as Node& into Geometry META_Node expansion",
+          "kind": "codeql",
+          "artifact": "build/docker-analysis/final/results/openscenegraph/mixed-paths.bqrs"
+        }
+      ]
+    },
+    {
+      "id": "openscenegraph-0001-route-0027",
+      "allocated_type": "Group",
+      "source_path": "src/osgPresentation/SlideShowConstructor.cpp",
+      "source_line": 3222,
+      "path_evidence": "results/openscenegraph/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Shared invariant: apply(Geometry&) is only entered from Geometry's META_Node accept expansion via virtual dispatch; an osg::Group object cannot reach the sink cast.",
+      "evidence": [
+        {
+          "claim": "META_Node expands a per-class virtual accept(osg::NodeVisitor&) whose body calls nv.apply(*this) with *this statically typed as the defining class",
+          "kind": "source",
+          "line": 66,
+          "path": "build/docker-analysis/parallel/sources/openscenegraph/include/osg/Node"
+        },
+        {
+          "claim": "Geometry's META_Node expansion is the only call site feeding NodeVisitor::apply(Geometry&), entered solely via virtual dispatch on an object whose dynamic type is Geometry or a subclass",
+          "kind": "source",
+          "line": 39,
+          "path": "build/docker-analysis/parallel/sources/openscenegraph/include/osg/Geometry"
+        },
+        {
+          "claim": "The object is allocated as osg::Group at this line in SlideShowConstructor; Group::accept calls apply(Group&)",
+          "kind": "source",
+          "line": 3222,
+          "path": "build/docker-analysis/parallel/sources/openscenegraph/src/osgPresentation/SlideShowConstructor.cpp"
+        },
+        {
+          "claim": "CodeQL path graph shows Group flowing as Node& into Geometry META_Node expansion",
+          "kind": "codeql",
+          "artifact": "build/docker-analysis/final/results/openscenegraph/mixed-paths.bqrs"
+        }
+      ]
+    },
+    {
+      "id": "openscenegraph-0001-route-0028",
+      "allocated_type": "Camera",
+      "source_path": "src/osgSim/Impostor.cpp",
+      "source_line": 393,
+      "path_evidence": "results/openscenegraph/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Shared invariant: apply(Geometry&) is only entered from Geometry's META_Node accept expansion via virtual dispatch; an osg::Camera object cannot reach the sink cast.",
+      "evidence": [
+        {
+          "claim": "META_Node expands a per-class virtual accept(osg::NodeVisitor&) whose body calls nv.apply(*this) with *this statically typed as the defining class",
+          "kind": "source",
+          "line": 66,
+          "path": "build/docker-analysis/parallel/sources/openscenegraph/include/osg/Node"
+        },
+        {
+          "claim": "Geometry's META_Node expansion is the only call site feeding NodeVisitor::apply(Geometry&), entered solely via virtual dispatch on an object whose dynamic type is Geometry or a subclass",
+          "kind": "source",
+          "line": 39,
+          "path": "build/docker-analysis/parallel/sources/openscenegraph/include/osg/Geometry"
+        },
+        {
+          "claim": "The object is allocated as osg::Camera at this line in Impostor::createImpostorSprite; Camera::accept calls apply(Camera&)",
+          "kind": "source",
+          "line": 393,
+          "path": "build/docker-analysis/parallel/sources/openscenegraph/src/osgSim/Impostor.cpp"
+        },
+        {
+          "claim": "CodeQL path graph shows Camera flowing as Node& into Geometry META_Node expansion",
+          "kind": "codeql",
+          "artifact": "build/docker-analysis/final/results/openscenegraph/mixed-paths.bqrs"
+        }
+      ]
+    },
+    {
+      "id": "openscenegraph-0001-route-0029",
+      "allocated_type": "Impostor",
+      "source_path": "src/osgSim/InsertImpostorsVisitor.cpp",
+      "source_line": 101,
+      "path_evidence": "results/openscenegraph/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Shared invariant: apply(Geometry&) is only entered from Geometry's META_Node accept expansion via virtual dispatch; an osgSim::Impostor object cannot reach the sink cast.",
+      "evidence": [
+        {
+          "claim": "META_Node expands a per-class virtual accept(osg::NodeVisitor&) whose body calls nv.apply(*this) with *this statically typed as the defining class",
+          "kind": "source",
+          "line": 66,
+          "path": "build/docker-analysis/parallel/sources/openscenegraph/include/osg/Node"
+        },
+        {
+          "claim": "Geometry's META_Node expansion is the only call site feeding NodeVisitor::apply(Geometry&), entered solely via virtual dispatch on an object whose dynamic type is Geometry or a subclass",
+          "kind": "source",
+          "line": 39,
+          "path": "build/docker-analysis/parallel/sources/openscenegraph/include/osg/Geometry"
+        },
+        {
+          "claim": "The object is allocated as osgSim::Impostor (an osg::Camera/LOD-derived node, not a Geometry) at this line in InsertImpostorsVisitor",
+          "kind": "source",
+          "line": 101,
+          "path": "build/docker-analysis/parallel/sources/openscenegraph/src/osgSim/InsertImpostorsVisitor.cpp"
+        },
+        {
+          "claim": "CodeQL path graph shows Impostor flowing as Node& into Geometry META_Node expansion",
+          "kind": "codeql",
+          "artifact": "build/docker-analysis/final/results/openscenegraph/mixed-paths.bqrs"
+        }
+      ]
+    },
+    {
+      "id": "openscenegraph-0001-route-0030",
+      "allocated_type": "Impostor",
+      "source_path": "src/osgSim/InsertImpostorsVisitor.cpp",
+      "source_line": 148,
+      "path_evidence": "results/openscenegraph/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Shared invariant: apply(Geometry&) is only entered from Geometry's META_Node accept expansion via virtual dispatch; an osgSim::Impostor object cannot reach the sink cast.",
+      "evidence": [
+        {
+          "claim": "META_Node expands a per-class virtual accept(osg::NodeVisitor&) whose body calls nv.apply(*this) with *this statically typed as the defining class",
+          "kind": "source",
+          "line": 66,
+          "path": "build/docker-analysis/parallel/sources/openscenegraph/include/osg/Node"
+        },
+        {
+          "claim": "Geometry's META_Node expansion is the only call site feeding NodeVisitor::apply(Geometry&), entered solely via virtual dispatch on an object whose dynamic type is Geometry or a subclass",
+          "kind": "source",
+          "line": 39,
+          "path": "build/docker-analysis/parallel/sources/openscenegraph/include/osg/Geometry"
+        },
+        {
+          "claim": "The object is allocated as osgSim::Impostor at this line in InsertImpostorsVisitor::apply(Node&)",
+          "kind": "source",
+          "line": 148,
+          "path": "build/docker-analysis/parallel/sources/openscenegraph/src/osgSim/InsertImpostorsVisitor.cpp"
+        },
+        {
+          "claim": "CodeQL path graph shows Impostor flowing as Node& into Geometry META_Node expansion",
+          "kind": "codeql",
+          "artifact": "build/docker-analysis/final/results/openscenegraph/mixed-paths.bqrs"
+        }
+      ]
+    },
+    {
+      "id": "openscenegraph-0001-route-0031",
+      "allocated_type": "Geode",
+      "source_path": "src/osgViewer/HelpHandler.cpp",
+      "source_line": 137,
+      "path_evidence": "results/openscenegraph/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Shared invariant: apply(Geometry&) is only entered from Geometry's META_Node accept expansion via virtual dispatch; an osg::Geode object cannot reach the sink cast.",
+      "evidence": [
+        {
+          "claim": "META_Node expands a per-class virtual accept(osg::NodeVisitor&) whose body calls nv.apply(*this) with *this statically typed as the defining class",
+          "kind": "source",
+          "line": 66,
+          "path": "build/docker-analysis/parallel/sources/openscenegraph/include/osg/Node"
+        },
+        {
+          "claim": "Geometry's META_Node expansion is the only call site feeding NodeVisitor::apply(Geometry&), entered solely via virtual dispatch on an object whose dynamic type is Geometry or a subclass",
+          "kind": "source",
+          "line": 39,
+          "path": "build/docker-analysis/parallel/sources/openscenegraph/include/osg/Geometry"
+        },
+        {
+          "claim": "The object is allocated as osg::Geode at this line in HelpHandler; Geode::accept calls apply(Geode&)",
+          "kind": "source",
+          "line": 137,
+          "path": "build/docker-analysis/parallel/sources/openscenegraph/src/osgViewer/HelpHandler.cpp"
+        },
+        {
+          "claim": "CodeQL path graph shows Geode flowing as Node& into Geometry META_Node expansion",
+          "kind": "codeql",
+          "artifact": "build/docker-analysis/final/results/openscenegraph/mixed-paths.bqrs"
+        }
+      ]
+    }
+  ],
+  "finished": true,
+  "candidate_label": "blocked",
+  "summary": "All 31 incompatible routes blocked by the same invariant: NodeVisitor::apply(Geometry&) at src/osg/NodeVisitor.cpp:92 (via line 90) is invoked only by nv.apply(*this) inside Geometry's META_Node accept expansion (include/osg/Geometry:39). META_Node (include/osg/Node:66) expands a distinct virtual accept per Node subclass whose body statically resolves to that class's own apply overload; virtual dispatch on accept always selects the expansion matching the object's dynamic type. Each incompatible allocation (Geode, Group, MatrixTransform, PositionAttitudeTransform, Billboard, Camera, Impostor, HUDTransform, SpecularHighlights across ReaderWriter3DS, TXPArchive, SlideShowConstructor, Impostor, InsertImpostorsVisitor, HelpHandler) therefore executes its own class's accept and can never reach the Geometry expansion, so a non-Geometry object can never be cast to Drawable& at the sink. No non-virtual or cast-based caller of apply(Geometry&) exists in the tree. The CodeQL paths (verified by decoding mixed-paths.bqrs nodes/edges) are artifacts of joining shared macro/accept code with the objects flowing as Node& references; the sink cast itself is a safe upcast from a genuine Geometry&."
+}

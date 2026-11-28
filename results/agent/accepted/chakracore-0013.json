@@ -1,0 +1,101 @@
+{
+  "version": 1,
+  "candidate_id": "chakracore-0013",
+  "sink": {
+    "path": "lib/Backend/Opnd.cpp",
+    "line": 247,
+    "target_type": "HelperCallOpnd"
+  },
+  "routes": [
+    {
+      "id": "chakracore-0013-route-0001",
+      "allocated_type": "PropertySymOpnd",
+      "source_path": "lib/Backend/Opnd.cpp",
+      "source_line": 855,
+      "path_evidence": "results/chakracore/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "The sink cast at Opnd.cpp:247 executes only under 'case OpndKindHelperCall:' of switch(this->m_kind). PropertySymOpnd::New sets m_kind=OpndKindSym (Opnd.cpp:868) and never calls HelperCallOpnd::Init, the sole writer of OpndKindHelperCall (Opnd.cpp:1981). A repo-wide search found no other writes to Opnd::m_kind, so the kind invariant demonstrates the incompatible allocation and the cast can never occur together.",
+      "evidence": [
+        {
+          "claim": "Opnd::Free casts to HelperCallOpnd only inside 'case OpndKindHelperCall:' of 'switch (this->m_kind)'",
+          "kind": "source",
+          "line": 222,
+          "path": "sources/ChakraCore-codeql-2024/lib/Backend/Opnd.cpp"
+        },
+        {
+          "claim": "PropertySymOpnd::New sets newOpnd->m_kind = OpndKindSym right after the JitAnew allocation at line 855",
+          "kind": "source",
+          "line": 868,
+          "path": "sources/ChakraCore-codeql-2024/lib/Backend/Opnd.cpp"
+        },
+        {
+          "claim": "A repo-wide grep of m_kind assignments shows OpndKindHelperCall is only ever assigned in HelperCallOpnd::Init; no other site writes Opnd::m_kind, so a PropertySymOpnd can never carry kind OpndKindHelperCall",
+          "kind": "source",
+          "line": 1981,
+          "path": "sources/ChakraCore-codeql-2024/lib/Backend/Opnd.cpp"
+        }
+      ]
+    },
+    {
+      "id": "chakracore-0013-route-0002",
+      "allocated_type": "ArrayRegOpnd",
+      "source_path": "lib/Backend/Opnd.cpp",
+      "source_line": 1403,
+      "path_evidence": "results/chakracore/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "The sink cast at Opnd.cpp:247 executes only under 'case OpndKindHelperCall:' of switch(this->m_kind). The ArrayRegOpnd allocation at Opnd.cpp:1403 is a JitAnew copy-construction from a RegOpnd; Opnd(const Opnd&) copies m_kind from the source operand (Opnd.h:151), i.e. OpndKindReg, and the only writer of OpndKindHelperCall is HelperCallOpnd::Init (Opnd.cpp:1981), which an ArrayRegOpnd never calls. The kind invariant blocks this route.",
+      "evidence": [
+        {
+          "claim": "Opnd::Free casts to HelperCallOpnd only inside 'case OpndKindHelperCall:' of 'switch (this->m_kind)'",
+          "kind": "source",
+          "line": 222,
+          "path": "sources/ChakraCore-codeql-2024/lib/Backend/Opnd.cpp"
+        },
+        {
+          "claim": "ArrayRegOpnd::CloneAlloc is a JitAnew copy-construction 'ArrayRegOpnd, *this' from a RegOpnd, and the Opnd(Opnd&) copy constructor does m_kind = oldOpnd.m_kind, so the clone carries kind OpndKindReg, not OpndKindHelperCall",
+          "kind": "source",
+          "line": 1403,
+          "path": "sources/ChakraCore-codeql-2024/lib/Backend/Opnd.cpp"
+        },
+        {
+          "claim": "Opnd copy constructor assigns m_kind = oldOpnd.m_kind (line 151); the only assignment of OpndKindHelperCall anywhere in the repo is HelperCallOpnd::Init (line 1981), so an ArrayRegOpnd can never hold that kind",
+          "kind": "source",
+          "line": 151,
+          "path": "sources/ChakraCore-codeql-2024/lib/Backend/Opnd.h"
+        }
+      ]
+    },
+    {
+      "id": "chakracore-0013-route-0003",
+      "allocated_type": "IntConstOpnd",
+      "source_path": "lib/Backend/Opnd.cpp",
+      "source_line": 1437,
+      "path_evidence": "results/chakracore/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "The sink cast at Opnd.cpp:247 executes only under 'case OpndKindHelperCall:' of switch(this->m_kind). IntConstOpnd::New sets m_kind=OpndKindIntConst (Opnd.cpp:1440), and the only writer of OpndKindHelperCall is HelperCallOpnd::Init (Opnd.cpp:1981), which an IntConstOpnd never invokes. The demonstrated kind invariant blocks the incompatible allocation and cast from co-occurring.",
+      "evidence": [
+        {
+          "claim": "Opnd::Free casts to HelperCallOpnd only inside 'case OpndKindHelperCall:' of 'switch (this->m_kind)'",
+          "kind": "source",
+          "line": 222,
+          "path": "sources/ChakraCore-codeql-2024/lib/Backend/Opnd.cpp"
+        },
+        {
+          "claim": "IntConstOpnd::New sets intConstOpnd->m_kind = OpndKindIntConst immediately after the JitAnew allocation at line 1437",
+          "kind": "source",
+          "line": 1440,
+          "path": "sources/ChakraCore-codeql-2024/lib/Backend/Opnd.cpp"
+        },
+        {
+          "claim": "The only assignment of m_kind = OpndKindHelperCall in the entire repository is HelperCallOpnd::Init; a grep of all 'm_kind =' sites shows no other writer and IntConstOpnd::New never calls Init",
+          "kind": "source",
+          "line": 1981,
+          "path": "sources/ChakraCore-codeql-2024/lib/Backend/Opnd.cpp"
+        }
+      ]
+    }
+  ],
+  "finished": true,
+  "candidate_label": "blocked",
+  "summary": "All 3 incompatible routes blocked by the same kind-tag invariant. The sink cast at Opnd.cpp:247 (static_cast<HelperCallOpnd*>(this)->FreeInternal) executes only under 'case OpndKindHelperCall:' of switch(this->m_kind). Each incompatible allocation carries a different kind set at construction: PropertySymOpnd::New sets m_kind=OpndKindSym (Opnd.cpp:868), ArrayRegOpnd is copy-constructed from a RegOpnd so m_kind=OpndKindReg (Opnd.cpp:1403, Opnd.h:151), and IntConstOpnd::New sets m_kind=OpndKindIntConst (Opnd.cpp:1440). A repo-wide search shows OpndKindHelperCall is only ever assigned in HelperCallOpnd::Init (Opnd.cpp:1981) and there are no other writes to Opnd::m_kind. Therefore none of the incompatible allocations can ever satisfy the guard and reach the cast. No runtime confirmation needed; label blocked."
+}

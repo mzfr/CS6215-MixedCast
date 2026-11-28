@@ -1,0 +1,135 @@
+{
+  "version": 1,
+  "candidate_id": "chakracore-0097",
+  "sink": {
+    "path": "lib/Parser/ptree.cpp",
+    "line": 36,
+    "target_type": "ParseNodeTri"
+  },
+  "routes": [
+    {
+      "id": "chakracore-0097-route-0001",
+      "allocated_type": "ParseNodeBlock",
+      "source_path": "lib/Parser/Parse.cpp",
+      "source_line": 1011,
+      "path_evidence": "results/chakracore/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "ParseNodeBlock is constructed with the immutable nop knopBlock (ptree.cpp:507). Every call site of AsParseNodeTri dispatches on nop == knopQmark (ByteCodeEmitter.cpp:103-108, ByteCodeGenerator.cpp:280-282, Parse.cpp:9251), and no code path assigns knopQmark to a node's nop after construction. Therefore an incompatible Block allocation can never satisfy the knopQmark invariant required to reach the cast; the Assert at ptree.cpp:35 also fail-fasts in debug builds.",
+      "evidence": [
+        {
+          "claim": "ParseNodeBlock's constructor hard-codes nop = knopBlock, so a Block allocation can never carry knopQmark",
+          "kind": "source",
+          "line": 507,
+          "path": "sources/ChakraCore-codeql-2024/lib/Parser/ptree.cpp"
+        },
+        {
+          "claim": "AsParseNodeTri at line 108 is only reached behind an 'else if (currPnodeSE->nop == knopQmark)' guard",
+          "kind": "source",
+          "line": 103,
+          "path": "sources/ChakraCore-codeql-2024/lib/Runtime/ByteCode/ByteCodeEmitter.cpp"
+        },
+        {
+          "claim": "Post-construction nop mutations in the parser only assign knopDot, knopArrayPattern, knopYieldStar/knopYieldLeaf and knopProg, never knopQmark",
+          "kind": "source",
+          "line": 13033,
+          "path": "sources/ChakraCore-codeql-2024/lib/Parser/Parse.cpp"
+        }
+      ]
+    },
+    {
+      "id": "chakracore-0097-route-0002",
+      "allocated_type": "ParseNodeCall",
+      "source_path": "lib/Parser/Parse.cpp",
+      "source_line": 1175,
+      "path_evidence": "results/chakracore/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "CreateCallNode allocates ParseNodeCall with the caller's nop, and all callers pass knopCall/knopNew (Parse.cpp:2753, 3600, 3983, 7159, 8424, and the CopyPnode path at 12793 which copies an existing Call node's nop). Call nodes therefore never have nop knopQmark, and AsParseNodeTri is only reached behind nop==knopQmark dispatch checks (Parse.cpp:9251, ByteCodeEmitter.cpp:108/179, ByteCodeGenerator.cpp:281). The incompatible Call-to-Tri route is unreachable.",
+      "evidence": [
+        {
+          "claim": "All CreateCallNode call sites pass knopCall or knopNew (or copy nop from an existing Call node), so ParseNodeCall nodes always carry a Call-family nop, never knopQmark",
+          "kind": "source",
+          "line": 2753,
+          "path": "sources/ChakraCore-codeql-2024/lib/Parser/Parse.cpp"
+        },
+        {
+          "claim": "The only knopQmark dispatch site reaching AsParseNodeTri at Parse.cpp:9257 is inside 'if (nop == knopQmark)' where pnode was just built by CreateTriNode",
+          "kind": "source",
+          "line": 9251,
+          "path": "sources/ChakraCore-codeql-2024/lib/Parser/Parse.cpp"
+        }
+      ]
+    },
+    {
+      "id": "chakracore-0097-route-0003",
+      "allocated_type": "ParseNodeFor",
+      "source_path": "lib/Parser/Parse.h",
+      "source_line": 371,
+      "path_evidence": "results/chakracore/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "ParseNodeFor nodes are only created via the nop-parameterized template StaticCreateNodeT (Parse.h:371) at call sites that hard-code knopFor (Parse.cpp:10581, Parse.cpp:12825, ByteCodeGenerator.cpp:4015/4022). The nop is fixed at construction and never reassigned to knopQmark, while every AsParseNodeTri call site dispatches on nop == knopQmark. The incompatible For-to-Tri route is therefore unreachable.",
+      "evidence": [
+        {
+          "claim": "StaticCreateNodeT<nop> instantiates Anew with typename OpCodeTrait<nop>::ParseNodeType and passes nop as the constructor argument, so a ParseNodeFor allocation always has nop == knopFor, which differs from knopQmark",
+          "kind": "source",
+          "line": 371,
+          "path": "sources/ChakraCore-codeql-2024/lib/Parser/Parse.h"
+        },
+        {
+          "claim": "All ParseNodeFor allocations go through CreateNodeForOpT<knopFor> or StaticCreateNodeT<knopFor> (Parse.cpp:10581, Parse.cpp:12825, ByteCodeGenerator.cpp:4015, ByteCodeGenerator.cpp:4022), never with knopQmark",
+          "kind": "source",
+          "line": 10581,
+          "path": "sources/ChakraCore-codeql-2024/lib/Parser/Parse.cpp"
+        }
+      ]
+    },
+    {
+      "id": "chakracore-0097-route-0004",
+      "allocated_type": "ParseNodeModule",
+      "source_path": "lib/Parser/Parse.h",
+      "source_line": 371,
+      "path_evidence": "results/chakracore/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "ParseNodeModule is created only via CreateNodeForOpT<knopModule> (Parse.cpp:1118), whose nop parameter is fixed at knopModule and never mutated to knopQmark. Since AsParseNodeTri is only reached behind nop == knopQmark dispatch checks, a Module allocation can never flow into the ternary cast. The route is unreachable.",
+      "evidence": [
+        {
+          "claim": "StaticCreateNodeT<nop> instantiates Anew with typename OpCodeTrait<nop>::ParseNodeType and passes nop as the constructor argument, so a ParseNodeModule allocation always has nop == knopModule, which differs from knopQmark",
+          "kind": "source",
+          "line": 371,
+          "path": "sources/ChakraCore-codeql-2024/lib/Parser/Parse.h"
+        },
+        {
+          "claim": "The only ParseNodeModule allocation is pnodeProg = CreateNodeForOpT<knopModule>() at Parse.cpp:1118, which hard-codes knopModule",
+          "kind": "source",
+          "line": 1118,
+          "path": "sources/ChakraCore-codeql-2024/lib/Parser/Parse.cpp"
+        }
+      ]
+    },
+    {
+      "id": "chakracore-0097-route-0005",
+      "allocated_type": "ParseNodeProg",
+      "source_path": "lib/Parser/Parse.h",
+      "source_line": 371,
+      "path_evidence": "results/chakracore/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "ParseNodeProg is created only via CreateNodeForOpT<knopProg> (Parse.cpp:1129) and its nop is pinned to knopProg (Parse.cpp:1125 explicitly reassigns pnodeProg->nop = knopProg). No Prog node ever carries knopQmark, and AsParseNodeTri is only invoked behind nop == knopQmark dispatch guards. The incompatible Prog-to-Tri route is unreachable.",
+      "evidence": [
+        {
+          "claim": "StaticCreateNodeT<nop> instantiates Anew with typename OpCodeTrait<nop>::ParseNodeType and passes nop as the constructor argument, so a ParseNodeProg allocation always has nop == knopProg, which differs from knopQmark",
+          "kind": "source",
+          "line": 371,
+          "path": "sources/ChakraCore-codeql-2024/lib/Parser/Parse.h"
+        },
+        {
+          "claim": "The only ParseNodeProg allocation is pnodeProg = CreateNodeForOpT<knopProg>() at Parse.cpp:1129, and Parse.cpp:1125 even re-asserts the nop by assigning pnodeProg->nop = knopProg",
+          "kind": "source",
+          "line": 1129,
+          "path": "sources/ChakraCore-codeql-2024/lib/Parser/Parse.cpp"
+        }
+      ]
+    }
+  ],
+  "finished": true,
+  "candidate_label": "blocked",
+  "summary": "All 5 incompatible routes (ParseNodeBlock, ParseNodeCall, ParseNodeFor, ParseNodeModule, ParseNodeProg into ParseNode::AsParseNodeTri) are blocked. The sink cast at lib/Parser/ptree.cpp:36 is guarded by the invariant nop == knopQmark: each incompatible allocation fixes its nop at construction (knopBlock via ParseNodeBlock ctor ptree.cpp:507; knopCall/knopNew at all CreateCallNode sites; knopFor/knopModule/knopProg via the nop-parameterized template StaticCreateNodeT at its only call sites Parse.cpp:1118/1129/10581 and ByteCodeGenerator.cpp:4015/4022), and post-construction nop mutations never assign knopQmark. Every AsParseNodeTri call site in the codebase dispatches on nop == knopQmark before the cast. No runtime confirmation needed since the route is statically unreachable; the DebugOnly Assert at ptree.cpp:35 also fail-fasts in debug builds."
+}

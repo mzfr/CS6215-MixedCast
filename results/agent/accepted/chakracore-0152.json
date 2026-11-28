@@ -1,0 +1,484 @@
+{
+  "version": 1,
+  "candidate_id": "chakracore-0152",
+  "sink": {
+    "path": "lib/Runtime/Library/JavascriptArray.cpp",
+    "line": 522,
+    "target_type": "JavascriptArray"
+  },
+  "routes": [
+    {
+      "id": "chakracore-0152-route-0001",
+      "allocated_type": "JavascriptArrayBuffer",
+      "source_path": "lib/Runtime/Library/ArrayBuffer.cpp",
+      "source_line": 803,
+      "path_evidence": "results/chakracore/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "The only path from any allocated object to the static_cast<JavascriptArray*> at JavascriptArray.cpp:522 goes through JavascriptArray::FromAnyArray's AssertOrFailFastMsg(VarIs<JavascriptArray>(aValue)) at line 520. In non-DBG builds (Assertions.h:87-88) this expands to `if (!(x)) { Js::Throw::FatalInternalError(); }` with FatalInternalError declared __declspec(noreturn) (Throw.h:22), and in DBG builds to AssertMsg which stops execution; in both cases the cast at line 522 is unreachable for a var failing VarIs<JavascriptArray>. JavascriptArrayBuffer (ArrayBuffer.h:303, derives from ArrayBuffer) is not a JavascriptArray subtype, so if it ever reached this var it would fail the guard and fail-fast rather than reach the cast. No demonstrated execution reaches the cast with an incompatible object.",
+      "evidence": [
+        {
+          "claim": "The sink guard AssertOrFailFastMsg(VarIs<JavascriptArray>(aValue), ...) precedes the static_cast<JavascriptArray*>(VarTo<RecyclableObject>(aValue)) in FromAnyArray, so a non-JavascriptArray var cannot reach the cast without tripping the guard.",
+          "kind": "source",
+          "line": 520,
+          "path": "sources/ChakraCore-codeql-2024/lib/Runtime/Library/JavascriptArray.cpp"
+        },
+        {
+          "claim": "In non-DBG builds AssertOrFailFastMsg expands to a runtime check that calls noreturn Js::Throw::FatalInternalError() when the condition fails, so execution never proceeds past the guard to the cast.",
+          "kind": "source",
+          "line": 88,
+          "path": "sources/ChakraCore-codeql-2024/lib/Common/Core/Assertions.h"
+        },
+        {
+          "claim": "Throw::FatalInternalError is declared __declspec(noreturn) and reports a fatal exception, terminating the call path before the cast at JavascriptArray.cpp:522.",
+          "kind": "source",
+          "line": 22,
+          "path": "sources/ChakraCore-codeql-2024/lib/Common/Exceptions/Throw.h"
+        },
+        {
+          "claim": "JavascriptArrayBuffer derives from ArrayBuffer, not from JavascriptArray, so it is a genuinely incompatible type for the cast — but the fail-fast guard blocks it from ever reaching the cast.",
+          "kind": "source",
+          "line": 303,
+          "path": "sources/ChakraCore-codeql-2024/lib/Runtime/Library/ArrayBuffer.h"
+        }
+      ]
+    },
+    {
+      "id": "chakracore-0152-route-0002",
+      "allocated_type": "HeapArgumentsObject",
+      "source_path": "lib/Runtime/Library/JavascriptLibrary.cpp",
+      "source_line": 5916,
+      "path_evidence": "results/chakracore/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "HeapArgumentsObject (ArgumentsObject.h:51) is not a JavascriptArray subtype. The sole route to the static_cast at JavascriptArray.cpp:522 passes through FromAnyArray's AssertOrFailFastMsg(VarIs<JavascriptArray>) at line 520, which in fre builds is a noreturn FatalInternalError check (Assertions.h:87-88) and in chk builds an active AssertMsg; in both cases the guard stops execution before the cast. The incompatible allocation can therefore never co-occur with the cast.",
+      "evidence": [
+        {
+          "claim": "The sink guard AssertOrFailFastMsg(VarIs<JavascriptArray>(aValue)) precedes the static_cast<JavascriptArray*> in FromAnyArray, so a failing var cannot reach the cast.",
+          "kind": "source",
+          "line": 520,
+          "path": "sources/ChakraCore-codeql-2024/lib/Runtime/Library/JavascriptArray.cpp"
+        },
+        {
+          "claim": "In non-DBG builds AssertOrFailFastMsg expands to a runtime check calling noreturn Js::Throw::FatalInternalError() on failure, so the cast is unreachable for incompatible types.",
+          "kind": "source",
+          "line": 88,
+          "path": "sources/ChakraCore-codeql-2024/lib/Common/Core/Assertions.h"
+        },
+        {
+          "claim": "HeapArgumentsObject derives from ArgumentsObject, not JavascriptArray; reaching the cast with it would require passing the fail-fast guard, which terminates execution.",
+          "kind": "source",
+          "line": 51,
+          "path": "sources/ChakraCore-codeql-2024/lib/Runtime/Library/ArgumentsObject.h"
+        }
+      ]
+    },
+    {
+      "id": "chakracore-0152-route-0003",
+      "allocated_type": "DataView",
+      "source_path": "lib/Runtime/Library/JavascriptLibrary.cpp",
+      "source_line": 6124,
+      "path_evidence": "results/chakracore/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "DataView (DataView.h:9, derives from ArrayBufferParent) is not a JavascriptArray subtype. The only route to the static_cast at JavascriptArray.cpp:522 passes through FromAnyArray's AssertOrFailFastMsg(VarIs<JavascriptArray>) guard at line 520, which is a noreturn FatalInternalError check in fre builds (Assertions.h:87-88) and an active AssertMsg in DBG; the guard stops execution before the cast in both configurations.",
+      "evidence": [
+        {
+          "claim": "The sink guard AssertOrFailFastMsg(VarIs<JavascriptArray>(aValue)) precedes the static_cast<JavascriptArray*> in FromAnyArray, so a failing var cannot reach the cast.",
+          "kind": "source",
+          "line": 520,
+          "path": "sources/ChakraCore-codeql-2024/lib/Runtime/Library/JavascriptArray.cpp"
+        },
+        {
+          "claim": "In non-DBG builds AssertOrFailFastMsg expands to a runtime check calling noreturn Js::Throw::FatalInternalError() on failure, so the cast is unreachable for incompatible types.",
+          "kind": "source",
+          "line": 88,
+          "path": "sources/ChakraCore-codeql-2024/lib/Common/Core/Assertions.h"
+        },
+        {
+          "claim": "DataView derives from ArrayBufferParent, not JavascriptArray; reaching the cast with it would require passing the fail-fast guard, which terminates execution.",
+          "kind": "source",
+          "line": 9,
+          "path": "sources/ChakraCore-codeql-2024/lib/Runtime/Library/DataView.h"
+        }
+      ]
+    },
+    {
+      "id": "chakracore-0152-route-0004",
+      "allocated_type": "JavascriptDate",
+      "source_path": "lib/Runtime/Library/JavascriptLibrary.cpp",
+      "source_line": 6145,
+      "path_evidence": "results/chakracore/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "JavascriptDate (JavascriptDate.h:10, derives from DynamicObject) is not a JavascriptArray subtype. The only route to the static_cast at JavascriptArray.cpp:522 passes through FromAnyArray's AssertOrFailFastMsg(VarIs<JavascriptArray>) guard at line 520, which is a noreturn FatalInternalError check in fre builds (Assertions.h:87-88) and an active AssertMsg in DBG; the guard stops execution before the cast in both configurations.",
+      "evidence": [
+        {
+          "claim": "The sink guard AssertOrFailFastMsg(VarIs<JavascriptArray>(aValue)) precedes the static_cast<JavascriptArray*> in FromAnyArray, so a failing var cannot reach the cast.",
+          "kind": "source",
+          "line": 520,
+          "path": "sources/ChakraCore-codeql-2024/lib/Runtime/Library/JavascriptArray.cpp"
+        },
+        {
+          "claim": "In non-DBG builds AssertOrFailFastMsg expands to a runtime check calling noreturn Js::Throw::FatalInternalError() on failure, so the cast is unreachable for incompatible types.",
+          "kind": "source",
+          "line": 88,
+          "path": "sources/ChakraCore-codeql-2024/lib/Common/Core/Assertions.h"
+        },
+        {
+          "claim": "JavascriptDate derives from DynamicObject, not JavascriptArray; reaching the cast with it would require passing the fail-fast guard, which terminates execution.",
+          "kind": "source",
+          "line": 10,
+          "path": "sources/ChakraCore-codeql-2024/lib/Runtime/Library/JavascriptDate.h"
+        }
+      ]
+    },
+    {
+      "id": "chakracore-0152-route-0005",
+      "allocated_type": "JavascriptMap",
+      "source_path": "lib/Runtime/Library/JavascriptLibrary.cpp",
+      "source_line": 6158,
+      "path_evidence": "results/chakracore/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "JavascriptMap (JavascriptMap.h:9, derives from DynamicObject) is not a JavascriptArray subtype. The only route to the static_cast at JavascriptArray.cpp:522 passes through FromAnyArray's AssertOrFailFastMsg(VarIs<JavascriptArray>) guard at line 520, which is a noreturn FatalInternalError check in fre builds (Assertions.h:87-88) and an active AssertMsg in DBG; the guard stops execution before the cast in both configurations.",
+      "evidence": [
+        {
+          "claim": "The sink guard AssertOrFailFastMsg(VarIs<JavascriptArray>(aValue)) precedes the static_cast<JavascriptArray*> in FromAnyArray, so a failing var cannot reach the cast.",
+          "kind": "source",
+          "line": 520,
+          "path": "sources/ChakraCore-codeql-2024/lib/Runtime/Library/JavascriptArray.cpp"
+        },
+        {
+          "claim": "In non-DBG builds AssertOrFailFastMsg expands to a runtime check calling noreturn Js::Throw::FatalInternalError() on failure, so the cast is unreachable for incompatible types.",
+          "kind": "source",
+          "line": 88,
+          "path": "sources/ChakraCore-codeql-2024/lib/Common/Core/Assertions.h"
+        },
+        {
+          "claim": "JavascriptMap derives from DynamicObject, not JavascriptArray; reaching the cast with it would require passing the fail-fast guard, which terminates execution.",
+          "kind": "source",
+          "line": 9,
+          "path": "sources/ChakraCore-codeql-2024/lib/Runtime/Library/JavascriptMap.h"
+        }
+      ]
+    },
+    {
+      "id": "chakracore-0152-route-0006",
+      "allocated_type": "JavascriptSet",
+      "source_path": "lib/Runtime/Library/JavascriptLibrary.cpp",
+      "source_line": 6164,
+      "path_evidence": "results/chakracore/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "JavascriptSet (JavascriptSet.h:9, derives from DynamicObject) is not a JavascriptArray subtype. The only route to the static_cast at JavascriptArray.cpp:522 passes through FromAnyArray's AssertOrFailFastMsg(VarIs<JavascriptArray>) guard at line 520, which is a noreturn FatalInternalError check in fre builds (Assertions.h:87-88) and an active AssertMsg in DBG; the guard stops execution before the cast in both configurations.",
+      "evidence": [
+        {
+          "claim": "The sink guard AssertOrFailFastMsg(VarIs<JavascriptArray>(aValue)) precedes the static_cast<JavascriptArray*> in FromAnyArray, so a failing var cannot reach the cast.",
+          "kind": "source",
+          "line": 520,
+          "path": "sources/ChakraCore-codeql-2024/lib/Runtime/Library/JavascriptArray.cpp"
+        },
+        {
+          "claim": "In non-DBG builds AssertOrFailFastMsg expands to a runtime check calling noreturn Js::Throw::FatalInternalError() on failure, so the cast is unreachable for incompatible types.",
+          "kind": "source",
+          "line": 88,
+          "path": "sources/ChakraCore-codeql-2024/lib/Common/Core/Assertions.h"
+        },
+        {
+          "claim": "JavascriptSet derives from DynamicObject, not JavascriptArray; reaching the cast with it would require passing the fail-fast guard, which terminates execution.",
+          "kind": "source",
+          "line": 9,
+          "path": "sources/ChakraCore-codeql-2024/lib/Runtime/Library/JavascriptSet.h"
+        }
+      ]
+    },
+    {
+      "id": "chakracore-0152-route-0007",
+      "allocated_type": "JavascriptExternalFunction",
+      "source_path": "lib/Runtime/Library/JavascriptLibrary.cpp",
+      "source_line": 6702,
+      "path_evidence": "results/chakracore/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "JavascriptExternalFunction (JavascriptExternalFunction.h:21, derives from RuntimeFunction) is not a JavascriptArray subtype. The only route to the static_cast at JavascriptArray.cpp:522 passes through FromAnyArray's AssertOrFailFastMsg(VarIs<JavascriptArray>) guard at line 520, which is a noreturn FatalInternalError check in fre builds (Assertions.h:87-88) and an active AssertMsg in DBG; the guard stops execution before the cast in both configurations.",
+      "evidence": [
+        {
+          "claim": "The sink guard AssertOrFailFastMsg(VarIs<JavascriptArray>(aValue)) precedes the static_cast<JavascriptArray*> in FromAnyArray, so a failing var cannot reach the cast.",
+          "kind": "source",
+          "line": 520,
+          "path": "sources/ChakraCore-codeql-2024/lib/Runtime/Library/JavascriptArray.cpp"
+        },
+        {
+          "claim": "In non-DBG builds AssertOrFailFastMsg expands to a runtime check calling noreturn Js::Throw::FatalInternalError() on failure, so the cast is unreachable for incompatible types.",
+          "kind": "source",
+          "line": 88,
+          "path": "sources/ChakraCore-codeql-2024/lib/Common/Core/Assertions.h"
+        },
+        {
+          "claim": "JavascriptExternalFunction derives from RuntimeFunction, not JavascriptArray; reaching the cast with it would require passing the fail-fast guard, which terminates execution.",
+          "kind": "source",
+          "line": 21,
+          "path": "sources/ChakraCore-codeql-2024/lib/Runtime/Library/JavascriptExternalFunction.h"
+        }
+      ]
+    },
+    {
+      "id": "chakracore-0152-route-0008",
+      "allocated_type": "JavascriptBooleanObject",
+      "source_path": "lib/Runtime/Library/JavascriptLibrary.cpp",
+      "source_line": 7034,
+      "path_evidence": "results/chakracore/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "JavascriptBooleanObject (JavascriptBooleanObject.h:9, derives from DynamicObject) is not a JavascriptArray subtype. The only route to the static_cast at JavascriptArray.cpp:522 passes through FromAnyArray's AssertOrFailFastMsg(VarIs<JavascriptArray>) guard at line 520, which is a noreturn FatalInternalError check in fre builds (Assertions.h:87-88) and an active AssertMsg in DBG; the guard stops execution before the cast in both configurations.",
+      "evidence": [
+        {
+          "claim": "The sink guard AssertOrFailFastMsg(VarIs<JavascriptArray>(aValue)) precedes the static_cast<JavascriptArray*> in FromAnyArray, so a failing var cannot reach the cast.",
+          "kind": "source",
+          "line": 520,
+          "path": "sources/ChakraCore-codeql-2024/lib/Runtime/Library/JavascriptArray.cpp"
+        },
+        {
+          "claim": "In non-DBG builds AssertOrFailFastMsg expands to a runtime check calling noreturn Js::Throw::FatalInternalError() on failure, so the cast is unreachable for incompatible types.",
+          "kind": "source",
+          "line": 88,
+          "path": "sources/ChakraCore-codeql-2024/lib/Common/Core/Assertions.h"
+        },
+        {
+          "claim": "JavascriptBooleanObject derives from DynamicObject, not JavascriptArray; reaching the cast with it would require passing the fail-fast guard, which terminates execution.",
+          "kind": "source",
+          "line": 9,
+          "path": "sources/ChakraCore-codeql-2024/lib/Runtime/Library/JavascriptBooleanObject.h"
+        }
+      ]
+    },
+    {
+      "id": "chakracore-0152-route-0009",
+      "allocated_type": "JavascriptNumberObject",
+      "source_path": "lib/Runtime/Library/JavascriptLibrary.cpp",
+      "source_line": 7046,
+      "path_evidence": "results/chakracore/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "JavascriptNumberObject (JavascriptNumberObject.h:9, derives from DynamicObject) is not a JavascriptArray subtype. The only route to the static_cast at JavascriptArray.cpp:522 passes through FromAnyArray's AssertOrFailFastMsg(VarIs<JavascriptArray>) guard at line 520, which is a noreturn FatalInternalError check in fre builds (Assertions.h:87-88) and an active AssertMsg in DBG; the guard stops execution before the cast in both configurations.",
+      "evidence": [
+        {
+          "claim": "The sink guard AssertOrFailFastMsg(VarIs<JavascriptArray>(aValue)) precedes the static_cast<JavascriptArray*> in FromAnyArray, so a failing var cannot reach the cast.",
+          "kind": "source",
+          "line": 520,
+          "path": "sources/ChakraCore-codeql-2024/lib/Runtime/Library/JavascriptArray.cpp"
+        },
+        {
+          "claim": "In non-DBG builds AssertOrFailFastMsg expands to a runtime check calling noreturn Js::Throw::FatalInternalError() on failure, so the cast is unreachable for incompatible types.",
+          "kind": "source",
+          "line": 88,
+          "path": "sources/ChakraCore-codeql-2024/lib/Common/Core/Assertions.h"
+        },
+        {
+          "claim": "JavascriptNumberObject derives from DynamicObject, not JavascriptArray; reaching the cast with it would require passing the fail-fast guard, which terminates execution.",
+          "kind": "source",
+          "line": 9,
+          "path": "sources/ChakraCore-codeql-2024/lib/Runtime/Library/JavascriptNumberObject.h"
+        }
+      ]
+    },
+    {
+      "id": "chakracore-0152-route-0010",
+      "allocated_type": "JavascriptStringObject",
+      "source_path": "lib/Runtime/Library/JavascriptLibrary.cpp",
+      "source_line": 7063,
+      "path_evidence": "results/chakracore/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "JavascriptStringObject (JavascriptStringObject.h:9, derives from DynamicObject) is not a JavascriptArray subtype. The only route to the static_cast at JavascriptArray.cpp:522 passes through FromAnyArray's AssertOrFailFastMsg(VarIs<JavascriptArray>) guard at line 520, which is a noreturn FatalInternalError check in fre builds (Assertions.h:87-88) and an active AssertMsg in DBG; the guard stops execution before the cast in both configurations.",
+      "evidence": [
+        {
+          "claim": "The sink guard AssertOrFailFastMsg(VarIs<JavascriptArray>(aValue)) precedes the static_cast<JavascriptArray*> in FromAnyArray, so a failing var cannot reach the cast.",
+          "kind": "source",
+          "line": 520,
+          "path": "sources/ChakraCore-codeql-2024/lib/Runtime/Library/JavascriptArray.cpp"
+        },
+        {
+          "claim": "In non-DBG builds AssertOrFailFastMsg expands to a runtime check calling noreturn Js::Throw::FatalInternalError() on failure, so the cast is unreachable for incompatible types.",
+          "kind": "source",
+          "line": 88,
+          "path": "sources/ChakraCore-codeql-2024/lib/Common/Core/Assertions.h"
+        },
+        {
+          "claim": "JavascriptStringObject derives from DynamicObject, not JavascriptArray; reaching the cast with it would require passing the fail-fast guard, which terminates execution.",
+          "kind": "source",
+          "line": 9,
+          "path": "sources/ChakraCore-codeql-2024/lib/Runtime/Library/JavascriptStringObject.h"
+        }
+      ]
+    },
+    {
+      "id": "chakracore-0152-route-0011",
+      "allocated_type": "JavascriptRegExp",
+      "source_path": "lib/Runtime/Library/JavascriptLibrary.cpp",
+      "source_line": 7070,
+      "path_evidence": "results/chakracore/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "JavascriptRegExp (JavascriptRegularExpression.h:9, derives from DynamicObject) is not a JavascriptArray subtype. The only route to the static_cast at JavascriptArray.cpp:522 passes through FromAnyArray's AssertOrFailFastMsg(VarIs<JavascriptArray>) guard at line 520, which is a noreturn FatalInternalError check in fre builds (Assertions.h:87-88) and an active AssertMsg in DBG; the guard stops execution before the cast in both configurations.",
+      "evidence": [
+        {
+          "claim": "The sink guard AssertOrFailFastMsg(VarIs<JavascriptArray>(aValue)) precedes the static_cast<JavascriptArray*> in FromAnyArray, so a failing var cannot reach the cast.",
+          "kind": "source",
+          "line": 520,
+          "path": "sources/ChakraCore-codeql-2024/lib/Runtime/Library/JavascriptArray.cpp"
+        },
+        {
+          "claim": "In non-DBG builds AssertOrFailFastMsg expands to a runtime check calling noreturn Js::Throw::FatalInternalError() on failure, so the cast is unreachable for incompatible types.",
+          "kind": "source",
+          "line": 88,
+          "path": "sources/ChakraCore-codeql-2024/lib/Common/Core/Assertions.h"
+        },
+        {
+          "claim": "JavascriptRegExp derives from DynamicObject, not JavascriptArray; reaching the cast with it would require passing the fail-fast guard, which terminates execution.",
+          "kind": "source",
+          "line": 9,
+          "path": "sources/ChakraCore-codeql-2024/lib/Runtime/Library/JavascriptRegularExpression.h"
+        }
+      ]
+    },
+    {
+      "id": "chakracore-0152-route-0012",
+      "allocated_type": "LiteralString",
+      "source_path": "lib/Runtime/Library/LiteralString.cpp",
+      "source_line": 36,
+      "path_evidence": "results/chakracore/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "LiteralString (LiteralString.h:9, derives from JavascriptString) is not a JavascriptArray subtype. The only route to the static_cast at JavascriptArray.cpp:522 passes through FromAnyArray's AssertOrFailFastMsg(VarIs<JavascriptArray>) guard at line 520, which is a noreturn FatalInternalError check in fre builds (Assertions.h:87-88) and an active AssertMsg in DBG; the guard stops execution before the cast in both configurations.",
+      "evidence": [
+        {
+          "claim": "The sink guard AssertOrFailFastMsg(VarIs<JavascriptArray>(aValue)) precedes the static_cast<JavascriptArray*> in FromAnyArray, so a failing var cannot reach the cast.",
+          "kind": "source",
+          "line": 520,
+          "path": "sources/ChakraCore-codeql-2024/lib/Runtime/Library/JavascriptArray.cpp"
+        },
+        {
+          "claim": "In non-DBG builds AssertOrFailFastMsg expands to a runtime check calling noreturn Js::Throw::FatalInternalError() on failure, so the cast is unreachable for incompatible types.",
+          "kind": "source",
+          "line": 88,
+          "path": "sources/ChakraCore-codeql-2024/lib/Common/Core/Assertions.h"
+        },
+        {
+          "claim": "LiteralString derives from JavascriptString, not JavascriptArray; reaching the cast with it would require passing the fail-fast guard, which terminates execution.",
+          "kind": "source",
+          "line": 9,
+          "path": "sources/ChakraCore-codeql-2024/lib/Runtime/Library/LiteralString.h"
+        }
+      ]
+    },
+    {
+      "id": "chakracore-0152-route-0013",
+      "allocated_type": "PropertyString",
+      "source_path": "lib/Runtime/Library/PropertyString.cpp",
+      "source_line": 20,
+      "path_evidence": "results/chakracore/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "PropertyString (PropertyString.h:9, derives from JavascriptString) is not a JavascriptArray subtype. The only route to the static_cast at JavascriptArray.cpp:522 passes through FromAnyArray's AssertOrFailFastMsg(VarIs<JavascriptArray>) guard at line 520, which is a noreturn FatalInternalError check in fre builds (Assertions.h:87-88) and an active AssertMsg in DBG; the guard stops execution before the cast in both configurations.",
+      "evidence": [
+        {
+          "claim": "The sink guard AssertOrFailFastMsg(VarIs<JavascriptArray>(aValue)) precedes the static_cast<JavascriptArray*> in FromAnyArray, so a failing var cannot reach the cast.",
+          "kind": "source",
+          "line": 520,
+          "path": "sources/ChakraCore-codeql-2024/lib/Runtime/Library/JavascriptArray.cpp"
+        },
+        {
+          "claim": "In non-DBG builds AssertOrFailFastMsg expands to a runtime check calling noreturn Js::Throw::FatalInternalError() on failure, so the cast is unreachable for incompatible types.",
+          "kind": "source",
+          "line": 88,
+          "path": "sources/ChakraCore-codeql-2024/lib/Common/Core/Assertions.h"
+        },
+        {
+          "claim": "PropertyString derives from JavascriptString, not JavascriptArray; reaching the cast with it would require passing the fail-fast guard, which terminates execution.",
+          "kind": "source",
+          "line": 9,
+          "path": "sources/ChakraCore-codeql-2024/lib/Runtime/Library/PropertyString.h"
+        }
+      ]
+    },
+    {
+      "id": "chakracore-0152-route-0014",
+      "allocated_type": "JavascriptSharedArrayBuffer",
+      "source_path": "lib/Runtime/Library/SharedArrayBuffer.cpp",
+      "source_line": 429,
+      "path_evidence": "results/chakracore/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "JavascriptSharedArrayBuffer (SharedArrayBuffer.h:119, derives from SharedArrayBuffer) is not a JavascriptArray subtype. The only route to the static_cast at JavascriptArray.cpp:522 passes through FromAnyArray's AssertOrFailFastMsg(VarIs<JavascriptArray>) guard at line 520, which is a noreturn FatalInternalError check in fre builds (Assertions.h:87-88) and an active AssertMsg in DBG; the guard stops execution before the cast in both configurations.",
+      "evidence": [
+        {
+          "claim": "The sink guard AssertOrFailFastMsg(VarIs<JavascriptArray>(aValue)) precedes the static_cast<JavascriptArray*> in FromAnyArray, so a failing var cannot reach the cast.",
+          "kind": "source",
+          "line": 520,
+          "path": "sources/ChakraCore-codeql-2024/lib/Runtime/Library/JavascriptArray.cpp"
+        },
+        {
+          "claim": "In non-DBG builds AssertOrFailFastMsg expands to a runtime check calling noreturn Js::Throw::FatalInternalError() on failure, so the cast is unreachable for incompatible types.",
+          "kind": "source",
+          "line": 88,
+          "path": "sources/ChakraCore-codeql-2024/lib/Common/Core/Assertions.h"
+        },
+        {
+          "claim": "JavascriptSharedArrayBuffer derives from SharedArrayBuffer, not JavascriptArray; reaching the cast with it would require passing the fail-fast guard, which terminates execution.",
+          "kind": "source",
+          "line": 119,
+          "path": "sources/ChakraCore-codeql-2024/lib/Runtime/Library/SharedArrayBuffer.h"
+        }
+      ]
+    },
+    {
+      "id": "chakracore-0152-route-0015",
+      "allocated_type": "WebAssemblySharedArrayBuffer",
+      "source_path": "lib/Runtime/Library/SharedArrayBuffer.cpp",
+      "source_line": 543,
+      "path_evidence": "results/chakracore/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "WebAssemblySharedArrayBuffer (SharedArrayBuffer.h:138, derives from JavascriptSharedArrayBuffer/SharedArrayBuffer) is not a JavascriptArray subtype. The only route to the static_cast at JavascriptArray.cpp:522 passes through FromAnyArray's AssertOrFailFastMsg(VarIs<JavascriptArray>) guard at line 520, which is a noreturn FatalInternalError check in fre builds (Assertions.h:87-88) and an active AssertMsg in DBG; the guard stops execution before the cast in both configurations.",
+      "evidence": [
+        {
+          "claim": "The sink guard AssertOrFailFastMsg(VarIs<JavascriptArray>(aValue)) precedes the static_cast<JavascriptArray*> in FromAnyArray, so a failing var cannot reach the cast.",
+          "kind": "source",
+          "line": 520,
+          "path": "sources/ChakraCore-codeql-2024/lib/Runtime/Library/JavascriptArray.cpp"
+        },
+        {
+          "claim": "In non-DBG builds AssertOrFailFastMsg expands to a runtime check calling noreturn Js::Throw::FatalInternalError() on failure, so the cast is unreachable for incompatible types.",
+          "kind": "source",
+          "line": 88,
+          "path": "sources/ChakraCore-codeql-2024/lib/Common/Core/Assertions.h"
+        },
+        {
+          "claim": "WebAssemblySharedArrayBuffer derives from JavascriptSharedArrayBuffer (hence SharedArrayBuffer), not JavascriptArray; reaching the cast with it would require passing the fail-fast guard, which terminates execution.",
+          "kind": "source",
+          "line": 138,
+          "path": "sources/ChakraCore-codeql-2024/lib/Runtime/Library/SharedArrayBuffer.h"
+        }
+      ]
+    },
+    {
+      "id": "chakracore-0152-route-0016",
+      "allocated_type": "SingleCharString",
+      "source_path": "lib/Runtime/Library/SingleCharString.cpp",
+      "source_line": 25,
+      "path_evidence": "results/chakracore/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "SingleCharString (SingleCharString.h:13, derives from JavascriptString) is not a JavascriptArray subtype. The only route to the static_cast at JavascriptArray.cpp:522 passes through FromAnyArray's AssertOrFailFastMsg(VarIs<JavascriptArray>) guard at line 520, which is a noreturn FatalInternalError check in fre builds (Assertions.h:87-88) and an active AssertMsg in DBG; the guard stops execution before the cast in both configurations.",
+      "evidence": [
+        {
+          "claim": "The sink guard AssertOrFailFastMsg(VarIs<JavascriptArray>(aValue)) precedes the static_cast<JavascriptArray*> in FromAnyArray, so a failing var cannot reach the cast.",
+          "kind": "source",
+          "line": 520,
+          "path": "sources/ChakraCore-codeql-2024/lib/Runtime/Library/JavascriptArray.cpp"
+        },
+        {
+          "claim": "In non-DBG builds AssertOrFailFastMsg expands to a runtime check calling noreturn Js::Throw::FatalInternalError() on failure, so the cast is unreachable for incompatible types.",
+          "kind": "source",
+          "line": 88,
+          "path": "sources/ChakraCore-codeql-2024/lib/Common/Core/Assertions.h"
+        },
+        {
+          "claim": "SingleCharString derives from JavascriptString, not JavascriptArray; reaching the cast with it would require passing the fail-fast guard, which terminates execution.",
+          "kind": "source",
+          "line": 13,
+          "path": "sources/ChakraCore-codeql-2024/lib/Runtime/Library/SingleCharString.h"
+        }
+      ]
+    }
+  ],
+  "finished": true,
+  "candidate_label": "blocked",
+  "summary": "All 16 incompatible routes blocked by the same demonstrated invariant: JavascriptArray::FromAnyArray guards the static_cast<JavascriptArray*>(VarTo<RecyclableObject>(aValue)) at JavascriptArray.cpp:522 with AssertOrFailFastMsg(VarIs<JavascriptArray>(aValue)) at line 520. In non-DBG builds that macro expands to a runtime check invoking noreturn Js::Throw::FatalInternalError() on failure (Assertions.h:87-88, Throw.h:22), and in DBG builds to an active AssertMsg; in both configurations execution cannot proceed to the cast when the var is not a JavascriptArray. None of the 16 incompatible allocation types is a JavascriptArray subtype, so each would fail the guard and fail-fast before the cast. No dynamic confirmation attempted since the source-level invariant is complete and demonstrated on every route."
+}

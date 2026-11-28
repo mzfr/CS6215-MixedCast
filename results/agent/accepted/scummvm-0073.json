@@ -1,0 +1,43 @@
+{
+  "version": 1,
+  "candidate_id": "scummvm-0073",
+  "sink": {
+    "path": "engines/hpl1/engine/impl/MeshLoaderMSH.cpp",
+    "line": 233,
+    "target_type": "TiXmlElement"
+  },
+  "routes": [
+    {
+      "id": "scummvm-0073-route-0001",
+      "allocated_type": "TiXmlText",
+      "source_path": "engines/hpl1/engine/impl/tinyXML/tinyxml.cpp",
+      "source_line": 1074,
+      "path_evidence": "results/scummvm/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "The incompatible TiXmlText allocation (tinyxml.cpp:1074, TiXmlText::Clone) reaches the sink's return value only through InsertEndChild's addThis.Clone() call (tinyxml.cpp:151; Clone is virtual per tinyxml.h:643). At the sink (MeshLoaderMSH.cpp:233) the argument is the stack object TiXmlElement XmlVtx declared at line 232, whose dynamic type is TiXmlElement; nothing rebinds it to a TiXmlText, and the only InsertEndChild overload takes const TiXmlNode&. Therefore TiXmlText::Clone can never be dispatched for this sink and the returned node is always a TiXmlElement clone. This demonstrated type invariant blocks the route.",
+      "evidence": [
+        {
+          "claim": "Sink line 233 calls pSubMeshElem->InsertEndChild(XmlVtx) where XmlVtx is a stack TiXmlElement declared on line 232, so the const TiXmlNode& parameter binds to a TiXmlElement.",
+          "kind": "source",
+          "line": 232,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/hpl1/engine/impl/MeshLoaderMSH.cpp"
+        },
+        {
+          "claim": "InsertEndChild returns addThis.Clone(); for the TiXmlText allocation (tinyxml.cpp:1074) to reach the return value, the dynamic type of addThis must be TiXmlText (Clone is virtual, tinyxml.h:643).",
+          "kind": "source",
+          "line": 151,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/hpl1/engine/impl/tinyXML/tinyxml.cpp"
+        },
+        {
+          "claim": "The only InsertEndChild overload in this tinyXML copy takes const TiXmlNode&; all sink call sites in MeshLoaderMSH.cpp (lines 208-289) pass stack TiXmlElement locals, never a TiXmlText.",
+          "kind": "source",
+          "line": 145,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/hpl1/engine/impl/tinyXML/tinyxml.cpp"
+        }
+      ]
+    }
+  ],
+  "finished": true,
+  "candidate_label": "blocked",
+  "summary": "Single incompatible route blocked: the TiXmlText allocation in TiXmlText::Clone can never flow to the static_cast<TiXmlElement*>(InsertEndChild(...)) sink because the sink only inserts stack TiXmlElement objects."
+}

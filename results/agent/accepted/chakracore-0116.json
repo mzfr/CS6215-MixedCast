@@ -1,0 +1,194 @@
+{
+  "version": 1,
+  "candidate_id": "chakracore-0116",
+  "sink": {
+    "path": "lib/Parser/ptree.cpp",
+    "line": 160,
+    "target_type": "ParseNodeJump"
+  },
+  "routes": [
+    {
+      "id": "chakracore-0116-route-0001",
+      "allocated_type": "ParseNodeUni",
+      "source_path": "lib/Parser/Parse.cpp",
+      "source_line": 891,
+      "path_evidence": "results/chakracore/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Reaching the reinterpret_cast requires nop == knopBreak/knopContinue. Only ParseNodeJump allocations carry those opcodes (PTNODE maps them to kind Jump), nop is never rewritten to them, and the guarded call sites take the node straight from CreateNodeForOpT<knopBreak/knopContinue>, so a ParseNodeUni allocation cannot reach the sink.",
+      "evidence": [
+        {
+          "claim": "PTNODE table maps knopBreak and knopContinue to node kind Jump, so OpCodeTrait<knopBreak>::ParseNodeType is ParseNodeJump",
+          "kind": "source",
+          "line": 143,
+          "path": "sources/ChakraCore-codeql-2024/lib/Parser/ptlist.h"
+        },
+        {
+          "claim": "OpCodeTrait defines ParseNodeType as ParseNode##nk, so a node with nop knopBreak/knopContinue can only be allocated as ParseNodeJump via StaticCreateNodeT",
+          "kind": "source",
+          "line": 1098,
+          "path": "sources/ChakraCore-codeql-2024/lib/Parser/ptree.h"
+        },
+        {
+          "claim": "Both AsParseNodeJump call sites in ParseStatement execute only when buildAST and immediately after pnode = CreateNodeForOpT<knopBreak>() or CreateNodeForOpT<knopContinue>(), which allocates ParseNodeJump, so the shared ParseNodePtr variable cannot carry a ParseNodeUni into the cast",
+          "kind": "source",
+          "line": 10977,
+          "path": "sources/ChakraCore-codeql-2024/lib/Parser/Parse.cpp"
+        },
+        {
+          "claim": "Post-construction nop rewrites are only pnodeProg->nop = knopProg (Parse.cpp:1125), pnode->nop = knopDot on a member-access bin node (Parse.cpp:4159) and knopArray->knopArrayPattern (Parse.cpp:13033); no site ever assigns knopBreak or knopContinue",
+          "kind": "source",
+          "line": 4159,
+          "path": "sources/ChakraCore-codeql-2024/lib/Parser/Parse.cpp"
+        }
+      ]
+    },
+    {
+      "id": "chakracore-0116-route-0002",
+      "allocated_type": "ParseNodeBin",
+      "source_path": "lib/Parser/Parse.cpp",
+      "source_line": 900,
+      "path_evidence": "results/chakracore/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Sink is reachable only for nop in {knopBreak, knopContinue}, which only ParseNodeJump allocations carry; nop is immutable except for three rewrites to other opcodes, so a ParseNodeBin allocation cannot reach AsParseNodeJump.",
+      "evidence": [
+        {
+          "claim": "PTNODE maps knopBreak/knopContinue to node kind Jump, so OpCodeTrait<knopBreak>::ParseNodeType is ParseNodeJump; StaticCreateBinNode (the Parse.cpp:900 allocation) is only reached via CreateBinNode whose callers pass expression opcodes (knopAsg, knopMember, knopList, knopIndex, operator-token-mapped nops), never knopBreak/knopContinue",
+          "kind": "source",
+          "line": 143,
+          "path": "sources/ChakraCore-codeql-2024/lib/Parser/ptlist.h"
+        },
+        {
+          "claim": "All AsParseNodeJump call sites are nop-guarded: ByteCodeEmitter.cpp cases knopBreak/knopContinue, ByteCodeGenerator.cpp Bind case knopBreak/knopContinue, AsmJsModule.cpp ASTPrepass switch, and Parse.cpp:10977/11054 guarded by buildAST after CreateNodeForOpT<knopBreak/knopContinue>",
+          "kind": "source",
+          "line": 12241,
+          "path": "sources/ChakraCore-codeql-2024/lib/Runtime/ByteCode/ByteCodeEmitter.cpp"
+        },
+        {
+          "claim": "Post-construction nop rewrites assign only knopProg (Parse.cpp:1125), knopDot (Parse.cpp:4159) and knopArrayPattern (Parse.cpp:13033); a ParseNodeBin allocated with a non-jump nop can never acquire knopBreak/knopContinue",
+          "kind": "source",
+          "line": 13033,
+          "path": "sources/ChakraCore-codeql-2024/lib/Parser/Parse.cpp"
+        }
+      ]
+    },
+    {
+      "id": "chakracore-0116-route-0003",
+      "allocated_type": "ParseNodeTri",
+      "source_path": "lib/Parser/Parse.cpp",
+      "source_line": 997,
+      "path_evidence": "results/chakracore/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "The cast executes only for nop in {knopBreak, knopContinue}; those opcodes are exclusively produced by CreateNodeForOpT<knopBreak/knopContinue>, which allocates ParseNodeJump, and nop is never reassigned to them. A ParseNodeTri allocation cannot reach the sink.",
+      "evidence": [
+        {
+          "claim": "PTNODE maps knopBreak/knopContinue to node kind Jump; CreateTriNode (Parse.cpp:997) is invoked only with expression opcodes such as ternary knopQmark, so its allocations never carry jump opcodes",
+          "kind": "source",
+          "line": 143,
+          "path": "sources/ChakraCore-codeql-2024/lib/Parser/ptlist.h"
+        },
+        {
+          "claim": "Every AsParseNodeJump call site is guarded by a nop check (Parse.cpp:10977/11054 after CreateNodeForOpT<knopBreak/knopContinue>, ByteCodeEmitter.cpp:12241/12258 switch cases, ByteCodeGenerator.cpp:4366 switch, AsmJsModule.cpp:336 switch, AsmJsByteCodeGenerator.cpp:578/593 switch)",
+          "kind": "source",
+          "line": 4366,
+          "path": "sources/ChakraCore-codeql-2024/lib/Runtime/ByteCode/ByteCodeGenerator.cpp"
+        },
+        {
+          "claim": "nop is only rewritten post-construction to knopProg, knopDot, or knopArrayPattern (Parse.cpp:1125/4159/13033), never to knopBreak or knopContinue",
+          "kind": "source",
+          "line": 13033,
+          "path": "sources/ChakraCore-codeql-2024/lib/Parser/Parse.cpp"
+        }
+      ]
+    },
+    {
+      "id": "chakracore-0116-route-0004",
+      "allocated_type": "ParseNodeCall",
+      "source_path": "lib/Parser/Parse.cpp",
+      "source_line": 1175,
+      "path_evidence": "results/chakracore/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Cast is guarded by nop == knopBreak/knopContinue at every call site; those opcodes are only produced by CreateNodeForOpT<knopBreak/knopContinue> which allocates ParseNodeJump, and nop is never reassigned to them, so a ParseNodeCall allocation cannot reach the sink.",
+      "evidence": [
+        {
+          "claim": "PTNODE maps knopBreak/knopContinue to node kind Jump, so OpCodeTrait maps those opcodes to ParseNodeJump; ParseNodeCall allocations from CreateCallNode (Parse.cpp:1175) use knopCall/knopNew or a copied pnode->nop from an existing ParseNodeCall (Parse.cpp:12793)",
+          "kind": "source",
+          "line": 143,
+          "path": "sources/ChakraCore-codeql-2024/lib/Parser/ptlist.h"
+        },
+        {
+          "claim": "All AsParseNodeJump receivers are guarded: ByteCodeEmitter.cpp switch cases knopBreak/knopContinue at 12241/12258, ByteCodeGenerator.cpp Bind switch at 4366, AsmJsModule.cpp:336 switch, AsmJsByteCodeGenerator.cpp:578/593 switch, Parse.cpp:10977/11054 buildAST-guarded after CreateNodeForOpT<knopBreak/knopContinue>",
+          "kind": "source",
+          "line": 12258,
+          "path": "sources/ChakraCore-codeql-2024/lib/Runtime/ByteCode/ByteCodeEmitter.cpp"
+        },
+        {
+          "claim": "No code path rewrites nop to knopBreak or knopContinue; the only post-construction assignments are knopProg (Parse.cpp:1125), knopDot (Parse.cpp:4159) and knopArrayPattern (Parse.cpp:13033)",
+          "kind": "source",
+          "line": 1125,
+          "path": "sources/ChakraCore-codeql-2024/lib/Parser/Parse.cpp"
+        }
+      ]
+    },
+    {
+      "id": "chakracore-0116-route-0005",
+      "allocated_type": "ParseNodeModule",
+      "source_path": "lib/Parser/Parse.h",
+      "source_line": 371,
+      "path_evidence": "results/chakracore/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "The opcode invariant blocks the route: a node reaches AsParseNodeJump only with nop in {knopBreak, knopContinue}, which only ParseNodeJump allocations carry; ParseNodeModule allocations use knopModule/knopProg and nop is immutable to jump opcodes.",
+      "evidence": [
+        {
+          "claim": "The StaticCreateNodeT template (the Parse.h:371 allocation) always allocates typename OpCodeTrait<nop>::ParseNodeType, and PTNODE maps knopBreak/knopContinue to kind Jump, so any module node created with a jump opcode would itself be a ParseNodeJump",
+          "kind": "source",
+          "line": 1098,
+          "path": "sources/ChakraCore-codeql-2024/lib/Parser/ptree.h"
+        },
+        {
+          "claim": "ParseNodeModule for knopModule is created via CreateNodeForOpT<knopModule> (Parse.cpp:1118) and is later treated as the program root (AsParseNodeProg/AsParseNodeFnc at ByteCodeGenerator.cpp:4371-4376), never passed to AsParseNodeJump",
+          "kind": "source",
+          "line": 1118,
+          "path": "sources/ChakraCore-codeql-2024/lib/Parser/Parse.cpp"
+        },
+        {
+          "claim": "Every AsParseNodeJump call site is nop-guarded (Parse.cpp:10977/11054, ByteCodeEmitter.cpp:12241/12258, ByteCodeGenerator.cpp:4366, AsmJsModule.cpp:336, AsmJsByteCodeGenerator.cpp:578/593), and nop is never rewritten to knopBreak/knopContinue (only knopProg, knopDot, knopArrayPattern at Parse.cpp:1125/4159/13033)",
+          "kind": "source",
+          "line": 12241,
+          "path": "sources/ChakraCore-codeql-2024/lib/Runtime/ByteCode/ByteCodeEmitter.cpp"
+        }
+      ]
+    },
+    {
+      "id": "chakracore-0116-route-0006",
+      "allocated_type": "ParseNodeProg",
+      "source_path": "lib/Parser/Parse.h",
+      "source_line": 371,
+      "path_evidence": "results/chakracore/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Same opcode/node-kind invariant: the cast executes only for nop in {knopBreak, knopContinue}, which only ParseNodeJump allocations carry via OpCodeTrait; a ParseNodeProg allocation can never acquire a jump opcode, so it cannot reach the sink.",
+      "evidence": [
+        {
+          "claim": "StaticCreateNodeT (Parse.h:371) allocates typename OpCodeTrait<nop>::ParseNodeType, and PTNODE maps knopBreak/knopContinue to kind Jump, so knopProg allocations are ParseNodeProg and jump allocations are ParseNodeJump; the program root created at Parse.cpp:1129 is consumed via AsParseNodeProg/AsParseNodeFnc, not AsParseNodeJump",
+          "kind": "source",
+          "line": 1129,
+          "path": "sources/ChakraCore-codeql-2024/lib/Parser/Parse.cpp"
+        },
+        {
+          "claim": "All six AsParseNodeJump call sites are nop-guarded (Parse.cpp:10977/11054, ByteCodeEmitter.cpp:12241/12258, ByteCodeGenerator.cpp:4366, AsmJsModule.cpp:336, AsmJsByteCodeGenerator.cpp:578/593)",
+          "kind": "source",
+          "line": 336,
+          "path": "sources/ChakraCore-codeql-2024/lib/Runtime/Language/AsmJsModule.cpp"
+        },
+        {
+          "claim": "Post-construction nop rewrites assign only knopProg (Parse.cpp:1125), knopDot (Parse.cpp:4159) and knopArrayPattern (Parse.cpp:13033); no path assigns knopBreak/knopContinue to a node allocated as ParseNodeProg",
+          "kind": "source",
+          "line": 1125,
+          "path": "sources/ChakraCore-codeql-2024/lib/Parser/Parse.cpp"
+        }
+      ]
+    }
+  ],
+  "finished": true,
+  "candidate_label": "blocked",
+  "summary": "chakracore-0116: all incompatible routes to ParseNode::AsParseNodeJump are blocked by the opcode-to-node-kind invariant; no type confusion is reachable."
+}

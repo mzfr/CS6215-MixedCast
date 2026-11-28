@@ -1,0 +1,1004 @@
+{
+  "version": 1,
+  "candidate_id": "scummvm-0145",
+  "sink": {
+    "path": "engines/nancy/action/puzzle/sliderpuzzle.cpp",
+    "line": 112,
+    "target_type": "SliderPuzzleData"
+  },
+  "routes": [
+    {
+      "id": "scummvm-0145-route-0001",
+      "allocated_type": "BuildPuzzleData",
+      "source_path": "engines/nancy/puzzledata.cpp",
+      "source_line": 767,
+      "path_evidence": "results/scummvm/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Blocked: the sink calls getPuzzleData(SliderPuzzleData::getTag()) (MKTAG 'SLID'). Scene::getPuzzleData (scene.cpp:1824-1837) keys _puzzleData (scene.h:446) by the exact tag; the only insertion is setVal(tag, makePuzzleData(tag)) at scene.cpp:1833. makePuzzleData (puzzledata.cpp:764-819) allocates the subclass whose getTag() matches the requested tag; BuildPuzzleData's tag is BLDP (puzzledata.h:539), not SLID, so a BuildPuzzleData can never be returned for the SLID tag or stored under it. The map entry is either absent (nullptr, rejected by the assert at sliderpuzzle.cpp:113) or a SliderPuzzleData (the compatible allocation at puzzledata.cpp:779).",
+      "evidence": [
+        {
+          "claim": "Scene::getPuzzleData(tag) returns the _puzzleData map entry keyed by the exact tag argument, or calls makePuzzleData(tag) and stores the result under that same tag",
+          "kind": "source",
+          "line": 1824,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/state/scene.cpp"
+        },
+        {
+          "claim": "The only write into Scene::_puzzleData is _puzzleData.setVal(tag, makePuzzleData(tag)); the map is keyed by uint32 tag so a value stored under tag T can only be the object makePuzzleData returned for T",
+          "kind": "source",
+          "line": 1833,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/state/scene.cpp"
+        },
+        {
+          "claim": "Scene::_puzzleData is a Common::HashMap<uint32, PuzzleData*> keyed by tag",
+          "kind": "source",
+          "line": 446,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/state/scene.h"
+        },
+        {
+          "claim": "makePuzzleData(tag) switches on tag and each case allocates exactly the subclass whose static getTag() equals that MKTAG constant; unknown tags return nullptr",
+          "kind": "source",
+          "line": 764,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/puzzledata.cpp"
+        },
+        {
+          "claim": "BuildPuzzleData::getTag() is MKTAG('B','L','D','P') (puzzledata.h:539), which differs from SliderPuzzleData::getTag() MKTAG('S','L','I','D'), so a BuildPuzzleData instance can never be created for or stored under the SLID tag",
+          "kind": "source",
+          "line": 539,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/puzzledata.h"
+        },
+        {
+          "claim": "The sink casts getPuzzleData(SliderPuzzleData::getTag()) to SliderPuzzleData*; SliderPuzzleData::getTag() is MKTAG('S','L','I','D')",
+          "kind": "source",
+          "line": 112,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/action/puzzle/sliderpuzzle.cpp"
+        }
+      ]
+    },
+    {
+      "id": "scummvm-0145-route-0002",
+      "allocated_type": "MirrorLightData",
+      "source_path": "engines/nancy/puzzledata.cpp",
+      "source_line": 769,
+      "path_evidence": "results/scummvm/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Blocked: same tag-keyed invariant. getPuzzleData(SliderPuzzleData::getTag()) only returns the map entry for tag SLID, which can only be a SliderPuzzleData created by makePuzzleData('SLID') (scene.cpp:1824-1837, 1833; puzzledata.cpp:764-819). MirrorLightData carries tag MIRL (puzzledata.h:526), so it can never be stored under or returned for the SLID tag. Absent entry returns nullptr, rejected by assert at sliderpuzzle.cpp:113.",
+      "evidence": [
+        {
+          "claim": "Scene::getPuzzleData(tag) returns the _puzzleData map entry keyed by the exact tag argument, or calls makePuzzleData(tag) and stores the result under that same tag",
+          "kind": "source",
+          "line": 1824,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/state/scene.cpp"
+        },
+        {
+          "claim": "The only write into Scene::_puzzleData is _puzzleData.setVal(tag, makePuzzleData(tag)); a value stored under tag T can only be the object makePuzzleData returned for T",
+          "kind": "source",
+          "line": 1833,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/state/scene.cpp"
+        },
+        {
+          "claim": "makePuzzleData(tag) switches on tag and each case allocates exactly the subclass whose static getTag() equals that MKTAG constant; unknown tags return nullptr",
+          "kind": "source",
+          "line": 764,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/puzzledata.cpp"
+        },
+        {
+          "claim": "MirrorLightData::getTag() is MKTAG('M','I','R','L') (puzzledata.h:526), which differs from SliderPuzzleData::getTag() MKTAG('S','L','I','D')",
+          "kind": "source",
+          "line": 526,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/puzzledata.h"
+        },
+        {
+          "claim": "The sink casts getPuzzleData(SliderPuzzleData::getTag()) to SliderPuzzleData*; SliderPuzzleData::getTag() is MKTAG('S','L','I','D')",
+          "kind": "source",
+          "line": 112,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/action/puzzle/sliderpuzzle.cpp"
+        }
+      ]
+    },
+    {
+      "id": "scummvm-0145-route-0003",
+      "allocated_type": "DrivingData",
+      "source_path": "engines/nancy/puzzledata.cpp",
+      "source_line": 771,
+      "path_evidence": "results/scummvm/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Blocked: same tag-keyed invariant. getPuzzleData(SliderPuzzleData::getTag()) only returns the map entry for tag SLID, which can only be a SliderPuzzleData created by makePuzzleData('SLID') (scene.cpp:1824-1837, 1833; puzzledata.cpp:764-819). DrivingData carries tag DRVG (puzzledata.h:506), so it can never be stored under or returned for the SLID tag. Absent entry returns nullptr, rejected by assert at sliderpuzzle.cpp:113.",
+      "evidence": [
+        {
+          "claim": "Scene::getPuzzleData(tag) returns the _puzzleData map entry keyed by the exact tag argument, or calls makePuzzleData(tag) and stores the result under that same tag",
+          "kind": "source",
+          "line": 1824,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/state/scene.cpp"
+        },
+        {
+          "claim": "The only write into Scene::_puzzleData is _puzzleData.setVal(tag, makePuzzleData(tag)); a value stored under tag T can only be the object makePuzzleData returned for T",
+          "kind": "source",
+          "line": 1833,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/state/scene.cpp"
+        },
+        {
+          "claim": "makePuzzleData(tag) switches on tag and each case allocates exactly the subclass whose static getTag() equals that MKTAG constant; unknown tags return nullptr",
+          "kind": "source",
+          "line": 764,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/puzzledata.cpp"
+        },
+        {
+          "claim": "DrivingData::getTag() is MKTAG('D','R','V','G') (puzzledata.h:506), which differs from SliderPuzzleData::getTag() MKTAG('S','L','I','D')",
+          "kind": "source",
+          "line": 506,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/puzzledata.h"
+        },
+        {
+          "claim": "The sink casts getPuzzleData(SliderPuzzleData::getTag()) to SliderPuzzleData*; SliderPuzzleData::getTag() is MKTAG('S','L','I','D')",
+          "kind": "source",
+          "line": 112,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/action/puzzle/sliderpuzzle.cpp"
+        }
+      ]
+    },
+    {
+      "id": "scummvm-0145-route-0004",
+      "allocated_type": "WordFindPuzzleData",
+      "source_path": "engines/nancy/puzzledata.cpp",
+      "source_line": 773,
+      "path_evidence": "results/scummvm/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Blocked: same tag-keyed invariant. getPuzzleData(SliderPuzzleData::getTag()) only returns the map entry for tag SLID, which can only be a SliderPuzzleData created by makePuzzleData('SLID') (scene.cpp:1824-1837, 1833; puzzledata.cpp:764-819). WordFindPuzzleData carries tag WFND (puzzledata.h:463), so it can never be stored under or returned for the SLID tag. Absent entry returns nullptr, rejected by assert at sliderpuzzle.cpp:113.",
+      "evidence": [
+        {
+          "claim": "Scene::getPuzzleData(tag) returns the _puzzleData map entry keyed by the exact tag argument, or calls makePuzzleData(tag) and stores the result under that same tag",
+          "kind": "source",
+          "line": 1824,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/state/scene.cpp"
+        },
+        {
+          "claim": "The only write into Scene::_puzzleData is _puzzleData.setVal(tag, makePuzzleData(tag)); a value stored under tag T can only be the object makePuzzleData returned for T",
+          "kind": "source",
+          "line": 1833,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/state/scene.cpp"
+        },
+        {
+          "claim": "makePuzzleData(tag) switches on tag and each case allocates exactly the subclass whose static getTag() equals that MKTAG constant; unknown tags return nullptr",
+          "kind": "source",
+          "line": 764,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/puzzledata.cpp"
+        },
+        {
+          "claim": "WordFindPuzzleData::getTag() is MKTAG('W','F','N','D') (puzzledata.h:463), which differs from SliderPuzzleData::getTag() MKTAG('S','L','I','D')",
+          "kind": "source",
+          "line": 463,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/puzzledata.h"
+        },
+        {
+          "claim": "The sink casts getPuzzleData(SliderPuzzleData::getTag()) to SliderPuzzleData*; SliderPuzzleData::getTag() is MKTAG('S','L','I','D')",
+          "kind": "source",
+          "line": 112,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/action/puzzle/sliderpuzzle.cpp"
+        }
+      ]
+    },
+    {
+      "id": "scummvm-0145-route-0005",
+      "allocated_type": "HangmanData",
+      "source_path": "engines/nancy/puzzledata.cpp",
+      "source_line": 775,
+      "path_evidence": "results/scummvm/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Blocked: same tag-keyed invariant. getPuzzleData(SliderPuzzleData::getTag()) only returns the map entry for tag SLID, which can only be a SliderPuzzleData created by makePuzzleData('SLID') (scene.cpp:1824-1837, 1833; puzzledata.cpp:764-819). HangmanData carries tag HANG (puzzledata.h:477), so it can never be stored under or returned for the SLID tag. Absent entry returns nullptr, rejected by assert at sliderpuzzle.cpp:113.",
+      "evidence": [
+        {
+          "claim": "Scene::getPuzzleData(tag) returns the _puzzleData map entry keyed by the exact tag argument, or calls makePuzzleData(tag) and stores the result under that same tag",
+          "kind": "source",
+          "line": 1824,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/state/scene.cpp"
+        },
+        {
+          "claim": "The only write into Scene::_puzzleData is _puzzleData.setVal(tag, makePuzzleData(tag)); a value stored under tag T can only be the object makePuzzleData returned for T",
+          "kind": "source",
+          "line": 1833,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/state/scene.cpp"
+        },
+        {
+          "claim": "makePuzzleData(tag) switches on tag and each case allocates exactly the subclass whose static getTag() equals that MKTAG constant; unknown tags return nullptr",
+          "kind": "source",
+          "line": 764,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/puzzledata.cpp"
+        },
+        {
+          "claim": "HangmanData::getTag() is MKTAG('H','A','N','G') (puzzledata.h:477), which differs from SliderPuzzleData::getTag() MKTAG('S','L','I','D')",
+          "kind": "source",
+          "line": 477,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/puzzledata.h"
+        },
+        {
+          "claim": "The sink casts getPuzzleData(SliderPuzzleData::getTag()) to SliderPuzzleData*; SliderPuzzleData::getTag() is MKTAG('S','L','I','D')",
+          "kind": "source",
+          "line": 112,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/action/puzzle/sliderpuzzle.cpp"
+        }
+      ]
+    },
+    {
+      "id": "scummvm-0145-route-0006",
+      "allocated_type": "DecoderData",
+      "source_path": "engines/nancy/puzzledata.cpp",
+      "source_line": 777,
+      "path_evidence": "results/scummvm/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Blocked: same tag-keyed invariant. getPuzzleData(SliderPuzzleData::getTag()) only returns the map entry for tag SLID, which can only be a SliderPuzzleData created by makePuzzleData('SLID') (scene.cpp:1824-1837, 1833; puzzledata.cpp:764-819). DecoderData carries tag DCDR (puzzledata.h:490), so it can never be stored under or returned for the SLID tag. Absent entry returns nullptr, rejected by assert at sliderpuzzle.cpp:113.",
+      "evidence": [
+        {
+          "claim": "Scene::getPuzzleData(tag) returns the _puzzleData map entry keyed by the exact tag argument, or calls makePuzzleData(tag) and stores the result under that same tag",
+          "kind": "source",
+          "line": 1824,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/state/scene.cpp"
+        },
+        {
+          "claim": "The only write into Scene::_puzzleData is _puzzleData.setVal(tag, makePuzzleData(tag)); a value stored under tag T can only be the object makePuzzleData returned for T",
+          "kind": "source",
+          "line": 1833,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/state/scene.cpp"
+        },
+        {
+          "claim": "makePuzzleData(tag) switches on tag and each case allocates exactly the subclass whose static getTag() equals that MKTAG constant; unknown tags return nullptr",
+          "kind": "source",
+          "line": 764,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/puzzledata.cpp"
+        },
+        {
+          "claim": "DecoderData::getTag() is MKTAG('D','C','D','R') (puzzledata.h:490), which differs from SliderPuzzleData::getTag() MKTAG('S','L','I','D')",
+          "kind": "source",
+          "line": 490,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/puzzledata.h"
+        },
+        {
+          "claim": "The sink casts getPuzzleData(SliderPuzzleData::getTag()) to SliderPuzzleData*; SliderPuzzleData::getTag() is MKTAG('S','L','I','D')",
+          "kind": "source",
+          "line": 112,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/action/puzzle/sliderpuzzle.cpp"
+        }
+      ]
+    },
+    {
+      "id": "scummvm-0145-route-0007",
+      "allocated_type": "RippedLetterPuzzleData",
+      "source_path": "engines/nancy/puzzledata.cpp",
+      "source_line": 781,
+      "path_evidence": "results/scummvm/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Blocked: same tag-keyed invariant. getPuzzleData(SliderPuzzleData::getTag()) only returns the map entry for tag SLID, which can only be a SliderPuzzleData created by makePuzzleData('SLID') (scene.cpp:1824-1837, 1833; puzzledata.cpp:764-819). RippedLetterPuzzleData carries tag RIPL (puzzledata.h:59), so it can never be stored under or returned for the SLID tag. Absent entry returns nullptr, rejected by assert at sliderpuzzle.cpp:113.",
+      "evidence": [
+        {
+          "claim": "Scene::getPuzzleData(tag) returns the _puzzleData map entry keyed by the exact tag argument, or calls makePuzzleData(tag) and stores the result under that same tag",
+          "kind": "source",
+          "line": 1824,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/state/scene.cpp"
+        },
+        {
+          "claim": "The only write into Scene::_puzzleData is _puzzleData.setVal(tag, makePuzzleData(tag)); a value stored under tag T can only be the object makePuzzleData returned for T",
+          "kind": "source",
+          "line": 1833,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/state/scene.cpp"
+        },
+        {
+          "claim": "makePuzzleData(tag) switches on tag and each case allocates exactly the subclass whose static getTag() equals that MKTAG constant; unknown tags return nullptr",
+          "kind": "source",
+          "line": 764,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/puzzledata.cpp"
+        },
+        {
+          "claim": "RippedLetterPuzzleData::getTag() is MKTAG('R','I','P','L') (puzzledata.h:59), which differs from SliderPuzzleData::getTag() MKTAG('S','L','I','D')",
+          "kind": "source",
+          "line": 59,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/puzzledata.h"
+        },
+        {
+          "claim": "The sink casts getPuzzleData(SliderPuzzleData::getTag()) to SliderPuzzleData*; SliderPuzzleData::getTag() is MKTAG('S','L','I','D')",
+          "kind": "source",
+          "line": 112,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/action/puzzle/sliderpuzzle.cpp"
+        }
+      ]
+    },
+    {
+      "id": "scummvm-0145-route-0008",
+      "allocated_type": "TowerPuzzleData",
+      "source_path": "engines/nancy/puzzledata.cpp",
+      "source_line": 783,
+      "path_evidence": "results/scummvm/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Blocked: same tag-keyed invariant. getPuzzleData(SliderPuzzleData::getTag()) only returns the map entry for tag SLID, which can only be a SliderPuzzleData created by makePuzzleData('SLID') (scene.cpp:1824-1837, 1833; puzzledata.cpp:764-819). TowerPuzzleData carries tag TOWR (puzzledata.h:79), so it can never be stored under or returned for the SLID tag. Absent entry returns nullptr, rejected by assert at sliderpuzzle.cpp:113.",
+      "evidence": [
+        {
+          "claim": "Scene::getPuzzleData(tag) returns the _puzzleData map entry keyed by the exact tag argument, or calls makePuzzleData(tag) and stores the result under that same tag",
+          "kind": "source",
+          "line": 1824,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/state/scene.cpp"
+        },
+        {
+          "claim": "The only write into Scene::_puzzleData is _puzzleData.setVal(tag, makePuzzleData(tag)); a value stored under tag T can only be the object makePuzzleData returned for T",
+          "kind": "source",
+          "line": 1833,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/state/scene.cpp"
+        },
+        {
+          "claim": "makePuzzleData(tag) switches on tag and each case allocates exactly the subclass whose static getTag() equals that MKTAG constant; unknown tags return nullptr",
+          "kind": "source",
+          "line": 764,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/puzzledata.cpp"
+        },
+        {
+          "claim": "TowerPuzzleData::getTag() is MKTAG('T','O','W','R') (puzzledata.h:79), which differs from SliderPuzzleData::getTag() MKTAG('S','L','I','D')",
+          "kind": "source",
+          "line": 79,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/puzzledata.h"
+        },
+        {
+          "claim": "The sink casts getPuzzleData(SliderPuzzleData::getTag()) to SliderPuzzleData*; SliderPuzzleData::getTag() is MKTAG('S','L','I','D')",
+          "kind": "source",
+          "line": 112,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/action/puzzle/sliderpuzzle.cpp"
+        }
+      ]
+    },
+    {
+      "id": "scummvm-0145-route-0009",
+      "allocated_type": "RiddlePuzzleData",
+      "source_path": "engines/nancy/puzzledata.cpp",
+      "source_line": 785,
+      "path_evidence": "results/scummvm/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Blocked: same tag-keyed invariant. getPuzzleData(SliderPuzzleData::getTag()) only returns the map entry for tag SLID, which can only be a SliderPuzzleData created by makePuzzleData('SLID') (scene.cpp:1824-1837, 1833; puzzledata.cpp:764-819). RiddlePuzzleData carries tag RIDL (puzzledata.h:90), so it can never be stored under or returned for the SLID tag. Absent entry returns nullptr, rejected by assert at sliderpuzzle.cpp:113.",
+      "evidence": [
+        {
+          "claim": "Scene::getPuzzleData(tag) returns the _puzzleData map entry keyed by the exact tag argument, or calls makePuzzleData(tag) and stores the result under that same tag",
+          "kind": "source",
+          "line": 1824,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/state/scene.cpp"
+        },
+        {
+          "claim": "The only write into Scene::_puzzleData is _puzzleData.setVal(tag, makePuzzleData(tag)); a value stored under tag T can only be the object makePuzzleData returned for T",
+          "kind": "source",
+          "line": 1833,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/state/scene.cpp"
+        },
+        {
+          "claim": "makePuzzleData(tag) switches on tag and each case allocates exactly the subclass whose static getTag() equals that MKTAG constant; unknown tags return nullptr",
+          "kind": "source",
+          "line": 764,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/puzzledata.cpp"
+        },
+        {
+          "claim": "RiddlePuzzleData::getTag() is MKTAG('R','I','D','L') (puzzledata.h:90), which differs from SliderPuzzleData::getTag() MKTAG('S','L','I','D')",
+          "kind": "source",
+          "line": 90,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/puzzledata.h"
+        },
+        {
+          "claim": "The sink casts getPuzzleData(SliderPuzzleData::getTag()) to SliderPuzzleData*; SliderPuzzleData::getTag() is MKTAG('S','L','I','D')",
+          "kind": "source",
+          "line": 112,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/action/puzzle/sliderpuzzle.cpp"
+        }
+      ]
+    },
+    {
+      "id": "scummvm-0145-route-0010",
+      "allocated_type": "SoundEqualizerPuzzleData",
+      "source_path": "engines/nancy/puzzledata.cpp",
+      "source_line": 787,
+      "path_evidence": "results/scummvm/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Blocked: same tag-keyed invariant. getPuzzleData(SliderPuzzleData::getTag()) only returns the map entry for tag SLID, which can only be a SliderPuzzleData created by makePuzzleData('SLID') (scene.cpp:1824-1837, 1833; puzzledata.cpp:764-819). SoundEqualizerPuzzleData carries tag SEQL (puzzledata.h:101), so it can never be stored under or returned for the SLID tag. Absent entry returns nullptr, rejected by assert at sliderpuzzle.cpp:113.",
+      "evidence": [
+        {
+          "claim": "Scene::getPuzzleData(tag) returns the _puzzleData map entry keyed by the exact tag argument, or calls makePuzzleData(tag) and stores the result under that same tag",
+          "kind": "source",
+          "line": 1824,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/state/scene.cpp"
+        },
+        {
+          "claim": "The only write into Scene::_puzzleData is _puzzleData.setVal(tag, makePuzzleData(tag)); a value stored under tag T can only be the object makePuzzleData returned for T",
+          "kind": "source",
+          "line": 1833,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/state/scene.cpp"
+        },
+        {
+          "claim": "makePuzzleData(tag) switches on tag and each case allocates exactly the subclass whose static getTag() equals that MKTAG constant; unknown tags return nullptr",
+          "kind": "source",
+          "line": 764,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/puzzledata.cpp"
+        },
+        {
+          "claim": "SoundEqualizerPuzzleData::getTag() is MKTAG('S','E','Q','L') (puzzledata.h:101), which differs from SliderPuzzleData::getTag() MKTAG('S','L','I','D')",
+          "kind": "source",
+          "line": 101,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/puzzledata.h"
+        },
+        {
+          "claim": "The sink casts getPuzzleData(SliderPuzzleData::getTag()) to SliderPuzzleData*; SliderPuzzleData::getTag() is MKTAG('S','L','I','D')",
+          "kind": "source",
+          "line": 112,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/action/puzzle/sliderpuzzle.cpp"
+        }
+      ]
+    },
+    {
+      "id": "scummvm-0145-route-0011",
+      "allocated_type": "AssemblyPuzzleData",
+      "source_path": "engines/nancy/puzzledata.cpp",
+      "source_line": 789,
+      "path_evidence": "results/scummvm/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Blocked: same tag-keyed invariant. getPuzzleData(SliderPuzzleData::getTag()) only returns the map entry for tag SLID, which can only be a SliderPuzzleData created by makePuzzleData('SLID') (scene.cpp:1824-1837, 1833; puzzledata.cpp:764-819). AssemblyPuzzleData carries tag ASMB (puzzledata.h:118), so it can never be stored under or returned for the SLID tag. Absent entry returns nullptr, rejected by assert at sliderpuzzle.cpp:113.",
+      "evidence": [
+        {
+          "claim": "Scene::getPuzzleData(tag) returns the _puzzleData map entry keyed by the exact tag argument, or calls makePuzzleData(tag) and stores the result under that same tag",
+          "kind": "source",
+          "line": 1824,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/state/scene.cpp"
+        },
+        {
+          "claim": "The only write into Scene::_puzzleData is _puzzleData.setVal(tag, makePuzzleData(tag)); a value stored under tag T can only be the object makePuzzleData returned for T",
+          "kind": "source",
+          "line": 1833,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/state/scene.cpp"
+        },
+        {
+          "claim": "makePuzzleData(tag) switches on tag and each case allocates exactly the subclass whose static getTag() equals that MKTAG constant; unknown tags return nullptr",
+          "kind": "source",
+          "line": 764,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/puzzledata.cpp"
+        },
+        {
+          "claim": "AssemblyPuzzleData::getTag() is MKTAG('A','S','M','B') (puzzledata.h:118), which differs from SliderPuzzleData::getTag() MKTAG('S','L','I','D')",
+          "kind": "source",
+          "line": 118,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/puzzledata.h"
+        },
+        {
+          "claim": "The sink casts getPuzzleData(SliderPuzzleData::getTag()) to SliderPuzzleData*; SliderPuzzleData::getTag() is MKTAG('S','L','I','D')",
+          "kind": "source",
+          "line": 112,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/action/puzzle/sliderpuzzle.cpp"
+        }
+      ]
+    },
+    {
+      "id": "scummvm-0145-route-0012",
+      "allocated_type": "QuizPuzzleData",
+      "source_path": "engines/nancy/puzzledata.cpp",
+      "source_line": 791,
+      "path_evidence": "results/scummvm/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Blocked: same tag-keyed invariant. getPuzzleData(SliderPuzzleData::getTag()) only returns the map entry for tag SLID, which can only be a SliderPuzzleData created by makePuzzleData('SLID') (scene.cpp:1824-1837, 1833; puzzledata.cpp:764-819). QuizPuzzleData carries tag QUIZ (puzzledata.h:176), so it can never be stored under or returned for the SLID tag. Absent entry returns nullptr, rejected by assert at sliderpuzzle.cpp:113.",
+      "evidence": [
+        {
+          "claim": "Scene::getPuzzleData(tag) returns the _puzzleData map entry keyed by the exact tag argument, or calls makePuzzleData(tag) and stores the result under that same tag",
+          "kind": "source",
+          "line": 1824,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/state/scene.cpp"
+        },
+        {
+          "claim": "The only write into Scene::_puzzleData is _puzzleData.setVal(tag, makePuzzleData(tag)); a value stored under tag T can only be the object makePuzzleData returned for T",
+          "kind": "source",
+          "line": 1833,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/state/scene.cpp"
+        },
+        {
+          "claim": "makePuzzleData(tag) switches on tag and each case allocates exactly the subclass whose static getTag() equals that MKTAG constant; unknown tags return nullptr",
+          "kind": "source",
+          "line": 764,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/puzzledata.cpp"
+        },
+        {
+          "claim": "QuizPuzzleData::getTag() is MKTAG('Q','U','I','Z') (puzzledata.h:176), which differs from SliderPuzzleData::getTag() MKTAG('S','L','I','D')",
+          "kind": "source",
+          "line": 176,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/puzzledata.h"
+        },
+        {
+          "claim": "The sink casts getPuzzleData(SliderPuzzleData::getTag()) to SliderPuzzleData*; SliderPuzzleData::getTag() is MKTAG('S','L','I','D')",
+          "kind": "source",
+          "line": 112,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/action/puzzle/sliderpuzzle.cpp"
+        }
+      ]
+    },
+    {
+      "id": "scummvm-0145-route-0013",
+      "allocated_type": "BeadPuzzleData",
+      "source_path": "engines/nancy/puzzledata.cpp",
+      "source_line": 793,
+      "path_evidence": "results/scummvm/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Blocked: same tag-keyed invariant. getPuzzleData(SliderPuzzleData::getTag()) only returns the map entry for tag SLID, which can only be a SliderPuzzleData created by makePuzzleData('SLID') (scene.cpp:1824-1837, 1833; puzzledata.cpp:764-819). BeadPuzzleData carries tag BEAD (puzzledata.h:126), so it can never be stored under or returned for the SLID tag. Absent entry returns nullptr, rejected by assert at sliderpuzzle.cpp:113.",
+      "evidence": [
+        {
+          "claim": "Scene::getPuzzleData(tag) returns the _puzzleData map entry keyed by the exact tag argument, or calls makePuzzleData(tag) and stores the result under that same tag",
+          "kind": "source",
+          "line": 1824,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/state/scene.cpp"
+        },
+        {
+          "claim": "The only write into Scene::_puzzleData is _puzzleData.setVal(tag, makePuzzleData(tag)); a value stored under tag T can only be the object makePuzzleData returned for T",
+          "kind": "source",
+          "line": 1833,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/state/scene.cpp"
+        },
+        {
+          "claim": "makePuzzleData(tag) switches on tag and each case allocates exactly the subclass whose static getTag() equals that MKTAG constant; unknown tags return nullptr",
+          "kind": "source",
+          "line": 764,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/puzzledata.cpp"
+        },
+        {
+          "claim": "BeadPuzzleData::getTag() is MKTAG('B','E','A','D') (puzzledata.h:126), which differs from SliderPuzzleData::getTag() MKTAG('S','L','I','D')",
+          "kind": "source",
+          "line": 126,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/puzzledata.h"
+        },
+        {
+          "claim": "The sink casts getPuzzleData(SliderPuzzleData::getTag()) to SliderPuzzleData*; SliderPuzzleData::getTag() is MKTAG('S','L','I','D')",
+          "kind": "source",
+          "line": 112,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/action/puzzle/sliderpuzzle.cpp"
+        }
+      ]
+    },
+    {
+      "id": "scummvm-0145-route-0014",
+      "allocated_type": "SortPuzzleData",
+      "source_path": "engines/nancy/puzzledata.cpp",
+      "source_line": 795,
+      "path_evidence": "results/scummvm/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Blocked: same tag-keyed invariant. getPuzzleData(SliderPuzzleData::getTag()) only returns the map entry for tag SLID, which can only be a SliderPuzzleData created by makePuzzleData('SLID') (scene.cpp:1824-1837, 1833; puzzledata.cpp:764-819). SortPuzzleData carries tag SORT (puzzledata.h:139), so it can never be stored under or returned for the SLID tag. Absent entry returns nullptr, rejected by assert at sliderpuzzle.cpp:113.",
+      "evidence": [
+        {
+          "claim": "Scene::getPuzzleData(tag) returns the _puzzleData map entry keyed by the exact tag argument, or calls makePuzzleData(tag) and stores the result under that same tag",
+          "kind": "source",
+          "line": 1824,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/state/scene.cpp"
+        },
+        {
+          "claim": "The only write into Scene::_puzzleData is _puzzleData.setVal(tag, makePuzzleData(tag)); a value stored under tag T can only be the object makePuzzleData returned for T",
+          "kind": "source",
+          "line": 1833,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/state/scene.cpp"
+        },
+        {
+          "claim": "makePuzzleData(tag) switches on tag and each case allocates exactly the subclass whose static getTag() equals that MKTAG constant; unknown tags return nullptr",
+          "kind": "source",
+          "line": 764,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/puzzledata.cpp"
+        },
+        {
+          "claim": "SortPuzzleData::getTag() is MKTAG('S','O','R','T') (puzzledata.h:139), which differs from SliderPuzzleData::getTag() MKTAG('S','L','I','D')",
+          "kind": "source",
+          "line": 139,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/puzzledata.h"
+        },
+        {
+          "claim": "The sink casts getPuzzleData(SliderPuzzleData::getTag()) to SliderPuzzleData*; SliderPuzzleData::getTag() is MKTAG('S','L','I','D')",
+          "kind": "source",
+          "line": 112,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/action/puzzle/sliderpuzzle.cpp"
+        }
+      ]
+    },
+    {
+      "id": "scummvm-0145-route-0015",
+      "allocated_type": "MagnetMazePuzzleData",
+      "source_path": "engines/nancy/puzzledata.cpp",
+      "source_line": 797,
+      "path_evidence": "results/scummvm/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Blocked: same tag-keyed invariant. getPuzzleData(SliderPuzzleData::getTag()) only returns the map entry for tag SLID, which can only be a SliderPuzzleData created by makePuzzleData('SLID') (scene.cpp:1824-1837, 1833; puzzledata.cpp:764-819). MagnetMazePuzzleData carries tag MMAZ (puzzledata.h:153), so it can never be stored under or returned for the SLID tag. Absent entry returns nullptr, rejected by assert at sliderpuzzle.cpp:113.",
+      "evidence": [
+        {
+          "claim": "Scene::getPuzzleData(tag) returns the _puzzleData map entry keyed by the exact tag argument, or calls makePuzzleData(tag) and stores the result under that same tag",
+          "kind": "source",
+          "line": 1824,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/state/scene.cpp"
+        },
+        {
+          "claim": "The only write into Scene::_puzzleData is _puzzleData.setVal(tag, makePuzzleData(tag)); a value stored under tag T can only be the object makePuzzleData returned for T",
+          "kind": "source",
+          "line": 1833,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/state/scene.cpp"
+        },
+        {
+          "claim": "makePuzzleData(tag) switches on tag and each case allocates exactly the subclass whose static getTag() equals that MKTAG constant; unknown tags return nullptr",
+          "kind": "source",
+          "line": 764,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/puzzledata.cpp"
+        },
+        {
+          "claim": "MagnetMazePuzzleData::getTag() is MKTAG('M','M','A','Z') (puzzledata.h:153), which differs from SliderPuzzleData::getTag() MKTAG('S','L','I','D')",
+          "kind": "source",
+          "line": 153,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/puzzledata.h"
+        },
+        {
+          "claim": "The sink casts getPuzzleData(SliderPuzzleData::getTag()) to SliderPuzzleData*; SliderPuzzleData::getTag() is MKTAG('S','L','I','D')",
+          "kind": "source",
+          "line": 112,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/action/puzzle/sliderpuzzle.cpp"
+        }
+      ]
+    },
+    {
+      "id": "scummvm-0145-route-0016",
+      "allocated_type": "GridMapPuzzleData",
+      "source_path": "engines/nancy/puzzledata.cpp",
+      "source_line": 799,
+      "path_evidence": "results/scummvm/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Blocked: same tag-keyed invariant. getPuzzleData(SliderPuzzleData::getTag()) only returns the map entry for tag SLID, which can only be a SliderPuzzleData created by makePuzzleData('SLID') (scene.cpp:1824-1837, 1833; puzzledata.cpp:764-819). GridMapPuzzleData carries tag GMAP (puzzledata.h:166), so it can never be stored under or returned for the SLID tag. Absent entry returns nullptr, rejected by assert at sliderpuzzle.cpp:113.",
+      "evidence": [
+        {
+          "claim": "Scene::getPuzzleData(tag) returns the _puzzleData map entry keyed by the exact tag argument, or calls makePuzzleData(tag) and stores the result under that same tag",
+          "kind": "source",
+          "line": 1824,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/state/scene.cpp"
+        },
+        {
+          "claim": "The only write into Scene::_puzzleData is _puzzleData.setVal(tag, makePuzzleData(tag)); a value stored under tag T can only be the object makePuzzleData returned for T",
+          "kind": "source",
+          "line": 1833,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/state/scene.cpp"
+        },
+        {
+          "claim": "makePuzzleData(tag) switches on tag and each case allocates exactly the subclass whose static getTag() equals that MKTAG constant; unknown tags return nullptr",
+          "kind": "source",
+          "line": 764,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/puzzledata.cpp"
+        },
+        {
+          "claim": "GridMapPuzzleData::getTag() is MKTAG('G','M','A','P') (puzzledata.h:166), which differs from SliderPuzzleData::getTag() MKTAG('S','L','I','D')",
+          "kind": "source",
+          "line": 166,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/puzzledata.h"
+        },
+        {
+          "claim": "The sink casts getPuzzleData(SliderPuzzleData::getTag()) to SliderPuzzleData*; SliderPuzzleData::getTag() is MKTAG('S','L','I','D')",
+          "kind": "source",
+          "line": 112,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/action/puzzle/sliderpuzzle.cpp"
+        }
+      ]
+    },
+    {
+      "id": "scummvm-0145-route-0017",
+      "allocated_type": "JournalData",
+      "source_path": "engines/nancy/puzzledata.cpp",
+      "source_line": 801,
+      "path_evidence": "results/scummvm/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Blocked: same tag-keyed invariant. getPuzzleData(SliderPuzzleData::getTag()) only returns the map entry for tag SLID, which can only be a SliderPuzzleData created by makePuzzleData('SLID') (scene.cpp:1824-1837, 1833; puzzledata.cpp:764-819). JournalData carries tag JOUR (puzzledata.h:199), so it can never be stored under or returned for the SLID tag. Absent entry returns nullptr, rejected by assert at sliderpuzzle.cpp:113.",
+      "evidence": [
+        {
+          "claim": "Scene::getPuzzleData(tag) returns the _puzzleData map entry keyed by the exact tag argument, or calls makePuzzleData(tag) and stores the result under that same tag",
+          "kind": "source",
+          "line": 1824,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/state/scene.cpp"
+        },
+        {
+          "claim": "The only write into Scene::_puzzleData is _puzzleData.setVal(tag, makePuzzleData(tag)); a value stored under tag T can only be the object makePuzzleData returned for T",
+          "kind": "source",
+          "line": 1833,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/state/scene.cpp"
+        },
+        {
+          "claim": "makePuzzleData(tag) switches on tag and each case allocates exactly the subclass whose static getTag() equals that MKTAG constant; unknown tags return nullptr",
+          "kind": "source",
+          "line": 764,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/puzzledata.cpp"
+        },
+        {
+          "claim": "JournalData::getTag() is MKTAG('J','O','U','R') (puzzledata.h:199), which differs from SliderPuzzleData::getTag() MKTAG('S','L','I','D')",
+          "kind": "source",
+          "line": 199,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/puzzledata.h"
+        },
+        {
+          "claim": "The sink casts getPuzzleData(SliderPuzzleData::getTag()) to SliderPuzzleData*; SliderPuzzleData::getTag() is MKTAG('S','L','I','D')",
+          "kind": "source",
+          "line": 112,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/action/puzzle/sliderpuzzle.cpp"
+        }
+      ]
+    },
+    {
+      "id": "scummvm-0145-route-0018",
+      "allocated_type": "TableData",
+      "source_path": "engines/nancy/puzzledata.cpp",
+      "source_line": 803,
+      "path_evidence": "results/scummvm/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Blocked: same tag-keyed invariant. getPuzzleData(SliderPuzzleData::getTag()) only returns the map entry for tag SLID, which can only be a SliderPuzzleData created by makePuzzleData('SLID') (scene.cpp:1824-1837, 1833; puzzledata.cpp:764-819). TableData carries tag TABL (puzzledata.h:227), so it can never be stored under or returned for the SLID tag. Absent entry returns nullptr, rejected by assert at sliderpuzzle.cpp:113.",
+      "evidence": [
+        {
+          "claim": "Scene::getPuzzleData(tag) returns the _puzzleData map entry keyed by the exact tag argument, or calls makePuzzleData(tag) and stores the result under that same tag",
+          "kind": "source",
+          "line": 1824,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/state/scene.cpp"
+        },
+        {
+          "claim": "The only write into Scene::_puzzleData is _puzzleData.setVal(tag, makePuzzleData(tag)); a value stored under tag T can only be the object makePuzzleData returned for T",
+          "kind": "source",
+          "line": 1833,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/state/scene.cpp"
+        },
+        {
+          "claim": "makePuzzleData(tag) switches on tag and each case allocates exactly the subclass whose static getTag() equals that MKTAG constant; unknown tags return nullptr",
+          "kind": "source",
+          "line": 764,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/puzzledata.cpp"
+        },
+        {
+          "claim": "TableData::getTag() is MKTAG('T','A','B','L') (puzzledata.h:227), which differs from SliderPuzzleData::getTag() MKTAG('S','L','I','D')",
+          "kind": "source",
+          "line": 227,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/puzzledata.h"
+        },
+        {
+          "claim": "The sink casts getPuzzleData(SliderPuzzleData::getTag()) to SliderPuzzleData*; SliderPuzzleData::getTag() is MKTAG('S','L','I','D')",
+          "kind": "source",
+          "line": 112,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/action/puzzle/sliderpuzzle.cpp"
+        }
+      ]
+    },
+    {
+      "id": "scummvm-0145-route-0019",
+      "allocated_type": "CellPhoneData",
+      "source_path": "engines/nancy/puzzledata.cpp",
+      "source_line": 805,
+      "path_evidence": "results/scummvm/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Blocked: same tag-keyed invariant. getPuzzleData(SliderPuzzleData::getTag()) only returns the map entry for tag SLID, which can only be a SliderPuzzleData created by makePuzzleData('SLID') (scene.cpp:1824-1837, 1833; puzzledata.cpp:764-819). CellPhoneData carries tag CELL (puzzledata.h:262), so it can never be stored under or returned for the SLID tag. Absent entry returns nullptr, rejected by assert at sliderpuzzle.cpp:113.",
+      "evidence": [
+        {
+          "claim": "Scene::getPuzzleData(tag) returns the _puzzleData map entry keyed by the exact tag argument, or calls makePuzzleData(tag) and stores the result under that same tag",
+          "kind": "source",
+          "line": 1824,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/state/scene.cpp"
+        },
+        {
+          "claim": "The only write into Scene::_puzzleData is _puzzleData.setVal(tag, makePuzzleData(tag)); a value stored under tag T can only be the object makePuzzleData returned for T",
+          "kind": "source",
+          "line": 1833,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/state/scene.cpp"
+        },
+        {
+          "claim": "makePuzzleData(tag) switches on tag and each case allocates exactly the subclass whose static getTag() equals that MKTAG constant; unknown tags return nullptr",
+          "kind": "source",
+          "line": 764,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/puzzledata.cpp"
+        },
+        {
+          "claim": "CellPhoneData::getTag() is MKTAG('C','E','L','L') (puzzledata.h:262), which differs from SliderPuzzleData::getTag() MKTAG('S','L','I','D')",
+          "kind": "source",
+          "line": 262,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/puzzledata.h"
+        },
+        {
+          "claim": "The sink casts getPuzzleData(SliderPuzzleData::getTag()) to SliderPuzzleData*; SliderPuzzleData::getTag() is MKTAG('S','L','I','D')",
+          "kind": "source",
+          "line": 112,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/action/puzzle/sliderpuzzle.cpp"
+        }
+      ]
+    },
+    {
+      "id": "scummvm-0145-route-0020",
+      "allocated_type": "CellPhonePictureData",
+      "source_path": "engines/nancy/puzzledata.cpp",
+      "source_line": 807,
+      "path_evidence": "results/scummvm/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Blocked: same tag-keyed invariant. getPuzzleData(SliderPuzzleData::getTag()) only returns the map entry for tag SLID, which can only be a SliderPuzzleData created by makePuzzleData('SLID') (scene.cpp:1824-1837, 1833; puzzledata.cpp:764-819). CellPhonePictureData carries tag CPIC (puzzledata.h:313), so it can never be stored under or returned for the SLID tag. Absent entry returns nullptr, rejected by assert at sliderpuzzle.cpp:113.",
+      "evidence": [
+        {
+          "claim": "Scene::getPuzzleData(tag) returns the _puzzleData map entry keyed by the exact tag argument, or calls makePuzzleData(tag) and stores the result under that same tag",
+          "kind": "source",
+          "line": 1824,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/state/scene.cpp"
+        },
+        {
+          "claim": "The only write into Scene::_puzzleData is _puzzleData.setVal(tag, makePuzzleData(tag)); a value stored under tag T can only be the object makePuzzleData returned for T",
+          "kind": "source",
+          "line": 1833,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/state/scene.cpp"
+        },
+        {
+          "claim": "makePuzzleData(tag) switches on tag and each case allocates exactly the subclass whose static getTag() equals that MKTAG constant; unknown tags return nullptr",
+          "kind": "source",
+          "line": 764,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/puzzledata.cpp"
+        },
+        {
+          "claim": "CellPhonePictureData::getTag() is MKTAG('C','P','I','C') (puzzledata.h:313), which differs from SliderPuzzleData::getTag() MKTAG('S','L','I','D')",
+          "kind": "source",
+          "line": 313,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/puzzledata.h"
+        },
+        {
+          "claim": "The sink casts getPuzzleData(SliderPuzzleData::getTag()) to SliderPuzzleData*; SliderPuzzleData::getTag() is MKTAG('S','L','I','D')",
+          "kind": "source",
+          "line": 112,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/action/puzzle/sliderpuzzle.cpp"
+        }
+      ]
+    },
+    {
+      "id": "scummvm-0145-route-0021",
+      "allocated_type": "TimerData",
+      "source_path": "engines/nancy/puzzledata.cpp",
+      "source_line": 809,
+      "path_evidence": "results/scummvm/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Blocked: same tag-keyed invariant. getPuzzleData(SliderPuzzleData::getTag()) only returns the map entry for tag SLID, which can only be a SliderPuzzleData created by makePuzzleData('SLID') (scene.cpp:1824-1837, 1833; puzzledata.cpp:764-819). TimerData carries tag TMRS (puzzledata.h:368), so it can never be stored under or returned for the SLID tag. Absent entry returns nullptr, rejected by assert at sliderpuzzle.cpp:113.",
+      "evidence": [
+        {
+          "claim": "Scene::getPuzzleData(tag) returns the _puzzleData map entry keyed by the exact tag argument, or calls makePuzzleData(tag) and stores the result under that same tag",
+          "kind": "source",
+          "line": 1824,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/state/scene.cpp"
+        },
+        {
+          "claim": "The only write into Scene::_puzzleData is _puzzleData.setVal(tag, makePuzzleData(tag)); a value stored under tag T can only be the object makePuzzleData returned for T",
+          "kind": "source",
+          "line": 1833,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/state/scene.cpp"
+        },
+        {
+          "claim": "makePuzzleData(tag) switches on tag and each case allocates exactly the subclass whose static getTag() equals that MKTAG constant; unknown tags return nullptr",
+          "kind": "source",
+          "line": 764,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/puzzledata.cpp"
+        },
+        {
+          "claim": "TimerData::getTag() is MKTAG('T','M','R','S') (puzzledata.h:368), which differs from SliderPuzzleData::getTag() MKTAG('S','L','I','D')",
+          "kind": "source",
+          "line": 368,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/puzzledata.h"
+        },
+        {
+          "claim": "The sink casts getPuzzleData(SliderPuzzleData::getTag()) to SliderPuzzleData*; SliderPuzzleData::getTag() is MKTAG('S','L','I','D')",
+          "kind": "source",
+          "line": 112,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/action/puzzle/sliderpuzzle.cpp"
+        }
+      ]
+    },
+    {
+      "id": "scummvm-0145-route-0022",
+      "allocated_type": "UIResourceData",
+      "source_path": "engines/nancy/puzzledata.cpp",
+      "source_line": 811,
+      "path_evidence": "results/scummvm/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Blocked: same tag-keyed invariant. getPuzzleData(SliderPuzzleData::getTag()) only returns the map entry for tag SLID, which can only be a SliderPuzzleData created by makePuzzleData('SLID') (scene.cpp:1824-1837, 1833; puzzledata.cpp:764-819). UIResourceData carries tag URES (puzzledata.h:381), so it can never be stored under or returned for the SLID tag. Absent entry returns nullptr, rejected by assert at sliderpuzzle.cpp:113.",
+      "evidence": [
+        {
+          "claim": "Scene::getPuzzleData(tag) returns the _puzzleData map entry keyed by the exact tag argument, or calls makePuzzleData(tag) and stores the result under that same tag",
+          "kind": "source",
+          "line": 1824,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/state/scene.cpp"
+        },
+        {
+          "claim": "The only write into Scene::_puzzleData is _puzzleData.setVal(tag, makePuzzleData(tag)); a value stored under tag T can only be the object makePuzzleData returned for T",
+          "kind": "source",
+          "line": 1833,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/state/scene.cpp"
+        },
+        {
+          "claim": "makePuzzleData(tag) switches on tag and each case allocates exactly the subclass whose static getTag() equals that MKTAG constant; unknown tags return nullptr",
+          "kind": "source",
+          "line": 764,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/puzzledata.cpp"
+        },
+        {
+          "claim": "UIResourceData::getTag() is MKTAG('U','R','E','S') (puzzledata.h:381), which differs from SliderPuzzleData::getTag() MKTAG('S','L','I','D')",
+          "kind": "source",
+          "line": 381,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/puzzledata.h"
+        },
+        {
+          "claim": "The sink casts getPuzzleData(SliderPuzzleData::getTag()) to SliderPuzzleData*; SliderPuzzleData::getTag() is MKTAG('S','L','I','D')",
+          "kind": "source",
+          "line": 112,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/action/puzzle/sliderpuzzle.cpp"
+        }
+      ]
+    },
+    {
+      "id": "scummvm-0145-route-0023",
+      "allocated_type": "TaskbarData",
+      "source_path": "engines/nancy/puzzledata.cpp",
+      "source_line": 813,
+      "path_evidence": "results/scummvm/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Blocked: same tag-keyed invariant. getPuzzleData(SliderPuzzleData::getTag()) only returns the map entry for tag SLID, which can only be a SliderPuzzleData created by makePuzzleData('SLID') (scene.cpp:1824-1837, 1833; puzzledata.cpp:764-819). TaskbarData carries tag TSKB (puzzledata.h:415), so it can never be stored under or returned for the SLID tag. Absent entry returns nullptr, rejected by assert at sliderpuzzle.cpp:113.",
+      "evidence": [
+        {
+          "claim": "Scene::getPuzzleData(tag) returns the _puzzleData map entry keyed by the exact tag argument, or calls makePuzzleData(tag) and stores the result under that same tag",
+          "kind": "source",
+          "line": 1824,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/state/scene.cpp"
+        },
+        {
+          "claim": "The only write into Scene::_puzzleData is _puzzleData.setVal(tag, makePuzzleData(tag)); a value stored under tag T can only be the object makePuzzleData returned for T",
+          "kind": "source",
+          "line": 1833,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/state/scene.cpp"
+        },
+        {
+          "claim": "makePuzzleData(tag) switches on tag and each case allocates exactly the subclass whose static getTag() equals that MKTAG constant; unknown tags return nullptr",
+          "kind": "source",
+          "line": 764,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/puzzledata.cpp"
+        },
+        {
+          "claim": "TaskbarData::getTag() is MKTAG('T','S','K','B') (puzzledata.h:415), which differs from SliderPuzzleData::getTag() MKTAG('S','L','I','D')",
+          "kind": "source",
+          "line": 415,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/puzzledata.h"
+        },
+        {
+          "claim": "The sink casts getPuzzleData(SliderPuzzleData::getTag()) to SliderPuzzleData*; SliderPuzzleData::getTag() is MKTAG('S','L','I','D')",
+          "kind": "source",
+          "line": 112,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/action/puzzle/sliderpuzzle.cpp"
+        }
+      ]
+    },
+    {
+      "id": "scummvm-0145-route-0024",
+      "allocated_type": "PlayerCharacterData",
+      "source_path": "engines/nancy/puzzledata.cpp",
+      "source_line": 815,
+      "path_evidence": "results/scummvm/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Blocked: same tag-keyed invariant. getPuzzleData(SliderPuzzleData::getTag()) only returns the map entry for tag SLID, which can only be a SliderPuzzleData created by makePuzzleData('SLID') (scene.cpp:1824-1837, 1833; puzzledata.cpp:764-819). PlayerCharacterData carries tag PCHR (puzzledata.h:442), so it can never be stored under or returned for the SLID tag. Absent entry returns nullptr, rejected by assert at sliderpuzzle.cpp:113.",
+      "evidence": [
+        {
+          "claim": "Scene::getPuzzleData(tag) returns the _puzzleData map entry keyed by the exact tag argument, or calls makePuzzleData(tag) and stores the result under that same tag",
+          "kind": "source",
+          "line": 1824,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/state/scene.cpp"
+        },
+        {
+          "claim": "The only write into Scene::_puzzleData is _puzzleData.setVal(tag, makePuzzleData(tag)); a value stored under tag T can only be the object makePuzzleData returned for T",
+          "kind": "source",
+          "line": 1833,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/state/scene.cpp"
+        },
+        {
+          "claim": "makePuzzleData(tag) switches on tag and each case allocates exactly the subclass whose static getTag() equals that MKTAG constant; unknown tags return nullptr",
+          "kind": "source",
+          "line": 764,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/puzzledata.cpp"
+        },
+        {
+          "claim": "PlayerCharacterData::getTag() is MKTAG('P','C','H','R') (puzzledata.h:442), which differs from SliderPuzzleData::getTag() MKTAG('S','L','I','D')",
+          "kind": "source",
+          "line": 442,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/puzzledata.h"
+        },
+        {
+          "claim": "The sink casts getPuzzleData(SliderPuzzleData::getTag()) to SliderPuzzleData*; SliderPuzzleData::getTag() is MKTAG('S','L','I','D')",
+          "kind": "source",
+          "line": 112,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/action/puzzle/sliderpuzzle.cpp"
+        }
+      ]
+    }
+  ],
+  "finished": true,
+  "candidate_label": "blocked",
+  "summary": "All 24 incompatible routes are blocked by the same demonstrated invariant: Scene::getPuzzleData (engines/nancy/state/scene.cpp:1824-1837) serves PuzzleData from _puzzleData (scene.h:446), a HashMap keyed by the exact uint32 tag argument; the only insertion is setVal(tag, makePuzzleData(tag)) at scene.cpp:1833. makePuzzleData (engines/nancy/puzzledata.cpp:764-819) is a tag switch that allocates exactly the subclass whose static getTag() equals the requested tag. The sink at engines/nancy/action/puzzle/sliderpuzzle.cpp:112 requests SliderPuzzleData::getTag() = MKTAG('S','L','I','D'); every incompatible subclass carries a distinct MKTAG constant (BLDP, MIRL, DRVG, WFND, HANG, DCDR, RIPL, TOWR, RIDL, SEQL, ASMB, QUIZ, BEAD, SORT, MMAZ, GMAP, JOUR, TABL, CELL, CPIC, TMRS, URES, TSKB, PCHR per puzzledata.h), so none can ever be returned for or stored under the SLID tag. The only possible outcomes are a genuine SliderPuzzleData (the compatible allocation at puzzledata.cpp:779) or nullptr, which the assert at sliderpuzzle.cpp:113 rejects."
+}

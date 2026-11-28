@@ -1,0 +1,256 @@
+{
+  "version": 1,
+  "candidate_id": "chakracore-0030",
+  "sink": {
+    "path": "lib/Backend/Opnd.cpp",
+    "line": 328,
+    "target_type": "SymOpnd"
+  },
+  "routes": [
+    {
+      "id": "chakracore-0030-route-0001",
+      "allocated_type": "RegOpnd",
+      "source_path": "lib/Backend/Opnd.cpp",
+      "source_line": 1148,
+      "path_evidence": "results/chakracore/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "The sink cast at lib/Backend/Opnd.cpp:328 is reachable only in the 'case OpndKindSym:' arm of a switch on this->m_kind (Opnd.cpp:305-328). The RegOpnd allocated here always gets m_kind = OpndKindReg from RegOpnd::Initialize (Opnd.cpp:1100), and repo-wide grep shows m_kind is never mutated after construction to OpndKindSym (only SymOpnd::New paths at Opnd.cpp:686/868 assign it). The flow's intermediate Opnd::UseWithNewType (Opnd.cpp:21) changes only the type, not the kind. A RegOpnd therefore cannot enter the OpndKindSym case, so the incompatible allocation and the cast cannot occur together.",
+      "evidence": [
+        {
+          "claim": "The SymOpnd cast at Opnd.cpp:328 executes only inside 'case OpndKindSym:' of a switch on this->m_kind.",
+          "kind": "source",
+          "line": 305,
+          "path": "sources/ChakraCore-codeql-2024/lib/Backend/Opnd.cpp"
+        },
+        {
+          "claim": "RegOpnd::Initialize sets m_kind = OpndKindReg and is called by both RegOpnd constructors.",
+          "kind": "source",
+          "line": 1100,
+          "path": "sources/ChakraCore-codeql-2024/lib/Backend/Opnd.cpp"
+        },
+        {
+          "claim": "Repo-wide grep of 'm_kind =' shows m_kind is only written in constructors/Init helpers with each type's own kind; OpndKindSym is only assigned in SymOpnd construction paths.",
+          "kind": "command",
+          "path": "grep -rn \"m_kind =\" lib/Backend/"
+        },
+        {
+          "claim": "Opnd::UseWithNewType, the CodeQL flow intermediate, only changes m_type via SetType and never touches m_kind.",
+          "kind": "source",
+          "line": 21,
+          "path": "sources/ChakraCore-codeql-2024/lib/Backend/Opnd.cpp"
+        }
+      ]
+    },
+    {
+      "id": "chakracore-0030-route-0002",
+      "allocated_type": "RegOpnd",
+      "source_path": "lib/Backend/Opnd.cpp",
+      "source_line": 1162,
+      "path_evidence": "results/chakracore/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Same invariant as route 0001: this second RegOpnd allocation (RegOpnd::New with sym only) constructs via RegOpnd::New(sym, RegNOREG, type, func) -> RegOpnd::New -> JitAnew RegOpnd ctor, which sets m_kind = OpndKindReg via Initialize (Opnd.cpp:1100). The sink cast at Opnd.cpp:328 is guarded by 'case OpndKindSym:' of a switch on this->m_kind, and m_kind is never reassigned to OpndKindSym outside SymOpnd construction. Therefore this RegOpnd can never reach the cast.",
+      "evidence": [
+        {
+          "claim": "The SymOpnd cast at Opnd.cpp:328 executes only inside 'case OpndKindSym:' of a switch on this->m_kind.",
+          "kind": "source",
+          "line": 305,
+          "path": "sources/ChakraCore-codeql-2024/lib/Backend/Opnd.cpp"
+        },
+        {
+          "claim": "RegOpnd::Initialize sets m_kind = OpndKindReg and is called by both RegOpnd constructors.",
+          "kind": "source",
+          "line": 1100,
+          "path": "sources/ChakraCore-codeql-2024/lib/Backend/Opnd.cpp"
+        },
+        {
+          "claim": "Repo-wide grep of 'm_kind =' shows m_kind is only written in constructors/Init helpers with each type's own kind; OpndKindSym is only assigned in SymOpnd construction paths (Opnd.cpp:686, 868).",
+          "kind": "command",
+          "path": "grep -rn \"m_kind =\" lib/Backend/"
+        },
+        {
+          "claim": "Opnd::UseWithNewType, the CodeQL flow intermediate, only changes m_type via SetType and never touches m_kind.",
+          "kind": "source",
+          "line": 21,
+          "path": "sources/ChakraCore-codeql-2024/lib/Backend/Opnd.cpp"
+        }
+      ]
+    },
+    {
+      "id": "chakracore-0030-route-0003",
+      "allocated_type": "ArrayRegOpnd",
+      "source_path": "lib/Backend/Opnd.cpp",
+      "source_line": 1403,
+      "path_evidence": "results/chakracore/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "ArrayRegOpnd derives from RegOpnd (Opnd.h class decl) and the clone at Opnd.cpp:1403 copy-constructs through the RegOpnd copy constructor, whose Initialize sets m_kind = OpndKindReg (Opnd.cpp:1100). The sink cast at Opnd.cpp:328 only executes in the 'case OpndKindSym:' arm of a switch on this->m_kind, and no code path ever sets m_kind to OpndKindSym on an ArrayRegOpnd. Hence the allocation and the cast cannot occur together. (Note: ArrayRegOpnd being cast to RegOpnd at OpndKindReg, line 332, is a separate intentional design comment, not this sink.)",
+      "evidence": [
+        {
+          "claim": "The SymOpnd cast at Opnd.cpp:328 executes only inside 'case OpndKindSym:' of a switch on this->m_kind.",
+          "kind": "source",
+          "line": 305,
+          "path": "sources/ChakraCore-codeql-2024/lib/Backend/Opnd.cpp"
+        },
+        {
+          "claim": "RegOpnd::Initialize sets m_kind = OpndKindReg; ArrayRegOpnd derives from RegOpnd and its copy construction goes through the RegOpnd copy constructor, so m_kind is OpndKindReg.",
+          "kind": "source",
+          "line": 1100,
+          "path": "sources/ChakraCore-codeql-2024/lib/Backend/Opnd.cpp"
+        },
+        {
+          "claim": "Repo-wide grep of 'm_kind =' shows m_kind is only written in constructors/Init helpers; OpndKindSym is only assigned in SymOpnd construction paths (Opnd.cpp:686, 868).",
+          "kind": "command",
+          "path": "grep -rn \"m_kind =\" lib/Backend/"
+        }
+      ]
+    },
+    {
+      "id": "chakracore-0030-route-0004",
+      "allocated_type": "DiagHelperCallOpnd",
+      "source_path": "lib/Backend/Opnd.cpp",
+      "source_line": 2030,
+      "path_evidence": "results/chakracore/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "DiagHelperCallOpnd derives from HelperCallOpnd; DiagHelperCallOpnd::New (Opnd.cpp:2030) immediately calls Init(fnHelper), and HelperCallOpnd::Init sets m_kind = OpndKindHelperCall (Opnd.cpp:1981). The sink cast at Opnd.cpp:328 only executes in the 'case OpndKindSym:' arm of the switch on this->m_kind, and m_kind is never reassigned to OpndKindSym on a HelperCallOpnd-derived object. The IsEqual dispatch even handles this exact type in the OpndKindHelperCall arm (Opnd.cpp:319-324). Hence this allocation can never reach the SymOpnd cast.",
+      "evidence": [
+        {
+          "claim": "The SymOpnd cast at Opnd.cpp:328 executes only inside 'case OpndKindSym:' of a switch on this->m_kind.",
+          "kind": "source",
+          "line": 305,
+          "path": "sources/ChakraCore-codeql-2024/lib/Backend/Opnd.cpp"
+        },
+        {
+          "claim": "HelperCallOpnd::Init sets m_kind = OpndKindHelperCall; DiagHelperCallOpnd::New calls helperCallOpnd->Init(fnHelper) right after JitAnew, so a DiagHelperCallOpnd has kind OpndKindHelperCall.",
+          "kind": "source",
+          "line": 1981,
+          "path": "sources/ChakraCore-codeql-2024/lib/Backend/Opnd.cpp"
+        },
+        {
+          "claim": "DiagHelperCallOpnd::New allocates and immediately calls Init(fnHelper), establishing m_kind = OpndKindHelperCall.",
+          "kind": "source",
+          "line": 2030,
+          "path": "sources/ChakraCore-codeql-2024/lib/Backend/Opnd.cpp"
+        },
+        {
+          "claim": "Repo-wide grep of 'm_kind =' shows m_kind is only written in constructors/Init helpers; OpndKindSym is only assigned in SymOpnd construction paths (Opnd.cpp:686, 868).",
+          "kind": "command",
+          "path": "grep -rn \"m_kind =\" lib/Backend/"
+        }
+      ]
+    },
+    {
+      "id": "chakracore-0030-route-0005",
+      "allocated_type": "AddrOpnd",
+      "source_path": "lib/Backend/Opnd.cpp",
+      "source_line": 2118,
+      "path_evidence": "results/chakracore/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "AddrOpnd::New (Opnd.cpp:2118) sets m_kind = OpndKindAddr at construction (Opnd.cpp:2108). The sink cast at Opnd.cpp:328 only executes in the 'case OpndKindSym:' arm of the switch on this->m_kind; the AddrOpnd has its own OpndKindAddr arm (Opnd.cpp:330 region: case OpndKindAddr at 334). m_kind is never reassigned to OpndKindSym outside SymOpnd construction, so this allocation can never reach the cast.",
+      "evidence": [
+        {
+          "claim": "The SymOpnd cast at Opnd.cpp:328 executes only inside 'case OpndKindSym:' of a switch on this->m_kind.",
+          "kind": "source",
+          "line": 305,
+          "path": "sources/ChakraCore-codeql-2024/lib/Backend/Opnd.cpp"
+        },
+        {
+          "claim": "AddrOpnd::New sets addrOpnd->m_kind = OpndKindAddr during construction.",
+          "kind": "source",
+          "line": 2108,
+          "path": "sources/ChakraCore-codeql-2024/lib/Backend/Opnd.cpp"
+        },
+        {
+          "claim": "Repo-wide grep of 'm_kind =' shows m_kind is only written in constructors/Init helpers; OpndKindSym is only assigned in SymOpnd construction paths (Opnd.cpp:686, 868).",
+          "kind": "command",
+          "path": "grep -rn \"m_kind =\" lib/Backend/"
+        }
+      ]
+    },
+    {
+      "id": "chakracore-0030-route-0006",
+      "allocated_type": "ListOpnd",
+      "source_path": "lib/Backend/Opnd.cpp",
+      "source_line": 2344,
+      "path_evidence": "results/chakracore/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "ListOpnd::New (Opnd.cpp:2344) constructs a ListOpnd whose constructor sets m_kind = OpndKindList (Opnd.cpp:2363). The sink cast at Opnd.cpp:328 only executes in the 'case OpndKindSym:' arm of the switch on this->m_kind, and no code path reassigns m_kind to OpndKindSym on a ListOpnd. Hence this allocation can never reach the SymOpnd cast.",
+      "evidence": [
+        {
+          "claim": "The SymOpnd cast at Opnd.cpp:328 executes only inside 'case OpndKindSym:' of a switch on this->m_kind.",
+          "kind": "source",
+          "line": 305,
+          "path": "sources/ChakraCore-codeql-2024/lib/Backend/Opnd.cpp"
+        },
+        {
+          "claim": "ListOpnd::New returns JitAnew of ListOpnd whose constructor body sets m_kind = OpndKindList (Opnd.cpp:2363).",
+          "kind": "source",
+          "line": 2344,
+          "path": "sources/ChakraCore-codeql-2024/lib/Backend/Opnd.cpp"
+        },
+        {
+          "claim": "Repo-wide grep of 'm_kind =' shows m_kind is only written in constructors/Init helpers; OpndKindSym is only assigned in SymOpnd construction paths (Opnd.cpp:686, 868).",
+          "kind": "command",
+          "path": "grep -rn \"m_kind =\" lib/Backend/"
+        }
+      ]
+    },
+    {
+      "id": "chakracore-0030-route-0007",
+      "allocated_type": "IndirOpnd",
+      "source_path": "lib/Backend/Opnd.cpp",
+      "source_line": 2451,
+      "path_evidence": "results/chakracore/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "IndirOpnd::New at Opnd.cpp:2451 constructs an IndirOpnd and sets m_kind = OpndKindIndir (Opnd.cpp:2460). The sink cast at Opnd.cpp:328 only executes in the 'case OpndKindSym:' arm of the switch on this->m_kind; IndirOpnd has its own OpndKindIndir arm. No code path reassigns m_kind to OpndKindSym, so this allocation can never reach the SymOpnd cast.",
+      "evidence": [
+        {
+          "claim": "The SymOpnd cast at Opnd.cpp:328 executes only inside 'case OpndKindSym:' of a switch on this->m_kind.",
+          "kind": "source",
+          "line": 305,
+          "path": "sources/ChakraCore-codeql-2024/lib/Backend/Opnd.cpp"
+        },
+        {
+          "claim": "IndirOpnd::New (base+index form) sets indirOpnd->m_kind = OpndKindIndir before returning.",
+          "kind": "source",
+          "line": 2460,
+          "path": "sources/ChakraCore-codeql-2024/lib/Backend/Opnd.cpp"
+        },
+        {
+          "claim": "Repo-wide grep of 'm_kind =' shows m_kind is only written in constructors/Init helpers; OpndKindSym is only assigned in SymOpnd construction paths (Opnd.cpp:686, 868).",
+          "kind": "command",
+          "path": "grep -rn \"m_kind =\" lib/Backend/"
+        }
+      ]
+    },
+    {
+      "id": "chakracore-0030-route-0008",
+      "allocated_type": "IndirOpnd",
+      "source_path": "lib/Backend/Opnd.cpp",
+      "source_line": 2525,
+      "path_evidence": "results/chakracore/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "IndirOpnd::New at Opnd.cpp:2525 constructs an IndirOpnd and sets m_kind = OpndKindIndir (Opnd.cpp:2536). The sink cast at Opnd.cpp:328 only executes in the 'case OpndKindSym:' arm of the switch on this->m_kind, and no code path reassigns m_kind to OpndKindSym on an IndirOpnd. Hence this allocation can never reach the SymOpnd cast.",
+      "evidence": [
+        {
+          "claim": "The SymOpnd cast at Opnd.cpp:328 executes only inside 'case OpndKindSym:' of a switch on this->m_kind.",
+          "kind": "source",
+          "line": 305,
+          "path": "sources/ChakraCore-codeql-2024/lib/Backend/Opnd.cpp"
+        },
+        {
+          "claim": "The IndirOpnd::New (index+offset+scale form) at this line delegates to or sets indirOpnd->m_kind = OpndKindIndir before returning.",
+          "kind": "source",
+          "line": 2536,
+          "path": "sources/ChakraCore-codeql-2024/lib/Backend/Opnd.cpp"
+        },
+        {
+          "claim": "Repo-wide grep of 'm_kind =' shows m_kind is only written in constructors/Init helpers; OpndKindSym is only assigned in SymOpnd construction paths (Opnd.cpp:686, 868).",
+          "kind": "command",
+          "path": "grep -rn \"m_kind =\" lib/Backend/"
+        }
+      ]
+    }
+  ],
+  "finished": true,
+  "candidate_label": "blocked",
+  "summary": "All 8 incompatible routes into Opnd::IsEqual's static_cast<SymOpnd*>(this) at lib/Backend/Opnd.cpp:328 are blocked by a complete kind-tag invariant. The cast executes only inside 'case OpndKindSym:' of a switch on this->m_kind (Opnd.cpp:305-328). m_kind is assigned exclusively in constructors/Init helpers (verified by repo-wide grep of 'm_kind =' in lib/Backend/): RegOpnd/ArrayRegOpnd -> OpndKindReg (Opnd.cpp:1100), DiagHelperCallOpnd -> OpndKindHelperCall (1981 via Init at 2031), AddrOpnd -> OpndKindAddr (2108), ListOpnd -> OpndKindList (2363), IndirOpnd -> OpndKindIndir (2460/2536). OpndKindSym is assigned only in SymOpnd construction (686, 868); the copy constructor copies the kind from a same-type object (Opnd.h:151); and the CodeQL flow intermediate Opnd::UseWithNewType (Opnd.cpp:21) mutates only the type, never the kind. None of the routed allocations (RegOpnd x2, ArrayRegOpnd, DiagHelperCallOpnd, AddrOpnd, ListOpnd, IndirOpnd x2) can ever enter the OpndKindSym arm, so the incompatible allocation and the cast cannot occur together. No runtime confirmation was needed since the blocking invariant is a demonstrated source-level dispatch guard on every route."
+}

@@ -1,0 +1,159 @@
+{
+  "version": 1,
+  "candidate_id": "chakracore-0142",
+  "sink": {
+    "path": "lib/Runtime/Language/JavascriptOperators.cpp",
+    "line": 4030,
+    "target_type": "PropertyString"
+  },
+  "routes": [
+    {
+      "id": "chakracore-0142-route-0001",
+      "allocated_type": "CompoundString",
+      "source_path": "lib/Runtime/Library/CompoundString.cpp",
+      "source_line": 547,
+      "path_evidence": "results/chakracore/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "The only route to the cast passes VirtualTableInfo<PropertyString>::HasVirtualTable(string) at JavascriptOperators.cpp:4028, which compares the object's live vptr to PropertyString's registered vtable address (vtinfo.h:101). An object allocated as CompoundString at CompoundString.cpp:547 carries CompoundString's vtable and can never satisfy this equality; the only vtable switch in CompoundString's lifetime (flattening) sets LiteralString's vtable (CompoundString.h:98), not PropertyString's. The incompatible allocation and the cast are therefore mutually exclusive.",
+      "evidence": [
+        {
+          "claim": "HasVirtualTable compares the object's actual vptr to the registered static vtable address, so it only succeeds for objects of that exact class",
+          "kind": "source",
+          "line": 101,
+          "path": "sources/ChakraCore-codeql-2024/lib/Common/Common/vtinfo.h"
+        },
+        {
+          "claim": "The cast at line 4030 is guarded by VirtualTableInfo<Js::PropertyString>::HasVirtualTable(string) at line 4028, which a CompoundString object cannot pass",
+          "kind": "source",
+          "line": 4028,
+          "path": "sources/ChakraCore-codeql-2024/lib/Runtime/Language/JavascriptOperators.cpp"
+        },
+        {
+          "claim": "CompoundString flattening switches the vtable to LiteralString's, never PropertyString's, so even a flattened CompoundString cannot pass the PropertyString vtable guard",
+          "kind": "source",
+          "line": 98,
+          "path": "sources/ChakraCore-codeql-2024/lib/Runtime/Library/CompoundString.h"
+        }
+      ]
+    },
+    {
+      "id": "chakracore-0142-route-0002",
+      "allocated_type": "CompoundString",
+      "source_path": "lib/Runtime/Library/CompoundString.cpp",
+      "source_line": 554,
+      "path_evidence": "results/chakracore/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Same invariant as route 0001: CompoundString allocated at CompoundString.cpp:554 via NewWithBlockSize carries CompoundString's vtable; the cast at JavascriptOperators.cpp:4030 is only reachable when VirtualTableInfo<PropertyString>::HasVirtualTable(string) (line 4028) compares equal to PropertyString's registered vtable (vtinfo.h:101). The only CompoundString vtable transition (flattening, CompoundString.h:98) targets LiteralString's vtable, so the two conditions are mutually exclusive.",
+      "evidence": [
+        {
+          "claim": "HasVirtualTable compares the object's actual vptr to the registered static vtable address, so it only succeeds for objects of that exact class",
+          "kind": "source",
+          "line": 101,
+          "path": "sources/ChakraCore-codeql-2024/lib/Common/Common/vtinfo.h"
+        },
+        {
+          "claim": "The cast at line 4030 is guarded by VirtualTableInfo<Js::PropertyString>::HasVirtualTable(string) at line 4028, which a CompoundString object cannot pass",
+          "kind": "source",
+          "line": 4028,
+          "path": "sources/ChakraCore-codeql-2024/lib/Runtime/Language/JavascriptOperators.cpp"
+        },
+        {
+          "claim": "CompoundString flattening switches the vtable to LiteralString's, never PropertyString's, so even a flattened CompoundString cannot pass the PropertyString vtable guard",
+          "kind": "source",
+          "line": 98,
+          "path": "sources/ChakraCore-codeql-2024/lib/Runtime/Library/CompoundString.h"
+        }
+      ]
+    },
+    {
+      "id": "chakracore-0142-route-0003",
+      "allocated_type": "JavascriptExternalFunction",
+      "source_path": "lib/Runtime/Library/JavascriptLibrary.cpp",
+      "source_line": 6702,
+      "path_evidence": "results/chakracore/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "A JavascriptExternalFunction allocated at JavascriptLibrary.cpp:6702 is a function object, not a string: it is rejected earlier by VarIs<JavascriptString> inside TryFromVar (JavascriptOperators.h:254, used at JavascriptOperators.cpp:4024). Even if it somehow became the `string` Var, the PropertyString vtable equality check (JavascriptOperators.cpp:4028, vtinfo.h:101) would fail because its vptr is JavascriptExternalFunction's. Both guards are runtime checks, so this allocation can never flow to the cast.",
+      "evidence": [
+        {
+          "claim": "TryFromVar<T> returns a value only when VarIs<T>(value) succeeds, so string is non-null only if index already passed a dynamic JavascriptString type check",
+          "kind": "source",
+          "line": 254,
+          "path": "sources/ChakraCore-codeql-2024/lib/Runtime/Language/JavascriptOperators.h"
+        },
+        {
+          "claim": "HasVirtualTable compares the object's actual vptr to the registered static vtable address, so it only succeeds for objects of that exact class",
+          "kind": "source",
+          "line": 101,
+          "path": "sources/ChakraCore-codeql-2024/lib/Common/Common/vtinfo.h"
+        },
+        {
+          "claim": "The cast at line 4030 is guarded by VirtualTableInfo<Js::PropertyString>::HasVirtualTable(string) at line 4028, which a JavascriptExternalFunction object cannot pass",
+          "kind": "source",
+          "line": 4028,
+          "path": "sources/ChakraCore-codeql-2024/lib/Runtime/Language/JavascriptOperators.cpp"
+        }
+      ]
+    },
+    {
+      "id": "chakracore-0142-route-0004",
+      "allocated_type": "LiteralString",
+      "source_path": "lib/Runtime/Library/LiteralString.cpp",
+      "source_line": 36,
+      "path_evidence": "results/chakracore/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "LiteralString allocated at LiteralString.cpp:36 has LiteralString's own registered vtable; PropertyString is a sibling subclass of JavascriptString (PropertyString.h:9) with its own vtable registration. The cast at JavascriptOperators.cpp:4030 executes only when the object's live vptr equals PropertyString's registered vtable address (line 4028 guard, vtinfo.h:101 comparison). A plain LiteralString can never satisfy that, and no code path mutates a LiteralString's vtable into PropertyString's (the handled LiteralString case is the distinct LiteralStringWithPropertyStringPtr subclass, whose branch at line 4032-4043 never performs the 4030 cast).",
+      "evidence": [
+        {
+          "claim": "HasVirtualTable compares the object's actual vptr to the registered static vtable address, so it only succeeds for objects of that exact class",
+          "kind": "source",
+          "line": 101,
+          "path": "sources/ChakraCore-codeql-2024/lib/Common/Common/vtinfo.h"
+        },
+        {
+          "claim": "The cast at line 4030 is guarded by VirtualTableInfo<Js::PropertyString>::HasVirtualTable(string) at line 4028, which a plain LiteralString object cannot pass",
+          "kind": "source",
+          "line": 4028,
+          "path": "sources/ChakraCore-codeql-2024/lib/Runtime/Language/JavascriptOperators.cpp"
+        },
+        {
+          "claim": "Plain LiteralString is a sibling of PropertyString (both derive from JavascriptString) and its vtable is registered separately, so its vptr never equals PropertyString's",
+          "kind": "source",
+          "line": 9,
+          "path": "sources/ChakraCore-codeql-2024/lib/Runtime/Library/PropertyString.h"
+        }
+      ]
+    },
+    {
+      "id": "chakracore-0142-route-0005",
+      "allocated_type": "SingleCharString",
+      "source_path": "lib/Runtime/Library/SingleCharString.cpp",
+      "source_line": 25,
+      "path_evidence": "results/chakracore/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "SingleCharString allocated at SingleCharString.cpp:25 is sealed (SingleCharString.h:13) with its own registered vtable. The cast at JavascriptOperators.cpp:4030 is guarded by vptr equality with PropertyString's registered vtable (line 4028, vtinfo.h:101); a sealed SingleCharString's vptr can never equal PropertyString's, and there is no code path that rewrites a SingleCharString's vtable. The incompatible allocation and the cast are mutually exclusive.",
+      "evidence": [
+        {
+          "claim": "SingleCharString is a sealed class deriving from JavascriptString, so it has its own single vtable registered under SingleCharString, distinct from PropertyString's",
+          "kind": "source",
+          "line": 13,
+          "path": "sources/ChakraCore-codeql-2024/lib/Runtime/Library/SingleCharString.h"
+        },
+        {
+          "claim": "HasVirtualTable compares the object's actual vptr to the registered static vtable address, so it only succeeds for objects of that exact class",
+          "kind": "source",
+          "line": 101,
+          "path": "sources/ChakraCore-codeql-2024/lib/Common/Common/vtinfo.h"
+        },
+        {
+          "claim": "The cast at line 4030 is guarded by VirtualTableInfo<Js::PropertyString>::HasVirtualTable(string) at line 4028, which a SingleCharString object cannot pass",
+          "kind": "source",
+          "line": 4028,
+          "path": "sources/ChakraCore-codeql-2024/lib/Runtime/Language/JavascriptOperators.cpp"
+        }
+      ]
+    }
+  ],
+  "finished": true,
+  "candidate_label": "blocked",
+  "summary": "All 5 incompatible allocation-to-cast routes for the (PropertyString*)string cast at JavascriptOperators.cpp:4030 are blocked by runtime type guards. The cast is only reachable after two dynamic checks: TryFromVar<JavascriptString> (VarIs dynamic type check, JavascriptOperators.h:254) and VirtualTableInfo<PropertyString>::HasVirtualTable(string) (JavascriptOperators.cpp:4028), which compares the object's live vptr to PropertyString's registered vtable address (vtinfo.h:101). Objects allocated as CompoundString (routes 0001/0002, whose only vtable switch — flattening — targets LiteralString's vtable per CompoundString.h:98), JavascriptExternalFunction (route 0003, also rejected by VarIs<JavascriptString>), LiteralString (route 0004, sibling class), and sealed SingleCharString (route 0005) each carry a distinct registered vtable and can never satisfy the equality check, so the incompatible allocation and the cast are mutually exclusive on every route. No dynamic confirmation was attempted because no incompatible route is feasible."
+}

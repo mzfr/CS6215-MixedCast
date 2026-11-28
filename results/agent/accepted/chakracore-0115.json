@@ -1,0 +1,652 @@
+{
+  "version": 1,
+  "candidate_id": "chakracore-0115",
+  "sink": {
+    "path": "lib/Parser/ptree.cpp",
+    "line": 154,
+    "target_type": "ParseNodeBlock"
+  },
+  "routes": [
+    {
+      "id": "chakracore-0115-route-0001",
+      "allocated_type": "ParseNodeUni",
+      "source_path": "lib/Parser/Parse.cpp",
+      "source_line": 891,
+      "path_evidence": "results/chakracore/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "A ParseNodeUni instance always has nop != knopBlock: nop is fixed at construction and never mutated to knopBlock, and CreateUniNode is only invoked with unary-expression opcodes (enforced by VerifyNodeSize against ParseNodeUni's size class). The cast at ptree.cpp:154 is only reached under nop==knopBlock, which only ParseNodeBlock allocations satisfy.",
+      "evidence": [
+        {
+          "claim": "ParseNode base constructor sets this->nop from its argument; the only other nop writes are knopProg (Parse.cpp:1125), knopDot (Parse.cpp:4159), knopArrayPattern (Parse.cpp:13033), and an Inc/Dec swap (ByteCodeEmitter.cpp:11300) — none assign knopBlock",
+          "kind": "source",
+          "line": 9,
+          "path": "sources/ChakraCore-codeql-2024/lib/Parser/ptree.cpp"
+        },
+        {
+          "claim": "ParseNodeBlock constructor hardcodes knopBlock, so only a ParseNodeBlock allocation ever carries the block tag",
+          "kind": "source",
+          "line": 507,
+          "path": "sources/ChakraCore-codeql-2024/lib/Parser/ptree.cpp"
+        },
+        {
+          "claim": "CreateUniNode runs DebugOnly VerifyNodeSize(nop, sizeof(ParseNodeUni)); the size class of knopBlock is ParseNodeBlock, so CreateUniNode is never called with knopBlock",
+          "kind": "source",
+          "line": 890,
+          "path": "sources/ChakraCore-codeql-2024/lib/Parser/Parse.cpp"
+        }
+      ]
+    },
+    {
+      "id": "chakracore-0115-route-0002",
+      "allocated_type": "ParseNodeBin",
+      "source_path": "lib/Parser/Parse.cpp",
+      "source_line": 900,
+      "path_evidence": "results/chakracore/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "A ParseNodeBin instance always has a binary-operator nop != knopBlock; nop is fixed at construction and never mutated to knopBlock anywhere in the tree, so the guard at ptree.cpp:154 cannot hold for this allocation.",
+      "evidence": [
+        {
+          "claim": "ParseNode base constructor sets this->nop from its argument; the only other nop writes are knopProg (Parse.cpp:1125), knopDot (Parse.cpp:4159), knopArrayPattern (Parse.cpp:13033), and an Inc/Dec swap (ByteCodeEmitter.cpp:11300) — none assign knopBlock",
+          "kind": "source",
+          "line": 9,
+          "path": "sources/ChakraCore-codeql-2024/lib/Parser/ptree.cpp"
+        },
+        {
+          "claim": "ParseNodeBlock constructor hardcodes knopBlock, so only a ParseNodeBlock allocation ever carries the block tag",
+          "kind": "source",
+          "line": 507,
+          "path": "sources/ChakraCore-codeql-2024/lib/Parser/ptree.cpp"
+        },
+        {
+          "claim": "StaticCreateBinNode runs DebugOnly VerifyNodeSize(nop, sizeof(ParseNodeBin)); knopBlock maps to ParseNodeBlock's size class, so this site never allocates with knopBlock",
+          "kind": "source",
+          "line": 899,
+          "path": "sources/ChakraCore-codeql-2024/lib/Parser/Parse.cpp"
+        }
+      ]
+    },
+    {
+      "id": "chakracore-0115-route-0003",
+      "allocated_type": "ParseNodeTri",
+      "source_path": "lib/Parser/Parse.cpp",
+      "source_line": 997,
+      "path_evidence": "results/chakracore/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "A ParseNodeTri instance always has a ternary-operator nop != knopBlock; the tag is fixed at construction and never mutated to knopBlock, so the guard at ptree.cpp:154 cannot hold.",
+      "evidence": [
+        {
+          "claim": "ParseNode base constructor sets this->nop from its argument; the only other nop writes are knopProg (Parse.cpp:1125), knopDot (Parse.cpp:4159), knopArrayPattern (Parse.cpp:13033), and an Inc/Dec swap (ByteCodeEmitter.cpp:11300) — none assign knopBlock",
+          "kind": "source",
+          "line": 9,
+          "path": "sources/ChakraCore-codeql-2024/lib/Parser/ptree.cpp"
+        },
+        {
+          "claim": "ParseNodeBlock constructor hardcodes knopBlock, so only a ParseNodeBlock allocation ever carries the block tag",
+          "kind": "source",
+          "line": 507,
+          "path": "sources/ChakraCore-codeql-2024/lib/Parser/ptree.cpp"
+        },
+        {
+          "claim": "CreateTriNode runs DebugOnly VerifyNodeSize(nop, sizeof(ParseNodeTri)); knopBlock maps to ParseNodeBlock's size class, so this site never allocates with knopBlock",
+          "kind": "source",
+          "line": 996,
+          "path": "sources/ChakraCore-codeql-2024/lib/Parser/Parse.cpp"
+        }
+      ]
+    },
+    {
+      "id": "chakracore-0115-route-0004",
+      "allocated_type": "ParseNodeVar",
+      "source_path": "lib/Parser/Parse.cpp",
+      "source_line": 1031,
+      "path_evidence": "results/chakracore/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "ParseNodeVar allocations are constrained to declaration opcodes at the single creation site; their nop is never knopBlock and is never mutated to it, so the guard at ptree.cpp:154 cannot hold.",
+      "evidence": [
+        {
+          "claim": "ParseNode base constructor sets this->nop from its argument; the only other nop writes are knopProg (Parse.cpp:1125), knopDot (Parse.cpp:4159), knopArrayPattern (Parse.cpp:13033), and an Inc/Dec swap (ByteCodeEmitter.cpp:11300) — none assign knopBlock",
+          "kind": "source",
+          "line": 9,
+          "path": "sources/ChakraCore-codeql-2024/lib/Parser/ptree.cpp"
+        },
+        {
+          "claim": "ParseNodeBlock constructor hardcodes knopBlock, so only a ParseNodeBlock allocation ever carries the block tag",
+          "kind": "source",
+          "line": 507,
+          "path": "sources/ChakraCore-codeql-2024/lib/Parser/ptree.cpp"
+        },
+        {
+          "claim": "CreateDeclNode asserts nop is knopVarDecl, knopLetDecl, or knopConstDecl, so a ParseNodeVar allocation can never carry knopBlock",
+          "kind": "source",
+          "line": 1030,
+          "path": "sources/ChakraCore-codeql-2024/lib/Parser/Parse.cpp"
+        }
+      ]
+    },
+    {
+      "id": "chakracore-0115-route-0005",
+      "allocated_type": "ParseNodeInt",
+      "source_path": "lib/Parser/Parse.cpp",
+      "source_line": 1043,
+      "path_evidence": "results/chakracore/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "ParseNodeInt hardcodes knopInt; the tag is never mutated to knopBlock, so the guard at ptree.cpp:154 cannot hold for this allocation.",
+      "evidence": [
+        {
+          "claim": "ParseNode base constructor sets this->nop from its argument; the only other nop writes are knopProg (Parse.cpp:1125), knopDot (Parse.cpp:4159), knopArrayPattern (Parse.cpp:13033), and an Inc/Dec swap (ByteCodeEmitter.cpp:11300) — none assign knopBlock",
+          "kind": "source",
+          "line": 9,
+          "path": "sources/ChakraCore-codeql-2024/lib/Parser/ptree.cpp"
+        },
+        {
+          "claim": "ParseNodeBlock constructor hardcodes knopBlock, so only a ParseNodeBlock allocation ever carries the block tag",
+          "kind": "source",
+          "line": 507,
+          "path": "sources/ChakraCore-codeql-2024/lib/Parser/ptree.cpp"
+        },
+        {
+          "claim": "ParseNodeInt constructor hardcodes knopInt in its base-initializer, so an int node can never carry knopBlock",
+          "kind": "source",
+          "line": 336,
+          "path": "sources/ChakraCore-codeql-2024/lib/Parser/ptree.cpp"
+        }
+      ]
+    },
+    {
+      "id": "chakracore-0115-route-0006",
+      "allocated_type": "ParseNodeStr",
+      "source_path": "lib/Parser/Parse.cpp",
+      "source_line": 1051,
+      "path_evidence": "results/chakracore/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "ParseNodeStr hardcodes knopStr; the tag is never mutated to knopBlock, so the guard at ptree.cpp:154 cannot hold for this allocation.",
+      "evidence": [
+        {
+          "claim": "ParseNode base constructor sets this->nop from its argument; the only other nop writes are knopProg (Parse.cpp:1125), knopDot (Parse.cpp:4159), knopArrayPattern (Parse.cpp:13033), and an Inc/Dec swap (ByteCodeEmitter.cpp:11300) — none assign knopBlock",
+          "kind": "source",
+          "line": 9,
+          "path": "sources/ChakraCore-codeql-2024/lib/Parser/ptree.cpp"
+        },
+        {
+          "claim": "ParseNodeBlock constructor hardcodes knopBlock, so only a ParseNodeBlock allocation ever carries the block tag",
+          "kind": "source",
+          "line": 507,
+          "path": "sources/ChakraCore-codeql-2024/lib/Parser/ptree.cpp"
+        },
+        {
+          "claim": "ParseNodeStr constructor hardcodes knopStr in its base-initializer",
+          "kind": "source",
+          "line": 354,
+          "path": "sources/ChakraCore-codeql-2024/lib/Parser/ptree.cpp"
+        }
+      ]
+    },
+    {
+      "id": "chakracore-0115-route-0007",
+      "allocated_type": "ParseNodeBigInt",
+      "source_path": "lib/Parser/Parse.cpp",
+      "source_line": 1060,
+      "path_evidence": "results/chakracore/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "ParseNodeBigInt hardcodes knopBigInt; the tag is never mutated to knopBlock, so the guard at ptree.cpp:154 cannot hold for this allocation.",
+      "evidence": [
+        {
+          "claim": "ParseNode base constructor sets this->nop from its argument; the only other nop writes are knopProg (Parse.cpp:1125), knopDot (Parse.cpp:4159), knopArrayPattern (Parse.cpp:13033), and an Inc/Dec swap (ByteCodeEmitter.cpp:11300) — none assign knopBlock",
+          "kind": "source",
+          "line": 9,
+          "path": "sources/ChakraCore-codeql-2024/lib/Parser/ptree.cpp"
+        },
+        {
+          "claim": "ParseNodeBlock constructor hardcodes knopBlock, so only a ParseNodeBlock allocation ever carries the block tag",
+          "kind": "source",
+          "line": 507,
+          "path": "sources/ChakraCore-codeql-2024/lib/Parser/ptree.cpp"
+        },
+        {
+          "claim": "ParseNodeBigInt constructor hardcodes knopBigInt in its base-initializer",
+          "kind": "source",
+          "line": 359,
+          "path": "sources/ChakraCore-codeql-2024/lib/Parser/ptree.cpp"
+        }
+      ]
+    },
+    {
+      "id": "chakracore-0115-route-0008",
+      "allocated_type": "ParseNodeName",
+      "source_path": "lib/Parser/Parse.cpp",
+      "source_line": 1068,
+      "path_evidence": "results/chakracore/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "ParseNodeName hardcodes knopName; the tag is never mutated to knopBlock, so the guard at ptree.cpp:154 cannot hold for this allocation.",
+      "evidence": [
+        {
+          "claim": "ParseNode base constructor sets this->nop from its argument; the only other nop writes are knopProg (Parse.cpp:1125), knopDot (Parse.cpp:4159), knopArrayPattern (Parse.cpp:13033), and an Inc/Dec swap (ByteCodeEmitter.cpp:11300) — none assign knopBlock",
+          "kind": "source",
+          "line": 9,
+          "path": "sources/ChakraCore-codeql-2024/lib/Parser/ptree.cpp"
+        },
+        {
+          "claim": "ParseNodeBlock constructor hardcodes knopBlock, so only a ParseNodeBlock allocation ever carries the block tag",
+          "kind": "source",
+          "line": 507,
+          "path": "sources/ChakraCore-codeql-2024/lib/Parser/ptree.cpp"
+        },
+        {
+          "claim": "ParseNodeName constructor hardcodes knopName in its base-initializer",
+          "kind": "source",
+          "line": 365,
+          "path": "sources/ChakraCore-codeql-2024/lib/Parser/ptree.cpp"
+        }
+      ]
+    },
+    {
+      "id": "chakracore-0115-route-0009",
+      "allocated_type": "ParseNodeName",
+      "source_path": "lib/Parser/Parse.cpp",
+      "source_line": 1075,
+      "path_evidence": "results/chakracore/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Identical to route 8: ParseNodeName hardcodes knopName and the tag is never mutated to knopBlock, so the guard at ptree.cpp:154 cannot hold for this allocation site.",
+      "evidence": [
+        {
+          "claim": "ParseNode base constructor sets this->nop from its argument; the only other nop writes are knopProg (Parse.cpp:1125), knopDot (Parse.cpp:4159), knopArrayPattern (Parse.cpp:13033), and an Inc/Dec swap (ByteCodeEmitter.cpp:11300) — none assign knopBlock",
+          "kind": "source",
+          "line": 9,
+          "path": "sources/ChakraCore-codeql-2024/lib/Parser/ptree.cpp"
+        },
+        {
+          "claim": "ParseNodeBlock constructor hardcodes knopBlock, so only a ParseNodeBlock allocation ever carries the block tag",
+          "kind": "source",
+          "line": 507,
+          "path": "sources/ChakraCore-codeql-2024/lib/Parser/ptree.cpp"
+        },
+        {
+          "claim": "ParseNodeName constructor hardcodes knopName in its base-initializer; this second allocation site uses the same class",
+          "kind": "source",
+          "line": 365,
+          "path": "sources/ChakraCore-codeql-2024/lib/Parser/ptree.cpp"
+        }
+      ]
+    },
+    {
+      "id": "chakracore-0115-route-0010",
+      "allocated_type": "ParseNodeCall",
+      "source_path": "lib/Parser/Parse.cpp",
+      "source_line": 1175,
+      "path_evidence": "results/chakracore/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "ParseNodeCall allocations carry call-family nops only, enforced by the size-class assertion; the tag is never mutated to knopBlock, so the guard at ptree.cpp:154 cannot hold.",
+      "evidence": [
+        {
+          "claim": "ParseNode base constructor sets this->nop from its argument; the only other nop writes are knopProg (Parse.cpp:1125), knopDot (Parse.cpp:4159), knopArrayPattern (Parse.cpp:13033), and an Inc/Dec swap (ByteCodeEmitter.cpp:11300) — none assign knopBlock",
+          "kind": "source",
+          "line": 9,
+          "path": "sources/ChakraCore-codeql-2024/lib/Parser/ptree.cpp"
+        },
+        {
+          "claim": "ParseNodeBlock constructor hardcodes knopBlock, so only a ParseNodeBlock allocation ever carries the block tag",
+          "kind": "source",
+          "line": 507,
+          "path": "sources/ChakraCore-codeql-2024/lib/Parser/ptree.cpp"
+        },
+        {
+          "claim": "CreateCallNode is only invoked with call-family opcodes (knopCall, knopNew, knopMember etc.); DebugOnly VerifyNodeSize(nop, sizeof(ParseNodeCall)) pins knopBlock to ParseNodeBlock's size class",
+          "kind": "source",
+          "line": 1174,
+          "path": "sources/ChakraCore-codeql-2024/lib/Parser/Parse.cpp"
+        }
+      ]
+    },
+    {
+      "id": "chakracore-0115-route-0011",
+      "allocated_type": "ParseNodeVar",
+      "source_path": "lib/Parser/Parse.cpp",
+      "source_line": 12803,
+      "path_evidence": "results/chakracore/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Second ParseNodeVar allocation site; nodes here carry declaration opcodes and the tag is never mutated to knopBlock, so the guard at ptree.cpp:154 cannot hold.",
+      "evidence": [
+        {
+          "claim": "ParseNode base constructor sets this->nop from its argument; the only other nop writes are knopProg (Parse.cpp:1125), knopDot (Parse.cpp:4159), knopArrayPattern (Parse.cpp:13033), and an Inc/Dec swap (ByteCodeEmitter.cpp:11300) — none assign knopBlock",
+          "kind": "source",
+          "line": 9,
+          "path": "sources/ChakraCore-codeql-2024/lib/Parser/ptree.cpp"
+        },
+        {
+          "claim": "ParseNodeBlock constructor hardcodes knopBlock, so only a ParseNodeBlock allocation ever carries the block tag",
+          "kind": "source",
+          "line": 507,
+          "path": "sources/ChakraCore-codeql-2024/lib/Parser/ptree.cpp"
+        },
+        {
+          "claim": "ParseNodeVar constructor passes its nop argument through; this site allocates with declaration opcodes as at Parse.cpp:1031",
+          "kind": "source",
+          "line": 394,
+          "path": "sources/ChakraCore-codeql-2024/lib/Parser/ptree.cpp"
+        }
+      ]
+    },
+    {
+      "id": "chakracore-0115-route-0012",
+      "allocated_type": "ParseNodeArrLit",
+      "source_path": "lib/Parser/Parse.h",
+      "source_line": 371,
+      "path_evidence": "results/chakracore/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "The nop-to-type mapping in the PTNODE table is injective: a ParseNodeArrLit allocation from this template is created with knopArrLit and its nop is never mutated to knopBlock, so the guard at ptree.cpp:154 cannot hold.",
+      "evidence": [
+        {
+          "claim": "StaticCreateNodeT allocates OpCodeTrait<nop>::ParseNodeType via Anew, so the allocated class is determined by the nop template argument",
+          "kind": "source",
+          "line": 371,
+          "path": "sources/ChakraCore-codeql-2024/lib/Parser/Parse.h"
+        },
+        {
+          "claim": "The PTNODE macro maps each opcode to exactly one ParseNodeType; PTNODE(knopBlock,...,Block,...) maps knopBlock to ParseNodeBlock, so an ArrLit allocation at Parse.h:371 uses knopArrLit, not knopBlock",
+          "kind": "source",
+          "line": 1095,
+          "path": "sources/ChakraCore-codeql-2024/lib/Parser/ptree.h"
+        },
+        {
+          "claim": "ParseNodeBlock constructor hardcodes knopBlock; the only other nop writes (knopProg, knopDot, knopArrayPattern, Inc/Dec swap) never assign knopBlock",
+          "kind": "source",
+          "line": 507,
+          "path": "sources/ChakraCore-codeql-2024/lib/Parser/ptree.cpp"
+        }
+      ]
+    },
+    {
+      "id": "chakracore-0115-route-0013",
+      "allocated_type": "ParseNodeClass",
+      "source_path": "lib/Parser/Parse.h",
+      "source_line": 371,
+      "path_evidence": "results/chakracore/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "ParseNodeClass allocations from this template carry knopClass; nop is never mutated to knopBlock, so the guard at ptree.cpp:154 cannot hold.",
+      "evidence": [
+        {
+          "claim": "StaticCreateNodeT allocates OpCodeTrait<nop>::ParseNodeType via Anew, so the allocated class is determined by the nop template argument",
+          "kind": "source",
+          "line": 371,
+          "path": "sources/ChakraCore-codeql-2024/lib/Parser/Parse.h"
+        },
+        {
+          "claim": "The PTNODE macro maps each opcode to exactly one ParseNodeType; knopBlock maps to ParseNodeBlock, so a ParseNodeClass allocation at Parse.h:371 uses knopClass, not knopBlock",
+          "kind": "source",
+          "line": 1095,
+          "path": "sources/ChakraCore-codeql-2024/lib/Parser/ptree.h"
+        },
+        {
+          "claim": "ParseNodeBlock constructor hardcodes knopBlock; the only other nop writes (knopProg, knopDot, knopArrayPattern, Inc/Dec swap) never assign knopBlock",
+          "kind": "source",
+          "line": 507,
+          "path": "sources/ChakraCore-codeql-2024/lib/Parser/ptree.cpp"
+        }
+      ]
+    },
+    {
+      "id": "chakracore-0115-route-0014",
+      "allocated_type": "ParseNodeExportDefault",
+      "source_path": "lib/Parser/Parse.h",
+      "source_line": 371,
+      "path_evidence": "results/chakracore/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "ParseNodeExportDefault allocations from this template carry knopExportDefault; nop is never mutated to knopBlock, so the guard at ptree.cpp:154 cannot hold.",
+      "evidence": [
+        {
+          "claim": "StaticCreateNodeT allocates OpCodeTrait<nop>::ParseNodeType via Anew, so the allocated class is determined by the nop template argument",
+          "kind": "source",
+          "line": 371,
+          "path": "sources/ChakraCore-codeql-2024/lib/Parser/Parse.h"
+        },
+        {
+          "claim": "The PTNODE macro maps each opcode to exactly one ParseNodeType; knopBlock maps to ParseNodeBlock, so a ParseNodeExportDefault allocation at Parse.h:371 uses knopExportDefault, not knopBlock",
+          "kind": "source",
+          "line": 1095,
+          "path": "sources/ChakraCore-codeql-2024/lib/Parser/ptree.h"
+        },
+        {
+          "claim": "ParseNodeBlock constructor hardcodes knopBlock; the only other nop writes (knopProg, knopDot, knopArrayPattern, Inc/Dec swap) never assign knopBlock",
+          "kind": "source",
+          "line": 507,
+          "path": "sources/ChakraCore-codeql-2024/lib/Parser/ptree.cpp"
+        }
+      ]
+    },
+    {
+      "id": "chakracore-0115-route-0015",
+      "allocated_type": "ParseNodeFloat",
+      "source_path": "lib/Parser/Parse.h",
+      "source_line": 371,
+      "path_evidence": "results/chakracore/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "ParseNodeFloat allocations from this template carry float opcodes (knopFlt/knopPosFlt family); nop is never mutated to knopBlock, so the guard at ptree.cpp:154 cannot hold.",
+      "evidence": [
+        {
+          "claim": "StaticCreateNodeT allocates OpCodeTrait<nop>::ParseNodeType via Anew, so the allocated class is determined by the nop template argument",
+          "kind": "source",
+          "line": 371,
+          "path": "sources/ChakraCore-codeql-2024/lib/Parser/Parse.h"
+        },
+        {
+          "claim": "The PTNODE macro maps each opcode to exactly one ParseNodeType; knopBlock maps to ParseNodeBlock, so a ParseNodeFloat allocation at Parse.h:371 uses a float opcode, not knopBlock",
+          "kind": "source",
+          "line": 1095,
+          "path": "sources/ChakraCore-codeql-2024/lib/Parser/ptree.h"
+        },
+        {
+          "claim": "ParseNodeBlock constructor hardcodes knopBlock; the only other nop writes (knopProg, knopDot, knopArrayPattern, Inc/Dec swap) never assign knopBlock",
+          "kind": "source",
+          "line": 507,
+          "path": "sources/ChakraCore-codeql-2024/lib/Parser/ptree.cpp"
+        }
+      ]
+    },
+    {
+      "id": "chakracore-0115-route-0016",
+      "allocated_type": "ParseNodeFnc",
+      "source_path": "lib/Parser/Parse.h",
+      "source_line": 371,
+      "path_evidence": "results/chakracore/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "ParseNodeFnc allocations from this template carry function-declaration opcodes; nop is never mutated to knopBlock, so the guard at ptree.cpp:154 cannot hold.",
+      "evidence": [
+        {
+          "claim": "StaticCreateNodeT allocates OpCodeTrait<nop>::ParseNodeType via Anew, so the allocated class is determined by the nop template argument",
+          "kind": "source",
+          "line": 371,
+          "path": "sources/ChakraCore-codeql-2024/lib/Parser/Parse.h"
+        },
+        {
+          "claim": "The PTNODE macro maps each opcode to exactly one ParseNodeType; knopBlock maps to ParseNodeBlock, so a ParseNodeFnc allocation at Parse.h:371 uses a function opcode (knopFncDecl etc.), not knopBlock",
+          "kind": "source",
+          "line": 1095,
+          "path": "sources/ChakraCore-codeql-2024/lib/Parser/ptree.h"
+        },
+        {
+          "claim": "ParseNodeBlock constructor hardcodes knopBlock; the only other nop writes (knopProg, knopDot, knopArrayPattern, Inc/Dec swap) never assign knopBlock",
+          "kind": "source",
+          "line": 507,
+          "path": "sources/ChakraCore-codeql-2024/lib/Parser/ptree.cpp"
+        }
+      ]
+    },
+    {
+      "id": "chakracore-0115-route-0017",
+      "allocated_type": "ParseNodeForInOrForOf",
+      "source_path": "lib/Parser/Parse.h",
+      "source_line": 371,
+      "path_evidence": "results/chakracore/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "ParseNodeForInOrForOf allocations from this template carry for-in/for-of opcodes; nop is never mutated to knopBlock, so the guard at ptree.cpp:154 cannot hold.",
+      "evidence": [
+        {
+          "claim": "StaticCreateNodeT allocates OpCodeTrait<nop>::ParseNodeType via Anew, so the allocated class is determined by the nop template argument",
+          "kind": "source",
+          "line": 371,
+          "path": "sources/ChakraCore-codeql-2024/lib/Parser/Parse.h"
+        },
+        {
+          "claim": "The PTNODE macro maps each opcode to exactly one ParseNodeType; knopBlock maps to ParseNodeBlock, so a ParseNodeForInOrForOf allocation at Parse.h:371 uses knopForIn or knopForOf, not knopBlock",
+          "kind": "source",
+          "line": 1095,
+          "path": "sources/ChakraCore-codeql-2024/lib/Parser/ptree.h"
+        },
+        {
+          "claim": "ParseNodeBlock constructor hardcodes knopBlock; the only other nop writes (knopProg, knopDot, knopArrayPattern, Inc/Dec swap) never assign knopBlock",
+          "kind": "source",
+          "line": 507,
+          "path": "sources/ChakraCore-codeql-2024/lib/Parser/ptree.cpp"
+        }
+      ]
+    },
+    {
+      "id": "chakracore-0115-route-0018",
+      "allocated_type": "ParseNodeModule",
+      "source_path": "lib/Parser/Parse.h",
+      "source_line": 371,
+      "path_evidence": "results/chakracore/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "ParseNodeModule allocations from this template carry knopModule; nop is never mutated to knopBlock, so the guard at ptree.cpp:154 cannot hold.",
+      "evidence": [
+        {
+          "claim": "StaticCreateNodeT allocates OpCodeTrait<nop>::ParseNodeType via Anew, so the allocated class is determined by the nop template argument",
+          "kind": "source",
+          "line": 371,
+          "path": "sources/ChakraCore-codeql-2024/lib/Parser/Parse.h"
+        },
+        {
+          "claim": "The PTNODE macro maps each opcode to exactly one ParseNodeType; knopBlock maps to ParseNodeBlock, so a ParseNodeModule allocation at Parse.h:371 uses knopModule, not knopBlock",
+          "kind": "source",
+          "line": 1095,
+          "path": "sources/ChakraCore-codeql-2024/lib/Parser/ptree.h"
+        },
+        {
+          "claim": "ParseNodeBlock constructor hardcodes knopBlock; the only other nop writes (knopProg, knopDot, knopArrayPattern, Inc/Dec swap) never assign knopBlock",
+          "kind": "source",
+          "line": 507,
+          "path": "sources/ChakraCore-codeql-2024/lib/Parser/ptree.cpp"
+        }
+      ]
+    },
+    {
+      "id": "chakracore-0115-route-0019",
+      "allocated_type": "ParseNodeObjLit",
+      "source_path": "lib/Parser/Parse.h",
+      "source_line": 371,
+      "path_evidence": "results/chakracore/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "ParseNodeObjLit allocations from this template carry knopObjLit; nop is never mutated to knopBlock, so the guard at ptree.cpp:154 cannot hold.",
+      "evidence": [
+        {
+          "claim": "StaticCreateNodeT allocates OpCodeTrait<nop>::ParseNodeType via Anew, so the allocated class is determined by the nop template argument",
+          "kind": "source",
+          "line": 371,
+          "path": "sources/ChakraCore-codeql-2024/lib/Parser/Parse.h"
+        },
+        {
+          "claim": "The PTNODE macro maps each opcode to exactly one ParseNodeType; knopBlock maps to ParseNodeBlock, so a ParseNodeObjLit allocation at Parse.h:371 uses knopObjLit, not knopBlock",
+          "kind": "source",
+          "line": 1095,
+          "path": "sources/ChakraCore-codeql-2024/lib/Parser/ptree.h"
+        },
+        {
+          "claim": "ParseNodeBlock constructor hardcodes knopBlock; the only other nop writes (knopProg, knopDot, knopArrayPattern, Inc/Dec swap) never assign knopBlock",
+          "kind": "source",
+          "line": 507,
+          "path": "sources/ChakraCore-codeql-2024/lib/Parser/ptree.cpp"
+        }
+      ]
+    },
+    {
+      "id": "chakracore-0115-route-0020",
+      "allocated_type": "ParseNodeProg",
+      "source_path": "lib/Parser/Parse.h",
+      "source_line": 371,
+      "path_evidence": "results/chakracore/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "ParseNodeProg allocations from this template carry knopProg; nop is never mutated to knopBlock, so the guard at ptree.cpp:154 cannot hold.",
+      "evidence": [
+        {
+          "claim": "StaticCreateNodeT allocates OpCodeTrait<nop>::ParseNodeType via Anew, so the allocated class is determined by the nop template argument",
+          "kind": "source",
+          "line": 371,
+          "path": "sources/ChakraCore-codeql-2024/lib/Parser/Parse.h"
+        },
+        {
+          "claim": "The PTNODE macro maps each opcode to exactly one ParseNodeType; knopBlock maps to ParseNodeBlock, so a ParseNodeProg allocation at Parse.h:371 uses knopProg, not knopBlock",
+          "kind": "source",
+          "line": 1095,
+          "path": "sources/ChakraCore-codeql-2024/lib/Parser/ptree.h"
+        },
+        {
+          "claim": "ParseNodeBlock constructor hardcodes knopBlock; the only other nop writes (knopProg, knopDot, knopArrayPattern, Inc/Dec swap) never assign knopBlock",
+          "kind": "source",
+          "line": 507,
+          "path": "sources/ChakraCore-codeql-2024/lib/Parser/ptree.cpp"
+        }
+      ]
+    },
+    {
+      "id": "chakracore-0115-route-0021",
+      "allocated_type": "ParseNodeRegExp",
+      "source_path": "lib/Parser/Parse.h",
+      "source_line": 371,
+      "path_evidence": "results/chakracore/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "ParseNodeRegExp allocations from this template carry knopRegExp; nop is never mutated to knopBlock, so the guard at ptree.cpp:154 cannot hold.",
+      "evidence": [
+        {
+          "claim": "StaticCreateNodeT allocates OpCodeTrait<nop>::ParseNodeType via Anew, so the allocated class is determined by the nop template argument",
+          "kind": "source",
+          "line": 371,
+          "path": "sources/ChakraCore-codeql-2024/lib/Parser/Parse.h"
+        },
+        {
+          "claim": "The PTNODE macro maps each opcode to exactly one ParseNodeType; knopBlock maps to ParseNodeBlock, so a ParseNodeRegExp allocation at Parse.h:371 uses knopRegExp, not knopBlock",
+          "kind": "source",
+          "line": 1095,
+          "path": "sources/ChakraCore-codeql-2024/lib/Parser/ptree.h"
+        },
+        {
+          "claim": "ParseNodeBlock constructor hardcodes knopBlock; the only other nop writes (knopProg, knopDot, knopArrayPattern, Inc/Dec swap) never assign knopBlock",
+          "kind": "source",
+          "line": 507,
+          "path": "sources/ChakraCore-codeql-2024/lib/Parser/ptree.cpp"
+        }
+      ]
+    },
+    {
+      "id": "chakracore-0115-route-0022",
+      "allocated_type": "ParseNodeStrTemplate",
+      "source_path": "lib/Parser/Parse.h",
+      "source_line": 371,
+      "path_evidence": "results/chakracore/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "ParseNodeStrTemplate allocations from this template carry knopStrTemplate; nop is never mutated to knopBlock, so the guard at ptree.cpp:154 cannot hold.",
+      "evidence": [
+        {
+          "claim": "StaticCreateNodeT allocates OpCodeTrait<nop>::ParseNodeType via Anew, so the allocated class is determined by the nop template argument",
+          "kind": "source",
+          "line": 371,
+          "path": "sources/ChakraCore-codeql-2024/lib/Parser/Parse.h"
+        },
+        {
+          "claim": "The PTNODE macro maps each opcode to exactly one ParseNodeType; knopBlock maps to ParseNodeBlock, so a ParseNodeStrTemplate allocation at Parse.h:371 uses knopStrTemplate, not knopBlock",
+          "kind": "source",
+          "line": 1095,
+          "path": "sources/ChakraCore-codeql-2024/lib/Parser/ptree.h"
+        },
+        {
+          "claim": "ParseNodeBlock constructor hardcodes knopBlock; the only other nop writes (knopProg, knopDot, knopArrayPattern, Inc/Dec swap) never assign knopBlock",
+          "kind": "source",
+          "line": 507,
+          "path": "sources/ChakraCore-codeql-2024/lib/Parser/ptree.cpp"
+        }
+      ]
+    }
+  ],
+  "finished": true,
+  "candidate_label": "blocked",
+  "summary": "Sink is ParseNode::AsParseNodeBlock (ptree.cpp:154), a reinterpret_cast guarded by Assert(nop==knopBlock). All 22 incompatible allocation routes are blocked by the nop-tag invariant: nop is set only in the ParseNode base constructor from its argument (ptree.cpp:9), ParseNodeBlock's constructor hardcodes knopBlock (ptree.cpp:507), no code anywhere assigns knopBlock to an existing node (only knopProg/knopDot/knopArrayPattern mutations and an Inc/Dec swap exist), and the PTNODE nop-to-type table (ptree.h:1095, ptlist.h:140) is injective with knopBlock mapping exclusively to ParseNodeBlock, enforced in debug by VerifyNodeSize. Every caller of AsParseNodeBlock dispatches on nop (switch case knopBlock) or receives nodes that are blocks by construction. Hence a node allocated as any non-block type can never satisfy the guard under which the cast is reached; dynamic confirmation is unnecessary since the invariant is exhaustive at the source level."
+}

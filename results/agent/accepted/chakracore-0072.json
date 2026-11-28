@@ -1,0 +1,55 @@
+{
+  "version": 1,
+  "candidate_id": "chakracore-0072",
+  "sink": {
+    "path": "lib/Backend/Sym.cpp",
+    "line": 395,
+    "target_type": "ByteCodeStackSym"
+  },
+  "routes": [
+    {
+      "id": "chakracore-0072-route-0001",
+      "allocated_type": "PropertySym",
+      "source_path": "lib/Backend/Sym.cpp",
+      "source_line": 968,
+      "path_evidence": "results/chakracore/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "The single incompatible route requires the PropertySym allocated at Sym.cpp:968 to be reinterpreted as StackSym and passed to StackSym::GetByteCodeRegSlot (Sym.cpp:395). The only retail unchecked reinterpret_casts that could accept it are SymTable::FindStackSym (SymTable.cpp:110-120, AssertMsg compiled out in release) and Sym::AsStackSym; every other call site dispatches on m_kind first (ProcessSymUse checks IsPropertySym and forwards propertySym->m_stackSym instead; SymOpnd::GetStackSymInternal checks IsStackSym and returns nullptr; RegOpnd::m_sym is typed StackSym*). FindStackSym can only return a PropertySym on a SymID collision, which the id-space design prevents: PropertySym ids come from the shared NewID counter (Sym.cpp:971) which starts at localsCount+1 (Func.cpp:222), while StackSym lookups use bytecode regSlots 1..localsCount or temp ids from the same counter (one allocation per id, IRBuilder.cpp:1232); inlinees reserve a disjoint id window via SetIDAdjustment/IncreaseStartingID (Inline.cpp:1512-1513). Hence the PropertySym allocation and the ByteCodeStackSym cast cannot occur together at runtime.",
+      "evidence": [
+        {
+          "kind": "source",
+          "path": "sources/ChakraCore-codeql-2024/lib/Backend/Sym.cpp",
+          "line": 971,
+          "claim": "PropertySym::New assigns propertySym->m_id from func->m_symTable->NewID(), the shared monotonic counter of the SymTable"
+        },
+        {
+          "kind": "source",
+          "path": "sources/ChakraCore-codeql-2024/lib/Backend/Func.cpp",
+          "line": 222,
+          "claim": "A function's SymTable starts NewID allocation at GetLocalsCount()+1, so counter-allocated ids (including every PropertySym id) are strictly greater than any bytecode regSlot-derived StackSym id 1..localsCount used by IRBuilder lookups"
+        },
+        {
+          "kind": "source",
+          "path": "sources/ChakraCore-codeql-2024/lib/Backend/IRBuilder.cpp",
+          "line": 1232,
+          "claim": "BuildSrcStackSymID returns either a mapped temp id (allocated by the same NewID counter, hence unique per allocation) or the raw bytecode regSlot; FindStackSym lookups therefore never resolve to a PropertySym allocation"
+        },
+        {
+          "kind": "source",
+          "path": "sources/ChakraCore-codeql-2024/lib/Backend/Inline.cpp",
+          "line": 1512,
+          "claim": "Inlinee shares the top function SymTable and reserves localsCount fresh ids via SetIDAdjustment/IncreaseStartingID before IR building, keeping inlinee bytecode regSlot ids (adj+1..adj+localsCount) disjoint from NewID-allocated ids (which resume at adj+localsCount)"
+        },
+        {
+          "kind": "source",
+          "path": "sources/ChakraCore-codeql-2024/lib/Backend/Sym.inl",
+          "line": 29,
+          "claim": "Sym::AsStackSym is a reinterpret_cast guarded only by an Assert on m_kind; the only retail call sites that can receive a PropertySym all dispatch on IsPropertySym()/IsStackSym() first (e.g. BackwardPass::ProcessSymUse at BackwardPass.cpp:5367, SymOpnd::GetStackSymInternal at Opnd.cpp:773)"
+        }
+      ]
+    }
+  ],
+  "finished": true,
+  "candidate_label": "blocked",
+  "summary": "Single incompatible route (PropertySym @ Sym.cpp:968 -> (ByteCodeStackSym*)this @ Sym.cpp:395) blocked: all retail reinterpret_cast paths from Sym* to StackSym* are guarded by m_kind dispatch or typed constructors, and the only unguarded one (SymTable::FindStackSym) cannot return a PropertySym because PropertySym ids come from the shared NewID counter (starting at localsCount+1, Func.cpp:222) which is disjoint from bytecode regSlot-based StackSym lookup ids (IRBuilder.cpp:1232; inlinee windows reserved via Inline.cpp:1512). No runtime confirmation attempted; not needed for a blocked label."
+}

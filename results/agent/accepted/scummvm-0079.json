@@ -1,0 +1,49 @@
+{
+  "version": 1,
+  "candidate_id": "scummvm-0079",
+  "sink": {
+    "path": "engines/hpl1/engine/resources/ConfigFile.cpp",
+    "line": 84,
+    "target_type": "TiXmlElement"
+  },
+  "routes": [
+    {
+      "id": "scummvm-0079-route-0001",
+      "allocated_type": "TiXmlText",
+      "source_path": "engines/hpl1/engine/impl/tinyXML/tinyxml.cpp",
+      "source_line": 1074,
+      "path_evidence": "results/scummvm/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "The cast at ConfigFile.cpp:84 casts the return of InsertEndChild(*pNodeChild), where pNodeChild is freshly allocated as a concrete TiXmlElement (line 83). InsertEndChild returns addThis.Clone() (tinyxml.cpp:150); Clone() is virtual, and dispatched on a TiXmlElement instance it resolves to TiXmlElement::Clone (tinyxml.cpp:655, the compatible allocation), never TiXmlText::Clone. TiXmlText derives from TiXmlNode (tinyxml.h:1099), not TiXmlElement, and no subclass of TiXmlElement exists in the codebase, so the incompatible TiXmlText allocation can never flow into this cast. The demonstrated invariant (argument dynamic type fixed at the allocation site) prevents the incompatible allocation and cast from occurring together.",
+      "evidence": [
+        {
+          "claim": "At the sink, InsertEndChild is called with *pNodeChild, which is allocated as a concrete TiXmlElement via hplNew on line 83, so the argument's dynamic type is TiXmlElement.",
+          "kind": "source",
+          "line": 83,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/hpl1/engine/resources/ConfigFile.cpp"
+        },
+        {
+          "claim": "TiXmlText derives from TiXmlNode, not from TiXmlElement, so a TiXmlText can never be the argument passed at ConfigFile.cpp:84.",
+          "kind": "source",
+          "line": 1099,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/hpl1/engine/impl/tinyXML/tinyxml.h"
+        },
+        {
+          "claim": "Clone() is a pure virtual member of TiXmlNode (tinyxml.h:643); the override reachable from a TiXmlElement instance is TiXmlElement::Clone at tinyxml.cpp:655, which returns a TiXmlElement (the compatible allocation).",
+          "kind": "source",
+          "line": 643,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/hpl1/engine/impl/tinyXML/tinyxml.h"
+        },
+        {
+          "claim": "InsertEndChild returns addThis.Clone(); the returned node's dynamic type equals the argument's dynamic type, which is TiXmlElement at this sink, so the static_cast<TiXmlElement*> is always valid.",
+          "kind": "source",
+          "line": 150,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/hpl1/engine/impl/tinyXML/tinyxml.cpp"
+        }
+      ]
+    }
+  ],
+  "finished": true,
+  "candidate_label": "blocked",
+  "summary": "Single incompatible route (TiXmlText allocation in TiXmlText::Clone, tinyxml.cpp:1074) is blocked. The only cast is static_cast<TiXmlElement*>(mpXmlDoc->InsertEndChild(*pNodeChild)) at ConfigFile.cpp:84, where pNodeChild is freshly allocated as a concrete TiXmlElement on line 83. InsertEndChild returns addThis.Clone() (tinyxml.cpp:145-157); Clone() is virtual and dispatched on a TiXmlElement instance, so it can only resolve to TiXmlElement::Clone (tinyxml.cpp:654-661), the packet's compatible allocation, which returns a new TiXmlElement. TiXmlText derives from TiXmlNode (tinyxml.h:1099), not TiXmlElement, and no TiXmlElement subclass exists anywhere in the hpl1 engine, so the incompatible TiXmlText allocation cannot reach this cast under any execution. No dynamic confirmation needed since the invariant is demonstrated at the source level."
+}

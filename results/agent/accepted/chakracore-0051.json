@@ -1,0 +1,478 @@
+{
+  "version": 1,
+  "candidate_id": "chakracore-0051",
+  "sink": {
+    "path": "lib/Backend/Opnd.cpp",
+    "line": 404,
+    "target_type": "ListOpnd"
+  },
+  "routes": [
+    {
+      "id": "chakracore-0051-route-0001",
+      "allocated_type": "SymOpnd",
+      "source_path": "lib/Backend/Opnd.cpp",
+      "source_line": 678,
+      "path_evidence": "results/chakracore/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Blocked by the m_kind dispatch guard: SymOpnd::New sets m_kind=OpndKindSym (Opnd.cpp:686) in its constructor, so Opnd::Copy's switch at line 365 routes SymOpnd objects to case OpndKindSym, never to case OpndKindList where the ListOpnd* cast at line 404 lives. Only the ListOpnd constructor sets OpndKindList (Opnd.cpp:2363).",
+      "evidence": [
+        {
+          "claim": "Opnd::Copy dispatches on switch(this->m_kind) at line 365; the ListOpnd* cast at line 404 is only reachable in 'case OpndKindList'.",
+          "kind": "source",
+          "line": 365,
+          "path": "sources/ChakraCore-codeql-2024/lib/Backend/Opnd.cpp"
+        },
+        {
+          "claim": "SymOpnd::New allocates IR::SymOpnd and sets m_kind = OpndKindSym at line 686 before the object is returned; m_kind is never reassigned after construction anywhere in the codebase.",
+          "kind": "source",
+          "line": 686,
+          "path": "sources/ChakraCore-codeql-2024/lib/Backend/Opnd.cpp"
+        },
+        {
+          "claim": "Only ListOpnd's constructor (line 2363) ever assigns m_kind = OpndKindList; no other Opnd subclass can carry that kind value.",
+          "kind": "source",
+          "line": 2363,
+          "path": "sources/ChakraCore-codeql-2024/lib/Backend/Opnd.cpp"
+        }
+      ]
+    },
+    {
+      "id": "chakracore-0051-route-0002",
+      "allocated_type": "PropertySymOpnd",
+      "source_path": "lib/Backend/Opnd.cpp",
+      "source_line": 855,
+      "path_evidence": "results/chakracore/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Blocked by the m_kind dispatch guard: PropertySymOpnd::New sets m_kind=OpndKindSym (Opnd.cpp:868) at construction, so Opnd::Copy's switch at line 365 sends it to case OpndKindSym, never case OpndKindList where the cast at line 404 lives.",
+      "evidence": [
+        {
+          "claim": "Opnd::Copy dispatches on switch(this->m_kind) at line 365; the ListOpnd* cast at line 404 is only reachable in 'case OpndKindList'.",
+          "kind": "source",
+          "line": 365,
+          "path": "sources/ChakraCore-codeql-2024/lib/Backend/Opnd.cpp"
+        },
+        {
+          "claim": "PropertySymOpnd::New allocates IR::PropertySymOpnd and sets m_kind = OpndKindSym at line 868 (PropertySymOpnd derives from SymOpnd with the Sym kind, and Opnd::Copy distinguishes it inside case OpndKindSym via IsPropertySymOpnd()).",
+          "kind": "source",
+          "line": 868,
+          "path": "sources/ChakraCore-codeql-2024/lib/Backend/Opnd.cpp"
+        },
+        {
+          "claim": "Only ListOpnd's constructor (line 2363) ever assigns m_kind = OpndKindList; no other Opnd subclass can carry that kind value.",
+          "kind": "source",
+          "line": 2363,
+          "path": "sources/ChakraCore-codeql-2024/lib/Backend/Opnd.cpp"
+        }
+      ]
+    },
+    {
+      "id": "chakracore-0051-route-0003",
+      "allocated_type": "RegOpnd",
+      "source_path": "lib/Backend/Opnd.cpp",
+      "source_line": 1148,
+      "path_evidence": "results/chakracore/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Blocked by the m_kind dispatch guard: RegOpnd's constructor sets m_kind=OpndKindReg (Opnd.cpp:1100), so Opnd::Copy's switch at line 365 routes RegOpnd objects to case OpndKindReg, never to case OpndKindList where the cast at line 404 lives.",
+      "evidence": [
+        {
+          "claim": "Opnd::Copy dispatches on switch(this->m_kind) at line 365; the ListOpnd* cast at line 404 is only reachable in 'case OpndKindList'.",
+          "kind": "source",
+          "line": 365,
+          "path": "sources/ChakraCore-codeql-2024/lib/Backend/Opnd.cpp"
+        },
+        {
+          "claim": "RegOpnd::New allocates IR::RegOpnd whose constructor calls Initialize(), which sets m_kind = OpndKindReg at line 1100 before the object is usable.",
+          "kind": "source",
+          "line": 1100,
+          "path": "sources/ChakraCore-codeql-2024/lib/Backend/Opnd.cpp"
+        },
+        {
+          "claim": "Only ListOpnd's constructor (line 2363) ever assigns m_kind = OpndKindList; no other Opnd subclass can carry that kind value.",
+          "kind": "source",
+          "line": 2363,
+          "path": "sources/ChakraCore-codeql-2024/lib/Backend/Opnd.cpp"
+        }
+      ]
+    },
+    {
+      "id": "chakracore-0051-route-0004",
+      "allocated_type": "RegOpnd",
+      "source_path": "lib/Backend/Opnd.cpp",
+      "source_line": 1162,
+      "path_evidence": "results/chakracore/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Blocked by the m_kind dispatch guard: the RegOpnd copy constructor sets m_kind=OpndKindReg via Initialize (Opnd.cpp:1100), so Opnd::Copy's switch at line 365 routes it to case OpndKindReg, never case OpndKindList where the cast at line 404 lives.",
+      "evidence": [
+        {
+          "claim": "Opnd::Copy dispatches on switch(this->m_kind) at line 365; the ListOpnd* cast at line 404 is only reachable in 'case OpndKindList'.",
+          "kind": "source",
+          "line": 365,
+          "path": "sources/ChakraCore-codeql-2024/lib/Backend/Opnd.cpp"
+        },
+        {
+          "claim": "RegOpnd::CopyInternal allocates IR::RegOpnd via the copy constructor, which calls Initialize() setting m_kind = OpndKindReg at line 1100 before the object is returned.",
+          "kind": "source",
+          "line": 1100,
+          "path": "sources/ChakraCore-codeql-2024/lib/Backend/Opnd.cpp"
+        },
+        {
+          "claim": "Only ListOpnd's constructor (line 2363) ever assigns m_kind = OpndKindList; no other Opnd subclass can carry that kind value.",
+          "kind": "source",
+          "line": 2363,
+          "path": "sources/ChakraCore-codeql-2024/lib/Backend/Opnd.cpp"
+        }
+      ]
+    },
+    {
+      "id": "chakracore-0051-route-0005",
+      "allocated_type": "ArrayRegOpnd",
+      "source_path": "lib/Backend/Opnd.cpp",
+      "source_line": 1341,
+      "path_evidence": "results/chakracore/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Blocked by the m_kind dispatch guard: ArrayRegOpnd inherits OpndKindReg from the RegOpnd base constructor (Opnd.cpp:1100), so Opnd::Copy's switch at line 365 routes it to case OpndKindReg (with IsArrayRegOpnd() refinement), never case OpndKindList where the cast at line 404 lives.",
+      "evidence": [
+        {
+          "claim": "Opnd::Copy dispatches on switch(this->m_kind) at line 365; the ListOpnd* cast at line 404 is only reachable in 'case OpndKindList'.",
+          "kind": "source",
+          "line": 365,
+          "path": "sources/ChakraCore-codeql-2024/lib/Backend/Opnd.cpp"
+        },
+        {
+          "claim": "ArrayRegOpnd derives from RegOpnd; both ArrayRegOpnd constructors call the RegOpnd base constructor, whose Initialize() sets m_kind = OpndKindReg at line 1100, and case OpndKindReg further distinguishes ArrayRegOpnd via IsArrayRegOpnd().",
+          "kind": "source",
+          "line": 1100,
+          "path": "sources/ChakraCore-codeql-2024/lib/Backend/Opnd.cpp"
+        },
+        {
+          "claim": "Only ListOpnd's constructor (line 2363) ever assigns m_kind = OpndKindList; no other Opnd subclass can carry that kind value.",
+          "kind": "source",
+          "line": 2363,
+          "path": "sources/ChakraCore-codeql-2024/lib/Backend/Opnd.cpp"
+        }
+      ]
+    },
+    {
+      "id": "chakracore-0051-route-0006",
+      "allocated_type": "ArrayRegOpnd",
+      "source_path": "lib/Backend/Opnd.cpp",
+      "source_line": 1403,
+      "path_evidence": "results/chakracore/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Blocked by the m_kind dispatch guard: the ArrayRegOpnd clone allocated at Opnd.cpp:1403 carries m_kind=OpndKindReg from the RegOpnd base (Opnd.cpp:1100), so Opnd::Copy's switch at line 365 routes it to case OpndKindReg, never case OpndKindList where the cast at line 404 lives.",
+      "evidence": [
+        {
+          "claim": "Opnd::Copy dispatches on switch(this->m_kind) at line 365; the ListOpnd* cast at line 404 is only reachable in 'case OpndKindList'.",
+          "kind": "source",
+          "line": 365,
+          "path": "sources/ChakraCore-codeql-2024/lib/Backend/Opnd.cpp"
+        },
+        {
+          "claim": "ArrayRegOpnd's clone constructor takes a RegOpnd base and sets m_kind = OpndKindReg via RegOpnd::Initialize at line 1100; it never assigns OpndKindList.",
+          "kind": "source",
+          "line": 1100,
+          "path": "sources/ChakraCore-codeql-2024/lib/Backend/Opnd.cpp"
+        },
+        {
+          "claim": "Only ListOpnd's constructor (line 2363) ever assigns m_kind = OpndKindList; no other Opnd subclass can carry that kind value.",
+          "kind": "source",
+          "line": 2363,
+          "path": "sources/ChakraCore-codeql-2024/lib/Backend/Opnd.cpp"
+        }
+      ]
+    },
+    {
+      "id": "chakracore-0051-route-0007",
+      "allocated_type": "RegBVOpnd",
+      "source_path": "lib/Backend/Opnd.cpp",
+      "source_line": 1653,
+      "path_evidence": "results/chakracore/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Blocked by the m_kind dispatch guard: RegBVOpnd::New sets m_kind=OpndKindRegBV (Opnd.cpp:1658) at construction, so Opnd::Copy's switch at line 365 routes it to case OpndKindRegBV, never case OpndKindList where the cast at line 404 lives.",
+      "evidence": [
+        {
+          "claim": "Opnd::Copy dispatches on switch(this->m_kind) at line 365; the ListOpnd* cast at line 404 is only reachable in 'case OpndKindList'.",
+          "kind": "source",
+          "line": 365,
+          "path": "sources/ChakraCore-codeql-2024/lib/Backend/Opnd.cpp"
+        },
+        {
+          "claim": "RegBVOpnd::New allocates IR::RegBVOpnd and sets m_kind = OpndKindRegBV at line 1658 before returning the object.",
+          "kind": "source",
+          "line": 1658,
+          "path": "sources/ChakraCore-codeql-2024/lib/Backend/Opnd.cpp"
+        },
+        {
+          "claim": "Only ListOpnd's constructor (line 2363) ever assigns m_kind = OpndKindList; no other Opnd subclass can carry that kind value.",
+          "kind": "source",
+          "line": 2363,
+          "path": "sources/ChakraCore-codeql-2024/lib/Backend/Opnd.cpp"
+        }
+      ]
+    },
+    {
+      "id": "chakracore-0051-route-0008",
+      "allocated_type": "FloatConstOpnd",
+      "source_path": "lib/Backend/Opnd.cpp",
+      "source_line": 1722,
+      "path_evidence": "results/chakracore/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Blocked by the m_kind dispatch guard: FloatConstOpnd::New sets m_kind=OpndKindFloatConst (Opnd.cpp:1730) at construction, so Opnd::Copy's switch at line 365 routes it to case OpndKindFloatConst, never case OpndKindList where the cast at line 404 lives.",
+      "evidence": [
+        {
+          "claim": "Opnd::Copy dispatches on switch(this->m_kind) at line 365; the ListOpnd* cast at line 404 is only reachable in 'case OpndKindList'.",
+          "kind": "source",
+          "line": 365,
+          "path": "sources/ChakraCore-codeql-2024/lib/Backend/Opnd.cpp"
+        },
+        {
+          "claim": "FloatConstOpnd::New allocates IR::FloatConstOpnd and sets m_kind = OpndKindFloatConst at line 1730 before returning the object.",
+          "kind": "source",
+          "line": 1730,
+          "path": "sources/ChakraCore-codeql-2024/lib/Backend/Opnd.cpp"
+        },
+        {
+          "claim": "Only ListOpnd's constructor (line 2363) ever assigns m_kind = OpndKindList; no other Opnd subclass can carry that kind value.",
+          "kind": "source",
+          "line": 2363,
+          "path": "sources/ChakraCore-codeql-2024/lib/Backend/Opnd.cpp"
+        }
+      ]
+    },
+    {
+      "id": "chakracore-0051-route-0009",
+      "allocated_type": "Simd128ConstOpnd",
+      "source_path": "lib/Backend/Opnd.cpp",
+      "source_line": 1897,
+      "path_evidence": "results/chakracore/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Blocked by the m_kind dispatch guard: Simd128ConstOpnd::New sets m_kind=OpndKindSimd128Const (Opnd.cpp:1902) at construction, so Opnd::Copy's switch at line 365 routes it to case OpndKindSimd128Const, never case OpndKindList where the cast at line 404 lives.",
+      "evidence": [
+        {
+          "claim": "Opnd::Copy dispatches on switch(this->m_kind) at line 365; the ListOpnd* cast at line 404 is only reachable in 'case OpndKindList'.",
+          "kind": "source",
+          "line": 365,
+          "path": "sources/ChakraCore-codeql-2024/lib/Backend/Opnd.cpp"
+        },
+        {
+          "claim": "Simd128ConstOpnd::New allocates IR::Simd128ConstOpnd and sets m_kind = OpndKindSimd128Const at line 1902 before returning the object.",
+          "kind": "source",
+          "line": 1902,
+          "path": "sources/ChakraCore-codeql-2024/lib/Backend/Opnd.cpp"
+        },
+        {
+          "claim": "Only ListOpnd's constructor (line 2363) ever assigns m_kind = OpndKindList; no other Opnd subclass can carry that kind value.",
+          "kind": "source",
+          "line": 2363,
+          "path": "sources/ChakraCore-codeql-2024/lib/Backend/Opnd.cpp"
+        }
+      ]
+    },
+    {
+      "id": "chakracore-0051-route-0010",
+      "allocated_type": "DiagHelperCallOpnd",
+      "source_path": "lib/Backend/Opnd.cpp",
+      "source_line": 2030,
+      "path_evidence": "results/chakracore/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Blocked by the m_kind dispatch guard: DiagHelperCallOpnd carries m_kind=OpndKindHelperCall set by HelperCallOpnd::Init (Opnd.cpp:1981), so Opnd::Copy's switch at line 365 routes it to case OpndKindHelperCall, never case OpndKindList where the cast at line 404 lives.",
+      "evidence": [
+        {
+          "claim": "Opnd::Copy dispatches on switch(this->m_kind) at line 365; the ListOpnd* cast at line 404 is only reachable in 'case OpndKindList'.",
+          "kind": "source",
+          "line": 365,
+          "path": "sources/ChakraCore-codeql-2024/lib/Backend/Opnd.cpp"
+        },
+        {
+          "claim": "DiagHelperCallOpnd::New allocates IR::DiagHelperCallOpnd; HelperCallOpnd::Init sets m_kind = OpndKindHelperCall at line 1981, and DiagHelperCallOpnd keeps that kind, being distinguished only inside case OpndKindHelperCall via IsDiagHelperCallOpnd().",
+          "kind": "source",
+          "line": 1981,
+          "path": "sources/ChakraCore-codeql-2024/lib/Backend/Opnd.cpp"
+        },
+        {
+          "claim": "Only ListOpnd's constructor (line 2363) ever assigns m_kind = OpndKindList; no other Opnd subclass can carry that kind value.",
+          "kind": "source",
+          "line": 2363,
+          "path": "sources/ChakraCore-codeql-2024/lib/Backend/Opnd.cpp"
+        }
+      ]
+    },
+    {
+      "id": "chakracore-0051-route-0011",
+      "allocated_type": "IndirOpnd",
+      "source_path": "lib/Backend/Opnd.cpp",
+      "source_line": 2451,
+      "path_evidence": "results/chakracore/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Blocked by the m_kind dispatch guard: IndirOpnd::New sets m_kind=OpndKindIndir (Opnd.cpp:2460) at construction, so Opnd::Copy's switch at line 365 routes it to case OpndKindIndir, never case OpndKindList where the cast at line 404 lives.",
+      "evidence": [
+        {
+          "claim": "Opnd::Copy dispatches on switch(this->m_kind) at line 365; the ListOpnd* cast at line 404 is only reachable in 'case OpndKindList'.",
+          "kind": "source",
+          "line": 365,
+          "path": "sources/ChakraCore-codeql-2024/lib/Backend/Opnd.cpp"
+        },
+        {
+          "claim": "IndirOpnd::New (base+index overload) allocates IndirOpnd and sets m_kind = OpndKindIndir at line 2460 before returning the object.",
+          "kind": "source",
+          "line": 2460,
+          "path": "sources/ChakraCore-codeql-2024/lib/Backend/Opnd.cpp"
+        },
+        {
+          "claim": "Only ListOpnd's constructor (line 2363) ever assigns m_kind = OpndKindList; no other Opnd subclass can carry that kind value.",
+          "kind": "source",
+          "line": 2363,
+          "path": "sources/ChakraCore-codeql-2024/lib/Backend/Opnd.cpp"
+        }
+      ]
+    },
+    {
+      "id": "chakracore-0051-route-0012",
+      "allocated_type": "IndirOpnd",
+      "source_path": "lib/Backend/Opnd.cpp",
+      "source_line": 2496,
+      "path_evidence": "results/chakracore/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Blocked by the m_kind dispatch guard: this IndirOpnd::New overload sets m_kind=OpndKindIndir (Opnd.cpp:2505) at construction, so Opnd::Copy's switch at line 365 routes it to case OpndKindIndir, never case OpndKindList where the cast at line 404 lives.",
+      "evidence": [
+        {
+          "claim": "Opnd::Copy dispatches on switch(this->m_kind) at line 365; the ListOpnd* cast at line 404 is only reachable in 'case OpndKindList'.",
+          "kind": "source",
+          "line": 365,
+          "path": "sources/ChakraCore-codeql-2024/lib/Backend/Opnd.cpp"
+        },
+        {
+          "claim": "IndirOpnd::New (index+offset+scale overload) allocates IndirOpnd and sets m_kind = OpndKindIndir at line 2505 before returning the object.",
+          "kind": "source",
+          "line": 2505,
+          "path": "sources/ChakraCore-codeql-2024/lib/Backend/Opnd.cpp"
+        },
+        {
+          "claim": "Only ListOpnd's constructor (line 2363) ever assigns m_kind = OpndKindList; no other Opnd subclass can carry that kind value.",
+          "kind": "source",
+          "line": 2363,
+          "path": "sources/ChakraCore-codeql-2024/lib/Backend/Opnd.cpp"
+        }
+      ]
+    },
+    {
+      "id": "chakracore-0051-route-0013",
+      "allocated_type": "IndirOpnd",
+      "source_path": "lib/Backend/Opnd.cpp",
+      "source_line": 2525,
+      "path_evidence": "results/chakracore/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Blocked by the m_kind dispatch guard: this IndirOpnd::New overload sets m_kind=OpndKindIndir (Opnd.cpp:2536) at construction, so Opnd::Copy's switch at line 365 routes it to case OpndKindIndir, never case OpndKindList where the cast at line 404 lives.",
+      "evidence": [
+        {
+          "claim": "Opnd::Copy dispatches on switch(this->m_kind) at line 365; the ListOpnd* cast at line 404 is only reachable in 'case OpndKindList'.",
+          "kind": "source",
+          "line": 365,
+          "path": "sources/ChakraCore-codeql-2024/lib/Backend/Opnd.cpp"
+        },
+        {
+          "claim": "IndirOpnd::New (base+offset overload) allocates IndirOpnd and sets m_kind = OpndKindIndir at line 2536 before returning the object.",
+          "kind": "source",
+          "line": 2536,
+          "path": "sources/ChakraCore-codeql-2024/lib/Backend/Opnd.cpp"
+        },
+        {
+          "claim": "Only ListOpnd's constructor (line 2363) ever assigns m_kind = OpndKindList; no other Opnd subclass can carry that kind value.",
+          "kind": "source",
+          "line": 2363,
+          "path": "sources/ChakraCore-codeql-2024/lib/Backend/Opnd.cpp"
+        }
+      ]
+    },
+    {
+      "id": "chakracore-0051-route-0014",
+      "allocated_type": "MemRefOpnd",
+      "source_path": "lib/Backend/Opnd.cpp",
+      "source_line": 2864,
+      "path_evidence": "results/chakracore/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Blocked by the m_kind dispatch guard: MemRefOpnd::New sets m_kind=OpndKindMemRef (Opnd.cpp:2868) at construction, so Opnd::Copy's switch at line 365 routes it to case OpndKindMemRef, never case OpndKindList where the cast at line 404 lives.",
+      "evidence": [
+        {
+          "claim": "Opnd::Copy dispatches on switch(this->m_kind) at line 365; the ListOpnd* cast at line 404 is only reachable in 'case OpndKindList'.",
+          "kind": "source",
+          "line": 365,
+          "path": "sources/ChakraCore-codeql-2024/lib/Backend/Opnd.cpp"
+        },
+        {
+          "claim": "MemRefOpnd::New(intptr_t,...) allocates IR::MemRefOpnd and sets m_kind = OpndKindMemRef at line 2868 before returning the object.",
+          "kind": "source",
+          "line": 2868,
+          "path": "sources/ChakraCore-codeql-2024/lib/Backend/Opnd.cpp"
+        },
+        {
+          "claim": "Only ListOpnd's constructor (line 2363) ever assigns m_kind = OpndKindList; no other Opnd subclass can carry that kind value.",
+          "kind": "source",
+          "line": 2363,
+          "path": "sources/ChakraCore-codeql-2024/lib/Backend/Opnd.cpp"
+        }
+      ]
+    },
+    {
+      "id": "chakracore-0051-route-0015",
+      "allocated_type": "MemRefOpnd",
+      "source_path": "lib/Backend/Opnd.cpp",
+      "source_line": 2880,
+      "path_evidence": "results/chakracore/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Blocked by the m_kind dispatch guard: this MemRefOpnd::New overload sets m_kind=OpndKindMemRef (Opnd.cpp:2884) at construction, so Opnd::Copy's switch at line 365 routes it to case OpndKindMemRef, never case OpndKindList where the cast at line 404 lives.",
+      "evidence": [
+        {
+          "claim": "Opnd::Copy dispatches on switch(this->m_kind) at line 365; the ListOpnd* cast at line 404 is only reachable in 'case OpndKindList'.",
+          "kind": "source",
+          "line": 365,
+          "path": "sources/ChakraCore-codeql-2024/lib/Backend/Opnd.cpp"
+        },
+        {
+          "claim": "MemRefOpnd::New(void*,...) allocates IR::MemRefOpnd and sets m_kind = OpndKindMemRef at line 2884 before returning the object.",
+          "kind": "source",
+          "line": 2884,
+          "path": "sources/ChakraCore-codeql-2024/lib/Backend/Opnd.cpp"
+        },
+        {
+          "claim": "Only ListOpnd's constructor (line 2363) ever assigns m_kind = OpndKindList; no other Opnd subclass can carry that kind value.",
+          "kind": "source",
+          "line": 2363,
+          "path": "sources/ChakraCore-codeql-2024/lib/Backend/Opnd.cpp"
+        }
+      ]
+    },
+    {
+      "id": "chakracore-0051-route-0016",
+      "allocated_type": "LabelOpnd",
+      "source_path": "lib/Backend/Opnd.cpp",
+      "source_line": 2956,
+      "path_evidence": "results/chakracore/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Blocked by the m_kind dispatch guard: LabelOpnd::New sets m_kind=OpndKindLabel (Opnd.cpp:2964) at construction, so Opnd::Copy's switch at line 365 routes it to case OpndKindLabel, never case OpndKindList where the cast at line 404 lives.",
+      "evidence": [
+        {
+          "claim": "Opnd::Copy dispatches on switch(this->m_kind) at line 365; the ListOpnd* cast at line 404 is only reachable in 'case OpndKindList'.",
+          "kind": "source",
+          "line": 365,
+          "path": "sources/ChakraCore-codeql-2024/lib/Backend/Opnd.cpp"
+        },
+        {
+          "claim": "LabelOpnd::New allocates IR::LabelOpnd and sets m_kind = OpndKindLabel at line 2964 before returning the object.",
+          "kind": "source",
+          "line": 2964,
+          "path": "sources/ChakraCore-codeql-2024/lib/Backend/Opnd.cpp"
+        },
+        {
+          "claim": "Only ListOpnd's constructor (line 2363) ever assigns m_kind = OpndKindList; no other Opnd subclass can carry that kind value.",
+          "kind": "source",
+          "line": 2363,
+          "path": "sources/ChakraCore-codeql-2024/lib/Backend/Opnd.cpp"
+        }
+      ]
+    }
+  ],
+  "finished": true,
+  "candidate_label": "blocked",
+  "summary": "Sink is Opnd::Copy (lib/Backend/Opnd.cpp:404) casting this to ListOpnd* inside case OpndKindList of switch(this->m_kind) (line 365). All 16 incompatible allocation routes (SymOpnd, PropertySymOpnd, RegOpnd x2, ArrayRegOpnd x2, RegBVOpnd, FloatConstOpnd, Simd128ConstOpnd, DiagHelperCallOpnd, IndirOpnd x3, MemRefOpnd x2, LabelOpnd) are blocked by a demonstrated type-tag invariant: each constructor/New sets a distinct m_kind for its dynamic type before the object is usable, the only assignment of OpndKindList is in ListOpnd's constructor (Opnd.cpp:2363), and m_kind is never reassigned after construction anywhere in the codebase. Therefore no incompatible allocation can ever reach the ListOpnd cast; CodeQL's official suppression of these paths is correct."
+}

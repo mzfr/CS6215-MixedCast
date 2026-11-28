@@ -1,0 +1,49 @@
+{
+  "version": 1,
+  "candidate_id": "scummvm-0066",
+  "sink": {
+    "path": "engines/hpl1/engine/impl/MeshLoaderColladaLoader.cpp",
+    "line": 738,
+    "target_type": "TiXmlElement"
+  },
+  "routes": [
+    {
+      "id": "scummvm-0066-route-0001",
+      "allocated_type": "TiXmlText",
+      "source_path": "engines/hpl1/engine/impl/tinyXML/tinyxml.cpp",
+      "source_line": 1074,
+      "path_evidence": "results/scummvm/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "The sink at MeshLoaderColladaLoader.cpp:738 expands the CreateXMLChild macro, which calls parent->InsertEndChild(TiXmlElement(name)). The argument is always a freshly constructed TiXmlElement, so the virtual addThis.Clone() inside TiXmlNode::InsertEndChild (tinyxml.cpp:145) dispatches to TiXmlElement::Clone (tinyxml.cpp:655, the compatible allocation), never to TiXmlText::Clone (tinyxml.cpp:1074, the incompatible allocation). TiXmlText::Clone can only be reached via the distinct CreateXMLTextChild macro (line 288), whose result is cast to TiXmlText* — the correct type. Therefore the incompatible allocation and the static_cast<TiXmlElement*> at line 738 cannot occur together in any execution.",
+      "evidence": [
+        {
+          "claim": "At the sink, the CreateXMLChild macro invokes InsertEndChild with a temporary TiXmlElement(name), so the argument's dynamic type is TiXmlElement",
+          "kind": "source",
+          "line": 286,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/hpl1/engine/impl/MeshLoaderColladaLoader.cpp"
+        },
+        {
+          "claim": "TiXmlNode::InsertEndChild clones via virtual addThis.Clone(); a TiXmlElement argument dispatches TiXmlElement::Clone, never TiXmlText::Clone",
+          "kind": "source",
+          "line": 145,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/hpl1/engine/impl/tinyXML/tinyxml.cpp"
+        },
+        {
+          "claim": "TiXmlText::Clone (the incompatible TiXmlText allocation) is only reachable from InsertEndChild calls whose argument is a TiXmlText, i.e. the separate CreateXMLTextChild macro which casts its result to TiXmlText*, not TiXmlElement*",
+          "kind": "source",
+          "line": 288,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/hpl1/engine/impl/MeshLoaderColladaLoader.cpp"
+        },
+        {
+          "claim": "TiXmlElement::Clone allocates a TiXmlElement (the compatible source), which the sink's static_cast<TiXmlElement*> handles correctly",
+          "kind": "source",
+          "line": 655,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/hpl1/engine/impl/tinyXML/tinyxml.cpp"
+        }
+      ]
+    }
+  ],
+  "finished": true,
+  "candidate_label": "blocked",
+  "summary": "Candidate scummvm-0066 (sink: static_cast<TiXmlElement*> of InsertEndChild result at MeshLoaderColladaLoader.cpp:738, CreateXMLChild macro) has one incompatible route: the TiXmlText allocation in TiXmlText::Clone (tinyxml.cpp:1074). Blocked by virtual-dispatch invariant: InsertEndChild returns addThis.Clone() (tinyxml.cpp:151), and the sink's CreateXMLChild macro (line 286) always passes a TiXmlElement temporary, so Clone() dispatches to TiXmlElement::Clone (tinyxml.cpp:655, the compatible allocation). TiXmlText temporaries appear only at CreateXMLTextChild sites (line 288) whose result is cast to TiXmlText* (correct type). No execution reaches the incompatible allocation together with the TiXmlElement cast; dynamic confirmation unnecessary."
+}

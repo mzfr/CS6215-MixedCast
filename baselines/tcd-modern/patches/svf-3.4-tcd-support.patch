@@ -1,0 +1,45 @@
+diff --git a/svf-llvm/tools/CMakeLists.txt b/svf-llvm/tools/CMakeLists.txt
+index b63bdd5..bbc33a3 100644
+--- a/svf-llvm/tools/CMakeLists.txt
++++ b/svf-llvm/tools/CMakeLists.txt
+@@ -6,6 +6,7 @@ add_subdirectory(MTA)
+ add_subdirectory(CFL)
+ add_subdirectory(LLVM2SVF)
+ add_subdirectory(AE)
++add_subdirectory(TCDModern)
+ 
+ set(ALL_TOOLS
+     ae
+@@ -15,6 +16,7 @@ set(ALL_TOOLS
+     mta
+     saber
+     svf-ex
++    tcd-modern
+     wpa
+ )
+ 
+diff --git a/svf/include/DDA/ContextDDA.h b/svf/include/DDA/ContextDDA.h
+index a81715b..6b0609b 100644
+--- a/svf/include/DDA/ContextDDA.h
++++ b/svf/include/DDA/ContextDDA.h
+@@ -197,7 +197,7 @@ public:
+     /// Whether two call string contexts are compatible which may represent the same memory object
+     /// compare with call strings from last few callsite ids (most recent ids to objects):
+     /// compatible : (e.g., 123 == 123, 123 == 23). not compatible (e.g., 123 != 423)
+-    virtual inline bool isCondCompatible(const ContextCond& cxt1, const ContextCond& cxt2, bool singleton) const override;
++    virtual bool isCondCompatible(const ContextCond& cxt1, const ContextCond& cxt2, bool singleton) const override;
+ 
+     /// Whether this edge is treated context-insensitively
+     bool isInsensitiveCallRet(const SVFGEdge* edge)
+diff --git a/svf/lib/Util/SVFUtil.cpp b/svf/lib/Util/SVFUtil.cpp
+index 2b9c457..14d2da9 100644
+--- a/svf/lib/Util/SVFUtil.cpp
++++ b/svf/lib/Util/SVFUtil.cpp
+@@ -373,6 +373,7 @@ void SVFUtil::startAnalysisLimitTimer(unsigned timeLimit)
+     // is part of another which has a time limit.
+     unsigned remainingSeconds = alarm(0);
+     assert(remainingSeconds != 0 && "startAnalysisTimer: attempt to set a second alarm.");
++    (void)remainingSeconds;
+ 
+     signal(SIGALRM, &timeLimitReached);
+     alarm(timeLimit);

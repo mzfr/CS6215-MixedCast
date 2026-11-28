@@ -1,0 +1,119 @@
+{
+  "version": 1,
+  "candidate_id": "scummvm-0015",
+  "sink": {
+    "path": "engines/hpl1/engine/graphics/Renderable.cpp",
+    "line": 133,
+    "target_type": "cSaveData_iRenderable"
+  },
+  "routes": [
+    {
+      "id": "scummvm-0015-route-0001",
+      "allocated_type": "cSaveData_cParticleSystem3D",
+      "source_path": "engines/hpl1/engine/graphics/ParticleSystem3D.cpp",
+      "source_line": 322,
+      "path_evidence": "results/scummvm/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "The cast at Renderable.cpp:133 is only reachable via virtual dispatch on an iRenderable-derived receiver or via super:: from such a receiver's SaveToSaveData. cParticleSystem3D is not an iRenderable, its own SaveToSaveData dispatches to iEntity3D::SaveToSaveData, and every call site (World3D.cpp:355-360) passes the save data created by the same object's CreateSaveData. cSaveData_cParticleSystem3D can therefore never be the argument of the iRenderable cast.",
+      "evidence": [
+        {
+          "claim": "kSaveData_SaveToBegin(cParticleSystem3D) casts apSaveData to cSaveData_cParticleSystem3D and then calls super::SaveToSaveData, i.e. iEntity3D::SaveToSaveData, not iRenderable::SaveToSaveData",
+          "kind": "source",
+          "line": 43,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/hpl1/engine/game/SaveGame.h"
+        },
+        {
+          "claim": "cParticleSystem3D derives from iEntity3D, not iRenderable, so virtual dispatch on a cParticleSystem3D object can never select iRenderable::SaveToSaveData",
+          "kind": "source",
+          "line": 90,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/hpl1/engine/graphics/ParticleSystem3D.h"
+        },
+        {
+          "claim": "The only caller that saves particle systems uses a cParticleSystem3D* pointer and pairs pEntity->CreateSaveData() (which allocates cSaveData_cParticleSystem3D at ParticleSystem3D.cpp:322) with pEntity->SaveToSaveData(pData) on the same object",
+          "kind": "source",
+          "line": 355,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/hpl1/engine/scene/World3D.cpp"
+        },
+        {
+          "claim": "iRenderable::SaveToSaveData (Renderable.cpp:133) is only entered via super:: from subclasses (cBillboard, iLight3D, cMeshEntity, cSubMeshEntity, iParticleEmitter3D) whose save-data classes are all kSaveData_ChildClass(iRenderable, ...), so the cast argument is always cSaveData_iRenderable-derived",
+          "kind": "source",
+          "line": 62,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/hpl1/engine/graphics/Renderable.h"
+        }
+      ]
+    },
+    {
+      "id": "scummvm-0015-route-0002",
+      "allocated_type": "cSaveData_iPhysicsBody",
+      "source_path": "engines/hpl1/engine/physics/PhysicsBody.cpp",
+      "source_line": 458,
+      "path_evidence": "results/scummvm/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "cSaveData_iPhysicsBody is a sibling (not subtype) of cSaveData_iRenderable, and the cast at Renderable.cpp:133 is only reachable on iRenderable-derived receivers. iPhysicsBody derives from iEntity3D only; its SaveToSaveData dispatches to iEntity3D::SaveToSaveData, and all call sites (PhysicsWorld.cpp:274-291) pair CreateSaveData with SaveToSaveData on the same typed object, so the incompatible allocation can never be the cast argument.",
+      "evidence": [
+        {
+          "claim": "kSaveData_SaveToBegin(iPhysicsBody) casts apSaveData to cSaveData_iPhysicsBody and calls super::SaveToSaveData, i.e. iEntity3D::SaveToSaveData, not iRenderable::SaveToSaveData",
+          "kind": "source",
+          "line": 43,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/hpl1/engine/game/SaveGame.h"
+        },
+        {
+          "claim": "iPhysicsBody derives from iEntity3D, not iRenderable, so virtual dispatch on a physics body can never select iRenderable::SaveToSaveData",
+          "kind": "source",
+          "line": 117,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/hpl1/engine/physics/PhysicsBody.h"
+        },
+        {
+          "claim": "The only callers that save physics bodies use iPhysicsBody*/iCharacterBody* pointers and pair pBody->CreateSaveData() (which allocates cSaveData_iPhysicsBody at PhysicsBody.cpp:458) with pBody->SaveToSaveData(pData) on the same object",
+          "kind": "source",
+          "line": 274,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/hpl1/engine/physics/PhysicsWorld.cpp"
+        },
+        {
+          "claim": "iRenderable::SaveToSaveData (Renderable.cpp:133) is only entered via super:: from iRenderable subclasses (cBillboard, iLight3D, cMeshEntity, cSubMeshEntity, iParticleEmitter3D) whose save-data classes are all kSaveData_ChildClass(iRenderable, ...), so the cast argument is always cSaveData_iRenderable-derived",
+          "kind": "source",
+          "line": 62,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/hpl1/engine/graphics/Renderable.h"
+        }
+      ]
+    },
+    {
+      "id": "scummvm-0015-route-0003",
+      "allocated_type": "cSaveData_cSoundEntity",
+      "source_path": "engines/hpl1/engine/scene/SoundEntity.cpp",
+      "source_line": 564,
+      "path_evidence": "results/scummvm/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "cSaveData_cSoundEntity is a sibling (not subtype) of cSaveData_iRenderable. cSoundEntity derives from iEntity3D only, its SaveToSaveData dispatches to iEntity3D::SaveToSaveData, and the sole call site (World3D.cpp:352-361) passes the save data created by the same object's CreateSaveData, so the incompatible allocation can never be the cast argument at Renderable.cpp:133.",
+      "evidence": [
+        {
+          "claim": "kSaveData_SaveToBegin(cSoundEntity) casts apSaveData to cSaveData_cSoundEntity and calls super::SaveToSaveData, i.e. iEntity3D::SaveToSaveData, not iRenderable::SaveToSaveData",
+          "kind": "source",
+          "line": 43,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/hpl1/engine/game/SaveGame.h"
+        },
+        {
+          "claim": "cSoundEntity derives from iEntity3D, not iRenderable, so virtual dispatch on a sound entity can never select iRenderable::SaveToSaveData",
+          "kind": "source",
+          "line": 86,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/hpl1/engine/scene/SoundEntity.h"
+        },
+        {
+          "claim": "The only caller that saves sound entities uses a cSoundEntity* pointer and pairs pEntity->CreateSaveData() (which allocates cSaveData_cSoundEntity at SoundEntity.cpp:564) with pEntity->SaveToSaveData(pData) on the same object",
+          "kind": "source",
+          "line": 352,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/hpl1/engine/scene/World3D.cpp"
+        },
+        {
+          "claim": "iRenderable::SaveToSaveData (Renderable.cpp:133) is only entered via super:: from iRenderable subclasses (cBillboard, iLight3D, cMeshEntity, cSubMeshEntity, iParticleEmitter3D) whose save-data classes are all kSaveData_ChildClass(iRenderable, ...), so the cast argument is always cSaveData_iRenderable-derived",
+          "kind": "source",
+          "line": 62,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/hpl1/engine/graphics/Renderable.h"
+        }
+      ]
+    }
+  ],
+  "finished": true,
+  "candidate_label": "blocked",
+  "summary": "All 3 incompatible routes (cSaveData_cParticleSystem3D, cSaveData_iPhysicsBody, cSaveData_cSoundEntity) are blocked. The sink cast at Renderable.cpp:133 (kSaveData_SaveToBegin(iRenderable)) is only reachable via virtual dispatch on an iRenderable-derived receiver or via super:: from such a receiver's SaveToSaveData. All iRenderable subclasses (cBillboard, iLight3D, cMeshEntity, cSubMeshEntity, iParticleEmitter3D) use kSaveData_ChildClass(iRenderable, ...) save data, compatible with the cast. The three incompatible allocation types belong to iEntity3D-derived (non-Renderable) entities whose SaveToSaveData dispatches to iEntity3D::SaveToSaveData, and every call site pairs CreateSaveData() with SaveToSaveData() on the same statically-typed object (World3D.cpp, PhysicsWorld.cpp), so the cast argument is always subtype-matched. No dynamic confirmation was attempted since the static invariant is complete; no runtime artifact produced."
+}

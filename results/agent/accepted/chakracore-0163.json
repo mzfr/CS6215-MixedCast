@@ -1,0 +1,43 @@
+{
+  "version": 1,
+  "candidate_id": "chakracore-0163",
+  "sink": {
+    "path": "lib/Runtime/Library/WebAssemblyEnvironment.cpp",
+    "line": 111,
+    "target_type": "JavascriptFunction"
+  },
+  "routes": [
+    {
+      "id": "chakracore-0163-route-0001",
+      "allocated_type": "HeapArgumentsObject",
+      "source_path": "lib/Runtime/Library/JavascriptLibrary.cpp",
+      "source_line": 5916,
+      "path_evidence": "results/chakracore/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "The sole caller of SetImportedFunction (WebAssemblyInstance::LoadImports, WebAssemblyInstance.cpp:298) guards the argument with VarIs<JavascriptFunction>(prop) at line 293 and throws a link error otherwise. HeapArgumentsObject (ArgumentsObject.h:51) derives from ArgumentsObject, not JavascriptFunction, so VarIs would reject it and the cast (JavascriptFunction*)importedFunc at WebAssemblyEnvironment.cpp:111 can never receive a HeapArgumentsObject. Repo-wide grep confirms no other callers of SetImportedFunction.",
+      "evidence": [
+        {
+          "claim": "The only call to env->SetImportedFunction(counter, prop) is in WebAssemblyInstance::LoadImports, inside the Function-kind import branch.",
+          "kind": "source",
+          "line": 298,
+          "path": "sources/ChakraCore-codeql-2024/lib/Runtime/Library/WebAssemblyInstance.cpp"
+        },
+        {
+          "claim": "LoadImports throws a WebAssembly link error when !VarIs<JavascriptFunction>(prop) before reaching SetImportedFunction, so prop is guaranteed to be a JavascriptFunction at the call site.",
+          "kind": "source",
+          "line": 293,
+          "path": "sources/ChakraCore-codeql-2024/lib/Runtime/Library/WebAssemblyInstance.cpp"
+        },
+        {
+          "claim": "HeapArgumentsObject derives from ArgumentsObject (a DynamicObject), not from JavascriptFunction, so VarIs<JavascriptFunction> cannot succeed for it.",
+          "kind": "source",
+          "line": 51,
+          "path": "sources/ChakraCore-codeql-2024/lib/Runtime/Library/ArgumentsObject.h"
+        }
+      ]
+    }
+  ],
+  "finished": true,
+  "candidate_label": "blocked",
+  "summary": "Single incompatible route (HeapArgumentsObject allocation at JavascriptLibrary.cpp:5916 → (JavascriptFunction*)importedFunc cast at WebAssemblyEnvironment.cpp:111) is blocked: the unique caller WebAssemblyInstance::LoadImports enforces VarIs<JavascriptFunction>(prop) before calling SetImportedFunction, and HeapArgumentsObject is not a JavascriptFunction subtype, so the guarded cast can never receive the incompatible allocation. No dynamic confirmation needed."
+}

@@ -1,0 +1,118 @@
+{
+  "version": 1,
+  "candidate_id": "ogre-0009",
+  "sink": {
+    "path": "OgreMain/src/OgreAnimationTrack.cpp",
+    "line": 710,
+    "target_type": "VertexPoseKeyFrame"
+  },
+  "routes": [
+    {
+      "id": "ogre-0009-route-0001",
+      "allocated_type": "NumericKeyFrame",
+      "source_path": "OgreMain/src/OgreAnimationTrack.cpp",
+      "source_line": 233,
+      "path_evidence": "results/ogre/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "The NumericKeyFrame allocation at OgreAnimationTrack.cpp:233 lives in NumericAnimationTrack::createKeyFrameImpl. The sink cast executes only inside VertexAnimationTrack::createVertexPoseKeyFrame, a non-virtual member of VertexAnimationTrack, whose virtual createKeyFrameImpl dispatch on a VertexAnimationTrack receiver can only select VertexAnimationTrack::createKeyFrameImpl (line 959). NumericAnimationTrack is a sibling deriving directly from AnimationTrack and no class overrides createKeyFrameImpl other than the three concrete track classes, so this allocation and the cast cannot occur on the same execution.",
+      "evidence": [
+        {
+          "claim": "NumericAnimationTrack derives directly from AnimationTrack and is a sibling of VertexAnimationTrack, so an object of the receiver's static type VertexAnimationTrack can never have NumericAnimationTrack as its dynamic type",
+          "kind": "source",
+          "line": 261,
+          "path": "build/docker-analysis/replacement2/sources/ogre/OgreMain/include/OgreAnimationTrack.h"
+        },
+        {
+          "claim": "VertexAnimationTrack::createVertexPoseKeyFrame invokes the virtual createKeyFrame on `this` whose static type is VertexAnimationTrack, so dispatch can only reach an override reachable through VertexAnimationTrack",
+          "kind": "source",
+          "line": 710,
+          "path": "build/docker-analysis/replacement2/sources/ogre/OgreMain/src/OgreAnimationTrack.cpp"
+        },
+        {
+          "claim": "The only three overrides of the pure-virtual AnimationTrack::createKeyFrameImpl are declared in NumericAnimationTrack, NodeAnimationTrack and VertexAnimationTrack; no further subclass overrides exist, so VertexAnimationTrack's vtable points only to VertexAnimationTrack::createKeyFrameImpl",
+          "kind": "source",
+          "line": 546,
+          "path": "build/docker-analysis/replacement2/sources/ogre/OgreMain/include/OgreAnimationTrack.h"
+        },
+        {
+          "claim": "NumericKeyFrame is allocated only inside NumericAnimationTrack::createKeyFrameImpl, which is unreachable from a VertexAnimationTrack receiver",
+          "kind": "source",
+          "line": 233,
+          "path": "build/docker-analysis/replacement2/sources/ogre/OgreMain/src/OgreAnimationTrack.cpp"
+        }
+      ]
+    },
+    {
+      "id": "ogre-0009-route-0002",
+      "allocated_type": "TransformKeyFrame",
+      "source_path": "OgreMain/src/OgreAnimationTrack.cpp",
+      "source_line": 649,
+      "path_evidence": "results/ogre/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "The TransformKeyFrame allocation at OgreAnimationTrack.cpp:649 lives in NodeAnimationTrack::createKeyFrameImpl. The sink cast is in VertexAnimationTrack::createVertexPoseKeyFrame and calls the virtual createKeyFrameImpl on `this` of static type VertexAnimationTrack. NodeAnimationTrack is a sibling class deriving directly from AnimationTrack, and no subclass of VertexAnimationTrack overrides createKeyFrameImpl, so the dispatch from the sink call site can only reach VertexAnimationTrack::createKeyFrameImpl. The TransformKeyFrame allocation and this cast cannot occur together on any execution.",
+      "evidence": [
+        {
+          "claim": "NodeAnimationTrack derives directly from AnimationTrack and is a sibling of VertexAnimationTrack, so it can never be the dynamic type of the VertexAnimationTrack receiver at the sink cast",
+          "kind": "source",
+          "line": 314,
+          "path": "build/docker-analysis/replacement2/sources/ogre/OgreMain/include/OgreAnimationTrack.h"
+        },
+        {
+          "claim": "TransformKeyFrame is allocated only inside NodeAnimationTrack::createKeyFrameImpl, which is unreachable via virtual dispatch on a VertexAnimationTrack receiver",
+          "kind": "source",
+          "line": 649,
+          "path": "build/docker-analysis/replacement2/sources/ogre/OgreMain/src/OgreAnimationTrack.cpp"
+        },
+        {
+          "claim": "VertexAnimationTrack declares its own createKeyFrameImpl override (line 546 of OgreMain/include/OgreAnimationTrack.h); the only overrides in the codebase are one per concrete track class, so no subclass of VertexAnimationTrack redirects dispatch to NodeAnimationTrack::createKeyFrameImpl",
+          "kind": "source",
+          "line": 546,
+          "path": "build/docker-analysis/replacement2/sources/ogre/OgreMain/include/OgreAnimationTrack.h"
+        }
+      ]
+    },
+    {
+      "id": "ogre-0009-route-0003",
+      "allocated_type": "VertexMorphKeyFrame",
+      "source_path": "OgreMain/src/OgreAnimationTrack.cpp",
+      "source_line": 965,
+      "path_evidence": "results/ogre/mixed-paths.bqrs",
+      "state": "confirmed_feasible",
+      "reason": "The same VertexAnimationTrack object can carry VAT_MORPH (allocation site 965) and reach the cast at 710 whenever createVertexPoseKeyFrame is invoked on a morph track. This is reachable from untrusted mesh files: readAnimationTrack takes the track's VertexAnimationType from the file (uint16 at line 2511) and then dispatches M_ANIMATION_POSE_KEYFRAME chunks to readPoseKeyFrame, which calls createVertexPoseKeyFrame without validating the track type. Under the default OGRE_ASSERT_MODE=2 build the OgreAssert throws before the cast, but with the documented OGRE_ASSERT_MODE=0 release configuration the guard compiles out (assert no-op under NDEBUG). Runtime confirmation: UBSan vptr on the real OgreMain library flags the downcast at line 710 with an object of dynamic type VertexMorphKeyFrame.",
+      "evidence": [
+        {
+          "claim": "VertexAnimationTrack::createKeyFrameImpl allocates VertexMorphKeyFrame when mAnimationType == VAT_MORPH (default case)",
+          "kind": "source",
+          "line": 965,
+          "path": "build/docker-analysis/replacement2/sources/ogre/OgreMain/src/OgreAnimationTrack.cpp"
+        },
+        {
+          "claim": "The sink casts the createKeyFrame result to VertexPoseKeyFrame, guarded only by OgreAssert(mAnimationType == VAT_POSE)",
+          "kind": "source",
+          "line": 710,
+          "path": "build/docker-analysis/replacement2/sources/ogre/OgreMain/src/OgreAnimationTrack.cpp"
+        },
+        {
+          "claim": "MeshSerializerImpl::readPoseKeyFrame calls track->createVertexPoseKeyFrame for any track whose chunk stream contains M_ANIMATION_POSE_KEYFRAME; the track's VertexAnimationType comes straight from the untrusted uint16 in the mesh file in readAnimationTrack (line 2511), and the serializer never cross-checks the chunk type against the track type",
+          "kind": "source",
+          "line": 2598,
+          "path": "build/docker-analysis/replacement2/sources/ogre/OgreMain/src/OgreMeshSerializerImpl.cpp"
+        },
+        {
+          "claim": "With OGRE_ASSERT_MODE=0 (a documented, supported CMake option: 'Standard asserts in debug builds, nothing in release builds') and NDEBUG, OgreAssert expands to a no-op assert, so the guard at line 709 disappears and a morph track reaching createVertexPoseKeyFrame performs the invalid cast",
+          "kind": "build",
+          "line": 61,
+          "path": "CMake/ConfigureBuild.cmake"
+        },
+        {
+          "artifact": "agent/runs/final-corrected-497-glm/workspaces/ogre-0009/run-ubsan.stderr",
+          "claim": "UBSan vptr run on the pinned source (revision 4e06404ff4d4dafba52ac8b923fa5231de111136) built with clang++-14, -fsanitize=undefined,vptr, NDEBUG, OGRE_ASSERT_MODE=0: harness calling VertexAnimationTrack(VAT_MORPH)::createVertexPoseKeyFrame reports downcast of address which does not point to an object of type Ogre::VertexPoseKeyFrame; object is of type Ogre::VertexMorphKeyFrame, at OgreAnimationTrack.cpp:710:16",
+          "kind": "runtime"
+        }
+      ]
+    }
+  ],
+  "finished": true,
+  "candidate_label": "confirmed_bug",
+  "summary": "Sink: static_cast<VertexPoseKeyFrame*>(createKeyFrame(timePos)) at OgreMain/src/OgreAnimationTrack.cpp:710 in VertexAnimationTrack::createVertexPoseKeyFrame. Route 1 (NumericKeyFrame, line 233) and route 2 (TransformKeyFrame, line 649) are blocked: both allocations live in sibling track classes (NumericAnimationTrack, NodeAnimationTrack derive directly from AnimationTrack), and the cast dispatches the virtual createKeyFrameImpl on a VertexAnimationTrack receiver whose only reachable override is VertexAnimationTrack::createKeyFrameImpl. Route 3 (VertexMorphKeyFrame, line 965) is confirmed feasible: a track declared VAT_MORPH by an untrusted mesh file (readAnimationTrack line 2511 takes the type from the file) that contains M_ANIMATION_POSE_KEYFRAME chunks reaches readPoseKeyFrame (line 2598) and the cast at 710; the OgreAssert guard is compiled out in the documented OGRE_ASSERT_MODE=0 release configuration. Runtime confirmation with UBSan vptr on the pinned ogre revision (4e06404ff4d4dafba52ac8b923fa5231de111136) built with clang++-14 and NDEBUG: run-ubsan.stderr reports the downcast of a VertexMorphKeyFrame object to VertexPoseKeyFrame at OgreAnimationTrack.cpp:710:16. Remaining uncertainty: under the default OGRE_ASSERT_MODE=2 build the guard throws before the cast, so the confusion requires the OGRE_ASSERT_MODE=0 (or NDEBUG assert-only) configuration, which CMake documents as a supported mode. Artifacts: harness_ogre_0009.cpp, run-ubsan.stderr, run-ubsan.stdout, ogre-build-src/ (UBSan build of OgreMain)."
+}

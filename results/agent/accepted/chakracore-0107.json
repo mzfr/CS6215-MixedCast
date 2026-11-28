@@ -1,0 +1,124 @@
+{
+  "version": 1,
+  "candidate_id": "chakracore-0107",
+  "sink": {
+    "path": "lib/Parser/ptree.cpp",
+    "line": 103,
+    "target_type": "ParseNodeSuperReference"
+  },
+  "routes": [
+    {
+      "id": "chakracore-0107-route-0001",
+      "allocated_type": "ParseNodeUni",
+      "source_path": "lib/Parser/Parse.cpp",
+      "source_line": 891,
+      "path_evidence": "results/chakracore/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "The sink at ptree.cpp:103 only executes when this->nop == knopDot || knopIndex. All CreateUniNode call sites (Parse.cpp:3643, 4575, 7272, 9012, 9147, 11144, 13486, plus CopyPnode's Uni branch at 12690) pass exclusively Uni-class opcodes per the PTNODE table (ptlist.h). knopDot/knopIndex are Bin-kind (ptlist.h:82,96), created only via CreateBinNode (Parse.cpp:4207/4217, and the a['x']->a.x nop mutation at 4159 which stays on a ParseNodeBin) or CreateSuperReferenceNode (Parse.cpp:1106). Therefore a ParseNodeUni allocation can never coincide with the sink's guard, so this allocation-to-cast route is impossible.",
+      "evidence": [
+        {
+          "claim": "Every call site of Parser::CreateUniNode passes only Uni-class opcodes (knopObject, knopComputedName, knopEllipsis, knopThrow, knopIncPost, knopDecPost) or pnode->nop copied in CopyPnode's Uni branch; knopDot/knopIndex never appear as its nop argument.",
+          "kind": "source",
+          "line": 891,
+          "path": "sources/ChakraCore-codeql-2024/lib/Parser/Parse.cpp"
+        },
+        {
+          "claim": "The PTNODE table declares knopDot and knopIndex with Bin node kind, so OpCodeTrait maps them to ParseNodeBin and no Uni-class node can carry these opcodes.",
+          "kind": "source",
+          "line": 82,
+          "path": "sources/ChakraCore-codeql-2024/lib/Parser/ptlist.h"
+        },
+        {
+          "claim": "CopyPnode routes knopDot and knopIndex to CreateBinNode (Parse.cpp:13981-14070 branch), not CreateUniNode, so even AST copying cannot produce a Uni-typed dot/index node.",
+          "kind": "source",
+          "line": 13981,
+          "path": "sources/ChakraCore-codeql-2024/lib/Parser/Parse.cpp"
+        }
+      ]
+    },
+    {
+      "id": "chakracore-0107-route-0002",
+      "allocated_type": "ParseNodeCall",
+      "source_path": "lib/Parser/Parse.cpp",
+      "source_line": 1175,
+      "path_evidence": "results/chakracore/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "CreateCallNode is only ever invoked with knopCall or knopNew (including CopyPnode's knopCall/knopNew branch), and ParseNodeCall nodes carry only Call-class opcodes per the PTNODE table. The sink requires nop == knopDot || knopIndex, which are Bin-kind opcodes created exclusively via CreateBinNode or CreateSuperReferenceNode. Additionally, the emitter callers of AsParseNodeSuperReference are guarded by ByteCodeGenerator::IsSuper (ByteCodeGenerator.cpp:785-788), which mirrors the parser's special-super-name check that routes to CreateSuperReferenceNode. Hence a ParseNodeCall allocation can never reach the reinterpret_cast at ptree.cpp:103.",
+      "evidence": [
+        {
+          "claim": "Every call site of Parser::CreateCallNode passes only knopCall or knopNew (Parse.cpp:2753, 3600, 3983, 7159, 8424) or pnode->nop within CopyPnode's knopNew/knopCall branch (Parse.cpp:12793); knopDot/knopIndex never appear as its nop argument.",
+          "kind": "source",
+          "line": 1175,
+          "path": "sources/ChakraCore-codeql-2024/lib/Parser/Parse.cpp"
+        },
+        {
+          "claim": "The PTNODE table declares knopDot and knopIndex with Bin node kind, so nodes carrying these opcodes are always ParseNodeBin or ParseNodeSuperReference, never ParseNodeCall.",
+          "kind": "source",
+          "line": 82,
+          "path": "sources/ChakraCore-codeql-2024/lib/Parser/ptlist.h"
+        },
+        {
+          "claim": "The only emitter-side call of AsParseNodeSuperReference is guarded by ByteCodeGenerator::IsSuper(pnode1), which requires nop==knopName && IsSpecialName() && isSuper - exactly the parser condition that selects CreateSuperReferenceNode over CreateBinNode (Parse.cpp:4202-4207), so a ParseNodeCall node can never satisfy it.",
+          "kind": "source",
+          "line": 787,
+          "path": "sources/ChakraCore-codeql-2024/lib/Runtime/ByteCode/ByteCodeGenerator.cpp"
+        }
+      ]
+    },
+    {
+      "id": "chakracore-0107-route-0003",
+      "allocated_type": "ParseNodeModule",
+      "source_path": "lib/Parser/Parse.h",
+      "source_line": 371,
+      "path_evidence": "results/chakracore/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "StaticCreateNodeT (Parse.h:371) allocates OpCodeTrait<nop>::ParseNodeType, which is fixed at compile time. ParseNodeModule is produced only for nop = knopModule. knopDot/knopIndex map to ParseNodeBin in the PTNODE table (ptlist.h:82,96), and no instantiation of StaticCreateNodeT/CreateNodeForOpT anywhere in lib/ uses knopDot or knopIndex (grep enumeration of all CreateNodeForOpT<...>/CreateAllowDeferNodeForOpT<...> instantiations). Therefore a ParseNodeModule allocation can never be a node that satisfies the sink guard (nop == knopDot || knopIndex) at ptree.cpp:103.",
+      "evidence": [
+        {
+          "claim": "StaticCreateNodeT allocates typename OpCodeTrait<nop>::ParseNodeType, so the allocated type is determined entirely by the compile-time template argument nop.",
+          "kind": "source",
+          "line": 369,
+          "path": "sources/ChakraCore-codeql-2024/lib/Parser/Parse.h"
+        },
+        {
+          "claim": "ParseNodeModule is the ParseNodeType only for knopModule (PTNODE table in ptlist.h); no instantiation of StaticCreateNodeT or CreateNodeForOpT uses knopDot or knopIndex (verified by enumerating all instantiations with grep across lib/).",
+          "kind": "source",
+          "line": 371,
+          "path": "sources/ChakraCore-codeql-2024/lib/Parser/Parse.h"
+        }
+      ]
+    },
+    {
+      "id": "chakracore-0107-route-0004",
+      "allocated_type": "ParseNodeProg",
+      "source_path": "lib/Parser/Parse.h",
+      "source_line": 371,
+      "path_evidence": "results/chakracore/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "StaticCreateNodeT (Parse.h:371) allocates OpCodeTrait<nop>::ParseNodeType with nop fixed at compile time. ParseNodeProg is the ParseNodeType only for knopProg (ptlist.h:129); the sink at ptree.cpp:103 requires nop == knopDot || knopIndex, both Bin-kind (ptlist.h:82,96) and thus always allocated as ParseNodeBin/ParseNodeSuperReference. The only other StaticCreateNodeT instantiation outside the parser (ByteCodeGenerator.cpp:4015/4022) uses knopFor. A ParseNodeProg allocation can therefore never coincide with the sink's guard.",
+      "evidence": [
+        {
+          "claim": "StaticCreateNodeT allocates typename OpCodeTrait<nop>::ParseNodeType, so the allocated type is determined entirely by the compile-time template argument nop.",
+          "kind": "source",
+          "line": 369,
+          "path": "sources/ChakraCore-codeql-2024/lib/Parser/Parse.h"
+        },
+        {
+          "claim": "The PTNODE table (ptlist.h:129) declares knopProg with Prog node kind, so ParseNodeProg is produced only for nop = knopProg, which can never equal the sink's required knopDot or knopIndex.",
+          "kind": "source",
+          "line": 129,
+          "path": "sources/ChakraCore-codeql-2024/lib/Parser/ptlist.h"
+        },
+        {
+          "claim": "knopDot and knopIndex are declared with Bin node kind in the PTNODE table, so any code creating these opcodes via the template allocates ParseNodeBin, never ParseNodeProg.",
+          "kind": "source",
+          "line": 82,
+          "path": "sources/ChakraCore-codeql-2024/lib/Parser/ptlist.h"
+        }
+      ]
+    }
+  ],
+  "finished": true,
+  "candidate_label": "blocked",
+  "summary": "All four incompatible allocation-to-cast routes for the reinterpret_cast<ParseNodeSuperReference*> at lib/Parser/ptree.cpp:103 are blocked. The sink executes only for nodes with nop == knopDot || knopIndex, and the PTNODE table (lib/Parser/ptlist.h:82,96) assigns both opcodes Bin node kind, so every node carrying them is a ParseNodeBin or ParseNodeSuperReference. Route 1 (ParseNodeUni, Parse.cpp:891): all CreateUniNode call sites pass only Uni-class opcodes (knopObject, knopComputedName, knopEllipsis, knopThrow, inc/dec, or CopyPnode's Uni branch). Route 2 (ParseNodeCall, Parse.cpp:1175): CreateCallNode is invoked only with knopCall/knopNew; moreover, the emitter callers of AsParseNodeSuperReference are guarded by ByteCodeGenerator::IsSuper (ByteCodeGenerator.cpp:785-788), which exactly mirrors the parser condition (Parse.cpp:4202-4207) that routes super member accesses to CreateSuperReferenceNode, so even the ParseNodeBin path cannot be mis-cast. Routes 3/4 (ParseNodeModule/ParseNodeProg via StaticCreateNodeT, Parse.h:371): the allocated type is fixed at compile time by OpCodeTrait<nop>; these classes are produced only for knopModule/knopProg, and no template instantiation anywhere uses knopDot/knopIndex. No dynamic confirmation attempted since no route could produce a conflicting allocation; all evidence is source-level invariant analysis."
+}

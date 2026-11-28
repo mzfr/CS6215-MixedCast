@@ -1,0 +1,43 @@
+{
+  "version": 1,
+  "candidate_id": "scummvm-0085",
+  "sink": {
+    "path": "engines/hpl1/engine/system/SerializeClass.cpp",
+    "line": 634,
+    "target_type": "TiXmlElement"
+  },
+  "routes": [
+    {
+      "id": "scummvm-0085-route-0001",
+      "allocated_type": "TiXmlText",
+      "source_path": "engines/hpl1/engine/impl/tinyXML/tinyxml.cpp",
+      "source_line": 1074,
+      "path_evidence": "results/scummvm/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "The cast's operand is the return value of TiXmlNode::InsertEndChild(addThis), which returns addThis.Clone() (tinyxml.cpp:145). At SerializeClass.cpp:634 the argument is the stack object TiXmlElement XmlVarElem, so the virtual Clone() dispatches to TiXmlElement::Clone (the compatible allocation at tinyxml.cpp:655). The incompatible allocation TiXmlText::Clone (tinyxml.cpp:1074) is only reached when the argument is a TiXmlText, which never happens at this call site; hence the returned node is always a TiXmlElement and the static_cast is sound. A demonstrated type invariant (the argument's static type TiXmlElement) prevents the incompatible allocation and cast from co-occurring.",
+      "evidence": [
+        {
+          "claim": "InsertEndChild clones its argument via addThis.Clone() and returns that clone via LinkEndChild; the returned node's dynamic type equals the argument's dynamic type",
+          "kind": "source",
+          "line": 145,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/hpl1/engine/impl/tinyXML/tinyxml.cpp"
+        },
+        {
+          "claim": "At the sink, the argument passed to InsertEndChild is the stack-allocated TiXmlElement XmlVarElem, so the only Clone() that can dispatch is TiXmlElement::Clone",
+          "kind": "source",
+          "line": 633,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/hpl1/engine/system/SerializeClass.cpp"
+        },
+        {
+          "claim": "TiXmlText::Clone (the incompatible allocation) is reachable only as Clone() on a TiXmlText object; no TiXmlText is ever passed to InsertEndChild at this call site, so that allocation cannot flow to the static_cast<TiXmlElement*>",
+          "kind": "source",
+          "line": 1072,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/hpl1/engine/impl/tinyXML/tinyxml.cpp"
+        }
+      ]
+    }
+  ],
+  "finished": true,
+  "candidate_label": "blocked",
+  "summary": "Single incompatible route blocked by a type invariant: the static_cast<TiXmlElement*> at SerializeClass.cpp:634 operates on the return of InsertEndChild(XmlVarElem), where XmlVarElem is a stack TiXmlElement. InsertEndChild (tinyxml.cpp:145) returns addThis.Clone(), which dispatches to TiXmlElement::Clone (tinyxml.cpp:655, the compatible allocation). The incompatible TiXmlText::Clone allocation (tinyxml.cpp:1074) only executes when a TiXmlText is cloned, and no TiXmlText ever reaches this call site, so the incompatible allocation and cast cannot co-occur."
+}

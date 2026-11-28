@@ -1,0 +1,854 @@
+{
+  "version": 1,
+  "candidate_id": "scummvm-0102",
+  "sink": {
+    "path": "engines/nancy/action/datarecords.cpp",
+    "line": 501,
+    "target_type": "JournalData"
+  },
+  "routes": [
+    {
+      "id": "scummvm-0102-route-0001",
+      "allocated_type": "BuildPuzzleData",
+      "source_path": "engines/nancy/puzzledata.cpp",
+      "source_line": 767,
+      "path_evidence": "results/scummvm/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "The sink casts (JournalData *)NancySceneState.getPuzzleData(JournalData::getTag()). Scene::getPuzzleData (scene.cpp:1824) is the sole producer of puzzle data: it stores under key tag exactly the object makePuzzleData(tag) returns (scene.cpp:1833, the only setVal into _puzzleData), and makePuzzleData (puzzledata.cpp:764) allocates the class whose getTag() equals that tag. All 25 tags are distinct, so the object stored under 'JOUR' is always a JournalData and the cast can never see BuildPuzzleData. The savegame-reload path (scene.cpp:1648) re-enters the same tag-keyed getPuzzleData(tag), preserving the invariant.",
+      "evidence": [
+        {
+          "claim": "Scene::getPuzzleData is the callee at the sink: it returns _puzzleData[tag] if present, else creates it via makePuzzleData(tag) and stores it under that same tag key",
+          "kind": "source",
+          "line": 1824,
+          "path": "agent/runs/final-corrected-497-glm/workspaces/scummvm-0102/src/engines/nancy/state/scene.cpp"
+        },
+        {
+          "claim": "The only write into _puzzleData in the whole engine is _puzzleData.setVal(tag, makePuzzleData(tag)) at scene.cpp:1833, so map value type always equals makePuzzleData(tag) result type for the key tag",
+          "kind": "source",
+          "line": 1833,
+          "path": "agent/runs/final-corrected-497-glm/workspaces/scummvm-0102/src/engines/nancy/state/scene.cpp"
+        },
+        {
+          "claim": "makePuzzleData's switch is keyed by the same tag constants used as map keys; the case for JournalData::getTag() allocates exactly new JournalData()",
+          "kind": "source",
+          "line": 764,
+          "path": "agent/runs/final-corrected-497-glm/workspaces/scummvm-0102/src/engines/nancy/puzzledata.cpp"
+        },
+        {
+          "claim": "All 25 puzzle-data getTag() MKTAG constants are distinct four-character tags (SLID RIPL TOWR RIDL SEQL ASMB BEAD SORT MMAZ GMAP QUIZ JOUR TABL CELL CPIC TMRS URES TSKB PCHR WFND HANG DCDR DRVG MIRL BLDP), so no tag collision can alias JournalData's 'JOUR' key to another class",
+          "kind": "source",
+          "line": 199,
+          "path": "agent/runs/final-corrected-497-glm/workspaces/scummvm-0102/src/engines/nancy/puzzledata.h"
+        }
+      ]
+    },
+    {
+      "id": "scummvm-0102-route-0002",
+      "allocated_type": "MirrorLightData",
+      "source_path": "engines/nancy/puzzledata.cpp",
+      "source_line": 769,
+      "path_evidence": "results/scummvm/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Same tag-keyed factory invariant: _puzzleData only ever stores makePuzzleData(tag) under key tag (scene.cpp:1833, sole setVal), and makePuzzleData returns MirrorLightData only for the 'MIRL' tag. The sink requests the 'JOUR' key, so the returned object can only be JournalData.",
+      "evidence": [
+        {
+          "claim": "Scene::getPuzzleData is the callee at the sink: it returns _puzzleData[tag] if present, else creates it via makePuzzleData(tag) and stores it under that same tag key",
+          "kind": "source",
+          "line": 1824,
+          "path": "agent/runs/final-corrected-497-glm/workspaces/scummvm-0102/src/engines/nancy/state/scene.cpp"
+        },
+        {
+          "claim": "The only write into _puzzleData is _puzzleData.setVal(tag, makePuzzleData(tag)) at scene.cpp:1833, so map value type always equals makePuzzleData(tag) result type for the key tag",
+          "kind": "source",
+          "line": 1833,
+          "path": "agent/runs/final-corrected-497-glm/workspaces/scummvm-0102/src/engines/nancy/state/scene.cpp"
+        },
+        {
+          "claim": "makePuzzleData allocates MirrorLightData only for MirrorLightData::getTag() ('MIRL'), never for JournalData::getTag() ('JOUR')",
+          "kind": "source",
+          "line": 769,
+          "path": "agent/runs/final-corrected-497-glm/workspaces/scummvm-0102/src/engines/nancy/puzzledata.cpp"
+        },
+        {
+          "claim": "All 25 puzzle-data getTag() MKTAG constants are distinct, so the 'JOUR' key can never alias 'MIRL'",
+          "kind": "source",
+          "line": 526,
+          "path": "agent/runs/final-corrected-497-glm/workspaces/scummvm-0102/src/engines/nancy/puzzledata.h"
+        }
+      ]
+    },
+    {
+      "id": "scummvm-0102-route-0003",
+      "allocated_type": "DrivingData",
+      "source_path": "engines/nancy/puzzledata.cpp",
+      "source_line": 771,
+      "path_evidence": "results/scummvm/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Same tag-keyed factory invariant: _puzzleData only ever stores makePuzzleData(tag) under key tag (scene.cpp:1833, sole setVal), and makePuzzleData returns DrivingData only for the 'DRVG' tag. The sink requests the 'JOUR' key, so the returned object can only be JournalData.",
+      "evidence": [
+        {
+          "claim": "Scene::getPuzzleData is the callee at the sink: it returns _puzzleData[tag] if present, else creates it via makePuzzleData(tag) and stores it under that same tag key",
+          "kind": "source",
+          "line": 1824,
+          "path": "agent/runs/final-corrected-497-glm/workspaces/scummvm-0102/src/engines/nancy/state/scene.cpp"
+        },
+        {
+          "claim": "The only write into _puzzleData is _puzzleData.setVal(tag, makePuzzleData(tag)) at scene.cpp:1833, so map value type always equals makePuzzleData(tag) result type for the key tag",
+          "kind": "source",
+          "line": 1833,
+          "path": "agent/runs/final-corrected-497-glm/workspaces/scummvm-0102/src/engines/nancy/state/scene.cpp"
+        },
+        {
+          "claim": "makePuzzleData allocates DrivingData only for DrivingData::getTag() ('DRVG'), never for JournalData::getTag() ('JOUR')",
+          "kind": "source",
+          "line": 771,
+          "path": "agent/runs/final-corrected-497-glm/workspaces/scummvm-0102/src/engines/nancy/puzzledata.cpp"
+        },
+        {
+          "claim": "All 25 puzzle-data getTag() MKTAG constants are distinct, so the 'JOUR' key can never alias 'DRVG'",
+          "kind": "source",
+          "line": 506,
+          "path": "agent/runs/final-corrected-497-glm/workspaces/scummvm-0102/src/engines/nancy/puzzledata.h"
+        }
+      ]
+    },
+    {
+      "id": "scummvm-0102-route-0004",
+      "allocated_type": "WordFindPuzzleData",
+      "source_path": "engines/nancy/puzzledata.cpp",
+      "source_line": 773,
+      "path_evidence": "results/scummvm/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Same tag-keyed factory invariant: _puzzleData only ever stores makePuzzleData(tag) under key tag (scene.cpp:1833, sole setVal), and makePuzzleData returns WordFindPuzzleData only for the 'WFND' tag. The sink requests the 'JOUR' key, so the returned object can only be JournalData.",
+      "evidence": [
+        {
+          "claim": "Scene::getPuzzleData is the callee at the sink: it returns _puzzleData[tag] if present, else creates it via makePuzzleData(tag) and stores it under that same tag key",
+          "kind": "source",
+          "line": 1824,
+          "path": "agent/runs/final-corrected-497-glm/workspaces/scummvm-0102/src/engines/nancy/state/scene.cpp"
+        },
+        {
+          "claim": "The only write into _puzzleData is _puzzleData.setVal(tag, makePuzzleData(tag)) at scene.cpp:1833, so map value type always equals makePuzzleData(tag) result type for the key tag",
+          "kind": "source",
+          "line": 1833,
+          "path": "agent/runs/final-corrected-497-glm/workspaces/scummvm-0102/src/engines/nancy/state/scene.cpp"
+        },
+        {
+          "claim": "makePuzzleData allocates WordFindPuzzleData only for WordFindPuzzleData::getTag() ('WFND'), never for JournalData::getTag() ('JOUR')",
+          "kind": "source",
+          "line": 773,
+          "path": "agent/runs/final-corrected-497-glm/workspaces/scummvm-0102/src/engines/nancy/puzzledata.cpp"
+        },
+        {
+          "claim": "All 25 puzzle-data getTag() MKTAG constants are distinct, so the 'JOUR' key can never alias 'WFND'",
+          "kind": "source",
+          "line": 463,
+          "path": "agent/runs/final-corrected-497-glm/workspaces/scummvm-0102/src/engines/nancy/puzzledata.h"
+        }
+      ]
+    },
+    {
+      "id": "scummvm-0102-route-0005",
+      "allocated_type": "HangmanData",
+      "source_path": "engines/nancy/puzzledata.cpp",
+      "source_line": 775,
+      "path_evidence": "results/scummvm/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Same tag-keyed factory invariant: _puzzleData only ever stores makePuzzleData(tag) under key tag (scene.cpp:1833, sole setVal), and makePuzzleData returns HangmanData only for the 'HANG' tag. The sink requests the 'JOUR' key, so the returned object can only be JournalData.",
+      "evidence": [
+        {
+          "claim": "Scene::getPuzzleData is the callee at the sink: it returns _puzzleData[tag] if present, else creates it via makePuzzleData(tag) and stores it under that same tag key",
+          "kind": "source",
+          "line": 1824,
+          "path": "agent/runs/final-corrected-497-glm/workspaces/scummvm-0102/src/engines/nancy/state/scene.cpp"
+        },
+        {
+          "claim": "The only write into _puzzleData is _puzzleData.setVal(tag, makePuzzleData(tag)) at scene.cpp:1833, so map value type always equals makePuzzleData(tag) result type for the key tag",
+          "kind": "source",
+          "line": 1833,
+          "path": "agent/runs/final-corrected-497-glm/workspaces/scummvm-0102/src/engines/nancy/state/scene.cpp"
+        },
+        {
+          "claim": "makePuzzleData allocates HangmanData only for HangmanData::getTag() ('HANG'), never for JournalData::getTag() ('JOUR')",
+          "kind": "source",
+          "line": 775,
+          "path": "agent/runs/final-corrected-497-glm/workspaces/scummvm-0102/src/engines/nancy/puzzledata.cpp"
+        },
+        {
+          "claim": "All 25 puzzle-data getTag() MKTAG constants are distinct, so the 'JOUR' key can never alias 'HANG'",
+          "kind": "source",
+          "line": 477,
+          "path": "agent/runs/final-corrected-497-glm/workspaces/scummvm-0102/src/engines/nancy/puzzledata.h"
+        }
+      ]
+    },
+    {
+      "id": "scummvm-0102-route-0006",
+      "allocated_type": "DecoderData",
+      "source_path": "engines/nancy/puzzledata.cpp",
+      "source_line": 777,
+      "path_evidence": "results/scummvm/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Same tag-keyed factory invariant: _puzzleData only ever stores makePuzzleData(tag) under key tag (scene.cpp:1833, sole setVal), and makePuzzleData returns DecoderData only for the 'DCDR' tag. The sink requests the 'JOUR' key, so the returned object can only be JournalData.",
+      "evidence": [
+        {
+          "claim": "Scene::getPuzzleData is the callee at the sink: it returns _puzzleData[tag] if present, else creates it via makePuzzleData(tag) and stores it under that same tag key",
+          "kind": "source",
+          "line": 1824,
+          "path": "agent/runs/final-corrected-497-glm/workspaces/scummvm-0102/src/engines/nancy/state/scene.cpp"
+        },
+        {
+          "claim": "The only write into _puzzleData is _puzzleData.setVal(tag, makePuzzleData(tag)) at scene.cpp:1833, so map value type always equals makePuzzleData(tag) result type for the key tag",
+          "kind": "source",
+          "line": 1833,
+          "path": "agent/runs/final-corrected-497-glm/workspaces/scummvm-0102/src/engines/nancy/state/scene.cpp"
+        },
+        {
+          "claim": "makePuzzleData allocates DecoderData only for DecoderData::getTag() ('DCDR'), never for JournalData::getTag() ('JOUR')",
+          "kind": "source",
+          "line": 777,
+          "path": "agent/runs/final-corrected-497-glm/workspaces/scummvm-0102/src/engines/nancy/puzzledata.cpp"
+        },
+        {
+          "claim": "All 25 puzzle-data getTag() MKTAG constants are distinct, so the 'JOUR' key can never alias 'DCDR'",
+          "kind": "source",
+          "line": 490,
+          "path": "agent/runs/final-corrected-497-glm/workspaces/scummvm-0102/src/engines/nancy/puzzledata.h"
+        }
+      ]
+    },
+    {
+      "id": "scummvm-0102-route-0007",
+      "allocated_type": "SliderPuzzleData",
+      "source_path": "engines/nancy/puzzledata.cpp",
+      "source_line": 779,
+      "path_evidence": "results/scummvm/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Same tag-keyed factory invariant: _puzzleData only ever stores makePuzzleData(tag) under key tag (scene.cpp:1833, sole setVal), and makePuzzleData returns SliderPuzzleData only for the 'SLID' tag. The sink requests the 'JOUR' key, so the returned object can only be JournalData.",
+      "evidence": [
+        {
+          "claim": "Scene::getPuzzleData is the callee at the sink: it returns _puzzleData[tag] if present, else creates it via makePuzzleData(tag) and stores it under that same tag key",
+          "kind": "source",
+          "line": 1824,
+          "path": "agent/runs/final-corrected-497-glm/workspaces/scummvm-0102/src/engines/nancy/state/scene.cpp"
+        },
+        {
+          "claim": "The only write into _puzzleData is _puzzleData.setVal(tag, makePuzzleData(tag)) at scene.cpp:1833, so map value type always equals makePuzzleData(tag) result type for the key tag",
+          "kind": "source",
+          "line": 1833,
+          "path": "agent/runs/final-corrected-497-glm/workspaces/scummvm-0102/src/engines/nancy/state/scene.cpp"
+        },
+        {
+          "claim": "makePuzzleData allocates SliderPuzzleData only for SliderPuzzleData::getTag() ('SLID'), never for JournalData::getTag() ('JOUR')",
+          "kind": "source",
+          "line": 779,
+          "path": "agent/runs/final-corrected-497-glm/workspaces/scummvm-0102/src/engines/nancy/puzzledata.cpp"
+        },
+        {
+          "claim": "All 25 puzzle-data getTag() MKTAG constants are distinct, so the 'JOUR' key can never alias 'SLID'",
+          "kind": "source",
+          "line": 48,
+          "path": "agent/runs/final-corrected-497-glm/workspaces/scummvm-0102/src/engines/nancy/puzzledata.h"
+        }
+      ]
+    },
+    {
+      "id": "scummvm-0102-route-0008",
+      "allocated_type": "RippedLetterPuzzleData",
+      "source_path": "engines/nancy/puzzledata.cpp",
+      "source_line": 781,
+      "path_evidence": "results/scummvm/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Same tag-keyed factory invariant: _puzzleData only ever stores makePuzzleData(tag) under key tag (scene.cpp:1833, sole setVal), and makePuzzleData returns RippedLetterPuzzleData only for the 'RIPL' tag. The sink requests the 'JOUR' key, so the returned object can only be JournalData.",
+      "evidence": [
+        {
+          "claim": "Scene::getPuzzleData is the callee at the sink: it returns _puzzleData[tag] if present, else creates it via makePuzzleData(tag) and stores it under that same tag key",
+          "kind": "source",
+          "line": 1824,
+          "path": "agent/runs/final-corrected-497-glm/workspaces/scummvm-0102/src/engines/nancy/state/scene.cpp"
+        },
+        {
+          "claim": "The only write into _puzzleData is _puzzleData.setVal(tag, makePuzzleData(tag)) at scene.cpp:1833, so map value type always equals makePuzzleData(tag) result type for the key tag",
+          "kind": "source",
+          "line": 1833,
+          "path": "agent/runs/final-corrected-497-glm/workspaces/scummvm-0102/src/engines/nancy/state/scene.cpp"
+        },
+        {
+          "claim": "makePuzzleData allocates RippedLetterPuzzleData only for RippedLetterPuzzleData::getTag() ('RIPL'), never for JournalData::getTag() ('JOUR')",
+          "kind": "source",
+          "line": 781,
+          "path": "agent/runs/final-corrected-497-glm/workspaces/scummvm-0102/src/engines/nancy/puzzledata.cpp"
+        },
+        {
+          "claim": "All 25 puzzle-data getTag() MKTAG constants are distinct, so the 'JOUR' key can never alias 'RIPL'",
+          "kind": "source",
+          "line": 59,
+          "path": "agent/runs/final-corrected-497-glm/workspaces/scummvm-0102/src/engines/nancy/puzzledata.h"
+        }
+      ]
+    },
+    {
+      "id": "scummvm-0102-route-0009",
+      "allocated_type": "TowerPuzzleData",
+      "source_path": "engines/nancy/puzzledata.cpp",
+      "source_line": 783,
+      "path_evidence": "results/scummvm/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Same tag-keyed factory invariant: _puzzleData only ever stores makePuzzleData(tag) under key tag (scene.cpp:1833, sole setVal), and makePuzzleData returns TowerPuzzleData only for the 'TOWR' tag. The sink requests the 'JOUR' key, so the returned object can only be JournalData.",
+      "evidence": [
+        {
+          "claim": "Scene::getPuzzleData is the callee at the sink: it returns _puzzleData[tag] if present, else creates it via makePuzzleData(tag) and stores it under that same tag key",
+          "kind": "source",
+          "line": 1824,
+          "path": "agent/runs/final-corrected-497-glm/workspaces/scummvm-0102/src/engines/nancy/state/scene.cpp"
+        },
+        {
+          "claim": "The only write into _puzzleData is _puzzleData.setVal(tag, makePuzzleData(tag)) at scene.cpp:1833, so map value type always equals makePuzzleData(tag) result type for the key tag",
+          "kind": "source",
+          "line": 1833,
+          "path": "agent/runs/final-corrected-497-glm/workspaces/scummvm-0102/src/engines/nancy/state/scene.cpp"
+        },
+        {
+          "claim": "makePuzzleData allocates TowerPuzzleData only for TowerPuzzleData::getTag() ('TOWR'), never for JournalData::getTag() ('JOUR')",
+          "kind": "source",
+          "line": 783,
+          "path": "agent/runs/final-corrected-497-glm/workspaces/scummvm-0102/src/engines/nancy/puzzledata.cpp"
+        },
+        {
+          "claim": "All 25 puzzle-data getTag() MKTAG constants are distinct, so the 'JOUR' key can never alias 'TOWR'",
+          "kind": "source",
+          "line": 79,
+          "path": "agent/runs/final-corrected-497-glm/workspaces/scummvm-0102/src/engines/nancy/puzzledata.h"
+        }
+      ]
+    },
+    {
+      "id": "scummvm-0102-route-0010",
+      "allocated_type": "RiddlePuzzleData",
+      "source_path": "engines/nancy/puzzledata.cpp",
+      "source_line": 785,
+      "path_evidence": "results/scummvm/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Same tag-keyed factory invariant: _puzzleData only ever stores makePuzzleData(tag) under key tag (scene.cpp:1833, sole setVal), and makePuzzleData returns RiddlePuzzleData only for the 'RIDL' tag. The sink requests the 'JOUR' key, so the returned object can only be JournalData.",
+      "evidence": [
+        {
+          "claim": "Scene::getPuzzleData is the callee at the sink: it returns _puzzleData[tag] if present, else creates it via makePuzzleData(tag) and stores it under that same tag key",
+          "kind": "source",
+          "line": 1824,
+          "path": "agent/runs/final-corrected-497-glm/workspaces/scummvm-0102/src/engines/nancy/state/scene.cpp"
+        },
+        {
+          "claim": "The only write into _puzzleData is _puzzleData.setVal(tag, makePuzzleData(tag)) at scene.cpp:1833, so map value type always equals makePuzzleData(tag) result type for the key tag",
+          "kind": "source",
+          "line": 1833,
+          "path": "agent/runs/final-corrected-497-glm/workspaces/scummvm-0102/src/engines/nancy/state/scene.cpp"
+        },
+        {
+          "claim": "makePuzzleData allocates RiddlePuzzleData only for RiddlePuzzleData::getTag() ('RIDL'), never for JournalData::getTag() ('JOUR')",
+          "kind": "source",
+          "line": 785,
+          "path": "agent/runs/final-corrected-497-glm/workspaces/scummvm-0102/src/engines/nancy/puzzledata.cpp"
+        },
+        {
+          "claim": "All 25 puzzle-data getTag() MKTAG constants are distinct, so the 'JOUR' key can never alias 'RIDL'",
+          "kind": "source",
+          "line": 90,
+          "path": "agent/runs/final-corrected-497-glm/workspaces/scummvm-0102/src/engines/nancy/puzzledata.h"
+        }
+      ]
+    },
+    {
+      "id": "scummvm-0102-route-0011",
+      "allocated_type": "SoundEqualizerPuzzleData",
+      "source_path": "engines/nancy/puzzledata.cpp",
+      "source_line": 787,
+      "path_evidence": "results/scummvm/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Same tag-keyed factory invariant: _puzzleData only ever stores makePuzzleData(tag) under key tag (scene.cpp:1833, sole setVal), and makePuzzleData returns SoundEqualizerPuzzleData only for the 'SEQL' tag. The sink requests the 'JOUR' key, so the returned object can only be JournalData.",
+      "evidence": [
+        {
+          "claim": "Scene::getPuzzleData is the callee at the sink: it returns _puzzleData[tag] if present, else creates it via makePuzzleData(tag) and stores it under that same tag key",
+          "kind": "source",
+          "line": 1824,
+          "path": "agent/runs/final-corrected-497-glm/workspaces/scummvm-0102/src/engines/nancy/state/scene.cpp"
+        },
+        {
+          "claim": "The only write into _puzzleData is _puzzleData.setVal(tag, makePuzzleData(tag)) at scene.cpp:1833, so map value type always equals makePuzzleData(tag) result type for the key tag",
+          "kind": "source",
+          "line": 1833,
+          "path": "agent/runs/final-corrected-497-glm/workspaces/scummvm-0102/src/engines/nancy/state/scene.cpp"
+        },
+        {
+          "claim": "makePuzzleData allocates SoundEqualizerPuzzleData only for SoundEqualizerPuzzleData::getTag() ('SEQL'), never for JournalData::getTag() ('JOUR')",
+          "kind": "source",
+          "line": 787,
+          "path": "agent/runs/final-corrected-497-glm/workspaces/scummvm-0102/src/engines/nancy/puzzledata.cpp"
+        },
+        {
+          "claim": "All 25 puzzle-data getTag() MKTAG constants are distinct, so the 'JOUR' key can never alias 'SEQL'",
+          "kind": "source",
+          "line": 101,
+          "path": "agent/runs/final-corrected-497-glm/workspaces/scummvm-0102/src/engines/nancy/puzzledata.h"
+        }
+      ]
+    },
+    {
+      "id": "scummvm-0102-route-0012",
+      "allocated_type": "AssemblyPuzzleData",
+      "source_path": "engines/nancy/puzzledata.cpp",
+      "source_line": 789,
+      "path_evidence": "results/scummvm/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Same tag-keyed factory invariant: _puzzleData only ever stores makePuzzleData(tag) under key tag (scene.cpp:1833, sole setVal), and makePuzzleData returns AssemblyPuzzleData only for the 'ASMB' tag. The sink requests the 'JOUR' key, so the returned object can only be JournalData.",
+      "evidence": [
+        {
+          "claim": "Scene::getPuzzleData is the callee at the sink: it returns _puzzleData[tag] if present, else creates it via makePuzzleData(tag) and stores it under that same tag key",
+          "kind": "source",
+          "line": 1824,
+          "path": "agent/runs/final-corrected-497-glm/workspaces/scummvm-0102/src/engines/nancy/state/scene.cpp"
+        },
+        {
+          "claim": "The only write into _puzzleData is _puzzleData.setVal(tag, makePuzzleData(tag)) at scene.cpp:1833, so map value type always equals makePuzzleData(tag) result type for the key tag",
+          "kind": "source",
+          "line": 1833,
+          "path": "agent/runs/final-corrected-497-glm/workspaces/scummvm-0102/src/engines/nancy/state/scene.cpp"
+        },
+        {
+          "claim": "makePuzzleData allocates AssemblyPuzzleData only for AssemblyPuzzleData::getTag() ('ASMB'), never for JournalData::getTag() ('JOUR')",
+          "kind": "source",
+          "line": 789,
+          "path": "agent/runs/final-corrected-497-glm/workspaces/scummvm-0102/src/engines/nancy/puzzledata.cpp"
+        },
+        {
+          "claim": "All 25 puzzle-data getTag() MKTAG constants are distinct, so the 'JOUR' key can never alias 'ASMB'",
+          "kind": "source",
+          "line": 118,
+          "path": "agent/runs/final-corrected-497-glm/workspaces/scummvm-0102/src/engines/nancy/puzzledata.h"
+        }
+      ]
+    },
+    {
+      "id": "scummvm-0102-route-0013",
+      "allocated_type": "QuizPuzzleData",
+      "source_path": "engines/nancy/puzzledata.cpp",
+      "source_line": 791,
+      "path_evidence": "results/scummvm/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Same tag-keyed factory invariant: _puzzleData only ever stores makePuzzleData(tag) under key tag (scene.cpp:1833, sole setVal), and makePuzzleData returns QuizPuzzleData only for the 'QUIZ' tag. The sink requests the 'JOUR' key, so the returned object can only be JournalData.",
+      "evidence": [
+        {
+          "claim": "Scene::getPuzzleData is the callee at the sink: it returns _puzzleData[tag] if present, else creates it via makePuzzleData(tag) and stores it under that same tag key",
+          "kind": "source",
+          "line": 1824,
+          "path": "agent/runs/final-corrected-497-glm/workspaces/scummvm-0102/src/engines/nancy/state/scene.cpp"
+        },
+        {
+          "claim": "The only write into _puzzleData is _puzzleData.setVal(tag, makePuzzleData(tag)) at scene.cpp:1833, so map value type always equals makePuzzleData(tag) result type for the key tag",
+          "kind": "source",
+          "line": 1833,
+          "path": "agent/runs/final-corrected-497-glm/workspaces/scummvm-0102/src/engines/nancy/state/scene.cpp"
+        },
+        {
+          "claim": "makePuzzleData allocates QuizPuzzleData only for QuizPuzzleData::getTag() ('QUIZ'), never for JournalData::getTag() ('JOUR')",
+          "kind": "source",
+          "line": 791,
+          "path": "agent/runs/final-corrected-497-glm/workspaces/scummvm-0102/src/engines/nancy/puzzledata.cpp"
+        },
+        {
+          "claim": "All 25 puzzle-data getTag() MKTAG constants are distinct, so the 'JOUR' key can never alias 'QUIZ'",
+          "kind": "source",
+          "line": 176,
+          "path": "agent/runs/final-corrected-497-glm/workspaces/scummvm-0102/src/engines/nancy/puzzledata.h"
+        }
+      ]
+    },
+    {
+      "id": "scummvm-0102-route-0014",
+      "allocated_type": "BeadPuzzleData",
+      "source_path": "engines/nancy/puzzledata.cpp",
+      "source_line": 793,
+      "path_evidence": "results/scummvm/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Same tag-keyed factory invariant: _puzzleData only ever stores makePuzzleData(tag) under key tag (scene.cpp:1833, sole setVal), and makePuzzleData returns BeadPuzzleData only for the 'BEAD' tag. The sink requests the 'JOUR' key, so the returned object can only be JournalData.",
+      "evidence": [
+        {
+          "claim": "Scene::getPuzzleData is the callee at the sink: it returns _puzzleData[tag] if present, else creates it via makePuzzleData(tag) and stores it under that same tag key",
+          "kind": "source",
+          "line": 1824,
+          "path": "agent/runs/final-corrected-497-glm/workspaces/scummvm-0102/src/engines/nancy/state/scene.cpp"
+        },
+        {
+          "claim": "The only write into _puzzleData is _puzzleData.setVal(tag, makePuzzleData(tag)) at scene.cpp:1833, so map value type always equals makePuzzleData(tag) result type for the key tag",
+          "kind": "source",
+          "line": 1833,
+          "path": "agent/runs/final-corrected-497-glm/workspaces/scummvm-0102/src/engines/nancy/state/scene.cpp"
+        },
+        {
+          "claim": "makePuzzleData allocates BeadPuzzleData only for BeadPuzzleData::getTag() ('BEAD'), never for JournalData::getTag() ('JOUR')",
+          "kind": "source",
+          "line": 793,
+          "path": "agent/runs/final-corrected-497-glm/workspaces/scummvm-0102/src/engines/nancy/puzzledata.cpp"
+        },
+        {
+          "claim": "All 25 puzzle-data getTag() MKTAG constants are distinct, so the 'JOUR' key can never alias 'BEAD'",
+          "kind": "source",
+          "line": 126,
+          "path": "agent/runs/final-corrected-497-glm/workspaces/scummvm-0102/src/engines/nancy/puzzledata.h"
+        }
+      ]
+    },
+    {
+      "id": "scummvm-0102-route-0015",
+      "allocated_type": "SortPuzzleData",
+      "source_path": "engines/nancy/puzzledata.cpp",
+      "source_line": 795,
+      "path_evidence": "results/scummvm/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Same tag-keyed factory invariant: _puzzleData only ever stores makePuzzleData(tag) under key tag (scene.cpp:1833, sole setVal), and makePuzzleData returns SortPuzzleData only for the 'SORT' tag. The sink requests the 'JOUR' key, so the returned object can only be JournalData.",
+      "evidence": [
+        {
+          "claim": "Scene::getPuzzleData is the callee at the sink: it returns _puzzleData[tag] if present, else creates it via makePuzzleData(tag) and stores it under that same tag key",
+          "kind": "source",
+          "line": 1824,
+          "path": "agent/runs/final-corrected-497-glm/workspaces/scummvm-0102/src/engines/nancy/state/scene.cpp"
+        },
+        {
+          "claim": "The only write into _puzzleData is _puzzleData.setVal(tag, makePuzzleData(tag)) at scene.cpp:1833, so map value type always equals makePuzzleData(tag) result type for the key tag",
+          "kind": "source",
+          "line": 1833,
+          "path": "agent/runs/final-corrected-497-glm/workspaces/scummvm-0102/src/engines/nancy/state/scene.cpp"
+        },
+        {
+          "claim": "makePuzzleData allocates SortPuzzleData only for SortPuzzleData::getTag() ('SORT'), never for JournalData::getTag() ('JOUR')",
+          "kind": "source",
+          "line": 795,
+          "path": "agent/runs/final-corrected-497-glm/workspaces/scummvm-0102/src/engines/nancy/puzzledata.cpp"
+        },
+        {
+          "claim": "All 25 puzzle-data getTag() MKTAG constants are distinct, so the 'JOUR' key can never alias 'SORT'",
+          "kind": "source",
+          "line": 139,
+          "path": "agent/runs/final-corrected-497-glm/workspaces/scummvm-0102/src/engines/nancy/puzzledata.h"
+        }
+      ]
+    },
+    {
+      "id": "scummvm-0102-route-0016",
+      "allocated_type": "MagnetMazePuzzleData",
+      "source_path": "engines/nancy/puzzledata.cpp",
+      "source_line": 797,
+      "path_evidence": "results/scummvm/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Same tag-keyed factory invariant: _puzzleData only ever stores makePuzzleData(tag) under key tag (scene.cpp:1833, sole setVal), and makePuzzleData returns MagnetMazePuzzleData only for the 'MMAZ' tag. The sink requests the 'JOUR' key, so the returned object can only be JournalData.",
+      "evidence": [
+        {
+          "claim": "Scene::getPuzzleData is the callee at the sink: it returns _puzzleData[tag] if present, else creates it via makePuzzleData(tag) and stores it under that same tag key",
+          "kind": "source",
+          "line": 1824,
+          "path": "agent/runs/final-corrected-497-glm/workspaces/scummvm-0102/src/engines/nancy/state/scene.cpp"
+        },
+        {
+          "claim": "The only write into _puzzleData is _puzzleData.setVal(tag, makePuzzleData(tag)) at scene.cpp:1833, so map value type always equals makePuzzleData(tag) result type for the key tag",
+          "kind": "source",
+          "line": 1833,
+          "path": "agent/runs/final-corrected-497-glm/workspaces/scummvm-0102/src/engines/nancy/state/scene.cpp"
+        },
+        {
+          "claim": "makePuzzleData allocates MagnetMazePuzzleData only for MagnetMazePuzzleData::getTag() ('MMAZ'), never for JournalData::getTag() ('JOUR')",
+          "kind": "source",
+          "line": 797,
+          "path": "agent/runs/final-corrected-497-glm/workspaces/scummvm-0102/src/engines/nancy/puzzledata.cpp"
+        },
+        {
+          "claim": "All 25 puzzle-data getTag() MKTAG constants are distinct, so the 'JOUR' key can never alias 'MMAZ'",
+          "kind": "source",
+          "line": 153,
+          "path": "agent/runs/final-corrected-497-glm/workspaces/scummvm-0102/src/engines/nancy/puzzledata.h"
+        }
+      ]
+    },
+    {
+      "id": "scummvm-0102-route-0017",
+      "allocated_type": "GridMapPuzzleData",
+      "source_path": "engines/nancy/puzzledata.cpp",
+      "source_line": 799,
+      "path_evidence": "results/scummvm/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Same tag-keyed factory invariant: _puzzleData only ever stores makePuzzleData(tag) under key tag (scene.cpp:1833, sole setVal), and makePuzzleData returns GridMapPuzzleData only for the 'GMAP' tag. The sink requests the 'JOUR' key, so the returned object can only be JournalData.",
+      "evidence": [
+        {
+          "claim": "Scene::getPuzzleData is the callee at the sink: it returns _puzzleData[tag] if present, else creates it via makePuzzleData(tag) and stores it under that same tag key",
+          "kind": "source",
+          "line": 1824,
+          "path": "agent/runs/final-corrected-497-glm/workspaces/scummvm-0102/src/engines/nancy/state/scene.cpp"
+        },
+        {
+          "claim": "The only write into _puzzleData is _puzzleData.setVal(tag, makePuzzleData(tag)) at scene.cpp:1833, so map value type always equals makePuzzleData(tag) result type for the key tag",
+          "kind": "source",
+          "line": 1833,
+          "path": "agent/runs/final-corrected-497-glm/workspaces/scummvm-0102/src/engines/nancy/state/scene.cpp"
+        },
+        {
+          "claim": "makePuzzleData allocates GridMapPuzzleData only for GridMapPuzzleData::getTag() ('GMAP'), never for JournalData::getTag() ('JOUR')",
+          "kind": "source",
+          "line": 799,
+          "path": "agent/runs/final-corrected-497-glm/workspaces/scummvm-0102/src/engines/nancy/puzzledata.cpp"
+        },
+        {
+          "claim": "All 25 puzzle-data getTag() MKTAG constants are distinct, so the 'JOUR' key can never alias 'GMAP'",
+          "kind": "source",
+          "line": 166,
+          "path": "agent/runs/final-corrected-497-glm/workspaces/scummvm-0102/src/engines/nancy/puzzledata.h"
+        }
+      ]
+    },
+    {
+      "id": "scummvm-0102-route-0018",
+      "allocated_type": "TableData",
+      "source_path": "engines/nancy/puzzledata.cpp",
+      "source_line": 803,
+      "path_evidence": "results/scummvm/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Same tag-keyed factory invariant: _puzzleData only ever stores makePuzzleData(tag) under key tag (scene.cpp:1833, sole setVal), and makePuzzleData returns TableData only for the 'TABL' tag. The sink requests the 'JOUR' key, so the returned object can only be JournalData.",
+      "evidence": [
+        {
+          "claim": "Scene::getPuzzleData is the callee at the sink: it returns _puzzleData[tag] if present, else creates it via makePuzzleData(tag) and stores it under that same tag key",
+          "kind": "source",
+          "line": 1824,
+          "path": "agent/runs/final-corrected-497-glm/workspaces/scummvm-0102/src/engines/nancy/state/scene.cpp"
+        },
+        {
+          "claim": "The only write into _puzzleData is _puzzleData.setVal(tag, makePuzzleData(tag)) at scene.cpp:1833, so map value type always equals makePuzzleData(tag) result type for the key tag",
+          "kind": "source",
+          "line": 1833,
+          "path": "agent/runs/final-corrected-497-glm/workspaces/scummvm-0102/src/engines/nancy/state/scene.cpp"
+        },
+        {
+          "claim": "makePuzzleData allocates TableData only for TableData::getTag() ('TABL'), never for JournalData::getTag() ('JOUR')",
+          "kind": "source",
+          "line": 803,
+          "path": "agent/runs/final-corrected-497-glm/workspaces/scummvm-0102/src/engines/nancy/puzzledata.cpp"
+        },
+        {
+          "claim": "All 25 puzzle-data getTag() MKTAG constants are distinct, so the 'JOUR' key can never alias 'TABL'",
+          "kind": "source",
+          "line": 227,
+          "path": "agent/runs/final-corrected-497-glm/workspaces/scummvm-0102/src/engines/nancy/puzzledata.h"
+        }
+      ]
+    },
+    {
+      "id": "scummvm-0102-route-0019",
+      "allocated_type": "CellPhoneData",
+      "source_path": "engines/nancy/puzzledata.cpp",
+      "source_line": 805,
+      "path_evidence": "results/scummvm/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Same tag-keyed factory invariant: _puzzleData only ever stores makePuzzleData(tag) under key tag (scene.cpp:1833, sole setVal), and makePuzzleData returns CellPhoneData only for the 'CELL' tag. The sink requests the 'JOUR' key, so the returned object can only be JournalData.",
+      "evidence": [
+        {
+          "claim": "Scene::getPuzzleData is the callee at the sink: it returns _puzzleData[tag] if present, else creates it via makePuzzleData(tag) and stores it under that same tag key",
+          "kind": "source",
+          "line": 1824,
+          "path": "agent/runs/final-corrected-497-glm/workspaces/scummvm-0102/src/engines/nancy/state/scene.cpp"
+        },
+        {
+          "claim": "The only write into _puzzleData is _puzzleData.setVal(tag, makePuzzleData(tag)) at scene.cpp:1833, so map value type always equals makePuzzleData(tag) result type for the key tag",
+          "kind": "source",
+          "line": 1833,
+          "path": "agent/runs/final-corrected-497-glm/workspaces/scummvm-0102/src/engines/nancy/state/scene.cpp"
+        },
+        {
+          "claim": "makePuzzleData allocates CellPhoneData only for CellPhoneData::getTag() ('CELL'), never for JournalData::getTag() ('JOUR')",
+          "kind": "source",
+          "line": 805,
+          "path": "agent/runs/final-corrected-497-glm/workspaces/scummvm-0102/src/engines/nancy/puzzledata.cpp"
+        },
+        {
+          "claim": "All 25 puzzle-data getTag() MKTAG constants are distinct, so the 'JOUR' key can never alias 'CELL'",
+          "kind": "source",
+          "line": 262,
+          "path": "agent/runs/final-corrected-497-glm/workspaces/scummvm-0102/src/engines/nancy/puzzledata.h"
+        }
+      ]
+    },
+    {
+      "id": "scummvm-0102-route-0020",
+      "allocated_type": "CellPhonePictureData",
+      "source_path": "engines/nancy/puzzledata.cpp",
+      "source_line": 807,
+      "path_evidence": "results/scummvm/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Same tag-keyed factory invariant: _puzzleData only ever stores makePuzzleData(tag) under key tag (scene.cpp:1833, sole setVal), and makePuzzleData returns CellPhonePictureData only for the 'CPIC' tag. The sink requests the 'JOUR' key, so the returned object can only be JournalData.",
+      "evidence": [
+        {
+          "claim": "Scene::getPuzzleData is the callee at the sink: it returns _puzzleData[tag] if present, else creates it via makePuzzleData(tag) and stores it under that same tag key",
+          "kind": "source",
+          "line": 1824,
+          "path": "agent/runs/final-corrected-497-glm/workspaces/scummvm-0102/src/engines/nancy/state/scene.cpp"
+        },
+        {
+          "claim": "The only write into _puzzleData is _puzzleData.setVal(tag, makePuzzleData(tag)) at scene.cpp:1833, so map value type always equals makePuzzleData(tag) result type for the key tag",
+          "kind": "source",
+          "line": 1833,
+          "path": "agent/runs/final-corrected-497-glm/workspaces/scummvm-0102/src/engines/nancy/state/scene.cpp"
+        },
+        {
+          "claim": "makePuzzleData allocates CellPhonePictureData only for CellPhonePictureData::getTag() ('CPIC'), never for JournalData::getTag() ('JOUR')",
+          "kind": "source",
+          "line": 807,
+          "path": "agent/runs/final-corrected-497-glm/workspaces/scummvm-0102/src/engines/nancy/puzzledata.cpp"
+        },
+        {
+          "claim": "All 25 puzzle-data getTag() MKTAG constants are distinct, so the 'JOUR' key can never alias 'CPIC'",
+          "kind": "source",
+          "line": 313,
+          "path": "agent/runs/final-corrected-497-glm/workspaces/scummvm-0102/src/engines/nancy/puzzledata.h"
+        }
+      ]
+    },
+    {
+      "id": "scummvm-0102-route-0021",
+      "allocated_type": "TimerData",
+      "source_path": "engines/nancy/puzzledata.cpp",
+      "source_line": 809,
+      "path_evidence": "results/scummvm/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Same tag-keyed factory invariant: _puzzleData only ever stores makePuzzleData(tag) under key tag (scene.cpp:1833, sole setVal), and makePuzzleData returns TimerData only for the 'TMRS' tag. The sink requests the 'JOUR' key, so the returned object can only be JournalData.",
+      "evidence": [
+        {
+          "claim": "Scene::getPuzzleData is the callee at the sink: it returns _puzzleData[tag] if present, else creates it via makePuzzleData(tag) and stores it under that same tag key",
+          "kind": "source",
+          "line": 1824,
+          "path": "agent/runs/final-corrected-497-glm/workspaces/scummvm-0102/src/engines/nancy/state/scene.cpp"
+        },
+        {
+          "claim": "The only write into _puzzleData is _puzzleData.setVal(tag, makePuzzleData(tag)) at scene.cpp:1833, so map value type always equals makePuzzleData(tag) result type for the key tag",
+          "kind": "source",
+          "line": 1833,
+          "path": "agent/runs/final-corrected-497-glm/workspaces/scummvm-0102/src/engines/nancy/state/scene.cpp"
+        },
+        {
+          "claim": "makePuzzleData allocates TimerData only for TimerData::getTag() ('TMRS'), never for JournalData::getTag() ('JOUR')",
+          "kind": "source",
+          "line": 809,
+          "path": "agent/runs/final-corrected-497-glm/workspaces/scummvm-0102/src/engines/nancy/puzzledata.cpp"
+        },
+        {
+          "claim": "All 25 puzzle-data getTag() MKTAG constants are distinct, so the 'JOUR' key can never alias 'TMRS'",
+          "kind": "source",
+          "line": 368,
+          "path": "agent/runs/final-corrected-497-glm/workspaces/scummvm-0102/src/engines/nancy/puzzledata.h"
+        }
+      ]
+    },
+    {
+      "id": "scummvm-0102-route-0022",
+      "allocated_type": "UIResourceData",
+      "source_path": "engines/nancy/puzzledata.cpp",
+      "source_line": 811,
+      "path_evidence": "results/scummvm/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Same tag-keyed factory invariant: _puzzleData only ever stores makePuzzleData(tag) under key tag (scene.cpp:1833, sole setVal), and makePuzzleData returns UIResourceData only for the 'URES' tag. The sink requests the 'JOUR' key, so the returned object can only be JournalData.",
+      "evidence": [
+        {
+          "claim": "Scene::getPuzzleData is the callee at the sink: it returns _puzzleData[tag] if present, else creates it via makePuzzleData(tag) and stores it under that same tag key",
+          "kind": "source",
+          "line": 1824,
+          "path": "agent/runs/final-corrected-497-glm/workspaces/scummvm-0102/src/engines/nancy/state/scene.cpp"
+        },
+        {
+          "claim": "The only write into _puzzleData is _puzzleData.setVal(tag, makePuzzleData(tag)) at scene.cpp:1833, so map value type always equals makePuzzleData(tag) result type for the key tag",
+          "kind": "source",
+          "line": 1833,
+          "path": "agent/runs/final-corrected-497-glm/workspaces/scummvm-0102/src/engines/nancy/state/scene.cpp"
+        },
+        {
+          "claim": "makePuzzleData allocates UIResourceData only for UIResourceData::getTag() ('URES'), never for JournalData::getTag() ('JOUR')",
+          "kind": "source",
+          "line": 811,
+          "path": "agent/runs/final-corrected-497-glm/workspaces/scummvm-0102/src/engines/nancy/puzzledata.cpp"
+        },
+        {
+          "claim": "All 25 puzzle-data getTag() MKTAG constants are distinct, so the 'JOUR' key can never alias 'URES'",
+          "kind": "source",
+          "line": 381,
+          "path": "agent/runs/final-corrected-497-glm/workspaces/scummvm-0102/src/engines/nancy/puzzledata.h"
+        }
+      ]
+    },
+    {
+      "id": "scummvm-0102-route-0023",
+      "allocated_type": "TaskbarData",
+      "source_path": "engines/nancy/puzzledata.cpp",
+      "source_line": 813,
+      "path_evidence": "results/scummvm/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Same tag-keyed factory invariant: _puzzleData only ever stores makePuzzleData(tag) under key tag (scene.cpp:1833, sole setVal), and makePuzzleData returns TaskbarData only for the 'TSKB' tag. The sink requests the 'JOUR' key, so the returned object can only be JournalData.",
+      "evidence": [
+        {
+          "claim": "Scene::getPuzzleData is the callee at the sink: it returns _puzzleData[tag] if present, else creates it via makePuzzleData(tag) and stores it under that same tag key",
+          "kind": "source",
+          "line": 1824,
+          "path": "agent/runs/final-corrected-497-glm/workspaces/scummvm-0102/src/engines/nancy/state/scene.cpp"
+        },
+        {
+          "claim": "The only write into _puzzleData is _puzzleData.setVal(tag, makePuzzleData(tag)) at scene.cpp:1833, so map value type always equals makePuzzleData(tag) result type for the key tag",
+          "kind": "source",
+          "line": 1833,
+          "path": "agent/runs/final-corrected-497-glm/workspaces/scummvm-0102/src/engines/nancy/state/scene.cpp"
+        },
+        {
+          "claim": "makePuzzleData allocates TaskbarData only for TaskbarData::getTag() ('TSKB'), never for JournalData::getTag() ('JOUR')",
+          "kind": "source",
+          "line": 813,
+          "path": "agent/runs/final-corrected-497-glm/workspaces/scummvm-0102/src/engines/nancy/puzzledata.cpp"
+        },
+        {
+          "claim": "All 25 puzzle-data getTag() MKTAG constants are distinct, so the 'JOUR' key can never alias 'TSKB'",
+          "kind": "source",
+          "line": 415,
+          "path": "agent/runs/final-corrected-497-glm/workspaces/scummvm-0102/src/engines/nancy/puzzledata.h"
+        }
+      ]
+    },
+    {
+      "id": "scummvm-0102-route-0024",
+      "allocated_type": "PlayerCharacterData",
+      "source_path": "engines/nancy/puzzledata.cpp",
+      "source_line": 815,
+      "path_evidence": "results/scummvm/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Same tag-keyed factory invariant: _puzzleData only ever stores makePuzzleData(tag) under key tag (scene.cpp:1833, sole setVal), and makePuzzleData returns PlayerCharacterData only for the 'PCHR' tag. The sink requests the 'JOUR' key, so the returned object can only be JournalData.",
+      "evidence": [
+        {
+          "claim": "Scene::getPuzzleData is the callee at the sink: it returns _puzzleData[tag] if present, else creates it via makePuzzleData(tag) and stores it under that same tag key",
+          "kind": "source",
+          "line": 1824,
+          "path": "agent/runs/final-corrected-497-glm/workspaces/scummvm-0102/src/engines/nancy/state/scene.cpp"
+        },
+        {
+          "claim": "The only write into _puzzleData is _puzzleData.setVal(tag, makePuzzleData(tag)) at scene.cpp:1833, so map value type always equals makePuzzleData(tag) result type for the key tag",
+          "kind": "source",
+          "line": 1833,
+          "path": "agent/runs/final-corrected-497-glm/workspaces/scummvm-0102/src/engines/nancy/state/scene.cpp"
+        },
+        {
+          "claim": "makePuzzleData allocates PlayerCharacterData only for PlayerCharacterData::getTag() ('PCHR'), never for JournalData::getTag() ('JOUR')",
+          "kind": "source",
+          "line": 815,
+          "path": "agent/runs/final-corrected-497-glm/workspaces/scummvm-0102/src/engines/nancy/puzzledata.cpp"
+        },
+        {
+          "claim": "All 25 puzzle-data getTag() MKTAG constants are distinct, so the 'JOUR' key can never alias 'PCHR'",
+          "kind": "source",
+          "line": 442,
+          "path": "agent/runs/final-corrected-497-glm/workspaces/scummvm-0102/src/engines/nancy/puzzledata.h"
+        }
+      ]
+    }
+  ],
+  "finished": true,
+  "candidate_label": "blocked",
+  "summary": "All 24 incompatible routes blocked by the tag-keyed lazy-factory invariant: Scene::getPuzzleData (scene.cpp:1824) stores makePuzzleData(tag) under the same tag key (scene.cpp:1833, the sole setVal into _puzzleData; savegame reload at scene.cpp:1648 re-enters the same path), and makePuzzleData (puzzledata.cpp:764) allocates exactly the class whose distinct getTag() MKTAG constant equals the requested tag. Since all 25 tags are unique, the object returned for JournalData::getTag() ('JOUR') at datarecords.cpp:501 is always a JournalData, so no incompatible type can reach the cast."
+}

@@ -1,0 +1,716 @@
+{
+  "version": 1,
+  "candidate_id": "scummvm-0184",
+  "sink": {
+    "path": "engines/nancy/ui/cellphonepopup.cpp",
+    "line": 296,
+    "target_type": "CellPhoneData"
+  },
+  "routes": [
+    {
+      "id": "scummvm-0184-route-0001",
+      "allocated_type": "BuildPuzzleData",
+      "source_path": "engines/nancy/puzzledata.cpp",
+      "source_line": 767,
+      "path_evidence": "results/scummvm/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "The BuildPuzzleData allocation (puzzledata.cpp:767) is created only when makePuzzleData is called with tag MKTAG('B','L','D','P') and is stored in _puzzleData under that same key (scene.cpp:1828-1833, the sole insertion site). The sink at cellphonepopup.cpp:296 requests key CellPhoneData::getTag() = MKTAG('C','E','L','L'); tags are distinct constants in puzzledata.h, so the map entry under 'CELL' can only ever hold a CellPhoneData (the compatible allocation at puzzledata.cpp:805). This allocation can never be returned to the sink.",
+      "evidence": [
+        {
+          "claim": "makePuzzleData returns new BuildPuzzleData only in the case BuildPuzzleData::getTag() = MKTAG('B','L','D','P'); each case returns the class matching its own tag",
+          "kind": "source",
+          "line": 766,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/puzzledata.cpp"
+        },
+        {
+          "claim": "Scene::getPuzzleData stores allocations in _puzzleData keyed by the requested tag; its only insertion is _puzzleData.setVal(tag, newData) with newData = makePuzzleData(tag), so the value under a tag key is always the tag-matching subclass",
+          "kind": "source",
+          "line": 1828,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/state/scene.cpp"
+        },
+        {
+          "claim": "the sink casts getPuzzleData(CellPhoneData::getTag()) = key MKTAG('C','E','L','L'); all 25 PuzzleData MKTAG tag constants in puzzledata.h are distinct (verified: grep getTag | sort | uniq -d is empty), so no other subclass can be stored under 'CELL'",
+          "kind": "source",
+          "line": 296,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/ui/cellphonepopup.cpp"
+        },
+        {
+          "claim": "grep of the whole nancy engine shows _puzzleData is written only inside Scene::getPuzzleData and cleared via clearPuzzleData (scene.cpp:2620-2625); savegame load at scene.cpp:1647 also goes through getPuzzleData(tag), so no alternate insertion path exists",
+          "kind": "source",
+          "line": 1647,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/state/scene.cpp"
+        }
+      ]
+    },
+    {
+      "id": "scummvm-0184-route-0002",
+      "allocated_type": "MirrorLightData",
+      "source_path": "engines/nancy/puzzledata.cpp",
+      "source_line": 769,
+      "path_evidence": "results/scummvm/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "MirrorLightData is allocated only for tag MKTAG('M','I','R','L') and stored under that key; the sink requests MKTAG('C','E','L','L'). Distinct tag constants plus the single tag-keyed insertion site make this route unreachable.",
+      "evidence": [
+        {
+          "claim": "makePuzzleData returns new MirrorLightData only in the case MirrorLightData::getTag() = MKTAG('M','I','R','L'); each case returns the class matching its own tag",
+          "kind": "source",
+          "line": 768,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/puzzledata.cpp"
+        },
+        {
+          "claim": "Scene::getPuzzleData stores allocations in _puzzleData keyed by the requested tag; its only insertion is _puzzleData.setVal(tag, newData) with newData = makePuzzleData(tag)",
+          "kind": "source",
+          "line": 1828,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/state/scene.cpp"
+        },
+        {
+          "claim": "the sink casts getPuzzleData(CellPhoneData::getTag()) = key MKTAG('C','E','L','L'); all 25 PuzzleData MKTAG tag constants in puzzledata.h are distinct, so the entry under 'CELL' can only hold a CellPhoneData",
+          "kind": "source",
+          "line": 296,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/ui/cellphonepopup.cpp"
+        }
+      ]
+    },
+    {
+      "id": "scummvm-0184-route-0003",
+      "allocated_type": "DrivingData",
+      "source_path": "engines/nancy/puzzledata.cpp",
+      "source_line": 771,
+      "path_evidence": "results/scummvm/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "DrivingData is allocated only for tag MKTAG('D','R','V','G') and stored under that key; the sink requests MKTAG('C','E','L','L'). Distinct tags plus the single tag-keyed insertion site make this route unreachable.",
+      "evidence": [
+        {
+          "claim": "makePuzzleData returns new DrivingData only in the case DrivingData::getTag() = MKTAG('D','R','V','G'); each case returns the class matching its own tag",
+          "kind": "source",
+          "line": 770,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/puzzledata.cpp"
+        },
+        {
+          "claim": "Scene::getPuzzleData stores allocations in _puzzleData keyed by the requested tag; its only insertion is _puzzleData.setVal(tag, newData) with newData = makePuzzleData(tag)",
+          "kind": "source",
+          "line": 1828,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/state/scene.cpp"
+        },
+        {
+          "claim": "the sink casts getPuzzleData(CellPhoneData::getTag()) = key MKTAG('C','E','L','L'); all PuzzleData MKTAG tag constants in puzzledata.h are distinct",
+          "kind": "source",
+          "line": 296,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/ui/cellphonepopup.cpp"
+        }
+      ]
+    },
+    {
+      "id": "scummvm-0184-route-0004",
+      "allocated_type": "WordFindPuzzleData",
+      "source_path": "engines/nancy/puzzledata.cpp",
+      "source_line": 773,
+      "path_evidence": "results/scummvm/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "WordFindPuzzleData is allocated only for tag MKTAG('W','F','N','D') and stored under that key; the sink requests MKTAG('C','E','L','L'). Distinct tags plus the single tag-keyed insertion site make this route unreachable.",
+      "evidence": [
+        {
+          "claim": "makePuzzleData returns new WordFindPuzzleData only in the case WordFindPuzzleData::getTag() = MKTAG('W','F','N','D'); each case returns the class matching its own tag",
+          "kind": "source",
+          "line": 772,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/puzzledata.cpp"
+        },
+        {
+          "claim": "Scene::getPuzzleData stores allocations in _puzzleData keyed by the requested tag; its only insertion is _puzzleData.setVal(tag, newData) with newData = makePuzzleData(tag)",
+          "kind": "source",
+          "line": 1828,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/state/scene.cpp"
+        },
+        {
+          "claim": "the sink casts getPuzzleData(CellPhoneData::getTag()) = key MKTAG('C','E','L','L'); all PuzzleData MKTAG tag constants in puzzledata.h are distinct",
+          "kind": "source",
+          "line": 296,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/ui/cellphonepopup.cpp"
+        }
+      ]
+    },
+    {
+      "id": "scummvm-0184-route-0005",
+      "allocated_type": "HangmanData",
+      "source_path": "engines/nancy/puzzledata.cpp",
+      "source_line": 775,
+      "path_evidence": "results/scummvm/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "HangmanData is allocated only for tag MKTAG('H','A','N','G') and stored under that key; the sink requests MKTAG('C','E','L','L'). Distinct tags plus the single tag-keyed insertion site make this route unreachable.",
+      "evidence": [
+        {
+          "claim": "makePuzzleData returns new HangmanData only in the case HangmanData::getTag() = MKTAG('H','A','N','G'); each case returns the class matching its own tag",
+          "kind": "source",
+          "line": 774,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/puzzledata.cpp"
+        },
+        {
+          "claim": "Scene::getPuzzleData stores allocations in _puzzleData keyed by the requested tag; its only insertion is _puzzleData.setVal(tag, newData) with newData = makePuzzleData(tag)",
+          "kind": "source",
+          "line": 1828,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/state/scene.cpp"
+        },
+        {
+          "claim": "the sink casts getPuzzleData(CellPhoneData::getTag()) = key MKTAG('C','E','L','L'); all PuzzleData MKTAG tag constants in puzzledata.h are distinct",
+          "kind": "source",
+          "line": 296,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/ui/cellphonepopup.cpp"
+        }
+      ]
+    },
+    {
+      "id": "scummvm-0184-route-0006",
+      "allocated_type": "DecoderData",
+      "source_path": "engines/nancy/puzzledata.cpp",
+      "source_line": 777,
+      "path_evidence": "results/scummvm/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "DecoderData is allocated only for tag MKTAG('D','C','D','R') and stored under that key; the sink requests MKTAG('C','E','L','L'). Distinct tags plus the single tag-keyed insertion site make this route unreachable.",
+      "evidence": [
+        {
+          "claim": "makePuzzleData returns new DecoderData only in the case DecoderData::getTag() = MKTAG('D','C','D','R'); each case returns the class matching its own tag",
+          "kind": "source",
+          "line": 776,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/puzzledata.cpp"
+        },
+        {
+          "claim": "Scene::getPuzzleData stores allocations in _puzzleData keyed by the requested tag; its only insertion is _puzzleData.setVal(tag, newData) with newData = makePuzzleData(tag)",
+          "kind": "source",
+          "line": 1828,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/state/scene.cpp"
+        },
+        {
+          "claim": "the sink casts getPuzzleData(CellPhoneData::getTag()) = key MKTAG('C','E','L','L'); all PuzzleData MKTAG tag constants in puzzledata.h are distinct",
+          "kind": "source",
+          "line": 296,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/ui/cellphonepopup.cpp"
+        }
+      ]
+    },
+    {
+      "id": "scummvm-0184-route-0007",
+      "allocated_type": "SliderPuzzleData",
+      "source_path": "engines/nancy/puzzledata.cpp",
+      "source_line": 779,
+      "path_evidence": "results/scummvm/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "SliderPuzzleData is allocated only for tag MKTAG('S','L','I','D') and stored under that key; the sink requests MKTAG('C','E','L','L'). Distinct tags plus the single tag-keyed insertion site make this route unreachable.",
+      "evidence": [
+        {
+          "claim": "makePuzzleData returns new SliderPuzzleData only in the case SliderPuzzleData::getTag() = MKTAG('S','L','I','D'); each case returns the class matching its own tag",
+          "kind": "source",
+          "line": 778,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/puzzledata.cpp"
+        },
+        {
+          "claim": "Scene::getPuzzleData stores allocations in _puzzleData keyed by the requested tag; its only insertion is _puzzleData.setVal(tag, newData) with newData = makePuzzleData(tag)",
+          "kind": "source",
+          "line": 1828,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/state/scene.cpp"
+        },
+        {
+          "claim": "the sink casts getPuzzleData(CellPhoneData::getTag()) = key MKTAG('C','E','L','L'); all PuzzleData MKTAG tag constants in puzzledata.h are distinct",
+          "kind": "source",
+          "line": 296,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/ui/cellphonepopup.cpp"
+        }
+      ]
+    },
+    {
+      "id": "scummvm-0184-route-0008",
+      "allocated_type": "RippedLetterPuzzleData",
+      "source_path": "engines/nancy/puzzledata.cpp",
+      "source_line": 781,
+      "path_evidence": "results/scummvm/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "RippedLetterPuzzleData is allocated only for tag MKTAG('R','I','P','L') and stored under that key; the sink requests MKTAG('C','E','L','L'). Distinct tags plus the single tag-keyed insertion site make this route unreachable.",
+      "evidence": [
+        {
+          "claim": "makePuzzleData returns new RippedLetterPuzzleData only in the case RippedLetterPuzzleData::getTag() = MKTAG('R','I','P','L'); each case returns the class matching its own tag",
+          "kind": "source",
+          "line": 780,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/puzzledata.cpp"
+        },
+        {
+          "claim": "Scene::getPuzzleData stores allocations in _puzzleData keyed by the requested tag; its only insertion is _puzzleData.setVal(tag, newData) with newData = makePuzzleData(tag)",
+          "kind": "source",
+          "line": 1828,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/state/scene.cpp"
+        },
+        {
+          "claim": "the sink casts getPuzzleData(CellPhoneData::getTag()) = key MKTAG('C','E','L','L'); all PuzzleData MKTAG tag constants in puzzledata.h are distinct",
+          "kind": "source",
+          "line": 296,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/ui/cellphonepopup.cpp"
+        }
+      ]
+    },
+    {
+      "id": "scummvm-0184-route-0009",
+      "allocated_type": "TowerPuzzleData",
+      "source_path": "engines/nancy/puzzledata.cpp",
+      "source_line": 783,
+      "path_evidence": "results/scummvm/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "TowerPuzzleData is allocated only for tag MKTAG('T','O','W','R') and stored under that key; the sink requests MKTAG('C','E','L','L'). Distinct tags plus the single tag-keyed insertion site make this route unreachable.",
+      "evidence": [
+        {
+          "claim": "makePuzzleData returns new TowerPuzzleData only in the case TowerPuzzleData::getTag() = MKTAG('T','O','W','R'); each case returns the class matching its own tag",
+          "kind": "source",
+          "line": 782,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/puzzledata.cpp"
+        },
+        {
+          "claim": "Scene::getPuzzleData stores allocations in _puzzleData keyed by the requested tag; its only insertion is _puzzleData.setVal(tag, newData) with newData = makePuzzleData(tag)",
+          "kind": "source",
+          "line": 1828,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/state/scene.cpp"
+        },
+        {
+          "claim": "the sink casts getPuzzleData(CellPhoneData::getTag()) = key MKTAG('C','E','L','L'); all PuzzleData MKTAG tag constants in puzzledata.h are distinct",
+          "kind": "source",
+          "line": 296,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/ui/cellphonepopup.cpp"
+        }
+      ]
+    },
+    {
+      "id": "scummvm-0184-route-0010",
+      "allocated_type": "RiddlePuzzleData",
+      "source_path": "engines/nancy/puzzledata.cpp",
+      "source_line": 785,
+      "path_evidence": "results/scummvm/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "RiddlePuzzleData is allocated only for tag MKTAG('R','I','D','L') and stored under that key; the sink requests MKTAG('C','E','L','L'). Distinct tags plus the single tag-keyed insertion site make this route unreachable.",
+      "evidence": [
+        {
+          "claim": "makePuzzleData returns new RiddlePuzzleData only in the case RiddlePuzzleData::getTag() = MKTAG('R','I','D','L'); each case returns the class matching its own tag",
+          "kind": "source",
+          "line": 784,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/puzzledata.cpp"
+        },
+        {
+          "claim": "Scene::getPuzzleData stores allocations in _puzzleData keyed by the requested tag; its only insertion is _puzzleData.setVal(tag, newData) with newData = makePuzzleData(tag)",
+          "kind": "source",
+          "line": 1828,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/state/scene.cpp"
+        },
+        {
+          "claim": "the sink casts getPuzzleData(CellPhoneData::getTag()) = key MKTAG('C','E','L','L'); all PuzzleData MKTAG tag constants in puzzledata.h are distinct",
+          "kind": "source",
+          "line": 296,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/ui/cellphonepopup.cpp"
+        }
+      ]
+    },
+    {
+      "id": "scummvm-0184-route-0011",
+      "allocated_type": "SoundEqualizerPuzzleData",
+      "source_path": "engines/nancy/puzzledata.cpp",
+      "source_line": 787,
+      "path_evidence": "results/scummvm/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "SoundEqualizerPuzzleData is allocated only for tag MKTAG('S','E','Q','L') and stored under that key; the sink requests MKTAG('C','E','L','L'). Distinct tags plus the single tag-keyed insertion site make this route unreachable.",
+      "evidence": [
+        {
+          "claim": "makePuzzleData returns new SoundEqualizerPuzzleData only in the case SoundEqualizerPuzzleData::getTag() = MKTAG('S','E','Q','L'); each case returns the class matching its own tag",
+          "kind": "source",
+          "line": 786,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/puzzledata.cpp"
+        },
+        {
+          "claim": "Scene::getPuzzleData stores allocations in _puzzleData keyed by the requested tag; its only insertion is _puzzleData.setVal(tag, newData) with newData = makePuzzleData(tag)",
+          "kind": "source",
+          "line": 1828,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/state/scene.cpp"
+        },
+        {
+          "claim": "the sink casts getPuzzleData(CellPhoneData::getTag()) = key MKTAG('C','E','L','L'); all PuzzleData MKTAG tag constants in puzzledata.h are distinct",
+          "kind": "source",
+          "line": 296,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/ui/cellphonepopup.cpp"
+        }
+      ]
+    },
+    {
+      "id": "scummvm-0184-route-0012",
+      "allocated_type": "AssemblyPuzzleData",
+      "source_path": "engines/nancy/puzzledata.cpp",
+      "source_line": 789,
+      "path_evidence": "results/scummvm/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "AssemblyPuzzleData is allocated only for tag MKTAG('A','S','M','B') and stored under that key; the sink requests MKTAG('C','E','L','L'). Distinct tags plus the single tag-keyed insertion site make this route unreachable.",
+      "evidence": [
+        {
+          "claim": "makePuzzleData returns new AssemblyPuzzleData only in the case AssemblyPuzzleData::getTag() = MKTAG('A','S','M','B'); each case returns the class matching its own tag",
+          "kind": "source",
+          "line": 788,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/puzzledata.cpp"
+        },
+        {
+          "claim": "Scene::getPuzzleData stores allocations in _puzzleData keyed by the requested tag; its only insertion is _puzzleData.setVal(tag, newData) with newData = makePuzzleData(tag)",
+          "kind": "source",
+          "line": 1828,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/state/scene.cpp"
+        },
+        {
+          "claim": "the sink casts getPuzzleData(CellPhoneData::getTag()) = key MKTAG('C','E','L','L'); all PuzzleData MKTAG tag constants in puzzledata.h are distinct",
+          "kind": "source",
+          "line": 296,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/ui/cellphonepopup.cpp"
+        }
+      ]
+    },
+    {
+      "id": "scummvm-0184-route-0013",
+      "allocated_type": "QuizPuzzleData",
+      "source_path": "engines/nancy/puzzledata.cpp",
+      "source_line": 791,
+      "path_evidence": "results/scummvm/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "QuizPuzzleData is allocated only for tag MKTAG('Q','U','I','Z') and stored under that key; the sink requests MKTAG('C','E','L','L'). Distinct tags plus the single tag-keyed insertion site make this route unreachable.",
+      "evidence": [
+        {
+          "claim": "makePuzzleData returns new QuizPuzzleData only in the case QuizPuzzleData::getTag() = MKTAG('Q','U','I','Z'); each case returns the class matching its own tag",
+          "kind": "source",
+          "line": 790,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/puzzledata.cpp"
+        },
+        {
+          "claim": "Scene::getPuzzleData stores allocations in _puzzleData keyed by the requested tag; its only insertion is _puzzleData.setVal(tag, newData) with newData = makePuzzleData(tag)",
+          "kind": "source",
+          "line": 1828,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/state/scene.cpp"
+        },
+        {
+          "claim": "the sink casts getPuzzleData(CellPhoneData::getTag()) = key MKTAG('C','E','L','L'); all PuzzleData MKTAG tag constants in puzzledata.h are distinct",
+          "kind": "source",
+          "line": 296,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/ui/cellphonepopup.cpp"
+        }
+      ]
+    },
+    {
+      "id": "scummvm-0184-route-0014",
+      "allocated_type": "BeadPuzzleData",
+      "source_path": "engines/nancy/puzzledata.cpp",
+      "source_line": 793,
+      "path_evidence": "results/scummvm/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "BeadPuzzleData is allocated only for tag MKTAG('B','E','A','D') and stored under that key; the sink requests MKTAG('C','E','L','L'). Distinct tags plus the single tag-keyed insertion site make this route unreachable.",
+      "evidence": [
+        {
+          "claim": "makePuzzleData returns new BeadPuzzleData only in the case BeadPuzzleData::getTag() = MKTAG('B','E','A','D'); each case returns the class matching its own tag",
+          "kind": "source",
+          "line": 792,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/puzzledata.cpp"
+        },
+        {
+          "claim": "Scene::getPuzzleData stores allocations in _puzzleData keyed by the requested tag; its only insertion is _puzzleData.setVal(tag, newData) with newData = makePuzzleData(tag)",
+          "kind": "source",
+          "line": 1828,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/state/scene.cpp"
+        },
+        {
+          "claim": "the sink casts getPuzzleData(CellPhoneData::getTag()) = key MKTAG('C','E','L','L'); all PuzzleData MKTAG tag constants in puzzledata.h are distinct",
+          "kind": "source",
+          "line": 296,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/ui/cellphonepopup.cpp"
+        }
+      ]
+    },
+    {
+      "id": "scummvm-0184-route-0015",
+      "allocated_type": "SortPuzzleData",
+      "source_path": "engines/nancy/puzzledata.cpp",
+      "source_line": 795,
+      "path_evidence": "results/scummvm/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "SortPuzzleData is allocated only for tag MKTAG('S','O','R','T') and stored under that key; the sink requests MKTAG('C','E','L','L'). Distinct tags plus the single tag-keyed insertion site make this route unreachable.",
+      "evidence": [
+        {
+          "claim": "makePuzzleData returns new SortPuzzleData only in the case SortPuzzleData::getTag() = MKTAG('S','O','R','T'); each case returns the class matching its own tag",
+          "kind": "source",
+          "line": 794,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/puzzledata.cpp"
+        },
+        {
+          "claim": "Scene::getPuzzleData stores allocations in _puzzleData keyed by the requested tag; its only insertion is _puzzleData.setVal(tag, newData) with newData = makePuzzleData(tag)",
+          "kind": "source",
+          "line": 1828,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/state/scene.cpp"
+        },
+        {
+          "claim": "the sink casts getPuzzleData(CellPhoneData::getTag()) = key MKTAG('C','E','L','L'); all PuzzleData MKTAG tag constants in puzzledata.h are distinct",
+          "kind": "source",
+          "line": 296,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/ui/cellphonepopup.cpp"
+        }
+      ]
+    },
+    {
+      "id": "scummvm-0184-route-0016",
+      "allocated_type": "MagnetMazePuzzleData",
+      "source_path": "engines/nancy/puzzledata.cpp",
+      "source_line": 797,
+      "path_evidence": "results/scummvm/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "MagnetMazePuzzleData is allocated only for tag MKTAG('M','M','A','Z') and stored under that key; the sink requests MKTAG('C','E','L','L'). Distinct tags plus the single tag-keyed insertion site make this route unreachable.",
+      "evidence": [
+        {
+          "claim": "makePuzzleData returns new MagnetMazePuzzleData only in the case MagnetMazePuzzleData::getTag() = MKTAG('M','M','A','Z'); each case returns the class matching its own tag",
+          "kind": "source",
+          "line": 796,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/puzzledata.cpp"
+        },
+        {
+          "claim": "Scene::getPuzzleData stores allocations in _puzzleData keyed by the requested tag; its only insertion is _puzzleData.setVal(tag, newData) with newData = makePuzzleData(tag)",
+          "kind": "source",
+          "line": 1828,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/state/scene.cpp"
+        },
+        {
+          "claim": "the sink casts getPuzzleData(CellPhoneData::getTag()) = key MKTAG('C','E','L','L'); all PuzzleData MKTAG tag constants in puzzledata.h are distinct",
+          "kind": "source",
+          "line": 296,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/ui/cellphonepopup.cpp"
+        }
+      ]
+    },
+    {
+      "id": "scummvm-0184-route-0017",
+      "allocated_type": "GridMapPuzzleData",
+      "source_path": "engines/nancy/puzzledata.cpp",
+      "source_line": 799,
+      "path_evidence": "results/scummvm/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "GridMapPuzzleData is allocated only for tag MKTAG('G','M','A','P') and stored under that key; the sink requests MKTAG('C','E','L','L'). Distinct tags plus the single tag-keyed insertion site make this route unreachable.",
+      "evidence": [
+        {
+          "claim": "makePuzzleData returns new GridMapPuzzleData only in the case GridMapPuzzleData::getTag() = MKTAG('G','M','A','P'); each case returns the class matching its own tag",
+          "kind": "source",
+          "line": 798,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/puzzledata.cpp"
+        },
+        {
+          "claim": "Scene::getPuzzleData stores allocations in _puzzleData keyed by the requested tag; its only insertion is _puzzleData.setVal(tag, newData) with newData = makePuzzleData(tag)",
+          "kind": "source",
+          "line": 1828,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/state/scene.cpp"
+        },
+        {
+          "claim": "the sink casts getPuzzleData(CellPhoneData::getTag()) = key MKTAG('C','E','L','L'); all PuzzleData MKTAG tag constants in puzzledata.h are distinct",
+          "kind": "source",
+          "line": 296,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/ui/cellphonepopup.cpp"
+        }
+      ]
+    },
+    {
+      "id": "scummvm-0184-route-0018",
+      "allocated_type": "JournalData",
+      "source_path": "engines/nancy/puzzledata.cpp",
+      "source_line": 801,
+      "path_evidence": "results/scummvm/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "JournalData is allocated only for tag MKTAG('J','O','U','R') and stored under that key; the sink requests MKTAG('C','E','L','L'). Distinct tags plus the single tag-keyed insertion site make this route unreachable.",
+      "evidence": [
+        {
+          "claim": "makePuzzleData returns new JournalData only in the case JournalData::getTag() = MKTAG('J','O','U','R'); each case returns the class matching its own tag",
+          "kind": "source",
+          "line": 800,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/puzzledata.cpp"
+        },
+        {
+          "claim": "Scene::getPuzzleData stores allocations in _puzzleData keyed by the requested tag; its only insertion is _puzzleData.setVal(tag, newData) with newData = makePuzzleData(tag)",
+          "kind": "source",
+          "line": 1828,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/state/scene.cpp"
+        },
+        {
+          "claim": "the sink casts getPuzzleData(CellPhoneData::getTag()) = key MKTAG('C','E','L','L'); all PuzzleData MKTAG tag constants in puzzledata.h are distinct",
+          "kind": "source",
+          "line": 296,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/ui/cellphonepopup.cpp"
+        }
+      ]
+    },
+    {
+      "id": "scummvm-0184-route-0019",
+      "allocated_type": "TableData",
+      "source_path": "engines/nancy/puzzledata.cpp",
+      "source_line": 803,
+      "path_evidence": "results/scummvm/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "TableData is allocated only for tag MKTAG('T','A','B','L') and stored under that key; the sink requests MKTAG('C','E','L','L'). Distinct tags plus the single tag-keyed insertion site make this route unreachable.",
+      "evidence": [
+        {
+          "claim": "makePuzzleData returns new TableData only in the case TableData::getTag() = MKTAG('T','A','B','L'); each case returns the class matching its own tag",
+          "kind": "source",
+          "line": 802,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/puzzledata.cpp"
+        },
+        {
+          "claim": "Scene::getPuzzleData stores allocations in _puzzleData keyed by the requested tag; its only insertion is _puzzleData.setVal(tag, newData) with newData = makePuzzleData(tag)",
+          "kind": "source",
+          "line": 1828,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/state/scene.cpp"
+        },
+        {
+          "claim": "the sink casts getPuzzleData(CellPhoneData::getTag()) = key MKTAG('C','E','L','L'); all PuzzleData MKTAG tag constants in puzzledata.h are distinct",
+          "kind": "source",
+          "line": 296,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/ui/cellphonepopup.cpp"
+        }
+      ]
+    },
+    {
+      "id": "scummvm-0184-route-0020",
+      "allocated_type": "CellPhonePictureData",
+      "source_path": "engines/nancy/puzzledata.cpp",
+      "source_line": 807,
+      "path_evidence": "results/scummvm/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "CellPhonePictureData is allocated only for tag MKTAG('C','P','I','C') and stored under that key; the sink requests MKTAG('C','E','L','L'). Distinct tags plus the single tag-keyed insertion site make this route unreachable.",
+      "evidence": [
+        {
+          "claim": "makePuzzleData returns new CellPhonePictureData only in the case CellPhonePictureData::getTag() = MKTAG('C','P','I','C'); each case returns the class matching its own tag",
+          "kind": "source",
+          "line": 806,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/puzzledata.cpp"
+        },
+        {
+          "claim": "Scene::getPuzzleData stores allocations in _puzzleData keyed by the requested tag; its only insertion is _puzzleData.setVal(tag, newData) with newData = makePuzzleData(tag)",
+          "kind": "source",
+          "line": 1828,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/state/scene.cpp"
+        },
+        {
+          "claim": "the sink casts getPuzzleData(CellPhoneData::getTag()) = key MKTAG('C','E','L','L'); all PuzzleData MKTAG tag constants in puzzledata.h are distinct, so CellPhonePictureData ('CPIC') can never be stored under 'CELL'",
+          "kind": "source",
+          "line": 296,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/ui/cellphonepopup.cpp"
+        }
+      ]
+    },
+    {
+      "id": "scummvm-0184-route-0021",
+      "allocated_type": "TimerData",
+      "source_path": "engines/nancy/puzzledata.cpp",
+      "source_line": 809,
+      "path_evidence": "results/scummvm/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "TimerData is allocated only for tag MKTAG('T','M','R','S') and stored under that key; the sink requests MKTAG('C','E','L','L'). Distinct tags plus the single tag-keyed insertion site make this route unreachable.",
+      "evidence": [
+        {
+          "claim": "makePuzzleData returns new TimerData only in the case TimerData::getTag() = MKTAG('T','M','R','S'); each case returns the class matching its own tag",
+          "kind": "source",
+          "line": 808,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/puzzledata.cpp"
+        },
+        {
+          "claim": "Scene::getPuzzleData stores allocations in _puzzleData keyed by the requested tag; its only insertion is _puzzleData.setVal(tag, newData) with newData = makePuzzleData(tag)",
+          "kind": "source",
+          "line": 1828,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/state/scene.cpp"
+        },
+        {
+          "claim": "the sink casts getPuzzleData(CellPhoneData::getTag()) = key MKTAG('C','E','L','L'); all PuzzleData MKTAG tag constants in puzzledata.h are distinct",
+          "kind": "source",
+          "line": 296,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/ui/cellphonepopup.cpp"
+        }
+      ]
+    },
+    {
+      "id": "scummvm-0184-route-0022",
+      "allocated_type": "UIResourceData",
+      "source_path": "engines/nancy/puzzledata.cpp",
+      "source_line": 811,
+      "path_evidence": "results/scummvm/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "UIResourceData is allocated only for tag MKTAG('U','R','E','S') and stored under that key; the sink requests MKTAG('C','E','L','L'). Distinct tags plus the single tag-keyed insertion site make this route unreachable.",
+      "evidence": [
+        {
+          "claim": "makePuzzleData returns new UIResourceData only in the case UIResourceData::getTag() = MKTAG('U','R','E','S'); each case returns the class matching its own tag",
+          "kind": "source",
+          "line": 810,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/puzzledata.cpp"
+        },
+        {
+          "claim": "Scene::getPuzzleData stores allocations in _puzzleData keyed by the requested tag; its only insertion is _puzzleData.setVal(tag, newData) with newData = makePuzzleData(tag)",
+          "kind": "source",
+          "line": 1828,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/state/scene.cpp"
+        },
+        {
+          "claim": "the sink casts getPuzzleData(CellPhoneData::getTag()) = key MKTAG('C','E','L','L'); all PuzzleData MKTAG tag constants in puzzledata.h are distinct",
+          "kind": "source",
+          "line": 296,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/ui/cellphonepopup.cpp"
+        }
+      ]
+    },
+    {
+      "id": "scummvm-0184-route-0023",
+      "allocated_type": "TaskbarData",
+      "source_path": "engines/nancy/puzzledata.cpp",
+      "source_line": 813,
+      "path_evidence": "results/scummvm/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "TaskbarData is allocated only for tag MKTAG('T','S','K','B') and stored under that key; the sink requests MKTAG('C','E','L','L'). Distinct tags plus the single tag-keyed insertion site make this route unreachable.",
+      "evidence": [
+        {
+          "claim": "makePuzzleData returns new TaskbarData only in the case TaskbarData::getTag() = MKTAG('T','S','K','B'); each case returns the class matching its own tag",
+          "kind": "source",
+          "line": 812,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/puzzledata.cpp"
+        },
+        {
+          "claim": "Scene::getPuzzleData stores allocations in _puzzleData keyed by the requested tag; its only insertion is _puzzleData.setVal(tag, newData) with newData = makePuzzleData(tag)",
+          "kind": "source",
+          "line": 1828,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/state/scene.cpp"
+        },
+        {
+          "claim": "the sink casts getPuzzleData(CellPhoneData::getTag()) = key MKTAG('C','E','L','L'); all PuzzleData MKTAG tag constants in puzzledata.h are distinct",
+          "kind": "source",
+          "line": 296,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/ui/cellphonepopup.cpp"
+        }
+      ]
+    },
+    {
+      "id": "scummvm-0184-route-0024",
+      "allocated_type": "PlayerCharacterData",
+      "source_path": "engines/nancy/puzzledata.cpp",
+      "source_line": 815,
+      "path_evidence": "results/scummvm/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "PlayerCharacterData is allocated only for tag MKTAG('P','C','H','R') and stored under that key; the sink requests MKTAG('C','E','L','L'). Distinct tags plus the single tag-keyed insertion site make this route unreachable.",
+      "evidence": [
+        {
+          "claim": "makePuzzleData returns new PlayerCharacterData only in the case PlayerCharacterData::getTag() = MKTAG('P','C','H','R'); each case returns the class matching its own tag",
+          "kind": "source",
+          "line": 814,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/puzzledata.cpp"
+        },
+        {
+          "claim": "Scene::getPuzzleData stores allocations in _puzzleData keyed by the requested tag; its only insertion is _puzzleData.setVal(tag, newData) with newData = makePuzzleData(tag)",
+          "kind": "source",
+          "line": 1828,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/state/scene.cpp"
+        },
+        {
+          "claim": "the sink casts getPuzzleData(CellPhoneData::getTag()) = key MKTAG('C','E','L','L'); all PuzzleData MKTAG tag constants in puzzledata.h are distinct",
+          "kind": "source",
+          "line": 296,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/ui/cellphonepopup.cpp"
+        }
+      ]
+    }
+  ],
+  "finished": true,
+  "candidate_label": "blocked",
+  "summary": "All 24 incompatible routes share one demonstrated invariant. Scene::getPuzzleData (state/scene.cpp:1824-1837) lazily creates puzzle data via makePuzzleData(tag) and stores it in _puzzleData keyed by the requested tag; this setVal at scene.cpp:1833 is the only insertion point in the engine (savegame load at scene.cpp:1647 also routes through getPuzzleData). makePuzzleData (puzzledata.cpp:764-815) returns each subclass only under its own getTag() case. The 25 MKTAG tag constants in puzzledata.h are all distinct (sort|uniq -d empty). The sink at cellphonepopup.cpp:296 requests CellPhoneData::getTag() = MKTAG('C','E','L','L'), so the map entry under 'CELL' can only ever hold the compatible CellPhoneData allocation (puzzledata.cpp:805) or be absent (nullptr, guarded at line 297). No incompatible allocation can reach the cast; no dynamic confirmation needed."
+}

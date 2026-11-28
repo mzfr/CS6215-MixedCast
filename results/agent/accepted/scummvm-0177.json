@@ -1,0 +1,998 @@
+{
+  "version": 1,
+  "candidate_id": "scummvm-0177",
+  "sink": {
+    "path": "engines/nancy/ui/camera.cpp",
+    "line": 121,
+    "target_type": "CellPhonePictureData"
+  },
+  "routes": [
+    {
+      "id": "scummvm-0177-route-0001",
+      "allocated_type": "BuildPuzzleData",
+      "source_path": "engines/nancy/puzzledata.cpp",
+      "source_line": 767,
+      "path_evidence": "results/scummvm/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Blocked by tag-keyed factory invariant: the sink requests map key CPIC; Scene::getPuzzleData (scene.cpp:1824-1838) only stores objects created by makePuzzleData(tag) under that key, and makePuzzleData's CPIC case (puzzledata.cpp:806-807) allocates only CellPhonePictureData. This BuildPuzzleData allocation (line 767) is returned only for tag BLD P and is stored under its own distinct tag, so it can never be returned to the cast at camera.cpp:121. Tags are unique fourccs (puzzledata.h).",
+      "evidence": [
+        {
+          "claim": "Sink camera.cpp:121 casts getPuzzleData(CellPhonePictureData::getTag()) to CellPhonePictureData*, i.e. it queries map key CPIC.",
+          "kind": "source",
+          "line": 121,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/ui/camera.cpp"
+        },
+        {
+          "claim": "Scene::getPuzzleData stores/returns PuzzleData in _puzzleData keyed by tag and creates entries solely via makePuzzleData(tag).",
+          "kind": "source",
+          "line": 1831,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/state/scene.cpp"
+        },
+        {
+          "claim": "makePuzzleData case CellPhonePictureData::getTag() (CPIC) only allocates CellPhonePictureData, never any other type.",
+          "kind": "source",
+          "line": 807,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/puzzledata.cpp"
+        },
+        {
+          "claim": "CPIC (MKTAG('C','P','I','C')) is a unique fourcc tag; no other PuzzleData subclass shares it, so no cross-tag storage is possible.",
+          "kind": "source",
+          "line": 313,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/puzzledata.h"
+        },
+        {
+          "claim": "The save/load synchronize path also obtains data only via getPuzzleData(tag), so a restored object under key CPIC is still created by makePuzzleData('CPIC') and is a CellPhonePictureData.",
+          "kind": "source",
+          "line": 1648,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/state/scene.cpp"
+        }
+      ]
+    },
+    {
+      "id": "scummvm-0177-route-0002",
+      "allocated_type": "MirrorLightData",
+      "source_path": "engines/nancy/puzzledata.cpp",
+      "source_line": 769,
+      "path_evidence": "results/scummvm/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Blocked by the tag-keyed factory invariant: MirrorLightData (puzzledata.cpp:769) is allocated only for its own unique tag and stored under that tag; the sink queries key CPIC, whose only possible stored object is a CellPhonePictureData created by makePuzzleData('CPIC'). The cast at camera.cpp:121 can never receive this allocation.",
+      "evidence": [
+        {
+          "claim": "Sink camera.cpp:121 casts getPuzzleData(CellPhonePictureData::getTag()) to CellPhonePictureData*, i.e. it queries map key CPIC.",
+          "kind": "source",
+          "line": 121,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/ui/camera.cpp"
+        },
+        {
+          "claim": "Scene::getPuzzleData stores/returns PuzzleData in _puzzleData keyed by tag and creates entries solely via makePuzzleData(tag).",
+          "kind": "source",
+          "line": 1831,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/state/scene.cpp"
+        },
+        {
+          "claim": "makePuzzleData case CellPhonePictureData::getTag() (CPIC) only allocates CellPhonePictureData, never any other type.",
+          "kind": "source",
+          "line": 807,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/puzzledata.cpp"
+        },
+        {
+          "claim": "CPIC (MKTAG('C','P','I','C')) is a unique fourcc tag; no other PuzzleData subclass shares it, so no cross-tag storage is possible.",
+          "kind": "source",
+          "line": 313,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/puzzledata.h"
+        },
+        {
+          "claim": "The save/load synchronize path also obtains data only via getPuzzleData(tag), so a restored object under key CPIC is still created by makePuzzleData('CPIC') and is a CellPhonePictureData.",
+          "kind": "source",
+          "line": 1648,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/state/scene.cpp"
+        }
+      ]
+    },
+    {
+      "id": "scummvm-0177-route-0003",
+      "allocated_type": "DrivingData",
+      "source_path": "engines/nancy/puzzledata.cpp",
+      "source_line": 771,
+      "path_evidence": "results/scummvm/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Blocked by the tag-keyed factory invariant: DrivingData (puzzledata.cpp:771) is allocated only for its own unique tag DRVG and stored under that tag; the sink queries key CPIC, whose only possible stored object is a CellPhonePictureData. This allocation can never reach the cast at camera.cpp:121.",
+      "evidence": [
+        {
+          "claim": "Sink camera.cpp:121 casts getPuzzleData(CellPhonePictureData::getTag()) to CellPhonePictureData*, i.e. it queries map key CPIC.",
+          "kind": "source",
+          "line": 121,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/ui/camera.cpp"
+        },
+        {
+          "claim": "Scene::getPuzzleData stores/returns PuzzleData in _puzzleData keyed by tag and creates entries solely via makePuzzleData(tag).",
+          "kind": "source",
+          "line": 1831,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/state/scene.cpp"
+        },
+        {
+          "claim": "makePuzzleData case CellPhonePictureData::getTag() (CPIC) only allocates CellPhonePictureData, never any other type.",
+          "kind": "source",
+          "line": 807,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/puzzledata.cpp"
+        },
+        {
+          "claim": "CPIC (MKTAG('C','P','I','C')) is a unique fourcc tag; no other PuzzleData subclass shares it, so no cross-tag storage is possible.",
+          "kind": "source",
+          "line": 313,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/puzzledata.h"
+        },
+        {
+          "claim": "The save/load synchronize path also obtains data only via getPuzzleData(tag), so a restored object under key CPIC is still created by makePuzzleData('CPIC') and is a CellPhonePictureData.",
+          "kind": "source",
+          "line": 1648,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/state/scene.cpp"
+        }
+      ]
+    },
+    {
+      "id": "scummvm-0177-route-0004",
+      "allocated_type": "WordFindPuzzleData",
+      "source_path": "engines/nancy/puzzledata.cpp",
+      "source_line": 773,
+      "path_evidence": "results/scummvm/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Blocked by the tag-keyed factory invariant: WordFindPuzzleData (puzzledata.cpp:773) is allocated only for its own unique tag WFND and stored under that tag; the sink queries key CPIC, whose only possible stored object is a CellPhonePictureData. This allocation can never reach the cast at camera.cpp:121.",
+      "evidence": [
+        {
+          "claim": "Sink camera.cpp:121 casts getPuzzleData(CellPhonePictureData::getTag()) to CellPhonePictureData*, i.e. it queries map key CPIC.",
+          "kind": "source",
+          "line": 121,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/ui/camera.cpp"
+        },
+        {
+          "claim": "Scene::getPuzzleData stores/returns PuzzleData in _puzzleData keyed by tag and creates entries solely via makePuzzleData(tag).",
+          "kind": "source",
+          "line": 1831,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/state/scene.cpp"
+        },
+        {
+          "claim": "makePuzzleData case CellPhonePictureData::getTag() (CPIC) only allocates CellPhonePictureData, never any other type.",
+          "kind": "source",
+          "line": 807,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/puzzledata.cpp"
+        },
+        {
+          "claim": "CPIC (MKTAG('C','P','I','C')) is a unique fourcc tag; no other PuzzleData subclass shares it, so no cross-tag storage is possible.",
+          "kind": "source",
+          "line": 313,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/puzzledata.h"
+        },
+        {
+          "claim": "The save/load synchronize path also obtains data only via getPuzzleData(tag), so a restored object under key CPIC is still created by makePuzzleData('CPIC') and is a CellPhonePictureData.",
+          "kind": "source",
+          "line": 1648,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/state/scene.cpp"
+        }
+      ]
+    },
+    {
+      "id": "scummvm-0177-route-0005",
+      "allocated_type": "HangmanData",
+      "source_path": "engines/nancy/puzzledata.cpp",
+      "source_line": 775,
+      "path_evidence": "results/scummvm/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Blocked by the tag-keyed factory invariant: HangmanData (puzzledata.cpp:775) is allocated only for its own unique tag HANG and stored under that tag; the sink queries key CPIC, whose only possible stored object is a CellPhonePictureData. This allocation can never reach the cast at camera.cpp:121.",
+      "evidence": [
+        {
+          "claim": "Sink camera.cpp:121 casts getPuzzleData(CellPhonePictureData::getTag()) to CellPhonePictureData*, i.e. it queries map key CPIC.",
+          "kind": "source",
+          "line": 121,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/ui/camera.cpp"
+        },
+        {
+          "claim": "Scene::getPuzzleData stores/returns PuzzleData in _puzzleData keyed by tag and creates entries solely via makePuzzleData(tag).",
+          "kind": "source",
+          "line": 1831,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/state/scene.cpp"
+        },
+        {
+          "claim": "makePuzzleData case CellPhonePictureData::getTag() (CPIC) only allocates CellPhonePictureData, never any other type.",
+          "kind": "source",
+          "line": 807,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/puzzledata.cpp"
+        },
+        {
+          "claim": "CPIC (MKTAG('C','P','I','C')) is a unique fourcc tag; no other PuzzleData subclass shares it, so no cross-tag storage is possible.",
+          "kind": "source",
+          "line": 313,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/puzzledata.h"
+        },
+        {
+          "claim": "The save/load synchronize path also obtains data only via getPuzzleData(tag), so a restored object under key CPIC is still created by makePuzzleData('CPIC') and is a CellPhonePictureData.",
+          "kind": "source",
+          "line": 1648,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/state/scene.cpp"
+        }
+      ]
+    },
+    {
+      "id": "scummvm-0177-route-0006",
+      "allocated_type": "DecoderData",
+      "source_path": "engines/nancy/puzzledata.cpp",
+      "source_line": 777,
+      "path_evidence": "results/scummvm/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Blocked by the tag-keyed factory invariant: DecoderData (puzzledata.cpp:777) is allocated only for its own unique tag DCDR and stored under that tag; the sink queries key CPIC, whose only possible stored object is a CellPhonePictureData. This allocation can never reach the cast at camera.cpp:121.",
+      "evidence": [
+        {
+          "claim": "Sink camera.cpp:121 casts getPuzzleData(CellPhonePictureData::getTag()) to CellPhonePictureData*, i.e. it queries map key CPIC.",
+          "kind": "source",
+          "line": 121,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/ui/camera.cpp"
+        },
+        {
+          "claim": "Scene::getPuzzleData stores/returns PuzzleData in _puzzleData keyed by tag and creates entries solely via makePuzzleData(tag).",
+          "kind": "source",
+          "line": 1831,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/state/scene.cpp"
+        },
+        {
+          "claim": "makePuzzleData case CellPhonePictureData::getTag() (CPIC) only allocates CellPhonePictureData, never any other type.",
+          "kind": "source",
+          "line": 807,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/puzzledata.cpp"
+        },
+        {
+          "claim": "CPIC (MKTAG('C','P','I','C')) is a unique fourcc tag; no other PuzzleData subclass shares it, so no cross-tag storage is possible.",
+          "kind": "source",
+          "line": 313,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/puzzledata.h"
+        },
+        {
+          "claim": "The save/load synchronize path also obtains data only via getPuzzleData(tag), so a restored object under key CPIC is still created by makePuzzleData('CPIC') and is a CellPhonePictureData.",
+          "kind": "source",
+          "line": 1648,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/state/scene.cpp"
+        }
+      ]
+    },
+    {
+      "id": "scummvm-0177-route-0007",
+      "allocated_type": "SliderPuzzleData",
+      "source_path": "engines/nancy/puzzledata.cpp",
+      "source_line": 779,
+      "path_evidence": "results/scummvm/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Blocked by the tag-keyed factory invariant: SliderPuzzleData (puzzledata.cpp:779) is allocated only for its own unique tag SLID and stored under that tag; the sink queries key CPIC, whose only possible stored object is a CellPhonePictureData. This allocation can never reach the cast at camera.cpp:121.",
+      "evidence": [
+        {
+          "claim": "Sink camera.cpp:121 casts getPuzzleData(CellPhonePictureData::getTag()) to CellPhonePictureData*, i.e. it queries map key CPIC.",
+          "kind": "source",
+          "line": 121,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/ui/camera.cpp"
+        },
+        {
+          "claim": "Scene::getPuzzleData stores/returns PuzzleData in _puzzleData keyed by tag and creates entries solely via makePuzzleData(tag).",
+          "kind": "source",
+          "line": 1831,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/state/scene.cpp"
+        },
+        {
+          "claim": "makePuzzleData case CellPhonePictureData::getTag() (CPIC) only allocates CellPhonePictureData, never any other type.",
+          "kind": "source",
+          "line": 807,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/puzzledata.cpp"
+        },
+        {
+          "claim": "CPIC (MKTAG('C','P','I','C')) is a unique fourcc tag; no other PuzzleData subclass shares it, so no cross-tag storage is possible.",
+          "kind": "source",
+          "line": 313,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/puzzledata.h"
+        },
+        {
+          "claim": "The save/load synchronize path also obtains data only via getPuzzleData(tag), so a restored object under key CPIC is still created by makePuzzleData('CPIC') and is a CellPhonePictureData.",
+          "kind": "source",
+          "line": 1648,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/state/scene.cpp"
+        }
+      ]
+    },
+    {
+      "id": "scummvm-0177-route-0008",
+      "allocated_type": "RippedLetterPuzzleData",
+      "source_path": "engines/nancy/puzzledata.cpp",
+      "source_line": 781,
+      "path_evidence": "results/scummvm/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Blocked by the tag-keyed factory invariant: RippedLetterPuzzleData (puzzledata.cpp:781) is allocated only for its own unique tag RIPL and stored under that tag; the sink queries key CPIC, whose only possible stored object is a CellPhonePictureData. This allocation can never reach the cast at camera.cpp:121.",
+      "evidence": [
+        {
+          "claim": "Sink camera.cpp:121 casts getPuzzleData(CellPhonePictureData::getTag()) to CellPhonePictureData*, i.e. it queries map key CPIC.",
+          "kind": "source",
+          "line": 121,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/ui/camera.cpp"
+        },
+        {
+          "claim": "Scene::getPuzzleData stores/returns PuzzleData in _puzzleData keyed by tag and creates entries solely via makePuzzleData(tag).",
+          "kind": "source",
+          "line": 1831,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/state/scene.cpp"
+        },
+        {
+          "claim": "makePuzzleData case CellPhonePictureData::getTag() (CPIC) only allocates CellPhonePictureData, never any other type.",
+          "kind": "source",
+          "line": 807,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/puzzledata.cpp"
+        },
+        {
+          "claim": "CPIC (MKTAG('C','P','I','C')) is a unique fourcc tag; no other PuzzleData subclass shares it, so no cross-tag storage is possible.",
+          "kind": "source",
+          "line": 313,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/puzzledata.h"
+        },
+        {
+          "claim": "The save/load synchronize path also obtains data only via getPuzzleData(tag), so a restored object under key CPIC is still created by makePuzzleData('CPIC') and is a CellPhonePictureData.",
+          "kind": "source",
+          "line": 1648,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/state/scene.cpp"
+        }
+      ]
+    },
+    {
+      "id": "scummvm-0177-route-0009",
+      "allocated_type": "TowerPuzzleData",
+      "source_path": "engines/nancy/puzzledata.cpp",
+      "source_line": 783,
+      "path_evidence": "results/scummvm/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Blocked by the tag-keyed factory invariant: TowerPuzzleData (puzzledata.cpp:783) is allocated only for its own unique tag TOWR and stored under that tag; the sink queries key CPIC, whose only possible stored object is a CellPhonePictureData. This allocation can never reach the cast at camera.cpp:121.",
+      "evidence": [
+        {
+          "claim": "Sink camera.cpp:121 casts getPuzzleData(CellPhonePictureData::getTag()) to CellPhonePictureData*, i.e. it queries map key CPIC.",
+          "kind": "source",
+          "line": 121,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/ui/camera.cpp"
+        },
+        {
+          "claim": "Scene::getPuzzleData stores/returns PuzzleData in _puzzleData keyed by tag and creates entries solely via makePuzzleData(tag).",
+          "kind": "source",
+          "line": 1831,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/state/scene.cpp"
+        },
+        {
+          "claim": "makePuzzleData case CellPhonePictureData::getTag() (CPIC) only allocates CellPhonePictureData, never any other type.",
+          "kind": "source",
+          "line": 807,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/puzzledata.cpp"
+        },
+        {
+          "claim": "CPIC (MKTAG('C','P','I','C')) is a unique fourcc tag; no other PuzzleData subclass shares it, so no cross-tag storage is possible.",
+          "kind": "source",
+          "line": 313,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/puzzledata.h"
+        },
+        {
+          "claim": "The save/load synchronize path also obtains data only via getPuzzleData(tag), so a restored object under key CPIC is still created by makePuzzleData('CPIC') and is a CellPhonePictureData.",
+          "kind": "source",
+          "line": 1648,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/state/scene.cpp"
+        }
+      ]
+    },
+    {
+      "id": "scummvm-0177-route-0010",
+      "allocated_type": "RiddlePuzzleData",
+      "source_path": "engines/nancy/puzzledata.cpp",
+      "source_line": 785,
+      "path_evidence": "results/scummvm/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Blocked by the tag-keyed factory invariant: RiddlePuzzleData (puzzledata.cpp:785) is allocated only for its own unique tag RIDL and stored under that tag; the sink queries key CPIC, whose only possible stored object is a CellPhonePictureData. This allocation can never reach the cast at camera.cpp:121.",
+      "evidence": [
+        {
+          "claim": "Sink camera.cpp:121 casts getPuzzleData(CellPhonePictureData::getTag()) to CellPhonePictureData*, i.e. it queries map key CPIC.",
+          "kind": "source",
+          "line": 121,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/ui/camera.cpp"
+        },
+        {
+          "claim": "Scene::getPuzzleData stores/returns PuzzleData in _puzzleData keyed by tag and creates entries solely via makePuzzleData(tag).",
+          "kind": "source",
+          "line": 1831,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/state/scene.cpp"
+        },
+        {
+          "claim": "makePuzzleData case CellPhonePictureData::getTag() (CPIC) only allocates CellPhonePictureData, never any other type.",
+          "kind": "source",
+          "line": 807,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/puzzledata.cpp"
+        },
+        {
+          "claim": "CPIC (MKTAG('C','P','I','C')) is a unique fourcc tag; no other PuzzleData subclass shares it, so no cross-tag storage is possible.",
+          "kind": "source",
+          "line": 313,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/puzzledata.h"
+        },
+        {
+          "claim": "The save/load synchronize path also obtains data only via getPuzzleData(tag), so a restored object under key CPIC is still created by makePuzzleData('CPIC') and is a CellPhonePictureData.",
+          "kind": "source",
+          "line": 1648,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/state/scene.cpp"
+        }
+      ]
+    },
+    {
+      "id": "scummvm-0177-route-0011",
+      "allocated_type": "SoundEqualizerPuzzleData",
+      "source_path": "engines/nancy/puzzledata.cpp",
+      "source_line": 787,
+      "path_evidence": "results/scummvm/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Blocked by the tag-keyed factory invariant: SoundEqualizerPuzzleData (puzzledata.cpp:787) is allocated only for its own unique tag SEQL and stored under that tag; the sink queries key CPIC, whose only possible stored object is a CellPhonePictureData. This allocation can never reach the cast at camera.cpp:121.",
+      "evidence": [
+        {
+          "claim": "Sink camera.cpp:121 casts getPuzzleData(CellPhonePictureData::getTag()) to CellPhonePictureData*, i.e. it queries map key CPIC.",
+          "kind": "source",
+          "line": 121,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/ui/camera.cpp"
+        },
+        {
+          "claim": "Scene::getPuzzleData stores/returns PuzzleData in _puzzleData keyed by tag and creates entries solely via makePuzzleData(tag).",
+          "kind": "source",
+          "line": 1831,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/state/scene.cpp"
+        },
+        {
+          "claim": "makePuzzleData case CellPhonePictureData::getTag() (CPIC) only allocates CellPhonePictureData, never any other type.",
+          "kind": "source",
+          "line": 807,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/puzzledata.cpp"
+        },
+        {
+          "claim": "CPIC (MKTAG('C','P','I','C')) is a unique fourcc tag; no other PuzzleData subclass shares it, so no cross-tag storage is possible.",
+          "kind": "source",
+          "line": 313,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/puzzledata.h"
+        },
+        {
+          "claim": "The save/load synchronize path also obtains data only via getPuzzleData(tag), so a restored object under key CPIC is still created by makePuzzleData('CPIC') and is a CellPhonePictureData.",
+          "kind": "source",
+          "line": 1648,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/state/scene.cpp"
+        }
+      ]
+    },
+    {
+      "id": "scummvm-0177-route-0012",
+      "allocated_type": "AssemblyPuzzleData",
+      "source_path": "engines/nancy/puzzledata.cpp",
+      "source_line": 789,
+      "path_evidence": "results/scummvm/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Blocked by the tag-keyed factory invariant: AssemblyPuzzleData (puzzledata.cpp:789) is allocated only for its own unique tag ASMB and stored under that tag; the sink queries key CPIC, whose only possible stored object is a CellPhonePictureData. This allocation can never reach the cast at camera.cpp:121.",
+      "evidence": [
+        {
+          "claim": "Sink camera.cpp:121 casts getPuzzleData(CellPhonePictureData::getTag()) to CellPhonePictureData*, i.e. it queries map key CPIC.",
+          "kind": "source",
+          "line": 121,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/ui/camera.cpp"
+        },
+        {
+          "claim": "Scene::getPuzzleData stores/returns PuzzleData in _puzzleData keyed by tag and creates entries solely via makePuzzleData(tag).",
+          "kind": "source",
+          "line": 1831,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/state/scene.cpp"
+        },
+        {
+          "claim": "makePuzzleData case CellPhonePictureData::getTag() (CPIC) only allocates CellPhonePictureData, never any other type.",
+          "kind": "source",
+          "line": 807,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/puzzledata.cpp"
+        },
+        {
+          "claim": "CPIC (MKTAG('C','P','I','C')) is a unique fourcc tag; no other PuzzleData subclass shares it, so no cross-tag storage is possible.",
+          "kind": "source",
+          "line": 313,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/puzzledata.h"
+        },
+        {
+          "claim": "The save/load synchronize path also obtains data only via getPuzzleData(tag), so a restored object under key CPIC is still created by makePuzzleData('CPIC') and is a CellPhonePictureData.",
+          "kind": "source",
+          "line": 1648,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/state/scene.cpp"
+        }
+      ]
+    },
+    {
+      "id": "scummvm-0177-route-0013",
+      "allocated_type": "QuizPuzzleData",
+      "source_path": "engines/nancy/puzzledata.cpp",
+      "source_line": 791,
+      "path_evidence": "results/scummvm/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Blocked by the tag-keyed factory invariant: QuizPuzzleData (puzzledata.cpp:791) is allocated only for its own unique tag QUIZ and stored under that tag; the sink queries key CPIC, whose only possible stored object is a CellPhonePictureData. This allocation can never reach the cast at camera.cpp:121.",
+      "evidence": [
+        {
+          "claim": "Sink camera.cpp:121 casts getPuzzleData(CellPhonePictureData::getTag()) to CellPhonePictureData*, i.e. it queries map key CPIC.",
+          "kind": "source",
+          "line": 121,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/ui/camera.cpp"
+        },
+        {
+          "claim": "Scene::getPuzzleData stores/returns PuzzleData in _puzzleData keyed by tag and creates entries solely via makePuzzleData(tag).",
+          "kind": "source",
+          "line": 1831,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/state/scene.cpp"
+        },
+        {
+          "claim": "makePuzzleData case CellPhonePictureData::getTag() (CPIC) only allocates CellPhonePictureData, never any other type.",
+          "kind": "source",
+          "line": 807,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/puzzledata.cpp"
+        },
+        {
+          "claim": "CPIC (MKTAG('C','P','I','C')) is a unique fourcc tag; no other PuzzleData subclass shares it, so no cross-tag storage is possible.",
+          "kind": "source",
+          "line": 313,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/puzzledata.h"
+        },
+        {
+          "claim": "The save/load synchronize path also obtains data only via getPuzzleData(tag), so a restored object under key CPIC is still created by makePuzzleData('CPIC') and is a CellPhonePictureData.",
+          "kind": "source",
+          "line": 1648,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/state/scene.cpp"
+        }
+      ]
+    },
+    {
+      "id": "scummvm-0177-route-0014",
+      "allocated_type": "BeadPuzzleData",
+      "source_path": "engines/nancy/puzzledata.cpp",
+      "source_line": 793,
+      "path_evidence": "results/scummvm/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Blocked by the tag-keyed factory invariant: BeadPuzzleData (puzzledata.cpp:793) is allocated only for its own unique tag BEAD and stored under that tag; the sink queries key CPIC, whose only possible stored object is a CellPhonePictureData. This allocation can never reach the cast at camera.cpp:121.",
+      "evidence": [
+        {
+          "claim": "Sink camera.cpp:121 casts getPuzzleData(CellPhonePictureData::getTag()) to CellPhonePictureData*, i.e. it queries map key CPIC.",
+          "kind": "source",
+          "line": 121,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/ui/camera.cpp"
+        },
+        {
+          "claim": "Scene::getPuzzleData stores/returns PuzzleData in _puzzleData keyed by tag and creates entries solely via makePuzzleData(tag).",
+          "kind": "source",
+          "line": 1831,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/state/scene.cpp"
+        },
+        {
+          "claim": "makePuzzleData case CellPhonePictureData::getTag() (CPIC) only allocates CellPhonePictureData, never any other type.",
+          "kind": "source",
+          "line": 807,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/puzzledata.cpp"
+        },
+        {
+          "claim": "CPIC (MKTAG('C','P','I','C')) is a unique fourcc tag; no other PuzzleData subclass shares it, so no cross-tag storage is possible.",
+          "kind": "source",
+          "line": 313,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/puzzledata.h"
+        },
+        {
+          "claim": "The save/load synchronize path also obtains data only via getPuzzleData(tag), so a restored object under key CPIC is still created by makePuzzleData('CPIC') and is a CellPhonePictureData.",
+          "kind": "source",
+          "line": 1648,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/state/scene.cpp"
+        }
+      ]
+    },
+    {
+      "id": "scummvm-0177-route-0015",
+      "allocated_type": "SortPuzzleData",
+      "source_path": "engines/nancy/puzzledata.cpp",
+      "source_line": 795,
+      "path_evidence": "results/scummvm/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Blocked by the tag-keyed factory invariant: SortPuzzleData (puzzledata.cpp:795) is allocated only for its own unique tag SORT and stored under that tag; the sink queries key CPIC, whose only possible stored object is a CellPhonePictureData. This allocation can never reach the cast at camera.cpp:121.",
+      "evidence": [
+        {
+          "claim": "Sink camera.cpp:121 casts getPuzzleData(CellPhonePictureData::getTag()) to CellPhonePictureData*, i.e. it queries map key CPIC.",
+          "kind": "source",
+          "line": 121,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/ui/camera.cpp"
+        },
+        {
+          "claim": "Scene::getPuzzleData stores/returns PuzzleData in _puzzleData keyed by tag and creates entries solely via makePuzzleData(tag).",
+          "kind": "source",
+          "line": 1831,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/state/scene.cpp"
+        },
+        {
+          "claim": "makePuzzleData case CellPhonePictureData::getTag() (CPIC) only allocates CellPhonePictureData, never any other type.",
+          "kind": "source",
+          "line": 807,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/puzzledata.cpp"
+        },
+        {
+          "claim": "CPIC (MKTAG('C','P','I','C')) is a unique fourcc tag; no other PuzzleData subclass shares it, so no cross-tag storage is possible.",
+          "kind": "source",
+          "line": 313,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/puzzledata.h"
+        },
+        {
+          "claim": "The save/load synchronize path also obtains data only via getPuzzleData(tag), so a restored object under key CPIC is still created by makePuzzleData('CPIC') and is a CellPhonePictureData.",
+          "kind": "source",
+          "line": 1648,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/state/scene.cpp"
+        }
+      ]
+    },
+    {
+      "id": "scummvm-0177-route-0016",
+      "allocated_type": "MagnetMazePuzzleData",
+      "source_path": "engines/nancy/puzzledata.cpp",
+      "source_line": 797,
+      "path_evidence": "results/scummvm/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Blocked by the tag-keyed factory invariant: MagnetMazePuzzleData (puzzledata.cpp:797) is allocated only for its own unique tag MMAZ and stored under that tag; the sink queries key CPIC, whose only possible stored object is a CellPhonePictureData. This allocation can never reach the cast at camera.cpp:121.",
+      "evidence": [
+        {
+          "claim": "Sink camera.cpp:121 casts getPuzzleData(CellPhonePictureData::getTag()) to CellPhonePictureData*, i.e. it queries map key CPIC.",
+          "kind": "source",
+          "line": 121,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/ui/camera.cpp"
+        },
+        {
+          "claim": "Scene::getPuzzleData stores/returns PuzzleData in _puzzleData keyed by tag and creates entries solely via makePuzzleData(tag).",
+          "kind": "source",
+          "line": 1831,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/state/scene.cpp"
+        },
+        {
+          "claim": "makePuzzleData case CellPhonePictureData::getTag() (CPIC) only allocates CellPhonePictureData, never any other type.",
+          "kind": "source",
+          "line": 807,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/puzzledata.cpp"
+        },
+        {
+          "claim": "CPIC (MKTAG('C','P','I','C')) is a unique fourcc tag; no other PuzzleData subclass shares it, so no cross-tag storage is possible.",
+          "kind": "source",
+          "line": 313,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/puzzledata.h"
+        },
+        {
+          "claim": "The save/load synchronize path also obtains data only via getPuzzleData(tag), so a restored object under key CPIC is still created by makePuzzleData('CPIC') and is a CellPhonePictureData.",
+          "kind": "source",
+          "line": 1648,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/state/scene.cpp"
+        }
+      ]
+    },
+    {
+      "id": "scummvm-0177-route-0017",
+      "allocated_type": "GridMapPuzzleData",
+      "source_path": "engines/nancy/puzzledata.cpp",
+      "source_line": 799,
+      "path_evidence": "results/scummvm/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Blocked by the tag-keyed factory invariant: GridMapPuzzleData (puzzledata.cpp:799) is allocated only for its own unique tag GMAP and stored under that tag; the sink queries key CPIC, whose only possible stored object is a CellPhonePictureData. This allocation can never reach the cast at camera.cpp:121.",
+      "evidence": [
+        {
+          "claim": "Sink camera.cpp:121 casts getPuzzleData(CellPhonePictureData::getTag()) to CellPhonePictureData*, i.e. it queries map key CPIC.",
+          "kind": "source",
+          "line": 121,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/ui/camera.cpp"
+        },
+        {
+          "claim": "Scene::getPuzzleData stores/returns PuzzleData in _puzzleData keyed by tag and creates entries solely via makePuzzleData(tag).",
+          "kind": "source",
+          "line": 1831,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/state/scene.cpp"
+        },
+        {
+          "claim": "makePuzzleData case CellPhonePictureData::getTag() (CPIC) only allocates CellPhonePictureData, never any other type.",
+          "kind": "source",
+          "line": 807,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/puzzledata.cpp"
+        },
+        {
+          "claim": "CPIC (MKTAG('C','P','I','C')) is a unique fourcc tag; no other PuzzleData subclass shares it, so no cross-tag storage is possible.",
+          "kind": "source",
+          "line": 313,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/puzzledata.h"
+        },
+        {
+          "claim": "The save/load synchronize path also obtains data only via getPuzzleData(tag), so a restored object under key CPIC is still created by makePuzzleData('CPIC') and is a CellPhonePictureData.",
+          "kind": "source",
+          "line": 1648,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/state/scene.cpp"
+        }
+      ]
+    },
+    {
+      "id": "scummvm-0177-route-0018",
+      "allocated_type": "JournalData",
+      "source_path": "engines/nancy/puzzledata.cpp",
+      "source_line": 801,
+      "path_evidence": "results/scummvm/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Blocked by the tag-keyed factory invariant: JournalData (puzzledata.cpp:801) is allocated only for its own unique tag JOUR and stored under that tag; the sink queries key CPIC, whose only possible stored object is a CellPhonePictureData. This allocation can never reach the cast at camera.cpp:121.",
+      "evidence": [
+        {
+          "claim": "Sink camera.cpp:121 casts getPuzzleData(CellPhonePictureData::getTag()) to CellPhonePictureData*, i.e. it queries map key CPIC.",
+          "kind": "source",
+          "line": 121,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/ui/camera.cpp"
+        },
+        {
+          "claim": "Scene::getPuzzleData stores/returns PuzzleData in _puzzleData keyed by tag and creates entries solely via makePuzzleData(tag).",
+          "kind": "source",
+          "line": 1831,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/state/scene.cpp"
+        },
+        {
+          "claim": "makePuzzleData case CellPhonePictureData::getTag() (CPIC) only allocates CellPhonePictureData, never any other type.",
+          "kind": "source",
+          "line": 807,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/puzzledata.cpp"
+        },
+        {
+          "claim": "CPIC (MKTAG('C','P','I','C')) is a unique fourcc tag; no other PuzzleData subclass shares it, so no cross-tag storage is possible.",
+          "kind": "source",
+          "line": 313,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/puzzledata.h"
+        },
+        {
+          "claim": "The save/load synchronize path also obtains data only via getPuzzleData(tag), so a restored object under key CPIC is still created by makePuzzleData('CPIC') and is a CellPhonePictureData.",
+          "kind": "source",
+          "line": 1648,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/state/scene.cpp"
+        }
+      ]
+    },
+    {
+      "id": "scummvm-0177-route-0019",
+      "allocated_type": "TableData",
+      "source_path": "engines/nancy/puzzledata.cpp",
+      "source_line": 803,
+      "path_evidence": "results/scummvm/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Blocked by the tag-keyed factory invariant: TableData (puzzledata.cpp:803) is allocated only for its own unique tag TABL and stored under that tag; the sink queries key CPIC, whose only possible stored object is a CellPhonePictureData. This allocation can never reach the cast at camera.cpp:121.",
+      "evidence": [
+        {
+          "claim": "Sink camera.cpp:121 casts getPuzzleData(CellPhonePictureData::getTag()) to CellPhonePictureData*, i.e. it queries map key CPIC.",
+          "kind": "source",
+          "line": 121,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/ui/camera.cpp"
+        },
+        {
+          "claim": "Scene::getPuzzleData stores/returns PuzzleData in _puzzleData keyed by tag and creates entries solely via makePuzzleData(tag).",
+          "kind": "source",
+          "line": 1831,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/state/scene.cpp"
+        },
+        {
+          "claim": "makePuzzleData case CellPhonePictureData::getTag() (CPIC) only allocates CellPhonePictureData, never any other type.",
+          "kind": "source",
+          "line": 807,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/puzzledata.cpp"
+        },
+        {
+          "claim": "CPIC (MKTAG('C','P','I','C')) is a unique fourcc tag; no other PuzzleData subclass shares it, so no cross-tag storage is possible.",
+          "kind": "source",
+          "line": 313,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/puzzledata.h"
+        },
+        {
+          "claim": "The save/load synchronize path also obtains data only via getPuzzleData(tag), so a restored object under key CPIC is still created by makePuzzleData('CPIC') and is a CellPhonePictureData.",
+          "kind": "source",
+          "line": 1648,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/state/scene.cpp"
+        }
+      ]
+    },
+    {
+      "id": "scummvm-0177-route-0020",
+      "allocated_type": "CellPhoneData",
+      "source_path": "engines/nancy/puzzledata.cpp",
+      "source_line": 805,
+      "path_evidence": "results/scummvm/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Blocked by the tag-keyed factory invariant: CellPhoneData (puzzledata.cpp:805) is allocated only for its own unique tag CELL and stored under that tag; the sink queries key CPIC, whose only possible stored object is a CellPhonePictureData. This allocation can never reach the cast at camera.cpp:121.",
+      "evidence": [
+        {
+          "claim": "Sink camera.cpp:121 casts getPuzzleData(CellPhonePictureData::getTag()) to CellPhonePictureData*, i.e. it queries map key CPIC.",
+          "kind": "source",
+          "line": 121,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/ui/camera.cpp"
+        },
+        {
+          "claim": "Scene::getPuzzleData stores/returns PuzzleData in _puzzleData keyed by tag and creates entries solely via makePuzzleData(tag).",
+          "kind": "source",
+          "line": 1831,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/state/scene.cpp"
+        },
+        {
+          "claim": "makePuzzleData case CellPhonePictureData::getTag() (CPIC) only allocates CellPhonePictureData, never any other type.",
+          "kind": "source",
+          "line": 807,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/puzzledata.cpp"
+        },
+        {
+          "claim": "CPIC (MKTAG('C','P','I','C')) is a unique fourcc tag; no other PuzzleData subclass shares it, so no cross-tag storage is possible.",
+          "kind": "source",
+          "line": 313,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/puzzledata.h"
+        },
+        {
+          "claim": "The save/load synchronize path also obtains data only via getPuzzleData(tag), so a restored object under key CPIC is still created by makePuzzleData('CPIC') and is a CellPhonePictureData.",
+          "kind": "source",
+          "line": 1648,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/state/scene.cpp"
+        }
+      ]
+    },
+    {
+      "id": "scummvm-0177-route-0021",
+      "allocated_type": "TimerData",
+      "source_path": "engines/nancy/puzzledata.cpp",
+      "source_line": 809,
+      "path_evidence": "results/scummvm/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Blocked by the tag-keyed factory invariant: TimerData (puzzledata.cpp:809) is allocated only for its own unique tag TMRS and stored under that tag; the sink queries key CPIC, whose only possible stored object is a CellPhonePictureData. This allocation can never reach the cast at camera.cpp:121.",
+      "evidence": [
+        {
+          "claim": "Sink camera.cpp:121 casts getPuzzleData(CellPhonePictureData::getTag()) to CellPhonePictureData*, i.e. it queries map key CPIC.",
+          "kind": "source",
+          "line": 121,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/ui/camera.cpp"
+        },
+        {
+          "claim": "Scene::getPuzzleData stores/returns PuzzleData in _puzzleData keyed by tag and creates entries solely via makePuzzleData(tag).",
+          "kind": "source",
+          "line": 1831,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/state/scene.cpp"
+        },
+        {
+          "claim": "makePuzzleData case CellPhonePictureData::getTag() (CPIC) only allocates CellPhonePictureData, never any other type.",
+          "kind": "source",
+          "line": 807,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/puzzledata.cpp"
+        },
+        {
+          "claim": "CPIC (MKTAG('C','P','I','C')) is a unique fourcc tag; no other PuzzleData subclass shares it, so no cross-tag storage is possible.",
+          "kind": "source",
+          "line": 313,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/puzzledata.h"
+        },
+        {
+          "claim": "The save/load synchronize path also obtains data only via getPuzzleData(tag), so a restored object under key CPIC is still created by makePuzzleData('CPIC') and is a CellPhonePictureData.",
+          "kind": "source",
+          "line": 1648,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/state/scene.cpp"
+        }
+      ]
+    },
+    {
+      "id": "scummvm-0177-route-0022",
+      "allocated_type": "UIResourceData",
+      "source_path": "engines/nancy/puzzledata.cpp",
+      "source_line": 811,
+      "path_evidence": "results/scummvm/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Blocked by the tag-keyed factory invariant: UIResourceData (puzzledata.cpp:811) is allocated only for its own unique tag URES and stored under that tag; the sink queries key CPIC, whose only possible stored object is a CellPhonePictureData. This allocation can never reach the cast at camera.cpp:121.",
+      "evidence": [
+        {
+          "claim": "Sink camera.cpp:121 casts getPuzzleData(CellPhonePictureData::getTag()) to CellPhonePictureData*, i.e. it queries map key CPIC.",
+          "kind": "source",
+          "line": 121,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/ui/camera.cpp"
+        },
+        {
+          "claim": "Scene::getPuzzleData stores/returns PuzzleData in _puzzleData keyed by tag and creates entries solely via makePuzzleData(tag).",
+          "kind": "source",
+          "line": 1831,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/state/scene.cpp"
+        },
+        {
+          "claim": "makePuzzleData case CellPhonePictureData::getTag() (CPIC) only allocates CellPhonePictureData, never any other type.",
+          "kind": "source",
+          "line": 807,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/puzzledata.cpp"
+        },
+        {
+          "claim": "CPIC (MKTAG('C','P','I','C')) is a unique fourcc tag; no other PuzzleData subclass shares it, so no cross-tag storage is possible.",
+          "kind": "source",
+          "line": 313,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/puzzledata.h"
+        },
+        {
+          "claim": "The save/load synchronize path also obtains data only via getPuzzleData(tag), so a restored object under key CPIC is still created by makePuzzleData('CPIC') and is a CellPhonePictureData.",
+          "kind": "source",
+          "line": 1648,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/state/scene.cpp"
+        }
+      ]
+    },
+    {
+      "id": "scummvm-0177-route-0023",
+      "allocated_type": "TaskbarData",
+      "source_path": "engines/nancy/puzzledata.cpp",
+      "source_line": 813,
+      "path_evidence": "results/scummvm/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Blocked by the tag-keyed factory invariant: TaskbarData (puzzledata.cpp:813) is allocated only for its own unique tag TSKB and stored under that tag; the sink queries key CPIC, whose only possible stored object is a CellPhonePictureData. This allocation can never reach the cast at camera.cpp:121.",
+      "evidence": [
+        {
+          "claim": "Sink camera.cpp:121 casts getPuzzleData(CellPhonePictureData::getTag()) to CellPhonePictureData*, i.e. it queries map key CPIC.",
+          "kind": "source",
+          "line": 121,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/ui/camera.cpp"
+        },
+        {
+          "claim": "Scene::getPuzzleData stores/returns PuzzleData in _puzzleData keyed by tag and creates entries solely via makePuzzleData(tag).",
+          "kind": "source",
+          "line": 1831,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/state/scene.cpp"
+        },
+        {
+          "claim": "makePuzzleData case CellPhonePictureData::getTag() (CPIC) only allocates CellPhonePictureData, never any other type.",
+          "kind": "source",
+          "line": 807,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/puzzledata.cpp"
+        },
+        {
+          "claim": "CPIC (MKTAG('C','P','I','C')) is a unique fourcc tag; no other PuzzleData subclass shares it, so no cross-tag storage is possible.",
+          "kind": "source",
+          "line": 313,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/puzzledata.h"
+        },
+        {
+          "claim": "The save/load synchronize path also obtains data only via getPuzzleData(tag), so a restored object under key CPIC is still created by makePuzzleData('CPIC') and is a CellPhonePictureData.",
+          "kind": "source",
+          "line": 1648,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/state/scene.cpp"
+        }
+      ]
+    },
+    {
+      "id": "scummvm-0177-route-0024",
+      "allocated_type": "PlayerCharacterData",
+      "source_path": "engines/nancy/puzzledata.cpp",
+      "source_line": 815,
+      "path_evidence": "results/scummvm/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Blocked by the tag-keyed factory invariant: PlayerCharacterData (puzzledata.cpp:815) is allocated only for its own unique tag PCHR and stored under that tag; the sink queries key CPIC, whose only possible stored object is a CellPhonePictureData. This allocation can never reach the cast at camera.cpp:121.",
+      "evidence": [
+        {
+          "claim": "Sink camera.cpp:121 casts getPuzzleData(CellPhonePictureData::getTag()) to CellPhonePictureData*, i.e. it queries map key CPIC.",
+          "kind": "source",
+          "line": 121,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/ui/camera.cpp"
+        },
+        {
+          "claim": "Scene::getPuzzleData stores/returns PuzzleData in _puzzleData keyed by tag and creates entries solely via makePuzzleData(tag).",
+          "kind": "source",
+          "line": 1831,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/state/scene.cpp"
+        },
+        {
+          "claim": "makePuzzleData case CellPhonePictureData::getTag() (CPIC) only allocates CellPhonePictureData, never any other type.",
+          "kind": "source",
+          "line": 807,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/puzzledata.cpp"
+        },
+        {
+          "claim": "CPIC (MKTAG('C','P','I','C')) is a unique fourcc tag; no other PuzzleData subclass shares it, so no cross-tag storage is possible.",
+          "kind": "source",
+          "line": 313,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/puzzledata.h"
+        },
+        {
+          "claim": "The save/load synchronize path also obtains data only via getPuzzleData(tag), so a restored object under key CPIC is still created by makePuzzleData('CPIC') and is a CellPhonePictureData.",
+          "kind": "source",
+          "line": 1648,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/state/scene.cpp"
+        }
+      ]
+    }
+  ],
+  "finished": true,
+  "candidate_label": "blocked",
+  "summary": "All 24 incompatible routes blocked by one demonstrated invariant: Scene::getPuzzleData (engines/nancy/state/scene.cpp:1824-1838) stores PuzzleData in _puzzleData keyed by tag and creates entries solely via makePuzzleData(tag); the sink at engines/nancy/ui/camera.cpp:121 queries key CPIC (CellPhonePictureData::getTag(), unique fourcc per puzzledata.h:313), and makePuzzleData's CPIC case (puzzledata.cpp:806-807) allocates only CellPhonePictureData. Each incompatible allocation (BuildPuzzleData .. PlayerCharacterData, puzzledata.cpp:767-815) is created only for its own distinct tag and stored under that tag, so it can never be returned to the cast at camera.cpp:121. The save/load synchronize path (scene.cpp:1648) also obtains objects only via getPuzzleData(tag), preserving the invariant; even an attacker-controlled tag in a save yields an object whose type matches that tag. CodeQL's compatible-source suppression was correct and no incompatible execution exists; no runtime confirmation needed."
+}

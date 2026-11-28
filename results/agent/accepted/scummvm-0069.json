@@ -1,0 +1,43 @@
+{
+  "version": 1,
+  "candidate_id": "scummvm-0069",
+  "sink": {
+    "path": "engines/hpl1/engine/impl/MeshLoaderColladaLoader.cpp",
+    "line": 766,
+    "target_type": "TiXmlElement"
+  },
+  "routes": [
+    {
+      "id": "scummvm-0069-route-0001",
+      "allocated_type": "TiXmlText",
+      "source_path": "engines/hpl1/engine/impl/tinyXML/tinyxml.cpp",
+      "source_line": 1074,
+      "path_evidence": "results/scummvm/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "The only path from the incompatible TiXmlText allocation to the sink runs through the virtual Clone() call inside TiXmlNode::InsertEndChild (tinyxml.cpp:151). The CreateXMLChild macro at MeshLoaderColladaLoader.cpp:286 always passes a prvalue TiXmlElement(name) to InsertEndChild, so virtual dispatch of Clone() resolves to TiXmlElement::Clone (tinyxml.cpp:654-661), which allocates only TiXmlElement. TiXmlText::Clone (tinyxml.cpp:1072-1080) can never be reached from this sink because no TiXmlText is ever passed to InsertEndChild at line 766. The demonstrated invariant (argument type of the sole call site) blocks the route.",
+      "evidence": [
+        {
+          "claim": "CreateXMLChild expands to InsertEndChild(TiXmlElement(name)), so the argument passed at the sink is always a newly constructed TiXmlElement, never a TiXmlText.",
+          "kind": "source",
+          "line": 286,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/hpl1/engine/impl/MeshLoaderColladaLoader.cpp"
+        },
+        {
+          "claim": "InsertEndChild obtains the returned node solely via virtual addThis.Clone(); with addThis dynamically a TiXmlElement, dispatch resolves to TiXmlElement::Clone.",
+          "kind": "source",
+          "line": 151,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/hpl1/engine/impl/tinyXML/tinyxml.cpp"
+        },
+        {
+          "claim": "TiXmlElement::Clone allocates exactly new TiXmlElement(Value()), so the object returned by InsertEndChild and cast to TiXmlElement* is always a TiXmlElement.",
+          "kind": "source",
+          "line": 655,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/hpl1/engine/impl/tinyXML/tinyxml.cpp"
+        }
+      ]
+    }
+  ],
+  "finished": true,
+  "candidate_label": "blocked",
+  "summary": "Single incompatible route blocked: the sink at MeshLoaderColladaLoader.cpp:766 uses CreateXMLChild, whose macro (line 286) always passes a prvalue TiXmlElement to TiXmlNode::InsertEndChild; the returned node comes solely from the virtual addThis.Clone() (tinyxml.cpp:151), which with a dynamic TiXmlElement argument dispatches to TiXmlElement::Clone (tinyxml.cpp:654-661) allocating only TiXmlElement. TiXmlText::Clone (tinyxml.cpp:1072-1080) is unreachable from this sink, so the cast to TiXmlElement* can never receive a TiXmlText."
+}

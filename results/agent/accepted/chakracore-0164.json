@@ -1,0 +1,183 @@
+{
+  "version": 1,
+  "candidate_id": "chakracore-0164",
+  "sink": {
+    "path": "lib/Runtime/Types/DynamicObject.cpp",
+    "line": 1050,
+    "target_type": "DynamicObject"
+  },
+  "routes": [
+    {
+      "id": "chakracore-0164-route-0001",
+      "allocated_type": "CompoundString",
+      "source_path": "lib/Runtime/Library/CompoundString.cpp",
+      "source_line": 547,
+      "path_evidence": "results/chakracore/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Blocked by typeId dispatch: the sink DynamicObject::BoxStackInstance (DynamicObject.cpp:1050) is reached only via JavascriptOperators::BoxStackInstance case TypeIds_Object (JavascriptOperators.cpp:10391). CompoundString is a JavascriptString subtype whose dynamic TypeId is TypeIds_String, so it takes the default case (line 10411) and is returned uncast. Additionally, the early return at line 10379 means only stack-allocated instances are boxed, and CompoundString.cpp:547 allocates on the recycler heap. The incompatible allocation can never be the argument to the DynamicObject cast.",
+      "evidence": [
+        {
+          "claim": "JavascriptOperators::BoxStackInstance dispatches to DynamicObject::BoxStackInstance only for TypeIds_Object; all other typeIds fall to the default case which returns the instance unchanged",
+          "kind": "source",
+          "line": 10391,
+          "path": "sources/ChakraCore-codeql-2024/lib/Runtime/Language/JavascriptOperators.cpp"
+        },
+        {
+          "claim": "default case of the BoxStackInstance typeId switch returns instance without any DynamicObject cast",
+          "kind": "source",
+          "line": 10411,
+          "path": "sources/ChakraCore-codeql-2024/lib/Runtime/Language/JavascriptOperators.cpp"
+        },
+        {
+          "claim": "CompoundString is sealed and derives from LiteralString (a JavascriptString subtype), so its dynamic TypeId is a string TypeId (TypeIds_String = 7), never TypeIds_Object",
+          "kind": "source",
+          "line": 98,
+          "path": "sources/ChakraCore-codeql-2024/lib/Runtime/Library/CompoundString.h"
+        },
+        {
+          "claim": "JavascriptString derives from RecyclableObject, and its dynamic type is TypeIds_String, so a CompoundString instance cannot pass the TypeIds_Object switch case",
+          "kind": "source",
+          "line": 33,
+          "path": "sources/ChakraCore-codeql-2024/lib/Runtime/Library/JavascriptString.h"
+        }
+      ]
+    },
+    {
+      "id": "chakracore-0164-route-0002",
+      "allocated_type": "CompoundString",
+      "source_path": "lib/Runtime/Library/CompoundString.cpp",
+      "source_line": 554,
+      "path_evidence": "results/chakracore/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Blocked by the same typeId dispatch as route-0001: CompoundString allocated at CompoundString.cpp:554 (NewWithBlockSize) is a JavascriptString subtype with TypeIds_String, so JavascriptOperators::BoxStackInstance hits the default case (line 10411) and never calls DynamicObject::BoxStackInstance. The recycler-heap allocation also fails the ThreadContext::IsOnStack early return at JavascriptOperators.cpp:10379.",
+      "evidence": [
+        {
+          "claim": "JavascriptOperators::BoxStackInstance dispatches to DynamicObject::BoxStackInstance only for TypeIds_Object; other typeIds take the default case returning instance unchanged",
+          "kind": "source",
+          "line": 10391,
+          "path": "sources/ChakraCore-codeql-2024/lib/Runtime/Language/JavascriptOperators.cpp"
+        },
+        {
+          "claim": "default case of the typeId switch returns instance without any DynamicObject cast",
+          "kind": "source",
+          "line": 10411,
+          "path": "sources/ChakraCore-codeql-2024/lib/Runtime/Language/JavascriptOperators.cpp"
+        },
+        {
+          "claim": "CompoundString derives from LiteralString (JavascriptString subtype); its dynamic TypeId is TypeIds_String, never TypeIds_Object",
+          "kind": "source",
+          "line": 98,
+          "path": "sources/ChakraCore-codeql-2024/lib/Runtime/Library/CompoundString.h"
+        }
+      ]
+    },
+    {
+      "id": "chakracore-0164-route-0003",
+      "allocated_type": "LiteralString",
+      "source_path": "lib/Runtime/Library/LiteralString.cpp",
+      "source_line": 36,
+      "path_evidence": "results/chakracore/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Blocked by typeId dispatch: LiteralString allocated at LiteralString.cpp:36 is a JavascriptString subtype with TypeIds_String, so JavascriptOperators::BoxStackInstance hits the default case (line 10411) and never reaches DynamicObject::BoxStackInstance (case TypeIds_Object, line 10391). The heap allocation also fails the ThreadContext::IsOnStack early return at line 10379.",
+      "evidence": [
+        {
+          "claim": "JavascriptOperators::BoxStackInstance dispatches to DynamicObject::BoxStackInstance only for TypeIds_Object; other typeIds take the default case returning instance unchanged",
+          "kind": "source",
+          "line": 10391,
+          "path": "sources/ChakraCore-codeql-2024/lib/Runtime/Language/JavascriptOperators.cpp"
+        },
+        {
+          "claim": "default case of the typeId switch returns instance without any DynamicObject cast",
+          "kind": "source",
+          "line": 10411,
+          "path": "sources/ChakraCore-codeql-2024/lib/Runtime/Language/JavascriptOperators.cpp"
+        },
+        {
+          "claim": "LiteralString::New allocates a LiteralString via RecyclerNew; LiteralString is a JavascriptString subtype with string TypeId, so it can never dispatch as TypeIds_Object nor pass the ThreadContext::IsOnStack guard",
+          "kind": "source",
+          "line": 36,
+          "path": "sources/ChakraCore-codeql-2024/lib/Runtime/Library/LiteralString.cpp"
+        },
+        {
+          "claim": "LiteralString derives from JavascriptString (class hierarchy: JavascriptString -> LiteralString), so its dynamic TypeId is TypeIds_String",
+          "kind": "source",
+          "line": 33,
+          "path": "sources/ChakraCore-codeql-2024/lib/Runtime/Library/JavascriptString.h"
+        }
+      ]
+    },
+    {
+      "id": "chakracore-0164-route-0004",
+      "allocated_type": "PropertyString",
+      "source_path": "lib/Runtime/Library/PropertyString.cpp",
+      "source_line": 20,
+      "path_evidence": "results/chakracore/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Blocked by typeId dispatch: PropertyString allocated at PropertyString.cpp:20 is a JavascriptString subtype with TypeIds_String, so JavascriptOperators::BoxStackInstance hits the default case (line 10411) and never reaches DynamicObject::BoxStackInstance. The recycler-heap allocation also fails the ThreadContext::IsOnStack early return at line 10379.",
+      "evidence": [
+        {
+          "claim": "JavascriptOperators::BoxStackInstance dispatches to DynamicObject::BoxStackInstance only for TypeIds_Object; other typeIds take the default case returning instance unchanged",
+          "kind": "source",
+          "line": 10391,
+          "path": "sources/ChakraCore-codeql-2024/lib/Runtime/Language/JavascriptOperators.cpp"
+        },
+        {
+          "claim": "default case of the typeId switch returns instance without any DynamicObject cast",
+          "kind": "source",
+          "line": 10411,
+          "path": "sources/ChakraCore-codeql-2024/lib/Runtime/Language/JavascriptOperators.cpp"
+        },
+        {
+          "claim": "PropertyString::New allocates via RecyclerNewZ on the recycler heap; PropertyString constructs a JavascriptString base (line 13 of PropertyString.cpp), so its dynamic TypeId is TypeIds_String",
+          "kind": "source",
+          "line": 20,
+          "path": "sources/ChakraCore-codeql-2024/lib/Runtime/Library/PropertyString.cpp"
+        },
+        {
+          "claim": "PropertyString derives from JavascriptString, so it can never dispatch as TypeIds_Object nor pass the ThreadContext::IsOnStack guard",
+          "kind": "source",
+          "line": 33,
+          "path": "sources/ChakraCore-codeql-2024/lib/Runtime/Library/JavascriptString.h"
+        }
+      ]
+    },
+    {
+      "id": "chakracore-0164-route-0005",
+      "allocated_type": "SingleCharString",
+      "source_path": "lib/Runtime/Library/SingleCharString.cpp",
+      "source_line": 25,
+      "path_evidence": "results/chakracore/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Blocked by typeId dispatch: SingleCharString allocated at SingleCharString.cpp:25 is a JavascriptString subtype with TypeIds_String, so JavascriptOperators::BoxStackInstance hits the default case (line 10411) and never reaches DynamicObject::BoxStackInstance. Both recycler-heap and arena allocations fail the ThreadContext::IsOnStack early return at line 10379.",
+      "evidence": [
+        {
+          "claim": "JavascriptOperators::BoxStackInstance dispatches to DynamicObject::BoxStackInstance only for TypeIds_Object; other typeIds take the default case returning instance unchanged",
+          "kind": "source",
+          "line": 10391,
+          "path": "sources/ChakraCore-codeql-2024/lib/Runtime/Language/JavascriptOperators.cpp"
+        },
+        {
+          "claim": "default case of the typeId switch returns instance without any DynamicObject cast",
+          "kind": "source",
+          "line": 10411,
+          "path": "sources/ChakraCore-codeql-2024/lib/Runtime/Language/JavascriptOperators.cpp"
+        },
+        {
+          "claim": "SingleCharString::New allocates via RecyclerNew on the recycler heap (or Anew on an arena at line 31); SingleCharString is a JavascriptString subtype, so its dynamic TypeId is TypeIds_String",
+          "kind": "source",
+          "line": 25,
+          "path": "sources/ChakraCore-codeql-2024/lib/Runtime/Library/SingleCharString.cpp"
+        },
+        {
+          "claim": "SingleCharString derives from JavascriptString, so it can never dispatch as TypeIds_Object nor pass the ThreadContext::IsOnStack guard",
+          "kind": "source",
+          "line": 33,
+          "path": "sources/ChakraCore-codeql-2024/lib/Runtime/Library/JavascriptString.h"
+        }
+      ]
+    }
+  ],
+  "finished": true,
+  "candidate_label": "blocked",
+  "summary": "All 5 incompatible allocation routes (CompoundString x2, LiteralString, PropertyString, SingleCharString) are blocked by the typeId dispatch in JavascriptOperators::BoxStackInstance: the sink cast at DynamicObject.cpp:1050 is only invoked for TypeIds_Object (JavascriptOperators.cpp:10391); all string classes are JavascriptString subtypes with TypeIds_String and take the default case (line 10411) which returns the instance uncast. They also fail the stack-only guard at line 10379 since all five allocations are recycler/arena heap allocations. No dynamic confirmation needed: the demonstrated dynamic-TypeId invariant prevents allocation and cast from ever meeting."
+}

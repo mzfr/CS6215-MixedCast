@@ -1,0 +1,130 @@
+{
+  "version": 1,
+  "candidate_id": "scummvm-0014",
+  "sink": {
+    "path": "engines/hpl1/engine/graphics/ParticleSystem3D.cpp",
+    "line": 328,
+    "target_type": "cSaveData_cParticleSystem3D"
+  },
+  "routes": [
+    {
+      "id": "scummvm-0014-route-0001",
+      "allocated_type": "cSaveData_cBillboard",
+      "source_path": "engines/hpl1/engine/graphics/BillBoard.cpp",
+      "source_line": 560,
+      "path_evidence": "results/scummvm/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Blocked: cParticleSystem3D has no subclass and no CreateSaveData override; the only caller of cParticleSystem3D::SaveToSaveData (World3D.cpp:371-372) pairs CreateSaveData and SaveToSaveData on the same object. A cSaveData_cBillboard allocated at BillBoard.cpp:560 is consumed only by cBillboard::SaveToSaveData (World3D.cpp:330-331) and can never be the operand of the cast at ParticleSystem3D.cpp:328.",
+      "evidence": [
+        {
+          "claim": "The sole call site of cParticleSystem3D::SaveToSaveData passes the iSaveData* returned by pEntity->CreateSaveData() on the same cParticleSystem3D object, so the cast operand at ParticleSystem3D.cpp:328 is always cSaveData_cParticleSystem3D.",
+          "kind": "source",
+          "line": 372,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/hpl1/engine/scene/World3D.cpp"
+        },
+        {
+          "claim": "cParticleSystem3D::CreateSaveData allocates cSaveData_cParticleSystem3D and nothing derives from cParticleSystem3D, so there is no overriding CreateSaveData.",
+          "kind": "source",
+          "line": 322,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/hpl1/engine/graphics/ParticleSystem3D.cpp"
+        },
+        {
+          "claim": "The cSaveData_cBillboard allocated here is consumed only by cBillboard::SaveToSaveData via the billboard loop in cWorld3D::AddSaveData, a separate typed list from mlstParticleSystems.",
+          "kind": "source",
+          "line": 560,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/hpl1/engine/graphics/BillBoard.cpp"
+        }
+      ]
+    },
+    {
+      "id": "scummvm-0014-route-0002",
+      "allocated_type": "cSaveData_iPhysicsBody",
+      "source_path": "engines/hpl1/engine/physics/PhysicsBody.cpp",
+      "source_line": 458,
+      "path_evidence": "results/scummvm/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Blocked: same per-object pairing invariant. iPhysicsBody::CreateSaveData at PhysicsBody.cpp:458 only feeds iPhysicsBody::SaveToSaveData (PhysicsWorld.cpp:276-277 body loop); cParticleSystem3D::SaveToSaveData's sole caller (World3D.cpp:371-372) supplies only cSaveData_cParticleSystem3D from its own CreateSaveData (ParticleSystem3D.cpp:322), and no subclass of cParticleSystem3D exists to introduce a mismatched override.",
+      "evidence": [
+        {
+          "claim": "The sole call site of cParticleSystem3D::SaveToSaveData passes the iSaveData* returned by pEntity->CreateSaveData() on the same cParticleSystem3D object, so the cast operand at ParticleSystem3D.cpp:328 is always cSaveData_cParticleSystem3D.",
+          "kind": "source",
+          "line": 372,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/hpl1/engine/scene/World3D.cpp"
+        },
+        {
+          "claim": "cParticleSystem3D::CreateSaveData allocates cSaveData_cParticleSystem3D and nothing derives from cParticleSystem3D, so there is no overriding CreateSaveData.",
+          "kind": "source",
+          "line": 322,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/hpl1/engine/graphics/ParticleSystem3D.cpp"
+        },
+        {
+          "claim": "The cSaveData_iPhysicsBody allocated here is consumed only by iPhysicsBody::SaveToSaveData via the body loop in iPhysicsWorld::SaveToSaveData, and physics bodies are a distinct subsystem from particle systems.",
+          "kind": "source",
+          "line": 458,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/hpl1/engine/physics/PhysicsBody.cpp"
+        }
+      ]
+    },
+    {
+      "id": "scummvm-0014-route-0003",
+      "allocated_type": "cSaveData_cMeshEntity",
+      "source_path": "engines/hpl1/engine/scene/MeshEntity.cpp",
+      "source_line": 1468,
+      "path_evidence": "results/scummvm/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Blocked: same per-object pairing invariant. cMeshEntity::CreateSaveData at MeshEntity.cpp:1468 only feeds cMeshEntity::SaveToSaveData (World3D.cpp:320); cParticleSystem3D::SaveToSaveData's sole caller (World3D.cpp:371-372) supplies only cSaveData_cParticleSystem3D from its own CreateSaveData (ParticleSystem3D.cpp:322), and no subclass of cParticleSystem3D exists that could override CreateSaveData while inheriting SaveToSaveData.",
+      "evidence": [
+        {
+          "claim": "The sole call site of cParticleSystem3D::SaveToSaveData passes the iSaveData* returned by pEntity->CreateSaveData() on the same cParticleSystem3D object, so the cast operand at ParticleSystem3D.cpp:328 is always cSaveData_cParticleSystem3D.",
+          "kind": "source",
+          "line": 372,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/hpl1/engine/scene/World3D.cpp"
+        },
+        {
+          "claim": "cParticleSystem3D::CreateSaveData allocates cSaveData_cParticleSystem3D and nothing derives from cParticleSystem3D, so there is no overriding CreateSaveData.",
+          "kind": "source",
+          "line": 322,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/hpl1/engine/graphics/ParticleSystem3D.cpp"
+        },
+        {
+          "claim": "The cSaveData_cMeshEntity allocated here is consumed only by cMeshEntity::SaveToSaveData via the mesh-entity loop in cWorld3D::AddSaveData (World3D.cpp:318-321), operating on mlstMeshEntities, a distinct typed list from mlstParticleSystems.",
+          "kind": "source",
+          "line": 1468,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/hpl1/engine/scene/MeshEntity.cpp"
+        }
+      ]
+    },
+    {
+      "id": "scummvm-0014-route-0004",
+      "allocated_type": "cSaveData_cSoundEntity",
+      "source_path": "engines/hpl1/engine/scene/SoundEntity.cpp",
+      "source_line": 564,
+      "path_evidence": "results/scummvm/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Blocked: same per-object pairing invariant. cSoundEntity::CreateSaveData at SoundEntity.cpp:564 only feeds cSoundEntity::SaveToSaveData (World3D.cpp:359); cParticleSystem3D::SaveToSaveData's sole caller (World3D.cpp:371-372) supplies only cSaveData_cParticleSystem3D from its own CreateSaveData (ParticleSystem3D.cpp:322), and no subclass of cParticleSystem3D exists.",
+      "evidence": [
+        {
+          "claim": "The sole call site of cParticleSystem3D::SaveToSaveData passes the iSaveData* returned by pEntity->CreateSaveData() on the same cParticleSystem3D object, so the cast operand at ParticleSystem3D.cpp:328 is always cSaveData_cParticleSystem3D.",
+          "kind": "source",
+          "line": 372,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/hpl1/engine/scene/World3D.cpp"
+        },
+        {
+          "claim": "cParticleSystem3D::CreateSaveData allocates cSaveData_cParticleSystem3D and nothing derives from cParticleSystem3D, so there is no overriding CreateSaveData.",
+          "kind": "source",
+          "line": 322,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/hpl1/engine/graphics/ParticleSystem3D.cpp"
+        },
+        {
+          "claim": "The cSaveData_cSoundEntity allocated here is consumed only by cSoundEntity::SaveToSaveData via the sound-entity loop in cWorld3D::AddSaveData (World3D.cpp:357-360), operating on mlstSoundEntities, a distinct typed list from mlstParticleSystems.",
+          "kind": "source",
+          "line": 564,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/hpl1/engine/scene/SoundEntity.cpp"
+        }
+      ]
+    }
+  ],
+  "finished": true,
+  "candidate_label": "blocked",
+  "summary": "All 4 incompatible routes blocked. In the HPL1 save-game framework, iSaveData objects flow from iEntity3D::CreateSaveData() to iEntity3D::SaveToSaveData() only via per-object pairing at call sites (World3D.cpp:318-373, PhysicsWorld.cpp). cParticleSystem3D::SaveToSaveData (sink cast at ParticleSystem3D.cpp:328) has exactly one caller, cWorld3D::AddSaveData (World3D.cpp:371-372), which passes the result of the same object's virtual CreateSaveData(). Since cParticleSystem3D allocates cSaveData_cParticleSystem3D (ParticleSystem3D.cpp:322) and has no subclasses overriding CreateSaveData, the cast operand is always the matching type. The incompatible allocations (cSaveData_cBillboard, cSaveData_iPhysicsBody, cSaveData_cMeshEntity, cSaveData_cSoundEntity) are each consumed only by their own class's SaveToSaveData in their own typed world-list loop, so none can reach the sink."
+}

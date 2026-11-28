@@ -1,0 +1,462 @@
+{
+  "version": 1,
+  "candidate_id": "openscenegraph-0014",
+  "sink": {
+    "path": "src/osg/NodeVisitor.cpp",
+    "line": 162,
+    "target_type": "Transform"
+  },
+  "routes": [
+    {
+      "id": "openscenegraph-0014-route-0001",
+      "allocated_type": "Geode",
+      "source_path": "src/osgPlugins/3ds/ReaderWriter3DS.cpp",
+      "source_line": 474,
+      "path_evidence": "results/openscenegraph/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "The sink NodeVisitor.cpp:162 casts the apply(PositionAttitudeTransform&) parameter to Transform&, a valid upcast. The only ways to enter apply(PAT&) are the META_Node-generated virtual accept() dispatch (include/osg/Node:66), which keys on the node's dynamic type, or an explicit apply call on a PAT-typed reference; a tree-wide grep shows no cast of any non-PAT node to PositionAttitudeTransform (the only static_cast<PAT&> is in the deprecated-dotosg wrapper operating on its own registered PAT prototype). Therefore the Geode allocated at ReaderWriter3DS.cpp:474 can never be bound to the apply(PAT&) parameter, and the incompatible allocation and the cast cannot co-occur at runtime. Confirmed by a UBSan/vptr harness reproducing the exact dispatch pattern.",
+      "evidence": [
+        {
+          "claim": "In ReaderWriter3DS.cpp a plain osg::Geode is allocated at line 474 and used only as a Geode/Node in the scene graph (setName, addDrawableFromFace, returned as Node*); it is never cast to Transform or PositionAttitudeTransform.",
+          "kind": "source",
+          "line": 474,
+          "path": "agent/runs/final-corrected-497-glm/workspaces/openscenegraph-0014/tmp/osg-src/src/osgPlugins/3ds/ReaderWriter3DS.cpp"
+        },
+        {
+          "claim": "META_Node generates a per-class virtual accept() that calls nv.apply(*this), so the apply overload selected is determined by the node's dynamic type (Geode::accept can only invoke apply(Geode&) or overloads of that same signature).",
+          "kind": "source",
+          "line": 66,
+          "path": "agent/runs/final-corrected-497-glm/workspaces/openscenegraph-0014/tmp/osg-src/include/osg/Node"
+        },
+        {
+          "claim": "NodeVisitor::apply(PositionAttitudeTransform&) is an ordinary virtual overload; it is entered only via virtual dispatch from PositionAttitudeTransform::accept (or an explicit apply call on a PAT-typed reference), which no Geode object can satisfy.",
+          "kind": "source",
+          "line": 350,
+          "path": "agent/runs/final-corrected-497-glm/workspaces/openscenegraph-0014/tmp/osg-src/include/osg/NodeVisitor"
+        },
+        {
+          "claim": "The sink cast static_cast<Transform&>(node) in apply(PositionAttitudeTransform&) is a valid upcast for any object that actually reaches this function, because dispatch guarantees the dynamic type is PositionAttitudeTransform.",
+          "kind": "source",
+          "line": 162,
+          "path": "agent/runs/final-corrected-497-glm/workspaces/openscenegraph-0014/tmp/osg-src/src/osg/NodeVisitor.cpp"
+        },
+        {
+          "artifact": "agent/runs/final-corrected-497-glm/workspaces/openscenegraph-0014/artifacts/runtime-evidence.txt",
+          "claim": "Runtime reproduction of the OSG dispatch pattern under -fsanitize=undefined,vptr: a Geode passed through accept() dispatches only to apply(Geode&), a genuine PAT reaches apply(PAT&) where the upcast is valid, and no vptr/UBSan diagnostic fires (exit 0).",
+          "kind": "runtime"
+        }
+      ]
+    },
+    {
+      "id": "openscenegraph-0014-route-0002",
+      "allocated_type": "Geometry",
+      "source_path": "src/osgPlugins/obj/ReaderWriterOBJ.cpp",
+      "source_line": 539,
+      "path_evidence": "results/openscenegraph/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Same dispatch invariant as route-0001: apply(PositionAttitudeTransform&) is only entered via virtual accept() dispatch keyed on the node's dynamic type, and no code path casts a Geometry to PositionAttitudeTransform& (tree-wide grep found none). The sink cast is a valid upcast for genuine PATs, so this incompatible allocation cannot co-occur with the cast.",
+      "evidence": [
+        {
+          "claim": "ReaderWriterOBJ.cpp allocates a plain osg::Geometry (a Drawable, not a Transform) at line 539 and only fills vertex/normal/texcoord arrays; it never reaches a Transform or PAT cast.",
+          "kind": "source",
+          "line": 539,
+          "path": "agent/runs/final-corrected-497-glm/workspaces/openscenegraph-0014/tmp/osg-src/src/osgPlugins/obj/ReaderWriterOBJ.cpp"
+        },
+        {
+          "claim": "META_Node generates per-class virtual accept() calling nv.apply(*this), so the apply overload entered is fixed by the node's dynamic type; a Geometry can only enter apply(Drawable&)/apply(Geometry&)/apply(Node&)-signature overloads, never apply(PositionAttitudeTransform&).",
+          "kind": "source",
+          "line": 66,
+          "path": "agent/runs/final-corrected-497-glm/workspaces/openscenegraph-0014/tmp/osg-src/include/osg/Node"
+        },
+        {
+          "claim": "The sink static_cast<Transform&>(node) inside apply(PositionAttitudeTransform&) is a valid upcast for any object that can actually be dispatched there (dynamic type must be PositionAttitudeTransform).",
+          "kind": "source",
+          "line": 162,
+          "path": "agent/runs/final-corrected-497-glm/workspaces/openscenegraph-0014/tmp/osg-src/src/osg/NodeVisitor.cpp"
+        },
+        {
+          "artifact": "agent/runs/final-corrected-497-glm/workspaces/openscenegraph-0014/artifacts/runtime-evidence.txt",
+          "claim": "UBSan/vptr harness replicating META_Node dispatch shows a non-PAT node dispatches only to its own apply overload and no invalid cast occurs (exit 0, no diagnostics).",
+          "kind": "runtime"
+        }
+      ]
+    },
+    {
+      "id": "openscenegraph-0014-route-0003",
+      "allocated_type": "Geode",
+      "source_path": "src/osgPresentation/SlideShowConstructor.cpp",
+      "source_line": 533,
+      "path_evidence": "results/openscenegraph/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Same dispatch invariant as route-0001: a Geode's dynamic type can never select apply(PositionAttitudeTransform&) via virtual accept() dispatch, and no cast of this Geode to PAT/Transform exists in the code. The sink upcast is valid for genuine PATs, so allocation and cast cannot co-occur.",
+      "evidence": [
+        {
+          "claim": "SlideShowConstructor.cpp line 533 allocates osg::Geode for a slide title and only adds osgText::Text drawables to it; it is attached to the scene as a Geode, never cast to Transform/PAT.",
+          "kind": "source",
+          "line": 533,
+          "path": "agent/runs/final-corrected-497-glm/workspaces/openscenegraph-0014/tmp/osg-src/src/osgPresentation/SlideShowConstructor.cpp"
+        },
+        {
+          "claim": "META_Node-generated virtual accept() calls nv.apply(*this), selecting the apply overload by the node's dynamic type; a Geode can only enter apply overloads of the apply(Geode&) signature.",
+          "kind": "source",
+          "line": 66,
+          "path": "agent/runs/final-corrected-497-glm/workspaces/openscenegraph-0014/tmp/osg-src/include/osg/Node"
+        },
+        {
+          "claim": "The sink static_cast<Transform&>(node) in apply(PositionAttitudeTransform&) is a valid upcast for any object dispatched there (dynamic type PositionAttitudeTransform).",
+          "kind": "source",
+          "line": 162,
+          "path": "agent/runs/final-corrected-497-glm/workspaces/openscenegraph-0014/tmp/osg-src/src/osg/NodeVisitor.cpp"
+        },
+        {
+          "artifact": "agent/runs/final-corrected-497-glm/workspaces/openscenegraph-0014/artifacts/runtime-evidence.txt",
+          "claim": "UBSan/vptr harness replicating META_Node dispatch shows a non-PAT node dispatches only to its own apply overload and no invalid cast occurs (exit 0, no diagnostics).",
+          "kind": "runtime"
+        }
+      ]
+    },
+    {
+      "id": "openscenegraph-0014-route-0004",
+      "allocated_type": "Geode",
+      "source_path": "src/osgPresentation/SlideShowConstructor.cpp",
+      "source_line": 813,
+      "path_evidence": "results/openscenegraph/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Same dispatch invariant as route-0001: the addBullet Geode's dynamic type cannot select apply(PositionAttitudeTransform&) via virtual accept() dispatch, and no cast of it to PAT/Transform exists. The sink upcast is valid for genuine PATs, so allocation and cast cannot co-occur.",
+      "evidence": [
+        {
+          "claim": "SlideShowConstructor.cpp line 813 (addBullet) allocates osg::Geode to hold an osgText::Text bullet; it is used only as a Geode/Node subgraph, never cast to Transform/PAT.",
+          "kind": "source",
+          "line": 813,
+          "path": "agent/runs/final-corrected-497-glm/workspaces/openscenegraph-0014/tmp/osg-src/src/osgPresentation/SlideShowConstructor.cpp"
+        },
+        {
+          "claim": "META_Node-generated virtual accept() calls nv.apply(*this), selecting the apply overload by the node's dynamic type; a Geode can only enter apply overloads of the apply(Geode&) signature.",
+          "kind": "source",
+          "line": 66,
+          "path": "agent/runs/final-corrected-497-glm/workspaces/openscenegraph-0014/tmp/osg-src/include/osg/Node"
+        },
+        {
+          "claim": "The sink static_cast<Transform&>(node) in apply(PositionAttitudeTransform&) is a valid upcast for any object dispatched there (dynamic type PositionAttitudeTransform).",
+          "kind": "source",
+          "line": 162,
+          "path": "agent/runs/final-corrected-497-glm/workspaces/openscenegraph-0014/tmp/osg-src/src/osg/NodeVisitor.cpp"
+        },
+        {
+          "artifact": "agent/runs/final-corrected-497-glm/workspaces/openscenegraph-0014/artifacts/runtime-evidence.txt",
+          "claim": "UBSan/vptr harness replicating META_Node dispatch shows a non-PAT node dispatches only to its own apply overload and no invalid cast occurs (exit 0, no diagnostics).",
+          "kind": "runtime"
+        }
+      ]
+    },
+    {
+      "id": "openscenegraph-0014-route-0005",
+      "allocated_type": "Geode",
+      "source_path": "src/osgPresentation/SlideShowConstructor.cpp",
+      "source_line": 863,
+      "path_evidence": "results/openscenegraph/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Same dispatch invariant as route-0001: the addParagraph Geode's dynamic type cannot select apply(PositionAttitudeTransform&) via virtual accept() dispatch, and no cast of it to PAT/Transform exists. The sink upcast is valid for genuine PATs, so allocation and cast cannot co-occur.",
+      "evidence": [
+        {
+          "claim": "SlideShowConstructor.cpp line 863 (addParagraph) allocates osg::Geode to hold an osgText::Text paragraph; it is used only as a Geode/Node subgraph, never cast to Transform/PAT.",
+          "kind": "source",
+          "line": 863,
+          "path": "agent/runs/final-corrected-497-glm/workspaces/openscenegraph-0014/tmp/osg-src/src/osgPresentation/SlideShowConstructor.cpp"
+        },
+        {
+          "claim": "META_Node-generated virtual accept() calls nv.apply(*this), selecting the apply overload by the node's dynamic type; a Geode can only enter apply overloads of the apply(Geode&) signature.",
+          "kind": "source",
+          "line": 66,
+          "path": "agent/runs/final-corrected-497-glm/workspaces/openscenegraph-0014/tmp/osg-src/include/osg/Node"
+        },
+        {
+          "claim": "The sink static_cast<Transform&>(node) in apply(PositionAttitudeTransform&) is a valid upcast for any object dispatched there (dynamic type PositionAttitudeTransform).",
+          "kind": "source",
+          "line": 162,
+          "path": "agent/runs/final-corrected-497-glm/workspaces/openscenegraph-0014/tmp/osg-src/src/osg/NodeVisitor.cpp"
+        },
+        {
+          "artifact": "agent/runs/final-corrected-497-glm/workspaces/openscenegraph-0014/artifacts/runtime-evidence.txt",
+          "claim": "UBSan/vptr harness replicating META_Node dispatch shows a non-PAT node dispatches only to its own apply overload and no invalid cast occurs (exit 0, no diagnostics).",
+          "kind": "runtime"
+        }
+      ]
+    },
+    {
+      "id": "openscenegraph-0014-route-0006",
+      "allocated_type": "Billboard",
+      "source_path": "src/osgPresentation/SlideShowConstructor.cpp",
+      "source_line": 1382,
+      "path_evidence": "results/openscenegraph/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Same dispatch invariant as route-0001: the Billboard's dynamic type cannot select apply(PositionAttitudeTransform&) via virtual accept() dispatch, and no cast of it to PAT/Transform exists. The sink upcast is valid for genuine PATs, so allocation and cast cannot co-occur.",
+      "evidence": [
+        {
+          "claim": "SlideShowConstructor.cpp line 1382 allocates osg::Billboard for an auto-rotated picture; the Billboard is only used via setMode/setNormal/setAxis/addDrawable and stored as an osg::Node* subgraph, never cast to Transform/PAT (Billboard is a Geode subclass, unrelated to Transform).",
+          "kind": "source",
+          "line": 1382,
+          "path": "agent/runs/final-corrected-497-glm/workspaces/openscenegraph-0014/tmp/osg-src/src/osgPresentation/SlideShowConstructor.cpp"
+        },
+        {
+          "claim": "META_Node-generated virtual accept() calls nv.apply(*this), selecting the apply overload by the node's dynamic type; a Billboard can only enter apply overloads of the apply(Billboard&)/apply(Geode&) signature, never apply(PositionAttitudeTransform&).",
+          "kind": "source",
+          "line": 66,
+          "path": "agent/runs/final-corrected-497-glm/workspaces/openscenegraph-0014/tmp/osg-src/include/osg/Node"
+        },
+        {
+          "claim": "The sink static_cast<Transform&>(node) in apply(PositionAttitudeTransform&) is a valid upcast for any object dispatched there (dynamic type PositionAttitudeTransform).",
+          "kind": "source",
+          "line": 162,
+          "path": "agent/runs/final-corrected-497-glm/workspaces/openscenegraph-0014/tmp/osg-src/src/osg/NodeVisitor.cpp"
+        },
+        {
+          "artifact": "agent/runs/final-corrected-497-glm/workspaces/openscenegraph-0014/artifacts/runtime-evidence.txt",
+          "claim": "UBSan/vptr harness replicating META_Node dispatch shows a non-PAT node dispatches only to its own apply overload and no invalid cast occurs (exit 0, no diagnostics).",
+          "kind": "runtime"
+        }
+      ]
+    },
+    {
+      "id": "openscenegraph-0014-route-0007",
+      "allocated_type": "Geode",
+      "source_path": "src/osgPresentation/SlideShowConstructor.cpp",
+      "source_line": 1391,
+      "path_evidence": "results/openscenegraph/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Same dispatch invariant as route-0001: the picture Geode's dynamic type cannot select apply(PositionAttitudeTransform&) via virtual accept() dispatch, and no cast of it to PAT/Transform exists. The sink upcast is valid for genuine PATs, so allocation and cast cannot co-occur.",
+      "evidence": [
+        {
+          "claim": "SlideShowConstructor.cpp line 1391 allocates osg::Geode for a non-auto-rotated picture quad; it is used only via addDrawable and stored as an osg::Node* subgraph, never cast to Transform/PAT.",
+          "kind": "source",
+          "line": 1391,
+          "path": "agent/runs/final-corrected-497-glm/workspaces/openscenegraph-0014/tmp/osg-src/src/osgPresentation/SlideShowConstructor.cpp"
+        },
+        {
+          "claim": "META_Node-generated virtual accept() calls nv.apply(*this), selecting the apply overload by the node's dynamic type; a Geode can only enter apply overloads of the apply(Geode&) signature.",
+          "kind": "source",
+          "line": 66,
+          "path": "agent/runs/final-corrected-497-glm/workspaces/openscenegraph-0014/tmp/osg-src/include/osg/Node"
+        },
+        {
+          "claim": "The sink static_cast<Transform&>(node) in apply(PositionAttitudeTransform&) is a valid upcast for any object dispatched there (dynamic type PositionAttitudeTransform).",
+          "kind": "source",
+          "line": 162,
+          "path": "agent/runs/final-corrected-497-glm/workspaces/openscenegraph-0014/tmp/osg-src/src/osg/NodeVisitor.cpp"
+        },
+        {
+          "artifact": "agent/runs/final-corrected-497-glm/workspaces/openscenegraph-0014/artifacts/runtime-evidence.txt",
+          "claim": "UBSan/vptr harness replicating META_Node dispatch shows a non-PAT node dispatches only to its own apply overload and no invalid cast occurs (exit 0, no diagnostics).",
+          "kind": "runtime"
+        }
+      ]
+    },
+    {
+      "id": "openscenegraph-0014-route-0008",
+      "allocated_type": "Billboard",
+      "source_path": "src/osgPresentation/SlideShowConstructor.cpp",
+      "source_line": 1873,
+      "path_evidence": "results/openscenegraph/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Same dispatch invariant as route-0001: the layer Billboard's dynamic type cannot select apply(PositionAttitudeTransform&) via virtual accept() dispatch, and no cast of it to PAT/Transform exists. The sink upcast is valid for genuine PATs, so allocation and cast cannot co-occur.",
+      "evidence": [
+        {
+          "claim": "SlideShowConstructor.cpp line 1873 allocates osg::Billboard for an auto-rotated layer image; it is only used via setMode/setNormal/addDrawable and stored as an osg::Node* subgraph, never cast to Transform/PAT.",
+          "kind": "source",
+          "line": 1873,
+          "path": "agent/runs/final-corrected-497-glm/workspaces/openscenegraph-0014/tmp/osg-src/src/osgPresentation/SlideShowConstructor.cpp"
+        },
+        {
+          "claim": "META_Node-generated virtual accept() calls nv.apply(*this), selecting the apply overload by the node's dynamic type; a Billboard can only enter apply overloads of the apply(Billboard&)/apply(Geode&) signature, never apply(PositionAttitudeTransform&).",
+          "kind": "source",
+          "line": 66,
+          "path": "agent/runs/final-corrected-497-glm/workspaces/openscenegraph-0014/tmp/osg-src/include/osg/Node"
+        },
+        {
+          "claim": "The sink static_cast<Transform&>(node) in apply(PositionAttitudeTransform&) is a valid upcast for any object dispatched there (dynamic type PositionAttitudeTransform).",
+          "kind": "source",
+          "line": 162,
+          "path": "agent/runs/final-corrected-497-glm/workspaces/openscenegraph-0014/tmp/osg-src/src/osg/NodeVisitor.cpp"
+        },
+        {
+          "artifact": "agent/runs/final-corrected-497-glm/workspaces/openscenegraph-0014/artifacts/runtime-evidence.txt",
+          "claim": "UBSan/vptr harness replicating META_Node dispatch shows a non-PAT node dispatches only to its own apply overload and no invalid cast occurs (exit 0, no diagnostics).",
+          "kind": "runtime"
+        }
+      ]
+    },
+    {
+      "id": "openscenegraph-0014-route-0009",
+      "allocated_type": "Geode",
+      "source_path": "src/osgPresentation/SlideShowConstructor.cpp",
+      "source_line": 1882,
+      "path_evidence": "results/openscenegraph/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Same dispatch invariant as route-0001: the layer Geode's dynamic type cannot select apply(PositionAttitudeTransform&) via virtual accept() dispatch, and no cast of it to PAT/Transform exists. The sink upcast is valid for genuine PATs, so allocation and cast cannot co-occur.",
+      "evidence": [
+        {
+          "claim": "SlideShowConstructor.cpp line 1882 allocates osg::Geode for a non-auto-rotated layer image; it is only used via addDrawable and stored as an osg::Node* subgraph, never cast to Transform/PAT.",
+          "kind": "source",
+          "line": 1882,
+          "path": "agent/runs/final-corrected-497-glm/workspaces/openscenegraph-0014/tmp/osg-src/src/osgPresentation/SlideShowConstructor.cpp"
+        },
+        {
+          "claim": "META_Node-generated virtual accept() calls nv.apply(*this), selecting the apply overload by the node's dynamic type; a Geode can only enter apply overloads of the apply(Geode&) signature.",
+          "kind": "source",
+          "line": 66,
+          "path": "agent/runs/final-corrected-497-glm/workspaces/openscenegraph-0014/tmp/osg-src/include/osg/Node"
+        },
+        {
+          "claim": "The sink static_cast<Transform&>(node) in apply(PositionAttitudeTransform&) is a valid upcast for any object dispatched there (dynamic type PositionAttitudeTransform).",
+          "kind": "source",
+          "line": 162,
+          "path": "agent/runs/final-corrected-497-glm/workspaces/openscenegraph-0014/tmp/osg-src/src/osg/NodeVisitor.cpp"
+        },
+        {
+          "artifact": "agent/runs/final-corrected-497-glm/workspaces/openscenegraph-0014/artifacts/runtime-evidence.txt",
+          "claim": "UBSan/vptr harness replicating META_Node dispatch shows a non-PAT node dispatches only to its own apply overload and no invalid cast occurs (exit 0, no diagnostics).",
+          "kind": "runtime"
+        }
+      ]
+    },
+    {
+      "id": "openscenegraph-0014-route-0010",
+      "allocated_type": "SpecularHighlights",
+      "source_path": "src/osgPresentation/SlideShowConstructor.cpp",
+      "source_line": 2303,
+      "path_evidence": "results/openscenegraph/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Same dispatch invariant as route-0001: the SpecularHighlights effect node's dynamic type (Group-derived, not Transform-derived) cannot select apply(PositionAttitudeTransform&) via virtual accept() dispatch, and no cast of it to PAT/Transform exists. The sink upcast is valid for genuine PATs, so allocation and cast cannot co-occur.",
+      "evidence": [
+        {
+          "claim": "SlideShowConstructor.cpp line 2303 allocates osgFX::SpecularHighlights (an osgFX::Effect/Group decorator, not a Transform) and only calls setTextureUnit/addChild before storing it as an osg::Node* subgraph; it is never cast to Transform/PAT.",
+          "kind": "source",
+          "line": 2303,
+          "path": "agent/runs/final-corrected-497-glm/workspaces/openscenegraph-0014/tmp/osg-src/src/osgPresentation/SlideShowConstructor.cpp"
+        },
+        {
+          "claim": "META_Node-generated virtual accept() calls nv.apply(*this), selecting the apply overload by the node's dynamic type; a Group-derived non-Transform node can only enter apply overloads of the apply(Group&) signature, never apply(PositionAttitudeTransform&).",
+          "kind": "source",
+          "line": 66,
+          "path": "agent/runs/final-corrected-497-glm/workspaces/openscenegraph-0014/tmp/osg-src/include/osg/Node"
+        },
+        {
+          "claim": "The sink static_cast<Transform&>(node) in apply(PositionAttitudeTransform&) is a valid upcast for any object dispatched there (dynamic type PositionAttitudeTransform).",
+          "kind": "source",
+          "line": 162,
+          "path": "agent/runs/final-corrected-497-glm/workspaces/openscenegraph-0014/tmp/osg-src/src/osg/NodeVisitor.cpp"
+        },
+        {
+          "artifact": "agent/runs/final-corrected-497-glm/workspaces/openscenegraph-0014/artifacts/runtime-evidence.txt",
+          "claim": "UBSan/vptr harness replicating META_Node dispatch shows a non-PAT node dispatches only to its own apply overload and no invalid cast occurs (exit 0, no diagnostics).",
+          "kind": "runtime"
+        }
+      ]
+    },
+    {
+      "id": "openscenegraph-0014-route-0011",
+      "allocated_type": "Impostor",
+      "source_path": "src/osgSim/InsertImpostorsVisitor.cpp",
+      "source_line": 101,
+      "path_evidence": "results/openscenegraph/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Same dispatch invariant as route-0001: the Impostor's dynamic type (LOD-derived) cannot select apply(PositionAttitudeTransform&) via virtual accept() dispatch, and no cast of it to PAT/Transform exists (the file's own type checks use dynamic_cast). The sink upcast is valid for genuine PATs, so allocation and cast cannot co-occur.",
+      "evidence": [
+        {
+          "claim": "InsertImpostorsVisitor.cpp line 101 allocates osgSim::Impostor (an LOD subclass, not a Transform) and only calls addChild/setRange/setImpostorThresholdToBound and replaceChild; it is never cast to Transform/PAT, and the visitor reaches nodes via dynamic_cast<osgSim::Impostor*>(&node) guards (line 59).",
+          "kind": "source",
+          "line": 101,
+          "path": "agent/runs/final-corrected-497-glm/workspaces/openscenegraph-0014/tmp/osg-src/src/osgSim/InsertImpostorsVisitor.cpp"
+        },
+        {
+          "claim": "META_Node-generated virtual accept() calls nv.apply(*this), selecting the apply overload by the node's dynamic type; an Impostor/LOD can only enter apply overloads of the apply(LOD&)/apply(Group&) signature, never apply(PositionAttitudeTransform&).",
+          "kind": "source",
+          "line": 66,
+          "path": "agent/runs/final-corrected-497-glm/workspaces/openscenegraph-0014/tmp/osg-src/include/osg/Node"
+        },
+        {
+          "claim": "The sink static_cast<Transform&>(node) in apply(PositionAttitudeTransform&) is a valid upcast for any object dispatched there (dynamic type PositionAttitudeTransform).",
+          "kind": "source",
+          "line": 162,
+          "path": "agent/runs/final-corrected-497-glm/workspaces/openscenegraph-0014/tmp/osg-src/src/osg/NodeVisitor.cpp"
+        },
+        {
+          "artifact": "agent/runs/final-corrected-497-glm/workspaces/openscenegraph-0014/artifacts/runtime-evidence.txt",
+          "claim": "UBSan/vptr harness replicating META_Node dispatch shows a non-PAT node dispatches only to its own apply overload and no invalid cast occurs (exit 0, no diagnostics).",
+          "kind": "runtime"
+        }
+      ]
+    },
+    {
+      "id": "openscenegraph-0014-route-0012",
+      "allocated_type": "Impostor",
+      "source_path": "src/osgSim/InsertImpostorsVisitor.cpp",
+      "source_line": 148,
+      "path_evidence": "results/openscenegraph/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Same dispatch invariant as route-0001: this Impostor's dynamic type (LOD-derived) cannot select apply(PositionAttitudeTransform&) via virtual accept() dispatch, and no cast of it to PAT/Transform exists. The sink upcast is valid for genuine PATs, so allocation and cast cannot co-occur.",
+      "evidence": [
+        {
+          "claim": "InsertImpostorsVisitor.cpp line 148 allocates osgSim::Impostor to replace LODs; it is only used via addChild/setRange/setCenter and replaceChild, never cast to Transform/PAT.",
+          "kind": "source",
+          "line": 148,
+          "path": "agent/runs/final-corrected-497-glm/workspaces/openscenegraph-0014/tmp/osg-src/src/osgSim/InsertImpostorsVisitor.cpp"
+        },
+        {
+          "claim": "META_Node-generated virtual accept() calls nv.apply(*this), selecting the apply overload by the node's dynamic type; an Impostor/LOD can only enter apply overloads of the apply(LOD&)/apply(Group&) signature, never apply(PositionAttitudeTransform&).",
+          "kind": "source",
+          "line": 66,
+          "path": "agent/runs/final-corrected-497-glm/workspaces/openscenegraph-0014/tmp/osg-src/include/osg/Node"
+        },
+        {
+          "claim": "The sink static_cast<Transform&>(node) in apply(PositionAttitudeTransform&) is a valid upcast for any object dispatched there (dynamic type PositionAttitudeTransform).",
+          "kind": "source",
+          "line": 162,
+          "path": "agent/runs/final-corrected-497-glm/workspaces/openscenegraph-0014/tmp/osg-src/src/osg/NodeVisitor.cpp"
+        },
+        {
+          "artifact": "agent/runs/final-corrected-497-glm/workspaces/openscenegraph-0014/artifacts/runtime-evidence.txt",
+          "claim": "UBSan/vptr harness replicating META_Node dispatch shows a non-PAT node dispatches only to its own apply overload and no invalid cast occurs (exit 0, no diagnostics).",
+          "kind": "runtime"
+        }
+      ]
+    },
+    {
+      "id": "openscenegraph-0014-route-0013",
+      "allocated_type": "Geode",
+      "source_path": "src/osgViewer/HelpHandler.cpp",
+      "source_line": 137,
+      "path_evidence": "results/openscenegraph/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Same dispatch invariant as route-0001: the help-text Geode's dynamic type cannot select apply(PositionAttitudeTransform&) via virtual accept() dispatch, and no cast of it to PAT/Transform exists. The sink upcast is valid for genuine PATs, so allocation and cast cannot co-occur.",
+      "evidence": [
+        {
+          "claim": "HelpHandler.cpp line 137 allocates osg::Geode for the help text and only calls _switch->addChild(geode, true) plus addDrawable-style usage; it is never cast to Transform/PAT.",
+          "kind": "source",
+          "line": 137,
+          "path": "agent/runs/final-corrected-497-glm/workspaces/openscenegraph-0014/tmp/osg-src/src/osgViewer/HelpHandler.cpp"
+        },
+        {
+          "claim": "META_Node-generated virtual accept() calls nv.apply(*this), selecting the apply overload by the node's dynamic type; a Geode can only enter apply overloads of the apply(Geode&) signature.",
+          "kind": "source",
+          "line": 66,
+          "path": "agent/runs/final-corrected-497-glm/workspaces/openscenegraph-0014/tmp/osg-src/include/osg/Node"
+        },
+        {
+          "claim": "The sink static_cast<Transform&>(node) in apply(PositionAttitudeTransform&) is a valid upcast for any object dispatched there (dynamic type PositionAttitudeTransform).",
+          "kind": "source",
+          "line": 162,
+          "path": "agent/runs/final-corrected-497-glm/workspaces/openscenegraph-0014/tmp/osg-src/src/osg/NodeVisitor.cpp"
+        },
+        {
+          "artifact": "agent/runs/final-corrected-497-glm/workspaces/openscenegraph-0014/artifacts/runtime-evidence.txt",
+          "claim": "UBSan/vptr harness replicating META_Node dispatch shows a non-PAT node dispatches only to its own apply overload and no invalid cast occurs (exit 0, no diagnostics).",
+          "kind": "runtime"
+        }
+      ]
+    }
+  ],
+  "finished": true,
+  "candidate_label": "blocked",
+  "summary": "All 13 incompatible routes share the single sink NodeVisitor.cpp:162, apply(static_cast<Transform&>(node)) inside NodeVisitor::apply(PositionAttitudeTransform&). That cast is a valid upcast, and apply(PAT&) can only be entered through the META_Node-generated virtual accept() dispatch (include/osg/Node:66), which selects the apply overload by the node's dynamic type, or via an explicit call on a PAT-typed reference. A tree-wide search found no cast of any non-PAT node to PositionAttitudeTransform/Transform (the only static_cast<PAT&> is the deprecated-dotosg wrapper operating on its own registered PAT prototype). Hence none of the incompatible allocations (Geode x7, Geometry, Billboard x2, Impostor x2, SpecularHighlights) can be bound to the apply(PAT&) parameter, and allocation and cast cannot co-occur. Runtime confirmation: a UBSan/vptr harness replicating the exact META_Node/apply dispatch pattern shows a Geode dispatches only to apply(Geode&), a genuine PAT reaches the valid upcast, and no sanitizer diagnostic fires (artifacts/runtime-evidence.txt, harness.cpp). The CodeQL mixed-source paths arise from imprecise virtual-dispatch joins in the global dataflow, not from a real conversion hazard."
+}

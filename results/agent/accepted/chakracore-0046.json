@@ -1,0 +1,304 @@
+{
+  "version": 1,
+  "candidate_id": "chakracore-0046",
+  "sink": {
+    "path": "lib/Backend/Opnd.cpp",
+    "line": 391,
+    "target_type": "RegOpnd"
+  },
+  "routes": [
+    {
+      "id": "chakracore-0046-route-0001",
+      "allocated_type": "SymOpnd",
+      "source_path": "lib/Backend/Opnd.cpp",
+      "source_line": 678,
+      "path_evidence": "results/chakracore/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "The switch guard in Opnd::Copy dispatches on this->m_kind. SymOpnd::New sets m_kind = OpndKindSym, which can never equal OpndKindReg, and no code mutates Opnd::m_kind after construction. An operand allocated at Opnd.cpp:678 can therefore never enter case OpndKindReg and reach the RegOpnd cast at line 391.",
+      "evidence": [
+        {
+          "claim": "The RegOpnd cast at Opnd.cpp:391 is inside case OpndKindReg of switch(this->m_kind) in Opnd::Copy, so it executes only when m_kind == OpndKindReg.",
+          "kind": "source",
+          "line": 390,
+          "path": "sources/ChakraCore-codeql-2024/lib/Backend/Opnd.cpp"
+        },
+        {
+          "claim": "SymOpnd::New allocates JitAnew(func->m_alloc, IR::SymOpnd) and sets m_kind = OpndKindSym at Opnd.cpp:686; OpndKindSym is a distinct enum value from OpndKindReg (Opnd.h:29-44).",
+          "kind": "source",
+          "line": 686,
+          "path": "sources/ChakraCore-codeql-2024/lib/Backend/Opnd.cpp"
+        },
+        {
+          "claim": "Opnd::m_kind is assigned only in Opnd constructors (Opnd.h:137,151) and RegOpnd::Initialize (Opnd.cpp:1100); other m_kind assignments (IR.cpp:15, IR.inl:590, Sym.cpp) belong to Instr/Sym classes, so an operand's kind is immutable after construction.",
+          "kind": "source",
+          "line": 137,
+          "path": "sources/ChakraCore-codeql-2024/lib/Backend/Opnd.h"
+        }
+      ]
+    },
+    {
+      "id": "chakracore-0046-route-0002",
+      "allocated_type": "PropertySymOpnd",
+      "source_path": "lib/Backend/Opnd.cpp",
+      "source_line": 855,
+      "path_evidence": "results/chakracore/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "PropertySymOpnd::New sets m_kind = OpndKindSym, which can never equal OpndKindReg, and m_kind is never mutated after construction. The switch guard at Opnd::Copy prevents this allocation from reaching the RegOpnd cast at line 391.",
+      "evidence": [
+        {
+          "claim": "The RegOpnd cast at Opnd.cpp:391 is inside case OpndKindReg of switch(this->m_kind) in Opnd::Copy, so it executes only when m_kind == OpndKindReg.",
+          "kind": "source",
+          "line": 390,
+          "path": "sources/ChakraCore-codeql-2024/lib/Backend/Opnd.cpp"
+        },
+        {
+          "claim": "PropertySymOpnd::New allocates JitAnew(IR::PropertySymOpnd) and sets m_kind = OpndKindSym at Opnd.cpp:868; OpndKindSym is a distinct enum value from OpndKindReg (Opnd.h:29-44).",
+          "kind": "source",
+          "line": 868,
+          "path": "sources/ChakraCore-codeql-2024/lib/Backend/Opnd.cpp"
+        },
+        {
+          "claim": "Opnd::m_kind is assigned only in Opnd constructors (Opnd.h:137,151) and RegOpnd::Initialize (Opnd.cpp:1100), so an operand's kind is immutable after construction.",
+          "kind": "source",
+          "line": 137,
+          "path": "sources/ChakraCore-codeql-2024/lib/Backend/Opnd.h"
+        }
+      ]
+    },
+    {
+      "id": "chakracore-0046-route-0003",
+      "allocated_type": "Simd128ConstOpnd",
+      "source_path": "lib/Backend/Opnd.cpp",
+      "source_line": 1897,
+      "path_evidence": "results/chakracore/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Simd128ConstOpnd::New sets m_kind = OpndKindSimd128Const, which can never equal OpndKindReg, and m_kind is never mutated after construction. The switch guard prevents this allocation from reaching the RegOpnd cast at line 391.",
+      "evidence": [
+        {
+          "claim": "The RegOpnd cast at Opnd.cpp:391 is inside case OpndKindReg of switch(this->m_kind) in Opnd::Copy, so it executes only when m_kind == OpndKindReg.",
+          "kind": "source",
+          "line": 390,
+          "path": "sources/ChakraCore-codeql-2024/lib/Backend/Opnd.cpp"
+        },
+        {
+          "claim": "Simd128ConstOpnd::New allocates JitAnew(IR::Simd128ConstOpnd) and sets m_kind = OpndKindSimd128Const at Opnd.cpp:1902; OpndKindSimd128Const is a distinct enum value from OpndKindReg (Opnd.h:29-44).",
+          "kind": "source",
+          "line": 1902,
+          "path": "sources/ChakraCore-codeql-2024/lib/Backend/Opnd.cpp"
+        },
+        {
+          "claim": "Opnd::m_kind is assigned only in Opnd constructors (Opnd.h:137,151) and RegOpnd::Initialize (Opnd.cpp:1100), so an operand's kind is immutable after construction.",
+          "kind": "source",
+          "line": 137,
+          "path": "sources/ChakraCore-codeql-2024/lib/Backend/Opnd.h"
+        }
+      ]
+    },
+    {
+      "id": "chakracore-0046-route-0004",
+      "allocated_type": "DiagHelperCallOpnd",
+      "source_path": "lib/Backend/Opnd.cpp",
+      "source_line": 2030,
+      "path_evidence": "results/chakracore/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "DiagHelperCallOpnd::New produces an operand with m_kind = OpndKindHelperCall (set via HelperCallOpnd::Init), which can never equal OpndKindReg, and m_kind is never mutated after construction. The switch guard prevents reaching the RegOpnd cast at line 391.",
+      "evidence": [
+        {
+          "claim": "The RegOpnd cast at Opnd.cpp:391 is inside case OpndKindReg of switch(this->m_kind) in Opnd::Copy, so it executes only when m_kind == OpndKindReg.",
+          "kind": "source",
+          "line": 390,
+          "path": "sources/ChakraCore-codeql-2024/lib/Backend/Opnd.cpp"
+        },
+        {
+          "claim": "DiagHelperCallOpnd::New allocates JitAnew(IR::DiagHelperCallOpnd) and calls Init(fnHelper); HelperCallOpnd::Init sets m_kind = OpndKindHelperCall at Opnd.cpp:1981, a distinct enum value from OpndKindReg (Opnd.h:29-44).",
+          "kind": "source",
+          "line": 1981,
+          "path": "sources/ChakraCore-codeql-2024/lib/Backend/Opnd.cpp"
+        },
+        {
+          "claim": "Opnd::m_kind is assigned only in Opnd constructors (Opnd.h:137,151) and RegOpnd::Initialize (Opnd.cpp:1100), so an operand's kind is immutable after construction.",
+          "kind": "source",
+          "line": 137,
+          "path": "sources/ChakraCore-codeql-2024/lib/Backend/Opnd.h"
+        }
+      ]
+    },
+    {
+      "id": "chakracore-0046-route-0005",
+      "allocated_type": "AddrOpnd",
+      "source_path": "lib/Backend/Opnd.cpp",
+      "source_line": 2072,
+      "path_evidence": "results/chakracore/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "AddrOpnd::New sets m_kind = OpndKindAddr, which can never equal OpndKindReg, and m_kind is never mutated after construction. The switch guard dispatches these operands to case OpndKindAddr, never reaching the RegOpnd cast at line 391.",
+      "evidence": [
+        {
+          "claim": "The RegOpnd cast at Opnd.cpp:391 is inside case OpndKindReg of switch(this->m_kind) in Opnd::Copy, so it executes only when m_kind == OpndKindReg.",
+          "kind": "source",
+          "line": 390,
+          "path": "sources/ChakraCore-codeql-2024/lib/Backend/Opnd.cpp"
+        },
+        {
+          "claim": "AddrOpnd::New(intptr_t,...) allocates JitAnew(IR::AddrOpnd) and sets m_kind = OpndKindAddr at Opnd.cpp:2108, a distinct enum value from OpndKindReg (Opnd.h:29-44).",
+          "kind": "source",
+          "line": 2108,
+          "path": "sources/ChakraCore-codeql-2024/lib/Backend/Opnd.cpp"
+        },
+        {
+          "claim": "Opnd::m_kind is assigned only in Opnd constructors (Opnd.h:137,151) and RegOpnd::Initialize (Opnd.cpp:1100), so an operand's kind is immutable after construction.",
+          "kind": "source",
+          "line": 137,
+          "path": "sources/ChakraCore-codeql-2024/lib/Backend/Opnd.h"
+        }
+      ]
+    },
+    {
+      "id": "chakracore-0046-route-0006",
+      "allocated_type": "AddrOpnd",
+      "source_path": "lib/Backend/Opnd.cpp",
+      "source_line": 2118,
+      "path_evidence": "results/chakracore/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "The Js::Var overload of AddrOpnd::New likewise sets m_kind = OpndKindAddr, which can never equal OpndKindReg, and m_kind is never mutated after construction. The switch guard prevents reaching the RegOpnd cast at line 391.",
+      "evidence": [
+        {
+          "claim": "The RegOpnd cast at Opnd.cpp:391 is inside case OpndKindReg of switch(this->m_kind) in Opnd::Copy, so it executes only when m_kind == OpndKindReg.",
+          "kind": "source",
+          "line": 390,
+          "path": "sources/ChakraCore-codeql-2024/lib/Backend/Opnd.cpp"
+        },
+        {
+          "claim": "AddrOpnd::New(Js::Var,...) allocates JitAnew(IR::AddrOpnd) and sets m_kind = OpndKindAddr at Opnd.cpp:2158, a distinct enum value from OpndKindReg (Opnd.h:29-44).",
+          "kind": "source",
+          "line": 2158,
+          "path": "sources/ChakraCore-codeql-2024/lib/Backend/Opnd.cpp"
+        },
+        {
+          "claim": "Opnd::m_kind is assigned only in Opnd constructors (Opnd.h:137,151) and RegOpnd::Initialize (Opnd.cpp:1100), so an operand's kind is immutable after construction.",
+          "kind": "source",
+          "line": 137,
+          "path": "sources/ChakraCore-codeql-2024/lib/Backend/Opnd.h"
+        }
+      ]
+    },
+    {
+      "id": "chakracore-0046-route-0007",
+      "allocated_type": "ListOpnd",
+      "source_path": "lib/Backend/Opnd.cpp",
+      "source_line": 2344,
+      "path_evidence": "results/chakracore/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "ListOpnd::New produces an operand with m_kind = OpndKindList, which can never equal OpndKindReg, and m_kind is never mutated after construction. The switch guard dispatches to case OpndKindList, never reaching the RegOpnd cast at line 391.",
+      "evidence": [
+        {
+          "claim": "The RegOpnd cast at Opnd.cpp:391 is inside case OpndKindReg of switch(this->m_kind) in Opnd::Copy, so it executes only when m_kind == OpndKindReg.",
+          "kind": "source",
+          "line": 390,
+          "path": "sources/ChakraCore-codeql-2024/lib/Backend/Opnd.cpp"
+        },
+        {
+          "claim": "ListOpnd::New allocates JitAnew(ListOpnd) and the ListOpnd constructor sets m_kind = OpndKindList at Opnd.cpp:2363, a distinct enum value from OpndKindReg (Opnd.h:29-44).",
+          "kind": "source",
+          "line": 2363,
+          "path": "sources/ChakraCore-codeql-2024/lib/Backend/Opnd.cpp"
+        },
+        {
+          "claim": "Opnd::m_kind is assigned only in Opnd constructors (Opnd.h:137,151) and RegOpnd::Initialize (Opnd.cpp:1100), so an operand's kind is immutable after construction.",
+          "kind": "source",
+          "line": 137,
+          "path": "sources/ChakraCore-codeql-2024/lib/Backend/Opnd.h"
+        }
+      ]
+    },
+    {
+      "id": "chakracore-0046-route-0008",
+      "allocated_type": "IndirOpnd",
+      "source_path": "lib/Backend/Opnd.cpp",
+      "source_line": 2451,
+      "path_evidence": "results/chakracore/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "IndirOpnd::New sets m_kind = OpndKindIndir, which can never equal OpndKindReg, and m_kind is never mutated after construction. The switch guard dispatches to case OpndKindIndir, never reaching the RegOpnd cast at line 391.",
+      "evidence": [
+        {
+          "claim": "The RegOpnd cast at Opnd.cpp:391 is inside case OpndKindReg of switch(this->m_kind) in Opnd::Copy, so it executes only when m_kind == OpndKindReg.",
+          "kind": "source",
+          "line": 390,
+          "path": "sources/ChakraCore-codeql-2024/lib/Backend/Opnd.cpp"
+        },
+        {
+          "claim": "IndirOpnd::New(RegOpnd*,RegOpnd*,...) allocates JitAnew(IndirOpnd) and sets m_kind = OpndKindIndir at Opnd.cpp:2460, a distinct enum value from OpndKindReg (Opnd.h:29-44).",
+          "kind": "source",
+          "line": 2460,
+          "path": "sources/ChakraCore-codeql-2024/lib/Backend/Opnd.cpp"
+        },
+        {
+          "claim": "Opnd::m_kind is assigned only in Opnd constructors (Opnd.h:137,151) and RegOpnd::Initialize (Opnd.cpp:1100), so an operand's kind is immutable after construction.",
+          "kind": "source",
+          "line": 137,
+          "path": "sources/ChakraCore-codeql-2024/lib/Backend/Opnd.h"
+        }
+      ]
+    },
+    {
+      "id": "chakracore-0046-route-0009",
+      "allocated_type": "IndirOpnd",
+      "source_path": "lib/Backend/Opnd.cpp",
+      "source_line": 2496,
+      "path_evidence": "results/chakracore/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "This IndirOpnd::New overload likewise sets m_kind = OpndKindIndir, which can never equal OpndKindReg, and m_kind is never mutated after construction. The switch guard prevents reaching the RegOpnd cast at line 391.",
+      "evidence": [
+        {
+          "claim": "The RegOpnd cast at Opnd.cpp:391 is inside case OpndKindReg of switch(this->m_kind) in Opnd::Copy, so it executes only when m_kind == OpndKindReg.",
+          "kind": "source",
+          "line": 390,
+          "path": "sources/ChakraCore-codeql-2024/lib/Backend/Opnd.cpp"
+        },
+        {
+          "claim": "IndirOpnd::New(RegOpnd*,int32,byte,...) allocates JitAnew(IndirOpnd) and sets m_kind = OpndKindIndir at Opnd.cpp:2505, a distinct enum value from OpndKindReg (Opnd.h:29-44).",
+          "kind": "source",
+          "line": 2505,
+          "path": "sources/ChakraCore-codeql-2024/lib/Backend/Opnd.cpp"
+        },
+        {
+          "claim": "Opnd::m_kind is assigned only in Opnd constructors (Opnd.h:137,151) and RegOpnd::Initialize (Opnd.cpp:1100), so an operand's kind is immutable after construction.",
+          "kind": "source",
+          "line": 137,
+          "path": "sources/ChakraCore-codeql-2024/lib/Backend/Opnd.h"
+        }
+      ]
+    },
+    {
+      "id": "chakracore-0046-route-0010",
+      "allocated_type": "IndirOpnd",
+      "source_path": "lib/Backend/Opnd.cpp",
+      "source_line": 2525,
+      "path_evidence": "results/chakracore/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "This IndirOpnd::New overload likewise sets m_kind = OpndKindIndir, which can never equal OpndKindReg, and m_kind is never mutated after construction. The switch guard prevents reaching the RegOpnd cast at line 391.",
+      "evidence": [
+        {
+          "claim": "The RegOpnd cast at Opnd.cpp:391 is inside case OpndKindReg of switch(this->m_kind) in Opnd::Copy, so it executes only when m_kind == OpndKindReg.",
+          "kind": "source",
+          "line": 390,
+          "path": "sources/ChakraCore-codeql-2024/lib/Backend/Opnd.cpp"
+        },
+        {
+          "claim": "IndirOpnd::New(RegOpnd*,int32,...) allocates JitAnew(IndirOpnd) and sets m_kind = OpndKindIndir at Opnd.cpp:2536, a distinct enum value from OpndKindReg (Opnd.h:29-44).",
+          "kind": "source",
+          "line": 2536,
+          "path": "sources/ChakraCore-codeql-2024/lib/Backend/Opnd.cpp"
+        },
+        {
+          "claim": "Opnd::m_kind is assigned only in Opnd constructors (Opnd.h:137,151) and RegOpnd::Initialize (Opnd.cpp:1100), so an operand's kind is immutable after construction.",
+          "kind": "source",
+          "line": 137,
+          "path": "sources/ChakraCore-codeql-2024/lib/Backend/Opnd.h"
+        }
+      ]
+    }
+  ],
+  "finished": true,
+  "candidate_label": "blocked",
+  "summary": "All 10 incompatible allocation-to-cast routes for chakracore-0046 are blocked by a demonstrated invariant: the RegOpnd cast at Opnd.cpp:391 lies inside case OpndKindReg of switch(this->m_kind) in Opnd::Copy. Each incompatible allocation site (SymOpnd:678, PropertySymOpnd:855, Simd128ConstOpnd:1897, DiagHelperCallOpnd:2030, AddrOpnd:2072/2118, ListOpnd:2344, IndirOpnd:2451/2496/2525) sets m_kind to a distinct non-Reg OpndKind enum value in its New/constructor, and Opnd::m_kind is assigned only in Opnd constructors (Opnd.h:137,151) and RegOpnd::Initialize (Opnd.cpp:1100) — never mutated after construction anywhere in the codebase. No runtime confirmation was needed since the switch guard alone excludes every incompatible allocation from the cast."
+}

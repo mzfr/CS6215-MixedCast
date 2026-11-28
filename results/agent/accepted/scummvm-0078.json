@@ -1,0 +1,136 @@
+{
+  "version": 1,
+  "candidate_id": "scummvm-0078",
+  "sink": {
+    "path": "engines/hpl1/engine/physics/PhysicsBody.cpp",
+    "line": 464,
+    "target_type": "cSaveData_iPhysicsBody"
+  },
+  "routes": [
+    {
+      "id": "scummvm-0078-route-0001",
+      "allocated_type": "cSaveData_cBillboard",
+      "source_path": "engines/hpl1/engine/graphics/BillBoard.cpp",
+      "source_line": 560,
+      "path_evidence": "results/scummvm/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Blocked by virtual-dispatch pairing: iPhysicsBody::SaveToSaveData's cast only executes for iPhysicsBody receivers, and every call site (iPhysicsWorld::AddSaveData, PhysicsWorld.cpp:276-278) pairs it with the same receiver's CreateSaveData() result, which for bodies is iPhysicsBody::CreateSaveData returning cSaveData_iPhysicsBody. The cSaveData_cBillboard allocation (BillBoard.cpp:560) is only ever passed to cBillboard::SaveToSaveData in cWorld3D::AddSaveData (World3D.cpp:333-334), because bodies live in Common::List<iPhysicsBody*> (PhysicsWorld.h:63) and cBillboard is an iRenderable that can never be in that list. cSaveData_cBillboard and cSaveData_iPhysicsBody are in disjoint child hierarchies (iRenderable vs iEntity3D), so the incompatible allocation can never reach the cSaveData_iPhysicsBody cast.",
+      "evidence": [
+        {
+          "claim": "iPhysicsBody::SaveToSaveData is only ever invoked from iPhysicsWorld::AddSaveData with pData freshly returned by pBody->CreateSaveData(), where pBody is an iPhysicsBody* from mlstBodies.",
+          "kind": "source",
+          "line": 276,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/hpl1/engine/physics/PhysicsWorld.cpp"
+        },
+        {
+          "claim": "mlstBodies is Common::List<iPhysicsBody*> and is the only container of bodies passed to SaveToSaveData; a cBillboard (an iRenderable, unrelated to iPhysicsBody) can never be an element of it.",
+          "kind": "source",
+          "line": 63,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/hpl1/engine/physics/PhysicsWorld.h"
+        },
+        {
+          "claim": "The cSaveData_cBillboard allocation's only consumption site is cBillboard::SaveToSaveData, dispatched on cBillboard* in cWorld3D::AddSaveData, which casts to cSaveData_cBillboard, not cSaveData_iPhysicsBody.",
+          "kind": "source",
+          "line": 333,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/hpl1/engine/scene/World3D.cpp"
+        },
+        {
+          "claim": "cSaveData_cBillboard derives from cSaveData_iRenderable while cSaveData_iPhysicsBody derives from cSaveData_iEntity3D, so the two are sibling types under iSaveData with no cross-derivation.",
+          "kind": "source",
+          "line": 58,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/hpl1/engine/graphics/BillBoard.h"
+        }
+      ]
+    },
+    {
+      "id": "scummvm-0078-route-0002",
+      "allocated_type": "cSaveData_cParticleSystem3D",
+      "source_path": "engines/hpl1/engine/graphics/ParticleSystem3D.cpp",
+      "source_line": 322,
+      "path_evidence": "results/scummvm/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Same virtual-dispatch pairing invariant as route-0001: the cSaveData_cParticleSystem3D allocation (ParticleSystem3D.cpp:322) flows only to cParticleSystem3D::SaveToSaveData in cWorld3D::AddSaveData's particle-system loop, which casts to cSaveData_cParticleSystem3D. iPhysicsBody::SaveToSaveData executes only for entries of Common::List<iPhysicsBody*> in iPhysicsWorld::AddSaveData, always paired with iPhysicsBody::CreateSaveData. cParticleSystem3D is not an iPhysicsBody, so the incompatible allocation cannot reach the cSaveData_iPhysicsBody cast.",
+      "evidence": [
+        {
+          "claim": "cParticleSystem3D::CreateSaveData's cSaveData_cParticleSystem3D allocation is consumed only by cParticleSystem3D::SaveToSaveData via the dispatch on cParticleSystem3D* in cWorld3D::AddSaveData's particle-system loop.",
+          "kind": "source",
+          "line": 366,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/hpl1/engine/scene/World3D.cpp"
+        },
+        {
+          "claim": "iPhysicsBody::SaveToSaveData is dispatched only on iPhysicsBody* receivers in iPhysicsWorld::AddSaveData, whose body list is Common::List<iPhysicsBody*>; cParticleSystem3D (an iEntity3D-derived renderable) can never be a body.",
+          "kind": "source",
+          "line": 276,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/hpl1/engine/physics/PhysicsWorld.cpp"
+        },
+        {
+          "claim": "cSaveData_cParticleSystem3D derives from cSaveData_iEntity3D as a sibling of cSaveData_iPhysicsBody (kSaveData_ChildClass(iEntity3D, cParticleSystem3D)), so the cast target type is unrelated to the allocated type and the pairing invariant keeps them apart at runtime.",
+          "kind": "source",
+          "line": 76,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/hpl1/engine/graphics/ParticleSystem3D.h"
+        }
+      ]
+    },
+    {
+      "id": "scummvm-0078-route-0003",
+      "allocated_type": "cSaveData_cMeshEntity",
+      "source_path": "engines/hpl1/engine/scene/MeshEntity.cpp",
+      "source_line": 1468,
+      "path_evidence": "results/scummvm/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Blocked by the virtual-dispatch pairing invariant: cMeshEntity::CreateSaveData (MeshEntity.cpp:1468) result is passed only to cMeshEntity::SaveToSaveData at World3D.cpp:320-321. iPhysicsBody::SaveToSaveData executes only for iPhysicsBody receivers in iPhysicsWorld::AddSaveData paired with their own CreateSaveData, and cMeshEntity cannot be an element of the iPhysicsBody* list. The two cSaveData hierarchies are disjoint siblings, so the incompatible allocation never reaches the cSaveData_iPhysicsBody cast.",
+      "evidence": [
+        {
+          "claim": "The cSaveData_cMeshEntity allocation is consumed only by cMeshEntity::SaveToSaveData via dispatch on cMeshEntity* in cWorld3D::AddSaveData's mesh-entity loop, which casts to cSaveData_cMeshEntity.",
+          "kind": "source",
+          "line": 320,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/hpl1/engine/scene/World3D.cpp"
+        },
+        {
+          "claim": "iPhysicsBody::SaveToSaveData is only invoked on iPhysicsBody* elements of mlstBodies (Common::List<iPhysicsBody*>); cMeshEntity is an iRenderable and can never be stored there, and no other call site passes foreign save data to it.",
+          "kind": "source",
+          "line": 276,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/hpl1/engine/physics/PhysicsWorld.cpp"
+        },
+        {
+          "claim": "cMeshEntity's save-data class derives from cSaveData_iRenderable (kSaveData_ChildClass(iRenderable, cMeshEntity)), a hierarchy disjoint from cSaveData_iPhysicsBody under cSaveData_iEntity3D.",
+          "kind": "source",
+          "line": 79,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/hpl1/engine/scene/MeshEntity.h"
+        }
+      ]
+    },
+    {
+      "id": "scummvm-0078-route-0004",
+      "allocated_type": "cSaveData_cSoundEntity",
+      "source_path": "engines/hpl1/engine/scene/SoundEntity.cpp",
+      "source_line": 564,
+      "path_evidence": "results/scummvm/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Blocked by the virtual-dispatch pairing invariant: cSoundEntity::CreateSaveData (SoundEntity.cpp:564) result flows only to cSoundEntity::SaveToSaveData at World3D.cpp:353-354. The iPhysicsBody::SaveToSaveData cast (PhysicsBody.cpp:464) executes only for iPhysicsBody receivers whose save data was produced by iPhysicsBody::CreateSaveData (the compatible source), and no code path passes a cSoundEntity's save data to a physics body. The incompatible allocation therefore cannot reach the cSaveData_iPhysicsBody cast.",
+      "evidence": [
+        {
+          "claim": "The cSaveData_cSoundEntity allocation is consumed only by cSoundEntity::SaveToSaveData via dispatch on cSoundEntity* in cWorld3D::AddSaveData's sound-entity loop, which casts to cSaveData_cSoundEntity.",
+          "kind": "source",
+          "line": 353,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/hpl1/engine/scene/World3D.cpp"
+        },
+        {
+          "claim": "iPhysicsBody::SaveToSaveData is only invoked on iPhysicsBody* elements of mlstBodies (Common::List<iPhysicsBody*>, PhysicsWorld.h:63) in iPhysicsWorld::AddSaveData, always paired with the same receiver's CreateSaveData(); cSoundEntity is an iEntity3D-derived sound object, not an iPhysicsBody, and cannot enter that list.",
+          "kind": "source",
+          "line": 276,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/hpl1/engine/physics/PhysicsWorld.cpp"
+        },
+        {
+          "claim": "cSoundEntity's save-data class derives from cSaveData_iEntity3D (kSaveData_ChildClass(iEntity3D, cSoundEntity)) as a sibling of cSaveData_iPhysicsBody with no cross-derivation, so no downcast from cSaveData_cSoundEntity to cSaveData_iPhysicsBody can ever succeed.",
+          "kind": "source",
+          "line": 61,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/hpl1/engine/scene/SoundEntity.h"
+        }
+      ]
+    }
+  ],
+  "finished": true,
+  "candidate_label": "blocked",
+  "summary": "All 4 incompatible routes are blocked by the virtual-dispatch pairing invariant in the HPL1 save system: each iEntity3D/iRenderable subclass's CreateSaveData() result is only ever passed to that same object's SaveToSaveData (cWorld3D::AddSaveData / iPhysicsWorld::AddSaveData pair pData = pX->CreateSaveData() with pX->SaveToSaveData(pData) on the same receiver). iPhysicsBody::SaveToSaveData's static_cast to cSaveData_iPhysicsBody therefore only ever executes on data produced by iPhysicsBody::CreateSaveData (the compatible source), and cBillboard/cParticleSystem3D/cMeshEntity/cSoundEntity — none of which derive from iPhysicsBody — can never enter mlstBodies (Common::List<iPhysicsBody*>, PhysicsWorld.h:63). The cSaveData_* child classes (iRenderable vs iEntity3D hierarchies) are disjoint sibling types, so no incompatible allocation can reach the cast at PhysicsBody.cpp:464."
+}

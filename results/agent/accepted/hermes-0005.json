@@ -1,0 +1,112 @@
+{
+  "version": 1,
+  "candidate_id": "hermes-0005",
+  "sink": {
+    "path": "include/hermes/AST/RecursiveVisitor.h",
+    "line": 64,
+    "target_type": "ArrayTypeAnnotationNode"
+  },
+  "routes": [
+    {
+      "id": "hermes-0005-route-0001",
+      "allocated_type": "FunctionDeclarationNode",
+      "source_path": "include/hermes/AST/TransformationsBase.h",
+      "source_line": 105,
+      "path_evidence": "results/hermes/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "The sink cast is dominated by a runtime kind dispatch: RecursiveVisitorDispatch::visit switches on node->getKind() and instantiates visitCaller<NAME##Node> only in the matching case, so N always equals the dynamic type of *node. An incompatible allocation can never be cast to a different node type at this sink; any node written into *node re-enters visit only through the kind switch.",
+      "evidence": [
+        {
+          "claim": "The sink cast static_cast<N*>(*node) at line 64 is only invoked from RecursiveVisitorDispatch::visit, which at line 204 switches on node->getKind() and at lines 208-211 calls detail::visitCaller<NAME##Node> only inside the case NodeKind::NAME whose NAME matches N, so N always equals the dynamic kind of *node.",
+          "kind": "source",
+          "line": 204,
+          "path": "agent/runs/final-corrected-497-glm/workspaces/hermes-0005/src/opt/subjects/hermes/include/hermes/AST/RecursiveVisitor.h"
+        },
+        {
+          "claim": "The only call site of createTransformedNode<FunctionDeclarationNode> (lib/AST/AsyncGenerator.cpp:58) executes inside the overload visit(ESTree::FunctionDeclarationNode*, Node**), dispatched from the NodeKind::FunctionDeclaration case, so the allocated FunctionDeclarationNode replaces a slot that held a FunctionDeclarationNode and re-enters the sink only through the kind switch that casts it back to FunctionDeclarationNode.",
+          "kind": "source",
+          "line": 58,
+          "path": "agent/runs/final-corrected-497-glm/workspaces/hermes-0005/src/opt/subjects/hermes/lib/AST/AsyncGenerator.cpp"
+        }
+      ]
+    },
+    {
+      "id": "hermes-0005-route-0002",
+      "allocated_type": "FunctionExpressionNode",
+      "source_path": "include/hermes/AST/TransformationsBase.h",
+      "source_line": 105,
+      "path_evidence": "results/hermes/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Same dispatch invariant as route 1: the sink cast N is selected by switch(node->getKind()) so the allocated FunctionExpressionNode can only ever be cast to FunctionExpressionNode* at the sink. Its producers write it into Node* slots or matching-typed *ppNode slots, so no incompatible cast execution exists.",
+      "evidence": [
+        {
+          "claim": "The sink cast static_cast<N*>(*node) at line 64 is only invoked from RecursiveVisitorDispatch::visit, which at line 204 switches on node->getKind() and at lines 208-211 calls detail::visitCaller<NAME##Node> only inside the case NodeKind::NAME whose NAME matches N, so N always equals the dynamic kind of *node.",
+          "kind": "source",
+          "line": 204,
+          "path": "agent/runs/final-corrected-497-glm/workspaces/hermes-0005/src/opt/subjects/hermes/include/hermes/AST/RecursiveVisitor.h"
+        },
+        {
+          "claim": "The createTransformedNode<FunctionExpressionNode> call sites (lib/AST/AsyncGenerator.cpp:84 and 192) execute inside visit(ESTree::FunctionExpressionNode*, Node**) or build fresh child subtrees returned as generic Node* into expression slots; each allocated FunctionExpressionNode re-enters the sink only through the getKind() switch, which casts it to FunctionExpressionNode, never to an incompatible type.",
+          "kind": "source",
+          "line": 84,
+          "path": "agent/runs/final-corrected-497-glm/workspaces/hermes-0005/src/opt/subjects/hermes/lib/AST/AsyncGenerator.cpp"
+        }
+      ]
+    },
+    {
+      "id": "hermes-0005-route-0003",
+      "allocated_type": "YieldExpressionNode",
+      "source_path": "include/hermes/AST/TransformationsBase.h",
+      "source_line": 105,
+      "path_evidence": "results/hermes/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Same dispatch invariant: a YieldExpressionNode written into any Node* slot re-enters the sink only via switch(node->getKind()), which selects N=YieldExpressionNode. Replacing an AwaitExpressionNode in an expression slot is a legal Node*-level replacement and the next visit dispatches on the new kind, so no incompatible cast executes at line 64.",
+      "evidence": [
+        {
+          "claim": "The sink cast static_cast<N*>(*node) at line 64 is only invoked from RecursiveVisitorDispatch::visit, which at line 204 switches on node->getKind() and at lines 208-211 calls detail::visitCaller<NAME##Node> only inside the case NodeKind::NAME whose NAME matches N, so N always equals the dynamic kind of *node.",
+          "kind": "source",
+          "line": 204,
+          "path": "agent/runs/final-corrected-497-glm/workspaces/hermes-0005/src/opt/subjects/hermes/include/hermes/AST/RecursiveVisitor.h"
+        },
+        {
+          "claim": "All createTransformedNode<YieldExpressionNode> call sites (lib/AST/AsyncGenerator.cpp:106, 156, 161, 170) write the allocated YieldExpressionNode either into *ppNode inside visit(ESTree::YieldExpressionNode*, Node**) (matching the dispatching kind), or into visit(AwaitExpressionNode*)'s *ppNode which holds a plain Node* slot re-dispatched by getKind(); in both cases the node is subsequently cast only to YieldExpressionNode* at the sink.",
+          "kind": "source",
+          "line": 106,
+          "path": "agent/runs/final-corrected-497-glm/workspaces/hermes-0005/src/opt/subjects/hermes/lib/AST/AsyncGenerator.cpp"
+        }
+      ]
+    },
+    {
+      "id": "hermes-0005-route-0004",
+      "allocated_type": "FunctionExpressionNode",
+      "source_path": "lib/AST/CommonJS.cpp",
+      "source_line": 33,
+      "path_evidence": "results/hermes/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "The CommonJS wrappedFn is a genuine FunctionExpressionNode that becomes the AST root. All consumers either cast it to FunctionExpressionNode (matching branch guarded by the same wrapCJSModule flag that created it) or dispatch it through the RecursiveVisitor getKind() switch, which selects N=FunctionExpressionNode. There is no execution where it is cast to an incompatible node type at RecursiveVisitor.h:64.",
+      "evidence": [
+        {
+          "claim": "The sink cast static_cast<N*>(*node) at line 64 is only invoked from RecursiveVisitorDispatch::visit, which at line 204 switches on node->getKind() and at lines 208-211 calls detail::visitCaller<NAME##Node> only inside the case NodeKind::NAME whose NAME matches N, so N always equals the dynamic kind of *node.",
+          "kind": "source",
+          "line": 204,
+          "path": "agent/runs/final-corrected-497-glm/workspaces/hermes-0005/src/opt/subjects/hermes/include/hermes/AST/RecursiveVisitor.h"
+        },
+        {
+          "claim": "The allocated FunctionExpressionNode from CommonJS.cpp:33 is returned as ESTree::FunctionExpressionNode* and in CompilerDriver.cpp (lines 870-875 and 954-968) the wrapCJSModule branch exclusively pairs it with llvh::cast<ESTree::FunctionExpressionNode>(parsedAST) and resolveCommonJSAST(FunctionExpressionNode*), so it is never cast to a different concrete node type.",
+          "kind": "source",
+          "line": 870,
+          "path": "agent/runs/final-corrected-497-glm/workspaces/hermes-0005/src/opt/subjects/hermes/lib/CompilerDriver/CompilerDriver.cpp"
+        },
+        {
+          "claim": "transformAsyncGenerators in lib/AST/AsyncGenerator.cpp:241-245 calls visitESTreeNode(transformer, node, nullptr) on the root as a generic Node*, so the CommonJS FunctionExpressionNode root is dispatched through the getKind() switch and visited as FunctionExpressionNode, never cast to an incompatible type at the sink.",
+          "kind": "source",
+          "line": 241,
+          "path": "agent/runs/final-corrected-497-glm/workspaces/hermes-0005/src/opt/subjects/hermes/lib/AST/AsyncGenerator.cpp"
+        }
+      ]
+    }
+  ],
+  "finished": true,
+  "candidate_label": "blocked",
+  "summary": "All 4 incompatible routes blocked by a demonstrated structural invariant. The sink cast at include/hermes/AST/RecursiveVisitor.h:64 (static_cast<N*>(*node) in visitCaller) is only ever invoked from RecursiveVisitorDispatch::visit (lines 197-211), which switches on node->getKind() and instantiates visitCaller<NAME##Node> solely inside the case whose kind equals N. Therefore N always equals the dynamic type of *node and the cast can never receive an incompatible allocation. Route-specific checks: (1-3) the createTransformedNode<T> allocations in TransformationsBase.h:105 (FunctionDeclarationNode/FunctionExpressionNode/YieldExpressionNode, instantiated in lib/AST/AsyncGenerator.cpp) are written into Node* slots or matching *ppNode slots and re-enter the sink only via the kind switch, which casts them back to their own type; (4) the CommonJS.cpp:33 FunctionExpressionNode module wrapper is only produced when the wrapCJSModule flag is set, and its consumers (CompilerDriver.cpp:870-968) exclusively pair it with FunctionExpressionNode casts or generic Node* dispatch. No sanitizer confirmation was needed because no incompatible cast execution exists to reproduce; runtime reproduction of the parser on CommonJS input would exercise only type-consistent dispatch."
+}

@@ -1,0 +1,136 @@
+{
+  "version": 1,
+  "candidate_id": "scummvm-0013",
+  "sink": {
+    "path": "engines/hpl1/engine/graphics/BillBoard.cpp",
+    "line": 566,
+    "target_type": "cSaveData_cBillboard"
+  },
+  "routes": [
+    {
+      "id": "scummvm-0013-route-0001",
+      "allocated_type": "cSaveData_cParticleSystem3D",
+      "source_path": "engines/hpl1/engine/graphics/ParticleSystem3D.cpp",
+      "source_line": 322,
+      "path_evidence": "results/scummvm/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "The route requires the cSaveData_cParticleSystem3D allocation in cParticleSystem3D::CreateSaveData (ParticleSystem3D.cpp:322) to reach the static_cast<cSaveData_cBillboard*> in cBillboard::SaveToSaveData (BillBoard.cpp:566). Repo-wide, every SaveToSaveData call site (World3D.cpp:320/333/346/359/372, PhysicsWorld.cpp:277/290/303, MapHandler.cpp:730, MeshEntity.cpp:1486/1495) passes the iSaveData returned by the same object's own virtual CreateSaveData(). The sole call of cBillboard::SaveToSaveData is World3D.cpp:333 where the receiver is a cBillboard* and the argument is the cSaveData_cBillboard created by cBillboard::CreateSaveData (BillBoard.cpp:560). No class derives from cBillboard, so no override can change the pairing. The cSaveData_cParticleSystem3D allocation therefore can never be the argument at the sink.",
+      "evidence": [
+        {
+          "kind": "source",
+          "line": 332,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/hpl1/engine/scene/World3D.cpp",
+          "claim": "The only generic save loop calls iSaveData *pData = pEntity->CreateSaveData() immediately followed by pEntity->SaveToSaveData(pData), so the argument's dynamic type is whatever the same object's virtual CreateSaveData returned."
+        },
+        {
+          "kind": "source",
+          "line": 333,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/hpl1/engine/scene/World3D.cpp",
+          "claim": "In the billboard block the loop variable is declared cBillboard *pEntity and it is the sole call site of cBillboard::SaveToSaveData; the argument is the result of cBillboard::CreateSaveData on that same cBillboard object."
+        },
+        {
+          "kind": "source",
+          "line": 560,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/hpl1/engine/graphics/BillBoard.cpp",
+          "claim": "cBillboard::CreateSaveData returns hplNew(cSaveData_cBillboard, ()), the compatible source; thus the argument at the sink is always cSaveData_cBillboard."
+        },
+        {
+          "kind": "source",
+          "line": 322,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/hpl1/engine/graphics/ParticleSystem3D.cpp",
+          "claim": "The cSaveData_cParticleSystem3D allocation is returned by cParticleSystem3D::CreateSaveData and is consumed only by cParticleSystem3D::SaveToSaveData at ParticleSystem3D.cpp:328 via the paired World3D.cpp:372 call, never by cBillboard::SaveToSaveData."
+        }
+      ]
+    },
+    {
+      "id": "scummvm-0013-route-0002",
+      "allocated_type": "cSaveData_iPhysicsBody",
+      "source_path": "engines/hpl1/engine/physics/PhysicsBody.cpp",
+      "source_line": 458,
+      "path_evidence": "results/scummvm/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "The route requires the cSaveData_iPhysicsBody allocation in iPhysicsBody::CreateSaveData (PhysicsBody.cpp:458) to reach the static_cast<cSaveData_cBillboard*> at BillBoard.cpp:566. All SaveToSaveData invocations in the engine pair the receiver with the data from its own virtual CreateSaveData(); the physics-body data is passed only to iPhysicsBody::SaveToSaveData via the PhysicsWorld.cpp loops (bodies and billboards live in disjoint containers), while cBillboard::SaveToSaveData's only caller (World3D.cpp:333) passes the cSaveData_cBillboard from cBillboard::CreateSaveData (BillBoard.cpp:560). No cBillboard subclass exists that could reroute the virtual call. The incompatible allocation can never appear at the sink.",
+      "evidence": [
+        {
+          "kind": "source",
+          "line": 332,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/hpl1/engine/scene/World3D.cpp",
+          "claim": "The generic save loop pairs iSaveData *pData = pEntity->CreateSaveData() with pEntity->SaveToSaveData(pData), so the argument's dynamic type always matches the receiver's own CreateSaveData."
+        },
+        {
+          "kind": "source",
+          "line": 277,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/hpl1/engine/physics/PhysicsWorld.cpp",
+          "claim": "iPhysicsBody::SaveToSaveData is called only from iPhysicsWorld::AddSaveData with the iSaveData returned by the same pBody's CreateSaveData (PhysicsBody.cpp:458 = cSaveData_iPhysicsBody); this argument never reaches cBillboard::SaveToSaveData, whose sole caller is World3D.cpp:333 with a billboard list."
+        },
+        {
+          "kind": "source",
+          "line": 458,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/hpl1/engine/physics/PhysicsBody.cpp",
+          "claim": "The cSaveData_iPhysicsBody allocation is returned by iPhysicsBody::CreateSaveData, whose only consumers are the physics body save loops in PhysicsWorld.cpp; physics bodies are in mlstBodies/mlstCharBodies, a different container from the billboard list iterated at World3D.cpp:329."
+        }
+      ]
+    },
+    {
+      "id": "scummvm-0013-route-0003",
+      "allocated_type": "cSaveData_cMeshEntity",
+      "source_path": "engines/hpl1/engine/scene/MeshEntity.cpp",
+      "source_line": 1468,
+      "path_evidence": "results/scummvm/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "The route requires the cSaveData_cMeshEntity allocation in cMeshEntity::CreateSaveData (MeshEntity.cpp:1468) to reach the static_cast<cSaveData_cBillboard*> at BillBoard.cpp:566. The engine-wide CreateSaveData/SaveToSaveData pairing invariant applies: cMeshEntity's save data flows only into cMeshEntity::SaveToSaveData via World3D.cpp:320, and the only call of cBillboard::SaveToSaveData (World3D.cpp:333) passes cSaveData_cBillboard created from the same cBillboard object (BillBoard.cpp:560). Mesh entities and billboards are iterated from disjoint lists with no cross-dispatch. No cBillboard-derived class exists. The incompatible allocation cannot reach the sink.",
+      "evidence": [
+        {
+          "kind": "source",
+          "line": 333,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/hpl1/engine/scene/World3D.cpp",
+          "claim": "The sole caller of cBillboard::SaveToSaveData is the billboard block of cWorld3D::AddSaveData, which passes the iSaveData created by the same cBillboard object's CreateSaveData; the mesh-entity block (lines 318-323) likewise pairs cMeshEntity with its own data, never crossing the two."
+        },
+        {
+          "kind": "source",
+          "line": 1468,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/hpl1/engine/scene/MeshEntity.cpp",
+          "claim": "The cSaveData_cMeshEntity allocation is returned by cMeshEntity::CreateSaveData and consumed only by cMeshEntity::SaveToSaveData (MeshEntity.cpp:1474) through the paired call at World3D.cpp:320; its nested SaveToSaveData calls (MeshEntity.cpp:1486/1495) pass cSaveData_cSubEntity and cSaveData_cAnimationState array elements, not cSaveData_cMeshEntity, and not to a cBillboard receiver."
+        },
+        {
+          "kind": "source",
+          "line": 560,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/hpl1/engine/graphics/BillBoard.cpp",
+          "claim": "cBillboard::CreateSaveData returns hplNew(cSaveData_cBillboard, ()), so the sink argument at BillBoard.cpp:566 always has dynamic type cSaveData_cBillboard."
+        }
+      ]
+    },
+    {
+      "id": "scummvm-0013-route-0004",
+      "allocated_type": "cSaveData_cSoundEntity",
+      "source_path": "engines/hpl1/engine/scene/SoundEntity.cpp",
+      "source_line": 564,
+      "path_evidence": "results/scummvm/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "The route requires the cSaveData_cSoundEntity allocation in cSoundEntity::CreateSaveData (SoundEntity.cpp:564) to reach the static_cast<cSaveData_cBillboard*> at BillBoard.cpp:566. All SaveToSaveData call sites pair the receiver with its own CreateSaveData() result; cSoundEntity's data reaches only cSoundEntity::SaveToSaveData, while the unique caller of cBillboard::SaveToSaveData (World3D.cpp:333) passes cSaveData_cBillboard. Sound entities and billboards are iterated from separate lists (mlstSoundEntities vs mlstBillboards) and no class derives from cBillboard to alter virtual dispatch. The incompatible allocation can never occur at the sink.",
+      "evidence": [
+        {
+          "kind": "source",
+          "line": 359,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/hpl1/engine/scene/World3D.cpp",
+          "claim": "The sound-entity block of cWorld3D::AddSaveData calls pEntity->SaveToSaveData(pData) with pData from the same cSoundEntity's CreateSaveData, mirroring the billboard block at 329-334; the loops are per-type and never exchange arguments."
+        },
+        {
+          "kind": "source",
+          "line": 564,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/hpl1/engine/scene/SoundEntity.cpp",
+          "claim": "The cSaveData_cSoundEntity allocation is returned by cSoundEntity::CreateSaveData and is consumed only by cSoundEntity::SaveToSaveData (SoundEntity.cpp:570) via the paired World3D.cpp:359 call."
+        },
+        {
+          "kind": "source",
+          "line": 333,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/hpl1/engine/scene/World3D.cpp",
+          "claim": "The only call of cBillboard::SaveToSaveData passes the result of cBillboard::CreateSaveData (BillBoard.cpp:560, hplNew(cSaveData_cBillboard)) for a cBillboard* receiver; no other call site of cBillboard::SaveToSaveData exists in the repository."
+        }
+      ]
+    }
+  ],
+  "finished": true,
+  "candidate_label": "blocked",
+  "summary": "Candidate scummvm-0013 is a CodeQL mixed-source false positive. The sink is the static_cast<cSaveData_cBillboard*> in kSaveData_SaveToBegin(cBillboard) at cBillboard::SaveToSaveData (BillBoard.cpp:566). All four incompatible routes (cSaveData_cParticleSystem3D at ParticleSystem3D.cpp:322, cSaveData_iPhysicsBody at PhysicsBody.cpp:458, cSaveData_cMeshEntity at MeshEntity.cpp:1468, cSaveData_cSoundEntity at SoundEntity.cpp:564) are blocked by a single engine-wide pairing invariant: every SaveToSaveData call site (World3D.cpp:320/333/346/359/372, PhysicsWorld.cpp:277/290/303, MapHandler.cpp:730, MeshEntity.cpp:1486/1495, PhysicsJoint.cpp:629) passes the iSaveData returned by the same object's own virtual CreateSaveData(). The unique caller of cBillboard::SaveToSaveData is World3D.cpp:333, which passes the cSaveData_cBillboard produced by cBillboard::CreateSaveData (BillBoard.cpp:560, the compatible source). No class derives from cBillboard, so virtual dispatch cannot reroute the pairing, and each incompatible allocation is consumed only by its own class's SaveToSaveData from a disjoint container. Dynamic confirmation was not attempted because the blocking invariant is established statically from source."
+}

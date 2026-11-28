@@ -1,0 +1,710 @@
+{
+  "version": 1,
+  "candidate_id": "scummvm-0194",
+  "sink": {
+    "path": "engines/nancy/ui/taskbar.cpp",
+    "line": 336,
+    "target_type": "TaskbarData"
+  },
+  "routes": [
+    {
+      "id": "scummvm-0194-route-0001",
+      "allocated_type": "BuildPuzzleData",
+      "source_path": "engines/nancy/puzzledata.cpp",
+      "source_line": 767,
+      "path_evidence": "results/scummvm/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "The allocation of BuildPuzzleData flows only through Scene::getPuzzleData(tag), a tag-keyed lazy factory (scene.cpp:1824-1836). Objects are stored in _puzzleData keyed by the tag passed to getPuzzleData, and _puzzleData has no other writer (scene.cpp:1833 is the sole setVal). Hence an object allocated as BuildPuzzleData is stored and retrieved only under BuildPuzzleData::getTag(). The sink casts the result of getPuzzleData(TaskbarData::getTag()) (taskbar.cpp:336), and makePuzzleData handles that TSKB tag exclusively with 'return new TaskbarData()' (puzzledata.cpp:813). The incompatible allocation and the cast can never meet: the cast receives either a genuine TaskbarData or nullptr (checked at taskbar.cpp:337).",
+      "evidence": [
+        {
+          "claim": "Scene::getPuzzleData returns _puzzleData[tag] or creates it via makePuzzleData(tag), storing the result under that same tag",
+          "kind": "source",
+          "line": 1824,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/state/scene.cpp"
+        },
+        {
+          "claim": "_puzzleData is only ever written at this setVal call fed by makePuzzleData, so no foreign-type object can be stored under another type's tag",
+          "kind": "source",
+          "line": 1833,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/state/scene.cpp"
+        },
+        {
+          "claim": "makePuzzleData returns new TaskbarData() exactly for tag TaskbarData::getTag() (MKTAG 'T','S','K','B'), which is the tag queried at the sink taskbar.cpp:336",
+          "kind": "source",
+          "line": 813,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/puzzledata.cpp"
+        }
+      ]
+    },
+    {
+      "id": "scummvm-0194-route-0002",
+      "allocated_type": "MirrorLightData",
+      "source_path": "engines/nancy/puzzledata.cpp",
+      "source_line": 769,
+      "path_evidence": "results/scummvm/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "MirrorLightData can only be stored under MirrorLightData::getTag(); the sink queries TaskbarData::getTag(), for which makePuzzleData returns only new TaskbarData() (puzzledata.cpp:813) or nullptr (null-checked at taskbar.cpp:337). Allocation and cast cannot meet.",
+      "evidence": [
+        {
+          "claim": "Scene::getPuzzleData (scene.cpp:1824-1836) stores allocations from makePuzzleData(tag) in _puzzleData keyed by the queried tag; sole writer is the setVal at scene.cpp:1833",
+          "kind": "source",
+          "line": 1833,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/state/scene.cpp"
+        },
+        {
+          "claim": "makePuzzleData handles the sink's tag TaskbarData::getTag() (MKTAG TSKB, puzzledata.h:415) exclusively with 'return new TaskbarData()'",
+          "kind": "source",
+          "line": 813,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/puzzledata.cpp"
+        },
+        {
+          "claim": "MirrorLightData is allocated at puzzledata.cpp:769 and returned only for MirrorLightData::getTag() (MKTAG MIRL)",
+          "kind": "source",
+          "line": 769,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/puzzledata.cpp"
+        }
+      ]
+    },
+    {
+      "id": "scummvm-0194-route-0003",
+      "allocated_type": "DrivingData",
+      "source_path": "engines/nancy/puzzledata.cpp",
+      "source_line": 771,
+      "path_evidence": "results/scummvm/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "DrivingData can only be stored under DrivingData::getTag(); the sink queries TaskbarData::getTag(), for which makePuzzleData returns only new TaskbarData() (puzzledata.cpp:813) or nullptr (null-checked at taskbar.cpp:337). Allocation and cast cannot meet.",
+      "evidence": [
+        {
+          "claim": "Scene::getPuzzleData (scene.cpp:1824-1836) stores allocations from makePuzzleData(tag) in _puzzleData keyed by the queried tag; sole writer is the setVal at scene.cpp:1833",
+          "kind": "source",
+          "line": 1833,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/state/scene.cpp"
+        },
+        {
+          "claim": "makePuzzleData handles the sink's tag TaskbarData::getTag() (MKTAG TSKB, puzzledata.h:415) exclusively with 'return new TaskbarData()'",
+          "kind": "source",
+          "line": 813,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/puzzledata.cpp"
+        },
+        {
+          "claim": "DrivingData is allocated at puzzledata.cpp:771 and returned only for DrivingData::getTag() (MKTAG DRVG)",
+          "kind": "source",
+          "line": 771,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/puzzledata.cpp"
+        }
+      ]
+    },
+    {
+      "id": "scummvm-0194-route-0004",
+      "allocated_type": "WordFindPuzzleData",
+      "source_path": "engines/nancy/puzzledata.cpp",
+      "source_line": 773,
+      "path_evidence": "results/scummvm/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "WordFindPuzzleData can only be stored under WordFindPuzzleData::getTag(); the sink queries TaskbarData::getTag(), for which makePuzzleData returns only new TaskbarData() (puzzledata.cpp:813) or nullptr (null-checked at taskbar.cpp:337). Allocation and cast cannot meet.",
+      "evidence": [
+        {
+          "claim": "Scene::getPuzzleData (scene.cpp:1824-1836) stores allocations from makePuzzleData(tag) in _puzzleData keyed by the queried tag; sole writer is the setVal at scene.cpp:1833",
+          "kind": "source",
+          "line": 1833,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/state/scene.cpp"
+        },
+        {
+          "claim": "makePuzzleData handles the sink's tag TaskbarData::getTag() (MKTAG TSKB, puzzledata.h:415) exclusively with 'return new TaskbarData()'",
+          "kind": "source",
+          "line": 813,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/puzzledata.cpp"
+        },
+        {
+          "claim": "WordFindPuzzleData is allocated at puzzledata.cpp:773 and returned only for WordFindPuzzleData::getTag() (MKTAG WFND)",
+          "kind": "source",
+          "line": 773,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/puzzledata.cpp"
+        }
+      ]
+    },
+    {
+      "id": "scummvm-0194-route-0005",
+      "allocated_type": "HangmanData",
+      "source_path": "engines/nancy/puzzledata.cpp",
+      "source_line": 775,
+      "path_evidence": "results/scummvm/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "HangmanData can only be stored under HangmanData::getTag(); the sink queries TaskbarData::getTag(), for which makePuzzleData returns only new TaskbarData() (puzzledata.cpp:813) or nullptr (null-checked at taskbar.cpp:337). Allocation and cast cannot meet.",
+      "evidence": [
+        {
+          "claim": "Scene::getPuzzleData (scene.cpp:1824-1836) stores allocations from makePuzzleData(tag) in _puzzleData keyed by the queried tag; sole writer is the setVal at scene.cpp:1833",
+          "kind": "source",
+          "line": 1833,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/state/scene.cpp"
+        },
+        {
+          "claim": "makePuzzleData handles the sink's tag TaskbarData::getTag() (MKTAG TSKB, puzzledata.h:415) exclusively with 'return new TaskbarData()'",
+          "kind": "source",
+          "line": 813,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/puzzledata.cpp"
+        },
+        {
+          "claim": "HangmanData is allocated at puzzledata.cpp:775 and returned only for HangmanData::getTag() (MKTAG HANG)",
+          "kind": "source",
+          "line": 775,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/puzzledata.cpp"
+        }
+      ]
+    },
+    {
+      "id": "scummvm-0194-route-0006",
+      "allocated_type": "DecoderData",
+      "source_path": "engines/nancy/puzzledata.cpp",
+      "source_line": 777,
+      "path_evidence": "results/scummvm/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "DecoderData can only be stored under DecoderData::getTag(); the sink queries TaskbarData::getTag(), for which makePuzzleData returns only new TaskbarData() (puzzledata.cpp:813) or nullptr (null-checked at taskbar.cpp:337). Allocation and cast cannot meet.",
+      "evidence": [
+        {
+          "claim": "Scene::getPuzzleData (scene.cpp:1824-1836) stores allocations from makePuzzleData(tag) in _puzzleData keyed by the queried tag; sole writer is the setVal at scene.cpp:1833",
+          "kind": "source",
+          "line": 1833,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/state/scene.cpp"
+        },
+        {
+          "claim": "makePuzzleData handles the sink's tag TaskbarData::getTag() (MKTAG TSKB, puzzledata.h:415) exclusively with 'return new TaskbarData()'",
+          "kind": "source",
+          "line": 813,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/puzzledata.cpp"
+        },
+        {
+          "claim": "DecoderData is allocated at puzzledata.cpp:777 and returned only for DecoderData::getTag() (MKTAG DCDR)",
+          "kind": "source",
+          "line": 777,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/puzzledata.cpp"
+        }
+      ]
+    },
+    {
+      "id": "scummvm-0194-route-0007",
+      "allocated_type": "SliderPuzzleData",
+      "source_path": "engines/nancy/puzzledata.cpp",
+      "source_line": 779,
+      "path_evidence": "results/scummvm/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "SliderPuzzleData can only be stored under SliderPuzzleData::getTag(); the sink queries TaskbarData::getTag(), for which makePuzzleData returns only new TaskbarData() (puzzledata.cpp:813) or nullptr (null-checked at taskbar.cpp:337). Allocation and cast cannot meet.",
+      "evidence": [
+        {
+          "claim": "Scene::getPuzzleData (scene.cpp:1824-1836) stores allocations from makePuzzleData(tag) in _puzzleData keyed by the queried tag; sole writer is the setVal at scene.cpp:1833",
+          "kind": "source",
+          "line": 1833,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/state/scene.cpp"
+        },
+        {
+          "claim": "makePuzzleData handles the sink's tag TaskbarData::getTag() (MKTAG TSKB, puzzledata.h:415) exclusively with 'return new TaskbarData()'",
+          "kind": "source",
+          "line": 813,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/puzzledata.cpp"
+        },
+        {
+          "claim": "SliderPuzzleData is allocated at puzzledata.cpp:779 and returned only for SliderPuzzleData::getTag() (MKTAG SLID)",
+          "kind": "source",
+          "line": 779,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/puzzledata.cpp"
+        }
+      ]
+    },
+    {
+      "id": "scummvm-0194-route-0008",
+      "allocated_type": "RippedLetterPuzzleData",
+      "source_path": "engines/nancy/puzzledata.cpp",
+      "source_line": 781,
+      "path_evidence": "results/scummvm/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "RippedLetterPuzzleData can only be stored under its own tag; the sink queries TaskbarData::getTag(), for which makePuzzleData returns only new TaskbarData() (puzzledata.cpp:813) or nullptr (null-checked at taskbar.cpp:337). Allocation and cast cannot meet.",
+      "evidence": [
+        {
+          "claim": "Scene::getPuzzleData (scene.cpp:1824-1836) stores allocations from makePuzzleData(tag) in _puzzleData keyed by the queried tag; sole writer is the setVal at scene.cpp:1833",
+          "kind": "source",
+          "line": 1833,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/state/scene.cpp"
+        },
+        {
+          "claim": "makePuzzleData handles the sink's tag TaskbarData::getTag() (MKTAG TSKB, puzzledata.h:415) exclusively with 'return new TaskbarData()'",
+          "kind": "source",
+          "line": 813,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/puzzledata.cpp"
+        },
+        {
+          "claim": "RippedLetterPuzzleData is allocated at puzzledata.cpp:781 and returned only for RippedLetterPuzzleData::getTag() (MKTAG RIPL)",
+          "kind": "source",
+          "line": 781,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/puzzledata.cpp"
+        }
+      ]
+    },
+    {
+      "id": "scummvm-0194-route-0009",
+      "allocated_type": "TowerPuzzleData",
+      "source_path": "engines/nancy/puzzledata.cpp",
+      "source_line": 783,
+      "path_evidence": "results/scummvm/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "TowerPuzzleData can only be stored under its own tag; the sink queries TaskbarData::getTag(), for which makePuzzleData returns only new TaskbarData() (puzzledata.cpp:813) or nullptr (null-checked at taskbar.cpp:337). Allocation and cast cannot meet.",
+      "evidence": [
+        {
+          "claim": "Scene::getPuzzleData (scene.cpp:1824-1836) stores allocations from makePuzzleData(tag) in _puzzleData keyed by the queried tag; sole writer is the setVal at scene.cpp:1833",
+          "kind": "source",
+          "line": 1833,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/state/scene.cpp"
+        },
+        {
+          "claim": "makePuzzleData handles the sink's tag TaskbarData::getTag() (MKTAG TSKB, puzzledata.h:415) exclusively with 'return new TaskbarData()'",
+          "kind": "source",
+          "line": 813,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/puzzledata.cpp"
+        },
+        {
+          "claim": "TowerPuzzleData is allocated at puzzledata.cpp:783 and returned only for TowerPuzzleData::getTag() (MKTAG TOWR)",
+          "kind": "source",
+          "line": 783,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/puzzledata.cpp"
+        }
+      ]
+    },
+    {
+      "id": "scummvm-0194-route-0010",
+      "allocated_type": "RiddlePuzzleData",
+      "source_path": "engines/nancy/puzzledata.cpp",
+      "source_line": 785,
+      "path_evidence": "results/scummvm/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "RiddlePuzzleData can only be stored under its own tag; the sink queries TaskbarData::getTag(), for which makePuzzleData returns only new TaskbarData() (puzzledata.cpp:813) or nullptr (null-checked at taskbar.cpp:337). Allocation and cast cannot meet.",
+      "evidence": [
+        {
+          "claim": "Scene::getPuzzleData (scene.cpp:1824-1836) stores allocations from makePuzzleData(tag) in _puzzleData keyed by the queried tag; sole writer is the setVal at scene.cpp:1833",
+          "kind": "source",
+          "line": 1833,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/state/scene.cpp"
+        },
+        {
+          "claim": "makePuzzleData handles the sink's tag TaskbarData::getTag() (MKTAG TSKB, puzzledata.h:415) exclusively with 'return new TaskbarData()'",
+          "kind": "source",
+          "line": 813,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/puzzledata.cpp"
+        },
+        {
+          "claim": "RiddlePuzzleData is allocated at puzzledata.cpp:785 and returned only for RiddlePuzzleData::getTag() (MKTAG RIDL)",
+          "kind": "source",
+          "line": 785,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/puzzledata.cpp"
+        }
+      ]
+    },
+    {
+      "id": "scummvm-0194-route-0011",
+      "allocated_type": "SoundEqualizerPuzzleData",
+      "source_path": "engines/nancy/puzzledata.cpp",
+      "source_line": 787,
+      "path_evidence": "results/scummvm/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "SoundEqualizerPuzzleData can only be stored under its own tag; the sink queries TaskbarData::getTag(), for which makePuzzleData returns only new TaskbarData() (puzzledata.cpp:813) or nullptr (null-checked at taskbar.cpp:337). Allocation and cast cannot meet.",
+      "evidence": [
+        {
+          "claim": "Scene::getPuzzleData (scene.cpp:1824-1836) stores allocations from makePuzzleData(tag) in _puzzleData keyed by the queried tag; sole writer is the setVal at scene.cpp:1833",
+          "kind": "source",
+          "line": 1833,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/state/scene.cpp"
+        },
+        {
+          "claim": "makePuzzleData handles the sink's tag TaskbarData::getTag() (MKTAG TSKB, puzzledata.h:415) exclusively with 'return new TaskbarData()'",
+          "kind": "source",
+          "line": 813,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/puzzledata.cpp"
+        },
+        {
+          "claim": "SoundEqualizerPuzzleData is allocated at puzzledata.cpp:787 and returned only for SoundEqualizerPuzzleData::getTag() (MKTAG SEQL)",
+          "kind": "source",
+          "line": 787,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/puzzledata.cpp"
+        }
+      ]
+    },
+    {
+      "id": "scummvm-0194-route-0012",
+      "allocated_type": "AssemblyPuzzleData",
+      "source_path": "engines/nancy/puzzledata.cpp",
+      "source_line": 789,
+      "path_evidence": "results/scummvm/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "AssemblyPuzzleData can only be stored under its own tag; the sink queries TaskbarData::getTag(), for which makePuzzleData returns only new TaskbarData() (puzzledata.cpp:813) or nullptr (null-checked at taskbar.cpp:337). Allocation and cast cannot meet.",
+      "evidence": [
+        {
+          "claim": "Scene::getPuzzleData (scene.cpp:1824-1836) stores allocations from makePuzzleData(tag) in _puzzleData keyed by the queried tag; sole writer is the setVal at scene.cpp:1833",
+          "kind": "source",
+          "line": 1833,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/state/scene.cpp"
+        },
+        {
+          "claim": "makePuzzleData handles the sink's tag TaskbarData::getTag() (MKTAG TSKB, puzzledata.h:415) exclusively with 'return new TaskbarData()'",
+          "kind": "source",
+          "line": 813,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/puzzledata.cpp"
+        },
+        {
+          "claim": "AssemblyPuzzleData is allocated at puzzledata.cpp:789 and returned only for AssemblyPuzzleData::getTag() (MKTAG ASMB)",
+          "kind": "source",
+          "line": 789,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/puzzledata.cpp"
+        }
+      ]
+    },
+    {
+      "id": "scummvm-0194-route-0013",
+      "allocated_type": "QuizPuzzleData",
+      "source_path": "engines/nancy/puzzledata.cpp",
+      "source_line": 791,
+      "path_evidence": "results/scummvm/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "QuizPuzzleData can only be stored under its own tag; the sink queries TaskbarData::getTag(), for which makePuzzleData returns only new TaskbarData() (puzzledata.cpp:813) or nullptr (null-checked at taskbar.cpp:337). Allocation and cast cannot meet.",
+      "evidence": [
+        {
+          "claim": "Scene::getPuzzleData (scene.cpp:1824-1836) stores allocations from makePuzzleData(tag) in _puzzleData keyed by the queried tag; sole writer is the setVal at scene.cpp:1833",
+          "kind": "source",
+          "line": 1833,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/state/scene.cpp"
+        },
+        {
+          "claim": "makePuzzleData handles the sink's tag TaskbarData::getTag() (MKTAG TSKB, puzzledata.h:415) exclusively with 'return new TaskbarData()'",
+          "kind": "source",
+          "line": 813,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/puzzledata.cpp"
+        },
+        {
+          "claim": "QuizPuzzleData is allocated at puzzledata.cpp:791 and returned only for QuizPuzzleData::getTag() (MKTAG QUIZ)",
+          "kind": "source",
+          "line": 791,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/puzzledata.cpp"
+        }
+      ]
+    },
+    {
+      "id": "scummvm-0194-route-0014",
+      "allocated_type": "BeadPuzzleData",
+      "source_path": "engines/nancy/puzzledata.cpp",
+      "source_line": 793,
+      "path_evidence": "results/scummvm/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "BeadPuzzleData can only be stored under its own tag; the sink queries TaskbarData::getTag(), for which makePuzzleData returns only new TaskbarData() (puzzledata.cpp:813) or nullptr (null-checked at taskbar.cpp:337). Allocation and cast cannot meet.",
+      "evidence": [
+        {
+          "claim": "Scene::getPuzzleData (scene.cpp:1824-1836) stores allocations from makePuzzleData(tag) in _puzzleData keyed by the queried tag; sole writer is the setVal at scene.cpp:1833",
+          "kind": "source",
+          "line": 1833,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/state/scene.cpp"
+        },
+        {
+          "claim": "makePuzzleData handles the sink's tag TaskbarData::getTag() (MKTAG TSKB, puzzledata.h:415) exclusively with 'return new TaskbarData()'",
+          "kind": "source",
+          "line": 813,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/puzzledata.cpp"
+        },
+        {
+          "claim": "BeadPuzzleData is allocated at puzzledata.cpp:793 and returned only for BeadPuzzleData::getTag() (MKTAG BEAD)",
+          "kind": "source",
+          "line": 793,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/puzzledata.cpp"
+        }
+      ]
+    },
+    {
+      "id": "scummvm-0194-route-0015",
+      "allocated_type": "SortPuzzleData",
+      "source_path": "engines/nancy/puzzledata.cpp",
+      "source_line": 795,
+      "path_evidence": "results/scummvm/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "SortPuzzleData can only be stored under its own tag; the sink queries TaskbarData::getTag(), for which makePuzzleData returns only new TaskbarData() (puzzledata.cpp:813) or nullptr (null-checked at taskbar.cpp:337). Allocation and cast cannot meet.",
+      "evidence": [
+        {
+          "claim": "Scene::getPuzzleData (scene.cpp:1824-1836) stores allocations from makePuzzleData(tag) in _puzzleData keyed by the queried tag; sole writer is the setVal at scene.cpp:1833",
+          "kind": "source",
+          "line": 1833,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/state/scene.cpp"
+        },
+        {
+          "claim": "makePuzzleData handles the sink's tag TaskbarData::getTag() (MKTAG TSKB, puzzledata.h:415) exclusively with 'return new TaskbarData()'",
+          "kind": "source",
+          "line": 813,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/puzzledata.cpp"
+        },
+        {
+          "claim": "SortPuzzleData is allocated at puzzledata.cpp:795 and returned only for SortPuzzleData::getTag() (MKTAG SORT)",
+          "kind": "source",
+          "line": 795,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/puzzledata.cpp"
+        }
+      ]
+    },
+    {
+      "id": "scummvm-0194-route-0016",
+      "allocated_type": "MagnetMazePuzzleData",
+      "source_path": "engines/nancy/puzzledata.cpp",
+      "source_line": 797,
+      "path_evidence": "results/scummvm/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "MagnetMazePuzzleData can only be stored under its own tag; the sink queries TaskbarData::getTag(), for which makePuzzleData returns only new TaskbarData() (puzzledata.cpp:813) or nullptr (null-checked at taskbar.cpp:337). Allocation and cast cannot meet.",
+      "evidence": [
+        {
+          "claim": "Scene::getPuzzleData (scene.cpp:1824-1836) stores allocations from makePuzzleData(tag) in _puzzleData keyed by the queried tag; sole writer is the setVal at scene.cpp:1833",
+          "kind": "source",
+          "line": 1833,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/state/scene.cpp"
+        },
+        {
+          "claim": "makePuzzleData handles the sink's tag TaskbarData::getTag() (MKTAG TSKB, puzzledata.h:415) exclusively with 'return new TaskbarData()'",
+          "kind": "source",
+          "line": 813,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/puzzledata.cpp"
+        },
+        {
+          "claim": "MagnetMazePuzzleData is allocated at puzzledata.cpp:797 and returned only for MagnetMazePuzzleData::getTag() (MKTAG MMAZ)",
+          "kind": "source",
+          "line": 797,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/puzzledata.cpp"
+        }
+      ]
+    },
+    {
+      "id": "scummvm-0194-route-0017",
+      "allocated_type": "GridMapPuzzleData",
+      "source_path": "engines/nancy/puzzledata.cpp",
+      "source_line": 799,
+      "path_evidence": "results/scummvm/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "GridMapPuzzleData can only be stored under its own tag; the sink queries TaskbarData::getTag(), for which makePuzzleData returns only new TaskbarData() (puzzledata.cpp:813) or nullptr (null-checked at taskbar.cpp:337). Allocation and cast cannot meet.",
+      "evidence": [
+        {
+          "claim": "Scene::getPuzzleData (scene.cpp:1824-1836) stores allocations from makePuzzleData(tag) in _puzzleData keyed by the queried tag; sole writer is the setVal at scene.cpp:1833",
+          "kind": "source",
+          "line": 1833,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/state/scene.cpp"
+        },
+        {
+          "claim": "makePuzzleData handles the sink's tag TaskbarData::getTag() (MKTAG TSKB, puzzledata.h:415) exclusively with 'return new TaskbarData()'",
+          "kind": "source",
+          "line": 813,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/puzzledata.cpp"
+        },
+        {
+          "claim": "GridMapPuzzleData is allocated at puzzledata.cpp:799 and returned only for GridMapPuzzleData::getTag() (MKTAG GMAP)",
+          "kind": "source",
+          "line": 799,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/puzzledata.cpp"
+        }
+      ]
+    },
+    {
+      "id": "scummvm-0194-route-0018",
+      "allocated_type": "JournalData",
+      "source_path": "engines/nancy/puzzledata.cpp",
+      "source_line": 801,
+      "path_evidence": "results/scummvm/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "JournalData can only be stored under its own tag; the sink queries TaskbarData::getTag(), for which makePuzzleData returns only new TaskbarData() (puzzledata.cpp:813) or nullptr (null-checked at taskbar.cpp:337). Allocation and cast cannot meet.",
+      "evidence": [
+        {
+          "claim": "Scene::getPuzzleData (scene.cpp:1824-1836) stores allocations from makePuzzleData(tag) in _puzzleData keyed by the queried tag; sole writer is the setVal at scene.cpp:1833",
+          "kind": "source",
+          "line": 1833,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/state/scene.cpp"
+        },
+        {
+          "claim": "makePuzzleData handles the sink's tag TaskbarData::getTag() (MKTAG TSKB, puzzledata.h:415) exclusively with 'return new TaskbarData()'",
+          "kind": "source",
+          "line": 813,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/puzzledata.cpp"
+        },
+        {
+          "claim": "JournalData is allocated at puzzledata.cpp:801 and returned only for JournalData::getTag() (MKTAG JOUR)",
+          "kind": "source",
+          "line": 801,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/puzzledata.cpp"
+        }
+      ]
+    },
+    {
+      "id": "scummvm-0194-route-0019",
+      "allocated_type": "TableData",
+      "source_path": "engines/nancy/puzzledata.cpp",
+      "source_line": 803,
+      "path_evidence": "results/scummvm/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "TableData can only be stored under its own tag; the sink queries TaskbarData::getTag(), for which makePuzzleData returns only new TaskbarData() (puzzledata.cpp:813) or nullptr (null-checked at taskbar.cpp:337). Allocation and cast cannot meet.",
+      "evidence": [
+        {
+          "claim": "Scene::getPuzzleData (scene.cpp:1824-1836) stores allocations from makePuzzleData(tag) in _puzzleData keyed by the queried tag; sole writer is the setVal at scene.cpp:1833",
+          "kind": "source",
+          "line": 1833,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/state/scene.cpp"
+        },
+        {
+          "claim": "makePuzzleData handles the sink's tag TaskbarData::getTag() (MKTAG TSKB, puzzledata.h:415) exclusively with 'return new TaskbarData()'",
+          "kind": "source",
+          "line": 813,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/puzzledata.cpp"
+        },
+        {
+          "claim": "TableData is allocated at puzzledata.cpp:803 and returned only for TableData::getTag() (MKTAG TABL)",
+          "kind": "source",
+          "line": 803,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/puzzledata.cpp"
+        }
+      ]
+    },
+    {
+      "id": "scummvm-0194-route-0020",
+      "allocated_type": "CellPhoneData",
+      "source_path": "engines/nancy/puzzledata.cpp",
+      "source_line": 805,
+      "path_evidence": "results/scummvm/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "CellPhoneData can only be stored under its own tag; the sink queries TaskbarData::getTag(), for which makePuzzleData returns only new TaskbarData() (puzzledata.cpp:813) or nullptr (null-checked at taskbar.cpp:337). Allocation and cast cannot meet.",
+      "evidence": [
+        {
+          "claim": "Scene::getPuzzleData (scene.cpp:1824-1836) stores allocations from makePuzzleData(tag) in _puzzleData keyed by the queried tag; sole writer is the setVal at scene.cpp:1833",
+          "kind": "source",
+          "line": 1833,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/state/scene.cpp"
+        },
+        {
+          "claim": "makePuzzleData handles the sink's tag TaskbarData::getTag() (MKTAG TSKB, puzzledata.h:415) exclusively with 'return new TaskbarData()'",
+          "kind": "source",
+          "line": 813,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/puzzledata.cpp"
+        },
+        {
+          "claim": "CellPhoneData is allocated at puzzledata.cpp:805 and returned only for CellPhoneData::getTag() (MKTAG CELL)",
+          "kind": "source",
+          "line": 805,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/puzzledata.cpp"
+        }
+      ]
+    },
+    {
+      "id": "scummvm-0194-route-0021",
+      "allocated_type": "CellPhonePictureData",
+      "source_path": "engines/nancy/puzzledata.cpp",
+      "source_line": 807,
+      "path_evidence": "results/scummvm/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "CellPhonePictureData can only be stored under its own tag; the sink queries TaskbarData::getTag(), for which makePuzzleData returns only new TaskbarData() (puzzledata.cpp:813) or nullptr (null-checked at taskbar.cpp:337). Allocation and cast cannot meet.",
+      "evidence": [
+        {
+          "claim": "Scene::getPuzzleData (scene.cpp:1824-1836) stores allocations from makePuzzleData(tag) in _puzzleData keyed by the queried tag; sole writer is the setVal at scene.cpp:1833",
+          "kind": "source",
+          "line": 1833,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/state/scene.cpp"
+        },
+        {
+          "claim": "makePuzzleData handles the sink's tag TaskbarData::getTag() (MKTAG TSKB, puzzledata.h:415) exclusively with 'return new TaskbarData()'",
+          "kind": "source",
+          "line": 813,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/puzzledata.cpp"
+        },
+        {
+          "claim": "CellPhonePictureData is allocated at puzzledata.cpp:807 and returned only for CellPhonePictureData::getTag() (MKTAG CPIC)",
+          "kind": "source",
+          "line": 807,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/puzzledata.cpp"
+        }
+      ]
+    },
+    {
+      "id": "scummvm-0194-route-0022",
+      "allocated_type": "TimerData",
+      "source_path": "engines/nancy/puzzledata.cpp",
+      "source_line": 809,
+      "path_evidence": "results/scummvm/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "TimerData can only be stored under its own tag; the sink queries TaskbarData::getTag(), for which makePuzzleData returns only new TaskbarData() (puzzledata.cpp:813) or nullptr (null-checked at taskbar.cpp:337). Allocation and cast cannot meet.",
+      "evidence": [
+        {
+          "claim": "Scene::getPuzzleData (scene.cpp:1824-1836) stores allocations from makePuzzleData(tag) in _puzzleData keyed by the queried tag; sole writer is the setVal at scene.cpp:1833",
+          "kind": "source",
+          "line": 1833,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/state/scene.cpp"
+        },
+        {
+          "claim": "makePuzzleData handles the sink's tag TaskbarData::getTag() (MKTAG TSKB, puzzledata.h:415) exclusively with 'return new TaskbarData()'",
+          "kind": "source",
+          "line": 813,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/puzzledata.cpp"
+        },
+        {
+          "claim": "TimerData is allocated at puzzledata.cpp:809 and returned only for TimerData::getTag() (MKTAG TMRS)",
+          "kind": "source",
+          "line": 809,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/puzzledata.cpp"
+        }
+      ]
+    },
+    {
+      "id": "scummvm-0194-route-0023",
+      "allocated_type": "UIResourceData",
+      "source_path": "engines/nancy/puzzledata.cpp",
+      "source_line": 811,
+      "path_evidence": "results/scummvm/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "UIResourceData can only be stored under its own tag; the sink queries TaskbarData::getTag(), for which makePuzzleData returns only new TaskbarData() (puzzledata.cpp:813) or nullptr (null-checked at taskbar.cpp:337). Allocation and cast cannot meet.",
+      "evidence": [
+        {
+          "claim": "Scene::getPuzzleData (scene.cpp:1824-1836) stores allocations from makePuzzleData(tag) in _puzzleData keyed by the queried tag; sole writer is the setVal at scene.cpp:1833",
+          "kind": "source",
+          "line": 1833,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/state/scene.cpp"
+        },
+        {
+          "claim": "makePuzzleData handles the sink's tag TaskbarData::getTag() (MKTAG TSKB, puzzledata.h:415) exclusively with 'return new TaskbarData()'",
+          "kind": "source",
+          "line": 813,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/puzzledata.cpp"
+        },
+        {
+          "claim": "UIResourceData is allocated at puzzledata.cpp:811 and returned only for UIResourceData::getTag() (MKTAG URES)",
+          "kind": "source",
+          "line": 811,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/puzzledata.cpp"
+        }
+      ]
+    },
+    {
+      "id": "scummvm-0194-route-0024",
+      "allocated_type": "PlayerCharacterData",
+      "source_path": "engines/nancy/puzzledata.cpp",
+      "source_line": 815,
+      "path_evidence": "results/scummvm/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "PlayerCharacterData can only be stored under its own tag; the sink queries TaskbarData::getTag(), for which makePuzzleData returns only new TaskbarData() (puzzledata.cpp:813) or nullptr (null-checked at taskbar.cpp:337). Allocation and cast cannot meet.",
+      "evidence": [
+        {
+          "claim": "Scene::getPuzzleData (scene.cpp:1824-1836) stores allocations from makePuzzleData(tag) in _puzzleData keyed by the queried tag; sole writer is the setVal at scene.cpp:1833",
+          "kind": "source",
+          "line": 1833,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/state/scene.cpp"
+        },
+        {
+          "claim": "makePuzzleData handles the sink's tag TaskbarData::getTag() (MKTAG TSKB, puzzledata.h:415) exclusively with 'return new TaskbarData()'",
+          "kind": "source",
+          "line": 813,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/puzzledata.cpp"
+        },
+        {
+          "claim": "PlayerCharacterData is allocated at puzzledata.cpp:815 and returned only for PlayerCharacterData::getTag() (MKTAG PCHR)",
+          "kind": "source",
+          "line": 815,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/puzzledata.cpp"
+        }
+      ]
+    }
+  ],
+  "finished": true,
+  "candidate_label": "blocked",
+  "summary": "All 24 incompatible routes blocked by the same demonstrated invariant: Scene::getPuzzleData (engines/nancy/state/scene.cpp:1824-1836) is a tag-keyed lazy factory whose only writer of _puzzleData is the setVal at scene.cpp:1833, fed by makePuzzleData(tag). Each incompatible type (BuildPuzzleData, MirrorLightData, DrivingData, WordFindPuzzleData, HangmanData, DecoderData, SliderPuzzleData, RippedLetterPuzzleData, TowerPuzzleData, RiddlePuzzleData, SoundEqualizerPuzzleData, AssemblyPuzzleData, QuizPuzzleData, BeadPuzzleData, SortPuzzleData, MagnetMazePuzzleData, GridMapPuzzleData, JournalData, TableData, CellPhoneData, CellPhonePictureData, TimerData, UIResourceData, PlayerCharacterData) is allocated in makePuzzleData (engines/nancy/puzzledata.cpp:767-815) only for its own tag and is therefore retrievable only under that tag. The sink (engines/nancy/ui/taskbar.cpp:336, also 322/346) queries TaskbarData::getTag() (MKTAG TSKB, puzzledata.h:415), for which makePuzzleData returns exclusively new TaskbarData() (puzzledata.cpp:813); otherwise nullptr, null-checked at taskbar.cpp:337. No incompatible allocation can ever meet the cast. No runtime confirmation needed since the invariant is structural; the compatible source (new TaskbarData at puzzledata.cpp:813) is the true supplier."
+}

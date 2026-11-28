@@ -1,0 +1,434 @@
+{
+  "version": 1,
+  "candidate_id": "scummvm-0118",
+  "sink": {
+    "path": "engines/nancy/action/puzzle/buildpuzzle.cpp",
+    "line": 855,
+    "target_type": "BuildPuzzleData"
+  },
+  "routes": [
+    {
+      "id": "scummvm-0118-route-0001",
+      "allocated_type": "MirrorLightData",
+      "source_path": "engines/nancy/puzzledata.cpp",
+      "source_line": 769,
+      "path_evidence": "results/scummvm/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "The MirrorLightData allocation at puzzledata.cpp:769 is returned by makePuzzleData only for tag MirrorLightData::getTag(). Scene::getPuzzleData (scene.cpp:1824-1837) is the sole writer of _puzzleData and stores the value under the same tag used for creation (scene.cpp:1833). The sink at buildpuzzle.cpp:855 calls getPuzzleData(BuildPuzzleData::getTag()), so the map returns either nullptr or a value created for that exact tag — i.e. a BuildPuzzleData (puzzledata.cpp:767-768). The 25 getTag() constants in puzzledata.h are pairwise-distinct MKTAG literals (verified: no duplicate MKTAG arguments), so no type aliasing of tags is possible. The incompatible allocation can never flow to this cast; route is blocked by the tag-keyed factory invariant.",
+      "evidence": [
+        {
+          "claim": "The only write to the _puzzleData map is at this insertion point, where the value stored under key `tag` is exactly the result of makePuzzleData(tag); a lookup key and its stored value therefore always come from the same tag.",
+          "kind": "source",
+          "line": 1833,
+          "path": "agent/runs/final-corrected-497-glm/workspaces/scummvm-0118/scummvm-src/engines/nancy/state/scene.cpp"
+        },
+        {
+          "claim": "makePuzzleData returns new MirrorLightData only when the switch matches MirrorLightData::getTag(), a tag distinct from BuildPuzzleData's tag 'BLDP' (puzzledata.h:538), so a MirrorLightData can never be stored under BuildPuzzleData::getTag().",
+          "kind": "source",
+          "line": 769,
+          "path": "agent/runs/final-corrected-497-glm/workspaces/scummvm-0118/scummvm-src/engines/nancy/puzzledata.cpp"
+        }
+      ]
+    },
+    {
+      "id": "scummvm-0118-route-0002",
+      "allocated_type": "DrivingData",
+      "source_path": "engines/nancy/puzzledata.cpp",
+      "source_line": 771,
+      "path_evidence": "results/scummvm/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Tag-keyed factory invariant: getPuzzleData(BuildPuzzleData::getTag()) can only return a value created for that same tag, and the switch case for DrivingData is guarded by the distinct tag for 'DRIV'. Route blocked.",
+      "evidence": [
+        {
+          "claim": "makePuzzleData returns new DrivingData only under DrivingData::getTag(); the map key equals the creation tag (scene.cpp:1833), so a DrivingData can never be stored or returned under BuildPuzzleData::getTag() 'BLDP' (puzzledata.h:538).",
+          "kind": "source",
+          "line": 771,
+          "path": "agent/runs/final-corrected-497-glm/workspaces/scummvm-0118/scummvm-src/engines/nancy/puzzledata.cpp"
+        },
+        {
+          "claim": "Scene::getPuzzleData is the sole writer of _puzzleData and stores each value under the same tag it was created with.",
+          "kind": "source",
+          "line": 1833,
+          "path": "agent/runs/final-corrected-497-glm/workspaces/scummvm-0118/scummvm-src/engines/nancy/state/scene.cpp"
+        }
+      ]
+    },
+    {
+      "id": "scummvm-0118-route-0003",
+      "allocated_type": "WordFindPuzzleData",
+      "source_path": "engines/nancy/puzzledata.cpp",
+      "source_line": 773,
+      "path_evidence": "results/scummvm/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Tag-keyed factory invariant: the WordFindPuzzleData allocation is created only for its own distinct tag, never for BuildPuzzleData::getTag(), so it can never be returned at buildpuzzle.cpp:855. Route blocked.",
+      "evidence": [
+        {
+          "claim": "makePuzzleData returns new WordFindPuzzleData only under WordFindPuzzleData::getTag(), distinct from 'BLDP' (puzzledata.h:538); the map key equals the creation tag (scene.cpp:1833).",
+          "kind": "source",
+          "line": 773,
+          "path": "agent/runs/final-corrected-497-glm/workspaces/scummvm-0118/scummvm-src/engines/nancy/puzzledata.cpp"
+        }
+      ]
+    },
+    {
+      "id": "scummvm-0118-route-0004",
+      "allocated_type": "HangmanData",
+      "source_path": "engines/nancy/puzzledata.cpp",
+      "source_line": 775,
+      "path_evidence": "results/scummvm/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Tag-keyed factory invariant: the HangmanData allocation is created only for its own distinct tag, never for BuildPuzzleData::getTag(), so it can never be returned at buildpuzzle.cpp:855. Route blocked.",
+      "evidence": [
+        {
+          "claim": "makePuzzleData returns new HangmanData only under HangmanData::getTag(), distinct from 'BLDP' (puzzledata.h:538); the map key equals the creation tag (scene.cpp:1833).",
+          "kind": "source",
+          "line": 775,
+          "path": "agent/runs/final-corrected-497-glm/workspaces/scummvm-0118/scummvm-src/engines/nancy/puzzledata.cpp"
+        }
+      ]
+    },
+    {
+      "id": "scummvm-0118-route-0005",
+      "allocated_type": "DecoderData",
+      "source_path": "engines/nancy/puzzledata.cpp",
+      "source_line": 777,
+      "path_evidence": "results/scummvm/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Tag-keyed factory invariant: the DecoderData allocation is created only for its own distinct tag, never for BuildPuzzleData::getTag(), so it can never be returned at buildpuzzle.cpp:855. Route blocked.",
+      "evidence": [
+        {
+          "claim": "makePuzzleData returns new DecoderData only under DecoderData::getTag(), distinct from 'BLDP' (puzzledata.h:538); the map key equals the creation tag (scene.cpp:1833).",
+          "kind": "source",
+          "line": 777,
+          "path": "agent/runs/final-corrected-497-glm/workspaces/scummvm-0118/scummvm-src/engines/nancy/puzzledata.cpp"
+        }
+      ]
+    },
+    {
+      "id": "scummvm-0118-route-0006",
+      "allocated_type": "SliderPuzzleData",
+      "source_path": "engines/nancy/puzzledata.cpp",
+      "source_line": 779,
+      "path_evidence": "results/scummvm/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Tag-keyed factory invariant: the SliderPuzzleData allocation is created only for its own distinct tag, never for BuildPuzzleData::getTag(), so it can never be returned at buildpuzzle.cpp:855. Route blocked.",
+      "evidence": [
+        {
+          "claim": "makePuzzleData returns new SliderPuzzleData only under SliderPuzzleData::getTag() 'SLID', distinct from 'BLDP' (puzzledata.h:538); the map key equals the creation tag (scene.cpp:1833).",
+          "kind": "source",
+          "line": 779,
+          "path": "agent/runs/final-corrected-497-glm/workspaces/scummvm-0118/scummvm-src/engines/nancy/puzzledata.cpp"
+        }
+      ]
+    },
+    {
+      "id": "scummvm-0118-route-0007",
+      "allocated_type": "RippedLetterPuzzleData",
+      "source_path": "engines/nancy/puzzledata.cpp",
+      "source_line": 781,
+      "path_evidence": "results/scummvm/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Tag-keyed factory invariant: the RippedLetterPuzzleData allocation is created only for its own distinct tag, never for BuildPuzzleData::getTag(), so it can never be returned at buildpuzzle.cpp:855. Route blocked.",
+      "evidence": [
+        {
+          "claim": "makePuzzleData returns new RippedLetterPuzzleData only under RippedLetterPuzzleData::getTag() 'RIPL', distinct from 'BLDP' (puzzledata.h:538); the map key equals the creation tag (scene.cpp:1833).",
+          "kind": "source",
+          "line": 781,
+          "path": "agent/runs/final-corrected-497-glm/workspaces/scummvm-0118/scummvm-src/engines/nancy/puzzledata.cpp"
+        }
+      ]
+    },
+    {
+      "id": "scummvm-0118-route-0008",
+      "allocated_type": "TowerPuzzleData",
+      "source_path": "engines/nancy/puzzledata.cpp",
+      "source_line": 783,
+      "path_evidence": "results/scummvm/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Tag-keyed factory invariant: the TowerPuzzleData allocation is created only for its own distinct tag, never for BuildPuzzleData::getTag(), so it can never be returned at buildpuzzle.cpp:855. Route blocked.",
+      "evidence": [
+        {
+          "claim": "makePuzzleData returns new TowerPuzzleData only under TowerPuzzleData::getTag() 'TOWR', distinct from 'BLDP' (puzzledata.h:538); the map key equals the creation tag (scene.cpp:1833).",
+          "kind": "source",
+          "line": 783,
+          "path": "agent/runs/final-corrected-497-glm/workspaces/scummvm-0118/scummvm-src/engines/nancy/puzzledata.cpp"
+        }
+      ]
+    },
+    {
+      "id": "scummvm-0118-route-0009",
+      "allocated_type": "RiddlePuzzleData",
+      "source_path": "engines/nancy/puzzledata.cpp",
+      "source_line": 785,
+      "path_evidence": "results/scummvm/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Tag-keyed factory invariant: the RiddlePuzzleData allocation is created only for its own distinct tag, never for BuildPuzzleData::getTag(), so it can never be returned at buildpuzzle.cpp:855. Route blocked.",
+      "evidence": [
+        {
+          "claim": "makePuzzleData returns new RiddlePuzzleData only under RiddlePuzzleData::getTag() 'RIDL', distinct from 'BLDP' (puzzledata.h:538); the map key equals the creation tag (scene.cpp:1833).",
+          "kind": "source",
+          "line": 785,
+          "path": "agent/runs/final-corrected-497-glm/workspaces/scummvm-0118/scummvm-src/engines/nancy/puzzledata.cpp"
+        }
+      ]
+    },
+    {
+      "id": "scummvm-0118-route-0010",
+      "allocated_type": "SoundEqualizerPuzzleData",
+      "source_path": "engines/nancy/puzzledata.cpp",
+      "source_line": 787,
+      "path_evidence": "results/scummvm/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Tag-keyed factory invariant: the SoundEqualizerPuzzleData allocation is created only for its own distinct tag, never for BuildPuzzleData::getTag(), so it can never be returned at buildpuzzle.cpp:855. Route blocked.",
+      "evidence": [
+        {
+          "claim": "makePuzzleData returns new SoundEqualizerPuzzleData only under SoundEqualizerPuzzleData::getTag() 'SEQL', distinct from 'BLDP' (puzzledata.h:538); the map key equals the creation tag (scene.cpp:1833).",
+          "kind": "source",
+          "line": 787,
+          "path": "agent/runs/final-corrected-497-glm/workspaces/scummvm-0118/scummvm-src/engines/nancy/puzzledata.cpp"
+        }
+      ]
+    },
+    {
+      "id": "scummvm-0118-route-0011",
+      "allocated_type": "AssemblyPuzzleData",
+      "source_path": "engines/nancy/puzzledata.cpp",
+      "source_line": 789,
+      "path_evidence": "results/scummvm/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Tag-keyed factory invariant: the AssemblyPuzzleData allocation is created only for its own distinct tag, never for BuildPuzzleData::getTag(), so it can never be returned at buildpuzzle.cpp:855. Route blocked.",
+      "evidence": [
+        {
+          "claim": "makePuzzleData returns new AssemblyPuzzleData only under AssemblyPuzzleData::getTag(), distinct from 'BLDP' (puzzledata.h:538); the map key equals the creation tag (scene.cpp:1833).",
+          "kind": "source",
+          "line": 789,
+          "path": "agent/runs/final-corrected-497-glm/workspaces/scummvm-0118/scummvm-src/engines/nancy/puzzledata.cpp"
+        }
+      ]
+    },
+    {
+      "id": "scummvm-0118-route-0012",
+      "allocated_type": "QuizPuzzleData",
+      "source_path": "engines/nancy/puzzledata.cpp",
+      "source_line": 791,
+      "path_evidence": "results/scummvm/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Tag-keyed factory invariant: the QuizPuzzleData allocation is created only for its own distinct tag, never for BuildPuzzleData::getTag(), so it can never be returned at buildpuzzle.cpp:855. Route blocked.",
+      "evidence": [
+        {
+          "claim": "makePuzzleData returns new QuizPuzzleData only under QuizPuzzleData::getTag(), distinct from 'BLDP' (puzzledata.h:538); the map key equals the creation tag (scene.cpp:1833).",
+          "kind": "source",
+          "line": 791,
+          "path": "agent/runs/final-corrected-497-glm/workspaces/scummvm-0118/scummvm-src/engines/nancy/puzzledata.cpp"
+        }
+      ]
+    },
+    {
+      "id": "scummvm-0118-route-0013",
+      "allocated_type": "BeadPuzzleData",
+      "source_path": "engines/nancy/puzzledata.cpp",
+      "source_line": 793,
+      "path_evidence": "results/scummvm/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Tag-keyed factory invariant: the BeadPuzzleData allocation is created only for its own distinct tag, never for BuildPuzzleData::getTag(), so it can never be returned at buildpuzzle.cpp:855. Route blocked.",
+      "evidence": [
+        {
+          "claim": "makePuzzleData returns new BeadPuzzleData only under BeadPuzzleData::getTag(), distinct from 'BLDP' (puzzledata.h:538); the map key equals the creation tag (scene.cpp:1833).",
+          "kind": "source",
+          "line": 793,
+          "path": "agent/runs/final-corrected-497-glm/workspaces/scummvm-0118/scummvm-src/engines/nancy/puzzledata.cpp"
+        }
+      ]
+    },
+    {
+      "id": "scummvm-0118-route-0014",
+      "allocated_type": "SortPuzzleData",
+      "source_path": "engines/nancy/puzzledata.cpp",
+      "source_line": 795,
+      "path_evidence": "results/scummvm/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Tag-keyed factory invariant: the SortPuzzleData allocation is created only for its own distinct tag, never for BuildPuzzleData::getTag(), so it can never be returned at buildpuzzle.cpp:855. Route blocked.",
+      "evidence": [
+        {
+          "claim": "makePuzzleData returns new SortPuzzleData only under SortPuzzleData::getTag(), distinct from 'BLDP' (puzzledata.h:538); the map key equals the creation tag (scene.cpp:1833).",
+          "kind": "source",
+          "line": 795,
+          "path": "agent/runs/final-corrected-497-glm/workspaces/scummvm-0118/scummvm-src/engines/nancy/puzzledata.cpp"
+        }
+      ]
+    },
+    {
+      "id": "scummvm-0118-route-0015",
+      "allocated_type": "MagnetMazePuzzleData",
+      "source_path": "engines/nancy/puzzledata.cpp",
+      "source_line": 797,
+      "path_evidence": "results/scummvm/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Tag-keyed factory invariant: the MagnetMazePuzzleData allocation is created only for its own distinct tag, never for BuildPuzzleData::getTag(), so it can never be returned at buildpuzzle.cpp:855. Route blocked.",
+      "evidence": [
+        {
+          "claim": "makePuzzleData returns new MagnetMazePuzzleData only under MagnetMazePuzzleData::getTag(), distinct from 'BLDP' (puzzledata.h:538); the map key equals the creation tag (scene.cpp:1833).",
+          "kind": "source",
+          "line": 797,
+          "path": "agent/runs/final-corrected-497-glm/workspaces/scummvm-0118/scummvm-src/engines/nancy/puzzledata.cpp"
+        }
+      ]
+    },
+    {
+      "id": "scummvm-0118-route-0016",
+      "allocated_type": "GridMapPuzzleData",
+      "source_path": "engines/nancy/puzzledata.cpp",
+      "source_line": 799,
+      "path_evidence": "results/scummvm/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Tag-keyed factory invariant: the GridMapPuzzleData allocation is created only for its own distinct tag, never for BuildPuzzleData::getTag(), so it can never be returned at buildpuzzle.cpp:855. Route blocked.",
+      "evidence": [
+        {
+          "claim": "makePuzzleData returns new GridMapPuzzleData only under GridMapPuzzleData::getTag(), distinct from 'BLDP' (puzzledata.h:538); the map key equals the creation tag (scene.cpp:1833).",
+          "kind": "source",
+          "line": 799,
+          "path": "agent/runs/final-corrected-497-glm/workspaces/scummvm-0118/scummvm-src/engines/nancy/puzzledata.cpp"
+        }
+      ]
+    },
+    {
+      "id": "scummvm-0118-route-0017",
+      "allocated_type": "JournalData",
+      "source_path": "engines/nancy/puzzledata.cpp",
+      "source_line": 801,
+      "path_evidence": "results/scummvm/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Tag-keyed factory invariant: the JournalData allocation is created only for its own distinct tag, never for BuildPuzzleData::getTag(), so it can never be returned at buildpuzzle.cpp:855. Route blocked.",
+      "evidence": [
+        {
+          "claim": "makePuzzleData returns new JournalData only under JournalData::getTag(), distinct from 'BLDP' (puzzledata.h:538); the map key equals the creation tag (scene.cpp:1833).",
+          "kind": "source",
+          "line": 801,
+          "path": "agent/runs/final-corrected-497-glm/workspaces/scummvm-0118/scummvm-src/engines/nancy/puzzledata.cpp"
+        }
+      ]
+    },
+    {
+      "id": "scummvm-0118-route-0018",
+      "allocated_type": "TableData",
+      "source_path": "engines/nancy/puzzledata.cpp",
+      "source_line": 803,
+      "path_evidence": "results/scummvm/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Tag-keyed factory invariant: the TableData allocation is created only for its own distinct tag, never for BuildPuzzleData::getTag(), so it can never be returned at buildpuzzle.cpp:855. Route blocked.",
+      "evidence": [
+        {
+          "claim": "makePuzzleData returns new TableData only under TableData::getTag(), distinct from 'BLDP' (puzzledata.h:538); the map key equals the creation tag (scene.cpp:1833).",
+          "kind": "source",
+          "line": 803,
+          "path": "agent/runs/final-corrected-497-glm/workspaces/scummvm-0118/scummvm-src/engines/nancy/puzzledata.cpp"
+        }
+      ]
+    },
+    {
+      "id": "scummvm-0118-route-0019",
+      "allocated_type": "CellPhoneData",
+      "source_path": "engines/nancy/puzzledata.cpp",
+      "source_line": 805,
+      "path_evidence": "results/scummvm/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Tag-keyed factory invariant: the CellPhoneData allocation is created only for its own distinct tag, never for BuildPuzzleData::getTag(), so it can never be returned at buildpuzzle.cpp:855. Route blocked.",
+      "evidence": [
+        {
+          "claim": "makePuzzleData returns new CellPhoneData only under CellPhoneData::getTag(), distinct from 'BLDP' (puzzledata.h:538); the map key equals the creation tag (scene.cpp:1833).",
+          "kind": "source",
+          "line": 805,
+          "path": "agent/runs/final-corrected-497-glm/workspaces/scummvm-0118/scummvm-src/engines/nancy/puzzledata.cpp"
+        }
+      ]
+    },
+    {
+      "id": "scummvm-0118-route-0020",
+      "allocated_type": "CellPhonePictureData",
+      "source_path": "engines/nancy/puzzledata.cpp",
+      "source_line": 807,
+      "path_evidence": "results/scummvm/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Tag-keyed factory invariant: the CellPhonePictureData allocation is created only for its own distinct tag, never for BuildPuzzleData::getTag(), so it can never be returned at buildpuzzle.cpp:855. Route blocked.",
+      "evidence": [
+        {
+          "claim": "makePuzzleData returns new CellPhonePictureData only under CellPhonePictureData::getTag(), distinct from 'BLDP' (puzzledata.h:538); the map key equals the creation tag (scene.cpp:1833).",
+          "kind": "source",
+          "line": 807,
+          "path": "agent/runs/final-corrected-497-glm/workspaces/scummvm-0118/scummvm-src/engines/nancy/puzzledata.cpp"
+        }
+      ]
+    },
+    {
+      "id": "scummvm-0118-route-0021",
+      "allocated_type": "TimerData",
+      "source_path": "engines/nancy/puzzledata.cpp",
+      "source_line": 809,
+      "path_evidence": "results/scummvm/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Tag-keyed factory invariant: the TimerData allocation is created only for its own distinct tag, never for BuildPuzzleData::getTag(), so it can never be returned at buildpuzzle.cpp:855. Route blocked.",
+      "evidence": [
+        {
+          "claim": "makePuzzleData returns new TimerData only under TimerData::getTag(), distinct from 'BLDP' (puzzledata.h:538); the map key equals the creation tag (scene.cpp:1833).",
+          "kind": "source",
+          "line": 809,
+          "path": "agent/runs/final-corrected-497-glm/workspaces/scummvm-0118/scummvm-src/engines/nancy/puzzledata.cpp"
+        }
+      ]
+    },
+    {
+      "id": "scummvm-0118-route-0022",
+      "allocated_type": "UIResourceData",
+      "source_path": "engines/nancy/puzzledata.cpp",
+      "source_line": 811,
+      "path_evidence": "results/scummvm/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Tag-keyed factory invariant: the UIResourceData allocation is created only for its own distinct tag, never for BuildPuzzleData::getTag(), so it can never be returned at buildpuzzle.cpp:855. Route blocked.",
+      "evidence": [
+        {
+          "claim": "makePuzzleData returns new UIResourceData only under UIResourceData::getTag(), distinct from 'BLDP' (puzzledata.h:538); the map key equals the creation tag (scene.cpp:1833).",
+          "kind": "source",
+          "line": 811,
+          "path": "agent/runs/final-corrected-497-glm/workspaces/scummvm-0118/scummvm-src/engines/nancy/puzzledata.cpp"
+        }
+      ]
+    },
+    {
+      "id": "scummvm-0118-route-0023",
+      "allocated_type": "TaskbarData",
+      "source_path": "engines/nancy/puzzledata.cpp",
+      "source_line": 813,
+      "path_evidence": "results/scummvm/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Tag-keyed factory invariant: the TaskbarData allocation is created only for its own distinct tag, never for BuildPuzzleData::getTag(), so it can never be returned at buildpuzzle.cpp:855. Route blocked.",
+      "evidence": [
+        {
+          "claim": "makePuzzleData returns new TaskbarData only under TaskbarData::getTag(), distinct from 'BLDP' (puzzledata.h:538); the map key equals the creation tag (scene.cpp:1833).",
+          "kind": "source",
+          "line": 813,
+          "path": "agent/runs/final-corrected-497-glm/workspaces/scummvm-0118/scummvm-src/engines/nancy/puzzledata.cpp"
+        }
+      ]
+    },
+    {
+      "id": "scummvm-0118-route-0024",
+      "allocated_type": "PlayerCharacterData",
+      "source_path": "engines/nancy/puzzledata.cpp",
+      "source_line": 815,
+      "path_evidence": "results/scummvm/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Tag-keyed factory invariant: the PlayerCharacterData allocation is created only for its own distinct tag, never for BuildPuzzleData::getTag(), so it can never be returned at buildpuzzle.cpp:855. Route blocked.",
+      "evidence": [
+        {
+          "claim": "makePuzzleData returns new PlayerCharacterData only under PlayerCharacterData::getTag(), distinct from 'BLDP' (puzzledata.h:538); the map key equals the creation tag (scene.cpp:1833).",
+          "kind": "source",
+          "line": 815,
+          "path": "agent/runs/final-corrected-497-glm/workspaces/scummvm-0118/scummvm-src/engines/nancy/puzzledata.cpp"
+        }
+      ]
+    }
+  ],
+  "finished": true,
+  "candidate_label": "blocked",
+  "summary": "All 24 incompatible routes (MirrorLightData through PlayerCharacterData, puzzledata.cpp:769-815) share one demonstrably safe invariant: Scene::getPuzzleData(tag) (engines/nancy/state/scene.cpp:1824-1837) is the sole writer of the _puzzleData map and stores each makePuzzleData(tag) result under the very tag used for creation (scene.cpp:1833). makePuzzleData returns each incompatible type only under its own distinct getTag() constant; the 25 MKTAG constants in puzzledata.h are pairwise distinct (BuildPuzzleData uses 'BLDP', puzzledata.h:538), so a lookup with BuildPuzzleData::getTag() at buildpuzzle.cpp:855 can only return nullptr (aborting at assert(data), line 856) or a BuildPuzzleData created at puzzledata.cpp:767. Save-file loading (scene.cpp:1648) reads tags from the file but still only inserts type-tag-matching pairs; unknown tags yield nullptr. No dynamic confirmation was needed since the source invariant is airtight; no runtime artifact exists for this blocked candidate."
+}

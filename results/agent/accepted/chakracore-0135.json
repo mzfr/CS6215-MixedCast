@@ -1,0 +1,61 @@
+{
+  "version": 1,
+  "candidate_id": "chakracore-0135",
+  "sink": {
+    "path": "lib/Runtime/Base/FunctionBody.cpp",
+    "line": 2089,
+    "target_type": "ParseableFunctionInfo"
+  },
+  "routes": [
+    {
+      "id": "chakracore-0135-route-0001",
+      "allocated_type": "DeferDeserializeFunctionInfo",
+      "source_path": "lib/Runtime/Base/FunctionBody.cpp",
+      "source_line": 1607,
+      "path_evidence": "results/chakracore/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "The route requires a DeferDeserializeFunctionInfo to reach the (ParseableFunctionInfo*) cast at FunctionBody.cpp:2089 through the non-DD path (executionFunctionBody == this) while IsDeferredDeserializeFunction() is false. Source demonstrates this state is impossible: the DeferDeserializeFunctionInfo constructor (FunctionBody.cpp:1598) unconditionally ORs FunctionInfo::Attributes::DeferredDeserialize into the FunctionInfo it creates, so IsDeferredDeserializeFunction() (FunctionBody.h:1327 -> FunctionInfo.h:129) is always true for this allocation and the DD branch at line 2077 always executes, reassigning executionFunctionBody to Deserialize() (FunctionBody.cpp:2222), which returns a FunctionBody (a ParseableFunctionInfo subclass). The only site that clears DeferredDeserialize (UpdateFunctionBodyImpl, FunctionBody.cpp:2063) simultaneously repoints the FunctionInfo's functionBodyImpl to the new FunctionBody, so a flagless DeferDeserializeFunctionInfo is never reachable again via GetFunctionProxy()->EnsureDeserialized() from any caller (ScriptFunction.cpp:346, JavascriptFunction.cpp:3104, EngineInterfaceObject.cpp:303). The bytecode-cache functionId map only stores the DDFI's own flagged FunctionInfo and its sole consumer creates ScopeInfo objects, never proxies. A demonstrated invariant therefore prevents the incompatible allocation and the incompatible cast from occurring together; dynamic sanitizer confirmation of an impossible cast is unnecessary. ChakraCore's full UBSan build was not attempted given the demonstrated blocking invariant and the 900s budget.",
+      "evidence": [
+        {
+          "claim": "The DeferDeserializeFunctionInfo constructor always ORs FunctionInfo::Attributes::DeferredDeserialize into the attributes of the FunctionInfo it creates and installs itself as that FunctionInfo's functionBodyImpl, so every DeferDeserializeFunctionInfo allocation carries the DeferredDeserialize flag on its own FunctionInfo.",
+          "kind": "source",
+          "line": 1598,
+          "path": "sources/ChakraCore-codeql-2024/lib/Runtime/Base/FunctionBody.cpp"
+        },
+        {
+          "claim": "FunctionProxy::IsDeferredDeserializeFunction() delegates to GetFunctionInfo()->IsDeferredDeserializeFunction(), which tests only the DeferredDeserialize attribute bit (FunctionInfo.h:129), so the DD-branch guard at FunctionBody.cpp:2077 is always true when 'this' is the DeferDeserializeFunctionInfo allocated at line 1607.",
+          "kind": "source",
+          "line": 1327,
+          "path": "sources/ChakraCore-codeql-2024/lib/Runtime/Base/FunctionBody.h"
+        },
+        {
+          "claim": "In the DD branch, executionFunctionBody is reassigned to ((DeferDeserializeFunctionInfo*)this)->Deserialize(), whose return type is FunctionBody (a ParseableFunctionInfo subclass); Deserialize() returns ByteCodeSerializer::DeserializeFunction(...) directly, so within the DD branch the value cast at line 2089 is a FunctionBody*, not a raw DeferDeserializeFunctionInfo*.",
+          "kind": "source",
+          "line": 2222,
+          "path": "sources/ChakraCore-codeql-2024/lib/Runtime/Base/FunctionBody.cpp"
+        },
+        {
+          "claim": "UpdateFunctionBodyImpl is the only code site that clears the DeferredDeserialize attribute; it does so while simultaneously calling functionInfo->SetFunctionProxy(body), repointing the same FunctionInfo's functionBodyImpl to the new FunctionBody, so a DeferDeserializeFunctionInfo whose FunctionInfo lacks DeferredDeserialize can never subsequently be reached through GetFunctionProxy()->EnsureDeserialized().",
+          "kind": "source",
+          "line": 2063,
+          "path": "sources/ChakraCore-codeql-2024/lib/Runtime/Base/FunctionBody.cpp"
+        },
+        {
+          "claim": "External callers all reach EnsureDeserialized via scriptFunction->GetFunctionProxy()->EnsureDeserialized(); after deserialization GetFunctionProxy() returns the FunctionBody set by UpdateFunctionBodyImpl, never the stale DeferDeserializeFunctionInfo proxy, so the non-DD return path ('return (ParseableFunctionInfo*)this' with this being a DeferDeserializeFunctionInfo) is unreachable.",
+          "kind": "source",
+          "line": 346,
+          "path": "sources/ChakraCore-codeql-2024/lib/Runtime/Library/ScriptFunction.cpp"
+        },
+        {
+          "claim": "The bytecode-cache registration path stores the DeferDeserializeFunctionInfo's own FunctionInfo (created with the DeferredDeserialize flag) under its functionId, and the only consumer of that map (ScopeInfo creation via ByteCodeCache::LookupFunctionInfo) never creates or installs a proxy, so no cross-registration can produce a flagless DeferDeserializeFunctionInfo proxy.",
+          "kind": "source",
+          "line": 4914,
+          "path": "sources/ChakraCore-codeql-2024/lib/Runtime/ByteCode/ByteCodeSerializer.cpp"
+        }
+      ]
+    }
+  ],
+  "finished": true,
+  "candidate_label": "blocked",
+  "summary": "Candidate chakracore-0135 closed as blocked. The single incompatible route (DeferDeserializeFunctionInfo allocated at lib/Runtime/Base/FunctionBody.cpp:1607 -> cast (ParseableFunctionInfo*)executionFunctionBody at FunctionBody.cpp:2089 in FunctionProxy::EnsureDeserialized) is prevented by a demonstrated source invariant: the DeferDeserializeFunctionInfo constructor (FunctionBody.cpp:1598) unconditionally ORs FunctionInfo::Attributes::DeferredDeserialize into the FunctionInfo it creates and installs itself as its functionBodyImpl, so IsDeferredDeserializeFunction() is always true for this allocation and execution at line 2089 always passes through the Deserialize() branch (FunctionBody.cpp:2083, 2222), whose value is a FunctionBody (a ParseableFunctionInfo subclass). The only code that clears DeferredDeserialize (UpdateFunctionBodyImpl, FunctionBody.cpp:2063) simultaneously repoints the FunctionInfo's proxy to the new FunctionBody, so a flagless DeferDeserializeFunctionInfo can never be reached again via GetFunctionProxy()->EnsureDeserialized() by any caller (ScriptFunction.cpp:346, JavascriptFunction.cpp:3104, EngineInterfaceObject.cpp:303). The bytecode-cache functionId map stores only the flagged FunctionInfo and its sole consumer creates ScopeInfo objects, never proxies. No incompatible execution exists, so runtime sanitizer confirmation is not applicable; no harness was needed and no feasible or unresolved routes remain."
+}

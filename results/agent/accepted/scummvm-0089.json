@@ -1,0 +1,53 @@
+{
+  "version": 1,
+  "candidate_id": "scummvm-0089",
+  "sink": {
+    "path": "engines/hpl1/engine/system/SerializeClass.cpp",
+    "line": 733,
+    "target_type": "TiXmlElement"
+  },
+  "routes": [
+    {
+      "id": "scummvm-0089-route-0001",
+      "allocated_type": "TiXmlText",
+      "source_path": "engines/hpl1/engine/impl/tinyXML/tinyxml.cpp",
+      "source_line": 1074,
+      "path_evidence": "results/scummvm/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "The only sink call site is `pArrayElem->InsertEndChild(XmlClassElem)` at SerializeClass.cpp:733, where XmlClassElem is a stack-allocated TiXmlElement (\"var\", line 732). InsertEndChild (tinyxml.cpp:145-155) is non-virtual and returns addThis.Clone(); with addThis concretely a TiXmlElement, the virtual Clone() dispatch resolves to TiXmlElement::Clone (tinyxml.cpp:654-661), allocating the compatible `new TiXmlElement` at line 655. The incompatible TiXmlText allocation (tinyxml.cpp:1074, in TiXmlText::Clone) is a different virtual override with no path to this cast, so the incompatible allocation and the static_cast<TiXmlElement*> can never occur in the same execution. CodeQL imprecisely modeled the virtual Clone() dispatch from the TiXmlNode& parameter. No runtime confirmation is applicable to a blocked-by-invariant route.",
+      "evidence": [
+        {
+          "artifact": "",
+          "claim": "The sole InsertEndChild call site feeding the cast passes XmlClassElem, a stack-allocated TiXmlElement constructed at line 732, never a TiXmlText.",
+          "kind": "source",
+          "line": 733,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/hpl1/engine/system/SerializeClass.cpp"
+        },
+        {
+          "artifact": "",
+          "claim": "InsertEndChild is non-virtual and returns addThis.Clone(), so the object returned to the static_cast is the clone of the passed TiXmlElement argument.",
+          "kind": "source",
+          "line": 146,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/hpl1/engine/impl/tinyXML/tinyxml.cpp"
+        },
+        {
+          "artifact": "",
+          "claim": "TiXmlElement::Clone allocates new TiXmlElement(Value()), the compatible allocation, and this is the override dispatched for a TiXmlElement argument.",
+          "kind": "source",
+          "line": 655,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/hpl1/engine/impl/tinyXML/tinyxml.cpp"
+        },
+        {
+          "artifact": "",
+          "claim": "TiXmlText::Clone contains the incompatible new TiXmlText(\"\") allocation and is a distinct virtual override reachable only from Clone() dispatches on TiXmlText objects, none of which occur at the SerializeClass.cpp:733 call site.",
+          "kind": "source",
+          "line": 1074,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/hpl1/engine/impl/tinyXML/tinyxml.cpp"
+        }
+      ]
+    }
+  ],
+  "finished": true,
+  "candidate_label": "blocked",
+  "summary": "The single incompatible route (TiXmlText allocated in TiXmlText::Clone, tinyxml.cpp:1074, cast to TiXmlElement at SerializeClass.cpp:733) is blocked. The cast's operand is the return of InsertEndChild(XmlClassElem), a non-virtual function that returns addThis.Clone() (tinyxml.cpp:146). The sole call site passes the stack-allocated TiXmlElement XmlClassElem (SerializeClass.cpp:732), so Clone() dispatches to TiXmlElement::Clone, which performs the compatible `new TiXmlElement` allocation at tinyxml.cpp:655. TiXmlText::Clone is a distinct virtual override with no call path to this cast; CodeQL's flow arose from imprecise modeling of the virtual dispatch on the TiXmlNode& parameter. No runtime confirmation is applicable because the incompatible allocation and cast cannot co-occur in any execution."
+}

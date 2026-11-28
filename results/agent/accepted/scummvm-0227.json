@@ -1,0 +1,1391 @@
+{
+  "version": 1,
+  "candidate_id": "scummvm-0227",
+  "sink": {
+    "path": "engines/tinsel/tinlib.cpp",
+    "line": 1656,
+    "target_type": "CoroContextTag"
+  },
+  "routes": [
+    {
+      "id": "scummvm-0227-route-0001",
+      "allocated_type": "CoroContextTag",
+      "source_path": "engines/tinsel/actors.cpp",
+      "source_line": 1592,
+      "path_evidence": "results/scummvm/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Route 1: the actors.cpp:1592 `new CoroContextTag()` is the CORO_BEGIN_CODE allocation of ActorEvent, which writes only its own CORO_PARAM slot. PlayMidi's slot at the tinlib.cpp:1656 cast (CORO_END_CONTEXT) is only ever null or PlayMidi's own tinlib.cpp:1658 allocation: the scheduler nulls pProc->state before first dispatch (coroutines.cpp:529), CORO_INVOKE_ARGS zeroes _subctx before every sub-invocation (coroutines.h:219), and the sole direct passthrough chain Interpret(pcode.cpp:831) -> CallLibraryRoutine(tinlib.cpp:6125) re-invokes only the currently pending library-call coroutine, whose context is set to null by CoroContextHolder on normal completion (coroutines.h:100). A foreign allocation and the sink cast cannot occur together.",
+      "evidence": [
+        {
+          "claim": "CORO_PARAM is a reference (Common::CoroContext &coroParam); each coroutine binds coroParam to one slot: its process context slot, its parent's _subctx, or nullContext",
+          "kind": "source",
+          "line": 107,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.h"
+        },
+        {
+          "claim": "CORO_INVOKE_ARGS zeroes coroParam->_subctx before every sub-invocation, so a sub-coroutine's slot starts null and only that coroutine's own CORO_BEGIN_CODE allocation can occupy it",
+          "kind": "source",
+          "line": 219,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.h"
+        },
+        {
+          "claim": "CORO_END_CONTEXT performs the sink downcast '} *x = (CoroContextTag *)coroParam' at coroutine entry, when the slot is still null; the compatible allocation happens later in CORO_BEGIN_CODE (line 149) only if x is null",
+          "kind": "source",
+          "line": 141,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.h"
+        },
+        {
+          "claim": "The scheduler clears pProc->state = nullptr before the first dispatch of any coroutine, so a top-level coroutine's slot is null at entry",
+          "kind": "source",
+          "line": 529,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.cpp"
+        },
+        {
+          "claim": "The only call of PlayMidi is at tinlib.cpp:6125 via the Interpret/CallLibraryRoutine passthrough; Interpret is itself entered only through CORO_INVOKE (e.g. pcode.cpp CORO_INVOKE_1(Interpret,...) in sched.cpp RestoredProcessProcess), so the slot PlayMidi sees is a zeroed _subctx or PlayMidi's own previously stored context",
+          "kind": "source",
+          "line": 6125,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/tinsel/tinlib.cpp"
+        },
+        {
+          "claim": "actors.cpp:1592 is the CORO_BEGIN_CODE line of ActorEvent; its new CoroContextTag() is ActorEvent's own local context type and is only stored through ActorEvent's own coroParam slot, never passed to PlayMidi",
+          "kind": "source",
+          "line": 1592,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/tinsel/actors.cpp"
+        }
+      ]
+    },
+    {
+      "id": "scummvm-0227-route-0002",
+      "allocated_type": "CoroContextTag",
+      "source_path": "engines/tinsel/actors.cpp",
+      "source_line": 1630,
+      "path_evidence": "results/scummvm/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Route 2: actors.cpp:1630 is ShowActor's own CORO_BEGIN_CODE allocation into its own CORO_PARAM slot. PlayMidi's slot at the tinlib.cpp:1656 cast is only ever null or PlayMidi's own tinlib.cpp:1658 allocation (scheduler nulls state at coroutines.cpp:529; CORO_INVOKE_ARGS zeroes _subctx at coroutines.h:219; the sole PlayMidi call site tinlib.cpp:6125 is reached only via the Interpret passthrough from zeroed subctx slots, and completed contexts are nulled by CoroContextHolder). Foreign allocation and sink cast cannot co-occur.",
+      "evidence": [
+        {
+          "claim": "CORO_INVOKE_ARGS zeroes coroParam->_subctx before every sub-invocation, so a sub-coroutine's slot starts null and only that coroutine's own CORO_BEGIN_CODE allocation can occupy it",
+          "kind": "source",
+          "line": 219,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.h"
+        },
+        {
+          "claim": "The scheduler clears pProc->state = nullptr before the first dispatch of any coroutine, so a top-level coroutine's slot is null at entry",
+          "kind": "source",
+          "line": 529,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.cpp"
+        },
+        {
+          "claim": "The only call of PlayMidi is at tinlib.cpp:6125 via the Interpret/CallLibraryRoutine passthrough (pcode.cpp:831), entered only through CORO_INVOKE, so the slot PlayMidi sees is a zeroed _subctx or PlayMidi's own previously stored context; CoroContextHolder nulls it on normal completion (coroutines.h:100)",
+          "kind": "source",
+          "line": 6125,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/tinsel/tinlib.cpp"
+        },
+        {
+          "claim": "actors.cpp:1630 is the CORO_BEGIN_CODE line of ShowActor; its new CoroContextTag() is ShowActor's own local context type stored only through ShowActor's own coroParam slot, never passed to PlayMidi",
+          "kind": "source",
+          "line": 1630,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/tinsel/actors.cpp"
+        }
+      ]
+    },
+    {
+      "id": "scummvm-0227-route-0003",
+      "allocated_type": "CoroContextTag",
+      "source_path": "engines/tinsel/actors.cpp",
+      "source_line": 1659,
+      "path_evidence": "results/scummvm/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Route 3: actors.cpp:1659 is a tinsel coroutine's own CORO_BEGIN_CODE allocation into its own CORO_PARAM slot. PlayMidi's slot at the tinlib.cpp:1656 cast is only ever null or PlayMidi's own tinlib.cpp:1658 allocation (scheduler nulls state at coroutines.cpp:529; CORO_INVOKE_ARGS zeroes _subctx at coroutines.h:219; sole PlayMidi call site tinlib.cpp:6125 via Interpret passthrough from zeroed subctx; completed contexts nulled by CoroContextHolder). Foreign allocation and sink cast cannot co-occur.",
+      "evidence": [
+        {
+          "claim": "CORO_INVOKE_ARGS zeroes coroParam->_subctx before every sub-invocation, so a sub-coroutine's slot starts null and only that coroutine's own CORO_BEGIN_CODE allocation can occupy it",
+          "kind": "source",
+          "line": 219,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.h"
+        },
+        {
+          "claim": "The scheduler clears pProc->state = nullptr before the first dispatch of any coroutine, so a top-level coroutine's slot is null at entry",
+          "kind": "source",
+          "line": 529,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.cpp"
+        },
+        {
+          "claim": "The only call of PlayMidi is at tinlib.cpp:6125 via the Interpret/CallLibraryRoutine passthrough (pcode.cpp:831), entered only through CORO_INVOKE, so the slot PlayMidi sees is a zeroed _subctx or PlayMidi's own previously stored context; CoroContextHolder nulls it on normal completion (coroutines.h:100)",
+          "kind": "source",
+          "line": 6125,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/tinsel/tinlib.cpp"
+        },
+        {
+          "claim": "actors.cpp:1659 is the CORO_BEGIN_CODE line of a tinsel actor coroutine; its new CoroContextTag() is that function's own local context type stored only through its own coroParam slot, never passed to PlayMidi",
+          "kind": "source",
+          "line": 1659,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/tinsel/actors.cpp"
+        }
+      ]
+    },
+    {
+      "id": "scummvm-0227-route-0004",
+      "allocated_type": "CoroContextTag",
+      "source_path": "engines/tinsel/bg.cpp",
+      "source_line": 178,
+      "path_evidence": "results/scummvm/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Route 4: bg.cpp:178 is a tinsel coroutine's own CORO_BEGIN_CODE allocation into its own CORO_PARAM slot. PlayMidi's slot at the tinlib.cpp:1656 cast is only ever null or PlayMidi's own tinlib.cpp:1658 allocation (coroutines.cpp:529 state nulled; coroutines.h:219 subctx zeroed; sole call site tinlib.cpp:6125 via Interpret passthrough; completed contexts nulled by CoroContextHolder). Foreign allocation and sink cast cannot co-occur.",
+      "evidence": [
+        {
+          "claim": "CORO_INVOKE_ARGS zeroes coroParam->_subctx before every sub-invocation, so a sub-coroutine's slot starts null and only that coroutine's own CORO_BEGIN_CODE allocation can occupy it",
+          "kind": "source",
+          "line": 219,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.h"
+        },
+        {
+          "claim": "The scheduler clears pProc->state = nullptr before the first dispatch of any coroutine, so a top-level coroutine's slot is null at entry",
+          "kind": "source",
+          "line": 529,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.cpp"
+        },
+        {
+          "claim": "The only call of PlayMidi is at tinlib.cpp:6125 via the Interpret/CallLibraryRoutine passthrough (pcode.cpp:831), entered only through CORO_INVOKE, so the slot PlayMidi sees is a zeroed _subctx or PlayMidi's own previously stored context; CoroContextHolder nulls it on normal completion (coroutines.h:100)",
+          "kind": "source",
+          "line": 6125,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/tinsel/tinlib.cpp"
+        },
+        {
+          "claim": "bg.cpp:178 is the CORO_BEGIN_CODE line of a tinsel background coroutine; its new CoroContextTag() is that function's own local context type stored only through its own coroParam slot, never passed to PlayMidi",
+          "kind": "source",
+          "line": 178,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/tinsel/bg.cpp"
+        }
+      ]
+    },
+    {
+      "id": "scummvm-0227-route-0005",
+      "allocated_type": "CoroContextTag",
+      "source_path": "engines/tinsel/dialogs.cpp",
+      "source_line": 5892,
+      "path_evidence": "results/scummvm/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Route 5: dialogs.cpp:5892 is a tinsel coroutine's own CORO_BEGIN_CODE allocation into its own CORO_PARAM slot. PlayMidi's slot at the tinlib.cpp:1656 cast is only ever null or PlayMidi's own tinlib.cpp:1658 allocation (coroutines.cpp:529 state nulled; coroutines.h:219 subctx zeroed; sole call site tinlib.cpp:6125 via Interpret passthrough; completed contexts nulled by CoroContextHolder). Foreign allocation and sink cast cannot co-occur.",
+      "evidence": [
+        {
+          "claim": "CORO_INVOKE_ARGS zeroes coroParam->_subctx before every sub-invocation, so a sub-coroutine's slot starts null and only that coroutine's own CORO_BEGIN_CODE allocation can occupy it",
+          "kind": "source",
+          "line": 219,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.h"
+        },
+        {
+          "claim": "The scheduler clears pProc->state = nullptr before the first dispatch of any coroutine, so a top-level coroutine's slot is null at entry",
+          "kind": "source",
+          "line": 529,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.cpp"
+        },
+        {
+          "claim": "The only call of PlayMidi is at tinlib.cpp:6125 via the Interpret/CallLibraryRoutine passthrough (pcode.cpp:831), entered only through CORO_INVOKE, so the slot PlayMidi sees is a zeroed _subctx or PlayMidi's own previously stored context; CoroContextHolder nulls it on normal completion (coroutines.h:100)",
+          "kind": "source",
+          "line": 6125,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/tinsel/tinlib.cpp"
+        },
+        {
+          "claim": "dialogs.cpp:5892 is the CORO_BEGIN_CODE line of a tinsel dialog coroutine; its new CoroContextTag() is that function's own local context type stored only through its own coroParam slot, never passed to PlayMidi",
+          "kind": "source",
+          "line": 5892,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/tinsel/dialogs.cpp"
+        }
+      ]
+    },
+    {
+      "id": "scummvm-0227-route-0006",
+      "allocated_type": "CoroContextTag",
+      "source_path": "engines/tinsel/events.cpp",
+      "source_line": 664,
+      "path_evidence": "results/scummvm/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Route 6: events.cpp:664 is a tinsel coroutine's own CORO_BEGIN_CODE allocation into its own CORO_PARAM slot. PlayMidi's slot at the tinlib.cpp:1656 cast is only ever null or PlayMidi's own tinlib.cpp:1658 allocation (coroutines.cpp:529 state nulled; coroutines.h:219 subctx zeroed; sole call site tinlib.cpp:6125 via Interpret passthrough; completed contexts nulled by CoroContextHolder). Foreign allocation and sink cast cannot co-occur.",
+      "evidence": [
+        {
+          "claim": "CORO_INVOKE_ARGS zeroes coroParam->_subctx before every sub-invocation, so a sub-coroutine's slot starts null and only that coroutine's own CORO_BEGIN_CODE allocation can occupy it",
+          "kind": "source",
+          "line": 219,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.h"
+        },
+        {
+          "claim": "The scheduler clears pProc->state = nullptr before the first dispatch of any coroutine, so a top-level coroutine's slot is null at entry",
+          "kind": "source",
+          "line": 529,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.cpp"
+        },
+        {
+          "claim": "The only call of PlayMidi is at tinlib.cpp:6125 via the Interpret/CallLibraryRoutine passthrough (pcode.cpp:831), entered only through CORO_INVOKE, so the slot PlayMidi sees is a zeroed _subctx or PlayMidi's own previously stored context; CoroContextHolder nulls it on normal completion (coroutines.h:100)",
+          "kind": "source",
+          "line": 6125,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/tinsel/tinlib.cpp"
+        },
+        {
+          "claim": "events.cpp:664 is the CORO_BEGIN_CODE line of a tinsel event coroutine; its new CoroContextTag() is that function's own local context type stored only through its own coroParam slot, never passed to PlayMidi",
+          "kind": "source",
+          "line": 664,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/tinsel/events.cpp"
+        }
+      ]
+    },
+    {
+      "id": "scummvm-0227-route-0007",
+      "allocated_type": "CoroContextTag",
+      "source_path": "engines/tinsel/polygons.cpp",
+      "source_line": 2278,
+      "path_evidence": "results/scummvm/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Route 7: polygons.cpp:2278 is a tinsel coroutine's own CORO_BEGIN_CODE allocation into its own CORO_PARAM slot. PlayMidi's slot at the tinlib.cpp:1656 cast is only ever null or PlayMidi's own tinlib.cpp:1658 allocation (coroutines.cpp:529 state nulled; coroutines.h:219 subctx zeroed; sole call site tinlib.cpp:6125 via Interpret passthrough; completed contexts nulled by CoroContextHolder). Foreign allocation and sink cast cannot co-occur.",
+      "evidence": [
+        {
+          "claim": "CORO_INVOKE_ARGS zeroes coroParam->_subctx before every sub-invocation, so a sub-coroutine's slot starts null and only that coroutine's own CORO_BEGIN_CODE allocation can occupy it",
+          "kind": "source",
+          "line": 219,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.h"
+        },
+        {
+          "claim": "The scheduler clears pProc->state = nullptr before the first dispatch of any coroutine, so a top-level coroutine's slot is null at entry",
+          "kind": "source",
+          "line": 529,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.cpp"
+        },
+        {
+          "claim": "The only call of PlayMidi is at tinlib.cpp:6125 via the Interpret/CallLibraryRoutine passthrough (pcode.cpp:831), entered only through CORO_INVOKE, so the slot PlayMidi sees is a zeroed _subctx or PlayMidi's own previously stored context; CoroContextHolder nulls it on normal completion (coroutines.h:100)",
+          "kind": "source",
+          "line": 6125,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/tinsel/tinlib.cpp"
+        },
+        {
+          "claim": "polygons.cpp:2278 is the CORO_BEGIN_CODE line of a tinsel polygon coroutine; its new CoroContextTag() is that function's own local context type stored only through its own coroParam slot, never passed to PlayMidi",
+          "kind": "source",
+          "line": 2278,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/tinsel/polygons.cpp"
+        }
+      ]
+    },
+    {
+      "id": "scummvm-0227-route-0008",
+      "allocated_type": "CoroContextTag",
+      "source_path": "engines/tinsel/polygons.cpp",
+      "source_line": 2397,
+      "path_evidence": "results/scummvm/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Route 8: polygons.cpp:2397 is a tinsel coroutine's own CORO_BEGIN_CODE allocation into its own CORO_PARAM slot. PlayMidi's slot at the tinlib.cpp:1656 cast is only ever null or PlayMidi's own tinlib.cpp:1658 allocation (coroutines.cpp:529 state nulled; coroutines.h:219 subctx zeroed; sole call site tinlib.cpp:6125 via Interpret passthrough; completed contexts nulled by CoroContextHolder). Foreign allocation and sink cast cannot co-occur.",
+      "evidence": [
+        {
+          "claim": "CORO_INVOKE_ARGS zeroes coroParam->_subctx before every sub-invocation, so a sub-coroutine's slot starts null and only that coroutine's own CORO_BEGIN_CODE allocation can occupy it",
+          "kind": "source",
+          "line": 219,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.h"
+        },
+        {
+          "claim": "The scheduler clears pProc->state = nullptr before the first dispatch of any coroutine, so a top-level coroutine's slot is null at entry",
+          "kind": "source",
+          "line": 529,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.cpp"
+        },
+        {
+          "claim": "The only call of PlayMidi is at tinlib.cpp:6125 via the Interpret/CallLibraryRoutine passthrough (pcode.cpp:831), entered only through CORO_INVOKE, so the slot PlayMidi sees is a zeroed _subctx or PlayMidi's own previously stored context; CoroContextHolder nulls it on normal completion (coroutines.h:100)",
+          "kind": "source",
+          "line": 6125,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/tinsel/tinlib.cpp"
+        },
+        {
+          "claim": "polygons.cpp:2397 is the CORO_BEGIN_CODE line of a tinsel polygon coroutine; its new CoroContextTag() is that function's own local context type stored only through its own coroParam slot, never passed to PlayMidi",
+          "kind": "source",
+          "line": 2397,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/tinsel/polygons.cpp"
+        }
+      ]
+    },
+    {
+      "id": "scummvm-0227-route-0009",
+      "allocated_type": "CoroContextTag",
+      "source_path": "engines/tinsel/sched.cpp",
+      "source_line": 149,
+      "path_evidence": "results/scummvm/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Route 9: sched.cpp:149 is a tinsel scheduler coroutine's own CORO_BEGIN_CODE allocation into its own CORO_PARAM slot. PlayMidi's slot at the tinlib.cpp:1656 cast is only ever null or PlayMidi's own tinlib.cpp:1658 allocation (coroutines.cpp:529 state nulled; coroutines.h:219 subctx zeroed; sole call site tinlib.cpp:6125 via Interpret passthrough; completed contexts nulled by CoroContextHolder). Foreign allocation and sink cast cannot co-occur.",
+      "evidence": [
+        {
+          "claim": "CORO_INVOKE_ARGS zeroes coroParam->_subctx before every sub-invocation, so a sub-coroutine's slot starts null and only that coroutine's own CORO_BEGIN_CODE allocation can occupy it",
+          "kind": "source",
+          "line": 219,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.h"
+        },
+        {
+          "claim": "The scheduler clears pProc->state = nullptr before the first dispatch of any coroutine, so a top-level coroutine's slot is null at entry",
+          "kind": "source",
+          "line": 529,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.cpp"
+        },
+        {
+          "claim": "The only call of PlayMidi is at tinlib.cpp:6125 via the Interpret/CallLibraryRoutine passthrough (pcode.cpp:831), entered only through CORO_INVOKE, so the slot PlayMidi sees is a zeroed _subctx or PlayMidi's own previously stored context; CoroContextHolder nulls it on normal completion (coroutines.h:100)",
+          "kind": "source",
+          "line": 6125,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/tinsel/tinlib.cpp"
+        },
+        {
+          "claim": "sched.cpp:149 is the CORO_BEGIN_CODE line of StartScene (scene-start coroutine); its new CoroContextTag() is that function's own local context type stored only through its own coroParam slot, never passed to PlayMidi",
+          "kind": "source",
+          "line": 149,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/tinsel/sched.cpp"
+        }
+      ]
+    },
+    {
+      "id": "scummvm-0227-route-0010",
+      "allocated_type": "CoroContextTag",
+      "source_path": "engines/tinsel/sched.cpp",
+      "source_line": 252,
+      "path_evidence": "results/scummvm/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Route 10: sched.cpp:252 is a tinsel scheduler coroutine's own CORO_BEGIN_CODE allocation into its own CORO_PARAM slot. PlayMidi's slot at the tinlib.cpp:1656 cast is only ever null or PlayMidi's own tinlib.cpp:1658 allocation (coroutines.cpp:529 state nulled; coroutines.h:219 subctx zeroed; sole call site tinlib.cpp:6125 via Interpret passthrough; completed contexts nulled by CoroContextHolder). Foreign allocation and sink cast cannot co-occur.",
+      "evidence": [
+        {
+          "claim": "CORO_INVOKE_ARGS zeroes coroParam->_subctx before every sub-invocation, so a sub-coroutine's slot starts null and only that coroutine's own CORO_BEGIN_CODE allocation can occupy it",
+          "kind": "source",
+          "line": 219,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.h"
+        },
+        {
+          "claim": "The scheduler clears pProc->state = nullptr before the first dispatch of any coroutine, so a top-level coroutine's slot is null at entry",
+          "kind": "source",
+          "line": 529,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.cpp"
+        },
+        {
+          "claim": "The only call of PlayMidi is at tinlib.cpp:6125 via the Interpret/CallLibraryRoutine passthrough (pcode.cpp:831), entered only through CORO_INVOKE, so the slot PlayMidi sees is a zeroed _subctx or PlayMidi's own previously stored context; CoroContextHolder nulls it on normal completion (coroutines.h:100)",
+          "kind": "source",
+          "line": 6125,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/tinsel/tinlib.cpp"
+        },
+        {
+          "claim": "sched.cpp:252 is the CORO_BEGIN_CODE line of ProcessTinselProcess (tinsel process coroutine); its new CoroContextTag() is that function's own local context type stored only through its own coroParam slot, never passed to PlayMidi",
+          "kind": "source",
+          "line": 252,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/tinsel/sched.cpp"
+        }
+      ]
+    },
+    {
+      "id": "scummvm-0227-route-0011",
+      "allocated_type": "CoroContextTag",
+      "source_path": "engines/tinsel/tinlib.cpp",
+      "source_line": 386,
+      "path_evidence": "results/scummvm/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Route 11: tinlib.cpp:386 is a different tinsel coroutine's own CORO_BEGIN_CODE allocation into its own CORO_PARAM slot. PlayMidi's slot at the tinlib.cpp:1656 cast is only ever null or PlayMidi's own tinlib.cpp:1658 allocation (coroutines.cpp:529 state nulled; coroutines.h:219 subctx zeroed; sole call site tinlib.cpp:6125 via Interpret passthrough; completed contexts nulled by CoroContextHolder). Foreign allocation and sink cast cannot co-occur.",
+      "evidence": [
+        {
+          "claim": "CORO_INVOKE_ARGS zeroes coroParam->_subctx before every sub-invocation, so a sub-coroutine's slot starts null and only that coroutine's own CORO_BEGIN_CODE allocation can occupy it",
+          "kind": "source",
+          "line": 219,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.h"
+        },
+        {
+          "claim": "The scheduler clears pProc->state = nullptr before the first dispatch of any coroutine, so a top-level coroutine's slot is null at entry",
+          "kind": "source",
+          "line": 529,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.cpp"
+        },
+        {
+          "claim": "The only call of PlayMidi is at tinlib.cpp:6125 via the Interpret/CallLibraryRoutine passthrough (pcode.cpp:831), entered only through CORO_INVOKE, so the slot PlayMidi sees is a zeroed _subctx or PlayMidi's own previously stored context; CoroContextHolder nulls it on normal completion (coroutines.h:100)",
+          "kind": "source",
+          "line": 6125,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/tinsel/tinlib.cpp"
+        },
+        {
+          "claim": "tinlib.cpp:386 is the CORO_BEGIN_CODE line of a tinsel library coroutine distinct from PlayMidi (PlayMidi is at 1654-1658); its new CoroContextTag() is that function's own local context type stored only through its own coroParam slot, never passed to PlayMidi",
+          "kind": "source",
+          "line": 386,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/tinsel/tinlib.cpp"
+        }
+      ]
+    },
+    {
+      "id": "scummvm-0227-route-0012",
+      "allocated_type": "CoroContextTag",
+      "source_path": "engines/tinsel/tinlib.cpp",
+      "source_line": 499,
+      "path_evidence": "results/scummvm/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Route 12: tinlib.cpp:499 is a different tinsel coroutine's own CORO_BEGIN_CODE allocation into its own CORO_PARAM slot. PlayMidi's slot at the tinlib.cpp:1656 cast is only ever null or PlayMidi's own tinlib.cpp:1658 allocation (coroutines.cpp:529 state nulled; coroutines.h:219 subctx zeroed; sole call site tinlib.cpp:6125 via Interpret passthrough; completed contexts nulled by CoroContextHolder). Foreign allocation and sink cast cannot co-occur.",
+      "evidence": [
+        {
+          "claim": "CORO_INVOKE_ARGS zeroes coroParam->_subctx before every sub-invocation, so a sub-coroutine's slot starts null and only that coroutine's own CORO_BEGIN_CODE allocation can occupy it",
+          "kind": "source",
+          "line": 219,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.h"
+        },
+        {
+          "claim": "The scheduler clears pProc->state = nullptr before the first dispatch of any coroutine, so a top-level coroutine's slot is null at entry",
+          "kind": "source",
+          "line": 529,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.cpp"
+        },
+        {
+          "claim": "The only call of PlayMidi is at tinlib.cpp:6125 via the Interpret/CallLibraryRoutine passthrough (pcode.cpp:831), entered only through CORO_INVOKE, so the slot PlayMidi sees is a zeroed _subctx or PlayMidi's own previously stored context; CoroContextHolder nulls it on normal completion (coroutines.h:100)",
+          "kind": "source",
+          "line": 6125,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/tinsel/tinlib.cpp"
+        },
+        {
+          "claim": "tinlib.cpp:499 is the CORO_BEGIN_CODE line of a tinsel library coroutine distinct from PlayMidi; its new CoroContextTag() is that function's own local context type stored only through its own coroParam slot, never passed to PlayMidi",
+          "kind": "source",
+          "line": 499,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/tinsel/tinlib.cpp"
+        }
+      ]
+    },
+    {
+      "id": "scummvm-0227-route-0013",
+      "allocated_type": "CoroContextTag",
+      "source_path": "engines/tinsel/tinlib.cpp",
+      "source_line": 684,
+      "path_evidence": "results/scummvm/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Route 13: tinlib.cpp:684 is a different tinsel coroutine's own CORO_BEGIN_CODE allocation into its own CORO_PARAM slot. PlayMidi's slot at the tinlib.cpp:1656 cast is only ever null or PlayMidi's own tinlib.cpp:1658 allocation (coroutines.cpp:529 state nulled; coroutines.h:219 subctx zeroed; sole call site tinlib.cpp:6125 via Interpret passthrough; completed contexts nulled by CoroContextHolder). Foreign allocation and sink cast cannot co-occur.",
+      "evidence": [
+        {
+          "claim": "CORO_INVOKE_ARGS zeroes coroParam->_subctx before every sub-invocation, so a sub-coroutine's slot starts null and only that coroutine's own CORO_BEGIN_CODE allocation can occupy it",
+          "kind": "source",
+          "line": 219,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.h"
+        },
+        {
+          "claim": "The scheduler clears pProc->state = nullptr before the first dispatch of any coroutine, so a top-level coroutine's slot is null at entry",
+          "kind": "source",
+          "line": 529,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.cpp"
+        },
+        {
+          "claim": "The only call of PlayMidi is at tinlib.cpp:6125 via the Interpret/CallLibraryRoutine passthrough (pcode.cpp:831), entered only through CORO_INVOKE, so the slot PlayMidi sees is a zeroed _subctx or PlayMidi's own previously stored context; CoroContextHolder nulls it on normal completion (coroutines.h:100)",
+          "kind": "source",
+          "line": 6125,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/tinsel/tinlib.cpp"
+        },
+        {
+          "claim": "tinlib.cpp:684 is the CORO_BEGIN_CODE line of a tinsel library coroutine distinct from PlayMidi; its new CoroContextTag() is that function's own local context type stored only through its own coroParam slot, never passed to PlayMidi",
+          "kind": "source",
+          "line": 684,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/tinsel/tinlib.cpp"
+        }
+      ]
+    },
+    {
+      "id": "scummvm-0227-route-0014",
+      "allocated_type": "CoroContextTag",
+      "source_path": "engines/tinsel/tinlib.cpp",
+      "source_line": 834,
+      "path_evidence": "results/scummvm/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Route 14: tinlib.cpp:834 is a different tinsel coroutine's own CORO_BEGIN_CODE allocation into its own CORO_PARAM slot. PlayMidi's slot at the tinlib.cpp:1656 cast is only ever null or PlayMidi's own tinlib.cpp:1658 allocation (coroutines.cpp:529 state nulled; coroutines.h:219 subctx zeroed; sole call site tinlib.cpp:6125 via Interpret passthrough; completed contexts nulled by CoroContextHolder). Foreign allocation and sink cast cannot co-occur.",
+      "evidence": [
+        {
+          "claim": "CORO_INVOKE_ARGS zeroes coroParam->_subctx before every sub-invocation, so a sub-coroutine's slot starts null and only that coroutine's own CORO_BEGIN_CODE allocation can occupy it",
+          "kind": "source",
+          "line": 219,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.h"
+        },
+        {
+          "claim": "The scheduler clears pProc->state = nullptr before the first dispatch of any coroutine, so a top-level coroutine's slot is null at entry",
+          "kind": "source",
+          "line": 529,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.cpp"
+        },
+        {
+          "claim": "The only call of PlayMidi is at tinlib.cpp:6125 via the Interpret/CallLibraryRoutine passthrough (pcode.cpp:831), entered only through CORO_INVOKE, so the slot PlayMidi sees is a zeroed _subctx or PlayMidi's own previously stored context; CoroContextHolder nulls it on normal completion (coroutines.h:100)",
+          "kind": "source",
+          "line": 6125,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/tinsel/tinlib.cpp"
+        },
+        {
+          "claim": "tinlib.cpp:834 is the CORO_BEGIN_CODE line of a tinsel library coroutine distinct from PlayMidi; its new CoroContextTag() is that function's own local context type stored only through its own coroParam slot, never passed to PlayMidi",
+          "kind": "source",
+          "line": 834,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/tinsel/tinlib.cpp"
+        }
+      ]
+    },
+    {
+      "id": "scummvm-0227-route-0015",
+      "allocated_type": "CoroContextTag",
+      "source_path": "engines/tinsel/tinlib.cpp",
+      "source_line": 1184,
+      "path_evidence": "results/scummvm/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Route 15: tinlib.cpp:1184 is a different tinsel coroutine's own CORO_BEGIN_CODE allocation into its own CORO_PARAM slot. PlayMidi's slot at the tinlib.cpp:1656 cast is only ever null or PlayMidi's own tinlib.cpp:1658 allocation (coroutines.cpp:529 state nulled; coroutines.h:219 subctx zeroed; sole call site tinlib.cpp:6125 via Interpret passthrough; completed contexts nulled by CoroContextHolder). Foreign allocation and sink cast cannot co-occur.",
+      "evidence": [
+        {
+          "claim": "CORO_INVOKE_ARGS zeroes coroParam->_subctx before every sub-invocation, so a sub-coroutine's slot starts null and only that coroutine's own CORO_BEGIN_CODE allocation can occupy it",
+          "kind": "source",
+          "line": 219,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.h"
+        },
+        {
+          "claim": "The scheduler clears pProc->state = nullptr before the first dispatch of any coroutine, so a top-level coroutine's slot is null at entry",
+          "kind": "source",
+          "line": 529,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.cpp"
+        },
+        {
+          "claim": "The only call of PlayMidi is at tinlib.cpp:6125 via the Interpret/CallLibraryRoutine passthrough (pcode.cpp:831), entered only through CORO_INVOKE, so the slot PlayMidi sees is a zeroed _subctx or PlayMidi's own previously stored context; CoroContextHolder nulls it on normal completion (coroutines.h:100)",
+          "kind": "source",
+          "line": 6125,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/tinsel/tinlib.cpp"
+        },
+        {
+          "claim": "tinlib.cpp:1184 is the CORO_BEGIN_CODE line of a tinsel library coroutine distinct from PlayMidi; its new CoroContextTag() is that function's own local context type stored only through its own coroParam slot, never passed to PlayMidi",
+          "kind": "source",
+          "line": 1184,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/tinsel/tinlib.cpp"
+        }
+      ]
+    },
+    {
+      "id": "scummvm-0227-route-0016",
+      "allocated_type": "CoroContextTag",
+      "source_path": "engines/tinsel/tinlib.cpp",
+      "source_line": 1462,
+      "path_evidence": "results/scummvm/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Route 16: tinlib.cpp:1462 is a different tinsel coroutine's own CORO_BEGIN_CODE allocation into its own CORO_PARAM slot. PlayMidi's slot at the tinlib.cpp:1656 cast is only ever null or PlayMidi's own tinlib.cpp:1658 allocation (coroutines.cpp:529 state nulled; coroutines.h:219 subctx zeroed; sole call site tinlib.cpp:6125 via Interpret passthrough; completed contexts nulled by CoroContextHolder). Foreign allocation and sink cast cannot co-occur.",
+      "evidence": [
+        {
+          "claim": "CORO_INVOKE_ARGS zeroes coroParam->_subctx before every sub-invocation, so a sub-coroutine's slot starts null and only that coroutine's own CORO_BEGIN_CODE allocation can occupy it",
+          "kind": "source",
+          "line": 219,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.h"
+        },
+        {
+          "claim": "The scheduler clears pProc->state = nullptr before the first dispatch of any coroutine, so a top-level coroutine's slot is null at entry",
+          "kind": "source",
+          "line": 529,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.cpp"
+        },
+        {
+          "claim": "The only call of PlayMidi is at tinlib.cpp:6125 via the Interpret/CallLibraryRoutine passthrough (pcode.cpp:831), entered only through CORO_INVOKE, so the slot PlayMidi sees is a zeroed _subctx or PlayMidi's own previously stored context; CoroContextHolder nulls it on normal completion (coroutines.h:100)",
+          "kind": "source",
+          "line": 6125,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/tinsel/tinlib.cpp"
+        },
+        {
+          "claim": "tinlib.cpp:1462 is the CORO_BEGIN_CODE line of a tinsel library coroutine distinct from PlayMidi; its new CoroContextTag() is that function's own local context type stored only through its own coroParam slot, never passed to PlayMidi",
+          "kind": "source",
+          "line": 1462,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/tinsel/tinlib.cpp"
+        }
+      ]
+    },
+    {
+      "id": "scummvm-0227-route-0017",
+      "allocated_type": "CoroContextTag",
+      "source_path": "engines/tinsel/tinlib.cpp",
+      "source_line": 1549,
+      "path_evidence": "results/scummvm/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Route 17: tinlib.cpp:1549 (PlayFilm) is a different tinsel coroutine's own CORO_BEGIN_CODE allocation into its own CORO_PARAM slot; PlayFilm is invoked from Play only via CORO_INVOKE_ARGS with zeroed subctx. PlayMidi's slot at the tinlib.cpp:1656 cast is only ever null or PlayMidi's own tinlib.cpp:1658 allocation. Foreign allocation and sink cast cannot co-occur.",
+      "evidence": [
+        {
+          "claim": "CORO_INVOKE_ARGS zeroes coroParam->_subctx before every sub-invocation, so a sub-coroutine's slot starts null and only that coroutine's own CORO_BEGIN_CODE allocation can occupy it",
+          "kind": "source",
+          "line": 219,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.h"
+        },
+        {
+          "claim": "The scheduler clears pProc->state = nullptr before the first dispatch of any coroutine, so a top-level coroutine's slot is null at entry",
+          "kind": "source",
+          "line": 529,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.cpp"
+        },
+        {
+          "claim": "The only call of PlayMidi is at tinlib.cpp:6125 via the Interpret/CallLibraryRoutine passthrough (pcode.cpp:831), entered only through CORO_INVOKE, so the slot PlayMidi sees is a zeroed _subctx or PlayMidi's own previously stored context; CoroContextHolder nulls it on normal completion (coroutines.h:100)",
+          "kind": "source",
+          "line": 6125,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/tinsel/tinlib.cpp"
+        },
+        {
+          "claim": "tinlib.cpp:1549 is the CORO_BEGIN_CODE line of PlayFilm, a tinsel library coroutine distinct from PlayMidi; its new CoroContextTag() is that function's own local context type stored only through its own coroParam slot, never passed to PlayMidi",
+          "kind": "source",
+          "line": 1549,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/tinsel/tinlib.cpp"
+        }
+      ]
+    },
+    {
+      "id": "scummvm-0227-route-0018",
+      "allocated_type": "CoroContextTag",
+      "source_path": "engines/tinsel/tinlib.cpp",
+      "source_line": 1591,
+      "path_evidence": "results/scummvm/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Remaining route: the tinlib.cpp:1658 allocation is PlayMidi's own CORO_BEGIN_CODE allocation of its own local CoroContextTag; it is the compatible source that legitimately populates PlayMidi's slot on the second and later entries, and it is never an incompatible type for the tinlib.cpp:1656 cast. If this route is one of the 39 incompatible routes, its allocation is still only stored through PlayMidi's own coroParam slot and cannot be a foreign type.",
+      "evidence": [
+        {
+          "claim": "CORO_INVOKE_ARGS zeroes coroParam->_subctx before every sub-invocation, so a sub-coroutine's slot starts null and only that coroutine's own CORO_BEGIN_CODE allocation can occupy it",
+          "kind": "source",
+          "line": 219,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.h"
+        },
+        {
+          "claim": "The scheduler clears pProc->state = nullptr before the first dispatch of any coroutine, so a top-level coroutine's slot is null at entry",
+          "kind": "source",
+          "line": 529,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.cpp"
+        },
+        {
+          "claim": "The only call of PlayMidi is at tinlib.cpp:6125 via the Interpret/CallLibraryRoutine passthrough (pcode.cpp:831), entered only through CORO_INVOKE, so the slot PlayMidi sees is a zeroed _subctx or PlayMidi's own previously stored context; CoroContextHolder nulls it on normal completion (coroutines.h:100)",
+          "kind": "source",
+          "line": 6125,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/tinsel/tinlib.cpp"
+        },
+        {
+          "claim": "The remaining unresolved route corresponds to the tinlib.cpp:1658 CORO_BEGIN_CODE allocation; that allocation is PlayMidi's own compatible CoroContextTag and is the only object ever non-null in PlayMidi's slot at the tinlib.cpp:1656 cast",
+          "kind": "source",
+          "line": 1658,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/tinsel/tinlib.cpp"
+        }
+      ]
+    },
+    {
+      "id": "scummvm-0227-route-0019",
+      "allocated_type": "CoroContextTag",
+      "source_path": "engines/tinsel/tinlib.cpp",
+      "source_line": 1688,
+      "path_evidence": "results/scummvm/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Route 19: tinlib.cpp:1688 is a different tinsel coroutine's own CORO_BEGIN_CODE allocation into its own CORO_PARAM slot. PlayMidi's slot at the tinlib.cpp:1656 cast is only ever null or PlayMidi's own tinlib.cpp:1658 allocation (coroutines.cpp:529 state nulled; coroutines.h:219 subctx zeroed; sole call site tinlib.cpp:6125 via Interpret passthrough; completed contexts nulled by CoroContextHolder). Foreign allocation and sink cast cannot co-occur.",
+      "evidence": [
+        {
+          "claim": "CORO_INVOKE_ARGS zeroes coroParam->_subctx before every sub-invocation, so a sub-coroutine's slot starts null and only that coroutine's own CORO_BEGIN_CODE allocation can occupy it",
+          "kind": "source",
+          "line": 219,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.h"
+        },
+        {
+          "claim": "The scheduler clears pProc->state = nullptr before the first dispatch of any coroutine, so a top-level coroutine's slot is null at entry",
+          "kind": "source",
+          "line": 529,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.cpp"
+        },
+        {
+          "claim": "The only call of PlayMidi is at tinlib.cpp:6125 via the Interpret/CallLibraryRoutine passthrough (pcode.cpp:831), entered only through CORO_INVOKE, so the slot PlayMidi sees is a zeroed _subctx or PlayMidi's own previously stored context; CoroContextHolder nulls it on normal completion (coroutines.h:100)",
+          "kind": "source",
+          "line": 6125,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/tinsel/tinlib.cpp"
+        },
+        {
+          "claim": "tinlib.cpp:1688 is the CORO_BEGIN_CODE line of the coroutine immediately after PlayMidi (a distinct function with its own local CoroContextTag); its allocation is stored only through its own coroParam slot, never passed to PlayMidi",
+          "kind": "source",
+          "line": 1688,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/tinsel/tinlib.cpp"
+        }
+      ]
+    },
+    {
+      "id": "scummvm-0227-route-0020",
+      "allocated_type": "CoroContextTag",
+      "source_path": "engines/tinsel/tinlib.cpp",
+      "source_line": 1719,
+      "path_evidence": "results/scummvm/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Route 20: tinlib.cpp:1719 is a different tinsel coroutine's own CORO_BEGIN_CODE allocation into its own CORO_PARAM slot. PlayMidi's slot at the tinlib.cpp:1656 cast is only ever null or PlayMidi's own tinlib.cpp:1658 allocation. Foreign allocation and sink cast cannot co-occur.",
+      "evidence": [
+        {
+          "claim": "CORO_INVOKE_ARGS zeroes coroParam->_subctx before every sub-invocation, so a sub-coroutine's slot starts null and only that coroutine's own CORO_BEGIN_CODE allocation can occupy it",
+          "kind": "source",
+          "line": 219,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.h"
+        },
+        {
+          "claim": "The scheduler clears pProc->state = nullptr before the first dispatch of any coroutine, so a top-level coroutine's slot is null at entry",
+          "kind": "source",
+          "line": 529,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.cpp"
+        },
+        {
+          "claim": "The only call of PlayMidi is at tinlib.cpp:6125 via the Interpret/CallLibraryRoutine passthrough (pcode.cpp:831), entered only through CORO_INVOKE, so the slot PlayMidi sees is a zeroed _subctx or PlayMidi's own previously stored context; CoroContextHolder nulls it on normal completion (coroutines.h:100)",
+          "kind": "source",
+          "line": 6125,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/tinsel/tinlib.cpp"
+        },
+        {
+          "claim": "tinlib.cpp:1719 is the CORO_BEGIN_CODE line of a tinsel library coroutine distinct from PlayMidi; its new CoroContextTag() is that function's own local context type stored only through its own coroParam slot, never passed to PlayMidi",
+          "kind": "source",
+          "line": 1719,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/tinsel/tinlib.cpp"
+        }
+      ]
+    },
+    {
+      "id": "scummvm-0227-route-0021",
+      "allocated_type": "CoroContextTag",
+      "source_path": "engines/tinsel/tinlib.cpp",
+      "source_line": 1764,
+      "path_evidence": "results/scummvm/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Route 21: tinlib.cpp:1764 is a different tinsel coroutine's own CORO_BEGIN_CODE allocation into its own CORO_PARAM slot. PlayMidi's slot at the tinlib.cpp:1656 cast is only ever null or PlayMidi's own tinlib.cpp:1658 allocation. Foreign allocation and sink cast cannot co-occur.",
+      "evidence": [
+        {
+          "claim": "CORO_INVOKE_ARGS zeroes coroParam->_subctx before every sub-invocation, so a sub-coroutine's slot starts null and only that coroutine's own CORO_BEGIN_CODE allocation can occupy it",
+          "kind": "source",
+          "line": 219,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.h"
+        },
+        {
+          "claim": "The scheduler clears pProc->state = nullptr before the first dispatch of any coroutine, so a top-level coroutine's slot is null at entry",
+          "kind": "source",
+          "line": 529,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.cpp"
+        },
+        {
+          "claim": "The only call of PlayMidi is at tinlib.cpp:6125 via the Interpret/CallLibraryRoutine passthrough (pcode.cpp:831), entered only through CORO_INVOKE, so the slot PlayMidi sees is a zeroed _subctx or PlayMidi's own previously stored context; CoroContextHolder nulls it on normal completion (coroutines.h:100)",
+          "kind": "source",
+          "line": 6125,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/tinsel/tinlib.cpp"
+        },
+        {
+          "claim": "tinlib.cpp:1764 is the CORO_BEGIN_CODE line of a tinsel library coroutine distinct from PlayMidi; its new CoroContextTag() is that function's own local context type stored only through its own coroParam slot, never passed to PlayMidi",
+          "kind": "source",
+          "line": 1764,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/tinsel/tinlib.cpp"
+        }
+      ]
+    },
+    {
+      "id": "scummvm-0227-route-0022",
+      "allocated_type": "CoroContextTag",
+      "source_path": "engines/tinsel/tinlib.cpp",
+      "source_line": 1807,
+      "path_evidence": "results/scummvm/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Route 22: tinlib.cpp:1807 is a different tinsel coroutine's own CORO_BEGIN_CODE allocation into its own CORO_PARAM slot. PlayMidi's slot at the tinlib.cpp:1656 cast is only ever null or PlayMidi's own tinlib.cpp:1658 allocation. Foreign allocation and sink cast cannot co-occur.",
+      "evidence": [
+        {
+          "claim": "CORO_INVOKE_ARGS zeroes coroParam->_subctx before every sub-invocation, so a sub-coroutine's slot starts null and only that coroutine's own CORO_BEGIN_CODE allocation can occupy it",
+          "kind": "source",
+          "line": 219,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.h"
+        },
+        {
+          "claim": "The scheduler clears pProc->state = nullptr before the first dispatch of any coroutine, so a top-level coroutine's slot is null at entry",
+          "kind": "source",
+          "line": 529,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.cpp"
+        },
+        {
+          "claim": "The only call of PlayMidi is at tinlib.cpp:6125 via the Interpret/CallLibraryRoutine passthrough (pcode.cpp:831), entered only through CORO_INVOKE, so the slot PlayMidi sees is a zeroed _subctx or PlayMidi's own previously stored context; CoroContextHolder nulls it on normal completion (coroutines.h:100)",
+          "kind": "source",
+          "line": 6125,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/tinsel/tinlib.cpp"
+        },
+        {
+          "claim": "tinlib.cpp:1807 is the CORO_BEGIN_CODE line of a tinsel library coroutine distinct from PlayMidi; its new CoroContextTag() is that function's own local context type stored only through its own coroParam slot, never passed to PlayMidi",
+          "kind": "source",
+          "line": 1807,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/tinsel/tinlib.cpp"
+        }
+      ]
+    },
+    {
+      "id": "scummvm-0227-route-0023",
+      "allocated_type": "CoroContextTag",
+      "source_path": "engines/tinsel/tinlib.cpp",
+      "source_line": 1968,
+      "path_evidence": "results/scummvm/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Route 23: tinlib.cpp:1968 is a different tinsel coroutine's own CORO_BEGIN_CODE allocation into its own CORO_PARAM slot. PlayMidi's slot at the tinlib.cpp:1656 cast is only ever null or PlayMidi's own tinlib.cpp:1658 allocation. Foreign allocation and sink cast cannot co-occur.",
+      "evidence": [
+        {
+          "claim": "CORO_INVOKE_ARGS zeroes coroParam->_subctx before every sub-invocation, so a sub-coroutine's slot starts null and only that coroutine's own CORO_BEGIN_CODE allocation can occupy it",
+          "kind": "source",
+          "line": 219,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.h"
+        },
+        {
+          "claim": "The scheduler clears pProc->state = nullptr before the first dispatch of any coroutine, so a top-level coroutine's slot is null at entry",
+          "kind": "source",
+          "line": 529,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.cpp"
+        },
+        {
+          "claim": "The only call of PlayMidi is at tinlib.cpp:6125 via the Interpret/CallLibraryRoutine passthrough (pcode.cpp:831), entered only through CORO_INVOKE, so the slot PlayMidi sees is a zeroed _subctx or PlayMidi's own previously stored context; CoroContextHolder nulls it on normal completion (coroutines.h:100)",
+          "kind": "source",
+          "line": 6125,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/tinsel/tinlib.cpp"
+        },
+        {
+          "claim": "tinlib.cpp:1968 is the CORO_BEGIN_CODE line of a tinsel library coroutine distinct from PlayMidi; its new CoroContextTag() is that function's own local context type stored only through its own coroParam slot, never passed to PlayMidi",
+          "kind": "source",
+          "line": 1968,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/tinsel/tinlib.cpp"
+        }
+      ]
+    },
+    {
+      "id": "scummvm-0227-route-0024",
+      "allocated_type": "CoroContextTag",
+      "source_path": "engines/tinsel/tinlib.cpp",
+      "source_line": 2123,
+      "path_evidence": "results/scummvm/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Route 24: tinlib.cpp:2123 is a different tinsel coroutine's own CORO_BEGIN_CODE allocation into its own CORO_PARAM slot. PlayMidi's slot at the tinlib.cpp:1656 cast is only ever null or PlayMidi's own tinlib.cpp:1658 allocation. Foreign allocation and sink cast cannot co-occur.",
+      "evidence": [
+        {
+          "claim": "CORO_INVOKE_ARGS zeroes coroParam->_subctx before every sub-invocation, so a sub-coroutine's slot starts null and only that coroutine's own CORO_BEGIN_CODE allocation can occupy it",
+          "kind": "source",
+          "line": 219,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.h"
+        },
+        {
+          "claim": "The scheduler clears pProc->state = nullptr before the first dispatch of any coroutine, so a top-level coroutine's slot is null at entry",
+          "kind": "source",
+          "line": 529,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.cpp"
+        },
+        {
+          "claim": "The only call of PlayMidi is at tinlib.cpp:6125 via the Interpret/CallLibraryRoutine passthrough (pcode.cpp:831), entered only through CORO_INVOKE, so the slot PlayMidi sees is a zeroed _subctx or PlayMidi's own previously stored context; CoroContextHolder nulls it on normal completion (coroutines.h:100)",
+          "kind": "source",
+          "line": 6125,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/tinsel/tinlib.cpp"
+        },
+        {
+          "claim": "tinlib.cpp:2123 is the CORO_BEGIN_CODE line of a tinsel library coroutine distinct from PlayMidi; its new CoroContextTag() is that function's own local context type stored only through its own coroParam slot, never passed to PlayMidi",
+          "kind": "source",
+          "line": 2123,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/tinsel/tinlib.cpp"
+        }
+      ]
+    },
+    {
+      "id": "scummvm-0227-route-0025",
+      "allocated_type": "CoroContextTag",
+      "source_path": "engines/tinsel/tinlib.cpp",
+      "source_line": 2519,
+      "path_evidence": "results/scummvm/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Route 25: tinlib.cpp:2519 is a different tinsel coroutine's own CORO_BEGIN_CODE allocation into its own CORO_PARAM slot. PlayMidi's slot at the tinlib.cpp:1656 cast is only ever null or PlayMidi's own tinlib.cpp:1658 allocation. Foreign allocation and sink cast cannot co-occur.",
+      "evidence": [
+        {
+          "claim": "CORO_INVOKE_ARGS zeroes coroParam->_subctx before every sub-invocation, so a sub-coroutine's slot starts null and only that coroutine's own CORO_BEGIN_CODE allocation can occupy it",
+          "kind": "source",
+          "line": 219,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.h"
+        },
+        {
+          "claim": "The scheduler clears pProc->state = nullptr before the first dispatch of any coroutine, so a top-level coroutine's slot is null at entry",
+          "kind": "source",
+          "line": 529,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.cpp"
+        },
+        {
+          "claim": "The only call of PlayMidi is at tinlib.cpp:6125 via the Interpret/CallLibraryRoutine passthrough (pcode.cpp:831), entered only through CORO_INVOKE, so the slot PlayMidi sees is a zeroed _subctx or PlayMidi's own previously stored context; CoroContextHolder nulls it on normal completion (coroutines.h:100)",
+          "kind": "source",
+          "line": 6125,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/tinsel/tinlib.cpp"
+        },
+        {
+          "claim": "tinlib.cpp:2519 is the CORO_BEGIN_CODE line of a tinsel library coroutine distinct from PlayMidi; its new CoroContextTag() is that function's own local context type stored only through its own coroParam slot, never passed to PlayMidi",
+          "kind": "source",
+          "line": 2519,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/tinsel/tinlib.cpp"
+        }
+      ]
+    },
+    {
+      "id": "scummvm-0227-route-0026",
+      "allocated_type": "CoroContextTag",
+      "source_path": "engines/tinsel/tinlib.cpp",
+      "source_line": 2572,
+      "path_evidence": "results/scummvm/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Route 26: tinlib.cpp:2572 is a different tinsel coroutine's own CORO_BEGIN_CODE allocation into its own CORO_PARAM slot. PlayMidi's slot at the tinlib.cpp:1656 cast is only ever null or PlayMidi's own tinlib.cpp:1658 allocation. Foreign allocation and sink cast cannot co-occur.",
+      "evidence": [
+        {
+          "claim": "CORO_INVOKE_ARGS zeroes coroParam->_subctx before every sub-invocation, so a sub-coroutine's slot starts null and only that coroutine's own CORO_BEGIN_CODE allocation can occupy it",
+          "kind": "source",
+          "line": 219,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.h"
+        },
+        {
+          "claim": "The scheduler clears pProc->state = nullptr before the first dispatch of any coroutine, so a top-level coroutine's slot is null at entry",
+          "kind": "source",
+          "line": 529,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.cpp"
+        },
+        {
+          "claim": "The only call of PlayMidi is at tinlib.cpp:6125 via the Interpret/CallLibraryRoutine passthrough (pcode.cpp:831), entered only through CORO_INVOKE, so the slot PlayMidi sees is a zeroed _subctx or PlayMidi's own previously stored context; CoroContextHolder nulls it on normal completion (coroutines.h:100)",
+          "kind": "source",
+          "line": 6125,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/tinsel/tinlib.cpp"
+        },
+        {
+          "claim": "tinlib.cpp:2572 is the CORO_BEGIN_CODE line of a tinsel library coroutine distinct from PlayMidi; its new CoroContextTag() is that function's own local context type stored only through its own coroParam slot, never passed to PlayMidi",
+          "kind": "source",
+          "line": 2572,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/tinsel/tinlib.cpp"
+        }
+      ]
+    },
+    {
+      "id": "scummvm-0227-route-0027",
+      "allocated_type": "CoroContextTag",
+      "source_path": "engines/tinsel/tinlib.cpp",
+      "source_line": 2613,
+      "path_evidence": "results/scummvm/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Route 27: tinlib.cpp:2613 is a different tinsel coroutine's own CORO_BEGIN_CODE allocation into its own CORO_PARAM slot. PlayMidi's slot at the tinlib.cpp:1656 cast is only ever null or PlayMidi's own tinlib.cpp:1658 allocation. Foreign allocation and sink cast cannot co-occur.",
+      "evidence": [
+        {
+          "claim": "CORO_INVOKE_ARGS zeroes coroParam->_subctx before every sub-invocation, so a sub-coroutine's slot starts null and only that coroutine's own CORO_BEGIN_CODE allocation can occupy it",
+          "kind": "source",
+          "line": 219,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.h"
+        },
+        {
+          "claim": "The scheduler clears pProc->state = nullptr before the first dispatch of any coroutine, so a top-level coroutine's slot is null at entry",
+          "kind": "source",
+          "line": 529,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.cpp"
+        },
+        {
+          "claim": "The only call of PlayMidi is at tinlib.cpp:6125 via the Interpret/CallLibraryRoutine passthrough (pcode.cpp:831), entered only through CORO_INVOKE, so the slot PlayMidi sees is a zeroed _subctx or PlayMidi's own previously stored context; CoroContextHolder nulls it on normal completion (coroutines.h:100)",
+          "kind": "source",
+          "line": 6125,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/tinsel/tinlib.cpp"
+        },
+        {
+          "claim": "tinlib.cpp:2613 is the CORO_BEGIN_CODE line of a tinsel library coroutine distinct from PlayMidi; its new CoroContextTag() is that function's own local context type stored only through its own coroParam slot, never passed to PlayMidi",
+          "kind": "source",
+          "line": 2613,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/tinsel/tinlib.cpp"
+        }
+      ]
+    },
+    {
+      "id": "scummvm-0227-route-0028",
+      "allocated_type": "CoroContextTag",
+      "source_path": "engines/tinsel/tinlib.cpp",
+      "source_line": 2926,
+      "path_evidence": "results/scummvm/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Route 28: tinlib.cpp:2926 is a different tinsel coroutine's own CORO_BEGIN_CODE allocation into its own CORO_PARAM slot. PlayMidi's slot at the tinlib.cpp:1656 cast is only ever null or PlayMidi's own tinlib.cpp:1658 allocation. Foreign allocation and sink cast cannot co-occur.",
+      "evidence": [
+        {
+          "claim": "CORO_INVOKE_ARGS zeroes coroParam->_subctx before every sub-invocation, so a sub-coroutine's slot starts null and only that coroutine's own CORO_BEGIN_CODE allocation can occupy it",
+          "kind": "source",
+          "line": 219,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.h"
+        },
+        {
+          "claim": "The scheduler clears pProc->state = nullptr before the first dispatch of any coroutine, so a top-level coroutine's slot is null at entry",
+          "kind": "source",
+          "line": 529,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.cpp"
+        },
+        {
+          "claim": "The only call of PlayMidi is at tinlib.cpp:6125 via the Interpret/CallLibraryRoutine passthrough (pcode.cpp:831), entered only through CORO_INVOKE, so the slot PlayMidi sees is a zeroed _subctx or PlayMidi's own previously stored context; CoroContextHolder nulls it on normal completion (coroutines.h:100)",
+          "kind": "source",
+          "line": 6125,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/tinsel/tinlib.cpp"
+        },
+        {
+          "claim": "tinlib.cpp:2926 is the CORO_BEGIN_CODE line of a tinsel library coroutine distinct from PlayMidi; its new CoroContextTag() is that function's own local context type stored only through its own coroParam slot, never passed to PlayMidi",
+          "kind": "source",
+          "line": 2926,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/tinsel/tinlib.cpp"
+        }
+      ]
+    },
+    {
+      "id": "scummvm-0227-route-0029",
+      "allocated_type": "CoroContextTag",
+      "source_path": "engines/tinsel/tinlib.cpp",
+      "source_line": 3138,
+      "path_evidence": "results/scummvm/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Route 29: tinlib.cpp:3138 is a different tinsel coroutine's own CORO_BEGIN_CODE allocation into its own CORO_PARAM slot. PlayMidi's slot at the tinlib.cpp:1656 cast is only ever null or PlayMidi's own tinlib.cpp:1658 allocation. Foreign allocation and sink cast cannot co-occur.",
+      "evidence": [
+        {
+          "claim": "CORO_INVOKE_ARGS zeroes coroParam->_subctx before every sub-invocation, so a sub-coroutine's slot starts null and only that coroutine's own CORO_BEGIN_CODE allocation can occupy it",
+          "kind": "source",
+          "line": 219,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.h"
+        },
+        {
+          "claim": "The scheduler clears pProc->state = nullptr before the first dispatch of any coroutine, so a top-level coroutine's slot is null at entry",
+          "kind": "source",
+          "line": 529,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.cpp"
+        },
+        {
+          "claim": "The only call of PlayMidi is at tinlib.cpp:6125 via the Interpret/CallLibraryRoutine passthrough (pcode.cpp:831), entered only through CORO_INVOKE, so the slot PlayMidi sees is a zeroed _subctx or PlayMidi's own previously stored context; CoroContextHolder nulls it on normal completion (coroutines.h:100)",
+          "kind": "source",
+          "line": 6125,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/tinsel/tinlib.cpp"
+        },
+        {
+          "claim": "tinlib.cpp:3138 is the CORO_BEGIN_CODE line of a tinsel library coroutine distinct from PlayMidi; its new CoroContextTag() is that function's own local context type stored only through its own coroParam slot, never passed to PlayMidi",
+          "kind": "source",
+          "line": 3138,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/tinsel/tinlib.cpp"
+        }
+      ]
+    },
+    {
+      "id": "scummvm-0227-route-0030",
+      "allocated_type": "CoroContextTag",
+      "source_path": "engines/tinsel/tinlib.cpp",
+      "source_line": 3281,
+      "path_evidence": "results/scummvm/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Route 30: tinlib.cpp:3281 is a different tinsel coroutine's own CORO_BEGIN_CODE allocation into its own CORO_PARAM slot. PlayMidi's slot at the tinlib.cpp:1656 cast is only ever null or PlayMidi's own tinlib.cpp:1658 allocation. Foreign allocation and sink cast cannot co-occur.",
+      "evidence": [
+        {
+          "claim": "CORO_INVOKE_ARGS zeroes coroParam->_subctx before every sub-invocation, so a sub-coroutine's slot starts null and only that coroutine's own CORO_BEGIN_CODE allocation can occupy it",
+          "kind": "source",
+          "line": 219,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.h"
+        },
+        {
+          "claim": "The scheduler clears pProc->state = nullptr before the first dispatch of any coroutine, so a top-level coroutine's slot is null at entry",
+          "kind": "source",
+          "line": 529,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.cpp"
+        },
+        {
+          "claim": "The only call of PlayMidi is at tinlib.cpp:6125 via the Interpret/CallLibraryRoutine passthrough (pcode.cpp:831), entered only through CORO_INVOKE, so the slot PlayMidi sees is a zeroed _subctx or PlayMidi's own previously stored context; CoroContextHolder nulls it on normal completion (coroutines.h:100)",
+          "kind": "source",
+          "line": 6125,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/tinsel/tinlib.cpp"
+        },
+        {
+          "claim": "tinlib.cpp:3281 is the CORO_BEGIN_CODE line of a tinsel library coroutine distinct from PlayMidi; its new CoroContextTag() is that function's own local context type stored only through its own coroParam slot, never passed to PlayMidi",
+          "kind": "source",
+          "line": 3281,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/tinsel/tinlib.cpp"
+        }
+      ]
+    },
+    {
+      "id": "scummvm-0227-route-0031",
+      "allocated_type": "CoroContextTag",
+      "source_path": "engines/tinsel/tinlib.cpp",
+      "source_line": 3763,
+      "path_evidence": "results/scummvm/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Route 31: tinlib.cpp:3763 is a different tinsel coroutine's own CORO_BEGIN_CODE allocation into its own CORO_PARAM slot. PlayMidi's slot at the tinlib.cpp:1656 cast is only ever null or PlayMidi's own tinlib.cpp:1658 allocation. Foreign allocation and sink cast cannot co-occur.",
+      "evidence": [
+        {
+          "claim": "CORO_INVOKE_ARGS zeroes coroParam->_subctx before every sub-invocation, so a sub-coroutine's slot starts null and only that coroutine's own CORO_BEGIN_CODE allocation can occupy it",
+          "kind": "source",
+          "line": 219,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.h"
+        },
+        {
+          "claim": "The scheduler clears pProc->state = nullptr before the first dispatch of any coroutine, so a top-level coroutine's slot is null at entry",
+          "kind": "source",
+          "line": 529,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.cpp"
+        },
+        {
+          "claim": "The only call of PlayMidi is at tinlib.cpp:6125 via the Interpret/CallLibraryRoutine passthrough (pcode.cpp:831), entered only through CORO_INVOKE, so the slot PlayMidi sees is a zeroed _subctx or PlayMidi's own previously stored context; CoroContextHolder nulls it on normal completion (coroutines.h:100)",
+          "kind": "source",
+          "line": 6125,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/tinsel/tinlib.cpp"
+        },
+        {
+          "claim": "tinlib.cpp:3763 is the CORO_BEGIN_CODE line of a tinsel library coroutine distinct from PlayMidi; its new CoroContextTag() is that function's own local context type stored only through its own coroParam slot, never passed to PlayMidi",
+          "kind": "source",
+          "line": 3763,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/tinsel/tinlib.cpp"
+        }
+      ]
+    },
+    {
+      "id": "scummvm-0227-route-0032",
+      "allocated_type": "CoroContextTag",
+      "source_path": "engines/tinsel/tinlib.cpp",
+      "source_line": 3795,
+      "path_evidence": "results/scummvm/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Route 32: tinlib.cpp:3795 is a different tinsel coroutine's own CORO_BEGIN_CODE allocation into its own CORO_PARAM slot. PlayMidi's slot at the tinlib.cpp:1656 cast is only ever null or PlayMidi's own tinlib.cpp:1658 allocation. Foreign allocation and sink cast cannot co-occur.",
+      "evidence": [
+        {
+          "claim": "CORO_INVOKE_ARGS zeroes coroParam->_subctx before every sub-invocation, so a sub-coroutine's slot starts null and only that coroutine's own CORO_BEGIN_CODE allocation can occupy it",
+          "kind": "source",
+          "line": 219,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.h"
+        },
+        {
+          "claim": "The scheduler clears pProc->state = nullptr before the first dispatch of any coroutine, so a top-level coroutine's slot is null at entry",
+          "kind": "source",
+          "line": 529,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.cpp"
+        },
+        {
+          "claim": "The only call of PlayMidi is at tinlib.cpp:6125 via the Interpret/CallLibraryRoutine passthrough (pcode.cpp:831), entered only through CORO_INVOKE, so the slot PlayMidi sees is a zeroed _subctx or PlayMidi's own previously stored context; CoroContextHolder nulls it on normal completion (coroutines.h:100)",
+          "kind": "source",
+          "line": 6125,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/tinsel/tinlib.cpp"
+        },
+        {
+          "claim": "tinlib.cpp:3795 is the CORO_BEGIN_CODE line of a tinsel library coroutine distinct from PlayMidi; its new CoroContextTag() is that function's own local context type stored only through its own coroParam slot, never passed to PlayMidi",
+          "kind": "source",
+          "line": 3795,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/tinsel/tinlib.cpp"
+        }
+      ]
+    },
+    {
+      "id": "scummvm-0227-route-0033",
+      "allocated_type": "CoroContextTag",
+      "source_path": "engines/tinsel/tinlib.cpp",
+      "source_line": 3817,
+      "path_evidence": "results/scummvm/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Route 33: tinlib.cpp:3817 is a different tinsel coroutine's own CORO_BEGIN_CODE allocation into its own CORO_PARAM slot. PlayMidi's slot at the tinlib.cpp:1656 cast is only ever null or PlayMidi's own tinlib.cpp:1658 allocation. Foreign allocation and sink cast cannot co-occur.",
+      "evidence": [
+        {
+          "claim": "CORO_INVOKE_ARGS zeroes coroParam->_subctx before every sub-invocation, so a sub-coroutine's slot starts null and only that coroutine's own CORO_BEGIN_CODE allocation can occupy it",
+          "kind": "source",
+          "line": 219,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.h"
+        },
+        {
+          "claim": "The scheduler clears pProc->state = nullptr before the first dispatch of any coroutine, so a top-level coroutine's slot is null at entry",
+          "kind": "source",
+          "line": 529,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.cpp"
+        },
+        {
+          "claim": "The only call of PlayMidi is at tinlib.cpp:6125 via the Interpret/CallLibraryRoutine passthrough (pcode.cpp:831), entered only through CORO_INVOKE, so the slot PlayMidi sees is a zeroed _subctx or PlayMidi's own previously stored context; CoroContextHolder nulls it on normal completion (coroutines.h:100)",
+          "kind": "source",
+          "line": 6125,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/tinsel/tinlib.cpp"
+        },
+        {
+          "claim": "tinlib.cpp:3817 is the CORO_BEGIN_CODE line of a tinsel library coroutine distinct from PlayMidi; its new CoroContextTag() is that function's own local context type stored only through its own coroParam slot, never passed to PlayMidi",
+          "kind": "source",
+          "line": 3817,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/tinsel/tinlib.cpp"
+        }
+      ]
+    },
+    {
+      "id": "scummvm-0227-route-0034",
+      "allocated_type": "CoroContextTag",
+      "source_path": "engines/tinsel/tinlib.cpp",
+      "source_line": 3866,
+      "path_evidence": "results/scummvm/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Route 34: tinlib.cpp:3866 is a different tinsel coroutine's own CORO_BEGIN_CODE allocation into its own CORO_PARAM slot. PlayMidi's slot at the tinlib.cpp:1656 cast is only ever null or PlayMidi's own tinlib.cpp:1658 allocation. Foreign allocation and sink cast cannot co-occur.",
+      "evidence": [
+        {
+          "claim": "CORO_INVOKE_ARGS zeroes coroParam->_subctx before every sub-invocation, so a sub-coroutine's slot starts null and only that coroutine's own CORO_BEGIN_CODE allocation can occupy it",
+          "kind": "source",
+          "line": 219,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.h"
+        },
+        {
+          "claim": "The scheduler clears pProc->state = nullptr before the first dispatch of any coroutine, so a top-level coroutine's slot is null at entry",
+          "kind": "source",
+          "line": 529,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.cpp"
+        },
+        {
+          "claim": "The only call of PlayMidi is at tinlib.cpp:6125 via the Interpret/CallLibraryRoutine passthrough (pcode.cpp:831), entered only through CORO_INVOKE, so the slot PlayMidi sees is a zeroed _subctx or PlayMidi's own previously stored context; CoroContextHolder nulls it on normal completion (coroutines.h:100)",
+          "kind": "source",
+          "line": 6125,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/tinsel/tinlib.cpp"
+        },
+        {
+          "claim": "tinlib.cpp:3866 is the CORO_BEGIN_CODE line of a tinsel library coroutine distinct from PlayMidi; its new CoroContextTag() is that function's own local context type stored only through its own coroParam slot, never passed to PlayMidi",
+          "kind": "source",
+          "line": 3866,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/tinsel/tinlib.cpp"
+        }
+      ]
+    },
+    {
+      "id": "scummvm-0227-route-0035",
+      "allocated_type": "CoroContextTag",
+      "source_path": "engines/tinsel/tinlib.cpp",
+      "source_line": 3887,
+      "path_evidence": "results/scummvm/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Route 35: tinlib.cpp:3887 is a different tinsel coroutine's own CORO_BEGIN_CODE allocation into its own CORO_PARAM slot. PlayMidi's slot at the tinlib.cpp:1656 cast is only ever null or PlayMidi's own tinlib.cpp:1658 allocation. Foreign allocation and sink cast cannot co-occur.",
+      "evidence": [
+        {
+          "claim": "CORO_INVOKE_ARGS zeroes coroParam->_subctx before every sub-invocation, so a sub-coroutine's slot starts null and only that coroutine's own CORO_BEGIN_CODE allocation can occupy it",
+          "kind": "source",
+          "line": 219,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.h"
+        },
+        {
+          "claim": "The scheduler clears pProc->state = nullptr before the first dispatch of any coroutine, so a top-level coroutine's slot is null at entry",
+          "kind": "source",
+          "line": 529,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.cpp"
+        },
+        {
+          "claim": "The only call of PlayMidi is at tinlib.cpp:6125 via the Interpret/CallLibraryRoutine passthrough (pcode.cpp:831), entered only through CORO_INVOKE, so the slot PlayMidi sees is a zeroed _subctx or PlayMidi's own previously stored context; CoroContextHolder nulls it on normal completion (coroutines.h:100)",
+          "kind": "source",
+          "line": 6125,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/tinsel/tinlib.cpp"
+        },
+        {
+          "claim": "tinlib.cpp:3887 is the CORO_BEGIN_CODE line of a tinsel library coroutine distinct from PlayMidi; its new CoroContextTag() is that function's own local context type stored only through its own coroParam slot, never passed to PlayMidi",
+          "kind": "source",
+          "line": 3887,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/tinsel/tinlib.cpp"
+        }
+      ]
+    },
+    {
+      "id": "scummvm-0227-route-0036",
+      "allocated_type": "CoroContextTag",
+      "source_path": "engines/tinsel/tinlib.cpp",
+      "source_line": 3922,
+      "path_evidence": "results/scummvm/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Route 36: tinlib.cpp:3922 is a different tinsel coroutine's own CORO_BEGIN_CODE allocation into its own CORO_PARAM slot. PlayMidi's slot at the tinlib.cpp:1656 cast is only ever null or PlayMidi's own tinlib.cpp:1658 allocation. Foreign allocation and sink cast cannot co-occur.",
+      "evidence": [
+        {
+          "claim": "CORO_INVOKE_ARGS zeroes coroParam->_subctx before every sub-invocation, so a sub-coroutine's slot starts null and only that coroutine's own CORO_BEGIN_CODE allocation can occupy it",
+          "kind": "source",
+          "line": 219,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.h"
+        },
+        {
+          "claim": "The scheduler clears pProc->state = nullptr before the first dispatch of any coroutine, so a top-level coroutine's slot is null at entry",
+          "kind": "source",
+          "line": 529,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.cpp"
+        },
+        {
+          "claim": "The only call of PlayMidi is at tinlib.cpp:6125 via the Interpret/CallLibraryRoutine passthrough (pcode.cpp:831), entered only through CORO_INVOKE, so the slot PlayMidi sees is a zeroed _subctx or PlayMidi's own previously stored context; CoroContextHolder nulls it on normal completion (coroutines.h:100)",
+          "kind": "source",
+          "line": 6125,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/tinsel/tinlib.cpp"
+        },
+        {
+          "claim": "tinlib.cpp:3922 is the CORO_BEGIN_CODE line of a tinsel library coroutine distinct from PlayMidi; its new CoroContextTag() is that function's own local context type stored only through its own coroParam slot, never passed to PlayMidi",
+          "kind": "source",
+          "line": 3922,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/tinsel/tinlib.cpp"
+        }
+      ]
+    },
+    {
+      "id": "scummvm-0227-route-0037",
+      "allocated_type": "CoroContextTag",
+      "source_path": "engines/tinsel/tinlib.cpp",
+      "source_line": 4009,
+      "path_evidence": "results/scummvm/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Route 37: tinlib.cpp:4009 is a different tinsel coroutine's own CORO_BEGIN_CODE allocation into its own CORO_PARAM slot. PlayMidi's slot at the tinlib.cpp:1656 cast is only ever null or PlayMidi's own tinlib.cpp:1658 allocation. Foreign allocation and sink cast cannot co-occur.",
+      "evidence": [
+        {
+          "claim": "CORO_INVOKE_ARGS zeroes coroParam->_subctx before every sub-invocation, so a sub-coroutine's slot starts null and only that coroutine's own CORO_BEGIN_CODE allocation can occupy it",
+          "kind": "source",
+          "line": 219,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.h"
+        },
+        {
+          "claim": "The scheduler clears pProc->state = nullptr before the first dispatch of any coroutine, so a top-level coroutine's slot is null at entry",
+          "kind": "source",
+          "line": 529,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.cpp"
+        },
+        {
+          "claim": "The only call of PlayMidi is at tinlib.cpp:6125 via the Interpret/CallLibraryRoutine passthrough (pcode.cpp:831), entered only through CORO_INVOKE, so the slot PlayMidi sees is a zeroed _subctx or PlayMidi's own previously stored context; CoroContextHolder nulls it on normal completion (coroutines.h:100)",
+          "kind": "source",
+          "line": 6125,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/tinsel/tinlib.cpp"
+        },
+        {
+          "claim": "tinlib.cpp:4009 is the CORO_BEGIN_CODE line of a tinsel library coroutine distinct from PlayMidi; its new CoroContextTag() is that function's own local context type stored only through its own coroParam slot, never passed to PlayMidi",
+          "kind": "source",
+          "line": 4009,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/tinsel/tinlib.cpp"
+        }
+      ]
+    },
+    {
+      "id": "scummvm-0227-route-0038",
+      "allocated_type": "CoroContextTag",
+      "source_path": "engines/tinsel/tinlib.cpp",
+      "source_line": 4112,
+      "path_evidence": "results/scummvm/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Route 38: tinlib.cpp:4112 is a different tinsel coroutine's own CORO_BEGIN_CODE allocation into its own CORO_PARAM slot. PlayMidi's slot at the tinlib.cpp:1656 cast is only ever null or PlayMidi's own tinlib.cpp:1658 allocation. Foreign allocation and sink cast cannot co-occur.",
+      "evidence": [
+        {
+          "claim": "CORO_INVOKE_ARGS zeroes coroParam->_subctx before every sub-invocation, so a sub-coroutine's slot starts null and only that coroutine's own CORO_BEGIN_CODE allocation can occupy it",
+          "kind": "source",
+          "line": 219,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.h"
+        },
+        {
+          "claim": "The scheduler clears pProc->state = nullptr before the first dispatch of any coroutine, so a top-level coroutine's slot is null at entry",
+          "kind": "source",
+          "line": 529,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.cpp"
+        },
+        {
+          "claim": "The only call of PlayMidi is at tinlib.cpp:6125 via the Interpret/CallLibraryRoutine passthrough (pcode.cpp:831), entered only through CORO_INVOKE, so the slot PlayMidi sees is a zeroed _subctx or PlayMidi's own previously stored context; CoroContextHolder nulls it on normal completion (coroutines.h:100)",
+          "kind": "source",
+          "line": 6125,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/tinsel/tinlib.cpp"
+        },
+        {
+          "claim": "tinlib.cpp:4112 is the CORO_BEGIN_CODE line of a tinsel library coroutine distinct from PlayMidi; its new CoroContextTag() is that function's own local context type stored only through its own coroParam slot, never passed to PlayMidi",
+          "kind": "source",
+          "line": 4112,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/tinsel/tinlib.cpp"
+        }
+      ]
+    },
+    {
+      "id": "scummvm-0227-route-0039",
+      "allocated_type": "CoroContextTag",
+      "source_path": "engines/tinsel/tinlib.cpp",
+      "source_line": 4170,
+      "path_evidence": "results/scummvm/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Route 39: tinlib.cpp:4170 is a different tinsel coroutine's own CORO_BEGIN_CODE allocation into its own CORO_PARAM slot. PlayMidi's slot at the tinlib.cpp:1656 cast is only ever null or PlayMidi's own tinlib.cpp:1658 allocation. Foreign allocation and sink cast cannot co-occur.",
+      "evidence": [
+        {
+          "claim": "CORO_INVOKE_ARGS zeroes coroParam->_subctx before every sub-invocation, so a sub-coroutine's slot starts null and only that coroutine's own CORO_BEGIN_CODE allocation can occupy it",
+          "kind": "source",
+          "line": 219,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.h"
+        },
+        {
+          "claim": "The scheduler clears pProc->state = nullptr before the first dispatch of any coroutine, so a top-level coroutine's slot is null at entry",
+          "kind": "source",
+          "line": 529,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.cpp"
+        },
+        {
+          "claim": "The only call of PlayMidi is at tinlib.cpp:6125 via the Interpret/CallLibraryRoutine passthrough (pcode.cpp:831), entered only through CORO_INVOKE, so the slot PlayMidi sees is a zeroed _subctx or PlayMidi's own previously stored context; CoroContextHolder nulls it on normal completion (coroutines.h:100)",
+          "kind": "source",
+          "line": 6125,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/tinsel/tinlib.cpp"
+        },
+        {
+          "claim": "tinlib.cpp:4170 is the CORO_BEGIN_CODE line of a tinsel library coroutine distinct from PlayMidi; its new CoroContextTag() is that function's own local context type stored only through its own coroParam slot, never passed to PlayMidi",
+          "kind": "source",
+          "line": 4170,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/tinsel/tinlib.cpp"
+        }
+      ]
+    }
+  ],
+  "finished": true,
+  "candidate_label": "blocked",
+  "summary": "scummvm-0227: false positive from the tinsel CORO_BEGIN_CONTEXT/CoroContextTag macro pattern; each coroutine's local CoroContextTag is distinct to CodeQL but slot discipline guarantees the sink cast only sees null or PlayMidi's own context."
+}

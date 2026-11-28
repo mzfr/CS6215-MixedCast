@@ -1,0 +1,391 @@
+{
+  "version": 1,
+  "candidate_id": "openscenegraph-0013",
+  "sink": {
+    "path": "src/osg/NodeVisitor.cpp",
+    "line": 157,
+    "target_type": "Transform"
+  },
+  "routes": [
+    {
+      "id": "openscenegraph-0013-route-0001",
+      "allocated_type": "Geode",
+      "source_path": "src/osgPlugins/3ds/ReaderWriter3DS.cpp",
+      "source_line": 474,
+      "path_evidence": "results/openscenegraph/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Entry into NodeVisitor::apply(MatrixTransform&) happens only via META_Node's virtual accept() (include/osg/Node:66) in osg::MatrixTransform or a class derived from it; a Geode allocated at ReaderWriter3DS.cpp:474 dispatches to apply(Geode&) and can never reach line 157. Even if it could, the static_cast<Transform&> is a valid upcast since MatrixTransform derives from Transform. Virtual dispatch plus absence of any downcast to MatrixTransform/Transform in the tree is a demonstrated invariant blocking this route.",
+      "evidence": [
+        {
+          "claim": "META_Node expands accept() as 'nv.apply(*this)' inside each concrete node class, so overload resolution picks apply(Geode&) for a Geode object; it can never invoke apply(MatrixTransform&).",
+          "kind": "source",
+          "line": 66,
+          "path": "build/docker-analysis/parallel/sources/openscenegraph/include/osg/Node"
+        },
+        {
+          "claim": "osg::MatrixTransform publicly derives from osg::Transform, so the static_cast<Transform&> at NodeVisitor.cpp:157 is a valid base-class upcast for every object that can reach it.",
+          "kind": "source",
+          "line": 25,
+          "path": "build/docker-analysis/parallel/sources/openscenegraph/include/osg/MatrixTransform"
+        },
+        {
+          "claim": "A grep of all src/*.cpp and include/*.h finds no cast to MatrixTransform*/MatrixTransform& outside NodeVisitor.cpp's internal upcasts, so a Geode can never be re-typed to reach an apply(MatrixTransform&) call site.",
+          "kind": "source",
+          "line": 474,
+          "path": "build/docker-analysis/parallel/sources/openscenegraph/src/osgPlugins/3ds/ReaderWriter3DS.cpp"
+        }
+      ]
+    },
+    {
+      "id": "openscenegraph-0013-route-0002",
+      "allocated_type": "Geometry",
+      "source_path": "src/osgPlugins/obj/ReaderWriterOBJ.cpp",
+      "source_line": 539,
+      "path_evidence": "results/openscenegraph/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "The Geometry allocated at ReaderWriterOBJ.cpp:539 is a Drawable; it dispatches through Drawable/Geometry accept() overloads and can never reach apply(MatrixTransform&). No downcast to MatrixTransform or Transform exists anywhere in the tree outside NodeVisitor.cpp's upcasts, and MatrixTransform derives from Transform, so the sink cast is valid for all reachable objects.",
+      "evidence": [
+        {
+          "claim": "META_Node expands accept() as 'nv.apply(*this)' inside each concrete node class, so overload resolution picks apply(Geode&)/apply(Drawable&) for Geometry; a Geometry object can never invoke apply(MatrixTransform&).",
+          "kind": "source",
+          "line": 66,
+          "path": "build/docker-analysis/parallel/sources/openscenegraph/include/osg/Node"
+        },
+        {
+          "claim": "osg::MatrixTransform publicly derives from osg::Transform, so the static_cast<Transform&> at NodeVisitor.cpp:157 is a valid base-class upcast for every object that can reach it.",
+          "kind": "source",
+          "line": 25,
+          "path": "build/docker-analysis/parallel/sources/openscenegraph/include/osg/MatrixTransform"
+        },
+        {
+          "claim": "ReaderWriterOBJ.cpp:539 allocates osg::Geometry, which is a Drawable, not a Node-derived Transform; no cast to MatrixTransform*/& or Transform* exists in src/ outside NodeVisitor.cpp.",
+          "kind": "source",
+          "line": 539,
+          "path": "build/docker-analysis/parallel/sources/openscenegraph/src/osgPlugins/obj/ReaderWriterOBJ.cpp"
+        }
+      ]
+    },
+    {
+      "id": "openscenegraph-0013-route-0003",
+      "allocated_type": "Geode",
+      "source_path": "src/osgPresentation/SlideShowConstructor.cpp",
+      "source_line": 533,
+      "path_evidence": "results/openscenegraph/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "The Geode allocated at SlideShowConstructor.cpp:533 is attached as a scene-graph child and can only be visited via virtual accept(); Geode dispatches to apply(Geode&), which never reaches the line-157 cast. No code in the tree downcasts to MatrixTransform or Transform outside NodeVisitor.cpp, so this Geode cannot be the object at the sink.",
+      "evidence": [
+        {
+          "claim": "SlideShowConstructor is not a NodeVisitor (class OSGPRESENTATION_EXPORT SlideShowConstructor has no osg::NodeVisitor base) and merely builds a scene graph, so its Geode allocations only enter visitors via virtual accept(), which for a Geode invokes apply(Geode&), never apply(MatrixTransform&).",
+          "kind": "source",
+          "line": 64,
+          "path": "build/docker-analysis/parallel/sources/openscenegraph/include/osgPresentation/SlideShowConstructor"
+        },
+        {
+          "claim": "META_Node expands accept() as 'nv.apply(*this)' inside each concrete node class, so overload resolution is by static type of the dispatched object.",
+          "kind": "source",
+          "line": 66,
+          "path": "build/docker-analysis/parallel/sources/openscenegraph/include/osg/Node"
+        },
+        {
+          "claim": "osg::MatrixTransform publicly derives from osg::Transform, making the static_cast<Transform&> at NodeVisitor.cpp:157 a valid upcast for every object that can reach it.",
+          "kind": "source",
+          "line": 25,
+          "path": "build/docker-analysis/parallel/sources/openscenegraph/include/osg/MatrixTransform"
+        }
+      ]
+    },
+    {
+      "id": "openscenegraph-0013-route-0004",
+      "allocated_type": "Geode",
+      "source_path": "src/osgPresentation/SlideShowConstructor.cpp",
+      "source_line": 813,
+      "path_evidence": "results/openscenegraph/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Geode allocated at SlideShowConstructor.cpp:813 is only visited via virtual accept() dispatch, which is type-exact; it can never reach apply(MatrixTransform&) at NodeVisitor.cpp:157, and no downcast to MatrixTransform/Transform exists in the tree.",
+      "evidence": [
+        {
+          "claim": "SlideShowConstructor is not a NodeVisitor (no osg::NodeVisitor base in its class declaration) and only builds scene graphs, so its node allocations are reached by visitors exclusively through virtual accept().",
+          "kind": "source",
+          "line": 64,
+          "path": "build/docker-analysis/parallel/sources/openscenegraph/include/osgPresentation/SlideShowConstructor"
+        },
+        {
+          "claim": "META_Node expands accept() as 'nv.apply(*this)' inside each concrete node class, so a Geode dispatches to apply(Geode&) and can never invoke apply(MatrixTransform&).",
+          "kind": "source",
+          "line": 66,
+          "path": "build/docker-analysis/parallel/sources/openscenegraph/include/osg/Node"
+        },
+        {
+          "claim": "osg::MatrixTransform publicly derives from osg::Transform, making the static_cast<Transform&> at NodeVisitor.cpp:157 a valid upcast for every object that can reach it.",
+          "kind": "source",
+          "line": 25,
+          "path": "build/docker-analysis/parallel/sources/openscenegraph/include/osg/MatrixTransform"
+        }
+      ]
+    },
+    {
+      "id": "openscenegraph-0013-route-0005",
+      "allocated_type": "Geode",
+      "source_path": "src/osgPresentation/SlideShowConstructor.cpp",
+      "source_line": 863,
+      "path_evidence": "results/openscenegraph/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Geode allocated at SlideShowConstructor.cpp:863 is only visited via virtual accept() dispatch, which is type-exact; it can never reach apply(MatrixTransform&) at NodeVisitor.cpp:157, and no downcast to MatrixTransform/Transform exists in the tree.",
+      "evidence": [
+        {
+          "claim": "SlideShowConstructor is not a NodeVisitor (no osg::NodeVisitor base in its class declaration) and only builds scene graphs, so its node allocations are reached by visitors exclusively through virtual accept().",
+          "kind": "source",
+          "line": 64,
+          "path": "build/docker-analysis/parallel/sources/openscenegraph/include/osgPresentation/SlideShowConstructor"
+        },
+        {
+          "claim": "META_Node expands accept() as 'nv.apply(*this)' inside each concrete node class, so a Geode dispatches to apply(Geode&) and can never invoke apply(MatrixTransform&).",
+          "kind": "source",
+          "line": 66,
+          "path": "build/docker-analysis/parallel/sources/openscenegraph/include/osg/Node"
+        },
+        {
+          "claim": "osg::MatrixTransform publicly derives from osg::Transform, making the static_cast<Transform&> at NodeVisitor.cpp:157 a valid upcast for every object that can reach it.",
+          "kind": "source",
+          "line": 25,
+          "path": "build/docker-analysis/parallel/sources/openscenegraph/include/osg/MatrixTransform"
+        }
+      ]
+    },
+    {
+      "id": "openscenegraph-0013-route-0006",
+      "allocated_type": "Billboard",
+      "source_path": "src/osgPresentation/SlideShowConstructor.cpp",
+      "source_line": 1382,
+      "path_evidence": "results/openscenegraph/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Billboard allocated at SlideShowConstructor.cpp:1382 is only visited via virtual accept() dispatch, which is type-exact; it can never reach apply(MatrixTransform&) at NodeVisitor.cpp:157, and no downcast to MatrixTransform/Transform exists in the tree.",
+      "evidence": [
+        {
+          "claim": "SlideShowConstructor is not a NodeVisitor (no osg::NodeVisitor base in its class declaration) and only builds scene graphs, so its node allocations are reached by visitors exclusively through virtual accept().",
+          "kind": "source",
+          "line": 64,
+          "path": "build/docker-analysis/parallel/sources/openscenegraph/include/osgPresentation/SlideShowConstructor"
+        },
+        {
+          "claim": "META_Node expands accept() as 'nv.apply(*this)' inside each concrete node class, so a Billboard dispatches to apply(Billboard&) and can never invoke apply(MatrixTransform&).",
+          "kind": "source",
+          "line": 66,
+          "path": "build/docker-analysis/parallel/sources/openscenegraph/include/osg/Node"
+        },
+        {
+          "claim": "osg::MatrixTransform publicly derives from osg::Transform, making the static_cast<Transform&> at NodeVisitor.cpp:157 a valid upcast for every object that can reach it.",
+          "kind": "source",
+          "line": 25,
+          "path": "build/docker-analysis/parallel/sources/openscenegraph/include/osg/MatrixTransform"
+        }
+      ]
+    },
+    {
+      "id": "openscenegraph-0013-route-0007",
+      "allocated_type": "Geode",
+      "source_path": "src/osgPresentation/SlideShowConstructor.cpp",
+      "source_line": 1391,
+      "path_evidence": "results/openscenegraph/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Geode allocated at SlideShowConstructor.cpp:1391 is only visited via virtual accept() dispatch, which is type-exact; it can never reach apply(MatrixTransform&) at NodeVisitor.cpp:157, and no downcast to MatrixTransform/Transform exists in the tree.",
+      "evidence": [
+        {
+          "claim": "SlideShowConstructor is not a NodeVisitor (no osg::NodeVisitor base in its class declaration) and only builds scene graphs, so its node allocations are reached by visitors exclusively through virtual accept().",
+          "kind": "source",
+          "line": 64,
+          "path": "build/docker-analysis/parallel/sources/openscenegraph/include/osgPresentation/SlideShowConstructor"
+        },
+        {
+          "claim": "META_Node expands accept() as 'nv.apply(*this)' inside each concrete node class, so a Geode dispatches to apply(Geode&) and can never invoke apply(MatrixTransform&).",
+          "kind": "source",
+          "line": 66,
+          "path": "build/docker-analysis/parallel/sources/openscenegraph/include/osg/Node"
+        },
+        {
+          "claim": "osg::MatrixTransform publicly derives from osg::Transform, making the static_cast<Transform&> at NodeVisitor.cpp:157 a valid upcast for every object that can reach it.",
+          "kind": "source",
+          "line": 25,
+          "path": "build/docker-analysis/parallel/sources/openscenegraph/include/osg/MatrixTransform"
+        }
+      ]
+    },
+    {
+      "id": "openscenegraph-0013-route-0008",
+      "allocated_type": "Billboard",
+      "source_path": "src/osgPresentation/SlideShowConstructor.cpp",
+      "source_line": 1873,
+      "path_evidence": "results/openscenegraph/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Billboard allocated at SlideShowConstructor.cpp:1873 is only visited via virtual accept() dispatch, which is type-exact; it can never reach apply(MatrixTransform&) at NodeVisitor.cpp:157, and no downcast to MatrixTransform/Transform exists in the tree.",
+      "evidence": [
+        {
+          "claim": "SlideShowConstructor is not a NodeVisitor (no osg::NodeVisitor base in its class declaration) and only builds scene graphs, so its node allocations are reached by visitors exclusively through virtual accept().",
+          "kind": "source",
+          "line": 64,
+          "path": "build/docker-analysis/parallel/sources/openscenegraph/include/osgPresentation/SlideShowConstructor"
+        },
+        {
+          "claim": "META_Node expands accept() as 'nv.apply(*this)' inside each concrete node class, so a Billboard dispatches to apply(Billboard&) and can never invoke apply(MatrixTransform&).",
+          "kind": "source",
+          "line": 66,
+          "path": "build/docker-analysis/parallel/sources/openscenegraph/include/osg/Node"
+        },
+        {
+          "claim": "osg::MatrixTransform publicly derives from osg::Transform, making the static_cast<Transform&> at NodeVisitor.cpp:157 a valid upcast for every object that can reach it.",
+          "kind": "source",
+          "line": 25,
+          "path": "build/docker-analysis/parallel/sources/openscenegraph/include/osg/MatrixTransform"
+        }
+      ]
+    },
+    {
+      "id": "openscenegraph-0013-route-0009",
+      "allocated_type": "Geode",
+      "source_path": "src/osgPresentation/SlideShowConstructor.cpp",
+      "source_line": 1882,
+      "path_evidence": "results/openscenegraph/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Geode allocated at SlideShowConstructor.cpp:1882 is only visited via virtual accept() dispatch, which is type-exact; it can never reach apply(MatrixTransform&) at NodeVisitor.cpp:157, and no downcast to MatrixTransform/Transform exists in the tree.",
+      "evidence": [
+        {
+          "claim": "SlideShowConstructor is not a NodeVisitor (no osg::NodeVisitor base in its class declaration) and only builds scene graphs, so its node allocations are reached by visitors exclusively through virtual accept().",
+          "kind": "source",
+          "line": 64,
+          "path": "build/docker-analysis/parallel/sources/openscenegraph/include/osgPresentation/SlideShowConstructor"
+        },
+        {
+          "claim": "META_Node expands accept() as 'nv.apply(*this)' inside each concrete node class, so a Geode dispatches to apply(Geode&) and can never invoke apply(MatrixTransform&).",
+          "kind": "source",
+          "line": 66,
+          "path": "build/docker-analysis/parallel/sources/openscenegraph/include/osg/Node"
+        },
+        {
+          "claim": "osg::MatrixTransform publicly derives from osg::Transform, making the static_cast<Transform&> at NodeVisitor.cpp:157 a valid upcast for every object that can reach it.",
+          "kind": "source",
+          "line": 25,
+          "path": "build/docker-analysis/parallel/sources/openscenegraph/include/osg/MatrixTransform"
+        }
+      ]
+    },
+    {
+      "id": "openscenegraph-0013-route-0010",
+      "allocated_type": "SpecularHighlights",
+      "source_path": "src/osgPresentation/SlideShowConstructor.cpp",
+      "source_line": 2303,
+      "path_evidence": "results/openscenegraph/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Impostor derives from LOD, not MatrixTransform/Transform. InsertImpostorsVisitor only attaches it via addChild; visitors reach it through virtual accept(), which for an Impostor invokes apply(LOD&). There is no downcast to MatrixTransform or Transform anywhere in the tree, so this allocation cannot reach the line-157 cast.",
+      "evidence": [
+        {
+          "claim": "The Impostor allocated at InsertImpostorsVisitor.cpp:101 is inserted into the scene graph with addChild/setRange and is only ever visited via virtual accept(); META_Node binds accept() so each concrete class calls nv.apply(*this) with its own static type, so an Impostor (LOD-derived) dispatches to apply(LOD&), never apply(MatrixTransform&).",
+          "kind": "source",
+          "line": 101,
+          "path": "build/docker-analysis/parallel/sources/openscenegraph/src/osgSim/InsertImpostorsVisitor.cpp"
+        },
+        {
+          "claim": "META_Node expands accept() as 'nv.apply(*this)' inside each concrete node class, so overload resolution is by static type of the dispatched object.",
+          "kind": "source",
+          "line": 66,
+          "path": "build/docker-analysis/parallel/sources/openscenegraph/include/osg/Node"
+        },
+        {
+          "claim": "osg::MatrixTransform publicly derives from osg::Transform, making the static_cast<Transform&> at NodeVisitor.cpp:157 a valid upcast for every object that can reach it.",
+          "kind": "source",
+          "line": 25,
+          "path": "build/docker-analysis/parallel/sources/openscenegraph/include/osg/MatrixTransform"
+        }
+      ]
+    },
+    {
+      "id": "openscenegraph-0013-route-0011",
+      "allocated_type": "Impostor",
+      "source_path": "src/osgSim/InsertImpostorsVisitor.cpp",
+      "source_line": 101,
+      "path_evidence": "results/openscenegraph/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Impostor derives from LOD, not MatrixTransform/Transform. It is attached only via addChild and reached by visitors through virtual accept(), which invokes apply(LOD&). No downcast to MatrixTransform or Transform exists in the tree, so this allocation cannot reach the line-157 cast.",
+      "evidence": [
+        {
+          "claim": "The Impostor allocated at InsertImpostorsVisitor.cpp:148 is populated with addChild/setRange and is only ever visited via virtual accept(); an Impostor (LOD-derived) dispatches to apply(LOD&), never apply(MatrixTransform&).",
+          "kind": "source",
+          "line": 148,
+          "path": "build/docker-analysis/parallel/sources/openscenegraph/src/osgSim/InsertImpostorsVisitor.cpp"
+        },
+        {
+          "claim": "META_Node expands accept() as 'nv.apply(*this)' inside each concrete node class, so overload resolution is by static type of the dispatched object.",
+          "kind": "source",
+          "line": 66,
+          "path": "build/docker-analysis/parallel/sources/openscenegraph/include/osg/Node"
+        },
+        {
+          "claim": "osg::MatrixTransform publicly derives from osg::Transform, making the static_cast<Transform&> at NodeVisitor.cpp:157 a valid upcast for every object that can reach it.",
+          "kind": "source",
+          "line": 25,
+          "path": "build/docker-analysis/parallel/sources/openscenegraph/include/osg/MatrixTransform"
+        }
+      ]
+    },
+    {
+      "id": "openscenegraph-0013-route-0012",
+      "allocated_type": "Impostor",
+      "source_path": "src/osgSim/InsertImpostorsVisitor.cpp",
+      "source_line": 148,
+      "path_evidence": "results/openscenegraph/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "HelpHandler's Geode is added as a Switch child and can only be visited through virtual accept(), which is type-exact; it can never reach apply(MatrixTransform&) at NodeVisitor.cpp:157. No downcast to MatrixTransform or Transform exists in the tree outside NodeVisitor.cpp's upcasts.",
+      "evidence": [
+        {
+          "claim": "The Geode allocated at HelpHandler.cpp:137 is attached to a Switch with addChild and is only ever visited via virtual accept(); a Geode dispatches to apply(Geode&), never apply(MatrixTransform&).",
+          "kind": "source",
+          "line": 137,
+          "path": "build/docker-analysis/parallel/sources/openscenegraph/src/osgViewer/HelpHandler.cpp"
+        },
+        {
+          "claim": "META_Node expands accept() as 'nv.apply(*this)' inside each concrete node class, so overload resolution is by static type of the dispatched object.",
+          "kind": "source",
+          "line": 66,
+          "path": "build/docker-analysis/parallel/sources/openscenegraph/include/osg/Node"
+        },
+        {
+          "claim": "osg::MatrixTransform publicly derives from osg::Transform, making the static_cast<Transform&> at NodeVisitor.cpp:157 a valid upcast for every object that can reach it.",
+          "kind": "source",
+          "line": 25,
+          "path": "build/docker-analysis/parallel/sources/openscenegraph/include/osg/MatrixTransform"
+        }
+      ]
+    },
+    {
+      "id": "openscenegraph-0013-route-0013",
+      "allocated_type": "Geode",
+      "source_path": "src/osgViewer/HelpHandler.cpp",
+      "source_line": 137,
+      "path_evidence": "results/openscenegraph/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "The osgFX::SpecularHighlights allocated at SlideShowConstructor.cpp:2303 is a Group-derived Effect node used as a subgraph wrapper; visitors reach it only through virtual accept(), which invokes apply(Group&). It can never be the object dispatched into apply(MatrixTransform&), and no downcast to MatrixTransform/Transform exists in the tree.",
+      "evidence": [
+        {
+          "claim": "osgFX::SpecularHighlights derives from osgFX::Effect, which publicly derives from osg::Group (include/osgFX/Effect:66), so it is Group-derived, not Transform/MatrixTransform-derived.",
+          "kind": "source",
+          "line": 66,
+          "path": "build/docker-analysis/parallel/sources/openscenegraph/include/osgFX/Effect"
+        },
+        {
+          "claim": "META_Node expands accept() as 'nv.apply(*this)' inside each concrete node class, so a SpecularHighlights/Group-derived object dispatches to apply(Group&) and can never invoke apply(MatrixTransform&).",
+          "kind": "source",
+          "line": 66,
+          "path": "build/docker-analysis/parallel/sources/openscenegraph/include/osg/Node"
+        },
+        {
+          "claim": "osg::MatrixTransform publicly derives from osg::Transform, making the static_cast<Transform&> at NodeVisitor.cpp:157 a valid upcast for every object that can reach it.",
+          "kind": "source",
+          "line": 25,
+          "path": "build/docker-analysis/parallel/sources/openscenegraph/include/osg/MatrixTransform"
+        }
+      ]
+    }
+  ],
+  "finished": true,
+  "candidate_label": "blocked",
+  "summary": "All 13 incompatible routes are blocked by the NodeVisitor dispatch invariant: NodeVisitor.cpp:157 performs static_cast<Transform&> inside apply(MatrixTransform&), which is entered only via META_Node's virtual accept() (include/osg/Node:66) in osg::MatrixTransform or a class derived from it. Overload resolution is by the static type of *this, so Geode, Geometry, Billboard, Impostor (LOD-derived), Group, and osgFX::SpecularHighlights (Effect→Group) allocations can only dispatch to their own apply overloads and can never reach the sink. No cast to MatrixTransform*/& or Transform* exists anywhere in src/ or include/ outside NodeVisitor.cpp's upcasts, so no allocation can be re-typed into an apply(MatrixTransform&) call site. Furthermore osg::MatrixTransform derives from osg::Transform (include/osg/MatrixTransform:25), so the sink upcast itself is well-formed for every object that can reach it. No runtime confirmation was attempted or needed; the blocking invariant is demonstrated at source level."
+}

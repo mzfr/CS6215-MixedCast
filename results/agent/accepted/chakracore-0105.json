@@ -1,0 +1,141 @@
+{
+  "version": 1,
+  "candidate_id": "chakracore-0105",
+  "sink": {
+    "path": "lib/Parser/ptree.cpp",
+    "line": 90,
+    "target_type": "ParseNodeExportDefault"
+  },
+  "routes": [
+    {
+      "id": "chakracore-0105-route-0001",
+      "allocated_type": "ParseNodeBlock",
+      "source_path": "lib/Parser/Parse.cpp",
+      "source_line": 1011,
+      "path_evidence": "results/chakracore/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "ChakraCore parse nodes are a manual tagged union: StaticCreateNodeT<nop> (Parse.h:371) allocates OpCodeTrait<nop>::ParseNodeType, so a node carrying nop==knopBlock is always allocated as ParseNodeBlock and can never be reinterpret_cast via AsParseNodeExportDefault, which is only invoked under `case knopExportDefault:` switches (ByteCodeGenerator.cpp:329/5213, ByteCodeEmitter.cpp:12644, pnodewalk.h:537, Parse.cpp:2988). The sole knopExportDefault allocation (Parse.cpp:2987) creates ParseNodeExportDefault, so a ParseNodeBlock allocation can never reach this cast.",
+      "evidence": [
+        {
+          "claim": "StaticCreateNodeT<nop> allocates exactly OpCodeTrait<nop>::ParseNodeType, so a node's allocated class is determined by its nop tag",
+          "kind": "source",
+          "line": 371,
+          "path": "sources/ChakraCore-codeql-2024/lib/Parser/Parse.h"
+        },
+        {
+          "claim": "OpCodeTrait maps each nop to ParseNode##nk from the PTNODE table, so knopBlock always allocates ParseNodeBlock",
+          "kind": "source",
+          "line": 1092,
+          "path": "sources/ChakraCore-codeql-2024/lib/Parser/ptree.h"
+        },
+        {
+          "claim": "The only allocation site with nop knopExportDefault is CreateNodeForOpT<knopExportDefault>, which allocates ParseNodeExportDefault",
+          "kind": "source",
+          "line": 2987,
+          "path": "sources/ChakraCore-codeql-2024/lib/Parser/Parse.cpp"
+        }
+      ]
+    },
+    {
+      "id": "chakracore-0105-route-0002",
+      "allocated_type": "ParseNodeFor",
+      "source_path": "lib/Parser/Parse.h",
+      "source_line": 371,
+      "path_evidence": "results/chakracore/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "A ParseNodeFor is allocated only by StaticCreateNodeT<knopFor> (Parse.cpp:10581), always with nop==knopFor. AsParseNodeExportDefault requires nop==knopExportDefault to be reached; no code path retags a node to knopExportDefault (only knopProg, knopDot, knopArrayPattern are ever assigned post-construction), so a ParseNodeFor allocation can never reach the cast.",
+      "evidence": [
+        {
+          "claim": "knopFor is created via CreateNodeForOpT<knopFor>, which allocates ParseNodeFor per the OpCodeTrait mapping",
+          "kind": "source",
+          "line": 10581,
+          "path": "sources/ChakraCore-codeql-2024/lib/Parser/Parse.cpp"
+        },
+        {
+          "claim": "The only retagging sites write knopProg, knopDot, or knopArrayPattern; no site ever assigns knopExportDefault to a node",
+          "kind": "source",
+          "line": 1125,
+          "path": "sources/ChakraCore-codeql-2024/lib/Parser/Parse.cpp"
+        },
+        {
+          "claim": "AsParseNodeExportDefault at Parse.cpp:2987-2988 asserts nop==knopExportDefault and all callers dispatch on that case label",
+          "kind": "source",
+          "line": 87,
+          "path": "sources/ChakraCore-codeql-2024/lib/Parser/ptree.cpp"
+        }
+      ]
+    },
+    {
+      "id": "chakracore-0105-route-0003",
+      "allocated_type": "ParseNodeModule",
+      "source_path": "lib/Parser/Parse.h",
+      "source_line": 371,
+      "path_evidence": "results/chakracore/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "ParseNodeModule is allocated only in CreateProgNode (Parse.cpp:1118) with nop knopModule, which is immediately retagged to knopProg (Parse.cpp:1125); it is never tagged knopExportDefault. Since AsParseNodeExportDefault is only invoked in `case knopExportDefault:` dispatch arms, a ParseNodeModule allocation can never be passed to this cast.",
+      "evidence": [
+        {
+          "claim": "ParseNodeModule is allocated only via CreateNodeForOpT<knopModule> in CreateProgNode for module sources",
+          "kind": "source",
+          "line": 1118,
+          "path": "sources/ChakraCore-codeql-2024/lib/Parser/Parse.cpp"
+        },
+        {
+          "claim": "CreateProgNode immediately retags the ParseNodeModule allocation to knopProg, and AsParseNodeExportDefault is only dispatched under case knopExportDefault",
+          "kind": "source",
+          "line": 1125,
+          "path": "sources/ChakraCore-codeql-2024/lib/Parser/Parse.cpp"
+        }
+      ]
+    },
+    {
+      "id": "chakracore-0105-route-0004",
+      "allocated_type": "ParseNodeProg",
+      "source_path": "lib/Parser/Parse.h",
+      "source_line": 371,
+      "path_evidence": "results/chakracore/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "ParseNodeProg is allocated only with nop==knopProg (Parse.cpp:1129) and the parser/visitor/emitter all dispatch on nop, invoking AsParseNodeExportDefault only under case knopExportDefault (e.g. ByteCodeGenerator.cpp:329). A ParseNodeProg allocation therefore can never be the receiver of this cast.",
+      "evidence": [
+        {
+          "claim": "ParseNodeProg is allocated only via CreateNodeForOpT<knopProg> with nop knopProg",
+          "kind": "source",
+          "line": 1129,
+          "path": "sources/ChakraCore-codeql-2024/lib/Parser/Parse.cpp"
+        },
+        {
+          "claim": "ByteCodeGenerator dispatches on pnode->nop and only calls AsParseNodeExportDefault inside case knopExportDefault",
+          "kind": "source",
+          "line": 329,
+          "path": "sources/ChakraCore-codeql-2024/lib/Runtime/ByteCode/ByteCodeGenerator.cpp"
+        }
+      ]
+    },
+    {
+      "id": "chakracore-0105-route-0005",
+      "allocated_type": "ParseNodeReturn",
+      "source_path": "lib/Parser/Parse.h",
+      "source_line": 371,
+      "path_evidence": "results/chakracore/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "ParseNodeReturn is allocated only with nop==knopReturn (Parse.cpp:7308). Every call site of AsParseNodeExportDefault (pnodewalk.h:537, ByteCodeEmitter.cpp:12644, ByteCodeGenerator.cpp:329/5213, Parse.cpp:2988) is guarded by a nop==knopExportDefault dispatch, so a ParseNodeReturn allocation can never reach the cast.",
+      "evidence": [
+        {
+          "claim": "ParseNodeReturn is allocated only via CreateNodeForOpT<knopReturn> with nop knopReturn",
+          "kind": "source",
+          "line": 7308,
+          "path": "sources/ChakraCore-codeql-2024/lib/Parser/Parse.cpp"
+        },
+        {
+          "claim": "pnodewalk.h invokes AsParseNodeExportDefault only inside case knopExportDefault of the nop switch",
+          "kind": "source",
+          "line": 537,
+          "path": "sources/ChakraCore-codeql-2024/lib/Parser/pnodewalk.h"
+        }
+      ]
+    }
+  ],
+  "finished": true,
+  "candidate_label": "blocked",
+  "summary": "Sink ParseNode::AsParseNodeExportDefault (ptree.cpp:90) reinterpret_casts this to ParseNodeExportDefault. ChakraCore parse nodes are a manually tagged union: StaticCreateNodeT<nop> (Parse.h:371) always allocates OpCodeTrait<nop>::ParseNodeType, so the allocated class is fixed by the nop tag, and no code ever retags a node to knopExportDefault (only knopProg, knopDot, knopArrayPattern are assigned post-construction). Every call site of AsParseNodeExportDefault is inside a `case knopExportDefault:` nop dispatch (ByteCodeGenerator.cpp:329/5213, ByteCodeEmitter.cpp:12644, pnodewalk.h:537, Parse.cpp:2988), and the only knopExportDefault allocation (Parse.cpp:2987) creates ParseNodeExportDefault itself. Hence none of the five incompatible allocation types (ParseNodeBlock, For, Module, Prog, Return) can reach the cast; all routes blocked. No sanitizer run needed since the blocking invariant is a compile-time/source-level type-system invariant verified at every call site."
+}

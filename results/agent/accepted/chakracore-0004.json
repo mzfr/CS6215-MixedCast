@@ -1,0 +1,84 @@
+{
+  "version": 1,
+  "candidate_id": "chakracore-0004",
+  "sink": {
+    "path": "lib/Backend/IR.inl",
+    "line": 201,
+    "target_type": "JitProfilingInstr"
+  },
+  "routes": [
+    {
+      "id": "chakracore-0004-route-0001",
+      "allocated_type": "ProfiledInstr",
+      "source_path": "lib/Backend/IR.cpp",
+      "source_line": 851,
+      "path_evidence": "results/chakracore/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "m_kind is immutable after Init and always equals the kind constant passed by the allocating New function; a ProfiledInstr carries InstrKindProfiled for its entire lifetime, so it can never satisfy the InstrKindJitProfiling guard at the sink nor at any AsJitProfilingInstr call site.",
+      "evidence": [
+        {
+          "claim": "Instr::Init is the only writer of Instr::m_kind and assigns the kind passed by the caller",
+          "kind": "source",
+          "line": 15,
+          "path": "sources/ChakraCore-codeql-2024/lib/Backend/IR.cpp"
+        },
+        {
+          "claim": "ProfiledInstr::New initializes the allocated ProfiledInstr with kind InstrKindProfiled, so it can never have kind InstrKindJitProfiling",
+          "kind": "source",
+          "line": 852,
+          "path": "sources/ChakraCore-codeql-2024/lib/Backend/IR.cpp"
+        },
+        {
+          "claim": "AsJitProfilingInstr call sites that reach the reinterpret_cast at IR.inl:201 on pre-existing instrs are all guarded by IsJitProfilingInstr(), e.g. LowererMDArch.cpp:708 guards line 725",
+          "kind": "source",
+          "line": 708,
+          "path": "sources/ChakraCore-codeql-2024/lib/Backend/i386/LowererMDArch.cpp"
+        },
+        {
+          "claim": "Instr::Copy dispatches to AsJitProfilingInstr only in the case InstrKindJitProfiling branch of a GetKind() switch",
+          "kind": "source",
+          "line": 486,
+          "path": "sources/ChakraCore-codeql-2024/lib/Backend/IR.cpp"
+        }
+      ]
+    },
+    {
+      "id": "chakracore-0004-route-0002",
+      "allocated_type": "BranchInstr",
+      "source_path": "lib/Backend/IR.cpp",
+      "source_line": 1649,
+      "path_evidence": "results/chakracore/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "BranchInstr's m_kind is fixed to InstrKindBranch at construction and never rewritten; every AsJitProfilingInstr call site is gated on the runtime kind check or a fresh JitProfilingInstr allocation, so an incompatible BranchInstr-to-JitProfilingInstr cast cannot execute.",
+      "evidence": [
+        {
+          "claim": "Instr::Init is the only writer of Instr::m_kind and assigns the kind passed by the caller",
+          "kind": "source",
+          "line": 15,
+          "path": "sources/ChakraCore-codeql-2024/lib/Backend/IR.cpp"
+        },
+        {
+          "claim": "BranchInstr::New initializes the allocated BranchInstr with kind InstrKindBranch, so it can never have kind InstrKindJitProfiling",
+          "kind": "source",
+          "line": 1650,
+          "path": "sources/ChakraCore-codeql-2024/lib/Backend/IR.cpp"
+        },
+        {
+          "claim": "ProfiledLoopStart instrs reaching AsJitProfilingInstr uses in Lower.cpp are created exclusively via JitProfilingInstr::New at IRBuilder.cpp:2867 and ProfiledLoopEnd at IRBuilder.cpp:2888",
+          "kind": "source",
+          "line": 2867,
+          "path": "sources/ChakraCore-codeql-2024/lib/Backend/IRBuilder.cpp"
+        },
+        {
+          "claim": "Lowerer::LowerNewObjSc reaches AsJitProfilingInstr at Lower.cpp:4724 only inside a newObjInstr->IsJitProfilingInstr() guard at Lower.cpp:4697",
+          "kind": "source",
+          "line": 4697,
+          "path": "sources/ChakraCore-codeql-2024/lib/Backend/Lower.cpp"
+        }
+      ]
+    }
+  ],
+  "finished": true,
+  "candidate_label": "blocked",
+  "summary": "Candidate chakracore-0004: sink is the reinterpret_cast<JitProfilingInstr*> in Instr::AsJitProfilingInstr (lib/Backend/IR.inl:201). Both incompatible routes (ProfiledInstr allocation at IR.cpp:851, BranchInstr allocation at IR.cpp:1649) are blocked by a demonstrated class invariant: Instr::m_kind has exactly one writer, Instr::Init (IR.cpp:15), which is always invoked from the allocating New with the kind constant matching the allocated class (ProfiledInstr -> InstrKindProfiled at IR.cpp:852; BranchInstr -> InstrKindBranch at IR.cpp:1650). Every AsJitProfilingInstr call site is guarded by IsJitProfilingInstr() kind checks (LowererMDArch.cpp:708/725, LowerMD.cpp:613/630, Lower.cpp:4697/4724), GetKind() switches (IR.cpp:486, IR.cpp:658), or operates on a freshly allocated JitProfilingInstr (IRBuilder.cpp passim, e.g. 2120). No dynamic evidence was needed; no runtime artifacts."
+}

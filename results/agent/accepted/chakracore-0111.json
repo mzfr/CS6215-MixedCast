@@ -1,0 +1,223 @@
+{
+  "version": 1,
+  "candidate_id": "chakracore-0111",
+  "sink": {
+    "path": "lib/Parser/ptree.cpp",
+    "line": 128,
+    "target_type": "ParseNodeSuperCall"
+  },
+  "routes": [
+    {
+      "id": "chakracore-0111-route-0001",
+      "allocated_type": "ParseNodeUni",
+      "source_path": "lib/Parser/Parse.cpp",
+      "source_line": 891,
+      "path_evidence": "results/chakracore/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "ParseNodeUni allocation cannot reach the AsParseNodeSuperCall cast: all four cast sites (ByteCodeGenerator.cpp:266-267, ByteCodeEmitter.cpp:7374 and 11553, Parse.cpp:3978-3979) are reached only under a nop==knopCall dispatch plus an isSuperCall check, and isSuperCall=true is set exclusively in the ParseNodeSuperCall constructor (ptree.cpp:625). ParseNodeUni nodes are allocated only with uni opcodes (Parse.cpp:891; CreateUniNode callers use knopObject/knopComputedName/knopEllipsis/knopThrow/inc-dec/yield) and the PTNODE table maps knopCall to the Call kind (ptlist.h:81). The only post-construction nop mutations (Parse.cpp:1125 knopProg, 4159 knopDot, 8918/8925 yield, 13033 knopArrayPattern) never assign knopCall, so a Uni node can never satisfy the guard or be dispatched to a cast site.",
+      "evidence": [
+        {
+          "kind": "source",
+          "path": "work/chakra-0096/lib/Runtime/ByteCode/ByteCodeEmitter.cpp",
+          "line": 11551,
+          "claim": "The only Emit-path call of AsParseNodeSuperCall (line 11553) sits inside `case knopCall:` and is guarded by `if (pnodeCall->isSuperCall)`"
+        },
+        {
+          "kind": "source",
+          "path": "work/chakra-0096/lib/Parser/ptree.cpp",
+          "line": 625,
+          "claim": "isSuperCall is set to true only in the ParseNodeSuperCall constructor; ParseNodeCall's ctor sets it false (ptree.cpp:496)"
+        },
+        {
+          "kind": "source",
+          "path": "work/chakra-0096/lib/Parser/Parse.cpp",
+          "line": 891,
+          "claim": "The ParseNodeUni allocation at line 891 is created via CreateUniNode, whose callers (Parse.cpp:3643,4575,7272,9012,9147,11144,12690) only pass uni opcodes (knopObject, knopComputedName, knopEllipsis, knopThrow, inc/dec, yield), never knopCall"
+        },
+        {
+          "kind": "source",
+          "path": "work/chakra-0096/lib/Parser/ptlist.h",
+          "line": 81,
+          "claim": "The PTNODE table maps knopCall to node kind Call (ParseNodeCall), not Uni, so a Uni node cannot legitimately carry nop==knopCall required by the AsParseNodeSuperCall assert"
+        }
+      ]
+    },
+    {
+      "id": "chakracore-0111-route-0002",
+      "allocated_type": "ParseNodeBin",
+      "source_path": "lib/Parser/Parse.cpp",
+      "source_line": 900,
+      "path_evidence": "results/chakracore/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "ParseNodeBin allocation cannot reach the AsParseNodeSuperCall cast: all cast sites are inside `case knopCall:` guarded by isSuperCall (ByteCodeEmitter.cpp:7374/11553, ByteCodeGenerator.cpp:266, Parse.cpp:3978 is on a fresh CreateSuperCallNode result), and a ParseNodeBin node never carries nop==knopCall — Bin allocations use bin opcodes, the only nop mutations (Parse.cpp:1125/4159/8918/8925/13033) never assign knopCall, and isSuperCall=true is set only in the SuperCall constructor (ptree.cpp:625). The member-access nop rewrite at Parse.cpp:4159 changes a Bin node's nop only to knopDot.",
+      "evidence": [
+        {
+          "kind": "source",
+          "path": "work/chakra-0096/lib/Runtime/ByteCode/ByteCodeGenerator.cpp",
+          "line": 263,
+          "claim": "The Visit-path call of AsParseNodeSuperCall (lines 266-267) sits inside `case knopCall:` and is guarded by `if (pnode->AsParseNodeCall()->isSuperCall)`"
+        },
+        {
+          "kind": "source",
+          "path": "work/chakra-0096/lib/Parser/Parse.cpp",
+          "line": 900,
+          "claim": "ParseNodeBin allocations at line 900 are created via CreateBinNode/StaticCreateBinNode whose callers use bin opcodes (knopList, knopIndex, knopMember, knopAsg, knopDot, etc.); knopCall is commented out of the Bin list (Parse.cpp:12789) and maps to the Call kind (ptlist.h:81)"
+        },
+        {
+          "kind": "source",
+          "path": "work/chakra-0096/lib/Parser/ptree.cpp",
+          "line": 625,
+          "claim": "isSuperCall is set true only in the ParseNodeSuperCall constructor"
+        }
+      ]
+    },
+    {
+      "id": "chakracore-0111-route-0003",
+      "allocated_type": "ParseNodeTri",
+      "source_path": "lib/Parser/Parse.cpp",
+      "source_line": 997,
+      "path_evidence": "results/chakracore/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "ParseNodeTri allocation cannot reach the AsParseNodeSuperCall cast: Tri nodes exist only with nop==knopQmark (CreateTriNode callers and CopyPnode's knopQmark case), all cast sites require the node to be dispatched as knopCall and pass the isSuperCall check, and isSuperCall=true is set only in the ParseNodeSuperCall constructor (ptree.cpp:625). No code path assigns knopCall to a Tri node.",
+      "evidence": [
+        {
+          "kind": "source",
+          "path": "work/chakra-0096/lib/Parser/Parse.cpp",
+          "line": 997,
+          "claim": "The ParseNodeTri allocation at line 997 is created only by CreateTriNode for the ternary opcode knopQmark (Parse.cpp:991-1003 and CopyPnode case knopQmark at 12795-12798)"
+        },
+        {
+          "kind": "source",
+          "path": "work/chakra-0096/lib/Runtime/ByteCode/ByteCodeEmitter.cpp",
+          "line": 11551,
+          "claim": "AsParseNodeSuperCall is called only under `case knopCall:` plus an isSuperCall guard at all four sites (ByteCodeEmitter.cpp:7374, 11553; ByteCodeGenerator.cpp:266; Parse.cpp:3978 on a fresh CreateSuperCallNode result)"
+        },
+        {
+          "kind": "source",
+          "path": "work/chakra-0096/lib/Parser/ptlist.h",
+          "line": 81,
+          "claim": "PTNODE table maps knopCall to the Call node kind, so no Tri node ever has nop==knopCall"
+        }
+      ]
+    },
+    {
+      "id": "chakracore-0111-route-0004",
+      "allocated_type": "ParseNodeName",
+      "source_path": "lib/Parser/Parse.cpp",
+      "source_line": 1068,
+      "path_evidence": "results/chakracore/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "ParseNodeName allocation cannot reach the AsParseNodeSuperCall cast: ParseNodeName's nop is hard-coded to knopName in its constructor (ptree.cpp:370-371) and no code path rewrites a name node's nop to knopCall (the only nop mutations in the parser are at Parse.cpp:1125, 4159, 8918, 8925, 13033 and none touch Name nodes to knopCall). All cast sites additionally require isSuperCall, which is only ever true on a ParseNodeSuperCall allocation (ptree.cpp:625).",
+      "evidence": [
+        {
+          "kind": "source",
+          "path": "work/chakra-0096/lib/Parser/ptree.cpp",
+          "line": 370,
+          "claim": "ParseNodeName's constructor hard-codes nop to knopName (`ParseNode(knopName, ichMin, ichLim)`) and takes no OpCode parameter"
+        },
+        {
+          "kind": "source",
+          "path": "work/chakra-0096/lib/Parser/Parse.cpp",
+          "line": 1068,
+          "claim": "The ParseNodeName allocation at line 1068 uses that fixed-nop constructor, so the node can never carry nop==knopCall"
+        },
+        {
+          "kind": "source",
+          "path": "work/chakra-0096/lib/Runtime/ByteCode/ByteCodeEmitter.cpp",
+          "line": 11551,
+          "claim": "Every AsParseNodeSuperCall call site is reached only under `case knopCall:` with an isSuperCall guard, and isSuperCall=true is set only in the ParseNodeSuperCall constructor (ptree.cpp:625)"
+        }
+      ]
+    },
+    {
+      "id": "chakracore-0111-route-0005",
+      "allocated_type": "ParseNodeModule",
+      "source_path": "lib/Parser/Parse.h",
+      "source_line": 371,
+      "path_evidence": "results/chakracore/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "ParseNodeModule allocation cannot reach the AsParseNodeSuperCall cast: Parse.h:371 StaticCreateNodeT ties the allocated type to the template nop via OpCodeTrait, and ptlist.h:130 maps knopModule to ParseNodeModule, so a Module node always has nop==knopModule and can never enter the `case knopCall:` dispatch that guards all AsParseNodeSuperCall sites; isSuperCall is also only true on ParseNodeSuperCall allocations (ptree.cpp:625).",
+      "evidence": [
+        {
+          "kind": "source",
+          "path": "work/chakra-0096/lib/Parser/Parse.h",
+          "line": 371,
+          "claim": "StaticCreateNodeT<nop> allocates OpCodeTrait<nop>::ParseNodeType with the same template nop, so type and nop are paired by construction"
+        },
+        {
+          "kind": "source",
+          "path": "work/chakra-0096/lib/Parser/ptlist.h",
+          "line": 130,
+          "claim": "PTNODE maps knopModule to node kind Module, so a ParseNodeModule is always created with nop==knopModule, never knopCall"
+        },
+        {
+          "kind": "source",
+          "path": "work/chakra-0096/lib/Runtime/ByteCode/ByteCodeGenerator.cpp",
+          "line": 263,
+          "claim": "AsParseNodeSuperCall is only called inside `case knopCall:` blocks guarded by isSuperCall (also ByteCodeEmitter.cpp:7374/11553, Parse.cpp:3978); a knopModule node dispatches to the knopModule case instead"
+        }
+      ]
+    },
+    {
+      "id": "chakracore-0111-route-0006",
+      "allocated_type": "ParseNodeProg",
+      "source_path": "lib/Parser/Parse.h",
+      "source_line": 371,
+      "path_evidence": "results/chakracore/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "ParseNodeProg allocation cannot reach the AsParseNodeSuperCall cast: Prog nodes carry nop==knopProg (ptlist.h:129; Parse.cpp:1125), all cast sites are inside `case knopCall:` guarded by isSuperCall, and a program node is never re-nopped to knopCall (the only nop mutations, Parse.cpp:1125/4159/8918/8925/13033, never assign knopCall).",
+      "evidence": [
+        {
+          "kind": "source",
+          "path": "work/chakra-0096/lib/Parser/ptlist.h",
+          "line": 129,
+          "claim": "PTNODE maps knopProg to node kind Prog, so ParseNodeProg is only created with nop==knopProg (Parse.cpp:1125 even re-asserts `pnodeProg->nop = knopProg`)"
+        },
+        {
+          "kind": "source",
+          "path": "work/chakra-0096/lib/Parser/Parse.h",
+          "line": 371,
+          "claim": "StaticCreateNodeT pairs the allocated type with the template nop, so a Prog node can never be allocated with nop==knopCall"
+        },
+        {
+          "kind": "source",
+          "path": "work/chakra-0096/lib/Runtime/ByteCode/ByteCodeEmitter.cpp",
+          "line": 11551,
+          "claim": "All AsParseNodeSuperCall sites require dispatch on nop==knopCall plus isSuperCall, which a Prog node cannot satisfy; isSuperCall=true exists only on ParseNodeSuperCall (ptree.cpp:625)"
+        }
+      ]
+    },
+    {
+      "id": "chakracore-0111-route-0007",
+      "allocated_type": "ParseNodeReturn",
+      "source_path": "lib/Parser/Parse.h",
+      "source_line": 371,
+      "path_evidence": "results/chakracore/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "ParseNodeReturn allocation cannot reach the AsParseNodeSuperCall cast: Return nodes carry nop==knopReturn (ptlist.h:149, type-nop paired by StaticCreateNodeT at Parse.h:371), so they never enter the `case knopCall:` dispatch that guards every AsParseNodeSuperCall site, and isSuperCall is only ever true on ParseNodeSuperCall allocations (ptree.cpp:625). No code path rewrites a return node's nop to knopCall.",
+      "evidence": [
+        {
+          "kind": "source",
+          "path": "work/chakra-0096/lib/Parser/ptlist.h",
+          "line": 149,
+          "claim": "PTNODE maps knopReturn to node kind Return, so ParseNodeReturn is only created with nop==knopReturn"
+        },
+        {
+          "kind": "source",
+          "path": "work/chakra-0096/lib/Parser/Parse.h",
+          "line": 371,
+          "claim": "StaticCreateNodeT pairs the allocated type with the template nop via OpCodeTrait, so a Return node can never be allocated with nop==knopCall"
+        },
+        {
+          "kind": "source",
+          "path": "work/chakra-0096/lib/Runtime/ByteCode/ByteCodeGenerator.cpp",
+          "line": 263,
+          "claim": "AsParseNodeSuperCall is only called inside `case knopCall:` blocks guarded by isSuperCall (also ByteCodeEmitter.cpp:7374/11553, Parse.cpp:3978); a knopReturn node dispatches to the knopReturn case instead, and isSuperCall=true exists only on ParseNodeSuperCall allocations (ptree.cpp:625)"
+        }
+      ]
+    }
+  ],
+  "finished": true,
+  "candidate_label": "blocked",
+  "summary": "All 7 incompatible allocation-to-cast routes (ParseNodeUni/Bin/Tri/Name/Module/Prog/Return flowing into ParseNode::AsParseNodeSuperCall at lib/Parser/ptree.cpp:128) are blocked. Every call site of AsParseNodeSuperCall (ByteCodeGenerator.cpp:266-267, ByteCodeEmitter.cpp:7374 and 11553, Parse.cpp:3978-3979) is reached only under a `case knopCall:` dispatch guarded by an isSuperCall check, or immediately on the result of CreateSuperCallNode. isSuperCall=true is set exclusively in the ParseNodeSuperCall constructor (ptree.cpp:625). The incompatible node types cannot carry nop==knopCall: ParseNodeName's constructor hard-codes knopName (ptree.cpp:370); StaticCreateNodeT (Parse.h:371) pairs allocated type with the template nop via OpCodeTrait (ptlist.h maps knopCall to the Call kind only); and the only post-construction nop rewrites (Parse.cpp:1125, 4159, 8918, 8925, 13033) never assign knopCall. Therefore none of these allocations can reach the reinterpret_cast, and no sanitizer reproduction is warranted."
+}

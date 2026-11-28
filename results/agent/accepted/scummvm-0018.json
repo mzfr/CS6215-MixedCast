@@ -1,0 +1,61 @@
+{
+  "version": 1,
+  "candidate_id": "scummvm-0018",
+  "sink": {
+    "path": "engines/hpl1/engine/impl/MeshLoaderColladaLoader.cpp",
+    "line": 350,
+    "target_type": "TiXmlElement"
+  },
+  "routes": [
+    {
+      "id": "scummvm-0018-route-0001",
+      "allocated_type": "TiXmlText",
+      "source_path": "engines/hpl1/engine/impl/tinyXML/tinyxml.cpp",
+      "source_line": 1074,
+      "path_evidence": "results/scummvm/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "The sink cast at MeshLoaderColladaLoader.cpp:350 is InsertEndChild(TiXmlElement(name)); the argument's dynamic type is TiXmlElement, so virtual Clone() dispatches to TiXmlElement::Clone (tinyxml.cpp:655, the compatible source). The incompatible TiXmlText allocation (tinyxml.cpp:1074) only flows through CreateXMLTextChild call sites where it is cast to TiXmlText*. Virtual dispatch prevents a TiXmlText clone from ever reaching this TiXmlElement cast.",
+      "evidence": [
+        {
+          "claim": "CreateXMLChild at line 350 expands to static_cast<TiXmlElement*>(parent->InsertEndChild(TiXmlElement(name))), so the argument passed by const-ref to InsertEndChild is constructed as exactly TiXmlElement",
+          "kind": "source",
+          "line": 286,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/hpl1/engine/impl/MeshLoaderColladaLoader.cpp"
+        },
+        {
+          "claim": "InsertEndChild calls addThis.Clone() on the TiXmlElement argument and returns LinkEndChild(node); no other allocation participates",
+          "kind": "source",
+          "line": 151,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/hpl1/engine/impl/tinyXML/tinyxml.cpp"
+        },
+        {
+          "claim": "Clone() is a pure-virtual member of TiXmlNode, so the argument's dynamic type determines the clone's allocation type",
+          "kind": "source",
+          "line": 643,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/hpl1/engine/impl/tinyXML/tinyxml.h"
+        },
+        {
+          "claim": "TiXmlElement::Clone allocates a TiXmlElement (the compatible source); TiXmlText::Clone cannot be dispatched for an object whose static and dynamic type is TiXmlElement",
+          "kind": "source",
+          "line": 655,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/hpl1/engine/impl/tinyXML/tinyxml.cpp"
+        },
+        {
+          "claim": "LinkEndChild returns the same node pointer it was given (or deletes DOCUMENT nodes and returns 0), so the value reaching the cast is exactly the TiXmlElement clone",
+          "kind": "source",
+          "line": 142,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/hpl1/engine/impl/tinyXML/tinyxml.cpp"
+        },
+        {
+          "claim": "The only use of TiXmlText temporaries is CreateXMLTextChild, which casts the result to TiXmlText* (compatible), so the TiXmlText::Clone allocation never reaches a TiXmlElement cast",
+          "kind": "source",
+          "line": 288,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/hpl1/engine/impl/MeshLoaderColladaLoader.cpp"
+        }
+      ]
+    }
+  ],
+  "finished": true,
+  "candidate_label": "blocked",
+  "summary": "Candidate scummvm-0018 is a CodeQL context-insensitivity artifact. The sink is CreateXMLChild at MeshLoaderColladaLoader.cpp:350 = static_cast<TiXmlElement*>(parent->InsertEndChild(TiXmlElement(name))). Inside TiXmlNode::InsertEndChild (tinyxml.cpp:145-156) the clone is created via virtual addThis.Clone(); because the argument's dynamic type is TiXmlElement, TiXmlElement::Clone (tinyxml.cpp:655) runs and allocates a TiXmlElement, and TiXmlNode::LinkEndChild (tinyxml.cpp:120-143) returns that same node. The incompatible TiXmlText allocation in TiXmlText::Clone (tinyxml.cpp:1074) can only flow to CreateXMLTextChild call sites (MeshLoaderColladaLoader.cpp:288), which cast to TiXmlText* — a compatible cast. A TiXmlText clone therefore can never reach the TiXmlElement cast at line 350. Final label: blocked."
+}

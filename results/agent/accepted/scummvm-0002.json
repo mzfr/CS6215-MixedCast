@@ -1,0 +1,101 @@
+{
+  "version": 1,
+  "candidate_id": "scummvm-0002",
+  "sink": {
+    "path": "engines/glk/comprehend/comprehend.cpp",
+    "line": 268,
+    "target_type": "TextGridWindow"
+  },
+  "routes": [
+    {
+      "id": "scummvm-0002-route-0001",
+      "allocated_type": "BlankWindow",
+      "source_path": "engines/glk/windows.cpp",
+      "source_line": 232,
+      "path_evidence": "results/scummvm/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "The wintype argument at the sink call site is the compile-time constant wintype_TextGrid (glk_types.h: wintype_Blank=2, wintype_TextGrid=4). windowOpen (windows.cpp:120) passes it unchanged to newWindow, whose switch allocates BlankWindow only under case wintype_Blank. No code path lets a BlankWindow allocation flow to the (TextGridWindow*) cast at comprehend.cpp:268; the only other outcomes are a TextGridWindow (compatible) or nullptr (null cast, not type confusion).",
+      "evidence": [
+        {
+          "claim": "The sink's glk_window_open call passes the literal wintype_TextGrid (=4) as the wintype argument; this is the only value reachable at this call site.",
+          "kind": "source",
+          "line": 269,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/glk/comprehend/comprehend.cpp"
+        },
+        {
+          "claim": "windowOpen forwards its wintype parameter unchanged to newWindow(wintype, rock), so the dispatched allocation type is determined solely by the constant 4.",
+          "kind": "source",
+          "line": 120,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/glk/windows.cpp"
+        },
+        {
+          "claim": "newWindow allocates BlankWindow only under case wintype_Blank (=2), which cannot be reached when wintype is the constant wintype_TextGrid (=4).",
+          "kind": "source",
+          "line": 231,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/glk/windows.cpp"
+        }
+      ]
+    },
+    {
+      "id": "scummvm-0002-route-0002",
+      "allocated_type": "TextBufferWindow",
+      "source_path": "engines/glk/windows.cpp",
+      "source_line": 238,
+      "path_evidence": "results/scummvm/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "The wintype argument at the sink call site is the compile-time constant wintype_TextGrid (glk_types.h: wintype_TextBuffer=3, wintype_TextGrid=4). windowOpen (windows.cpp:120) passes it unchanged to newWindow, whose switch allocates TextBufferWindow only under case wintype_TextBuffer. No code path lets a TextBufferWindow allocation flow to the (TextGridWindow*) cast at comprehend.cpp:268; the only other outcomes are a TextGridWindow (compatible) or nullptr.",
+      "evidence": [
+        {
+          "claim": "The sink's glk_window_open call passes the literal wintype_TextGrid (=4) as the wintype argument; this is the only value reachable at this call site.",
+          "kind": "source",
+          "line": 269,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/glk/comprehend/comprehend.cpp"
+        },
+        {
+          "claim": "windowOpen forwards its wintype parameter unchanged to newWindow(wintype, rock), so the dispatched allocation type is determined solely by the constant 4.",
+          "kind": "source",
+          "line": 120,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/glk/windows.cpp"
+        },
+        {
+          "claim": "newWindow allocates TextBufferWindow only under case wintype_TextBuffer (=3), which cannot be reached when wintype is the constant wintype_TextGrid (=4).",
+          "kind": "source",
+          "line": 238,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/glk/windows.cpp"
+        }
+      ]
+    },
+    {
+      "id": "scummvm-0002-route-0003",
+      "allocated_type": "GraphicsWindow",
+      "source_path": "engines/glk/windows.cpp",
+      "source_line": 241,
+      "path_evidence": "results/scummvm/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "The wintype argument at the sink call site is the compile-time constant wintype_TextGrid (glk_types.h: wintype_TextGrid=4, wintype_Graphics=5). windowOpen (windows.cpp:120) passes it unchanged to newWindow, whose switch allocates GraphicsWindow only under case wintype_Graphics. The Comprehend showGraphics() call site (comprehend.cpp:282-289) uses wintype_Graphics, but that result is stored in _topWindow, not returned to the toggleGraphics() cast. No code path lets a GraphicsWindow allocation flow to the (TextGridWindow*) cast at comprehend.cpp:268; the only other outcomes are a TextGridWindow (compatible) or nullptr.",
+      "evidence": [
+        {
+          "claim": "The sink's glk_window_open call passes the literal wintype_TextGrid (=4) as the wintype argument; this is the only value reachable at this call site.",
+          "kind": "source",
+          "line": 269,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/glk/comprehend/comprehend.cpp"
+        },
+        {
+          "claim": "windowOpen forwards its wintype parameter unchanged to newWindow(wintype, rock), so the dispatched allocation type is determined solely by the constant 4.",
+          "kind": "source",
+          "line": 120,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/glk/windows.cpp"
+        },
+        {
+          "claim": "newWindow allocates GraphicsWindow only under case wintype_Graphics (=5), which cannot be reached when wintype is the constant wintype_TextGrid (=4).",
+          "kind": "source",
+          "line": 241,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/glk/windows.cpp"
+        }
+      ]
+    }
+  ],
+  "finished": true,
+  "candidate_label": "blocked",
+  "summary": "All three incompatible routes (BlankWindow, TextBufferWindow, GraphicsWindow allocations in Windows::newWindow) are blocked from reaching the (TextGridWindow*) cast at comprehend.cpp:268. The call site passes the compile-time constant wintype_TextGrid (=4) to glk_window_open -> Windows::windowOpen (windows.cpp:120 forwards unchanged to newWindow), whose switch (windows.cpp:227-247) can therefore only allocate TextGridWindow (the compatible case) or return nullptr (null pointer, not type confusion). No dynamic confirmation needed; no artifacts produced."
+}

@@ -1,0 +1,1315 @@
+{
+  "version": 1,
+  "candidate_id": "chakracore-0154",
+  "sink": {
+    "path": "lib/Runtime/Library/JavascriptArray.cpp",
+    "line": 558,
+    "target_type": "JavascriptNativeIntArray"
+  },
+  "routes": [
+    {
+      "id": "chakracore-0154-route-0001",
+      "allocated_type": "JavascriptArrayBuffer",
+      "source_path": "lib/Runtime/Library/ArrayBuffer.cpp",
+      "source_line": 803,
+      "path_evidence": "results/chakracore/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "A JavascriptArrayBuffer allocated at ArrayBuffer.cpp:803 has TypeIds_ArrayBuffer, which fails VarIs<JavascriptNativeArray>(pArr) at JavascriptArray.cpp:549 (Is() accepts only TypeIds_NativeIntArray/TypeIds_NativeFloatArray, JavascriptArray.cpp:13154); the cast at 558 is only reachable for objects passing that guard, and any non-IntArray native object is stopped by the noreturn AssertOrFailFast at line 557 (non-DBG expansion at Assertions.h:87, FatalInternalError is noreturn per Throw.h:22; in DBG builds it is Assert). The incompatible allocation and the cast cannot co-occur on any execution.",
+      "evidence": [
+        {
+          "claim": "The cast at line 558 is inside the else of VarIs<JavascriptNativeArray>(pArr), so it is reached only for objects with a native-array TypeId",
+          "kind": "source",
+          "line": 549,
+          "path": "sources/ChakraCore-codeql-2024/lib/Runtime/Library/JavascriptArray.cpp"
+        },
+        {
+          "claim": "VarIsImpl<JavascriptNativeArray> is JavascriptNativeArray::Is(typeId), which returns true only for TypeIds_NativeIntArray or TypeIds_NativeFloatArray, so a JavascriptArrayBuffer allocation (TypeIds_ArrayBuffer) fails this guard and never reaches the cast",
+          "kind": "source",
+          "line": 13154,
+          "path": "sources/ChakraCore-codeql-2024/lib/Runtime/Library/JavascriptArray.cpp"
+        },
+        {
+          "claim": "The else branch begins with AssertOrFailFast(VarIs<JavascriptNativeIntArray>(pArr)) executed before the cast at 558",
+          "kind": "source",
+          "line": 557,
+          "path": "sources/ChakraCore-codeql-2024/lib/Runtime/Library/JavascriptArray.cpp"
+        },
+        {
+          "claim": "In non-DBG builds AssertOrFailFast(x) expands to do { if (!(x)) { Js::Throw::FatalInternalError(); } } while (false), which aborts before the cast when the type is not JavascriptNativeIntArray",
+          "kind": "source",
+          "line": 87,
+          "path": "sources/ChakraCore-codeql-2024/lib/Common/Core/Assertions.h"
+        },
+        {
+          "claim": "Throw::FatalInternalError is declared __declspec(noreturn), so control cannot fall through from the guard into the cast",
+          "kind": "source",
+          "line": 22,
+          "path": "sources/ChakraCore-codeql-2024/lib/Common/Exceptions/Throw.h"
+        }
+      ]
+    },
+    {
+      "id": "chakracore-0154-route-0002",
+      "allocated_type": "CompoundString",
+      "source_path": "lib/Runtime/Library/CompoundString.cpp",
+      "source_line": 547,
+      "path_evidence": "results/chakracore/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "A CompoundString allocated at CompoundString.cpp:547 has TypeIds_String and fails VarIs<JavascriptNativeArray>(pArr) at JavascriptArray.cpp:549 (Is() accepts only TypeIds_NativeIntArray/TypeIds_NativeFloatArray); the cast at 558 is unreachable for it, and any non-IntArray native object is stopped by the noreturn AssertOrFailFast at 557.",
+      "evidence": [
+        {
+          "claim": "The cast at line 558 is only reachable inside the branch guarded by VarIs<JavascriptNativeArray>(pArr) at line 549",
+          "kind": "source",
+          "line": 549,
+          "path": "sources/ChakraCore-codeql-2024/lib/Runtime/Library/JavascriptArray.cpp"
+        },
+        {
+          "claim": "VarIsImpl<JavascriptNativeArray> uses JavascriptNativeArray::Is(typeId), which is true only for TypeIds_NativeIntArray or TypeIds_NativeFloatArray (line 13154), so a CompoundString fails the guard",
+          "kind": "source",
+          "line": 13154,
+          "path": "sources/ChakraCore-codeql-2024/lib/Runtime/Library/JavascriptArray.cpp"
+        },
+        {
+          "claim": "The else branch executes AssertOrFailFast(VarIs<JavascriptNativeIntArray>(pArr)) before the cast at 558",
+          "kind": "source",
+          "line": 557,
+          "path": "sources/ChakraCore-codeql-2024/lib/Runtime/Library/JavascriptArray.cpp"
+        },
+        {
+          "claim": "Non-DBG AssertOrFailFast expands to a noreturn Js::Throw::FatalInternalError() when the check fails",
+          "kind": "source",
+          "line": 87,
+          "path": "sources/ChakraCore-codeql-2024/lib/Common/Core/Assertions.h"
+        }
+      ]
+    },
+    {
+      "id": "chakracore-0154-route-0003",
+      "allocated_type": "CompoundString",
+      "source_path": "lib/Runtime/Library/CompoundString.cpp",
+      "source_line": 554,
+      "path_evidence": "results/chakracore/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "A CompoundString allocated at CompoundString.cpp:554 (NewWithBlockSize) has TypeIds_String and fails VarIs<JavascriptNativeArray>(pArr) at JavascriptArray.cpp:549; the cast at 558 is unreachable for it, and any non-IntArray native object is stopped by the noreturn AssertOrFailFast at 557.",
+      "evidence": [
+        {
+          "claim": "The cast at line 558 is only reachable inside the branch guarded by VarIs<JavascriptNativeArray>(pArr) at line 549",
+          "kind": "source",
+          "line": 549,
+          "path": "sources/ChakraCore-codeql-2024/lib/Runtime/Library/JavascriptArray.cpp"
+        },
+        {
+          "claim": "VarIsImpl<JavascriptNativeArray> uses JavascriptNativeArray::Is(typeId), which is true only for TypeIds_NativeIntArray or TypeIds_NativeFloatArray (line 13154), so a CompoundString fails the guard",
+          "kind": "source",
+          "line": 13154,
+          "path": "sources/ChakraCore-codeql-2024/lib/Runtime/Library/JavascriptArray.cpp"
+        },
+        {
+          "claim": "The else branch executes AssertOrFailFast(VarIs<JavascriptNativeIntArray>(pArr)) before the cast at 558",
+          "kind": "source",
+          "line": 557,
+          "path": "sources/ChakraCore-codeql-2024/lib/Runtime/Library/JavascriptArray.cpp"
+        },
+        {
+          "claim": "Non-DBG AssertOrFailFast expands to a noreturn Js::Throw::FatalInternalError() when the check fails",
+          "kind": "source",
+          "line": 87,
+          "path": "sources/ChakraCore-codeql-2024/lib/Common/Core/Assertions.h"
+        }
+      ]
+    },
+    {
+      "id": "chakracore-0154-route-0004",
+      "allocated_type": "JavascriptNativeFloatArray",
+      "source_path": "lib/Runtime/Library/JavascriptArray.cpp",
+      "source_line": 12111,
+      "path_evidence": "results/chakracore/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "A JavascriptNativeFloatArray allocated at JavascriptArray.cpp:12111 always satisfies VarIs<JavascriptNativeFloatArray>(pArr) at JavascriptArray.cpp:551 and is dispatched to the float-typed cast at 553; it can never reach the else branch containing the JavascriptNativeIntArray cast at 558, and if it somehow did, the noreturn AssertOrFailFast at 557 would abort first.",
+      "evidence": [
+        {
+          "claim": "When VarIs<JavascriptNativeFloatArray>(pArr) is true, execution takes the branch at line 551-554 and calls DetermineInlineHeadSegmentPointer<JavascriptNativeFloatArray> with a JavascriptNativeFloatArray* cast; the NativeIntArray cast at 558 is in the else branch and is not executed",
+          "kind": "source",
+          "line": 551,
+          "path": "sources/ChakraCore-codeql-2024/lib/Runtime/Library/JavascriptArray.cpp"
+        },
+        {
+          "claim": "VarIsImpl<JavascriptNativeFloatArray> is JavascriptNativeFloatArray::Is(typeId), true only for TypeIds_NativeFloatArray (JavascriptArray.cpp:13162-13164)",
+          "kind": "source",
+          "line": 1321,
+          "path": "sources/ChakraCore-codeql-2024/lib/Runtime/Library/JavascriptArray.h"
+        },
+        {
+          "claim": "The else branch executes AssertOrFailFast(VarIs<JavascriptNativeIntArray>(pArr)) before the cast at 558, and non-DBG AssertOrFailFast expands to a noreturn Js::Throw::FatalInternalError()",
+          "kind": "source",
+          "line": 557,
+          "path": "sources/ChakraCore-codeql-2024/lib/Runtime/Library/JavascriptArray.cpp"
+        },
+        {
+          "claim": "Non-DBG AssertOrFailFast expansion with noreturn FatalInternalError",
+          "kind": "source",
+          "line": 87,
+          "path": "sources/ChakraCore-codeql-2024/lib/Common/Core/Assertions.h"
+        }
+      ]
+    },
+    {
+      "id": "chakracore-0154-route-0005",
+      "allocated_type": "JavascriptNativeFloatArray",
+      "source_path": "lib/Runtime/Library/JavascriptArray.cpp",
+      "source_line": 12174,
+      "path_evidence": "results/chakracore/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "A JavascriptNativeFloatArray allocated at JavascriptArray.cpp:12174 always satisfies VarIs<JavascriptNativeFloatArray>(pArr) at 551 and is dispatched to the float-typed cast at 553; it can never reach the else branch with the JavascriptNativeIntArray cast at 558, and the noreturn AssertOrFailFast at 557 would abort first in any case.",
+      "evidence": [
+        {
+          "claim": "When VarIs<JavascriptNativeFloatArray>(pArr) is true, execution takes the branch at 551-554 using a JavascriptNativeFloatArray* cast; the NativeIntArray cast at 558 is in the else branch",
+          "kind": "source",
+          "line": 551,
+          "path": "sources/ChakraCore-codeql-2024/lib/Runtime/Library/JavascriptArray.cpp"
+        },
+        {
+          "claim": "VarIsImpl<JavascriptNativeFloatArray> is JavascriptNativeFloatArray::Is(typeId), true only for TypeIds_NativeFloatArray",
+          "kind": "source",
+          "line": 1322,
+          "path": "sources/ChakraCore-codeql-2024/lib/Runtime/Library/JavascriptArray.h"
+        },
+        {
+          "claim": "The else branch executes AssertOrFailFast(VarIs<JavascriptNativeIntArray>(pArr)) before the cast at 558; non-DBG expansion is a noreturn FatalInternalError",
+          "kind": "source",
+          "line": 557,
+          "path": "sources/ChakraCore-codeql-2024/lib/Runtime/Library/JavascriptArray.cpp"
+        },
+        {
+          "claim": "Non-DBG AssertOrFailFast expansion with noreturn FatalInternalError",
+          "kind": "source",
+          "line": 87,
+          "path": "sources/ChakraCore-codeql-2024/lib/Common/Core/Assertions.h"
+        }
+      ]
+    },
+    {
+      "id": "chakracore-0154-route-0006",
+      "allocated_type": "JavascriptNativeFloatArray",
+      "source_path": "lib/Runtime/Library/JavascriptArray.cpp",
+      "source_line": 12181,
+      "path_evidence": "results/chakracore/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "A JavascriptNativeFloatArray allocated at JavascriptArray.cpp:12181 always satisfies VarIs<JavascriptNativeFloatArray>(pArr) at 551 and is dispatched to the float-typed cast at 553; it can never reach the else branch with the JavascriptNativeIntArray cast at 558, and the noreturn AssertOrFailFast at 557 would abort first in any case.",
+      "evidence": [
+        {
+          "claim": "When VarIs<JavascriptNativeFloatArray>(pArr) is true, execution takes the branch at 551-554 using a JavascriptNativeFloatArray* cast; the NativeIntArray cast at 558 is in the else branch",
+          "kind": "source",
+          "line": 551,
+          "path": "sources/ChakraCore-codeql-2024/lib/Runtime/Library/JavascriptArray.cpp"
+        },
+        {
+          "claim": "VarIsImpl<JavascriptNativeFloatArray> is JavascriptNativeFloatArray::Is(typeId), true only for TypeIds_NativeFloatArray",
+          "kind": "source",
+          "line": 1322,
+          "path": "sources/ChakraCore-codeql-2024/lib/Runtime/Library/JavascriptArray.h"
+        },
+        {
+          "claim": "The else branch executes AssertOrFailFast(VarIs<JavascriptNativeIntArray>(pArr)) before the cast at 558; non-DBG expansion is a noreturn FatalInternalError",
+          "kind": "source",
+          "line": 557,
+          "path": "sources/ChakraCore-codeql-2024/lib/Runtime/Library/JavascriptArray.cpp"
+        },
+        {
+          "claim": "Non-DBG AssertOrFailFast expansion with noreturn FatalInternalError",
+          "kind": "source",
+          "line": 87,
+          "path": "sources/ChakraCore-codeql-2024/lib/Common/Core/Assertions.h"
+        }
+      ]
+    },
+    {
+      "id": "chakracore-0154-route-0007",
+      "allocated_type": "JavascriptNativeFloatArray",
+      "source_path": "lib/Runtime/Library/JavascriptArray.cpp",
+      "source_line": 12185,
+      "path_evidence": "results/chakracore/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "A JavascriptNativeFloatArray allocated at JavascriptArray.cpp:12185 always satisfies VarIs<JavascriptNativeFloatArray>(pArr) at 551 and is dispatched to the float-typed cast at 553; it can never reach the else branch with the JavascriptNativeIntArray cast at 558, and the noreturn AssertOrFailFast at 557 would abort first in any case.",
+      "evidence": [
+        {
+          "claim": "When VarIs<JavascriptNativeFloatArray>(pArr) is true, execution takes the branch at 551-554 using a JavascriptNativeFloatArray* cast; the NativeIntArray cast at 558 is in the else branch",
+          "kind": "source",
+          "line": 551,
+          "path": "sources/ChakraCore-codeql-2024/lib/Runtime/Library/JavascriptArray.cpp"
+        },
+        {
+          "claim": "VarIsImpl<JavascriptNativeFloatArray> is JavascriptNativeFloatArray::Is(typeId), true only for TypeIds_NativeFloatArray",
+          "kind": "source",
+          "line": 1322,
+          "path": "sources/ChakraCore-codeql-2024/lib/Runtime/Library/JavascriptArray.h"
+        },
+        {
+          "claim": "The else branch executes AssertOrFailFast(VarIs<JavascriptNativeIntArray>(pArr)) before the cast at 558; non-DBG expansion is a noreturn FatalInternalError",
+          "kind": "source",
+          "line": 557,
+          "path": "sources/ChakraCore-codeql-2024/lib/Runtime/Library/JavascriptArray.cpp"
+        },
+        {
+          "claim": "Non-DBG AssertOrFailFast expansion with noreturn FatalInternalError",
+          "kind": "source",
+          "line": 87,
+          "path": "sources/ChakraCore-codeql-2024/lib/Common/Core/Assertions.h"
+        }
+      ]
+    },
+    {
+      "id": "chakracore-0154-route-0008",
+      "allocated_type": "JavascriptNativeFloatArray",
+      "source_path": "lib/Runtime/Library/JavascriptArray.inl",
+      "source_line": 197,
+      "path_evidence": "results/chakracore/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "A JavascriptNativeFloatArray allocated at JavascriptArray.inl:197 (New_with allocation site templated on className) always satisfies VarIs<JavascriptNativeFloatArray>(pArr) at JavascriptArray.cpp:551 and is dispatched to the float-typed cast at 553; it can never reach the else branch with the JavascriptNativeIntArray cast at 558, and the noreturn AssertOrFailFast at 557 would abort first in any case.",
+      "evidence": [
+        {
+          "claim": "When VarIs<JavascriptNativeFloatArray>(pArr) is true, execution takes the branch at 551-554 using a JavascriptNativeFloatArray* cast; the NativeIntArray cast at 558 is in the else branch",
+          "kind": "source",
+          "line": 551,
+          "path": "sources/ChakraCore-codeql-2024/lib/Runtime/Library/JavascriptArray.cpp"
+        },
+        {
+          "claim": "VarIsImpl<JavascriptNativeFloatArray> is JavascriptNativeFloatArray::Is(typeId), true only for TypeIds_NativeFloatArray",
+          "kind": "source",
+          "line": 1322,
+          "path": "sources/ChakraCore-codeql-2024/lib/Runtime/Library/JavascriptArray.h"
+        },
+        {
+          "claim": "The else branch executes AssertOrFailFast(VarIs<JavascriptNativeIntArray>(pArr)) before the cast at 558; non-DBG expansion is a noreturn FatalInternalError",
+          "kind": "source",
+          "line": 557,
+          "path": "sources/ChakraCore-codeql-2024/lib/Runtime/Library/JavascriptArray.cpp"
+        },
+        {
+          "claim": "Non-DBG AssertOrFailFast expansion with noreturn FatalInternalError",
+          "kind": "source",
+          "line": 87,
+          "path": "sources/ChakraCore-codeql-2024/lib/Common/Core/Assertions.h"
+        }
+      ]
+    },
+    {
+      "id": "chakracore-0154-route-0009",
+      "allocated_type": "JavascriptNativeFloatArray",
+      "source_path": "lib/Runtime/Library/JavascriptArray.inl",
+      "source_line": 206,
+      "path_evidence": "results/chakracore/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "A JavascriptNativeFloatArray allocated at JavascriptArray.inl:206 always satisfies VarIs<JavascriptNativeFloatArray>(pArr) at JavascriptArray.cpp:551 and is dispatched to the float-typed cast at 553; it can never reach the else branch with the JavascriptNativeIntArray cast at 558, and the noreturn AssertOrFailFast at 557 would abort first in any case.",
+      "evidence": [
+        {
+          "claim": "When VarIs<JavascriptNativeFloatArray>(pArr) is true, execution takes the branch at 551-554 using a JavascriptNativeFloatArray* cast; the NativeIntArray cast at 558 is in the else branch",
+          "kind": "source",
+          "line": 551,
+          "path": "sources/ChakraCore-codeql-2024/lib/Runtime/Library/JavascriptArray.cpp"
+        },
+        {
+          "claim": "VarIsImpl<JavascriptNativeFloatArray> is JavascriptNativeFloatArray::Is(typeId), true only for TypeIds_NativeFloatArray",
+          "kind": "source",
+          "line": 1322,
+          "path": "sources/ChakraCore-codeql-2024/lib/Runtime/Library/JavascriptArray.h"
+        },
+        {
+          "claim": "The else branch executes AssertOrFailFast(VarIs<JavascriptNativeIntArray>(pArr)) before the cast at 558; non-DBG expansion is a noreturn FatalInternalError",
+          "kind": "source",
+          "line": 557,
+          "path": "sources/ChakraCore-codeql-2024/lib/Runtime/Library/JavascriptArray.cpp"
+        },
+        {
+          "claim": "Non-DBG AssertOrFailFast expansion with noreturn FatalInternalError",
+          "kind": "source",
+          "line": 87,
+          "path": "sources/ChakraCore-codeql-2024/lib/Common/Core/Assertions.h"
+        }
+      ]
+    },
+    {
+      "id": "chakracore-0154-route-0010",
+      "allocated_type": "JavascriptNativeFloatArray",
+      "source_path": "lib/Runtime/Library/JavascriptArray.inl",
+      "source_line": 250,
+      "path_evidence": "results/chakracore/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "A JavascriptNativeFloatArray allocated at JavascriptArray.inl:250 (array-literal New path) always satisfies VarIs<JavascriptNativeFloatArray>(pArr) at JavascriptArray.cpp:551 and is dispatched to the float-typed cast at 553; it can never reach the else branch with the JavascriptNativeIntArray cast at 558, and the noreturn AssertOrFailFast at 557 would abort first in any case.",
+      "evidence": [
+        {
+          "claim": "When VarIs<JavascriptNativeFloatArray>(pArr) is true, execution takes the branch at 551-554 using a JavascriptNativeFloatArray* cast; the NativeIntArray cast at 558 is in the else branch",
+          "kind": "source",
+          "line": 551,
+          "path": "sources/ChakraCore-codeql-2024/lib/Runtime/Library/JavascriptArray.cpp"
+        },
+        {
+          "claim": "VarIsImpl<JavascriptNativeFloatArray> is JavascriptNativeFloatArray::Is(typeId), true only for TypeIds_NativeFloatArray",
+          "kind": "source",
+          "line": 1322,
+          "path": "sources/ChakraCore-codeql-2024/lib/Runtime/Library/JavascriptArray.h"
+        },
+        {
+          "claim": "The else branch executes AssertOrFailFast(VarIs<JavascriptNativeIntArray>(pArr)) before the cast at 558; non-DBG expansion is a noreturn FatalInternalError",
+          "kind": "source",
+          "line": 557,
+          "path": "sources/ChakraCore-codeql-2024/lib/Runtime/Library/JavascriptArray.cpp"
+        },
+        {
+          "claim": "Non-DBG AssertOrFailFast expansion with noreturn FatalInternalError",
+          "kind": "source",
+          "line": 87,
+          "path": "sources/ChakraCore-codeql-2024/lib/Common/Core/Assertions.h"
+        }
+      ]
+    },
+    {
+      "id": "chakracore-0154-route-0011",
+      "allocated_type": "JavascriptNativeFloatArray",
+      "source_path": "lib/Runtime/Library/JavascriptArray.inl",
+      "source_line": 272,
+      "path_evidence": "results/chakracore/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "A JavascriptNativeFloatArray allocated at JavascriptArray.inl:272 (literal head segment path) always satisfies VarIs<JavascriptNativeFloatArray>(pArr) at JavascriptArray.cpp:551 and is dispatched to the float-typed cast at 553; it can never reach the else branch with the JavascriptNativeIntArray cast at 558, and the noreturn AssertOrFailFast at 557 would abort first in any case.",
+      "evidence": [
+        {
+          "claim": "When VarIs<JavascriptNativeFloatArray>(pArr) is true, execution takes the branch at 551-554 using a JavascriptNativeFloatArray* cast; the NativeIntArray cast at 558 is in the else branch",
+          "kind": "source",
+          "line": 551,
+          "path": "sources/ChakraCore-codeql-2024/lib/Runtime/Library/JavascriptArray.cpp"
+        },
+        {
+          "claim": "VarIsImpl<JavascriptNativeFloatArray> is JavascriptNativeFloatArray::Is(typeId), true only for TypeIds_NativeFloatArray",
+          "kind": "source",
+          "line": 1322,
+          "path": "sources/ChakraCore-codeql-2024/lib/Runtime/Library/JavascriptArray.h"
+        },
+        {
+          "claim": "The else branch executes AssertOrFailFast(VarIs<JavascriptNativeIntArray>(pArr)) before the cast at 558; non-DBG expansion is a noreturn FatalInternalError",
+          "kind": "source",
+          "line": 557,
+          "path": "sources/ChakraCore-codeql-2024/lib/Runtime/Library/JavascriptArray.cpp"
+        },
+        {
+          "claim": "Non-DBG AssertOrFailFast expansion with noreturn FatalInternalError",
+          "kind": "source",
+          "line": 87,
+          "path": "sources/ChakraCore-codeql-2024/lib/Common/Core/Assertions.h"
+        }
+      ]
+    },
+    {
+      "id": "chakracore-0154-route-0012",
+      "allocated_type": "HeapArgumentsObject",
+      "source_path": "lib/Runtime/Library/JavascriptLibrary.cpp",
+      "source_line": 5916,
+      "path_evidence": "results/chakracore/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "A HeapArgumentsObject allocated at JavascriptLibrary.cpp:5916 has TypeIds_Arguments and fails VarIs<JavascriptNativeArray>(pArr) at JavascriptArray.cpp:549; the cast at 558 is unreachable for it, and any non-IntArray native object is stopped by the noreturn AssertOrFailFast at 557.",
+      "evidence": [
+        {
+          "claim": "The cast at line 558 is only reachable inside the branch guarded by VarIs<JavascriptNativeArray>(pArr) at line 549",
+          "kind": "source",
+          "line": 549,
+          "path": "sources/ChakraCore-codeql-2024/lib/Runtime/Library/JavascriptArray.cpp"
+        },
+        {
+          "claim": "VarIsImpl<JavascriptNativeArray> uses JavascriptNativeArray::Is(typeId), true only for TypeIds_NativeIntArray or TypeIds_NativeFloatArray (JavascriptArray.cpp:13152-13155), so a HeapArgumentsObject with TypeIds_Arguments fails the guard",
+          "kind": "source",
+          "line": 13154,
+          "path": "sources/ChakraCore-codeql-2024/lib/Runtime/Library/JavascriptArray.cpp"
+        },
+        {
+          "claim": "The else branch executes AssertOrFailFast(VarIs<JavascriptNativeIntArray>(pArr)) before the cast at 558; non-DBG expansion is a noreturn FatalInternalError",
+          "kind": "source",
+          "line": 557,
+          "path": "sources/ChakraCore-codeql-2024/lib/Runtime/Library/JavascriptArray.cpp"
+        },
+        {
+          "claim": "Non-DBG AssertOrFailFast expansion with noreturn FatalInternalError",
+          "kind": "source",
+          "line": 87,
+          "path": "sources/ChakraCore-codeql-2024/lib/Common/Core/Assertions.h"
+        }
+      ]
+    },
+    {
+      "id": "chakracore-0154-route-0013",
+      "allocated_type": "DataView",
+      "source_path": "lib/Runtime/Library/JavascriptLibrary.cpp",
+      "source_line": 6124,
+      "path_evidence": "results/chakracore/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "A DataView allocated at JavascriptLibrary.cpp:6124 has TypeIds_DataView and fails VarIs<JavascriptNativeArray>(pArr) at JavascriptArray.cpp:549; the cast at 558 is unreachable for it, and any non-IntArray native object is stopped by the noreturn AssertOrFailFast at 557.",
+      "evidence": [
+        {
+          "claim": "The cast at line 558 is only reachable inside the branch guarded by VarIs<JavascriptNativeArray>(pArr) at line 549",
+          "kind": "source",
+          "line": 549,
+          "path": "sources/ChakraCore-codeql-2024/lib/Runtime/Library/JavascriptArray.cpp"
+        },
+        {
+          "claim": "VarIsImpl<JavascriptNativeArray> uses JavascriptNativeArray::Is(typeId), true only for TypeIds_NativeIntArray or TypeIds_NativeFloatArray (JavascriptArray.cpp:13152-13155), so a DataView with TypeIds_DataView fails the guard",
+          "kind": "source",
+          "line": 13154,
+          "path": "sources/ChakraCore-codeql-2024/lib/Runtime/Library/JavascriptArray.cpp"
+        },
+        {
+          "claim": "The else branch executes AssertOrFailFast(VarIs<JavascriptNativeIntArray>(pArr)) before the cast at 558; non-DBG expansion is a noreturn FatalInternalError",
+          "kind": "source",
+          "line": 557,
+          "path": "sources/ChakraCore-codeql-2024/lib/Runtime/Library/JavascriptArray.cpp"
+        },
+        {
+          "claim": "Non-DBG AssertOrFailFast expansion with noreturn FatalInternalError",
+          "kind": "source",
+          "line": 87,
+          "path": "sources/ChakraCore-codeql-2024/lib/Common/Core/Assertions.h"
+        }
+      ]
+    },
+    {
+      "id": "chakracore-0154-route-0014",
+      "allocated_type": "JavascriptDate",
+      "source_path": "lib/Runtime/Library/JavascriptLibrary.cpp",
+      "source_line": 6145,
+      "path_evidence": "results/chakracore/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "A JavascriptDate allocated at JavascriptLibrary.cpp:6145 has TypeIds_Date and fails VarIs<JavascriptNativeArray>(pArr) at JavascriptArray.cpp:549; the cast at 558 is unreachable for it, and any non-IntArray native object is stopped by the noreturn AssertOrFailFast at 557.",
+      "evidence": [
+        {
+          "claim": "The cast at line 558 is only reachable inside the branch guarded by VarIs<JavascriptNativeArray>(pArr) at line 549",
+          "kind": "source",
+          "line": 549,
+          "path": "sources/ChakraCore-codeql-2024/lib/Runtime/Library/JavascriptArray.cpp"
+        },
+        {
+          "claim": "VarIsImpl<JavascriptNativeArray> uses JavascriptNativeArray::Is(typeId), true only for TypeIds_NativeIntArray or TypeIds_NativeFloatArray (JavascriptArray.cpp:13152-13155), so a JavascriptDate with TypeIds_Date fails the guard",
+          "kind": "source",
+          "line": 13154,
+          "path": "sources/ChakraCore-codeql-2024/lib/Runtime/Library/JavascriptArray.cpp"
+        },
+        {
+          "claim": "The else branch executes AssertOrFailFast(VarIs<JavascriptNativeIntArray>(pArr)) before the cast at 558; non-DBG expansion is a noreturn FatalInternalError",
+          "kind": "source",
+          "line": 557,
+          "path": "sources/ChakraCore-codeql-2024/lib/Runtime/Library/JavascriptArray.cpp"
+        },
+        {
+          "claim": "Non-DBG AssertOrFailFast expansion with noreturn FatalInternalError",
+          "kind": "source",
+          "line": 87,
+          "path": "sources/ChakraCore-codeql-2024/lib/Common/Core/Assertions.h"
+        }
+      ]
+    },
+    {
+      "id": "chakracore-0154-route-0015",
+      "allocated_type": "JavascriptMap",
+      "source_path": "lib/Runtime/Library/JavascriptLibrary.cpp",
+      "source_line": 6158,
+      "path_evidence": "results/chakracore/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "A JavascriptMap allocated at JavascriptLibrary.cpp:6158 has TypeIds_Map and fails VarIs<JavascriptNativeArray>(pArr) at JavascriptArray.cpp:549; the cast at 558 is unreachable for it, and any non-IntArray native object is stopped by the noreturn AssertOrFailFast at 557.",
+      "evidence": [
+        {
+          "claim": "The cast at line 558 is only reachable inside the branch guarded by VarIs<JavascriptNativeArray>(pArr) at line 549",
+          "kind": "source",
+          "line": 549,
+          "path": "sources/ChakraCore-codeql-2024/lib/Runtime/Library/JavascriptArray.cpp"
+        },
+        {
+          "claim": "VarIsImpl<JavascriptNativeArray> uses JavascriptNativeArray::Is(typeId), true only for TypeIds_NativeIntArray or TypeIds_NativeFloatArray (JavascriptArray.cpp:13152-13155), so a JavascriptMap with TypeIds_Map fails the guard",
+          "kind": "source",
+          "line": 13154,
+          "path": "sources/ChakraCore-codeql-2024/lib/Runtime/Library/JavascriptArray.cpp"
+        },
+        {
+          "claim": "The else branch executes AssertOrFailFast(VarIs<JavascriptNativeIntArray>(pArr)) before the cast at 558; non-DBG expansion is a noreturn FatalInternalError",
+          "kind": "source",
+          "line": 557,
+          "path": "sources/ChakraCore-codeql-2024/lib/Runtime/Library/JavascriptArray.cpp"
+        },
+        {
+          "claim": "Non-DBG AssertOrFailFast expansion with noreturn FatalInternalError",
+          "kind": "source",
+          "line": 87,
+          "path": "sources/ChakraCore-codeql-2024/lib/Common/Core/Assertions.h"
+        }
+      ]
+    },
+    {
+      "id": "chakracore-0154-route-0016",
+      "allocated_type": "JavascriptSet",
+      "source_path": "lib/Runtime/Library/JavascriptLibrary.cpp",
+      "source_line": 6164,
+      "path_evidence": "results/chakracore/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "A JavascriptSet allocated at JavascriptLibrary.cpp:6164 has TypeIds_Set and fails VarIs<JavascriptNativeArray>(pArr) at JavascriptArray.cpp:549; the cast at 558 is unreachable for it, and any non-IntArray native object is stopped by the noreturn AssertOrFailFast at 557.",
+      "evidence": [
+        {
+          "claim": "The cast at line 558 is only reachable inside the branch guarded by VarIs<JavascriptNativeArray>(pArr) at line 549",
+          "kind": "source",
+          "line": 549,
+          "path": "sources/ChakraCore-codeql-2024/lib/Runtime/Library/JavascriptArray.cpp"
+        },
+        {
+          "claim": "VarIsImpl<JavascriptNativeArray> uses JavascriptNativeArray::Is(typeId), true only for TypeIds_NativeIntArray or TypeIds_NativeFloatArray (JavascriptArray.cpp:13152-13155), so a JavascriptSet with TypeIds_Set fails the guard",
+          "kind": "source",
+          "line": 13154,
+          "path": "sources/ChakraCore-codeql-2024/lib/Runtime/Library/JavascriptArray.cpp"
+        },
+        {
+          "claim": "The else branch executes AssertOrFailFast(VarIs<JavascriptNativeIntArray>(pArr)) before the cast at 558; non-DBG expansion is a noreturn FatalInternalError",
+          "kind": "source",
+          "line": 557,
+          "path": "sources/ChakraCore-codeql-2024/lib/Runtime/Library/JavascriptArray.cpp"
+        },
+        {
+          "claim": "Non-DBG AssertOrFailFast expansion with noreturn FatalInternalError",
+          "kind": "source",
+          "line": 87,
+          "path": "sources/ChakraCore-codeql-2024/lib/Common/Core/Assertions.h"
+        }
+      ]
+    },
+    {
+      "id": "chakracore-0154-route-0017",
+      "allocated_type": "JavascriptError",
+      "source_path": "lib/Runtime/Library/JavascriptLibrary.cpp",
+      "source_line": 6239,
+      "path_evidence": "results/chakracore/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "A JavascriptError allocated at JavascriptLibrary.cpp:6239 (ErrorTypeGuard/CreateError) has TypeIds_Error and fails VarIs<JavascriptNativeArray>(pArr) at JavascriptArray.cpp:549; the cast at 558 is unreachable for it, and any non-IntArray native object is stopped by the noreturn AssertOrFailFast at 557.",
+      "evidence": [
+        {
+          "claim": "The cast at line 558 is only reachable inside the branch guarded by VarIs<JavascriptNativeArray>(pArr) at line 549",
+          "kind": "source",
+          "line": 549,
+          "path": "sources/ChakraCore-codeql-2024/lib/Runtime/Library/JavascriptArray.cpp"
+        },
+        {
+          "claim": "VarIsImpl<JavascriptNativeArray> uses JavascriptNativeArray::Is(typeId), true only for TypeIds_NativeIntArray or TypeIds_NativeFloatArray (JavascriptArray.cpp:13152-13155), so a JavascriptError with TypeIds_Error fails the guard",
+          "kind": "source",
+          "line": 13154,
+          "path": "sources/ChakraCore-codeql-2024/lib/Runtime/Library/JavascriptArray.cpp"
+        },
+        {
+          "claim": "The else branch executes AssertOrFailFast(VarIs<JavascriptNativeIntArray>(pArr)) before the cast at 558; non-DBG expansion is a noreturn FatalInternalError",
+          "kind": "source",
+          "line": 557,
+          "path": "sources/ChakraCore-codeql-2024/lib/Runtime/Library/JavascriptArray.cpp"
+        },
+        {
+          "claim": "Non-DBG AssertOrFailFast expansion with noreturn FatalInternalError",
+          "kind": "source",
+          "line": 87,
+          "path": "sources/ChakraCore-codeql-2024/lib/Common/Core/Assertions.h"
+        }
+      ]
+    },
+    {
+      "id": "chakracore-0154-route-0018",
+      "allocated_type": "JavascriptError",
+      "source_path": "lib/Runtime/Library/JavascriptLibrary.cpp",
+      "source_line": 6328,
+      "path_evidence": "results/chakracore/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "The JavascriptError allocation at JavascriptLibrary.cpp:6328 has an Error TypeId and fails VarIs<JavascriptNativeArray>(pArr) at JavascriptArray.cpp:549; the cast at 558 is unreachable for it, and any non-IntArray native object is stopped by the noreturn AssertOrFailFast at 557.",
+      "evidence": [
+        {
+          "claim": "The cast at line 558 is only reachable inside the branch guarded by VarIs<JavascriptNativeArray>(pArr) at line 549",
+          "kind": "source",
+          "line": 549,
+          "path": "sources/ChakraCore-codeql-2024/lib/Runtime/Library/JavascriptArray.cpp"
+        },
+        {
+          "claim": "VarIsImpl<JavascriptNativeArray> uses JavascriptNativeArray::Is(typeId), true only for TypeIds_NativeIntArray or TypeIds_NativeFloatArray (JavascriptArray.cpp:13152-13155), so a JavascriptError with an Error TypeId fails the guard",
+          "kind": "source",
+          "line": 13154,
+          "path": "sources/ChakraCore-codeql-2024/lib/Runtime/Library/JavascriptArray.cpp"
+        },
+        {
+          "claim": "The else branch executes AssertOrFailFast(VarIs<JavascriptNativeIntArray>(pArr)) before the cast at 558; non-DBG expansion is a noreturn FatalInternalError",
+          "kind": "source",
+          "line": 557,
+          "path": "sources/ChakraCore-codeql-2024/lib/Runtime/Library/JavascriptArray.cpp"
+        },
+        {
+          "claim": "Non-DBG AssertOrFailFast expansion with noreturn FatalInternalError",
+          "kind": "source",
+          "line": 87,
+          "path": "sources/ChakraCore-codeql-2024/lib/Common/Core/Assertions.h"
+        }
+      ]
+    },
+    {
+      "id": "chakracore-0154-route-0019",
+      "allocated_type": "JavascriptError",
+      "source_path": "lib/Runtime/Library/JavascriptLibrary.cpp",
+      "source_line": 6329,
+      "path_evidence": "results/chakracore/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "The JavascriptError allocation at JavascriptLibrary.cpp:6329 has an Error TypeId and fails VarIs<JavascriptNativeArray>(pArr) at JavascriptArray.cpp:549; the cast at 558 is unreachable for it, and any non-IntArray native object is stopped by the noreturn AssertOrFailFast at 557.",
+      "evidence": [
+        {
+          "claim": "The cast at line 558 is only reachable inside the branch guarded by VarIs<JavascriptNativeArray>(pArr) at line 549",
+          "kind": "source",
+          "line": 549,
+          "path": "sources/ChakraCore-codeql-2024/lib/Runtime/Library/JavascriptArray.cpp"
+        },
+        {
+          "claim": "VarIsImpl<JavascriptNativeArray> uses JavascriptNativeArray::Is(typeId), true only for TypeIds_NativeIntArray or TypeIds_NativeFloatArray (JavascriptArray.cpp:13152-13155), so a JavascriptError with an Error TypeId fails the guard",
+          "kind": "source",
+          "line": 13154,
+          "path": "sources/ChakraCore-codeql-2024/lib/Runtime/Library/JavascriptArray.cpp"
+        },
+        {
+          "claim": "The else branch executes AssertOrFailFast(VarIs<JavascriptNativeIntArray>(pArr)) before the cast at 558; non-DBG expansion is a noreturn FatalInternalError",
+          "kind": "source",
+          "line": 557,
+          "path": "sources/ChakraCore-codeql-2024/lib/Runtime/Library/JavascriptArray.cpp"
+        },
+        {
+          "claim": "Non-DBG AssertOrFailFast expansion with noreturn FatalInternalError",
+          "kind": "source",
+          "line": 87,
+          "path": "sources/ChakraCore-codeql-2024/lib/Common/Core/Assertions.h"
+        }
+      ]
+    },
+    {
+      "id": "chakracore-0154-route-0020",
+      "allocated_type": "JavascriptError",
+      "source_path": "lib/Runtime/Library/JavascriptLibrary.cpp",
+      "source_line": 6330,
+      "path_evidence": "results/chakracore/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "The JavascriptError allocation at JavascriptLibrary.cpp:6330 has an Error TypeId and fails VarIs<JavascriptNativeArray>(pArr) at JavascriptArray.cpp:549; the cast at 558 is unreachable for it, and any non-IntArray native object is stopped by the noreturn AssertOrFailFast at 557.",
+      "evidence": [
+        {
+          "claim": "The cast at line 558 is only reachable inside the branch guarded by VarIs<JavascriptNativeArray>(pArr) at line 549",
+          "kind": "source",
+          "line": 549,
+          "path": "sources/ChakraCore-codeql-2024/lib/Runtime/Library/JavascriptArray.cpp"
+        },
+        {
+          "claim": "VarIsImpl<JavascriptNativeArray> uses JavascriptNativeArray::Is(typeId), true only for TypeIds_NativeIntArray or TypeIds_NativeFloatArray (JavascriptArray.cpp:13152-13155), so a JavascriptError with an Error TypeId fails the guard",
+          "kind": "source",
+          "line": 13154,
+          "path": "sources/ChakraCore-codeql-2024/lib/Runtime/Library/JavascriptArray.cpp"
+        },
+        {
+          "claim": "The else branch executes AssertOrFailFast(VarIs<JavascriptNativeIntArray>(pArr)) before the cast at 558; non-DBG expansion is a noreturn FatalInternalError",
+          "kind": "source",
+          "line": 557,
+          "path": "sources/ChakraCore-codeql-2024/lib/Runtime/Library/JavascriptArray.cpp"
+        },
+        {
+          "claim": "Non-DBG AssertOrFailFast expansion with noreturn FatalInternalError",
+          "kind": "source",
+          "line": 87,
+          "path": "sources/ChakraCore-codeql-2024/lib/Common/Core/Assertions.h"
+        }
+      ]
+    },
+    {
+      "id": "chakracore-0154-route-0021",
+      "allocated_type": "JavascriptError",
+      "source_path": "lib/Runtime/Library/JavascriptLibrary.cpp",
+      "source_line": 6331,
+      "path_evidence": "results/chakracore/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "The JavascriptError allocation at JavascriptLibrary.cpp:6331 has an Error TypeId and fails VarIs<JavascriptNativeArray>(pArr) at JavascriptArray.cpp:549; the cast at 558 is unreachable for it, and any non-IntArray native object is stopped by the noreturn AssertOrFailFast at 557.",
+      "evidence": [
+        {
+          "claim": "The cast at line 558 is only reachable inside the branch guarded by VarIs<JavascriptNativeArray>(pArr) at line 549",
+          "kind": "source",
+          "line": 549,
+          "path": "sources/ChakraCore-codeql-2024/lib/Runtime/Library/JavascriptArray.cpp"
+        },
+        {
+          "claim": "VarIsImpl<JavascriptNativeArray> uses JavascriptNativeArray::Is(typeId), true only for TypeIds_NativeIntArray or TypeIds_NativeFloatArray (JavascriptArray.cpp:13152-13155), so a JavascriptError with an Error TypeId fails the guard",
+          "kind": "source",
+          "line": 13154,
+          "path": "sources/ChakraCore-codeql-2024/lib/Runtime/Library/JavascriptArray.cpp"
+        },
+        {
+          "claim": "The else branch executes AssertOrFailFast(VarIs<JavascriptNativeIntArray>(pArr)) before the cast at 558; non-DBG expansion is a noreturn FatalInternalError",
+          "kind": "source",
+          "line": 557,
+          "path": "sources/ChakraCore-codeql-2024/lib/Runtime/Library/JavascriptArray.cpp"
+        },
+        {
+          "claim": "Non-DBG AssertOrFailFast expansion with noreturn FatalInternalError",
+          "kind": "source",
+          "line": 87,
+          "path": "sources/ChakraCore-codeql-2024/lib/Common/Core/Assertions.h"
+        }
+      ]
+    },
+    {
+      "id": "chakracore-0154-route-0022",
+      "allocated_type": "JavascriptError",
+      "source_path": "lib/Runtime/Library/JavascriptLibrary.cpp",
+      "source_line": 6332,
+      "path_evidence": "results/chakracore/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "The JavascriptError allocation at JavascriptLibrary.cpp:6332 has an Error TypeId and fails VarIs<JavascriptNativeArray>(pArr) at JavascriptArray.cpp:549; the cast at 558 is unreachable for it, and any non-IntArray native object is stopped by the noreturn AssertOrFailFast at 557.",
+      "evidence": [
+        {
+          "claim": "The cast at line 558 is only reachable inside the branch guarded by VarIs<JavascriptNativeArray>(pArr) at line 549",
+          "kind": "source",
+          "line": 549,
+          "path": "sources/ChakraCore-codeql-2024/lib/Runtime/Library/JavascriptArray.cpp"
+        },
+        {
+          "claim": "VarIsImpl<JavascriptNativeArray> uses JavascriptNativeArray::Is(typeId), true only for TypeIds_NativeIntArray or TypeIds_NativeFloatArray (JavascriptArray.cpp:13152-13155), so a JavascriptError with an Error TypeId fails the guard",
+          "kind": "source",
+          "line": 13154,
+          "path": "sources/ChakraCore-codeql-2024/lib/Runtime/Library/JavascriptArray.cpp"
+        },
+        {
+          "claim": "The else branch executes AssertOrFailFast(VarIs<JavascriptNativeIntArray>(pArr)) before the cast at 558; non-DBG expansion is a noreturn FatalInternalError",
+          "kind": "source",
+          "line": 557,
+          "path": "sources/ChakraCore-codeql-2024/lib/Runtime/Library/JavascriptArray.cpp"
+        },
+        {
+          "claim": "Non-DBG AssertOrFailFast expansion with noreturn FatalInternalError",
+          "kind": "source",
+          "line": 87,
+          "path": "sources/ChakraCore-codeql-2024/lib/Common/Core/Assertions.h"
+        }
+      ]
+    },
+    {
+      "id": "chakracore-0154-route-0023",
+      "allocated_type": "JavascriptError",
+      "source_path": "lib/Runtime/Library/JavascriptLibrary.cpp",
+      "source_line": 6333,
+      "path_evidence": "results/chakracore/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "The JavascriptError allocation at JavascriptLibrary.cpp:6333 has an Error TypeId and fails VarIs<JavascriptNativeArray>(pArr) at JavascriptArray.cpp:549; the cast at 558 is unreachable for it, and any non-IntArray native object is stopped by the noreturn AssertOrFailFast at 557.",
+      "evidence": [
+        {
+          "claim": "The cast at line 558 is only reachable inside the branch guarded by VarIs<JavascriptNativeArray>(pArr) at line 549",
+          "kind": "source",
+          "line": 549,
+          "path": "sources/ChakraCore-codeql-2024/lib/Runtime/Library/JavascriptArray.cpp"
+        },
+        {
+          "claim": "VarIsImpl<JavascriptNativeArray> uses JavascriptNativeArray::Is(typeId), true only for TypeIds_NativeIntArray or TypeIds_NativeFloatArray (JavascriptArray.cpp:13152-13155), so a JavascriptError with an Error TypeId fails the guard",
+          "kind": "source",
+          "line": 13154,
+          "path": "sources/ChakraCore-codeql-2024/lib/Runtime/Library/JavascriptArray.cpp"
+        },
+        {
+          "claim": "The else branch executes AssertOrFailFast(VarIs<JavascriptNativeIntArray>(pArr)) before the cast at 558; non-DBG expansion is a noreturn FatalInternalError",
+          "kind": "source",
+          "line": 557,
+          "path": "sources/ChakraCore-codeql-2024/lib/Runtime/Library/JavascriptArray.cpp"
+        },
+        {
+          "claim": "Non-DBG AssertOrFailFast expansion with noreturn FatalInternalError",
+          "kind": "source",
+          "line": 87,
+          "path": "sources/ChakraCore-codeql-2024/lib/Common/Core/Assertions.h"
+        }
+      ]
+    },
+    {
+      "id": "chakracore-0154-route-0024",
+      "allocated_type": "JavascriptError",
+      "source_path": "lib/Runtime/Library/JavascriptLibrary.cpp",
+      "source_line": 6334,
+      "path_evidence": "results/chakracore/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "The JavascriptError allocation at JavascriptLibrary.cpp:6334 has an Error TypeId and fails VarIs<JavascriptNativeArray>(pArr) at JavascriptArray.cpp:549; the cast at 558 is unreachable for it, and any non-IntArray native object is stopped by the noreturn AssertOrFailFast at 557.",
+      "evidence": [
+        {
+          "claim": "The cast at line 558 is only reachable inside the branch guarded by VarIs<JavascriptNativeArray>(pArr) at line 549",
+          "kind": "source",
+          "line": 549,
+          "path": "sources/ChakraCore-codeql-2024/lib/Runtime/Library/JavascriptArray.cpp"
+        },
+        {
+          "claim": "VarIsImpl<JavascriptNativeArray> uses JavascriptNativeArray::Is(typeId), true only for TypeIds_NativeIntArray or TypeIds_NativeFloatArray (JavascriptArray.cpp:13152-13155), so a JavascriptError with an Error TypeId fails the guard",
+          "kind": "source",
+          "line": 13154,
+          "path": "sources/ChakraCore-codeql-2024/lib/Runtime/Library/JavascriptArray.cpp"
+        },
+        {
+          "claim": "The else branch executes AssertOrFailFast(VarIs<JavascriptNativeIntArray>(pArr)) before the cast at 558; non-DBG expansion is a noreturn FatalInternalError",
+          "kind": "source",
+          "line": 557,
+          "path": "sources/ChakraCore-codeql-2024/lib/Runtime/Library/JavascriptArray.cpp"
+        },
+        {
+          "claim": "Non-DBG AssertOrFailFast expansion with noreturn FatalInternalError",
+          "kind": "source",
+          "line": 87,
+          "path": "sources/ChakraCore-codeql-2024/lib/Common/Core/Assertions.h"
+        }
+      ]
+    },
+    {
+      "id": "chakracore-0154-route-0025",
+      "allocated_type": "JavascriptError",
+      "source_path": "lib/Runtime/Library/JavascriptLibrary.cpp",
+      "source_line": 6335,
+      "path_evidence": "results/chakracore/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "The JavascriptError allocation at JavascriptLibrary.cpp:6335 has an Error TypeId and fails VarIs<JavascriptNativeArray>(pArr) at JavascriptArray.cpp:549; the cast at 558 is unreachable for it, and any non-IntArray native object is stopped by the noreturn AssertOrFailFast at 557.",
+      "evidence": [
+        {
+          "claim": "The cast at line 558 is only reachable inside the branch guarded by VarIs<JavascriptNativeArray>(pArr) at line 549",
+          "kind": "source",
+          "line": 549,
+          "path": "sources/ChakraCore-codeql-2024/lib/Runtime/Library/JavascriptArray.cpp"
+        },
+        {
+          "claim": "VarIsImpl<JavascriptNativeArray> uses JavascriptNativeArray::Is(typeId), true only for TypeIds_NativeIntArray or TypeIds_NativeFloatArray (JavascriptArray.cpp:13152-13155), so a JavascriptError with an Error TypeId fails the guard",
+          "kind": "source",
+          "line": 13154,
+          "path": "sources/ChakraCore-codeql-2024/lib/Runtime/Library/JavascriptArray.cpp"
+        },
+        {
+          "claim": "The else branch executes AssertOrFailFast(VarIs<JavascriptNativeIntArray>(pArr)) before the cast at 558; non-DBG expansion is a noreturn FatalInternalError",
+          "kind": "source",
+          "line": 557,
+          "path": "sources/ChakraCore-codeql-2024/lib/Runtime/Library/JavascriptArray.cpp"
+        },
+        {
+          "claim": "Non-DBG AssertOrFailFast expansion with noreturn FatalInternalError",
+          "kind": "source",
+          "line": 87,
+          "path": "sources/ChakraCore-codeql-2024/lib/Common/Core/Assertions.h"
+        }
+      ]
+    },
+    {
+      "id": "chakracore-0154-route-0026",
+      "allocated_type": "JavascriptError",
+      "source_path": "lib/Runtime/Library/JavascriptLibrary.cpp",
+      "source_line": 6336,
+      "path_evidence": "results/chakracore/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "The JavascriptError allocation at JavascriptLibrary.cpp:6336 has an Error TypeId and fails VarIs<JavascriptNativeArray>(pArr) at JavascriptArray.cpp:549; the cast at 558 is unreachable for it, and any non-IntArray native object is stopped by the noreturn AssertOrFailFast at 557.",
+      "evidence": [
+        {
+          "claim": "The cast at line 558 is only reachable inside the branch guarded by VarIs<JavascriptNativeArray>(pArr) at line 549",
+          "kind": "source",
+          "line": 549,
+          "path": "sources/ChakraCore-codeql-2024/lib/Runtime/Library/JavascriptArray.cpp"
+        },
+        {
+          "claim": "VarIsImpl<JavascriptNativeArray> uses JavascriptNativeArray::Is(typeId), true only for TypeIds_NativeIntArray or TypeIds_NativeFloatArray (JavascriptArray.cpp:13152-13155), so a JavascriptError with an Error TypeId fails the guard",
+          "kind": "source",
+          "line": 13154,
+          "path": "sources/ChakraCore-codeql-2024/lib/Runtime/Library/JavascriptArray.cpp"
+        },
+        {
+          "claim": "The else branch executes AssertOrFailFast(VarIs<JavascriptNativeIntArray>(pArr)) before the cast at 558; non-DBG expansion is a noreturn FatalInternalError",
+          "kind": "source",
+          "line": 557,
+          "path": "sources/ChakraCore-codeql-2024/lib/Runtime/Library/JavascriptArray.cpp"
+        },
+        {
+          "claim": "Non-DBG AssertOrFailFast expansion with noreturn FatalInternalError",
+          "kind": "source",
+          "line": 87,
+          "path": "sources/ChakraCore-codeql-2024/lib/Common/Core/Assertions.h"
+        }
+      ]
+    },
+    {
+      "id": "chakracore-0154-route-0027",
+      "allocated_type": "JavascriptError",
+      "source_path": "lib/Runtime/Library/JavascriptLibrary.cpp",
+      "source_line": 6337,
+      "path_evidence": "results/chakracore/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "The JavascriptError allocation at JavascriptLibrary.cpp:6337 has an Error TypeId and fails VarIs<JavascriptNativeArray>(pArr) at JavascriptArray.cpp:549; the cast at 558 is unreachable for it, and any non-IntArray native object is stopped by the noreturn AssertOrFailFast at 557.",
+      "evidence": [
+        {
+          "claim": "The cast at line 558 is only reachable inside the branch guarded by VarIs<JavascriptNativeArray>(pArr) at line 549",
+          "kind": "source",
+          "line": 549,
+          "path": "sources/ChakraCore-codeql-2024/lib/Runtime/Library/JavascriptArray.cpp"
+        },
+        {
+          "claim": "VarIsImpl<JavascriptNativeArray> uses JavascriptNativeArray::Is(typeId), true only for TypeIds_NativeIntArray or TypeIds_NativeFloatArray (JavascriptArray.cpp:13152-13155), so a JavascriptError with an Error TypeId fails the guard",
+          "kind": "source",
+          "line": 13154,
+          "path": "sources/ChakraCore-codeql-2024/lib/Runtime/Library/JavascriptArray.cpp"
+        },
+        {
+          "claim": "The else branch executes AssertOrFailFast(VarIs<JavascriptNativeIntArray>(pArr)) before the cast at 558; non-DBG expansion is a noreturn FatalInternalError",
+          "kind": "source",
+          "line": 557,
+          "path": "sources/ChakraCore-codeql-2024/lib/Runtime/Library/JavascriptArray.cpp"
+        },
+        {
+          "claim": "Non-DBG AssertOrFailFast expansion with noreturn FatalInternalError",
+          "kind": "source",
+          "line": 87,
+          "path": "sources/ChakraCore-codeql-2024/lib/Common/Core/Assertions.h"
+        }
+      ]
+    },
+    {
+      "id": "chakracore-0154-route-0028",
+      "allocated_type": "JavascriptExternalFunction",
+      "source_path": "lib/Runtime/Library/JavascriptLibrary.cpp",
+      "source_line": 6702,
+      "path_evidence": "results/chakracore/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "A JavascriptExternalFunction allocated at JavascriptLibrary.cpp:6702 has TypeIds_ExternalFunction and fails VarIs<JavascriptNativeArray>(pArr) at JavascriptArray.cpp:549; the cast at 558 is unreachable for it, and any non-IntArray native object is stopped by the noreturn AssertOrFailFast at 557.",
+      "evidence": [
+        {
+          "claim": "The cast at line 558 is only reachable inside the branch guarded by VarIs<JavascriptNativeArray>(pArr) at line 549",
+          "kind": "source",
+          "line": 549,
+          "path": "sources/ChakraCore-codeql-2024/lib/Runtime/Library/JavascriptArray.cpp"
+        },
+        {
+          "claim": "VarIsImpl<JavascriptNativeArray> uses JavascriptNativeArray::Is(typeId), true only for TypeIds_NativeIntArray or TypeIds_NativeFloatArray (JavascriptArray.cpp:13152-13155), so a JavascriptExternalFunction fails the guard",
+          "kind": "source",
+          "line": 13154,
+          "path": "sources/ChakraCore-codeql-2024/lib/Runtime/Library/JavascriptArray.cpp"
+        },
+        {
+          "claim": "The else branch executes AssertOrFailFast(VarIs<JavascriptNativeIntArray>(pArr)) before the cast at 558; non-DBG expansion is a noreturn FatalInternalError",
+          "kind": "source",
+          "line": 557,
+          "path": "sources/ChakraCore-codeql-2024/lib/Runtime/Library/JavascriptArray.cpp"
+        },
+        {
+          "claim": "Non-DBG AssertOrFailFast expansion with noreturn FatalInternalError",
+          "kind": "source",
+          "line": 87,
+          "path": "sources/ChakraCore-codeql-2024/lib/Common/Core/Assertions.h"
+        }
+      ]
+    },
+    {
+      "id": "chakracore-0154-route-0029",
+      "allocated_type": "JavascriptBooleanObject",
+      "source_path": "lib/Runtime/Library/JavascriptLibrary.cpp",
+      "source_line": 7034,
+      "path_evidence": "results/chakracore/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "A JavascriptBooleanObject allocated at JavascriptLibrary.cpp:7034 has TypeIds_BooleanObject and fails VarIs<JavascriptNativeArray>(pArr) at JavascriptArray.cpp:549; the cast at 558 is unreachable for it, and any non-IntArray native object is stopped by the noreturn AssertOrFailFast at 557.",
+      "evidence": [
+        {
+          "claim": "The cast at line 558 is only reachable inside the branch guarded by VarIs<JavascriptNativeArray>(pArr) at line 549",
+          "kind": "source",
+          "line": 549,
+          "path": "sources/ChakraCore-codeql-2024/lib/Runtime/Library/JavascriptArray.cpp"
+        },
+        {
+          "claim": "VarIsImpl<JavascriptNativeArray> uses JavascriptNativeArray::Is(typeId), true only for TypeIds_NativeIntArray or TypeIds_NativeFloatArray (JavascriptArray.cpp:13152-13155), so a JavascriptBooleanObject with TypeIds_BooleanObject fails the guard",
+          "kind": "source",
+          "line": 13154,
+          "path": "sources/ChakraCore-codeql-2024/lib/Runtime/Library/JavascriptArray.cpp"
+        },
+        {
+          "claim": "The else branch executes AssertOrFailFast(VarIs<JavascriptNativeIntArray>(pArr)) before the cast at 558; non-DBG expansion is a noreturn FatalInternalError",
+          "kind": "source",
+          "line": 557,
+          "path": "sources/ChakraCore-codeql-2024/lib/Runtime/Library/JavascriptArray.cpp"
+        },
+        {
+          "claim": "Non-DBG AssertOrFailFast expansion with noreturn FatalInternalError",
+          "kind": "source",
+          "line": 87,
+          "path": "sources/ChakraCore-codeql-2024/lib/Common/Core/Assertions.h"
+        }
+      ]
+    },
+    {
+      "id": "chakracore-0154-route-0030",
+      "allocated_type": "JavascriptNumberObject",
+      "source_path": "lib/Runtime/Library/JavascriptLibrary.cpp",
+      "source_line": 7046,
+      "path_evidence": "results/chakracore/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "A JavascriptNumberObject allocated at JavascriptLibrary.cpp:7046 has TypeIds_NumberObject and fails VarIs<JavascriptNativeArray>(pArr) at JavascriptArray.cpp:549; the cast at 558 is unreachable for it, and any non-IntArray native object is stopped by the noreturn AssertOrFailFast at 557.",
+      "evidence": [
+        {
+          "claim": "The cast at line 558 is only reachable inside the branch guarded by VarIs<JavascriptNativeArray>(pArr) at line 549",
+          "kind": "source",
+          "line": 549,
+          "path": "sources/ChakraCore-codeql-2024/lib/Runtime/Library/JavascriptArray.cpp"
+        },
+        {
+          "claim": "VarIsImpl<JavascriptNativeArray> uses JavascriptNativeArray::Is(typeId), true only for TypeIds_NativeIntArray or TypeIds_NativeFloatArray (JavascriptArray.cpp:13152-13155), so a JavascriptNumberObject with TypeIds_NumberObject fails the guard",
+          "kind": "source",
+          "line": 13154,
+          "path": "sources/ChakraCore-codeql-2024/lib/Runtime/Library/JavascriptArray.cpp"
+        },
+        {
+          "claim": "The else branch executes AssertOrFailFast(VarIs<JavascriptNativeIntArray>(pArr)) before the cast at 558; non-DBG expansion is a noreturn FatalInternalError",
+          "kind": "source",
+          "line": 557,
+          "path": "sources/ChakraCore-codeql-2024/lib/Runtime/Library/JavascriptArray.cpp"
+        },
+        {
+          "claim": "Non-DBG AssertOrFailFast expansion with noreturn FatalInternalError",
+          "kind": "source",
+          "line": 87,
+          "path": "sources/ChakraCore-codeql-2024/lib/Common/Core/Assertions.h"
+        }
+      ]
+    },
+    {
+      "id": "chakracore-0154-route-0031",
+      "allocated_type": "JavascriptStringObject",
+      "source_path": "lib/Runtime/Library/JavascriptLibrary.cpp",
+      "source_line": 7063,
+      "path_evidence": "results/chakracore/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "A JavascriptStringObject allocated at JavascriptLibrary.cpp:7063 has TypeIds_StringObject and fails VarIs<JavascriptNativeArray>(pArr) at JavascriptArray.cpp:549; the cast at 558 is unreachable for it, and any non-IntArray native object is stopped by the noreturn AssertOrFailFast at 557.",
+      "evidence": [
+        {
+          "claim": "The cast at line 558 is only reachable inside the branch guarded by VarIs<JavascriptNativeArray>(pArr) at line 549",
+          "kind": "source",
+          "line": 549,
+          "path": "sources/ChakraCore-codeql-2024/lib/Runtime/Library/JavascriptArray.cpp"
+        },
+        {
+          "claim": "VarIsImpl<JavascriptNativeArray> uses JavascriptNativeArray::Is(typeId), true only for TypeIds_NativeIntArray or TypeIds_NativeFloatArray (JavascriptArray.cpp:13152-13155), so a JavascriptStringObject with TypeIds_StringObject fails the guard",
+          "kind": "source",
+          "line": 13154,
+          "path": "sources/ChakraCore-codeql-2024/lib/Runtime/Library/JavascriptArray.cpp"
+        },
+        {
+          "claim": "The else branch executes AssertOrFailFast(VarIs<JavascriptNativeIntArray>(pArr)) before the cast at 558; non-DBG expansion is a noreturn FatalInternalError",
+          "kind": "source",
+          "line": 557,
+          "path": "sources/ChakraCore-codeql-2024/lib/Runtime/Library/JavascriptArray.cpp"
+        },
+        {
+          "claim": "Non-DBG AssertOrFailFast expansion with noreturn FatalInternalError",
+          "kind": "source",
+          "line": 87,
+          "path": "sources/ChakraCore-codeql-2024/lib/Common/Core/Assertions.h"
+        }
+      ]
+    },
+    {
+      "id": "chakracore-0154-route-0032",
+      "allocated_type": "JavascriptRegExp",
+      "source_path": "lib/Runtime/Library/JavascriptLibrary.cpp",
+      "source_line": 7070,
+      "path_evidence": "results/chakracore/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "A JavascriptRegExp allocated at JavascriptLibrary.cpp:7070 has TypeIds_RegExp and fails VarIs<JavascriptNativeArray>(pArr) at JavascriptArray.cpp:549; the cast at 558 is unreachable for it, and any non-IntArray native object is stopped by the noreturn AssertOrFailFast at 557.",
+      "evidence": [
+        {
+          "claim": "The cast at line 558 is only reachable inside the branch guarded by VarIs<JavascriptNativeArray>(pArr) at line 549",
+          "kind": "source",
+          "line": 549,
+          "path": "sources/ChakraCore-codeql-2024/lib/Runtime/Library/JavascriptArray.cpp"
+        },
+        {
+          "claim": "VarIsImpl<JavascriptNativeArray> uses JavascriptNativeArray::Is(typeId), true only for TypeIds_NativeIntArray or TypeIds_NativeFloatArray (JavascriptArray.cpp:13152-13155), so a JavascriptRegExp with TypeIds_RegExp fails the guard",
+          "kind": "source",
+          "line": 13154,
+          "path": "sources/ChakraCore-codeql-2024/lib/Runtime/Library/JavascriptArray.cpp"
+        },
+        {
+          "claim": "The else branch executes AssertOrFailFast(VarIs<JavascriptNativeIntArray>(pArr)) before the cast at 558; non-DBG expansion is a noreturn FatalInternalError",
+          "kind": "source",
+          "line": 557,
+          "path": "sources/ChakraCore-codeql-2024/lib/Runtime/Library/JavascriptArray.cpp"
+        },
+        {
+          "claim": "Non-DBG AssertOrFailFast expansion with noreturn FatalInternalError",
+          "kind": "source",
+          "line": 87,
+          "path": "sources/ChakraCore-codeql-2024/lib/Common/Core/Assertions.h"
+        }
+      ]
+    },
+    {
+      "id": "chakracore-0154-route-0033",
+      "allocated_type": "LiteralString",
+      "source_path": "lib/Runtime/Library/LiteralString.cpp",
+      "source_line": 36,
+      "path_evidence": "results/chakracore/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "A LiteralString allocated at LiteralString.cpp:36 has TypeIds_String and fails VarIs<JavascriptNativeArray>(pArr) at JavascriptArray.cpp:549; the cast at 558 is unreachable for it, and any non-IntArray native object is stopped by the noreturn AssertOrFailFast at 557.",
+      "evidence": [
+        {
+          "claim": "The cast at line 558 is only reachable inside the branch guarded by VarIs<JavascriptNativeArray>(pArr) at line 549",
+          "kind": "source",
+          "line": 549,
+          "path": "sources/ChakraCore-codeql-2024/lib/Runtime/Library/JavascriptArray.cpp"
+        },
+        {
+          "claim": "VarIsImpl<JavascriptNativeArray> uses JavascriptNativeArray::Is(typeId), true only for TypeIds_NativeIntArray or TypeIds_NativeFloatArray (JavascriptArray.cpp:13152-13155), so a LiteralString with TypeIds_String fails the guard",
+          "kind": "source",
+          "line": 13154,
+          "path": "sources/ChakraCore-codeql-2024/lib/Runtime/Library/JavascriptArray.cpp"
+        },
+        {
+          "claim": "The else branch executes AssertOrFailFast(VarIs<JavascriptNativeIntArray>(pArr)) before the cast at 558; non-DBG expansion is a noreturn FatalInternalError",
+          "kind": "source",
+          "line": 557,
+          "path": "sources/ChakraCore-codeql-2024/lib/Runtime/Library/JavascriptArray.cpp"
+        },
+        {
+          "claim": "Non-DBG AssertOrFailFast expansion with noreturn FatalInternalError",
+          "kind": "source",
+          "line": 87,
+          "path": "sources/ChakraCore-codeql-2024/lib/Common/Core/Assertions.h"
+        }
+      ]
+    },
+    {
+      "id": "chakracore-0154-route-0034",
+      "allocated_type": "PropertyString",
+      "source_path": "lib/Runtime/Library/PropertyString.cpp",
+      "source_line": 20,
+      "path_evidence": "results/chakracore/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "A PropertyString allocated at PropertyString.cpp:20 has TypeIds_String and fails VarIs<JavascriptNativeArray>(pArr) at JavascriptArray.cpp:549; the cast at 558 is unreachable for it, and any non-IntArray native object is stopped by the noreturn AssertOrFailFast at 557.",
+      "evidence": [
+        {
+          "claim": "The cast at line 558 is only reachable inside the branch guarded by VarIs<JavascriptNativeArray>(pArr) at line 549",
+          "kind": "source",
+          "line": 549,
+          "path": "sources/ChakraCore-codeql-2024/lib/Runtime/Library/JavascriptArray.cpp"
+        },
+        {
+          "claim": "VarIsImpl<JavascriptNativeArray> uses JavascriptNativeArray::Is(typeId), true only for TypeIds_NativeIntArray or TypeIds_NativeFloatArray (JavascriptArray.cpp:13152-13155), so a PropertyString with TypeIds_String fails the guard",
+          "kind": "source",
+          "line": 13154,
+          "path": "sources/ChakraCore-codeql-2024/lib/Runtime/Library/JavascriptArray.cpp"
+        },
+        {
+          "claim": "The else branch executes AssertOrFailFast(VarIs<JavascriptNativeIntArray>(pArr)) before the cast at 558; non-DBG expansion is a noreturn FatalInternalError",
+          "kind": "source",
+          "line": 557,
+          "path": "sources/ChakraCore-codeql-2024/lib/Runtime/Library/JavascriptArray.cpp"
+        },
+        {
+          "claim": "Non-DBG AssertOrFailFast expansion with noreturn FatalInternalError",
+          "kind": "source",
+          "line": 87,
+          "path": "sources/ChakraCore-codeql-2024/lib/Common/Core/Assertions.h"
+        }
+      ]
+    },
+    {
+      "id": "chakracore-0154-route-0035",
+      "allocated_type": "JavascriptSharedArrayBuffer",
+      "source_path": "lib/Runtime/Library/SharedArrayBuffer.cpp",
+      "source_line": 429,
+      "path_evidence": "results/chakracore/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "A JavascriptSharedArrayBuffer allocated at SharedArrayBuffer.cpp:429 has TypeIds_SharedArrayBuffer and fails VarIs<JavascriptNativeArray>(pArr) at JavascriptArray.cpp:549; the cast at 558 is unreachable for it, and any non-IntArray native object is stopped by the noreturn AssertOrFailFast at 557.",
+      "evidence": [
+        {
+          "claim": "The cast at line 558 is only reachable inside the branch guarded by VarIs<JavascriptNativeArray>(pArr) at line 549",
+          "kind": "source",
+          "line": 549,
+          "path": "sources/ChakraCore-codeql-2024/lib/Runtime/Library/JavascriptArray.cpp"
+        },
+        {
+          "claim": "VarIsImpl<JavascriptNativeArray> uses JavascriptNativeArray::Is(typeId), true only for TypeIds_NativeIntArray or TypeIds_NativeFloatArray (JavascriptArray.cpp:13152-13155), so a JavascriptSharedArrayBuffer with TypeIds_SharedArrayBuffer fails the guard",
+          "kind": "source",
+          "line": 13154,
+          "path": "sources/ChakraCore-codeql-2024/lib/Runtime/Library/JavascriptArray.cpp"
+        },
+        {
+          "claim": "The else branch executes AssertOrFailFast(VarIs<JavascriptNativeIntArray>(pArr)) before the cast at 558; non-DBG expansion is a noreturn FatalInternalError",
+          "kind": "source",
+          "line": 557,
+          "path": "sources/ChakraCore-codeql-2024/lib/Runtime/Library/JavascriptArray.cpp"
+        },
+        {
+          "claim": "Non-DBG AssertOrFailFast expansion with noreturn FatalInternalError",
+          "kind": "source",
+          "line": 87,
+          "path": "sources/ChakraCore-codeql-2024/lib/Common/Core/Assertions.h"
+        }
+      ]
+    },
+    {
+      "id": "chakracore-0154-route-0036",
+      "allocated_type": "WebAssemblySharedArrayBuffer",
+      "source_path": "lib/Runtime/Library/SharedArrayBuffer.cpp",
+      "source_line": 543,
+      "path_evidence": "results/chakracore/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "A WebAssemblySharedArrayBuffer allocated at SharedArrayBuffer.cpp:543 fails VarIs<JavascriptNativeArray>(pArr) at JavascriptArray.cpp:549 (its TypeId is not TypeIds_NativeIntArray or TypeIds_NativeFloatArray); the cast at 558 is unreachable for it, and any non-IntArray native object is stopped by the noreturn AssertOrFailFast at 557.",
+      "evidence": [
+        {
+          "claim": "The cast at line 558 is only reachable inside the branch guarded by VarIs<JavascriptNativeArray>(pArr) at line 549",
+          "kind": "source",
+          "line": 549,
+          "path": "sources/ChakraCore-codeql-2024/lib/Runtime/Library/JavascriptArray.cpp"
+        },
+        {
+          "claim": "VarIsImpl<JavascriptNativeArray> uses JavascriptNativeArray::Is(typeId), true only for TypeIds_NativeIntArray or TypeIds_NativeFloatArray (JavascriptArray.cpp:13152-13155), so a WebAssemblySharedArrayBuffer fails the guard",
+          "kind": "source",
+          "line": 13154,
+          "path": "sources/ChakraCore-codeql-2024/lib/Runtime/Library/JavascriptArray.cpp"
+        },
+        {
+          "claim": "The else branch executes AssertOrFailFast(VarIs<JavascriptNativeIntArray>(pArr)) before the cast at 558; non-DBG expansion is a noreturn FatalInternalError",
+          "kind": "source",
+          "line": 557,
+          "path": "sources/ChakraCore-codeql-2024/lib/Runtime/Library/JavascriptArray.cpp"
+        },
+        {
+          "claim": "Non-DBG AssertOrFailFast expansion with noreturn FatalInternalError",
+          "kind": "source",
+          "line": 87,
+          "path": "sources/ChakraCore-codeql-2024/lib/Common/Core/Assertions.h"
+        }
+      ]
+    },
+    {
+      "id": "chakracore-0154-route-0037",
+      "allocated_type": "SingleCharString",
+      "source_path": "lib/Runtime/Library/SingleCharString.cpp",
+      "source_line": 25,
+      "path_evidence": "results/chakracore/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "A SingleCharString allocated at SingleCharString.cpp:25 has TypeIds_String and fails VarIs<JavascriptNativeArray>(pArr) at JavascriptArray.cpp:549; the cast at 558 is unreachable for it, and any non-IntArray native object is stopped by the noreturn AssertOrFailFast at 557.",
+      "evidence": [
+        {
+          "claim": "The cast at line 558 is only reachable inside the branch guarded by VarIs<JavascriptNativeArray>(pArr) at line 549",
+          "kind": "source",
+          "line": 549,
+          "path": "sources/ChakraCore-codeql-2024/lib/Runtime/Library/JavascriptArray.cpp"
+        },
+        {
+          "claim": "VarIsImpl<JavascriptNativeArray> uses JavascriptNativeArray::Is(typeId), true only for TypeIds_NativeIntArray or TypeIds_NativeFloatArray (JavascriptArray.cpp:13152-13155), so a SingleCharString with TypeIds_String fails the guard",
+          "kind": "source",
+          "line": 13154,
+          "path": "sources/ChakraCore-codeql-2024/lib/Runtime/Library/JavascriptArray.cpp"
+        },
+        {
+          "claim": "The else branch executes AssertOrFailFast(VarIs<JavascriptNativeIntArray>(pArr)) before the cast at 558; non-DBG expansion is a noreturn FatalInternalError",
+          "kind": "source",
+          "line": 557,
+          "path": "sources/ChakraCore-codeql-2024/lib/Runtime/Library/JavascriptArray.cpp"
+        },
+        {
+          "claim": "Non-DBG AssertOrFailFast expansion with noreturn FatalInternalError",
+          "kind": "source",
+          "line": 87,
+          "path": "sources/ChakraCore-codeql-2024/lib/Common/Core/Assertions.h"
+        }
+      ]
+    }
+  ],
+  "finished": true,
+  "candidate_label": "blocked",
+  "summary": "All 37 incompatible allocation-to-cast routes into JavascriptArray::IsInlineSegment (JavascriptArray.cpp:558, cast to JavascriptNativeIntArray) are blocked by sink-local runtime type guards. The cast is only reachable inside the else of VarIs<JavascriptNativeArray>(pArr) at line 549; VarIsImpl<JavascriptNativeArray> accepts only TypeIds_NativeIntArray or TypeIds_NativeFloatArray (JavascriptArray.cpp:13152-13155). All 26 non-native-array incompatible sources (JavascriptArrayBuffer, CompoundString, HeapArgumentsObject, DataView, JavascriptDate, JavascriptMap, JavascriptSet, 11 JavascriptError sites, JavascriptExternalFunction, JavascriptBooleanObject, JavascriptNumberObject, JavascriptStringObject, JavascriptRegExp, LiteralString, PropertyString, JavascriptSharedArrayBuffer, WebAssemblySharedArrayBuffer, SingleCharString) fail that type-id guard. The 8 JavascriptNativeFloatArray routes (JavascriptArray.cpp:12111/12174/12181/12185, JavascriptArray.inl:197/206/250/272) satisfy VarIs<JavascriptNativeFloatArray> at line 551 and are dispatched to the correctly-typed float cast at 553, never reaching line 558. Additionally, line 557 executes AssertOrFailFast(VarIs<JavascriptNativeIntArray>(pArr)) before the cast: in non-DBG builds it expands to a noreturn Js::Throw::FatalInternalError (Assertions.h:87, Throw.h:22) and in DBG builds to Assert, so no execution can reach the cast with a non-IntArray object. No dynamic confirmation is needed because the blocking invariant is a hard runtime check immediately preceding the cast."
+}

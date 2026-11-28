@@ -1,0 +1,119 @@
+{
+  "version": 1,
+  "candidate_id": "scummvm-0001",
+  "sink": {
+    "path": "engines/glk/comprehend/comprehend.cpp",
+    "line": 85,
+    "target_type": "TextBufferWindow"
+  },
+  "routes": [
+    {
+      "id": "scummvm-0001-route-0001",
+      "allocated_type": "BlankWindow",
+      "source_path": "engines/glk/windows.cpp",
+      "source_line": 232,
+      "path_evidence": "results/scummvm/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "BlankWindow cannot reach the (TextBufferWindow*) cast at comprehend.cpp:85. The wintype argument at the sink is the literal wintype_TextBuffer; glk_window_open is a non-virtual pass-through (glk_api.cpp:171) and windowOpen returns exactly newWindow(wintype, rock) (windows.cpp:122). newWindow allocates BlankWindow only under case wintype_Blank (windows.cpp:232), a distinct enum value, so this allocation is unreachable for the sink call. Error/early-return paths yield nullptr, which is safe to cast. Demonstrated invariant: wintype is a compile-time literal.",
+      "evidence": [
+        {
+          "claim": "The cast at the sink is applied to glk_window_open(nullptr, 0, 0, wintype_TextBuffer, 1); the wintype argument is the compile-time literal wintype_TextBuffer, not a variable.",
+          "kind": "source",
+          "line": 85,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/glk/comprehend/comprehend.cpp"
+        },
+        {
+          "claim": "GlkAPI::glk_window_open is a non-virtual direct pass-through that returns _windows->windowOpen(split, method, size, wintype, rock); it forwards the literal wintype unchanged.",
+          "kind": "source",
+          "line": 171,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/glk/glk_api.cpp"
+        },
+        {
+          "claim": "Windows::windowOpen returns newWindow(wintype, rock) (or nullptr on early error paths); it never returns a window of a type other than what newWindow(wintype) produces.",
+          "kind": "source",
+          "line": 122,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/glk/windows.cpp"
+        },
+        {
+          "claim": "In Windows::newWindow the switch allocates BlankWindow only in the case wintype_Blank (line 231-232), which is a distinct enum value from wintype_TextBuffer and therefore unreachable for the literal passed at the sink; on unknown types it errors out.",
+          "kind": "source",
+          "line": 231,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/glk/windows.cpp"
+        }
+      ]
+    },
+    {
+      "id": "scummvm-0001-route-0002",
+      "allocated_type": "TextGridWindow",
+      "source_path": "engines/glk/windows.cpp",
+      "source_line": 235,
+      "path_evidence": "results/scummvm/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "TextGridWindow cannot reach the (TextBufferWindow*) cast at comprehend.cpp:85. The sink passes the literal wintype_TextBuffer; glk_window_open forwards it non-virtually (glk_api.cpp:171) and windowOpen returns exactly newWindow(wintype, rock) (windows.cpp:122). newWindow allocates TextGridWindow only under case wintype_TextGrid (windows.cpp:234-235), unreachable for wintype_TextBuffer. Error paths yield nullptr, which is safe to cast.",
+      "evidence": [
+        {
+          "claim": "The cast at the sink is applied to glk_window_open(nullptr, 0, 0, wintype_TextBuffer, 1); the wintype argument is the compile-time literal wintype_TextBuffer, not a variable.",
+          "kind": "source",
+          "line": 85,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/glk/comprehend/comprehend.cpp"
+        },
+        {
+          "claim": "GlkAPI::glk_window_open is a non-virtual direct pass-through that returns _windows->windowOpen(split, method, size, wintype, rock); it forwards the literal wintype unchanged.",
+          "kind": "source",
+          "line": 171,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/glk/glk_api.cpp"
+        },
+        {
+          "claim": "Windows::windowOpen returns newWindow(wintype, rock) (or nullptr on early error paths); it never returns a window of a type other than what newWindow(wintype) produces.",
+          "kind": "source",
+          "line": 122,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/glk/windows.cpp"
+        },
+        {
+          "claim": "In Windows::newWindow the switch allocates TextGridWindow only in the case wintype_TextGrid (lines 234-235), a distinct enum value from wintype_TextBuffer, so it is unreachable for the literal passed at the sink.",
+          "kind": "source",
+          "line": 234,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/glk/windows.cpp"
+        }
+      ]
+    },
+    {
+      "id": "scummvm-0001-route-0003",
+      "allocated_type": "GraphicsWindow",
+      "source_path": "engines/glk/windows.cpp",
+      "source_line": 241,
+      "path_evidence": "results/scummvm/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "GraphicsWindow cannot reach the (TextBufferWindow*) cast at comprehend.cpp:85. The sink passes the literal wintype_TextBuffer; glk_window_open forwards it non-virtually (glk_api.cpp:171) and windowOpen returns exactly newWindow(wintype, rock) (windows.cpp:122). newWindow allocates GraphicsWindow only under case wintype_Graphics (windows.cpp:240-241), unreachable for wintype_TextBuffer. Error paths yield nullptr, which is safe to cast.",
+      "evidence": [
+        {
+          "claim": "The cast at the sink is applied to glk_window_open(nullptr, 0, 0, wintype_TextBuffer, 1); the wintype argument is the compile-time literal wintype_TextBuffer, not a variable.",
+          "kind": "source",
+          "line": 85,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/glk/comprehend/comprehend.cpp"
+        },
+        {
+          "claim": "GlkAPI::glk_window_open is a non-virtual direct pass-through that returns _windows->windowOpen(split, method, size, wintype, rock); it forwards the literal wintype unchanged.",
+          "kind": "source",
+          "line": 171,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/glk/glk_api.cpp"
+        },
+        {
+          "claim": "Windows::windowOpen returns newWindow(wintype, rock) (or nullptr on early error paths); it never returns a window of a type other than what newWindow(wintype) produces.",
+          "kind": "source",
+          "line": 122,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/glk/windows.cpp"
+        },
+        {
+          "claim": "In Windows::newWindow the switch allocates GraphicsWindow only in the case wintype_Graphics (lines 240-241), a distinct enum value from wintype_TextBuffer, so it is unreachable for the literal passed at the sink.",
+          "kind": "source",
+          "line": 240,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/glk/windows.cpp"
+        }
+      ]
+    }
+  ],
+  "finished": true,
+  "candidate_label": "blocked",
+  "summary": "All three incompatible routes (BlankWindow, TextGridWindow, GraphicsWindow allocations in Windows::newWindow) are blocked from reaching the (TextBufferWindow*) cast at engines/glk/comprehend/comprehend.cpp:85. The sink call passes the compile-time literal wintype_TextBuffer to glk_window_open, a non-virtual pass-through (engines/glk/glk_api.cpp:171) to Windows::windowOpen, which returns exactly newWindow(wintype, rock) (engines/glk/windows.cpp:122). newWindow allocates each incompatible type only under its distinct switch case (wintype_Blank :232, wintype_TextGrid :235, wintype_Graphics :241), none reachable with wintype_TextBuffer; all error paths return nullptr, which is safe for the cast. The only allocation flowing to the cast is the compatible TextBufferWindow at windows.cpp:238. CodeQL's mixed-source warning is a false positive."
+}

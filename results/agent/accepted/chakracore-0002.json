@@ -1,0 +1,50 @@
+{
+  "version": 1,
+  "candidate_id": "chakracore-0002",
+  "sink": {
+    "path": "lib/Backend/IR.inl",
+    "line": 124,
+    "target_type": "LabelInstr"
+  },
+  "routes": [
+    {
+      "id": "chakracore-0002-route-0001",
+      "allocated_type": "BranchInstr",
+      "source_path": "lib/Backend/IR.cpp",
+      "source_line": 1649,
+      "path_evidence": "results/chakracore/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Demonstrated invariant blocks the route. The only CodeQL flow delivers the BranchInstr allocated at IR.cpp:1649 (created with opcode Br*_A/Br*_I4 by ChangeCmCCToBranchInstr, IR.cpp:3851-3928) back into Lowerer::Lower as the return of PreLowerPeepInstr. The dispatch at Lower.cpp:260 switches on that same object's m_opcode, and the unguarded AsLabelInstr() call at Lower.cpp:2017 executes only under `case Js::OpCode::Label:`. Since the BranchInstr's opcode is never Label, the incompatible allocation and the cast cannot occur together.",
+      "evidence": [
+        {
+          "artifact": "/tmp/c2-path.txt",
+          "claim": "Decoded CodeQL path graph (mixed-paths.bqrs): the sole flow from the BranchInstr allocation to the AsLabelInstr cast is BranchInstr::New (IR.cpp:1649) inside ChangeCmCCToBranchInstr -> returned as instrBr2 from PeepBrBool (PreLowerPeeps.cpp:400) -> returned from PreLowerPeepInstr (PreLowerPeeps.cpp:7) -> receiver of instr->AsLabelInstr() at Lower.cpp:2017.",
+          "kind": "codeql",
+          "path": "/tmp/c2-path.txt",
+          "line": 1
+        },
+        {
+          "claim": "PreLowerPeepInstr replaces the instruction only for opcodes Add_I4/Shl_I4/BrTrue_I4/BrFalse_I4 and PeepBrBool returns instrBr2, the BranchInstr produced by ChangeCmCCToBranchInstr.",
+          "kind": "source",
+          "line": 34,
+          "path": "sources/ChakraCore-codeql-2024/lib/Backend/PreLowerPeeps.cpp"
+        },
+        {
+          "claim": "ChangeCmCCToBranchInstr assigns newOpcode exclusively from branch opcodes BrEq_A..BrUnLe_I4; the resulting BranchInstr can never have opcode Js::OpCode::Label.",
+          "kind": "source",
+          "line": 3851,
+          "path": "sources/ChakraCore-codeql-2024/lib/Backend/IR.cpp"
+        },
+        {
+          "claim": "Lowerer::Lower switches on switch (instr->m_opcode) over the same instruction object returned by PreLowerPeepInstr; the AsLabelInstr() call at Lower.cpp:2017 is inside `case Js::OpCode::Label:` and therefore only runs when that object's opcode is Label.",
+          "kind": "source",
+          "line": 260,
+          "path": "sources/ChakraCore-codeql-2024/lib/Backend/Lower.cpp"
+        }
+      ]
+    }
+  ],
+  "finished": true,
+  "candidate_label": "blocked",
+  "summary": "Candidate chakracore-0002 (AsLabelInstr reinterpret_cast, IR.inl:124) has exactly one incompatible route: BranchInstr allocated at IR.cpp:1649 flowing to the cast. The complete CodeQL path was reconstructed from the frozen mixed-paths.bqrs graph: BranchInstr::New in ChangeCmCCToBranchInstr (new opcode chosen from Br*_A/Br*_I4 set) -> returned as instrBr2 by PeepBrBool -> returned by PreLowerPeepInstr -> Lowerer::Lower receiver of instr->AsLabelInstr() at Lower.cpp:2017. Lowerer::Lower dispatches with switch (instr->m_opcode) on that same object, and the cast executes only under `case Js::OpCode::Label:`; a BranchInstr created by ChangeCmCCToBranchInstr can never carry opcode Label. The incompatible allocation and cast cannot occur together; route blocked, no feasible or unresolved routes remain."
+}

@@ -1,0 +1,449 @@
+{
+  "version": 1,
+  "candidate_id": "chakracore-0158",
+  "sink": {
+    "path": "lib/Runtime/Library/JavascriptArray.cpp",
+    "line": 12147,
+    "target_type": "JavascriptArray"
+  },
+  "routes": [
+    {
+      "id": "chakracore-0158-route-0001",
+      "allocated_type": "CompoundString",
+      "source_path": "lib/Runtime/Library/CompoundString.cpp",
+      "source_line": 547,
+      "path_evidence": "results/chakracore/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "The only callers of the typed BoxStackInstance overloads are in JavascriptOperators::BoxStackInstance, which returns immediately when !ThreadContext::IsOnStack(instance) (JavascriptOperators.cpp:10378). IsOnStack (ThreadContext.cpp:1555) checks the machine stack address range, so the heap RecyclerNew CompoundString from line 547 can never flow as `instance` into the cast at JavascriptArray.cpp:12147. The Assert at JavascriptArray.cpp:12141 additionally encodes this invariant.",
+      "evidence": [
+        {
+          "kind": "source",
+          "claim": "CompoundString at line 547 is allocated with RecyclerNew on the recycler heap, never on the machine stack",
+          "line": 547,
+          "path": "sources/ChakraCore-codeql-2024/lib/Runtime/Library/CompoundString.cpp"
+        },
+        {
+          "kind": "source",
+          "claim": "JavascriptOperators::BoxStackInstance returns any non-stack instance at the top guard before dispatching to JavascriptArray::BoxStackInstance, so a heap CompoundString can never reach the sink cast",
+          "line": 10378,
+          "path": "sources/ChakraCore-codeql-2024/lib/Runtime/Language/JavascriptOperators.cpp"
+        },
+        {
+          "kind": "source",
+          "claim": "ThreadContext::IsOnStack is a real stack-address-range check (IsAddressOnStack / segment registers), not an asan-only or debug-only check",
+          "line": 1555,
+          "path": "sources/ChakraCore-codeql-2024/lib/Runtime/Base/ThreadContext.cpp"
+        }
+      ]
+    },
+    {
+      "id": "chakracore-0158-route-0002",
+      "allocated_type": "CompoundString",
+      "source_path": "lib/Runtime/Library/CompoundString.cpp",
+      "source_line": 554,
+      "path_evidence": "results/chakracore/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Same guard as route 0001: the RecyclerNew CompoundString from line 554 lives in recycler heap memory and ThreadContext::IsOnStack(instance) at JavascriptOperators.cpp:10378 rejects it before JavascriptArray::BoxStackInstance and the cast at JavascriptArray.cpp:12147 can execute.",
+      "evidence": [
+        {
+          "kind": "source",
+          "claim": "CompoundString at line 554 is allocated with RecyclerNew on the recycler heap",
+          "line": 554,
+          "path": "sources/ChakraCore-codeql-2024/lib/Runtime/Library/CompoundString.cpp"
+        },
+        {
+          "kind": "source",
+          "claim": "Top guard of JavascriptOperators::BoxStackInstance returns non-stack instances before dispatch to the array BoxStackInstance overloads",
+          "line": 10378,
+          "path": "sources/ChakraCore-codeql-2024/lib/Runtime/Language/JavascriptOperators.cpp"
+        },
+        {
+          "kind": "source",
+          "claim": "IsOnStack performs an actual stack address-range test, so recycler heap memory always fails it",
+          "line": 1555,
+          "path": "sources/ChakraCore-codeql-2024/lib/Runtime/Base/ThreadContext.cpp"
+        }
+      ]
+    },
+    {
+      "id": "chakracore-0158-route-0003",
+      "allocated_type": "JavascriptNativeFloatArray",
+      "source_path": "lib/Runtime/Library/JavascriptArray.cpp",
+      "source_line": 12111,
+      "path_evidence": "results/chakracore/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "The JavascriptNativeFloatArray produced by RecyclerNewPlusZ at line 12111 is a heap object. Reaching the cast `((T **)instance) - 1` at line 12147 requires instance to pass ThreadContext::IsOnStack (enforced in release by the guard at JavascriptOperators.cpp:10378, the only external entry to BoxStackInstance). Heap recycler memory is never in the stack range, so the incompatible allocation and the cast cannot occur together.",
+      "evidence": [
+        {
+          "kind": "source",
+          "claim": "Line 12111 allocates the deep-copy instance with RecyclerNewPlusZ on the recycler heap",
+          "line": 12111,
+          "path": "sources/ChakraCore-codeql-2024/lib/Runtime/Library/JavascriptArray.cpp"
+        },
+        {
+          "kind": "source",
+          "claim": "JavascriptOperators::BoxStackInstance returns any instance not on the machine stack before it can reach JavascriptArray::BoxStackInstance and the pointer-slot read at line 12147",
+          "line": 10378,
+          "path": "sources/ChakraCore-codeql-2024/lib/Runtime/Language/JavascriptOperators.cpp"
+        },
+        {
+          "kind": "source",
+          "claim": "The sink is preceded by Assert(ThreadContext::IsOnStack(instance)); IsOnStack is a stack-range check that recycler heap allocations cannot satisfy",
+          "line": 12141,
+          "path": "sources/ChakraCore-codeql-2024/lib/Runtime/Library/JavascriptArray.cpp"
+        }
+      ]
+    },
+    {
+      "id": "chakracore-0158-route-0004",
+      "allocated_type": "JavascriptNativeIntArray",
+      "source_path": "lib/Runtime/Library/JavascriptArray.cpp",
+      "source_line": 12111,
+      "path_evidence": "results/chakracore/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Identical to route 0003 but for the JavascriptNativeIntArray instantiation of DeepCopyInstance: the RecyclerNewPlusZ result is heap memory and can never pass ThreadContext::IsOnStack required to reach the cast at JavascriptArray.cpp:12147.",
+      "evidence": [
+        {
+          "kind": "source",
+          "claim": "Line 12111 allocates the deep-copy instance with RecyclerNewPlusZ on the recycler heap (JavascriptNativeIntArray instantiation)",
+          "line": 12111,
+          "path": "sources/ChakraCore-codeql-2024/lib/Runtime/Library/JavascriptArray.cpp"
+        },
+        {
+          "kind": "source",
+          "claim": "JavascriptOperators::BoxStackInstance returns non-stack instances before dispatch to the array BoxStackInstance overloads",
+          "line": 10378,
+          "path": "sources/ChakraCore-codeql-2024/lib/Runtime/Language/JavascriptOperators.cpp"
+        },
+        {
+          "kind": "source",
+          "claim": "IsOnStack is a machine stack address-range check that recycler heap allocations cannot satisfy",
+          "line": 1555,
+          "path": "sources/ChakraCore-codeql-2024/lib/Runtime/Base/ThreadContext.cpp"
+        }
+      ]
+    },
+    {
+      "id": "chakracore-0158-route-0005",
+      "allocated_type": "JavascriptNativeFloatArray",
+      "source_path": "lib/Runtime/Library/JavascriptArray.cpp",
+      "source_line": 12174,
+      "path_evidence": "results/chakracore/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "The RecyclerNewPlusZ JavascriptNativeFloatArray at line 12174 is a heap allocation. Any path that would feed it back as `instance` to BoxStackInstance must first pass ThreadContext::IsOnStack (JavascriptOperators.cpp:10378 in release; Assert at JavascriptArray.cpp:12141), which heap memory cannot satisfy. So this allocation cannot co-occur with the cast at line 12147.",
+      "evidence": [
+        {
+          "kind": "source",
+          "claim": "Line 12174 allocates the boxed copy with RecyclerNewPlusZ on the recycler heap (JavascriptNativeFloatArray instantiation of BoxStackInstance)",
+          "line": 12174,
+          "path": "sources/ChakraCore-codeql-2024/lib/Runtime/Library/JavascriptArray.cpp"
+        },
+        {
+          "kind": "source",
+          "claim": "The only external entry point JavascriptOperators::BoxStackInstance returns any instance that is not on the machine stack, so a previously boxed heap array re-entering the flow is returned unmodified before the sink cast",
+          "line": 10378,
+          "path": "sources/ChakraCore-codeql-2024/lib/Runtime/Language/JavascriptOperators.cpp"
+        },
+        {
+          "kind": "source",
+          "claim": "The template BoxStackInstance asserts ThreadContext::IsOnStack(instance) immediately before the cast at line 12147; IsOnStack is a stack-range check",
+          "line": 12141,
+          "path": "sources/ChakraCore-codeql-2024/lib/Runtime/Library/JavascriptArray.cpp"
+        }
+      ]
+    },
+    {
+      "id": "chakracore-0158-route-0006",
+      "allocated_type": "JavascriptNativeIntArray",
+      "source_path": "lib/Runtime/Library/JavascriptArray.cpp",
+      "source_line": 12174,
+      "path_evidence": "results/chakracore/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Same as route 0005 for the JavascriptNativeIntArray instantiation: heap allocation at line 12174 cannot pass ThreadContext::IsOnStack, which guards every path to the cast at JavascriptArray.cpp:12147.",
+      "evidence": [
+        {
+          "kind": "source",
+          "claim": "Line 12174 allocates the boxed copy with RecyclerNewPlusZ on the recycler heap (JavascriptNativeIntArray instantiation of BoxStackInstance)",
+          "line": 12174,
+          "path": "sources/ChakraCore-codeql-2024/lib/Runtime/Library/JavascriptArray.cpp"
+        },
+        {
+          "kind": "source",
+          "claim": "JavascriptOperators::BoxStackInstance returns non-stack instances before dispatch, blocking heap arrays from reaching the sink",
+          "line": 10378,
+          "path": "sources/ChakraCore-codeql-2024/lib/Runtime/Language/JavascriptOperators.cpp"
+        },
+        {
+          "kind": "source",
+          "claim": "IsOnStack is a machine stack address-range check that recycler heap allocations cannot satisfy",
+          "line": 1555,
+          "path": "sources/ChakraCore-codeql-2024/lib/Runtime/Base/ThreadContext.cpp"
+        }
+      ]
+    },
+    {
+      "id": "chakracore-0158-route-0007",
+      "allocated_type": "JavascriptNativeFloatArray",
+      "source_path": "lib/Runtime/Library/JavascriptArray.cpp",
+      "source_line": 12181,
+      "path_evidence": "results/chakracore/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "The JavascriptNativeFloatArray allocated at line 12181 is recycler heap memory. Every caller path to the cast at line 12147 requires ThreadContext::IsOnStack(instance) to hold (release guard at JavascriptOperators.cpp:10378), which a heap object never does.",
+      "evidence": [
+        {
+          "kind": "source",
+          "claim": "Line 12181 allocates the boxed copy with RecyclerNewPlusZ on the recycler heap (inlineSlots branch of BoxStackInstance)",
+          "line": 12181,
+          "path": "sources/ChakraCore-codeql-2024/lib/Runtime/Library/JavascriptArray.cpp"
+        },
+        {
+          "kind": "source",
+          "claim": "JavascriptOperators::BoxStackInstance returns any non-stack instance before dispatch to the array overloads",
+          "line": 10378,
+          "path": "sources/ChakraCore-codeql-2024/lib/Runtime/Language/JavascriptOperators.cpp"
+        },
+        {
+          "kind": "source",
+          "claim": "The sink cast is guarded by Assert(ThreadContext::IsOnStack(instance)) at function entry",
+          "line": 12141,
+          "path": "sources/ChakraCore-codeql-2024/lib/Runtime/Library/JavascriptArray.cpp"
+        }
+      ]
+    },
+    {
+      "id": "chakracore-0158-route-0008",
+      "allocated_type": "JavascriptNativeIntArray",
+      "source_path": "lib/Runtime/Library/JavascriptArray.cpp",
+      "source_line": 12181,
+      "path_evidence": "results/chakracore/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Same as route 0007 for the JavascriptNativeIntArray instantiation: heap allocation at line 12181 cannot satisfy the IsOnStack precondition for reaching the cast at JavascriptArray.cpp:12147.",
+      "evidence": [
+        {
+          "kind": "source",
+          "claim": "Line 12181 allocates the boxed copy with RecyclerNewPlusZ on the recycler heap (JavascriptNativeIntArray instantiation)",
+          "line": 12181,
+          "path": "sources/ChakraCore-codeql-2024/lib/Runtime/Library/JavascriptArray.cpp"
+        },
+        {
+          "kind": "source",
+          "claim": "JavascriptOperators::BoxStackInstance returns non-stack instances before dispatch to the array BoxStackInstance overloads",
+          "line": 10378,
+          "path": "sources/ChakraCore-codeql-2024/lib/Runtime/Language/JavascriptOperators.cpp"
+        },
+        {
+          "kind": "source",
+          "claim": "IsOnStack performs a real stack address-range test (IsAddressOnStack on non-MSVC), so heap memory always fails",
+          "line": 1577,
+          "path": "sources/ChakraCore-codeql-2024/lib/Runtime/Base/ThreadContext.cpp"
+        }
+      ]
+    },
+    {
+      "id": "chakracore-0158-route-0009",
+      "allocated_type": "JavascriptNativeFloatArray",
+      "source_path": "lib/Runtime/Library/JavascriptArray.cpp",
+      "source_line": 12185,
+      "path_evidence": "results/chakracore/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "The JavascriptNativeFloatArray allocated at line 12185 is recycler heap memory and can never pass ThreadContext::IsOnStack, which guards all entry paths to the cast at line 12147.",
+      "evidence": [
+        {
+          "kind": "source",
+          "claim": "Line 12185 allocates the boxed copy with RecyclerNew on the recycler heap (no-inline-slots branch of BoxStackInstance)",
+          "line": 12185,
+          "path": "sources/ChakraCore-codeql-2024/lib/Runtime/Library/JavascriptArray.cpp"
+        },
+        {
+          "kind": "source",
+          "claim": "JavascriptOperators::BoxStackInstance returns any instance not on the machine stack before it can reach the sink",
+          "line": 10378,
+          "path": "sources/ChakraCore-codeql-2024/lib/Runtime/Language/JavascriptOperators.cpp"
+        },
+        {
+          "kind": "source",
+          "claim": "The template BoxStackInstance asserts ThreadContext::IsOnStack(instance) before the pointer-slot read at line 12147",
+          "line": 12141,
+          "path": "sources/ChakraCore-codeql-2024/lib/Runtime/Library/JavascriptArray.cpp"
+        }
+      ]
+    },
+    {
+      "id": "chakracore-0158-route-0010",
+      "allocated_type": "JavascriptNativeIntArray",
+      "source_path": "lib/Runtime/Library/JavascriptArray.cpp",
+      "source_line": 12185,
+      "path_evidence": "results/chakracore/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Same as route 0009 for the JavascriptNativeIntArray instantiation: heap allocation at line 12185 cannot satisfy the IsOnStack precondition for reaching the cast at JavascriptArray.cpp:12147.",
+      "evidence": [
+        {
+          "kind": "source",
+          "claim": "Line 12185 allocates the boxed copy with RecyclerNew on the recycler heap (JavascriptNativeIntArray instantiation)",
+          "line": 12185,
+          "path": "sources/ChakraCore-codeql-2024/lib/Runtime/Library/JavascriptArray.cpp"
+        },
+        {
+          "kind": "source",
+          "claim": "JavascriptOperators::BoxStackInstance returns non-stack instances before dispatch to the array BoxStackInstance overloads",
+          "line": 10378,
+          "path": "sources/ChakraCore-codeql-2024/lib/Runtime/Language/JavascriptOperators.cpp"
+        },
+        {
+          "kind": "source",
+          "claim": "IsOnStack checks the machine stack address range, which recycler heap allocations never fall within",
+          "line": 1555,
+          "path": "sources/ChakraCore-codeql-2024/lib/Runtime/Base/ThreadContext.cpp"
+        }
+      ]
+    },
+    {
+      "id": "chakracore-0158-route-0011",
+      "allocated_type": "JavascriptExternalFunction",
+      "source_path": "lib/Runtime/Library/JavascriptLibrary.cpp",
+      "source_line": 6702,
+      "path_evidence": "results/chakracore/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "The RecyclerNew JavascriptExternalFunction at JavascriptLibrary.cpp:6702 is a heap object. To reach the cast at JavascriptArray.cpp:12147 it would have to pass ThreadContext::IsOnStack (JavascriptOperators.cpp:10378) as an array instance, which heap memory cannot do. No path exists where this allocation and the cast occur together.",
+      "evidence": [
+        {
+          "kind": "source",
+          "claim": "JavascriptExternalFunction at line 6702 is allocated with RecyclerNew on the recycler heap",
+          "line": 6702,
+          "path": "sources/ChakraCore-codeql-2024/lib/Runtime/Library/JavascriptLibrary.cpp"
+        },
+        {
+          "kind": "source",
+          "claim": "JavascriptOperators::BoxStackInstance returns any instance that is not on the machine stack before dispatching to any typed BoxStackInstance overload",
+          "line": 10378,
+          "path": "sources/ChakraCore-codeql-2024/lib/Runtime/Language/JavascriptOperators.cpp"
+        },
+        {
+          "kind": "source",
+          "claim": "IsOnStack is a machine stack address-range check, so recycler heap objects always fail it",
+          "line": 1555,
+          "path": "sources/ChakraCore-codeql-2024/lib/Runtime/Base/ThreadContext.cpp"
+        }
+      ]
+    },
+    {
+      "id": "chakracore-0158-route-0012",
+      "allocated_type": "JavascriptNumberObject",
+      "source_path": "lib/Runtime/Library/JavascriptLibrary.cpp",
+      "source_line": 7046,
+      "path_evidence": "results/chakracore/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "The RecyclerNew JavascriptNumberObject at JavascriptLibrary.cpp:7046 is heap memory. Reaching the array BoxStackInstance cast at JavascriptArray.cpp:12147 requires passing ThreadContext::IsOnStack (JavascriptOperators.cpp:10378); heap objects never do. Additionally, a heap JavascriptNumberObject would take the TypeIds_Number path (which returns instance unboxed paths) rather than the array paths.",
+      "evidence": [
+        {
+          "kind": "source",
+          "claim": "JavascriptNumberObject at line 7046 is allocated with RecyclerNew on the recycler heap",
+          "line": 7046,
+          "path": "sources/ChakraCore-codeql-2024/lib/Runtime/Library/JavascriptLibrary.cpp"
+        },
+        {
+          "kind": "source",
+          "claim": "JavascriptOperators::BoxStackInstance returns any non-stack instance at its top guard; stack numbers in particular take the JavascriptNumber::BoxStackInstance path, never the array paths",
+          "line": 10378,
+          "path": "sources/ChakraCore-codeql-2024/lib/Runtime/Language/JavascriptOperators.cpp"
+        },
+        {
+          "kind": "source",
+          "claim": "IsOnStack performs a real stack address-range test, so recycler heap objects always fail it",
+          "line": 1555,
+          "path": "sources/ChakraCore-codeql-2024/lib/Runtime/Base/ThreadContext.cpp"
+        }
+      ]
+    },
+    {
+      "id": "chakracore-0158-route-0013",
+      "allocated_type": "LiteralString",
+      "source_path": "lib/Runtime/Library/LiteralString.cpp",
+      "source_line": 36,
+      "path_evidence": "results/chakracore/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "The RecyclerNew LiteralString at LiteralString.cpp:36 is a heap object. It cannot pass ThreadContext::IsOnStack (JavascriptOperators.cpp:10378), which is required on every path to the cast at JavascriptArray.cpp:12147, and a string's TypeId would not dispatch to the array overloads in any case.",
+      "evidence": [
+        {
+          "kind": "source",
+          "claim": "LiteralString at line 36 is allocated with RecyclerNew on the recycler heap",
+          "line": 36,
+          "path": "sources/ChakraCore-codeql-2024/lib/Runtime/Library/LiteralString.cpp"
+        },
+        {
+          "kind": "source",
+          "claim": "JavascriptOperators::BoxStackInstance returns any instance not on the machine stack before dispatching to typed BoxStackInstance overloads",
+          "line": 10378,
+          "path": "sources/ChakraCore-codeql-2024/lib/Runtime/Language/JavascriptOperators.cpp"
+        },
+        {
+          "kind": "source",
+          "claim": "IsOnStack is a machine stack address-range check that recycler heap allocations cannot satisfy",
+          "line": 1555,
+          "path": "sources/ChakraCore-codeql-2024/lib/Runtime/Base/ThreadContext.cpp"
+        }
+      ]
+    },
+    {
+      "id": "chakracore-0158-route-0014",
+      "allocated_type": "PropertyString",
+      "source_path": "lib/Runtime/Library/PropertyString.cpp",
+      "source_line": 20,
+      "path_evidence": "results/chakracore/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "The RecyclerNewZ PropertyString at PropertyString.cpp:20 is heap memory and cannot pass ThreadContext::IsOnStack (JavascriptOperators.cpp:10378) required to reach the cast at JavascriptArray.cpp:12147.",
+      "evidence": [
+        {
+          "kind": "source",
+          "claim": "PropertyString at line 20 is allocated with RecyclerNewZ on the recycler heap",
+          "line": 20,
+          "path": "sources/ChakraCore-codeql-2024/lib/Runtime/Library/PropertyString.cpp"
+        },
+        {
+          "kind": "source",
+          "claim": "JavascriptOperators::BoxStackInstance returns any non-stack instance at its top guard before dispatch to typed overloads",
+          "line": 10378,
+          "path": "sources/ChakraCore-codeql-2024/lib/Runtime/Language/JavascriptOperators.cpp"
+        },
+        {
+          "kind": "source",
+          "claim": "IsOnStack performs a real stack address-range test, so recycler heap memory always fails",
+          "line": 1555,
+          "path": "sources/ChakraCore-codeql-2024/lib/Runtime/Base/ThreadContext.cpp"
+        }
+      ]
+    },
+    {
+      "id": "chakracore-0158-route-0015",
+      "allocated_type": "SingleCharString",
+      "source_path": "lib/Runtime/Library/SingleCharString.cpp",
+      "source_line": 25,
+      "path_evidence": "results/chakracore/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "The RecyclerNew SingleCharString at SingleCharString.cpp:25 is heap memory and cannot pass ThreadContext::IsOnStack (JavascriptOperators.cpp:10378), which guards every path to the cast at JavascriptArray.cpp:12147.",
+      "evidence": [
+        {
+          "kind": "source",
+          "claim": "SingleCharString at line 25 is allocated with RecyclerNew on the recycler heap",
+          "line": 25,
+          "path": "sources/ChakraCore-codeql-2024/lib/Runtime/Library/SingleCharString.cpp"
+        },
+        {
+          "kind": "source",
+          "claim": "JavascriptOperators::BoxStackInstance returns any instance not on the machine stack before dispatching to typed BoxStackInstance overloads",
+          "line": 10378,
+          "path": "sources/ChakraCore-codeql-2024/lib/Runtime/Language/JavascriptOperators.cpp"
+        },
+        {
+          "kind": "source",
+          "claim": "IsOnStack is a machine stack address-range check that recycler heap allocations cannot satisfy",
+          "line": 1555,
+          "path": "sources/ChakraCore-codeql-2024/lib/Runtime/Base/ThreadContext.cpp"
+        }
+      ]
+    }
+  ],
+  "finished": true,
+  "candidate_label": "blocked",
+  "summary": "chakracore-0158: all 15 incompatible allocation-to-cast routes are blocked by the ThreadContext::IsOnStack guard that protects the BoxStackInstance pointer-slot read; the flagged allocations are all recycler-heap objects that can never be passed as stack instances into JavascriptArray.cpp:12147."
+}

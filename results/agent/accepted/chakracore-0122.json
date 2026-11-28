@@ -1,0 +1,265 @@
+{
+  "version": 1,
+  "candidate_id": "chakracore-0122",
+  "sink": {
+    "path": "lib/Parser/ptree.cpp",
+    "line": 196,
+    "target_type": "ParseNodeTryFinally"
+  },
+  "routes": [
+    {
+      "id": "chakracore-0122-route-0001",
+      "allocated_type": "ParseNodeUni",
+      "source_path": "lib/Parser/Parse.cpp",
+      "source_line": 891,
+      "path_evidence": "results/chakracore/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "A ParseNodeUni allocated by CreateUniNode can never carry nop==knopTryFinally: every call site passes a unary opcode or a nop from unary-operator/CopyPnode dispatch whose case sets exclude knopTryFinally; the sole producer of knopTryFinally nodes allocates ParseNodeTryFinally; no re-tagging to knopTryFinally exists; all cast sites are nop-dispatched. In debug builds VerifyNodeSize (Parse.cpp:857) would additionally assert on any size/kind mismatch.",
+      "evidence": [
+        {
+          "claim": "CreateUniNode allocates ParseNodeUni with a caller-supplied nop; its callers pass only unary opcodes (e.g. knopObject, knopThrow, knopEllipsis) or a nop derived from unary-operator dispatch",
+          "kind": "source",
+          "line": 891,
+          "path": "sources/ChakraCore-codeql-2024/lib/Parser/Parse.cpp"
+        },
+        {
+          "claim": "The variable-nop CreateUniNode call at Parse.cpp:9012 receives nop from token-operator dispatch (knopNeg/knopPos/knopTypeof/knopDelete/knopYieldStar etc.), never knopTryFinally",
+          "kind": "source",
+          "line": 9012,
+          "path": "sources/ChakraCore-codeql-2024/lib/Parser/Parse.cpp"
+        },
+        {
+          "claim": "CopyPnode's unary branch passes pnode->nop to CreateUniNode but its switch only reaches it for unary case labels; the knopTryFinally case is Assert(false) and never copies",
+          "kind": "source",
+          "line": 12894,
+          "path": "sources/ChakraCore-codeql-2024/lib/Parser/Parse.cpp"
+        },
+        {
+          "claim": "The only allocation that produces nop==knopTryFinally is CreateNodeForOpT<knopTryFinally>, which allocates OpCodeTrait<knopTryFinally>::ParseNodeType, i.e. ParseNodeTryFinally itself",
+          "kind": "source",
+          "line": 9809,
+          "path": "sources/ChakraCore-codeql-2024/lib/Parser/Parse.cpp"
+        },
+        {
+          "claim": "The only nop re-tag sites set knopDot (Parse.cpp:4159), knopArrayPattern (Parse.cpp:13033) and knopProg (Parse.cpp:1125); no code ever re-tags a node to knopTryFinally",
+          "kind": "source",
+          "line": 4159,
+          "path": "sources/ChakraCore-codeql-2024/lib/Parser/Parse.cpp"
+        },
+        {
+          "claim": "Every AsParseNodeTryFinally call site is reached only under a nop==knopTryFinally dispatch (ByteCodeGenerator.cpp:443, pnodewalk.h:509, ByteCodeEmitter.cpp:12531, Parse.cpp:14367)",
+          "kind": "source",
+          "line": 443,
+          "path": "sources/ChakraCore-codeql-2024/lib/Runtime/ByteCode/ByteCodeGenerator.cpp"
+        }
+      ]
+    },
+    {
+      "id": "chakracore-0122-route-0002",
+      "allocated_type": "ParseNodeBin",
+      "source_path": "lib/Parser/Parse.cpp",
+      "source_line": 900,
+      "path_evidence": "results/chakracore/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "A ParseNodeBin can never carry nop==knopTryFinally: all CreateBinNode/StaticCreateBinNode call sites pass binary or member-access opcodes derived from token dispatch, and no re-tagging to knopTryFinally exists; knopTryFinally nodes are only ever allocated as ParseNodeTryFinally and cast sites dispatch on nop.",
+      "evidence": [
+        {
+          "claim": "StaticCreateBinNode allocates ParseNodeBin with a caller-supplied nop",
+          "kind": "source",
+          "line": 900,
+          "path": "sources/ChakraCore-codeql-2024/lib/Parser/Parse.cpp"
+        },
+        {
+          "claim": "The variable-nop CreateBinNode call sites (Parse.cpp:4208 uses opCode from member-access dispatch, Parse.cpp:9381 uses nop from binary-operator precedence dispatch) can only yield member/binary opcodes, never knopTryFinally",
+          "kind": "source",
+          "line": 9381,
+          "path": "sources/ChakraCore-codeql-2024/lib/Parser/Parse.cpp"
+        },
+        {
+          "claim": "CopyPnode's binary branch passes pnode->nop but only under binary-operator case labels; the knopTryFinally case is Assert(false) (Parse.cpp:12894)",
+          "kind": "source",
+          "line": 12786,
+          "path": "sources/ChakraCore-codeql-2024/lib/Parser/Parse.cpp"
+        },
+        {
+          "claim": "No nop re-tag site ever assigns knopTryFinally (only knopDot at Parse.cpp:4159, knopArrayPattern at 13033, knopProg at 1125)",
+          "kind": "source",
+          "line": 13033,
+          "path": "sources/ChakraCore-codeql-2024/lib/Parser/Parse.cpp"
+        },
+        {
+          "claim": "All AsParseNodeTryFinally call sites are nop==knopTryFinally dispatch-guarded (pnodewalk.h:509, ByteCodeEmitter.cpp:12531, ByteCodeGenerator.cpp:443)",
+          "kind": "source",
+          "line": 509,
+          "path": "sources/ChakraCore-codeql-2024/lib/Parser/pnodewalk.h"
+        }
+      ]
+    },
+    {
+      "id": "chakracore-0122-route-0003",
+      "allocated_type": "ParseNodeTri",
+      "source_path": "lib/Parser/Parse.cpp",
+      "source_line": 997,
+      "path_evidence": "results/chakracore/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "A ParseNodeTri can never carry nop==knopTryFinally: the only variable-nop call is guarded by nop==knopQmark, no re-tagging to knopTryFinally exists, and every AsParseNodeTryFinally cast site dispatches on nop==knopTryFinally which only ParseNodeTryFinally allocations can satisfy.",
+      "evidence": [
+        {
+          "claim": "CreateTriNode allocates ParseNodeTri with a caller-supplied nop",
+          "kind": "source",
+          "line": 997,
+          "path": "sources/ChakraCore-codeql-2024/lib/Parser/Parse.cpp"
+        },
+        {
+          "claim": "The variable-nop CreateTriNode call at Parse.cpp:9256 is taken only when nop == knopQmark (the ?: special case); the CopyPnode ternary branch at 12797 likewise passes pnode->nop only under ternary case labels",
+          "kind": "source",
+          "line": 9256,
+          "path": "sources/ChakraCore-codeql-2024/lib/Parser/Parse.cpp"
+        },
+        {
+          "claim": "The only allocation producing nop==knopTryFinally is CreateNodeForOpT<knopTryFinally> which allocates ParseNodeTryFinally (Parse.cpp:9809); no site re-tags a node's nop to knopTryFinally",
+          "kind": "source",
+          "line": 9809,
+          "path": "sources/ChakraCore-codeql-2024/lib/Parser/Parse.cpp"
+        },
+        {
+          "claim": "All AsParseNodeTryFinally call sites are nop==knopTryFinally dispatch-guarded (ByteCodeGenerator.cpp:443, pnodewalk.h:509, ByteCodeEmitter.cpp:12531, Parse.cpp:14367)",
+          "kind": "source",
+          "line": 14367,
+          "path": "sources/ChakraCore-codeql-2024/lib/Parser/Parse.cpp"
+        }
+      ]
+    },
+    {
+      "id": "chakracore-0122-route-0004",
+      "allocated_type": "ParseNodeName",
+      "source_path": "lib/Parser/Parse.cpp",
+      "source_line": 1068,
+      "path_evidence": "results/chakracore/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "ParseNodeName nodes carry a fixed nop (knopName), and no code path re-tags any node to knopTryFinally, so a ParseNodeName can never satisfy the nop==knopTryFinally guard that precedes every AsParseNodeTryFinally cast.",
+      "evidence": [
+        {
+          "claim": "CreateNameNode allocates ParseNodeName without any nop argument; the node's nop is fixed by the ParseNodeName constructor, never knopTryFinally",
+          "kind": "source",
+          "line": 1068,
+          "path": "sources/ChakraCore-codeql-2024/lib/Parser/Parse.cpp"
+        },
+        {
+          "claim": "Every AsParseNodeTryFinally call site is reached only under a nop==knopTryFinally dispatch, which a knopName node cannot satisfy (pnodewalk.h:509, ByteCodeGenerator.cpp:443, ByteCodeEmitter.cpp:12531)",
+          "kind": "source",
+          "line": 443,
+          "path": "sources/ChakraCore-codeql-2024/lib/Runtime/ByteCode/ByteCodeGenerator.cpp"
+        },
+        {
+          "claim": "No code re-tags an existing node's nop to knopTryFinally; the only nop assignments are knopDot (Parse.cpp:4159), knopArrayPattern (Parse.cpp:13033) and knopProg (Parse.cpp:1125)",
+          "kind": "source",
+          "line": 1125,
+          "path": "sources/ChakraCore-codeql-2024/lib/Parser/Parse.cpp"
+        }
+      ]
+    },
+    {
+      "id": "chakracore-0122-route-0005",
+      "allocated_type": "ParseNodeCall",
+      "source_path": "lib/Parser/Parse.cpp",
+      "source_line": 1175,
+      "path_evidence": "results/chakracore/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "A ParseNodeCall can never carry nop==knopTryFinally: call sites pass only call-family opcodes, CopyPnode never forwards a try-finally nop, and no re-tagging to knopTryFinally exists; cast sites dispatch on nop.",
+      "evidence": [
+        {
+          "claim": "CreateCallNode allocates ParseNodeCall with a caller-supplied nop; all call sites pass call-family opcodes (knopCall at Parse.cpp:2753/3983/7159/8424, knopNew at 3600, or pnode->nop under the CopyPnode call case at 12793)",
+          "kind": "source",
+          "line": 1175,
+          "path": "sources/ChakraCore-codeql-2024/lib/Parser/Parse.cpp"
+        },
+        {
+          "claim": "The CopyPnode call branch at Parse.cpp:12793 only executes for call-family case labels; the knopTryFinally case is Assert(false) (Parse.cpp:12894)",
+          "kind": "source",
+          "line": 12894,
+          "path": "sources/ChakraCore-codeql-2024/lib/Parser/Parse.cpp"
+        },
+        {
+          "claim": "Only CreateNodeForOpT<knopTryFinally> allocates nodes with nop==knopTryFinally, and it allocates ParseNodeTryFinally (Parse.cpp:9809); no re-tag to knopTryFinally exists anywhere (only knopDot/knopArrayPattern/knopProg)",
+          "kind": "source",
+          "line": 9809,
+          "path": "sources/ChakraCore-codeql-2024/lib/Parser/Parse.cpp"
+        },
+        {
+          "claim": "Every AsParseNodeTryFinally cast site is nop==knopTryFinally dispatch-guarded (ByteCodeGenerator.cpp:443, pnodewalk.h:509, ByteCodeEmitter.cpp:12531, Parse.cpp:14367)",
+          "kind": "source",
+          "line": 12531,
+          "path": "sources/ChakraCore-codeql-2024/lib/Runtime/ByteCode/ByteCodeEmitter.cpp"
+        }
+      ]
+    },
+    {
+      "id": "chakracore-0122-route-0006",
+      "allocated_type": "ParseNodeModule",
+      "source_path": "lib/Parser/Parse.h",
+      "source_line": 371,
+      "path_evidence": "results/chakracore/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "The ParseNodeModule route is the same StaticCreateNodeT allocation site as the compatible ParseNodeTryFinally route; for a module node the template nop is knopModule, and opcode/kind pairing is fixed by the PTNODE table, so a ParseNodeModule can never carry nop==knopTryFinally or reach the nop-guarded cast.",
+      "evidence": [
+        {
+          "claim": "StaticCreateNodeT allocates typename OpCodeTrait<nop>::ParseNodeType with a compile-time nop template parameter",
+          "kind": "source",
+          "line": 371,
+          "path": "sources/ChakraCore-codeql-2024/lib/Parser/Parse.h"
+        },
+        {
+          "claim": "A ParseNodeModule is only created via CreateNodeForOpT<knopModule> (Parse.cpp:1118), so its allocation nop is fixed at knopModule, never knopTryFinally",
+          "kind": "source",
+          "line": 1118,
+          "path": "sources/ChakraCore-codeql-2024/lib/Parser/Parse.cpp"
+        },
+        {
+          "claim": "The PTNODE macro defines OpCodeTrait<nop>::ParseNodeType so kind and opcode are paired by the table; a ParseNodeModule allocation can never use opcode knopTryFinally",
+          "kind": "source",
+          "line": 1092,
+          "path": "sources/ChakraCore-codeql-2024/lib/Parser/ptree.h"
+        },
+        {
+          "claim": "All AsParseNodeTryFinally call sites are nop==knopTryFinally dispatch-guarded (pnodewalk.h:509, ByteCodeGenerator.cpp:443, ByteCodeEmitter.cpp:12531)",
+          "kind": "source",
+          "line": 509,
+          "path": "sources/ChakraCore-codeql-2024/lib/Parser/pnodewalk.h"
+        }
+      ]
+    },
+    {
+      "id": "chakracore-0122-route-0007",
+      "allocated_type": "ParseNodeProg",
+      "source_path": "lib/Parser/Parse.h",
+      "source_line": 371,
+      "path_evidence": "results/chakracore/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "The ParseNodeProg route is the same StaticCreateNodeT allocation site as the compatible ParseNodeTryFinally route; for a prog node the template nop is knopProg (and is explicitly re-asserted at Parse.cpp:1125), so a ParseNodeProg can never carry nop==knopTryFinally or reach the nop-guarded cast.",
+      "evidence": [
+        {
+          "claim": "StaticCreateNodeT allocates typename OpCodeTrait<nop>::ParseNodeType with a compile-time nop template parameter",
+          "kind": "source",
+          "line": 371,
+          "path": "sources/ChakraCore-codeql-2024/lib/Parser/Parse.h"
+        },
+        {
+          "claim": "A ParseNodeProg is only created via CreateNodeForOpT<knopProg> (Parse.cpp:1129) and is immediately re-tagged pnodeProg->nop = knopProg (Parse.cpp:1125), so its nop is always knopProg",
+          "kind": "source",
+          "line": 1129,
+          "path": "sources/ChakraCore-codeql-2024/lib/Parser/Parse.cpp"
+        },
+        {
+          "claim": "The only allocation producing nop==knopTryFinally is CreateNodeForOpT<knopTryFinally> allocating ParseNodeTryFinally (Parse.cpp:9809); all AsParseNodeTryFinally cast sites are nop==knopTryFinally dispatch-guarded (pnodewalk.h:509, ByteCodeGenerator.cpp:443, ByteCodeEmitter.cpp:12531)",
+          "kind": "source",
+          "line": 9809,
+          "path": "sources/ChakraCore-codeql-2024/lib/Parser/Parse.cpp"
+        }
+      ]
+    }
+  ],
+  "finished": true,
+  "candidate_label": "blocked",
+  "summary": "All 7 incompatible routes blocked by the ParseNode nop/kind-tag invariant: opcode and struct kind are paired by the PTNODE table, the sole producer of nop==knopTryFinally nodes allocates ParseNodeTryFinally, no re-tagging to knopTryFinally exists, and every AsParseNodeTryFinally call site is nop-dispatch guarded."
+}

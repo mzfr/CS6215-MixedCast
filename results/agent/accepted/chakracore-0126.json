@@ -1,0 +1,195 @@
+{
+  "version": 1,
+  "candidate_id": "chakracore-0126",
+  "sink": {
+    "path": "lib/Parser/ptree.cpp",
+    "line": 220,
+    "target_type": "ParseNodeFinally"
+  },
+  "routes": [
+    {
+      "id": "chakracore-0126-route-0001",
+      "allocated_type": "ParseNodeUni",
+      "source_path": "lib/Parser/Parse.cpp",
+      "source_line": 891,
+      "path_evidence": "results/chakracore/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Every AsParseNodeFinally call site is guarded by switch(pnode->nop) case knopFinally (ByteCodeGenerator.cpp:463, pnodewalk.h:512, Parse.cpp:14374). nop is assigned only in the ParseNode constructor (ptree.cpp:8) and reassigned only at Parse.cpp:1125 (knopProg), 4159 (knopDot), 13033 (knopArrayPattern) — never to knopFinally. The sole knopFinally allocation (Parse.cpp:9867) uses OpCodeTrait<knopFinally>::ParseNodeType = ParseNodeFinally (ptree.h:1096), not ParseNodeUni. A ParseNodeUni allocation can therefore never carry the knopFinally tag required by the cast.",
+      "evidence": [
+        {
+          "claim": "ParseNode constructor sets nop from its argument at allocation time only",
+          "kind": "source",
+          "line": 8,
+          "path": "sources/ChakraCore-codeql-2024/lib/Parser/ptree.cpp"
+        },
+        {
+          "claim": "The only knopFinally node is created by CreateNodeForOpT<knopFinally> in ParseFinally",
+          "kind": "source",
+          "line": 9867,
+          "path": "sources/ChakraCore-codeql-2024/lib/Parser/Parse.cpp"
+        },
+        {
+          "claim": "PTNODE macro makes OpCodeTrait<knopFinally>::ParseNodeType equal ParseNodeFinally, so that allocation is a ParseNodeFinally, not ParseNodeUni",
+          "kind": "source",
+          "line": 1096,
+          "path": "sources/ChakraCore-codeql-2024/lib/Parser/ptree.h"
+        },
+        {
+          "claim": "CreateUniNode allocates ParseNodeUni; knopFinally never appears as an argument to CreateUniNode, and nop reassignments in the parser only produce knopDot, knopProg, knopArrayPattern",
+          "kind": "source",
+          "line": 891,
+          "path": "sources/ChakraCore-codeql-2024/lib/Parser/Parse.cpp"
+        },
+        {
+          "claim": "AsParseNodeFinally is only called under switch(pnode->nop) case knopFinally in ByteCodeGenerator::Visit",
+          "kind": "source",
+          "line": 463,
+          "path": "sources/ChakraCore-codeql-2024/lib/Runtime/ByteCode/ByteCodeGenerator.cpp"
+        }
+      ]
+    },
+    {
+      "id": "chakracore-0126-route-0002",
+      "allocated_type": "ParseNodeBin",
+      "source_path": "lib/Parser/Parse.cpp",
+      "source_line": 900,
+      "path_evidence": "results/chakracore/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "AsParseNodeFinally is reachable only when pnode->nop == knopFinally (dispatch guards at pnodewalk.h:512, ByteCodeGenerator.cpp:463, Parse.cpp:14374). A ParseNodeBin allocation's nop is fixed to its constructor argument (ptree.cpp:8); CreateBinNode (Parse.cpp:900) is never invoked with knopFinally, and no post-allocation nop store ever writes knopFinally. The only knopFinally node is allocated as ParseNodeFinally (Parse.cpp:9867). Therefore the ParseNodeBin allocation cannot reach the cast.",
+      "evidence": [
+        {
+          "claim": "CreateBinNode allocates ParseNodeBin; knopFinally never appears as an argument to CreateBinNode anywhere in the parser",
+          "kind": "source",
+          "line": 900,
+          "path": "sources/ChakraCore-codeql-2024/lib/Parser/Parse.cpp"
+        },
+        {
+          "claim": "PTNODE macro maps OpCodeTrait<knopFinally>::ParseNodeType to ParseNodeFinally, so the only knopFinally allocation (Parse.cpp:9867) is a ParseNodeFinally",
+          "kind": "source",
+          "line": 1096,
+          "path": "sources/ChakraCore-codeql-2024/lib/Parser/ptree.h"
+        },
+        {
+          "claim": "nop is reassigned after allocation only at Parse.cpp:1125 (knopProg), 4159 (knopDot), and 13033 (knopArrayPattern), never to knopFinally",
+          "kind": "source",
+          "line": 4159,
+          "path": "sources/ChakraCore-codeql-2024/lib/Parser/Parse.cpp"
+        },
+        {
+          "claim": "AsParseNodeFinally is only reached via WalkFinally under switch(pnode->nop) case knopFinally",
+          "kind": "source",
+          "line": 512,
+          "path": "sources/ChakraCore-codeql-2024/lib/Parser/pnodewalk.h"
+        }
+      ]
+    },
+    {
+      "id": "chakracore-0126-route-0003",
+      "allocated_type": "ParseNodeCall",
+      "source_path": "lib/Parser/Parse.cpp",
+      "source_line": 1175,
+      "path_evidence": "results/chakracore/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "The cast at ptree.cpp:220 executes only for nodes whose nop is knopFinally (call guards at Parse.cpp:14371, ByteCodeGenerator.cpp:463, pnodewalk.h:512). ParseNodeCall allocations get their nop from CreateCallNode's argument (Parse.cpp:1175), which is never knopFinally; nop is never mutated to knopFinally anywhere (only knopProg at 1125, knopDot at 4159, knopArrayPattern at 13033); and CopyPnode explicitly asserts false for knopFinally (Parse.cpp:12897), so no call-node copy path can produce a finally-tagged node. Route blocked.",
+      "evidence": [
+        {
+          "claim": "CreateCallNode allocates ParseNodeCall and is never invoked with nop == knopFinally",
+          "kind": "source",
+          "line": 1175,
+          "path": "sources/ChakraCore-codeql-2024/lib/Parser/Parse.cpp"
+        },
+        {
+          "claim": "ParseNode constructor is the only place nop is initialized from the allocation argument",
+          "kind": "source",
+          "line": 8,
+          "path": "sources/ChakraCore-codeql-2024/lib/Parser/ptree.cpp"
+        },
+        {
+          "claim": "CopyPnode handles case knopFinally with Assert(false), so finally nodes are never re-created as call nodes during AST copying",
+          "kind": "source",
+          "line": 12897,
+          "path": "sources/ChakraCore-codeql-2024/lib/Parser/Parse.cpp"
+        },
+        {
+          "claim": "The AsParseNodeFinally call in PrintPnode is inside switch(pnode->nop) case knopFinally",
+          "kind": "source",
+          "line": 14371,
+          "path": "sources/ChakraCore-codeql-2024/lib/Parser/Parse.cpp"
+        }
+      ]
+    },
+    {
+      "id": "chakracore-0126-route-0004",
+      "allocated_type": "ParseNodeModule",
+      "source_path": "lib/Parser/Parse.h",
+      "source_line": 371,
+      "path_evidence": "results/chakracore/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "A ParseNodeModule allocation from the StaticCreateNodeT template (Parse.h:371) is only created by CreateProgNode for module source (Parse.cpp:1111) and its nop is immediately overwritten to knopProg (Parse.cpp:1125), so it dispatches as a program node, never into the case knopFinally guard that protects the AsParseNodeFinally cast. No code path writes knopFinally into a module or prog node's nop. Route blocked.",
+      "evidence": [
+        {
+          "claim": "CreateProgNode allocates a ParseNodeModule via CreateNodeForOpT<knopModule> and immediately overwrites its nop with knopProg",
+          "kind": "source",
+          "line": 1125,
+          "path": "sources/ChakraCore-codeql-2024/lib/Parser/Parse.cpp"
+        },
+        {
+          "claim": "The comment states knopModule is only used to get the correct size for PnModule and the node is treated exactly like knopProg",
+          "kind": "source",
+          "line": 1119,
+          "path": "sources/ChakraCore-codeql-2024/lib/Parser/Parse.cpp"
+        },
+        {
+          "claim": "nop is set at construction (ptree.cpp:8) and only reassigned to knopProg, knopDot, or knopArrayPattern, never to knopFinally",
+          "kind": "source",
+          "line": 8,
+          "path": "sources/ChakraCore-codeql-2024/lib/Parser/ptree.cpp"
+        },
+        {
+          "claim": "All AsParseNodeFinally calls are guarded by switch(pnode->nop) case knopFinally",
+          "kind": "source",
+          "line": 463,
+          "path": "sources/ChakraCore-codeql-2024/lib/Runtime/ByteCode/ByteCodeGenerator.cpp"
+        }
+      ]
+    },
+    {
+      "id": "chakracore-0126-route-0005",
+      "allocated_type": "ParseNodeProg",
+      "source_path": "lib/Parser/Parse.h",
+      "source_line": 371,
+      "path_evidence": "results/chakracore/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "The prog node's nop is fixed at knopProg (Parse.cpp:1129) and, like module nodes, it is never re-tagged knopFinally. All AsParseNodeFinally call sites are behind switch(pnode->nop) case knopFinally dispatches, which a ParseNodeProg allocation cannot enter. The sole knopFinally allocation is ParseNodeFinally (Parse.cpp:9867). Route blocked.",
+      "evidence": [
+        {
+          "claim": "CreateNodeForOpT<knopProg> allocates ParseNodeProg with nop == knopProg; a knopFinally cast requires nop == knopFinally",
+          "kind": "source",
+          "line": 1129,
+          "path": "sources/ChakraCore-codeql-2024/lib/Parser/Parse.cpp"
+        },
+        {
+          "claim": "The StaticCreateNodeT template at Parse.h:371 allocates OpCodeTrait<nop>::ParseNodeType, so the tagged allocation type matches the nop; knopProg maps to ParseNodeProg",
+          "kind": "source",
+          "line": 371,
+          "path": "sources/ChakraCore-codeql-2024/lib/Parser/Parse.h"
+        },
+        {
+          "claim": "nop is never reassigned to knopFinally anywhere; the only post-allocation nop stores are knopProg (Parse.cpp:1125), knopDot (4159), and knopArrayPattern (13033)",
+          "kind": "source",
+          "line": 13033,
+          "path": "sources/ChakraCore-codeql-2024/lib/Parser/Parse.cpp"
+        },
+        {
+          "claim": "AsParseNodeFinally callers are the knopFinally cases of the AST walkers/printers, e.g. ByteCodeGenerator::Visit case knopFinally",
+          "kind": "source",
+          "line": 463,
+          "path": "sources/ChakraCore-codeql-2024/lib/Runtime/ByteCode/ByteCodeGenerator.cpp"
+        }
+      ]
+    }
+  ],
+  "finished": true,
+  "candidate_label": "blocked",
+  "summary": "All 5 incompatible routes into ParseNode::AsParseNodeFinally (ptree.cpp:220) are blocked by the nop-tag invariant. The cast executes only under switch(pnode->nop) case knopFinally guards (ByteCodeGenerator.cpp:463, pnodewalk.h:512, Parse.cpp:14374). nop is written only in the ParseNode constructor (ptree.cpp:8) and reassigned only to knopProg (Parse.cpp:1125), knopDot (4159), and knopArrayPattern (13033) — never to knopFinally. The sole knopFinally allocation is Parse.cpp:9867 via CreateNodeForOpT<knopFinally>, which allocates OpCodeTrait<knopFinally>::ParseNodeType = ParseNodeFinally (ptree.h:1096). ParseNodeUni/Bin/Call/Module/Prog allocations can therefore never be cast to ParseNodeFinally."
+}

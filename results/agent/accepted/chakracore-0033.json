@@ -1,0 +1,216 @@
+{
+  "version": 1,
+  "candidate_id": "chakracore-0033",
+  "sink": {
+    "path": "lib/Backend/Opnd.cpp",
+    "line": 338,
+    "target_type": "IndirOpnd"
+  },
+  "routes": [
+    {
+      "id": "chakracore-0033-route-0001",
+      "allocated_type": "SymOpnd",
+      "source_path": "lib/Backend/Opnd.cpp",
+      "source_line": 678,
+      "path_evidence": "results/chakracore/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "The sink Opnd::IsEqual dispatches on this->m_kind and casts to IndirOpnd only under case OpndKindIndir (Opnd.cpp:337-338). SymOpnd::New assigns m_kind = OpndKindSym (Opnd.cpp:686), so a SymOpnd can never reach this cast; the switch is a demonstrated kind invariant separating the incompatible allocation from the cast.",
+      "evidence": [
+        {
+          "claim": "Opnd::IsEqual switches on this->m_kind; the IndirOpnd cast at line 338 executes only under case OpndKindIndir",
+          "kind": "source",
+          "line": 322,
+          "path": "sources/ChakraCore-codeql-2024/lib/Backend/Opnd.cpp"
+        },
+        {
+          "claim": "SymOpnd::New sets symOpnd->m_kind = OpndKindSym, so a SymOpnd can never take the OpndKindIndir arm",
+          "kind": "source",
+          "line": 686,
+          "path": "sources/ChakraCore-codeql-2024/lib/Backend/Opnd.cpp"
+        }
+      ]
+    },
+    {
+      "id": "chakracore-0033-route-0002",
+      "allocated_type": "PropertySymOpnd",
+      "source_path": "lib/Backend/Opnd.cpp",
+      "source_line": 855,
+      "path_evidence": "results/chakracore/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "PropertySymOpnd::New assigns m_kind = OpndKindSym (Opnd.cpp:868). The IsEqual dispatch only casts to IndirOpnd under case OpndKindIndir, so this allocation can never flow into the cast.",
+      "evidence": [
+        {
+          "claim": "The IndirOpnd cast executes only under case OpndKindIndir of the switch on this->m_kind",
+          "kind": "source",
+          "line": 337,
+          "path": "sources/ChakraCore-codeql-2024/lib/Backend/Opnd.cpp"
+        },
+        {
+          "claim": "PropertySymOpnd::New sets newOpnd->m_kind = OpndKindSym (inherited SymOpnd kind), never OpndKindIndir",
+          "kind": "source",
+          "line": 868,
+          "path": "sources/ChakraCore-codeql-2024/lib/Backend/Opnd.cpp"
+        }
+      ]
+    },
+    {
+      "id": "chakracore-0033-route-0003",
+      "allocated_type": "RegOpnd",
+      "source_path": "lib/Backend/Opnd.cpp",
+      "source_line": 1148,
+      "path_evidence": "results/chakracore/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "RegOpnd::New (JitAnew of IR::RegOpnd) initializes m_kind = OpndKindReg via the RegOpnd constructor/Initialize (Opnd.cpp:1100), so it dispatches to case OpndKindReg, never case OpndKindIndir where the IndirOpnd cast lives.",
+      "evidence": [
+        {
+          "claim": "The IndirOpnd cast executes only under case OpndKindIndir of the switch on this->m_kind",
+          "kind": "source",
+          "line": 337,
+          "path": "sources/ChakraCore-codeql-2024/lib/Backend/Opnd.cpp"
+        },
+        {
+          "claim": "RegOpnd construction (RegOpnd::Initialize) sets m_kind = OpndKindReg, never OpndKindIndir",
+          "kind": "source",
+          "line": 1100,
+          "path": "sources/ChakraCore-codeql-2024/lib/Backend/Opnd.cpp"
+        }
+      ]
+    },
+    {
+      "id": "chakracore-0033-route-0004",
+      "allocated_type": "RegOpnd",
+      "source_path": "lib/Backend/Opnd.cpp",
+      "source_line": 1162,
+      "path_evidence": "results/chakracore/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "RegOpnd::CopyInternal (Opnd.cpp:1162) copy-constructs a RegOpnd with m_kind = OpndKindReg (Initialize, Opnd.cpp:1100), and asserts m_kind == OpndKindReg on entry. Such objects dispatch to case OpndKindReg, never the OpndKindIndir arm containing the IndirOpnd cast.",
+      "evidence": [
+        {
+          "claim": "The IndirOpnd cast executes only under case OpndKindIndir of the switch on this->m_kind",
+          "kind": "source",
+          "line": 337,
+          "path": "sources/ChakraCore-codeql-2024/lib/Backend/Opnd.cpp"
+        },
+        {
+          "claim": "RegOpnd::CopyInternal asserts m_kind == OpndKindReg and copy-constructs a RegOpnd; RegOpnd construction sets m_kind = OpndKindReg",
+          "kind": "source",
+          "line": 1161,
+          "path": "sources/ChakraCore-codeql-2024/lib/Backend/Opnd.cpp"
+        },
+        {
+          "claim": "RegOpnd construction (RegOpnd::Initialize) sets m_kind = OpndKindReg",
+          "kind": "source",
+          "line": 1100,
+          "path": "sources/ChakraCore-codeql-2024/lib/Backend/Opnd.cpp"
+        }
+      ]
+    },
+    {
+      "id": "chakracore-0033-route-0005",
+      "allocated_type": "ArrayRegOpnd",
+      "source_path": "lib/Backend/Opnd.cpp",
+      "source_line": 1403,
+      "path_evidence": "results/chakracore/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "ArrayRegOpnd is 'sealed : public RegOpnd' (Opnd.h:1428) and its allocation (clone at Opnd.cpp:1403) constructs via the RegOpnd base with m_kind = OpndKindReg (Opnd.cpp:1100). It dispatches to case OpndKindReg, where the code intentionally casts to the base RegOpnd (per the NOTE at Opnd.cpp:331); it can never reach case OpndKindIndir.",
+      "evidence": [
+        {
+          "claim": "The IndirOpnd cast executes only under case OpndKindIndir of the switch on this->m_kind",
+          "kind": "source",
+          "line": 337,
+          "path": "sources/ChakraCore-codeql-2024/lib/Backend/Opnd.cpp"
+        },
+        {
+          "claim": "ArrayRegOpnd is sealed and derives from RegOpnd, so RegOpnd construction path sets m_kind = OpndKindReg",
+          "kind": "source",
+          "line": 1428,
+          "path": "sources/ChakraCore-codeql-2024/lib/Backend/Opnd.h"
+        },
+        {
+          "claim": "RegOpnd construction (RegOpnd::Initialize) sets m_kind = OpndKindReg",
+          "kind": "source",
+          "line": 1100,
+          "path": "sources/ChakraCore-codeql-2024/lib/Backend/Opnd.cpp"
+        }
+      ]
+    },
+    {
+      "id": "chakracore-0033-route-0006",
+      "allocated_type": "DiagHelperCallOpnd",
+      "source_path": "lib/Backend/Opnd.cpp",
+      "source_line": 2030,
+      "path_evidence": "results/chakracore/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "DiagHelperCallOpnd::New (Opnd.cpp:2030) constructs a DiagHelperCallOpnd and calls Init, which sets m_kind = OpndKindHelperCall (Opnd.cpp:1981). It dispatches to case OpndKindHelperCall (Opnd.cpp:314-318), never case OpndKindIndir; the IsEqual cast to IndirOpnd is unreachable for this allocation.",
+      "evidence": [
+        {
+          "claim": "The IndirOpnd cast executes only under case OpndKindIndir of the switch on this->m_kind",
+          "kind": "source",
+          "line": 337,
+          "path": "sources/ChakraCore-codeql-2024/lib/Backend/Opnd.cpp"
+        },
+        {
+          "claim": "DiagHelperCallOpnd::New calls helperCallOpnd->Init(fnHelper), and HelperCallOpnd::Init sets m_kind = OpndKindHelperCall",
+          "kind": "source",
+          "line": 2031,
+          "path": "sources/ChakraCore-codeql-2024/lib/Backend/Opnd.cpp"
+        },
+        {
+          "claim": "HelperCallOpnd::Init sets this->m_kind = OpndKindHelperCall",
+          "kind": "source",
+          "line": 1981,
+          "path": "sources/ChakraCore-codeql-2024/lib/Backend/Opnd.cpp"
+        }
+      ]
+    },
+    {
+      "id": "chakracore-0033-route-0007",
+      "allocated_type": "AddrOpnd",
+      "source_path": "lib/Backend/Opnd.cpp",
+      "source_line": 2118,
+      "path_evidence": "results/chakracore/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "AddrOpnd::New assigns m_kind = OpndKindAddr (Opnd.cpp:2108), so an AddrOpnd dispatches to case OpndKindAddr (cast to AddrOpnd at Opnd.cpp:335), never case OpndKindIndir where the IndirOpnd cast lives.",
+      "evidence": [
+        {
+          "claim": "The IndirOpnd cast executes only under case OpndKindIndir of the switch on this->m_kind",
+          "kind": "source",
+          "line": 337,
+          "path": "sources/ChakraCore-codeql-2024/lib/Backend/Opnd.cpp"
+        },
+        {
+          "claim": "AddrOpnd::New sets addrOpnd->m_kind = OpndKindAddr",
+          "kind": "source",
+          "line": 2108,
+          "path": "sources/ChakraCore-codeql-2024/lib/Backend/Opnd.cpp"
+        }
+      ]
+    },
+    {
+      "id": "chakracore-0033-route-0008",
+      "allocated_type": "ListOpnd",
+      "source_path": "lib/Backend/Opnd.cpp",
+      "source_line": 2344,
+      "path_evidence": "results/chakracore/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "ListOpnd::New (Opnd.cpp:2344) constructs a ListOpnd whose constructor sets m_kind = OpndKindList (Opnd.cpp:2363). It dispatches to case OpndKindList (cast to ListOpnd at Opnd.cpp:341), never case OpndKindIndir; the cast to IndirOpnd is unreachable for this allocation.",
+      "evidence": [
+        {
+          "claim": "The IndirOpnd cast executes only under case OpndKindIndir of the switch on this->m_kind",
+          "kind": "source",
+          "line": 337,
+          "path": "sources/ChakraCore-codeql-2024/lib/Backend/Opnd.cpp"
+        },
+        {
+          "claim": "ListOpnd construction sets m_kind = OpndKindList",
+          "kind": "source",
+          "line": 2363,
+          "path": "sources/ChakraCore-codeql-2024/lib/Backend/Opnd.cpp"
+        }
+      ]
+    }
+  ],
+  "finished": true,
+  "candidate_label": "blocked",
+  "summary": "All 8 incompatible allocation-to-cast routes into the IndirOpnd cast at Opnd.cpp:338 are blocked by the m_kind switch guard in Opnd::IsEqual: each incompatible New function assigns a kind other than OpndKindIndir, and only IndirOpnd::New (lines 2460/2505/2536) ever assigns OpndKindIndir."
+}

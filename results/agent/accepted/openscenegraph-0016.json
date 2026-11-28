@@ -1,0 +1,49 @@
+{
+  "version": 1,
+  "candidate_id": "openscenegraph-0016",
+  "sink": {
+    "path": "src/osg/NodeVisitor.cpp",
+    "line": 177,
+    "target_type": "Group"
+  },
+  "routes": [
+    {
+      "id": "openscenegraph-0016-route-0001",
+      "allocated_type": "Geometry",
+      "source_path": "src/osgPlugins/obj/ReaderWriterOBJ.cpp",
+      "source_line": 539,
+      "path_evidence": "results/openscenegraph/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "The cast static_cast<Group&>(node) at src/osg/NodeVisitor.cpp:177 can only bind a true osg::Sequence: apply(Sequence&) has no call sites other than the META_Node-generated Sequence::accept virtual dispatch (include/osg/Node:66), and Sequence : public Group (include/osg/Sequence:25) makes the downcast valid for every such call. No code path converts an unrelated allocation (such as the incompatible new osg::Geometry at src/osgPlugins/obj/ReaderWriterOBJ.cpp:539) into an osg::Sequence reference; all serializer paths construct real Sequence objects before casting. Hence the incompatible allocation and the cast can never occur together in one execution.",
+      "evidence": [
+        {
+          "claim": "osg::Sequence derives directly from osg::Group, so a genuine Sequence object always satisfies the downcast static_cast<Group&>.",
+          "kind": "source",
+          "line": 25,
+          "path": "build/docker-analysis/parallel/sources/openscenegraph/include/osg/Sequence"
+        },
+        {
+          "claim": "META_Node expands accept() to call nv.apply(*this) with the concrete static type, so NodeVisitor::apply(Sequence&) is entered only via virtual dispatch with this of dynamic type osg::Sequence.",
+          "kind": "source",
+          "line": 66,
+          "path": "build/docker-analysis/parallel/sources/openscenegraph/include/osg/Node"
+        },
+        {
+          "claim": "A repo-wide grep found no cast of an unrelated object to osg::Sequence&/Sequence*: the only static_cast<Sequence&> sites are the typed dotosg/ive serializers whose registered prototypes construct new osg::Sequence (e.g. src/osgWrappers/deprecated-dotosg/osg/Sequence.cpp:19) and the ive reader instantiates new osg::Sequence directly at src/osgPlugins/ive/DataInputStream.cpp:1760 before casting; Optimizer.cpp:1311 uses dynamic_cast.",
+          "kind": "source",
+          "line": 1760,
+          "path": "build/docker-analysis/parallel/sources/openscenegraph/src/osgPlugins/ive/DataInputStream.cpp"
+        },
+        {
+          "claim": "osg::Geometry (the incompatible allocation at src/osgPlugins/obj/ReaderWriterOBJ.cpp:539) is a Drawable/Node whose META_Node accept dispatches to apply(Geometry&)/apply(Drawable&) (src/osg/NodeVisitor.cpp:85), never apply(Sequence&), so the CodeQL source-to-sink path is virtual-dispatch imprecision rather than a reachable execution.",
+          "kind": "source",
+          "line": 85,
+          "path": "build/docker-analysis/parallel/sources/openscenegraph/src/osg/NodeVisitor.cpp"
+        }
+      ]
+    }
+  ],
+  "finished": true,
+  "candidate_label": "blocked",
+  "summary": "Single incompatible route (new osg::Geometry, src/osgPlugins/obj/ReaderWriterOBJ.cpp:539 -> static_cast<Group&> at src/osg/NodeVisitor.cpp:177 in NodeVisitor::apply(Sequence&)) is blocked. NodeVisitor::apply(Sequence&) is only reachable through the META_Node-generated osg::Sequence::accept (include/osg/Node:66), which always binds a genuine osg::Sequence, and Sequence derives from osg::Group (include/osg/Sequence:25), so the downcast is valid on every execution. No static_cast/reinterpret_cast to Sequence of unrelated objects exists (ive/dotosg serializers construct real Sequences before casting; Optimizer uses dynamic_cast). The Geometry allocation, being a Drawable, dispatches to apply(Geometry&)/apply(Drawable&) (src/osg/NodeVisitor.cpp:85), so the flagged CodeQL path is virtual-dispatch imprecision, not a reachable type confusion."
+}

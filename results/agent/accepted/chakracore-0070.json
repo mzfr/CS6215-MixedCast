@@ -1,0 +1,79 @@
+{
+  "version": 1,
+  "candidate_id": "chakracore-0070",
+  "sink": {
+    "path": "lib/Backend/Opnd.inl",
+    "line": 530,
+    "target_type": "LabelOpnd"
+  },
+  "routes": [
+    {
+      "id": "chakracore-0070-route-0001",
+      "allocated_type": "IntConstOpnd",
+      "source_path": "lib/Backend/Opnd.cpp",
+      "source_line": 1437,
+      "path_evidence": "results/chakracore/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Every AsLabelOpnd() call site is structurally guarded so an IntConstOpnd can never reach the reinterpret_cast: LabelOpnd::IsEqualInternal returns false before casting unless opnd->IsLabelOpnd(); Opnd::Dump only casts inside the OpndKindLabel switch case; encoders (i386/amd64/arm/arm64) cast only under IsLabelOpnd() checks or on instruction opcodes (ADR, MOVW/MOVT reloc steps, EmitConst OpndKindLabel case) whose src1 is invariantly a LabelOpnd created by LabelOpnd::New. IntConstOpnd::New sets m_kind = OpndKindIntConst, so IsLabelOpnd() is false for its entire lifetime; there is no code path that mutates m_kind of an IntConstOpnd to OpndKindLabel. The CodeQL flow from the IntConstOpnd allocation at Opnd.cpp:1437 to the cast is therefore blocked by a demonstrated kind invariant.",
+      "evidence": [
+        {
+          "claim": "IntConstOpnd::New sets m_kind to OpndKindIntConst, not OpndKindLabel",
+          "kind": "source",
+          "line": 1440,
+          "path": "sources/ChakraCore-codeql-2024/lib/Backend/Opnd.cpp"
+        },
+        {
+          "claim": "IsEqualInternal guards AsLabelOpnd with an IsLabelOpnd() check that returns false for non-label operands",
+          "kind": "source",
+          "line": 2985,
+          "path": "sources/ChakraCore-codeql-2024/lib/Backend/Opnd.cpp"
+        },
+        {
+          "claim": "Opnd::Dump dispatches on m_kind and only reaches AsLabelOpnd in the OpndKindLabel case, which an IntConstOpnd cannot enter",
+          "kind": "source",
+          "line": 3488,
+          "path": "sources/ChakraCore-codeql-2024/lib/Backend/Opnd.cpp"
+        },
+        {
+          "claim": "i386 EncoderMD calls AsLabelOpnd only inside an if(opr2->IsLabelOpnd()) guard",
+          "kind": "source",
+          "line": 784,
+          "path": "sources/ChakraCore-codeql-2024/lib/Backend/i386/EncoderMD.cpp"
+        },
+        {
+          "claim": "amd64 EncoderMD calls AsLabelOpnd only in the OpndKindLabel switch case of EmitConst",
+          "kind": "source",
+          "line": 527,
+          "path": "sources/ChakraCore-codeql-2024/lib/Backend/amd64/EncoderMD.cpp"
+        },
+        {
+          "claim": "arm EncoderMD STEP_MOVW_reloc calls AsLabelOpnd only under Assert(opn->IsLabelOpnd()); the reloc steps are only emitted for label operands",
+          "kind": "source",
+          "line": 1617,
+          "path": "sources/ChakraCore-codeql-2024/lib/Backend/arm/EncoderMD.cpp"
+        },
+        {
+          "claim": "arm64 EncoderMD ADR case asserts src1->IsLabelOpnd(); ADR instructions always have a LabelOpnd src1 produced by lowering",
+          "kind": "source",
+          "line": 818,
+          "path": "sources/ChakraCore-codeql-2024/lib/Backend/arm64/EncoderMD.cpp"
+        },
+        {
+          "claim": "LegalizeMD::LegalizeLdLabel asserts opnd->IsLabelOpnd() and is only called for LdLabel operands",
+          "kind": "source",
+          "line": 1010,
+          "path": "sources/ChakraCore-codeql-2024/lib/Backend/arm64/LegalizeMD.cpp"
+        },
+        {
+          "claim": "arm64 LowerMD ADR offset pass reads AsLabelOpnd from instr->GetSrc1() for opcode ADR, whose src1 is invariantly a LabelOpnd",
+          "kind": "source",
+          "line": 6903,
+          "path": "sources/ChakraCore-codeql-2024/lib/Backend/arm64/LowerMD.cpp"
+        }
+      ]
+    }
+  ],
+  "finished": true,
+  "candidate_label": "blocked",
+  "summary": "Candidate chakracore-0070 is blocked. The only incompatible route (IntConstOpnd allocated at lib/Backend/Opnd.cpp:1437 flowing to the reinterpret_cast<LabelOpnd*> in Opnd::AsLabelOpnd at lib/Backend/Opnd.inl:530) is prevented by a demonstrated kind invariant: IntConstOpnd::New sets m_kind = OpndKindIntConst, and every AsLabelOpnd() call site in the codebase (Opnd.cpp IsEqualInternal/Dump, i386/amd64/arm/arm64 EncoderMD, arm64 LowerMD/LegalizeMD) casts only after an IsLabelOpnd() runtime check or under opcode-level invariants (ADR src1, reloc steps) that only admit a LabelOpnd. No source review found an unguarded cast site, so no runtime confirmation was needed."
+}

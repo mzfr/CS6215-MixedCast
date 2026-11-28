@@ -1,0 +1,216 @@
+{
+  "version": 1,
+  "candidate_id": "chakracore-0125",
+  "sink": {
+    "path": "lib/Parser/ptree.cpp",
+    "line": 214,
+    "target_type": "ParseNodeCatch"
+  },
+  "routes": [
+    {
+      "id": "chakracore-0125-route-0001",
+      "allocated_type": "ParseNodeUni",
+      "source_path": "lib/Parser/Parse.cpp",
+      "source_line": 891,
+      "path_evidence": "results/chakracore/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "A ParseNodeUni allocation sets its nop tag to a non-catch opcode at construction (ptree.cpp:9); nop is never reassigned to knopCatch anywhere in the parser, and all AsParseNodeCatch call sites are reached only through 'case knopCatch:' dispatch on the same node's nop. The incompatible allocation and the cast cannot co-occur.",
+      "evidence": [
+        {
+          "claim": "ParseNode constructors set this->nop from the opcode passed at allocation, so a ParseNodeUni allocated here carries nop != knopCatch for its lifetime.",
+          "kind": "source",
+          "line": 9,
+          "path": "sources/ChakraCore-codeql-2024/lib/Parser/ptree.cpp"
+        },
+        {
+          "claim": "AsParseNodeCatch asserts this->nop == knopCatch immediately before the reinterpret_cast at line 214.",
+          "kind": "source",
+          "line": 213,
+          "path": "sources/ChakraCore-codeql-2024/lib/Parser/ptree.cpp"
+        },
+        {
+          "claim": "Every call to AsParseNodeCatch (e.g. BeginVisitCatch at line 457) is inside a 'case knopCatch:' of a switch dispatching on the same node's nop, so the cast executes only when the node's own tag is knopCatch.",
+          "kind": "source",
+          "line": 457,
+          "path": "sources/ChakraCore-codeql-2024/lib/Runtime/ByteCode/ByteCodeGenerator.cpp"
+        }
+      ]
+    },
+    {
+      "id": "chakracore-0125-route-0002",
+      "allocated_type": "ParseNodeBin",
+      "source_path": "lib/Parser/Parse.cpp",
+      "source_line": 900,
+      "path_evidence": "results/chakracore/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Same invariant as route-0001: the ParseNodeBin node's nop is fixed at construction to a non-catch opcode and every AsParseNodeCatch call site is nop-dispatch-guarded, so this allocation can never be cast at ptree.cpp:214.",
+      "evidence": [
+        {
+          "claim": "ParseNode constructors set this->nop from the opcode passed at allocation, so a ParseNodeBin allocated here carries nop != knopCatch for its lifetime.",
+          "kind": "source",
+          "line": 9,
+          "path": "sources/ChakraCore-codeql-2024/lib/Parser/ptree.cpp"
+        },
+        {
+          "claim": "Every call to AsParseNodeCatch (e.g. PreVisitCatch path in the knopCatch case) is inside a 'case knopCatch:' of a switch dispatching on the same node's nop.",
+          "kind": "source",
+          "line": 3509,
+          "path": "sources/ChakraCore-codeql-2024/lib/Runtime/ByteCode/ByteCodeGenerator.cpp"
+        }
+      ]
+    },
+    {
+      "id": "chakracore-0125-route-0003",
+      "allocated_type": "ParseNodeTri",
+      "source_path": "lib/Parser/Parse.cpp",
+      "source_line": 997,
+      "path_evidence": "results/chakracore/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Same invariant as route-0001: ParseNodeTri's nop is fixed at construction to a non-catch opcode and every AsParseNodeCatch call site is nop-dispatch-guarded, so this allocation can never be cast at ptree.cpp:214.",
+      "evidence": [
+        {
+          "claim": "ParseNode constructors set this->nop from the opcode passed at allocation, so a ParseNodeTri allocated here carries nop != knopCatch for its lifetime.",
+          "kind": "source",
+          "line": 9,
+          "path": "sources/ChakraCore-codeql-2024/lib/Parser/ptree.cpp"
+        },
+        {
+          "claim": "Every call to AsParseNodeCatch (e.g. StartBindCatch via PreVisitCatch at line 3692, guarded by the knopCatch case at 3510) is inside a 'case knopCatch:' of a switch dispatching on the same node's nop.",
+          "kind": "source",
+          "line": 3692,
+          "path": "sources/ChakraCore-codeql-2024/lib/Runtime/ByteCode/ByteCodeGenerator.cpp"
+        }
+      ]
+    },
+    {
+      "id": "chakracore-0125-route-0004",
+      "allocated_type": "ParseNodeName",
+      "source_path": "lib/Parser/Parse.cpp",
+      "source_line": 1068,
+      "path_evidence": "results/chakracore/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Same invariant as route-0001: ParseNodeName's nop is fixed at construction to a non-catch opcode and every AsParseNodeCatch call site is nop-dispatch-guarded, so this allocation can never be cast at ptree.cpp:214.",
+      "evidence": [
+        {
+          "claim": "ParseNode constructors set this->nop from the opcode passed at allocation, so a ParseNodeName allocated here carries its own non-catch nop for its lifetime.",
+          "kind": "source",
+          "line": 9,
+          "path": "sources/ChakraCore-codeql-2024/lib/Parser/ptree.cpp"
+        },
+        {
+          "claim": "Every call to AsParseNodeCatch (e.g. ByteCodeEmitter StartEmitCatch in the knopCatch case) is inside a 'case knopCatch:' of a switch dispatching on the same node's nop.",
+          "kind": "source",
+          "line": 3456,
+          "path": "sources/ChakraCore-codeql-2024/lib/Runtime/ByteCode/ByteCodeEmitter.cpp"
+        }
+      ]
+    },
+    {
+      "id": "chakracore-0125-route-0005",
+      "allocated_type": "ParseNodeCall",
+      "source_path": "lib/Parser/Parse.cpp",
+      "source_line": 1175,
+      "path_evidence": "results/chakracore/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Same invariant as route-0001: ParseNodeCall's nop is fixed at construction to a non-catch opcode and every AsParseNodeCatch call site is nop-dispatch-guarded, so this allocation can never be cast at ptree.cpp:214.",
+      "evidence": [
+        {
+          "claim": "ParseNode constructors set this->nop from the opcode passed at allocation, so a ParseNodeCall allocated here carries nop != knopCatch for its lifetime.",
+          "kind": "source",
+          "line": 9,
+          "path": "sources/ChakraCore-codeql-2024/lib/Parser/ptree.cpp"
+        },
+        {
+          "claim": "Every call to AsParseNodeCatch (e.g. InitBlockScopedNonTemps in the knopCatch case) is inside a 'case knopCatch:' of a switch dispatching on the same node's nop.",
+          "kind": "source",
+          "line": 1552,
+          "path": "sources/ChakraCore-codeql-2024/lib/Runtime/ByteCode/ByteCodeEmitter.cpp"
+        }
+      ]
+    },
+    {
+      "id": "chakracore-0125-route-0006",
+      "allocated_type": "ParseNodeVar",
+      "source_path": "lib/Parser/Parse.cpp",
+      "source_line": 12803,
+      "path_evidence": "results/chakracore/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Same invariant as route-0001: the ParseNodeVar copy's nop is knopVarDecl (fixed at construction) and every AsParseNodeCatch call site is nop-dispatch-guarded, so this allocation can never be cast at ptree.cpp:214.",
+      "evidence": [
+        {
+          "claim": "ParseNode constructors set this->nop from the opcode passed at allocation, so this ParseNodeVar allocated with knopVarDecl carries nop != knopCatch for its lifetime.",
+          "kind": "source",
+          "line": 9,
+          "path": "sources/ChakraCore-codeql-2024/lib/Parser/ptree.cpp"
+        },
+        {
+          "claim": "Every call to AsParseNodeCatch (e.g. CopyPnode scope walking in the knopCatch case at Parse.cpp:12598-12599) is inside a 'case knopCatch:' of a switch dispatching on the same node's nop.",
+          "kind": "source",
+          "line": 12599,
+          "path": "sources/ChakraCore-codeql-2024/lib/Parser/Parse.cpp"
+        }
+      ]
+    },
+    {
+      "id": "chakracore-0125-route-0007",
+      "allocated_type": "ParseNodeModule",
+      "source_path": "lib/Parser/Parse.h",
+      "source_line": 371,
+      "path_evidence": "results/chakracore/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "The Parse.h:371 template binds the allocated class and the nop tag together via OpCodeTrait<nop>; any incompatible instantiation produces a node whose nop is not knopCatch, and every AsParseNodeCatch call site is nop-dispatch-guarded, so it can never be cast at ptree.cpp:214.",
+      "evidence": [
+        {
+          "claim": "StaticCreateNodeT<nop> allocates OpCodeTrait<nop>::ParseNodeType and passes the same nop to the constructor, so the allocated C++ type and the node's nop tag are always consistent.",
+          "kind": "source",
+          "line": 371,
+          "path": "sources/ChakraCore-codeql-2024/lib/Parser/Parse.h"
+        },
+        {
+          "claim": "The PTNODE macro specialization defines OpCodeTrait<nop>::ParseNodeType as the node-kind class for that exact nop, so an instantiation for a non-Catch opcode allocates a class whose nop tag is not knopCatch.",
+          "kind": "source",
+          "line": 1095,
+          "path": "sources/ChakraCore-codeql-2024/lib/Parser/ptree.h"
+        },
+        {
+          "claim": "Every call to AsParseNodeCatch (e.g. pnodewalk.h WalkCatch in the knopCatch case) is inside a 'case knopCatch:' of a switch dispatching on the same node's nop.",
+          "kind": "source",
+          "line": 516,
+          "path": "sources/ChakraCore-codeql-2024/lib/Parser/pnodewalk.h"
+        }
+      ]
+    },
+    {
+      "id": "chakracore-0125-route-0008",
+      "allocated_type": "ParseNodeProg",
+      "source_path": "lib/Parser/Parse.h",
+      "source_line": 371,
+      "path_evidence": "results/chakracore/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Same invariant as route-0007 for the second Parse.h:371 instantiation: allocated class and nop tag are bound together, the node's nop is not knopCatch, and every AsParseNodeCatch call site is nop-dispatch-guarded, so it can never be cast at ptree.cpp:214.",
+      "evidence": [
+        {
+          "claim": "StaticCreateNodeT<nop> allocates OpCodeTrait<nop>::ParseNodeType and passes the same nop to the constructor, so the allocated C++ type and the node's nop tag are always consistent.",
+          "kind": "source",
+          "line": 371,
+          "path": "sources/ChakraCore-codeql-2024/lib/Parser/Parse.h"
+        },
+        {
+          "claim": "The PTNODE macro specialization defines OpCodeTrait<nop>::ParseNodeType as the node-kind class for that exact nop, so an instantiation for a non-Catch opcode allocates a class whose nop tag is not knopCatch.",
+          "kind": "source",
+          "line": 1095,
+          "path": "sources/ChakraCore-codeql-2024/lib/Parser/ptree.h"
+        },
+        {
+          "claim": "Every call to AsParseNodeCatch (e.g. PrintScopesWIndent in the knopCatch case at Parse.cpp:13657) is inside a 'case knopCatch:' of a switch dispatching on the same node's nop.",
+          "kind": "source",
+          "line": 13657,
+          "path": "sources/ChakraCore-codeql-2024/lib/Parser/Parse.cpp"
+        }
+      ]
+    }
+  ],
+  "finished": true,
+  "candidate_label": "blocked",
+  "summary": "All 8 incompatible allocation routes (ParseNodeUni/Bin/Tri/Name/Call/Var plus two StaticCreateNodeT<nop> template instantiations) are blocked from the ParseNodeCatch cast at ptree.cpp:214: ParseNode constructors set this->nop at allocation (ptree.cpp:9) and StaticCreateNodeT binds allocated class to nop via OpCodeTrait (ptree.h:1095), and every AsParseNodeCatch call site in ByteCodeGenerator.cpp, ByteCodeEmitter.cpp, Parse.cpp, and pnodewalk.h executes only under 'case knopCatch:' dispatch on the same node's nop. No runtime confirmation was needed since the type tag invariant structurally prevents the cast."
+}

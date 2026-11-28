@@ -1,0 +1,341 @@
+{
+  "version": 1,
+  "candidate_id": "chakracore-0062",
+  "sink": {
+    "path": "lib/Backend/Opnd.inl",
+    "line": 194,
+    "target_type": "IntConstOpnd"
+  },
+  "routes": [
+    {
+      "id": "chakracore-0062-route-0001",
+      "allocated_type": "PropertySymOpnd",
+      "source_path": "lib/Backend/Opnd.cpp",
+      "source_line": 855,
+      "path_evidence": "results/chakracore/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "The only paths from the PropertySymOpnd allocation to Opnd::AsIntConstOpnd pass through Opnd::Copy, which dispatches on m_kind and returns a kind-matched copy (a PropertySymOpnd receiver yields a Sym/PropertySymOpnd copy, never an IntConstOpnd). Every AsIntConstOpnd call site in the CodeQL mixed paths (LowerMDShared.cpp:2096, Lower.cpp:13764, 15845, 15960) is guarded by an IsIntConstOpnd()/OpndKindIntConst check immediately before the cast, so an incompatible allocation and this cast cannot occur together.",
+      "evidence": [
+        {
+          "claim": "PropertySymOpnd::New allocates a PropertySymOpnd with m_kind OpndKindSym via JitAnew",
+          "kind": "source",
+          "line": 855,
+          "path": "sources/ChakraCore-codeql-2024/lib/Backend/Opnd.cpp"
+        },
+        {
+          "claim": "Opnd::Copy dispatches on this->m_kind; case OpndKindSym returns a PropertySymOpnd/SymOpnd copy, so an incompatible-kind allocation passed to Copy cannot return an IntConstOpnd",
+          "kind": "source",
+          "line": 363,
+          "path": "sources/ChakraCore-codeql-2024/lib/Backend/Opnd.cpp"
+        },
+        {
+          "claim": "Sink call site LowerMDShared.cpp:2096 casts intOpnd->Copy() to IntConstOpnd only inside switch case IR::OpndKindIntConst (guard at line 2064), so only IntConstOpnd receivers reach the cast",
+          "kind": "source",
+          "line": 2064,
+          "path": "sources/ChakraCore-codeql-2024/lib/Backend/LowerMDShared.cpp"
+        },
+        {
+          "claim": "Sink call site Lower.cpp:15960 calls src2->AsIntConstOpnd() only under if(src2->IsIntConstOpnd()) at line 15958",
+          "kind": "source",
+          "line": 15958,
+          "path": "sources/ChakraCore-codeql-2024/lib/Backend/Lower.cpp"
+        },
+        {
+          "claim": "Sink call site Lower.cpp:15845 calls compareSrc2->AsIntConstOpnd() only under compareSrc2->IsIntConstOpnd() check in same expression",
+          "kind": "source",
+          "line": 15845,
+          "path": "sources/ChakraCore-codeql-2024/lib/Backend/Lower.cpp"
+        }
+      ]
+    },
+    {
+      "id": "chakracore-0062-route-0002",
+      "allocated_type": "ArrayRegOpnd",
+      "source_path": "lib/Backend/Opnd.cpp",
+      "source_line": 1403,
+      "path_evidence": "results/chakracore/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "The CodeQL mixed path (sarif result at Opnd.inl:194) routes the ArrayRegOpnd allocation through Opnd::Copy's merged return into guarded cast sites (LowerMDShared.cpp:2096, Lower.cpp:13764, 15960). All are immediately guarded by IsIntConstOpnd()/OpndKindIntConst switch, and Opnd::Copy is kind-dispatched, so an ArrayRegOpnd cannot reach the reinterpret_cast.",
+      "evidence": [
+        {
+          "claim": "ArrayRegOpnd::Clone allocates an ArrayRegOpnd (OpndKindReg) via JitAnew",
+          "kind": "source",
+          "line": 1403,
+          "path": "sources/ChakraCore-codeql-2024/lib/Backend/Opnd.cpp"
+        },
+        {
+          "claim": "Opnd::Copy case OpndKindReg returns RegOpnd/ArrayRegOpnd CopyInternal(Sub) results; the kind switch at line 363 ensures a non-int-const receiver never yields an IntConstOpnd",
+          "kind": "source",
+          "line": 363,
+          "path": "sources/ChakraCore-codeql-2024/lib/Backend/Opnd.cpp"
+        },
+        {
+          "claim": "Sink call site LowerMDShared.cpp:2096 (intOpnd->Copy()->AsIntConstOpnd()) executes only inside switch case IR::OpndKindIntConst guarded at line 2064",
+          "kind": "source",
+          "line": 2064,
+          "path": "sources/ChakraCore-codeql-2024/lib/Backend/LowerMDShared.cpp"
+        },
+        {
+          "claim": "Sink call site Lower.cpp:13764 calls rightOpnd->AsIntConstOpnd() only under if(rightOpnd->IsIntConstOpnd()) at line 13761",
+          "kind": "source",
+          "line": 13761,
+          "path": "sources/ChakraCore-codeql-2024/lib/Backend/Lower.cpp"
+        },
+        {
+          "claim": "Sink call site Lower.cpp:15960 calls src2->AsIntConstOpnd() only under if(src2->IsIntConstOpnd()) at line 15958",
+          "kind": "source",
+          "line": 15958,
+          "path": "sources/ChakraCore-codeql-2024/lib/Backend/Lower.cpp"
+        }
+      ]
+    },
+    {
+      "id": "chakracore-0062-route-0003",
+      "allocated_type": "RegBVOpnd",
+      "source_path": "lib/Backend/Opnd.cpp",
+      "source_line": 1653,
+      "path_evidence": "results/chakracore/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "The CodeQL mixed path routes the RegBVOpnd allocation through Opnd::Copy into guarded AsIntConstOpnd call sites (LowerMDShared.cpp:2096, Lower.cpp:15960). Opnd::Copy is kind-dispatched (case OpndKindRegBV at Opnd.cpp:413) and every sink call site is guarded by IsIntConstOpnd()/OpndKindIntConst, so a RegBVOpnd cannot co-occur with the cast.",
+      "evidence": [
+        {
+          "claim": "RegBVOpnd::New allocates a RegBVOpnd (OpndKindRegBV) via JitAnew",
+          "kind": "source",
+          "line": 1653,
+          "path": "sources/ChakraCore-codeql-2024/lib/Backend/Opnd.cpp"
+        },
+        {
+          "claim": "Opnd::Copy case OpndKindRegBV (line 413) returns RegBVOpnd::CopyInternal; the kind switch guarantees a RegBVOpnd receiver cannot yield an IntConstOpnd",
+          "kind": "source",
+          "line": 413,
+          "path": "sources/ChakraCore-codeql-2024/lib/Backend/Opnd.cpp"
+        },
+        {
+          "claim": "Sink call site LowerMDShared.cpp:2096 casts only under switch case IR::OpndKindIntConst guarded at line 2064",
+          "kind": "source",
+          "line": 2064,
+          "path": "sources/ChakraCore-codeql-2024/lib/Backend/LowerMDShared.cpp"
+        },
+        {
+          "claim": "Sink call site Lower.cpp:15960 casts only under if(src2->IsIntConstOpnd()) at line 15958",
+          "kind": "source",
+          "line": 15958,
+          "path": "sources/ChakraCore-codeql-2024/lib/Backend/Lower.cpp"
+        }
+      ]
+    },
+    {
+      "id": "chakracore-0062-route-0004",
+      "allocated_type": "FloatConstOpnd",
+      "source_path": "lib/Backend/Opnd.cpp",
+      "source_line": 1722,
+      "path_evidence": "results/chakracore/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Same shared blocking invariant: the mixed path flows through Opnd::Copy's merged return into guarded AsIntConstOpnd sites; Opnd::Copy case OpndKindFloatConst returns a FloatConstOpnd copy, and all sink call sites check IsIntConstOpnd() first. A FloatConstOpnd cannot reach the reinterpret_cast.",
+      "evidence": [
+        {
+          "claim": "FloatConstOpnd::New allocates a FloatConstOpnd (OpndKindFloatConst) via JitAnew",
+          "kind": "source",
+          "line": 1722,
+          "path": "sources/ChakraCore-codeql-2024/lib/Backend/Opnd.cpp"
+        },
+        {
+          "claim": "Opnd::Copy case OpndKindFloatConst (line 368) returns FloatConstOpnd::CopyInternal; kind-dispatch prevents a FloatConstOpnd receiver from yielding an IntConstOpnd",
+          "kind": "source",
+          "line": 368,
+          "path": "sources/ChakraCore-codeql-2024/lib/Backend/Opnd.cpp"
+        },
+        {
+          "claim": "Sink call site LowerMDShared.cpp:2096 casts only under switch case IR::OpndKindIntConst guarded at line 2064",
+          "kind": "source",
+          "line": 2064,
+          "path": "sources/ChakraCore-codeql-2024/lib/Backend/LowerMDShared.cpp"
+        },
+        {
+          "claim": "Sink call site Lower.cpp:15960 casts only under if(src2->IsIntConstOpnd()) at line 15958",
+          "kind": "source",
+          "line": 15958,
+          "path": "sources/ChakraCore-codeql-2024/lib/Backend/Lower.cpp"
+        }
+      ]
+    },
+    {
+      "id": "chakracore-0062-route-0005",
+      "allocated_type": "HelperCallOpnd",
+      "source_path": "lib/Backend/Opnd.cpp",
+      "source_line": 1968,
+      "path_evidence": "results/chakracore/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Shared blocking invariant applies: Opnd::Copy is kind-dispatched (case OpndKindHelperCall) and every AsIntConstOpnd call site in the CodeQL flow is guarded by IsIntConstOpnd()/OpndKindIntConst, so a HelperCallOpnd cannot reach the reinterpret_cast.",
+      "evidence": [
+        {
+          "claim": "HelperCallOpnd::New allocates a HelperCallOpnd (OpndKindHelperCall) via JitAnew",
+          "kind": "source",
+          "line": 1968,
+          "path": "sources/ChakraCore-codeql-2024/lib/Backend/Opnd.cpp"
+        },
+        {
+          "claim": "Opnd::Copy case OpndKindHelperCall (lines 380-383) returns HelperCallOpnd/DiagHelperCallOpnd copies; kind-dispatch prevents yielding an IntConstOpnd",
+          "kind": "source",
+          "line": 380,
+          "path": "sources/ChakraCore-codeql-2024/lib/Backend/Opnd.cpp"
+        },
+        {
+          "claim": "Sink call site LowerMDShared.cpp:2096 casts only under switch case IR::OpndKindIntConst guarded at line 2064",
+          "kind": "source",
+          "line": 2064,
+          "path": "sources/ChakraCore-codeql-2024/lib/Backend/LowerMDShared.cpp"
+        },
+        {
+          "claim": "Sink call site Lower.cpp:15960 casts only under if(src2->IsIntConstOpnd()) at line 15958",
+          "kind": "source",
+          "line": 15958,
+          "path": "sources/ChakraCore-codeql-2024/lib/Backend/Lower.cpp"
+        }
+      ]
+    },
+    {
+      "id": "chakracore-0062-route-0006",
+      "allocated_type": "DiagHelperCallOpnd",
+      "source_path": "lib/Backend/Opnd.cpp",
+      "source_line": 2030,
+      "path_evidence": "results/chakracore/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Shared blocking invariant: the DiagHelperCallOpnd allocation reaches AsIntConstOpnd only via Opnd::Copy's merged return; Opnd::Copy dispatches on m_kind/IsDiagHelperCallOpnd and all sink call sites guard with IsIntConstOpnd() before the cast, so the incompatible cast cannot execute.",
+      "evidence": [
+        {
+          "claim": "DiagHelperCallOpnd::New allocates a DiagHelperCallOpnd (OpndKindHelperCall subclass) via JitAnew",
+          "kind": "source",
+          "line": 2030,
+          "path": "sources/ChakraCore-codeql-2024/lib/Backend/Opnd.cpp"
+        },
+        {
+          "claim": "Opnd::Copy case OpndKindHelperCall dispatches IsDiagHelperCallOpnd() at line 381 and returns DiagHelperCallOpnd::CopyInternalSub for such opnds; a DiagHelperCallOpnd receiver never yields an IntConstOpnd",
+          "kind": "source",
+          "line": 380,
+          "path": "sources/ChakraCore-codeql-2024/lib/Backend/Opnd.cpp"
+        },
+        {
+          "claim": "Sink call site LowerMDShared.cpp:2096 casts only under switch case IR::OpndKindIntConst guarded at line 2064",
+          "kind": "source",
+          "line": 2064,
+          "path": "sources/ChakraCore-codeql-2024/lib/Backend/LowerMDShared.cpp"
+        },
+        {
+          "claim": "Sink call site Lower.cpp:15960 casts only under if(src2->IsIntConstOpnd()) at line 15958",
+          "kind": "source",
+          "line": 15958,
+          "path": "sources/ChakraCore-codeql-2024/lib/Backend/Lower.cpp"
+        }
+      ]
+    },
+    {
+      "id": "chakracore-0062-route-0007",
+      "allocated_type": "MemRefOpnd",
+      "source_path": "lib/Backend/Opnd.cpp",
+      "source_line": 2864,
+      "path_evidence": "results/chakracore/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Shared blocking invariant: MemRefOpnd flows to the sink only through Opnd::Copy's kind-dispatched switch (case OpndKindMemRef returns a MemRefOpnd copy) and all AsIntConstOpnd call sites in the CodeQL flow are guarded by IsIntConstOpnd()/OpndKindIntConst checks, so the incompatible cast cannot occur.",
+      "evidence": [
+        {
+          "claim": "MemRefOpnd::New (first overload) allocates a MemRefOpnd (OpndKindMemRef) via JitAnew",
+          "kind": "source",
+          "line": 2864,
+          "path": "sources/ChakraCore-codeql-2024/lib/Backend/Opnd.cpp"
+        },
+        {
+          "claim": "Opnd::Copy case OpndKindMemRef (line 405) returns MemRefOpnd::CopyInternal; kind-dispatch prevents a MemRefOpnd receiver from yielding an IntConstOpnd",
+          "kind": "source",
+          "line": 405,
+          "path": "sources/ChakraCore-codeql-2024/lib/Backend/Opnd.cpp"
+        },
+        {
+          "claim": "Sink call site LowerMDShared.cpp:2096 casts only under switch case IR::OpndKindIntConst guarded at line 2064",
+          "kind": "source",
+          "line": 2064,
+          "path": "sources/ChakraCore-codeql-2024/lib/Backend/LowerMDShared.cpp"
+        },
+        {
+          "claim": "Sink call site Lower.cpp:15960 casts only under if(src2->IsIntConstOpnd()) at line 15958",
+          "kind": "source",
+          "line": 15958,
+          "path": "sources/ChakraCore-codeql-2024/lib/Backend/Lower.cpp"
+        }
+      ]
+    },
+    {
+      "id": "chakracore-0062-route-0008",
+      "allocated_type": "MemRefOpnd",
+      "source_path": "lib/Backend/Opnd.cpp",
+      "source_line": 2880,
+      "path_evidence": "results/chakracore/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Same shared blocking invariant as route-0007: the MemRefOpnd allocation from the second New overload reaches the sink only via kind-dispatched Opnd::Copy, and every AsIntConstOpnd call site in the CodeQL flow guards with IsIntConstOpnd() before the cast.",
+      "evidence": [
+        {
+          "claim": "MemRefOpnd::New (void* overload) allocates a MemRefOpnd (OpndKindMemRef) via JitAnew",
+          "kind": "source",
+          "line": 2880,
+          "path": "sources/ChakraCore-codeql-2024/lib/Backend/Opnd.cpp"
+        },
+        {
+          "claim": "Opnd::Copy case OpndKindMemRef (line 405) returns MemRefOpnd::CopyInternal; kind-dispatch prevents a MemRefOpnd receiver from yielding an IntConstOpnd",
+          "kind": "source",
+          "line": 405,
+          "path": "sources/ChakraCore-codeql-2024/lib/Backend/Opnd.cpp"
+        },
+        {
+          "claim": "Sink call site LowerMDShared.cpp:2096 casts only under switch case IR::OpndKindIntConst guarded at line 2064",
+          "kind": "source",
+          "line": 2064,
+          "path": "sources/ChakraCore-codeql-2024/lib/Backend/LowerMDShared.cpp"
+        },
+        {
+          "claim": "Sink call site Lower.cpp:15960 casts only under if(src2->IsIntConstOpnd()) at line 15958",
+          "kind": "source",
+          "line": 15958,
+          "path": "sources/ChakraCore-codeql-2024/lib/Backend/Lower.cpp"
+        }
+      ]
+    },
+    {
+      "id": "chakracore-0062-route-0009",
+      "allocated_type": "LabelOpnd",
+      "source_path": "lib/Backend/Opnd.cpp",
+      "source_line": 2956,
+      "path_evidence": "results/chakracore/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Shared blocking invariant: the LabelOpnd allocation reaches the sink only through Opnd::Copy's kind-dispatched switch (case OpndKindLabel returns a LabelOpnd copy), and all AsIntConstOpnd call sites in the CodeQL mixed flow (LowerMDShared.cpp:2096, Lower.cpp:13764, 15845, 15960) guard with IsIntConstOpnd()/OpndKindIntConst immediately before the cast, so the incompatible cast cannot execute.",
+      "evidence": [
+        {
+          "claim": "LabelOpnd::New allocates a LabelOpnd (OpndKindLabel) via JitAnew",
+          "kind": "source",
+          "line": 2956,
+          "path": "sources/ChakraCore-codeql-2024/lib/Backend/Opnd.cpp"
+        },
+        {
+          "claim": "Opnd::Copy case OpndKindLabel (line 409) returns LabelOpnd::CopyInternal; kind-dispatch prevents a LabelOpnd receiver from yielding an IntConstOpnd",
+          "kind": "source",
+          "line": 409,
+          "path": "sources/ChakraCore-codeql-2024/lib/Backend/Opnd.cpp"
+        },
+        {
+          "claim": "Sink call site LowerMDShared.cpp:2096 casts only under switch case IR::OpndKindIntConst guarded at line 2064",
+          "kind": "source",
+          "line": 2064,
+          "path": "sources/ChakraCore-codeql-2024/lib/Backend/LowerMDShared.cpp"
+        },
+        {
+          "claim": "Sink call site Lower.cpp:15960 casts only under if(src2->IsIntConstOpnd()) at line 15958",
+          "kind": "source",
+          "line": 15958,
+          "path": "sources/ChakraCore-codeql-2024/lib/Backend/Lower.cpp"
+        }
+      ]
+    }
+  ],
+  "finished": true,
+  "candidate_label": "blocked",
+  "summary": "All 9 incompatible allocation routes (PropertySymOpnd, ArrayRegOpnd, RegBVOpnd, FloatConstOpnd, HelperCallOpnd, DiagHelperCallOpnd, 2x MemRefOpnd, LabelOpnd) are blocked. The sink Opnd::AsIntConstOpnd (lib/Backend/Opnd.inl:194) is reached from every incompatible allocation only through Opnd::Copy (lib/Backend/Opnd.cpp:363), which dispatches on m_kind and returns a kind-matched copy, so a non-int-const receiver never yields an IntConstOpnd. Every AsIntConstOpnd call site in the CodeQL mixed paths (LowerMDShared.cpp:2096 inside case OpndKindIntConst at 2064; Lower.cpp:13764 under IsIntConstOpnd at 13761; Lower.cpp:15845 under IsIntConstOpnd; Lower.cpp:15960 under IsIntConstOpnd at 15958) is guarded immediately before the reinterpret_cast. No dynamic confirmation was attempted since the invariant is demonstrated at source level for all routes; the CodeQL paths are flow-insensitivity artifacts of the merged return of Opnd::Copy."
+}

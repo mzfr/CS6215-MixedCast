@@ -1,0 +1,43 @@
+{
+  "version": 1,
+  "candidate_id": "scummvm-0006",
+  "sink": {
+    "path": "engines/grim/gfx_opengl.cpp",
+    "line": 1405,
+    "target_type": "BitmapFont"
+  },
+  "routes": [
+    {
+      "id": "scummvm-0006-route-0001",
+      "allocated_type": "FontTTF",
+      "source_path": "engines/grim/pool.h",
+      "source_line": 320,
+      "path_evidence": "results/scummvm/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Blocked by a demonstrated dynamic invariant: the route requires a FontTTF-allocated object (pool.h:320, Pool<FontTTF>::restoreObjects) to reach the static_cast to BitmapFont at gfx_opengl.cpp:1405, but that cast is nested inside `if (font->is8Bit())`. Font::is8Bit is a virtual pure function and FontTTF::is8Bit() (font.h:147) unconditionally returns false, so the guard is false for every FontTTF instance and the cast is never evaluated. No subclass of FontTTF exists that could override is8Bit. Compatible BitmapFont allocations are the only objects that can reach the cast.",
+      "evidence": [
+        {
+          "claim": "The incompatible cast is guarded: the static_cast to BitmapFont at GfxOpenGL::destroyFont executes only inside `if (font->is8Bit())`.",
+          "kind": "source",
+          "line": 1404,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/grim/gfx_opengl.cpp"
+        },
+        {
+          "claim": "FontTTF::is8Bit() is defined inline to `return false;` unconditionally, so a FontTTF object never satisfies the guard.",
+          "kind": "source",
+          "line": 147,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/grim/font.h"
+        },
+        {
+          "claim": "Font::is8Bit is a pure virtual (font.h:50) and grep finds no class deriving from FontTTF that could override is8Bit to return true.",
+          "kind": "source",
+          "line": 50,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/grim/font.h"
+        }
+      ]
+    }
+  ],
+  "finished": true,
+  "candidate_label": "blocked",
+  "summary": "scummvm-0006: the single incompatible route (FontTTF allocated in Pool<FontTTF>::restoreObjects at pool.h:320) is blocked by the `if (font->is8Bit())` guard before the BitmapFont static_cast at gfx_opengl.cpp:1405; FontTTF::is8Bit() unconditionally returns false and no FontTTF subclass overrides it, so the cast is unreachable for FontTTF objects."
+}

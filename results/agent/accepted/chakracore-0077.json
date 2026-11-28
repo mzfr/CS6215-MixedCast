@@ -1,0 +1,96 @@
+{
+  "version": 1,
+  "candidate_id": "chakracore-0077",
+  "sink": {
+    "path": "lib/Backend/Sym.inl",
+    "line": 69,
+    "target_type": "PropertySym"
+  },
+  "routes": [
+    {
+      "id": "chakracore-0077-route-0001",
+      "allocated_type": "ByteCodeStackSym",
+      "source_path": "lib/Backend/Sym.cpp",
+      "source_line": 25,
+      "path_evidence": "results/chakracore/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "The kind-tag invariant blocks this route: Sym.cpp:34 sets m_kind=SymKindStack for ByteCodeStackSym, SymKindProperty is assigned only in PropertySym::New (Sym.cpp:972), and every polymorphic call site that could receive this sym either checks IsStackSym()/IsPropertySym() first (GlobOptBailOut.cpp:381, Sym.cpp:1153, SymTable.cpp:39) or operates on slot/field SymOpnds whose syms are built by PropertySym::New (IRBuilder.cpp:3535), not StackSym::New. No execution reaches Sym.inl:69 with this allocation as receiver.",
+      "evidence": [
+        {
+          "claim": "ByteCodeStackSym allocated in StackSym::New is a StackSym with m_kind set to SymKindStack",
+          "kind": "source",
+          "line": 34,
+          "path": "sources/ChakraCore-codeql-2024/lib/Backend/Sym.cpp"
+        },
+        {
+          "claim": "SymKindProperty is assigned only inside PropertySym::New, so a StackSym allocation can never have the property kind tag",
+          "kind": "source",
+          "line": 972,
+          "path": "sources/ChakraCore-codeql-2024/lib/Backend/Sym.cpp"
+        },
+        {
+          "claim": "The polymorphic dispatch call site checks sym->IsStackSym() first and only calls AsPropertySym on the non-stack branch, diverting ByteCodeStackSym/StackSym receivers away from the cast",
+          "kind": "source",
+          "line": 381,
+          "path": "sources/ChakraCore-codeql-2024/lib/Backend/GlobOptBailOut.cpp"
+        },
+        {
+          "claim": "Sym::Dump calls AsPropertySym only under an else-if (this->IsPropertySym()) guard",
+          "kind": "source",
+          "line": 1153,
+          "path": "sources/ChakraCore-codeql-2024/lib/Backend/Sym.cpp"
+        },
+        {
+          "claim": "SymTable::Add calls AsPropertySym only inside an if (newSym->IsPropertySym()) guard",
+          "kind": "source",
+          "line": 39,
+          "path": "sources/ChakraCore-codeql-2024/lib/Backend/SymTable.cpp"
+        },
+        {
+          "claim": "Slot/field SymOpnds that reach unguarded AsPropertySym call sites (LdSlot/StSlot in Lowerer) carry syms constructed by PropertySym::New in IRBuilder, never StackSym::New",
+          "kind": "source",
+          "line": 3535,
+          "path": "sources/ChakraCore-codeql-2024/lib/Backend/IRBuilder.cpp"
+        }
+      ]
+    },
+    {
+      "id": "chakracore-0077-route-0002",
+      "allocated_type": "StackSym",
+      "source_path": "lib/Backend/Sym.cpp",
+      "source_line": 30,
+      "path_evidence": "results/chakracore/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Same invariant as route 1: the StackSym allocated at Sym.cpp:30 carries m_kind=SymKindStack (Sym.cpp:34), IsPropertySym() is false for it, and all call sites that could receive it either dispatch on IsStackSym()/IsPropertySym() before casting or receive syms constructed only by PropertySym::New. The cast at Sym.inl:69 is unreachable with this allocation as receiver.",
+      "evidence": [
+        {
+          "claim": "Plain StackSym allocated in StackSym::New also gets m_kind = SymKindStack at Sym.cpp:34",
+          "kind": "source",
+          "line": 34,
+          "path": "sources/ChakraCore-codeql-2024/lib/Backend/Sym.cpp"
+        },
+        {
+          "claim": "IsPropertySym tests m_kind == SymKindProperty, which a StackSym allocation never has since SymKindProperty is written only in PropertySym::New",
+          "kind": "source",
+          "line": 972,
+          "path": "sources/ChakraCore-codeql-2024/lib/Backend/Sym.cpp"
+        },
+        {
+          "claim": "At the GlobOpt bail-out call site a StackSym receiver takes the IsStackSym branch (TrackByteCodeSymUsed(sym->AsStackSym(),...)) and never reaches AsPropertySym",
+          "kind": "source",
+          "line": 381,
+          "path": "sources/ChakraCore-codeql-2024/lib/Backend/GlobOptBailOut.cpp"
+        },
+        {
+          "claim": "SymTable::FindPropertySym's AsPropertySym receiver comes from the same table into which only PropertySym instances are registered in m_propertyMap via SymTable::Add's IsPropertySym-guarded path",
+          "kind": "source",
+          "line": 40,
+          "path": "sources/ChakraCore-codeql-2024/lib/Backend/SymTable.cpp"
+        }
+      ]
+    }
+  ],
+  "finished": true,
+  "candidate_label": "blocked",
+  "summary": "Both incompatible routes (ByteCodeStackSym at Sym.cpp:25 and StackSym at Sym.cpp:30) are blocked: the Sym kind-tag invariant (m_kind=SymKindStack set at Sym.cpp:34; SymKindProperty written only in PropertySym::New at Sym.cpp:972) plus guarded dispatch at all polymorphic call sites (GlobOptBailOut.cpp:381, Sym.cpp:1153, SymTable.cpp:39-40) and PropertySym::New-only construction of slot/field SymOpnd syms (IRBuilder.cpp:3535) prevent a StackSym from ever being the receiver of Sym::AsPropertySym's reinterpret_cast at Sym.inl:69."
+}

@@ -1,0 +1,391 @@
+{
+  "version": 1,
+  "candidate_id": "chakracore-0058",
+  "sink": {
+    "path": "lib/Backend/Opnd.inl",
+    "line": 87,
+    "target_type": "PropertySymOpnd"
+  },
+  "routes": [
+    {
+      "id": "chakracore-0058-route-0001",
+      "allocated_type": "RegOpnd",
+      "source_path": "lib/Backend/Opnd.cpp",
+      "source_line": 1148,
+      "path_evidence": "results/chakracore/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "The incompatible RegOpnd allocation can never reach the PropertySymOpnd cast: every production call site of Opnd::AsPropertySymOpnd() first branches on IsSymOpnd() and SymOpnd::IsPropertySymOpnd(), which returns the isPropertySymOpnd bit (Opnd.h:558-561) that is false for all base-Opnd instances and only set true inside PropertySymOpnd::New (Opnd.cpp:865). A RegOpnd fails IsSymOpnd() outright, so the guarded cast is unreachable for this allocation.",
+      "evidence": [
+        {
+          "claim": "Base Opnd constructor initializes isPropertySymOpnd to false for every operand kind.",
+          "kind": "source",
+          "line": 131,
+          "path": "sources/ChakraCore-codeql-2024/lib/Backend/Opnd.h"
+        },
+        {
+          "claim": "isPropertySymOpnd is set true only in PropertySymOpnd::New (line 865); RegOpnd::New at line 1148 allocates a RegOpnd that never sets the tag and has OpndKindReg, failing the IsSymOpnd() check that guards every AsPropertySymOpnd() call site.",
+          "kind": "source",
+          "line": 865,
+          "path": "sources/ChakraCore-codeql-2024/lib/Backend/Opnd.cpp"
+        },
+        {
+          "claim": "SymOpnd::IsPropertySymOpnd() returns the isPropertySymOpnd bit; production call sites branch on this check before casting (e.g. Lower.cpp:6086-6092 'if (!instrLdFld->GetSrc1()->AsSymOpnd()->IsPropertySymOpnd()) return false;').",
+          "kind": "source",
+          "line": 558,
+          "path": "sources/ChakraCore-codeql-2024/lib/Backend/Opnd.h"
+        }
+      ]
+    },
+    {
+      "id": "chakracore-0058-route-0002",
+      "allocated_type": "RegOpnd",
+      "source_path": "lib/Backend/Opnd.cpp",
+      "source_line": 1162,
+      "path_evidence": "results/chakracore/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "RegOpnd::CopyInternal allocates a RegOpnd (OpndKindReg); it can never pass the IsSymOpnd() && IsPropertySymOpnd() runtime tag checks that gate every production call site of AsPropertySymOpnd(). The isPropertySymOpnd bit is only ever set true in PropertySymOpnd::New (Opnd.cpp:865).",
+      "evidence": [
+        {
+          "claim": "Base Opnd constructor initializes isPropertySymOpnd to false for every operand kind.",
+          "kind": "source",
+          "line": 131,
+          "path": "sources/ChakraCore-codeql-2024/lib/Backend/Opnd.h"
+        },
+        {
+          "claim": "isPropertySymOpnd is set true only in PropertySymOpnd::New (line 865); RegOpnd::CopyInternal at line 1162 clones a RegOpnd, which never sets the tag and fails IsSymOpnd().",
+          "kind": "source",
+          "line": 865,
+          "path": "sources/ChakraCore-codeql-2024/lib/Backend/Opnd.cpp"
+        },
+        {
+          "claim": "Production call sites branch on the runtime tag before casting, e.g. IR.cpp:3691-3699 Instr::GetPropertySymOpnd checks m_src1->IsSymOpnd() && AsSymOpnd()->IsPropertySymOpnd() before AsPropertySymOpnd().",
+          "kind": "source",
+          "line": 558,
+          "path": "sources/ChakraCore-codeql-2024/lib/Backend/Opnd.h"
+        }
+      ]
+    },
+    {
+      "id": "chakracore-0058-route-0003",
+      "allocated_type": "ArrayRegOpnd",
+      "source_path": "lib/Backend/Opnd.cpp",
+      "source_line": 1403,
+      "path_evidence": "results/chakracore/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "ArrayRegOpnd::Copy allocates an ArrayRegOpnd (a RegOpnd subclass, OpndKindReg); it can never pass the IsSymOpnd()/IsPropertySymOpnd() runtime tag checks gating all AsPropertySymOpnd() call sites. The tag is only set in PropertySymOpnd::New (Opnd.cpp:865).",
+      "evidence": [
+        {
+          "claim": "Base Opnd constructor initializes isPropertySymOpnd to false for every operand kind.",
+          "kind": "source",
+          "line": 131,
+          "path": "sources/ChakraCore-codeql-2024/lib/Backend/Opnd.h"
+        },
+        {
+          "claim": "isPropertySymOpnd is set true only in PropertySymOpnd::New (line 865); the ArrayRegOpnd clone at line 1403 never sets the tag and is a RegOpnd subclass, failing IsSymOpnd().",
+          "kind": "source",
+          "line": 865,
+          "path": "sources/ChakraCore-codeql-2024/lib/Backend/Opnd.cpp"
+        },
+        {
+          "claim": "Production call sites branch on the runtime tag before casting, e.g. GlobOptBailOut.cpp:1424-1431 checks opnd->IsSymOpnd() && AsSymOpnd()->IsPropertySymOpnd() before AsPropertySymOpnd().",
+          "kind": "source",
+          "line": 558,
+          "path": "sources/ChakraCore-codeql-2024/lib/Backend/Opnd.h"
+        }
+      ]
+    },
+    {
+      "id": "chakracore-0058-route-0004",
+      "allocated_type": "IntConstOpnd",
+      "source_path": "lib/Backend/Opnd.cpp",
+      "source_line": 1437,
+      "path_evidence": "results/chakracore/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "IntConstOpnd::New allocates an OpndKindIntConst operand; it can never pass IsSymOpnd()/IsPropertySymOpnd() runtime tag checks gating all AsPropertySymOpnd() call sites; the tag is only set in PropertySymOpnd::New (Opnd.cpp:865).",
+      "evidence": [
+        {
+          "claim": "Base Opnd constructor initializes isPropertySymOpnd to false for every operand kind.",
+          "kind": "source",
+          "line": 131,
+          "path": "sources/ChakraCore-codeql-2024/lib/Backend/Opnd.h"
+        },
+        {
+          "claim": "isPropertySymOpnd is set true only in PropertySymOpnd::New (line 865); IntConstOpnd::New at line 1437 sets m_kind = OpndKindIntConst, failing IsSymOpnd().",
+          "kind": "source",
+          "line": 865,
+          "path": "sources/ChakraCore-codeql-2024/lib/Backend/Opnd.cpp"
+        },
+        {
+          "claim": "Production call sites branch on the runtime tag before casting, e.g. IR.cpp:3024-3026 'if (symOpnd->IsPropertySymOpnd())' guards symOpnd->AsPropertySymOpnd().",
+          "kind": "source",
+          "line": 558,
+          "path": "sources/ChakraCore-codeql-2024/lib/Backend/Opnd.h"
+        }
+      ]
+    },
+    {
+      "id": "chakracore-0058-route-0005",
+      "allocated_type": "RegBVOpnd",
+      "source_path": "lib/Backend/Opnd.cpp",
+      "source_line": 1653,
+      "path_evidence": "results/chakracore/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "RegBVOpnd::New allocates an OpndKindRegBV operand; it can never pass IsSymOpnd()/IsPropertySymOpnd() runtime tag checks gating all AsPropertySymOpnd() call sites; the tag is only set in PropertySymOpnd::New (Opnd.cpp:865).",
+      "evidence": [
+        {
+          "claim": "Base Opnd constructor initializes isPropertySymOpnd to false for every operand kind.",
+          "kind": "source",
+          "line": 131,
+          "path": "sources/ChakraCore-codeql-2024/lib/Backend/Opnd.h"
+        },
+        {
+          "claim": "isPropertySymOpnd is set true only in PropertySymOpnd::New (line 865); RegBVOpnd::New at line 1653 sets m_kind = OpndKindRegBV, failing IsSymOpnd().",
+          "kind": "source",
+          "line": 865,
+          "path": "sources/ChakraCore-codeql-2024/lib/Backend/Opnd.cpp"
+        },
+        {
+          "claim": "Production call sites branch on the runtime tag before casting, e.g. BackwardPass.cpp:6323-6327 checks symOpnd->IsPropertySymOpnd() before symOpnd->AsPropertySymOpnd().",
+          "kind": "source",
+          "line": 558,
+          "path": "sources/ChakraCore-codeql-2024/lib/Backend/Opnd.h"
+        }
+      ]
+    },
+    {
+      "id": "chakracore-0058-route-0006",
+      "allocated_type": "FloatConstOpnd",
+      "source_path": "lib/Backend/Opnd.cpp",
+      "source_line": 1722,
+      "path_evidence": "results/chakracore/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "FloatConstOpnd::New allocates a float-constant operand; it can never pass IsSymOpnd()/IsPropertySymOpnd() runtime tag checks gating all AsPropertySymOpnd() call sites; the tag is only set in PropertySymOpnd::New (Opnd.cpp:865).",
+      "evidence": [
+        {
+          "claim": "Base Opnd constructor initializes isPropertySymOpnd to false for every operand kind.",
+          "kind": "source",
+          "line": 131,
+          "path": "sources/ChakraCore-codeql-2024/lib/Backend/Opnd.h"
+        },
+        {
+          "claim": "isPropertySymOpnd is set true only in PropertySymOpnd::New (line 865); FloatConstOpnd::New at line 1722 creates an OpndKindFloatConst operand, failing IsSymOpnd().",
+          "kind": "source",
+          "line": 865,
+          "path": "sources/ChakraCore-codeql-2024/lib/Backend/Opnd.cpp"
+        },
+        {
+          "claim": "Production call sites branch on the runtime tag before casting, e.g. Lower.cpp:6516-6521 checks GetSrc1()->AsSymOpnd()->IsPropertySymOpnd() before AsPropertySymOpnd().",
+          "kind": "source",
+          "line": 558,
+          "path": "sources/ChakraCore-codeql-2024/lib/Backend/Opnd.h"
+        }
+      ]
+    },
+    {
+      "id": "chakracore-0058-route-0007",
+      "allocated_type": "HelperCallOpnd",
+      "source_path": "lib/Backend/Opnd.cpp",
+      "source_line": 1968,
+      "path_evidence": "results/chakracore/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "HelperCallOpnd::New allocates a helper-call operand; it can never pass IsSymOpnd()/IsPropertySymOpnd() runtime tag checks gating all AsPropertySymOpnd() call sites; the tag is only set in PropertySymOpnd::New (Opnd.cpp:865).",
+      "evidence": [
+        {
+          "claim": "Base Opnd constructor initializes isPropertySymOpnd to false for every operand kind.",
+          "kind": "source",
+          "line": 131,
+          "path": "sources/ChakraCore-codeql-2024/lib/Backend/Opnd.h"
+        },
+        {
+          "claim": "isPropertySymOpnd is set true only in PropertySymOpnd::New (line 865); HelperCallOpnd::New at line 1968 allocates a HelperCallOpnd that never sets the tag and fails IsSymOpnd().",
+          "kind": "source",
+          "line": 865,
+          "path": "sources/ChakraCore-codeql-2024/lib/Backend/Opnd.cpp"
+        },
+        {
+          "claim": "Production call sites branch on the runtime tag before casting, e.g. Lower.cpp:6086-6092 checks GetSrc1()->AsSymOpnd()->IsPropertySymOpnd() before AsPropertySymOpnd().",
+          "kind": "source",
+          "line": 558,
+          "path": "sources/ChakraCore-codeql-2024/lib/Backend/Opnd.h"
+        }
+      ]
+    },
+    {
+      "id": "chakracore-0058-route-0008",
+      "allocated_type": "DiagHelperCallOpnd",
+      "source_path": "lib/Backend/Opnd.cpp",
+      "source_line": 2030,
+      "path_evidence": "results/chakracore/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "DiagHelperCallOpnd::New allocates a diag helper-call operand; it can never pass IsSymOpnd()/IsPropertySymOpnd() runtime tag checks gating all AsPropertySymOpnd() call sites; the tag is only set in PropertySymOpnd::New (Opnd.cpp:865).",
+      "evidence": [
+        {
+          "claim": "Base Opnd constructor initializes isPropertySymOpnd to false for every operand kind.",
+          "kind": "source",
+          "line": 131,
+          "path": "sources/ChakraCore-codeql-2024/lib/Backend/Opnd.h"
+        },
+        {
+          "claim": "isPropertySymOpnd is set true only in PropertySymOpnd::New (line 865); DiagHelperCallOpnd::New at line 2030 allocates a DiagHelperCallOpnd that never sets the tag and fails IsSymOpnd().",
+          "kind": "source",
+          "line": 865,
+          "path": "sources/ChakraCore-codeql-2024/lib/Backend/Opnd.cpp"
+        },
+        {
+          "claim": "Production call sites branch on the runtime tag before casting, e.g. Lower.cpp:6086-6092 checks GetSrc1()->AsSymOpnd()->IsPropertySymOpnd() before AsPropertySymOpnd().",
+          "kind": "source",
+          "line": 558,
+          "path": "sources/ChakraCore-codeql-2024/lib/Backend/Opnd.h"
+        }
+      ]
+    },
+    {
+      "id": "chakracore-0058-route-0009",
+      "allocated_type": "AddrOpnd",
+      "source_path": "lib/Backend/Opnd.cpp",
+      "source_line": 2118,
+      "path_evidence": "results/chakracore/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "AddrOpnd::New allocates an address operand; it can never pass IsSymOpnd()/IsPropertySymOpnd() runtime tag checks gating all AsPropertySymOpnd() call sites; the tag is only set in PropertySymOpnd::New (Opnd.cpp:865).",
+      "evidence": [
+        {
+          "claim": "Base Opnd constructor initializes isPropertySymOpnd to false for every operand kind.",
+          "kind": "source",
+          "line": 131,
+          "path": "sources/ChakraCore-codeql-2024/lib/Backend/Opnd.h"
+        },
+        {
+          "claim": "isPropertySymOpnd is set true only in PropertySymOpnd::New (line 865); AddrOpnd::New at line 2118 allocates an AddrOpnd that never sets the tag and fails IsSymOpnd().",
+          "kind": "source",
+          "line": 865,
+          "path": "sources/ChakraCore-codeql-2024/lib/Backend/Opnd.cpp"
+        },
+        {
+          "claim": "Production call sites branch on the runtime tag before casting, e.g. GlobOptBailOut.cpp:1424-1431 checks opnd->IsSymOpnd() && AsSymOpnd()->IsPropertySymOpnd() before AsPropertySymOpnd().",
+          "kind": "source",
+          "line": 558,
+          "path": "sources/ChakraCore-codeql-2024/lib/Backend/Opnd.h"
+        }
+      ]
+    },
+    {
+      "id": "chakracore-0058-route-0010",
+      "allocated_type": "ListOpnd",
+      "source_path": "lib/Backend/Opnd.cpp",
+      "source_line": 2344,
+      "path_evidence": "results/chakracore/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "ListOpnd::New allocates a list operand; it can never pass IsSymOpnd()/IsPropertySymOpnd() runtime tag checks gating all AsPropertySymOpnd() call sites; the tag is only set in PropertySymOpnd::New (Opnd.cpp:865).",
+      "evidence": [
+        {
+          "claim": "Base Opnd constructor initializes isPropertySymOpnd to false for every operand kind.",
+          "kind": "source",
+          "line": 131,
+          "path": "sources/ChakraCore-codeql-2024/lib/Backend/Opnd.h"
+        },
+        {
+          "claim": "isPropertySymOpnd is set true only in PropertySymOpnd::New (line 865); ListOpnd::New at line 2344 allocates a ListOpnd that never sets the tag and fails IsSymOpnd().",
+          "kind": "source",
+          "line": 865,
+          "path": "sources/ChakraCore-codeql-2024/lib/Backend/Opnd.cpp"
+        },
+        {
+          "claim": "Production call sites branch on the runtime tag before casting, e.g. IR.cpp:3691-3699 Instr::GetPropertySymOpnd checks IsSymOpnd() && IsPropertySymOpnd() before AsPropertySymOpnd().",
+          "kind": "source",
+          "line": 558,
+          "path": "sources/ChakraCore-codeql-2024/lib/Backend/Opnd.h"
+        }
+      ]
+    },
+    {
+      "id": "chakracore-0058-route-0011",
+      "allocated_type": "IndirOpnd",
+      "source_path": "lib/Backend/Opnd.cpp",
+      "source_line": 2451,
+      "path_evidence": "results/chakracore/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "IndirOpnd::New allocates an indirect memory operand; it can never pass IsSymOpnd()/IsPropertySymOpnd() runtime tag checks gating all AsPropertySymOpnd() call sites; the tag is only set in PropertySymOpnd::New (Opnd.cpp:865).",
+      "evidence": [
+        {
+          "claim": "Base Opnd constructor initializes isPropertySymOpnd to false for every operand kind.",
+          "kind": "source",
+          "line": 131,
+          "path": "sources/ChakraCore-codeql-2024/lib/Backend/Opnd.h"
+        },
+        {
+          "claim": "isPropertySymOpnd is set true only in PropertySymOpnd::New (line 865); IndirOpnd::New at line 2451 allocates an IndirOpnd that never sets the tag and fails IsSymOpnd().",
+          "kind": "source",
+          "line": 865,
+          "path": "sources/ChakraCore-codeql-2024/lib/Backend/Opnd.cpp"
+        },
+        {
+          "claim": "Production call sites branch on the runtime tag before casting, e.g. Lower.cpp:6086-6092 checks GetSrc1()->AsSymOpnd()->IsPropertySymOpnd() before AsPropertySymOpnd().",
+          "kind": "source",
+          "line": 558,
+          "path": "sources/ChakraCore-codeql-2024/lib/Backend/Opnd.h"
+        }
+      ]
+    },
+    {
+      "id": "chakracore-0058-route-0012",
+      "allocated_type": "MemRefOpnd",
+      "source_path": "lib/Backend/Opnd.cpp",
+      "source_line": 2864,
+      "path_evidence": "results/chakracore/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "MemRefOpnd::New allocates a memory-reference operand; it can never pass IsSymOpnd()/IsPropertySymOpnd() runtime tag checks gating all AsPropertySymOpnd() call sites; the tag is only set in PropertySymOpnd::New (Opnd.cpp:865).",
+      "evidence": [
+        {
+          "claim": "Base Opnd constructor initializes isPropertySymOpnd to false for every operand kind.",
+          "kind": "source",
+          "line": 131,
+          "path": "sources/ChakraCore-codeql-2024/lib/Backend/Opnd.h"
+        },
+        {
+          "claim": "isPropertySymOpnd is set true only in PropertySymOpnd::New (line 865); MemRefOpnd::New at line 2864 allocates a MemRefOpnd that never sets the tag and fails IsSymOpnd().",
+          "kind": "source",
+          "line": 865,
+          "path": "sources/ChakraCore-codeql-2024/lib/Backend/Opnd.cpp"
+        },
+        {
+          "claim": "Production call sites branch on the runtime tag before casting, e.g. Lower.cpp:6086-6092 checks GetSrc1()->AsSymOpnd()->IsPropertySymOpnd() before AsPropertySymOpnd().",
+          "kind": "source",
+          "line": 558,
+          "path": "sources/ChakraCore-codeql-2024/lib/Backend/Opnd.h"
+        }
+      ]
+    },
+    {
+      "id": "chakracore-0058-route-0013",
+      "allocated_type": "LabelOpnd",
+      "source_path": "lib/Backend/Opnd.cpp",
+      "source_line": 2956,
+      "path_evidence": "results/chakracore/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "LabelOpnd::New allocates a label operand; it can never pass IsSymOpnd()/IsPropertySymOpnd() runtime tag checks gating all AsPropertySymOpnd() call sites; the tag is only set in PropertySymOpnd::New (Opnd.cpp:865).",
+      "evidence": [
+        {
+          "claim": "Base Opnd constructor initializes isPropertySymOpnd to false for every operand kind.",
+          "kind": "source",
+          "line": 131,
+          "path": "sources/ChakraCore-codeql-2024/lib/Backend/Opnd.h"
+        },
+        {
+          "claim": "isPropertySymOpnd is set true only in PropertySymOpnd::New (line 865); LabelOpnd::New at line 2956 allocates a LabelOpnd that never sets the tag and fails IsSymOpnd().",
+          "kind": "source",
+          "line": 865,
+          "path": "sources/ChakraCore-codeql-2024/lib/Backend/Opnd.cpp"
+        },
+        {
+          "claim": "Production call sites branch on the runtime tag before casting, e.g. Lower.cpp:6086-6092 checks GetSrc1()->AsSymOpnd()->IsPropertySymOpnd() before AsPropertySymOpnd().",
+          "kind": "source",
+          "line": 558,
+          "path": "sources/ChakraCore-codeql-2024/lib/Backend/Opnd.h"
+        }
+      ]
+    }
+  ],
+  "finished": true,
+  "candidate_label": "blocked",
+  "summary": "All 13 incompatible routes (RegOpnd x2, ArrayRegOpnd, IntConstOpnd, RegBVOpnd, FloatConstOpnd, HelperCallOpnd, DiagHelperCallOpnd, AddrOpnd, ListOpnd, IndirOpnd, MemRefOpnd, LabelOpnd) are blocked from the Opnd::AsPropertySymOpnd() reinterpret_cast at Opnd.inl:87 by the operand-kind runtime tag invariant: Opnd's constructor initializes isPropertySymOpnd=false (Opnd.h:131), the bit is set true only inside PropertySymOpnd::New (Opnd.cpp:865), and every production call site branches on IsSymOpnd() && SymOpnd::IsPropertySymOpnd() (Opnd.h:558-561) before casting (e.g. Lower.cpp:6086-6092, IR.cpp:3691-3699, GlobOptBailOut.cpp:1424-1431). None of the 13 incompatible allocations is a SymOpnd or ever sets the tag, so the guarded cast is unreachable for each route; no dynamic confirmation was needed since the guard is a real runtime branch, not a debug assert."
+}

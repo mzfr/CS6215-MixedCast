@@ -1,0 +1,142 @@
+{
+  "version": 1,
+  "candidate_id": "chakracore-0040",
+  "sink": {
+    "path": "lib/Backend/Opnd.cpp",
+    "line": 377,
+    "target_type": "HelperCallOpnd"
+  },
+  "routes": [
+    {
+      "id": "chakracore-0040-route-0001",
+      "allocated_type": "PropertySymOpnd",
+      "source_path": "lib/Backend/Opnd.cpp",
+      "source_line": 855,
+      "path_evidence": "results/chakracore/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Dispatch invariant: PropertySymOpnd::New always sets m_kind = OpndKindSym (Opnd.cpp:868), so an object from this allocation enters case OpndKindSym in Opnd::Copy, never case OpndKindHelperCall where the HelperCallOpnd cast lives (Opnd.cpp:377). m_kind is set only in constructors (Opnd.h:137,151) with no later mutation, so the cast can never execute on a PropertySymOpnd.",
+      "evidence": [
+        {
+          "claim": "PropertySymOpnd::New allocates PropertySymOpnd and sets m_kind = OpndKindSym, not OpndKindHelperCall",
+          "kind": "source",
+          "line": 868,
+          "path": "sources/ChakraCore-codeql-2024/lib/Backend/Opnd.cpp"
+        },
+        {
+          "claim": "In Opnd::Copy, the static_cast<HelperCallOpnd*> at line 377 is reachable only inside case OpndKindHelperCall of a switch on this->m_kind",
+          "kind": "source",
+          "line": 377,
+          "path": "sources/ChakraCore-codeql-2024/lib/Backend/Opnd.cpp"
+        },
+        {
+          "claim": "m_kind is declared private in Opnd and is assigned only in the Opnd constructors (Opnd.h lines 137 and 151); there is no setter that mutates m_kind after construction",
+          "kind": "source",
+          "line": 332,
+          "path": "sources/ChakraCore-codeql-2024/lib/Backend/Opnd.h"
+        }
+      ]
+    },
+    {
+      "id": "chakracore-0040-route-0002",
+      "allocated_type": "ArrayRegOpnd",
+      "source_path": "lib/Backend/Opnd.cpp",
+      "source_line": 1341,
+      "path_evidence": "results/chakracore/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Dispatch invariant: ArrayRegOpnd (sealed, derives from RegOpnd) always has m_kind = OpndKindReg (Opnd.cpp:1100, kind propagated by copy ctor Opnd.h:151), so it dispatches to case OpndKindReg in Opnd::Copy and can never reach case OpndKindHelperCall containing the HelperCallOpnd cast (Opnd.cpp:377). m_kind is never mutated after construction.",
+      "evidence": [
+        {
+          "claim": "ArrayRegOpnd is declared 'sealed : public RegOpnd', so it inherits RegOpnd's constructor behavior",
+          "kind": "source",
+          "line": 1428,
+          "path": "sources/ChakraCore-codeql-2024/lib/Backend/Opnd.h"
+        },
+        {
+          "claim": "RegOpnd constructor sets m_kind = OpndKindReg; the ArrayRegOpnd JitAnew allocations at Opnd.cpp:1341 and 1403 use copy/clone constructors that propagate this OpndKindReg kind",
+          "kind": "source",
+          "line": 1100,
+          "path": "sources/ChakraCore-codeql-2024/lib/Backend/Opnd.cpp"
+        },
+        {
+          "claim": "In Opnd::Copy the HelperCallOpnd cast at line 377 executes only in case OpndKindHelperCall of the switch on this->m_kind",
+          "kind": "source",
+          "line": 377,
+          "path": "sources/ChakraCore-codeql-2024/lib/Backend/Opnd.cpp"
+        },
+        {
+          "claim": "Opnd.h declares m_kind as a private member assigned only in the two Opnd constructors (lines 137, 151); no code mutates m_kind after construction",
+          "kind": "source",
+          "line": 332,
+          "path": "sources/ChakraCore-codeql-2024/lib/Backend/Opnd.h"
+        }
+      ]
+    },
+    {
+      "id": "chakracore-0040-route-0003",
+      "allocated_type": "ArrayRegOpnd",
+      "source_path": "lib/Backend/Opnd.cpp",
+      "source_line": 1403,
+      "path_evidence": "results/chakracore/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Dispatch invariant: ArrayRegOpnd::UseWithNewType clones an existing ArrayRegOpnd via the copy constructor (Opnd.cpp:1403-1406); ArrayRegOpnd is sealed deriving from RegOpnd whose kind is OpndKindReg (Opnd.cpp:1100), and the Opnd copy ctor copies m_kind (Opnd.h:151). m_kind is immutable after construction, so this operand can only dispatch to case OpndKindReg, never case OpndKindHelperCall where the cast at Opnd.cpp:377 lives.",
+      "evidence": [
+        {
+          "claim": "The second ArrayRegOpnd JitAnew at Opnd.cpp:1403 is ArrayRegOpnd::UseWithNewType, which constructs via the copy constructor of an existing ArrayRegOpnd ('*this'), preserving OpndKindReg",
+          "kind": "source",
+          "line": 1403,
+          "path": "sources/ChakraCore-codeql-2024/lib/Backend/Opnd.cpp"
+        },
+        {
+          "claim": "ArrayRegOpnd is 'sealed : public RegOpnd' (Opnd.h:1428) and RegOpnd sets m_kind = OpndKindReg (Opnd.cpp:1100); the Opnd copy constructor copies m_kind from the source operand (Opnd.h:151)",
+          "kind": "source",
+          "line": 1428,
+          "path": "sources/ChakraCore-codeql-2024/lib/Backend/Opnd.h"
+        },
+        {
+          "claim": "The HelperCallOpnd cast at Opnd.cpp:377 is guarded by case OpndKindHelperCall of the switch on this->m_kind in Opnd::Copy",
+          "kind": "source",
+          "line": 377,
+          "path": "sources/ChakraCore-codeql-2024/lib/Backend/Opnd.cpp"
+        },
+        {
+          "claim": "m_kind (Opnd.h:332) is assigned only in the Opnd default and copy constructors (Opnd.h:137,151) and has no mutator, so an operand's kind is fixed at construction",
+          "kind": "source",
+          "line": 151,
+          "path": "sources/ChakraCore-codeql-2024/lib/Backend/Opnd.h"
+        }
+      ]
+    },
+    {
+      "id": "chakracore-0040-route-0004",
+      "allocated_type": "IntConstOpnd",
+      "source_path": "lib/Backend/Opnd.cpp",
+      "source_line": 1437,
+      "path_evidence": "results/chakracore/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Dispatch invariant: IntConstOpnd::New always sets m_kind = OpndKindIntConst (Opnd.cpp:1440), so in Opnd::Copy it takes case OpndKindIntConst (line 368), never case OpndKindHelperCall containing the HelperCallOpnd cast (Opnd.cpp:377). m_kind is immutable after construction, so the cast can never execute on an IntConstOpnd.",
+      "evidence": [
+        {
+          "claim": "IntConstOpnd::New allocates IntConstOpnd and sets m_kind = OpndKindIntConst (Opnd.cpp:1440)",
+          "kind": "source",
+          "line": 1440,
+          "path": "sources/ChakraCore-codeql-2024/lib/Backend/Opnd.cpp"
+        },
+        {
+          "claim": "In Opnd::Copy, case OpndKindIntConst dispatches to static_cast<IntConstOpnd*>(this)->CopyInternal (line 368); the HelperCallOpnd cast at line 377 is only inside case OpndKindHelperCall",
+          "kind": "source",
+          "line": 368,
+          "path": "sources/ChakraCore-codeql-2024/lib/Backend/Opnd.cpp"
+        },
+        {
+          "claim": "m_kind is a private Opnd member (Opnd.h:332) assigned only in the Opnd constructors (lines 137, 151) with no mutator anywhere in lib/Backend",
+          "kind": "source",
+          "line": 332,
+          "path": "sources/ChakraCore-codeql-2024/lib/Backend/Opnd.h"
+        }
+      ]
+    }
+  ],
+  "finished": true,
+  "candidate_label": "blocked",
+  "summary": "Sink is IR::Opnd::Copy (Opnd.cpp:377): static_cast<HelperCallOpnd*> guarded by case OpndKindHelperCall of a switch on this->m_kind. All four incompatible allocations (PropertySymOpnd::New @855, ArrayRegOpnd clone @1341, ArrayRegOpnd::UseWithNewType @1403, IntConstOpnd::New @1437) fix m_kind to OpndKindSym / OpndKindReg / OpndKindIntConst respectively; m_kind is a private Opnd member assigned only in the Opnd default and copy constructors (Opnd.h:137,151) with no mutator, so an object from any incompatible allocation can never reach case OpndKindHelperCall. All 4 routes blocked; no runtime confirmation needed since the type invariant is proven at source level."
+}

@@ -1,0 +1,213 @@
+{
+  "version": 1,
+  "candidate_id": "chakracore-0144",
+  "sink": {
+    "path": "lib/Runtime/Language/JavascriptOperators.cpp",
+    "line": 5609,
+    "target_type": "DynamicObject"
+  },
+  "routes": [
+    {
+      "id": "chakracore-0144-route-0001",
+      "allocated_type": "CompoundString",
+      "source_path": "lib/Runtime/Library/CompoundString.cpp",
+      "source_line": 547,
+      "path_evidence": "results/chakracore/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "CompoundString is always created with a StaticType (library->GetStringTypeStatic(), TypeIds_String = 7), so DynamicType::Is(typeId) is false at the sink and the guarded static_cast<DynamicObject*>(instance) is never evaluated for this allocation.",
+      "evidence": [
+        {
+          "claim": "CompoundString::CompoundString initializes its type with library->GetStringTypeStatic(), a StaticType",
+          "kind": "source",
+          "line": 455,
+          "path": "sources/ChakraCore-codeql-2024/lib/Runtime/Library/CompoundString.cpp"
+        },
+        {
+          "claim": "TypeIds_String = 7, and TypeIds_LastStaticType = TypeIds_UndeclBlockVar = 25, so any string TypeId is a static type",
+          "kind": "source",
+          "line": 55,
+          "path": "sources/ChakraCore-codeql-2024/lib/Runtime/Types/TypeId.h"
+        },
+        {
+          "claim": "StaticType::Is(typeId) returns typeId <= TypeIds_LastStaticType, true for TypeIds_String",
+          "kind": "source",
+          "line": 21,
+          "path": "sources/ChakraCore-codeql-2024/lib/Runtime/Types/StaticType.cpp"
+        },
+        {
+          "claim": "DynamicType::Is(typeId) returns !StaticType::Is(typeId), so false for strings",
+          "kind": "source",
+          "line": 42,
+          "path": "sources/ChakraCore-codeql-2024/lib/Runtime/Types/DynamicType.cpp"
+        },
+        {
+          "claim": "The cast at the sink is guarded by DynamicType::Is(typeId) && in the same condition, so it never executes for a string instance",
+          "kind": "source",
+          "line": 5608,
+          "path": "sources/ChakraCore-codeql-2024/lib/Runtime/Language/JavascriptOperators.cpp"
+        }
+      ]
+    },
+    {
+      "id": "chakracore-0144-route-0002",
+      "allocated_type": "CompoundString",
+      "source_path": "lib/Runtime/Library/CompoundString.cpp",
+      "source_line": 554,
+      "path_evidence": "results/chakracore/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Same blocking invariant as route-0001: this CompoundString allocation uses GetStringTypeStatic(), so its TypeId is TypeIds_String (static type), DynamicType::Is is false at the sink, and the cast is short-circuited.",
+      "evidence": [
+        {
+          "claim": "CompoundString at line 554 is allocated via the same CompoundString(initialCharCapacity, library) constructor, which uses library->GetStringTypeStatic() (a StaticType)",
+          "kind": "source",
+          "line": 554,
+          "path": "sources/ChakraCore-codeql-2024/lib/Runtime/Library/CompoundString.cpp"
+        },
+        {
+          "claim": "The CompoundString constructor initializes its type with library->GetStringTypeStatic()",
+          "kind": "source",
+          "line": 455,
+          "path": "sources/ChakraCore-codeql-2024/lib/Runtime/Library/CompoundString.cpp"
+        },
+        {
+          "claim": "TypeIds_String = 7 and TypeIds_LastStaticType = TypeIds_UndeclBlockVar = 25, so TypeIds_String is a static type",
+          "kind": "source",
+          "line": 55,
+          "path": "sources/ChakraCore-codeql-2024/lib/Runtime/Types/TypeId.h"
+        },
+        {
+          "claim": "DynamicType::Is(typeId) returns !StaticType::Is(typeId), false for all static-type ids",
+          "kind": "source",
+          "line": 42,
+          "path": "sources/ChakraCore-codeql-2024/lib/Runtime/Types/DynamicType.cpp"
+        },
+        {
+          "claim": "The cast at the sink is guarded by DynamicType::Is(typeId) && in the same condition",
+          "kind": "source",
+          "line": 5608,
+          "path": "sources/ChakraCore-codeql-2024/lib/Runtime/Language/JavascriptOperators.cpp"
+        }
+      ]
+    },
+    {
+      "id": "chakracore-0144-route-0003",
+      "allocated_type": "LiteralString",
+      "source_path": "lib/Runtime/Library/LiteralString.cpp",
+      "source_line": 36,
+      "path_evidence": "results/chakracore/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "LiteralString is only constructed with a StaticType* (TypeIds_String), so DynamicType::Is(typeId) is false at the sink and the guarded cast never executes for this allocation.",
+      "evidence": [
+        {
+          "claim": "LiteralString::New and CreateEmptyString both take a StaticType* parameter and pass it to the LiteralString constructor",
+          "kind": "source",
+          "line": 34,
+          "path": "sources/ChakraCore-codeql-2024/lib/Runtime/Library/LiteralString.cpp"
+        },
+        {
+          "claim": "LiteralString's constructors store the passed StaticType as the object's type (JavascriptString(type,...))",
+          "kind": "source",
+          "line": 11,
+          "path": "sources/ChakraCore-codeql-2024/lib/Runtime/Library/LiteralString.cpp"
+        },
+        {
+          "claim": "TypeIds_String = 7 and TypeIds_LastStaticType = 25, so any string TypeId satisfies StaticType::Is",
+          "kind": "source",
+          "line": 55,
+          "path": "sources/ChakraCore-codeql-2024/lib/Runtime/Types/TypeId.h"
+        },
+        {
+          "claim": "DynamicType::Is(typeId) returns !StaticType::Is(typeId), false for static types",
+          "kind": "source",
+          "line": 42,
+          "path": "sources/ChakraCore-codeql-2024/lib/Runtime/Types/DynamicType.cpp"
+        },
+        {
+          "claim": "The cast at the sink is guarded by DynamicType::Is(typeId) && in the same condition, short-circuiting before evaluation",
+          "kind": "source",
+          "line": 5608,
+          "path": "sources/ChakraCore-codeql-2024/lib/Runtime/Language/JavascriptOperators.cpp"
+        }
+      ]
+    },
+    {
+      "id": "chakracore-0144-route-0004",
+      "allocated_type": "PropertyString",
+      "source_path": "lib/Runtime/Library/PropertyString.cpp",
+      "source_line": 20,
+      "path_evidence": "results/chakracore/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "PropertyString::New is only called with GetStringTypeStatic() (StaticType, TypeIds_String), so DynamicType::Is(typeId) is false at the sink and the guarded cast never executes for this allocation.",
+      "evidence": [
+        {
+          "claim": "PropertyString::New takes StaticType* type and constructs PropertyString with it",
+          "kind": "source",
+          "line": 18,
+          "path": "sources/ChakraCore-codeql-2024/lib/Runtime/Library/PropertyString.cpp"
+        },
+        {
+          "claim": "The only caller passes library->GetStringTypeStatic(), a StaticType",
+          "kind": "source",
+          "line": 7022,
+          "path": "sources/ChakraCore-codeql-2024/lib/Runtime/Library/JavascriptLibrary.cpp"
+        },
+        {
+          "claim": "TypeIds_String = 7 and TypeIds_LastStaticType = 25, so TypeIds_String is a static type",
+          "kind": "source",
+          "line": 55,
+          "path": "sources/ChakraCore-codeql-2024/lib/Runtime/Types/TypeId.h"
+        },
+        {
+          "claim": "DynamicType::Is(typeId) returns !StaticType::Is(typeId), false for static types",
+          "kind": "source",
+          "line": 42,
+          "path": "sources/ChakraCore-codeql-2024/lib/Runtime/Types/DynamicType.cpp"
+        },
+        {
+          "claim": "The cast at the sink is guarded by DynamicType::Is(typeId) && in the same condition",
+          "kind": "source",
+          "line": 5608,
+          "path": "sources/ChakraCore-codeql-2024/lib/Runtime/Language/JavascriptOperators.cpp"
+        }
+      ]
+    },
+    {
+      "id": "chakracore-0144-route-0005",
+      "allocated_type": "SingleCharString",
+      "source_path": "lib/Runtime/Library/SingleCharString.cpp",
+      "source_line": 25,
+      "path_evidence": "results/chakracore/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "SingleCharString is created with GetStringTypeStatic() (StaticType, TypeIds_String), so DynamicType::Is(typeId) is false at the sink and the guarded cast never executes for this allocation.",
+      "evidence": [
+        {
+          "claim": "SingleCharString::New constructs SingleCharString with scriptContext->GetLibrary()->GetStringTypeStatic(), a StaticType",
+          "kind": "source",
+          "line": 25,
+          "path": "sources/ChakraCore-codeql-2024/lib/Runtime/Library/SingleCharString.cpp"
+        },
+        {
+          "claim": "TypeIds_String = 7 and TypeIds_LastStaticType = 25, so TypeIds_String is a static type",
+          "kind": "source",
+          "line": 55,
+          "path": "sources/ChakraCore-codeql-2024/lib/Runtime/Types/TypeId.h"
+        },
+        {
+          "claim": "DynamicType::Is(typeId) returns !StaticType::Is(typeId), false for static types",
+          "kind": "source",
+          "line": 42,
+          "path": "sources/ChakraCore-codeql-2024/lib/Runtime/Types/DynamicType.cpp"
+        },
+        {
+          "claim": "The cast at the sink is guarded by DynamicType::Is(typeId) && in the same condition",
+          "kind": "source",
+          "line": 5608,
+          "path": "sources/ChakraCore-codeql-2024/lib/Runtime/Language/JavascriptOperators.cpp"
+        }
+      ]
+    }
+  ],
+  "finished": true,
+  "candidate_label": "blocked",
+  "summary": "All 5 incompatible routes (CompoundString x2, LiteralString, PropertyString, SingleCharString) are blocked by the same demonstrated invariant: every string allocation carries a StaticType with TypeIds_String = 7 <= TypeIds_LastStaticType = 25, so at the sink (JavascriptOperators.cpp:5608-5609) DynamicType::Is(typeId) is false and the guarded static_cast<DynamicObject*>(instance) is never evaluated. No runtime confirmation needed; no feasible route remains."
+}

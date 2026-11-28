@@ -1,0 +1,1847 @@
+{
+  "version": 1,
+  "candidate_id": "scummvm-0214",
+  "sink": {
+    "path": "engines/tinsel/events.cpp",
+    "line": 662,
+    "target_type": "CoroContextTag"
+  },
+  "routes": [
+    {
+      "id": "scummvm-0214-route-0001",
+      "allocated_type": "CoroContextTag",
+      "source_path": "engines/tinsel/actors.cpp",
+      "source_line": 1592,
+      "path_evidence": "results/scummvm/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "The route requires the CoroContextTag allocated by CreateActorEvent's CORO_BEGIN_CODE (actors.cpp:1592) to be cast to PolygonEvent's locally-declared CoroContextTag at events.cpp:662. CORO_END_CONTEXT casts the coroParam reference of the function itself; that reference is either the scheduler's per-process state slot (coroutines.cpp:228) bound to exactly one coroAddr and filled only by that same function via CORO_BEGIN_CODE (allocated when null, coroutines.h:149), or a fresh CORO_SUBCTX slot zeroed before each nested call (coroutines.h:216-217). No mechanism injects a foreign coroutine's context object, so the incompatible allocation and the sink cast cannot occur in the same execution. Structurally blocked; runtime confirmation not applicable.",
+      "evidence": [
+        {
+          "claim": "CORO_BEGIN_CODE expands to `if (!x) { coroParam = x = new CoroContextTag(); }`, so each coroutine function allocates its own locally-declared CoroContextTag and stores it into its own coroParam slot.",
+          "kind": "source",
+          "line": 149,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.h"
+        },
+        {
+          "claim": "CORO_END_CONTEXT(x) expands to `} *x = (CoroContextTag *)coroParam`, casting the coroParam reference of the same function that declares and allocates the context type.",
+          "kind": "source",
+          "line": 141,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.h"
+        },
+        {
+          "claim": "The scheduler invokes a coroutine as pProc->coroAddr(pProc->state, pProc->param), so the coroParam reference at the sink cast dereferences the per-process state slot bound to exactly one coroutine entry point.",
+          "kind": "source",
+          "line": 228,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.cpp"
+        },
+        {
+          "claim": "createProcess initializes pProc->state = nullptr and never assigns a context created by a different coroutine function; only the coroutine itself (via CORO_BEGIN_CODE) fills the slot.",
+          "kind": "source",
+          "line": 529,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.cpp"
+        },
+        {
+          "claim": "CORO_INVOKE_ARGS zeroes coroParam->_subctx before each sub-coroutine call and passes CORO_SUBCTX, so a nested coroutine receives a fresh slot it allocates itself, never the caller's context object.",
+          "kind": "source",
+          "line": 216,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.h"
+        },
+        {
+          "claim": "The incompatible allocation at actors.cpp:1592 is the CORO_BEGIN_CODE expansion of function CreateActorEvent, a different function from the sink's PolygonEvent; no call path passes CreateActorEvent's context object as PolygonEvent's coroParam.",
+          "kind": "source",
+          "line": 1592,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/tinsel/actors.cpp"
+        }
+      ]
+    },
+    {
+      "id": "scummvm-0214-route-0002",
+      "allocated_type": "CoroContextTag",
+      "source_path": "engines/tinsel/actors.cpp",
+      "source_line": 1630,
+      "path_evidence": "results/scummvm/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Same macro-structure invariant as route-0001: the CoroContextTag allocated at actors.cpp:1630 (CORO_BEGIN_CODE of a coroutine other than PolygonEvent) can only ever be referenced by that function's own coroParam slot, never by PolygonEvent's coroParam dereferenced at events.cpp:662. The scheduler binds one state slot per PROCESS to one coroAddr (coroutines.cpp:228, 529) and nested invocations pass a zeroed CORO_SUBCTX slot. Structurally blocked.",
+      "evidence": [
+        {
+          "claim": "CORO_BEGIN_CODE expands to `if (!x) { coroParam = x = new CoroContextTag(); }`, so each coroutine function allocates its own locally-declared CoroContextTag and stores it into its own coroParam slot.",
+          "kind": "source",
+          "line": 149,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.h"
+        },
+        {
+          "claim": "CORO_END_CONTEXT(x) expands to `} *x = (CoroContextTag *)coroParam`, casting the coroParam reference of the same function that declares and allocates the context type.",
+          "kind": "source",
+          "line": 141,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.h"
+        },
+        {
+          "claim": "The scheduler invokes a coroutine as pProc->coroAddr(pProc->state, pProc->param), so the coroParam reference at the sink cast dereferences the per-process state slot bound to exactly one coroutine entry point.",
+          "kind": "source",
+          "line": 228,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.cpp"
+        },
+        {
+          "claim": "createProcess initializes pProc->state = nullptr and never assigns a context created by a different coroutine function; only the coroutine itself (via CORO_BEGIN_CODE) fills the slot.",
+          "kind": "source",
+          "line": 529,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.cpp"
+        },
+        {
+          "claim": "CORO_INVOKE_ARGS zeroes coroParam->_subctx before each sub-coroutine call and passes CORO_SUBCTX, so a nested coroutine receives a fresh slot it allocates itself, never the caller's context object.",
+          "kind": "source",
+          "line": 216,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.h"
+        },
+        {
+          "claim": "The incompatible allocation at actors.cpp:1630 is the CORO_BEGIN_CODE expansion of a HideMover-family coroutine, a different function from the sink's PolygonEvent; no call path passes that function's context object as PolygonEvent's coroParam.",
+          "kind": "source",
+          "line": 1630,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/tinsel/actors.cpp"
+        }
+      ]
+    },
+    {
+      "id": "scummvm-0214-route-0003",
+      "allocated_type": "CoroContextTag",
+      "source_path": "engines/tinsel/actors.cpp",
+      "source_line": 1659,
+      "path_evidence": "results/scummvm/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Same macro-structure invariant: the CoroContextTag allocated by the actors.cpp:1659 coroutine's CORO_BEGIN_CODE can only be referenced by that function's own coroParam slot, never by PolygonEvent's coroParam at events.cpp:662. Structurally blocked.",
+      "evidence": [
+        {
+          "claim": "CORO_BEGIN_CODE expands to `if (!x) { coroParam = x = new CoroContextTag(); }`, so each coroutine function allocates its own locally-declared CoroContextTag and stores it into its own coroParam slot.",
+          "kind": "source",
+          "line": 149,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.h"
+        },
+        {
+          "claim": "CORO_END_CONTEXT(x) expands to `} *x = (CoroContextTag *)coroParam`, casting the coroParam reference of the same function that declares and allocates the context type.",
+          "kind": "source",
+          "line": 141,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.h"
+        },
+        {
+          "claim": "The scheduler invokes a coroutine as pProc->coroAddr(pProc->state, pProc->param), so the coroParam reference at the sink cast dereferences the per-process state slot bound to exactly one coroutine entry point.",
+          "kind": "source",
+          "line": 228,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.cpp"
+        },
+        {
+          "claim": "createProcess initializes pProc->state = nullptr and never assigns a context created by a different coroutine function; only the coroutine itself (via CORO_BEGIN_CODE) fills the slot.",
+          "kind": "source",
+          "line": 529,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.cpp"
+        },
+        {
+          "claim": "CORO_INVOKE_ARGS zeroes coroParam->_subctx before each sub-coroutine call and passes CORO_SUBCTX, so a nested coroutine receives a fresh slot it allocates itself, never the caller's context object.",
+          "kind": "source",
+          "line": 216,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.h"
+        },
+        {
+          "claim": "The incompatible allocation at actors.cpp:1659 is the CORO_BEGIN_CODE expansion of a coroutine in actors.cpp distinct from the sink's PolygonEvent; its context object is only reachable through its own coroParam slot.",
+          "kind": "source",
+          "line": 1659,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/tinsel/actors.cpp"
+        }
+      ]
+    },
+    {
+      "id": "scummvm-0214-route-0004",
+      "allocated_type": "CoroContextTag",
+      "source_path": "engines/tinsel/bg.cpp",
+      "source_line": 178,
+      "path_evidence": "results/scummvm/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Same macro-structure invariant: the CoroContextTag allocated by the bg.cpp:178 coroutine's CORO_BEGIN_CODE can only be referenced by that function's own coroParam slot, never by PolygonEvent's coroParam at events.cpp:662. Structurally blocked.",
+      "evidence": [
+        {
+          "claim": "CORO_BEGIN_CODE expands to `if (!x) { coroParam = x = new CoroContextTag(); }`, so each coroutine function allocates its own locally-declared CoroContextTag and stores it into its own coroParam slot.",
+          "kind": "source",
+          "line": 149,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.h"
+        },
+        {
+          "claim": "CORO_END_CONTEXT(x) expands to `} *x = (CoroContextTag *)coroParam`, casting the coroParam reference of the same function that declares and allocates the context type.",
+          "kind": "source",
+          "line": 141,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.h"
+        },
+        {
+          "claim": "The scheduler invokes a coroutine as pProc->coroAddr(pProc->state, pProc->param), so the coroParam reference at the sink cast dereferences the per-process state slot bound to exactly one coroutine entry point.",
+          "kind": "source",
+          "line": 228,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.cpp"
+        },
+        {
+          "claim": "createProcess initializes pProc->state = nullptr and never assigns a context created by a different coroutine function; only the coroutine itself (via CORO_BEGIN_CODE) fills the slot.",
+          "kind": "source",
+          "line": 529,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.cpp"
+        },
+        {
+          "claim": "CORO_INVOKE_ARGS zeroes coroParam->_subctx before each sub-coroutine call and passes CORO_SUBCTX, so a nested coroutine receives a fresh slot it allocates itself, never the caller's context object.",
+          "kind": "source",
+          "line": 216,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.h"
+        },
+        {
+          "claim": "The incompatible allocation at bg.cpp:178 is the CORO_BEGIN_CODE expansion of a background-loading coroutine in bg.cpp distinct from the sink's PolygonEvent; its context object is only reachable through its own coroParam slot.",
+          "kind": "source",
+          "line": 178,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/tinsel/bg.cpp"
+        }
+      ]
+    },
+    {
+      "id": "scummvm-0214-route-0005",
+      "allocated_type": "CoroContextTag",
+      "source_path": "engines/tinsel/dialogs.cpp",
+      "source_line": 5892,
+      "path_evidence": "results/scummvm/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Same macro-structure invariant: the CoroContextTag allocated by the dialogs.cpp:5892 coroutine's CORO_BEGIN_CODE can only be referenced by that function's own coroParam slot, never by PolygonEvent's coroParam at events.cpp:662. Structurally blocked.",
+      "evidence": [
+        {
+          "claim": "CORO_BEGIN_CODE expands to `if (!x) { coroParam = x = new CoroContextTag(); }`, so each coroutine function allocates its own locally-declared CoroContextTag and stores it into its own coroParam slot.",
+          "kind": "source",
+          "line": 149,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.h"
+        },
+        {
+          "claim": "CORO_END_CONTEXT(x) expands to `} *x = (CoroContextTag *)coroParam`, casting the coroParam reference of the same function that declares and allocates the context type.",
+          "kind": "source",
+          "line": 141,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.h"
+        },
+        {
+          "claim": "The scheduler invokes a coroutine as pProc->coroAddr(pProc->state, pProc->param), so the coroParam reference at the sink cast dereferences the per-process state slot bound to exactly one coroutine entry point.",
+          "kind": "source",
+          "line": 228,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.cpp"
+        },
+        {
+          "claim": "createProcess initializes pProc->state = nullptr and never assigns a context created by a different coroutine function; only the coroutine itself (via CORO_BEGIN_CODE) fills the slot.",
+          "kind": "source",
+          "line": 529,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.cpp"
+        },
+        {
+          "claim": "CORO_INVOKE_ARGS zeroes coroParam->_subctx before each sub-coroutine call and passes CORO_SUBCTX, so a nested coroutine receives a fresh slot it allocates itself, never the caller's context object.",
+          "kind": "source",
+          "line": 216,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.h"
+        },
+        {
+          "claim": "The incompatible allocation at dialogs.cpp:5892 is the CORO_BEGIN_CODE expansion of an inventory-object coroutine in dialogs.cpp distinct from the sink's PolygonEvent; its context object is only reachable through its own coroParam slot.",
+          "kind": "source",
+          "line": 5892,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/tinsel/dialogs.cpp"
+        }
+      ]
+    },
+    {
+      "id": "scummvm-0214-route-0006",
+      "allocated_type": "CoroContextTag",
+      "source_path": "engines/tinsel/polygons.cpp",
+      "source_line": 2278,
+      "path_evidence": "results/scummvm/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Same macro-structure invariant: the CoroContextTag allocated by the polygons.cpp:2278 coroutine's CORO_BEGIN_CODE can only be referenced by that function's own coroParam slot, never by PolygonEvent's coroParam at events.cpp:662. Structurally blocked.",
+      "evidence": [
+        {
+          "claim": "CORO_BEGIN_CODE expands to `if (!x) { coroParam = x = new CoroContextTag(); }`, so each coroutine function allocates its own locally-declared CoroContextTag and stores it into its own coroParam slot.",
+          "kind": "source",
+          "line": 149,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.h"
+        },
+        {
+          "claim": "CORO_END_CONTEXT(x) expands to `} *x = (CoroContextTag *)coroParam`, casting the coroParam reference of the same function that declares and allocates the context type.",
+          "kind": "source",
+          "line": 141,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.h"
+        },
+        {
+          "claim": "The scheduler invokes a coroutine as pProc->coroAddr(pProc->state, pProc->param), so the coroParam reference at the sink cast dereferences the per-process state slot bound to exactly one coroutine entry point.",
+          "kind": "source",
+          "line": 228,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.cpp"
+        },
+        {
+          "claim": "createProcess initializes pProc->state = nullptr and never assigns a context created by a different coroutine function; only the coroutine itself (via CORO_BEGIN_CODE) fills the slot.",
+          "kind": "source",
+          "line": 529,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.cpp"
+        },
+        {
+          "claim": "CORO_INVOKE_ARGS zeroes coroParam->_subctx before each sub-coroutine call and passes CORO_SUBCTX, so a nested coroutine receives a fresh slot it allocates itself, never the caller's context object.",
+          "kind": "source",
+          "line": 216,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.h"
+        },
+        {
+          "claim": "The incompatible allocation at polygons.cpp:2278 is the CORO_BEGIN_CODE expansion of a polygon coroutine in polygons.cpp distinct from the sink's PolygonEvent; its context object is only reachable through its own coroParam slot.",
+          "kind": "source",
+          "line": 2278,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/tinsel/polygons.cpp"
+        }
+      ]
+    },
+    {
+      "id": "scummvm-0214-route-0007",
+      "allocated_type": "CoroContextTag",
+      "source_path": "engines/tinsel/polygons.cpp",
+      "source_line": 2397,
+      "path_evidence": "results/scummvm/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Same macro-structure invariant: the CoroContextTag allocated by the polygons.cpp:2397 coroutine's CORO_BEGIN_CODE can only be referenced by that function's own coroParam slot, never by PolygonEvent's coroParam at events.cpp:662. Structurally blocked.",
+      "evidence": [
+        {
+          "claim": "CORO_BEGIN_CODE expands to `if (!x) { coroParam = x = new CoroContextTag(); }`, so each coroutine function allocates its own locally-declared CoroContextTag and stores it into its own coroParam slot.",
+          "kind": "source",
+          "line": 149,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.h"
+        },
+        {
+          "claim": "CORO_END_CONTEXT(x) expands to `} *x = (CoroContextTag *)coroParam`, casting the coroParam reference of the same function that declares and allocates the context type.",
+          "kind": "source",
+          "line": 141,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.h"
+        },
+        {
+          "claim": "The scheduler invokes a coroutine as pProc->coroAddr(pProc->state, pProc->param), so the coroParam reference at the sink cast dereferences the per-process state slot bound to exactly one coroutine entry point.",
+          "kind": "source",
+          "line": 228,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.cpp"
+        },
+        {
+          "claim": "createProcess initializes pProc->state = nullptr and never assigns a context created by a different coroutine function; only the coroutine itself (via CORO_BEGIN_CODE) fills the slot.",
+          "kind": "source",
+          "line": 529,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.cpp"
+        },
+        {
+          "claim": "CORO_INVOKE_ARGS zeroes coroParam->_subctx before each sub-coroutine call and passes CORO_SUBCTX, so a nested coroutine receives a fresh slot it allocates itself, never the caller's context object.",
+          "kind": "source",
+          "line": 216,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.h"
+        },
+        {
+          "claim": "The incompatible allocation at polygons.cpp:2397 is the CORO_BEGIN_CODE expansion of a polygon coroutine in polygons.cpp distinct from the sink's PolygonEvent; its context object is only reachable through its own coroParam slot.",
+          "kind": "source",
+          "line": 2397,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/tinsel/polygons.cpp"
+        }
+      ]
+    },
+    {
+      "id": "scummvm-0214-route-0008",
+      "allocated_type": "CoroContextTag",
+      "source_path": "engines/tinsel/sched.cpp",
+      "source_line": 149,
+      "path_evidence": "results/scummvm/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Same macro-structure invariant: the CoroContextTag allocated by the sched.cpp:149 coroutine's CORO_BEGIN_CODE can only be referenced by that function's own coroParam slot, never by PolygonEvent's coroParam at events.cpp:662. Structurally blocked.",
+      "evidence": [
+        {
+          "claim": "CORO_BEGIN_CODE expands to `if (!x) { coroParam = x = new CoroContextTag(); }`, so each coroutine function allocates its own locally-declared CoroContextTag and stores it into its own coroParam slot.",
+          "kind": "source",
+          "line": 149,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.h"
+        },
+        {
+          "claim": "CORO_END_CONTEXT(x) expands to `} *x = (CoroContextTag *)coroParam`, casting the coroParam reference of the same function that declares and allocates the context type.",
+          "kind": "source",
+          "line": 141,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.h"
+        },
+        {
+          "claim": "The scheduler invokes a coroutine as pProc->coroAddr(pProc->state, pProc->param), so the coroParam reference at the sink cast dereferences the per-process state slot bound to exactly one coroutine entry point.",
+          "kind": "source",
+          "line": 228,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.cpp"
+        },
+        {
+          "claim": "createProcess initializes pProc->state = nullptr and never assigns a context created by a different coroutine function; only the coroutine itself (via CORO_BEGIN_CODE) fills the slot.",
+          "kind": "source",
+          "line": 529,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.cpp"
+        },
+        {
+          "claim": "CORO_INVOKE_ARGS zeroes coroParam->_subctx before each sub-coroutine call and passes CORO_SUBCTX, so a nested coroutine receives a fresh slot it allocates itself, never the caller's context object.",
+          "kind": "source",
+          "line": 216,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.h"
+        },
+        {
+          "claim": "The incompatible allocation at sched.cpp:149 is the CORO_BEGIN_CODE expansion of a scheduler coroutine in sched.cpp distinct from the sink's PolygonEvent; its context object is only reachable through its own coroParam slot.",
+          "kind": "source",
+          "line": 149,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/tinsel/sched.cpp"
+        }
+      ]
+    },
+    {
+      "id": "scummvm-0214-route-0009",
+      "allocated_type": "CoroContextTag",
+      "source_path": "engines/tinsel/sched.cpp",
+      "source_line": 252,
+      "path_evidence": "results/scummvm/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Same macro-structure invariant: the CoroContextTag allocated by the sched.cpp:252 coroutine's CORO_BEGIN_CODE can only be referenced by that function's own coroParam slot, never by PolygonEvent's coroParam at events.cpp:662. Structurally blocked.",
+      "evidence": [
+        {
+          "claim": "CORO_BEGIN_CODE expands to `if (!x) { coroParam = x = new CoroContextTag(); }`, so each coroutine function allocates its own locally-declared CoroContextTag and stores it into its own coroParam slot.",
+          "kind": "source",
+          "line": 149,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.h"
+        },
+        {
+          "claim": "CORO_END_CONTEXT(x) expands to `} *x = (CoroContextTag *)coroParam`, casting the coroParam reference of the same function that declares and allocates the context type.",
+          "kind": "source",
+          "line": 141,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.h"
+        },
+        {
+          "claim": "The scheduler invokes a coroutine as pProc->coroAddr(pProc->state, pProc->param), so the coroParam reference at the sink cast dereferences the per-process state slot bound to exactly one coroutine entry point.",
+          "kind": "source",
+          "line": 228,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.cpp"
+        },
+        {
+          "claim": "createProcess initializes pProc->state = nullptr and never assigns a context created by a different coroutine function; only the coroutine itself (via CORO_BEGIN_CODE) fills the slot.",
+          "kind": "source",
+          "line": 529,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.cpp"
+        },
+        {
+          "claim": "CORO_INVOKE_ARGS zeroes coroParam->_subctx before each sub-coroutine call and passes CORO_SUBCTX, so a nested coroutine receives a fresh slot it allocates itself, never the caller's context object.",
+          "kind": "source",
+          "line": 216,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.h"
+        },
+        {
+          "claim": "The incompatible allocation at sched.cpp:252 is the CORO_BEGIN_CODE expansion of a scheduler coroutine in sched.cpp distinct from the sink's PolygonEvent; its context object is only reachable through its own coroParam slot.",
+          "kind": "source",
+          "line": 252,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/tinsel/sched.cpp"
+        }
+      ]
+    },
+    {
+      "id": "scummvm-0214-route-0010",
+      "allocated_type": "CoroContextTag",
+      "source_path": "engines/tinsel/tinlib.cpp",
+      "source_line": 386,
+      "path_evidence": "results/scummvm/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Same macro-structure invariant: the CoroContextTag allocated by the tinlib.cpp:386 coroutine's CORO_BEGIN_CODE can only be referenced by that function's own coroParam slot, never by PolygonEvent's coroParam at events.cpp:662. Structurally blocked.",
+      "evidence": [
+        {
+          "claim": "CORO_BEGIN_CODE expands to `if (!x) { coroParam = x = new CoroContextTag(); }`, so each coroutine function allocates its own locally-declared CoroContextTag and stores it into its own coroParam slot.",
+          "kind": "source",
+          "line": 149,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.h"
+        },
+        {
+          "claim": "CORO_END_CONTEXT(x) expands to `} *x = (CoroContextTag *)coroParam`, casting the coroParam reference of the same function that declares and allocates the context type.",
+          "kind": "source",
+          "line": 141,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.h"
+        },
+        {
+          "claim": "The scheduler invokes a coroutine as pProc->coroAddr(pProc->state, pProc->param), so the coroParam reference at the sink cast dereferences the per-process state slot bound to exactly one coroutine entry point.",
+          "kind": "source",
+          "line": 228,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.cpp"
+        },
+        {
+          "claim": "createProcess initializes pProc->state = nullptr and never assigns a context created by a different coroutine function; only the coroutine itself (via CORO_BEGIN_CODE) fills the slot.",
+          "kind": "source",
+          "line": 529,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.cpp"
+        },
+        {
+          "claim": "CORO_INVOKE_ARGS zeroes coroParam->_subctx before each sub-coroutine call and passes CORO_SUBCTX, so a nested coroutine receives a fresh slot it allocates itself, never the caller's context object.",
+          "kind": "source",
+          "line": 216,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.h"
+        },
+        {
+          "claim": "The incompatible allocation at tinlib.cpp:386 is the CORO_BEGIN_CODE expansion of a tinlib coroutine distinct from the sink's PolygonEvent; its context object is only reachable through its own coroParam slot.",
+          "kind": "source",
+          "line": 386,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/tinsel/tinlib.cpp"
+        }
+      ]
+    },
+    {
+      "id": "scummvm-0214-route-0011",
+      "allocated_type": "CoroContextTag",
+      "source_path": "engines/tinsel/tinlib.cpp",
+      "source_line": 499,
+      "path_evidence": "results/scummvm/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Same macro-structure invariant: the CoroContextTag allocated by the tinlib.cpp:499 coroutine's CORO_BEGIN_CODE can only be referenced by that function's own coroParam slot, never by PolygonEvent's coroParam at events.cpp:662. Structurally blocked.",
+      "evidence": [
+        {
+          "claim": "CORO_BEGIN_CODE expands to `if (!x) { coroParam = x = new CoroContextTag(); }`, so each coroutine function allocates its own locally-declared CoroContextTag and stores it into its own coroParam slot.",
+          "kind": "source",
+          "line": 149,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.h"
+        },
+        {
+          "claim": "CORO_END_CONTEXT(x) expands to `} *x = (CoroContextTag *)coroParam`, casting the coroParam reference of the same function that declares and allocates the context type.",
+          "kind": "source",
+          "line": 141,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.h"
+        },
+        {
+          "claim": "The scheduler invokes a coroutine as pProc->coroAddr(pProc->state, pProc->param), so the coroParam reference at the sink cast dereferences the per-process state slot bound to exactly one coroutine entry point.",
+          "kind": "source",
+          "line": 228,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.cpp"
+        },
+        {
+          "claim": "createProcess initializes pProc->state = nullptr and never assigns a context created by a different coroutine function; only the coroutine itself (via CORO_BEGIN_CODE) fills the slot.",
+          "kind": "source",
+          "line": 529,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.cpp"
+        },
+        {
+          "claim": "CORO_INVOKE_ARGS zeroes coroParam->_subctx before each sub-coroutine call and passes CORO_SUBCTX, so a nested coroutine receives a fresh slot it allocates itself, never the caller's context object.",
+          "kind": "source",
+          "line": 216,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.h"
+        },
+        {
+          "claim": "The incompatible allocation at tinlib.cpp:499 is the CORO_BEGIN_CODE expansion of a tinlib coroutine distinct from the sink's PolygonEvent; its context object is only reachable through its own coroParam slot.",
+          "kind": "source",
+          "line": 499,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/tinsel/tinlib.cpp"
+        }
+      ]
+    },
+    {
+      "id": "scummvm-0214-route-0012",
+      "allocated_type": "CoroContextTag",
+      "source_path": "engines/tinsel/tinlib.cpp",
+      "source_line": 684,
+      "path_evidence": "results/scummvm/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Same macro-structure invariant: the CoroContextTag allocated by the tinlib.cpp:684 coroutine's CORO_BEGIN_CODE can only be referenced by that function's own coroParam slot, never by PolygonEvent's coroParam at events.cpp:662. Structurally blocked.",
+      "evidence": [
+        {
+          "claim": "CORO_BEGIN_CODE expands to `if (!x) { coroParam = x = new CoroContextTag(); }`, so each coroutine function allocates its own locally-declared CoroContextTag and stores it into its own coroParam slot.",
+          "kind": "source",
+          "line": 149,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.h"
+        },
+        {
+          "claim": "CORO_END_CONTEXT(x) expands to `} *x = (CoroContextTag *)coroParam`, casting the coroParam reference of the same function that declares and allocates the context type.",
+          "kind": "source",
+          "line": 141,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.h"
+        },
+        {
+          "claim": "The scheduler invokes a coroutine as pProc->coroAddr(pProc->state, pProc->param), so the coroParam reference at the sink cast dereferences the per-process state slot bound to exactly one coroutine entry point.",
+          "kind": "source",
+          "line": 228,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.cpp"
+        },
+        {
+          "claim": "createProcess initializes pProc->state = nullptr and never assigns a context created by a different coroutine function; only the coroutine itself (via CORO_BEGIN_CODE) fills the slot.",
+          "kind": "source",
+          "line": 529,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.cpp"
+        },
+        {
+          "claim": "CORO_INVOKE_ARGS zeroes coroParam->_subctx before each sub-coroutine call and passes CORO_SUBCTX, so a nested coroutine receives a fresh slot it allocates itself, never the caller's context object.",
+          "kind": "source",
+          "line": 216,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.h"
+        },
+        {
+          "claim": "The incompatible allocation at tinlib.cpp:684 is the CORO_BEGIN_CODE expansion of a tinlib coroutine distinct from the sink's PolygonEvent; its context object is only reachable through its own coroParam slot.",
+          "kind": "source",
+          "line": 684,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/tinsel/tinlib.cpp"
+        }
+      ]
+    },
+    {
+      "id": "scummvm-0214-route-0013",
+      "allocated_type": "CoroContextTag",
+      "source_path": "engines/tinsel/tinlib.cpp",
+      "source_line": 834,
+      "path_evidence": "results/scummvm/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Same macro-structure invariant: the CoroContextTag allocated by the tinlib.cpp:834 coroutine's CORO_BEGIN_CODE can only be referenced by that function's own coroParam slot, never by PolygonEvent's coroParam at events.cpp:662. Structurally blocked.",
+      "evidence": [
+        {
+          "claim": "CORO_BEGIN_CODE expands to `if (!x) { coroParam = x = new CoroContextTag(); }`, so each coroutine function allocates its own locally-declared CoroContextTag and stores it into its own coroParam slot.",
+          "kind": "source",
+          "line": 149,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.h"
+        },
+        {
+          "claim": "CORO_END_CONTEXT(x) expands to `} *x = (CoroContextTag *)coroParam`, casting the coroParam reference of the same function that declares and allocates the context type.",
+          "kind": "source",
+          "line": 141,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.h"
+        },
+        {
+          "claim": "The scheduler invokes a coroutine as pProc->coroAddr(pProc->state, pProc->param), so the coroParam reference at the sink cast dereferences the per-process state slot bound to exactly one coroutine entry point.",
+          "kind": "source",
+          "line": 228,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.cpp"
+        },
+        {
+          "claim": "createProcess initializes pProc->state = nullptr and never assigns a context created by a different coroutine function; only the coroutine itself (via CORO_BEGIN_CODE) fills the slot.",
+          "kind": "source",
+          "line": 529,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.cpp"
+        },
+        {
+          "claim": "CORO_INVOKE_ARGS zeroes coroParam->_subctx before each sub-coroutine call and passes CORO_SUBCTX, so a nested coroutine receives a fresh slot it allocates itself, never the caller's context object.",
+          "kind": "source",
+          "line": 216,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.h"
+        },
+        {
+          "claim": "The incompatible allocation at tinlib.cpp:834 is the CORO_BEGIN_CODE expansion of a tinlib coroutine distinct from the sink's PolygonEvent; its context object is only reachable through its own coroParam slot.",
+          "kind": "source",
+          "line": 834,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/tinsel/tinlib.cpp"
+        }
+      ]
+    },
+    {
+      "id": "scummvm-0214-route-0014",
+      "allocated_type": "CoroContextTag",
+      "source_path": "engines/tinsel/tinlib.cpp",
+      "source_line": 1184,
+      "path_evidence": "results/scummvm/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Same macro-structure invariant: the CoroContextTag allocated by the tinlib.cpp:1184 coroutine's CORO_BEGIN_CODE can only be referenced by that function's own coroParam slot, never by PolygonEvent's coroParam at events.cpp:662. Structurally blocked.",
+      "evidence": [
+        {
+          "claim": "CORO_BEGIN_CODE expands to `if (!x) { coroParam = x = new CoroContextTag(); }`, so each coroutine function allocates its own locally-declared CoroContextTag and stores it into its own coroParam slot.",
+          "kind": "source",
+          "line": 149,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.h"
+        },
+        {
+          "claim": "CORO_END_CONTEXT(x) expands to `} *x = (CoroContextTag *)coroParam`, casting the coroParam reference of the same function that declares and allocates the context type.",
+          "kind": "source",
+          "line": 141,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.h"
+        },
+        {
+          "claim": "The scheduler invokes a coroutine as pProc->coroAddr(pProc->state, pProc->param), so the coroParam reference at the sink cast dereferences the per-process state slot bound to exactly one coroutine entry point.",
+          "kind": "source",
+          "line": 228,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.cpp"
+        },
+        {
+          "claim": "createProcess initializes pProc->state = nullptr and never assigns a context created by a different coroutine function; only the coroutine itself (via CORO_BEGIN_CODE) fills the slot.",
+          "kind": "source",
+          "line": 529,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.cpp"
+        },
+        {
+          "claim": "CORO_INVOKE_ARGS zeroes coroParam->_subctx before each sub-coroutine call and passes CORO_SUBCTX, so a nested coroutine receives a fresh slot it allocates itself, never the caller's context object.",
+          "kind": "source",
+          "line": 216,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.h"
+        },
+        {
+          "claim": "The incompatible allocation at tinlib.cpp:1184 is the CORO_BEGIN_CODE expansion of a tinlib coroutine distinct from the sink's PolygonEvent; its context object is only reachable through its own coroParam slot.",
+          "kind": "source",
+          "line": 1184,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/tinsel/tinlib.cpp"
+        }
+      ]
+    },
+    {
+      "id": "scummvm-0214-route-0015",
+      "allocated_type": "CoroContextTag",
+      "source_path": "engines/tinsel/tinlib.cpp",
+      "source_line": 1462,
+      "path_evidence": "results/scummvm/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Same macro-structure invariant: the CoroContextTag allocated by the tinlib.cpp:1462 coroutine's CORO_BEGIN_CODE can only be referenced by that function's own coroParam slot, never by PolygonEvent's coroParam at events.cpp:662. Structurally blocked.",
+      "evidence": [
+        {
+          "claim": "CORO_BEGIN_CODE expands to `if (!x) { coroParam = x = new CoroContextTag(); }`, so each coroutine function allocates its own locally-declared CoroContextTag and stores it into its own coroParam slot.",
+          "kind": "source",
+          "line": 149,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.h"
+        },
+        {
+          "claim": "CORO_END_CONTEXT(x) expands to `} *x = (CoroContextTag *)coroParam`, casting the coroParam reference of the same function that declares and allocates the context type.",
+          "kind": "source",
+          "line": 141,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.h"
+        },
+        {
+          "claim": "The scheduler invokes a coroutine as pProc->coroAddr(pProc->state, pProc->param), so the coroParam reference at the sink cast dereferences the per-process state slot bound to exactly one coroutine entry point.",
+          "kind": "source",
+          "line": 228,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.cpp"
+        },
+        {
+          "claim": "createProcess initializes pProc->state = nullptr and never assigns a context created by a different coroutine function; only the coroutine itself (via CORO_BEGIN_CODE) fills the slot.",
+          "kind": "source",
+          "line": 529,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.cpp"
+        },
+        {
+          "claim": "CORO_INVOKE_ARGS zeroes coroParam->_subctx before each sub-coroutine call and passes CORO_SUBCTX, so a nested coroutine receives a fresh slot it allocates itself, never the caller's context object.",
+          "kind": "source",
+          "line": 216,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.h"
+        },
+        {
+          "claim": "The incompatible allocation at tinlib.cpp:1462 is the CORO_BEGIN_CODE expansion of a tinlib coroutine distinct from the sink's PolygonEvent; its context object is only reachable through its own coroParam slot.",
+          "kind": "source",
+          "line": 1462,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/tinsel/tinlib.cpp"
+        }
+      ]
+    },
+    {
+      "id": "scummvm-0214-route-0016",
+      "allocated_type": "CoroContextTag",
+      "source_path": "engines/tinsel/tinlib.cpp",
+      "source_line": 1549,
+      "path_evidence": "results/scummvm/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Same macro-structure invariant: the CoroContextTag allocated by the tinlib.cpp:1549 coroutine's CORO_BEGIN_CODE can only be referenced by that function's own coroParam slot, never by PolygonEvent's coroParam at events.cpp:662. Structurally blocked.",
+      "evidence": [
+        {
+          "claim": "CORO_BEGIN_CODE expands to `if (!x) { coroParam = x = new CoroContextTag(); }`, so each coroutine function allocates its own locally-declared CoroContextTag and stores it into its own coroParam slot.",
+          "kind": "source",
+          "line": 149,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.h"
+        },
+        {
+          "claim": "CORO_END_CONTEXT(x) expands to `} *x = (CoroContextTag *)coroParam`, casting the coroParam reference of the same function that declares and allocates the context type.",
+          "kind": "source",
+          "line": 141,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.h"
+        },
+        {
+          "claim": "The scheduler invokes a coroutine as pProc->coroAddr(pProc->state, pProc->param), so the coroParam reference at the sink cast dereferences the per-process state slot bound to exactly one coroutine entry point.",
+          "kind": "source",
+          "line": 228,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.cpp"
+        },
+        {
+          "claim": "createProcess initializes pProc->state = nullptr and never assigns a context created by a different coroutine function; only the coroutine itself (via CORO_BEGIN_CODE) fills the slot.",
+          "kind": "source",
+          "line": 529,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.cpp"
+        },
+        {
+          "claim": "CORO_INVOKE_ARGS zeroes coroParam->_subctx before each sub-coroutine call and passes CORO_SUBCTX, so a nested coroutine receives a fresh slot it allocates itself, never the caller's context object.",
+          "kind": "source",
+          "line": 216,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.h"
+        },
+        {
+          "claim": "The incompatible allocation at tinlib.cpp:1549 is the CORO_BEGIN_CODE expansion of a tinlib coroutine distinct from the sink's PolygonEvent; its context object is only reachable through its own coroParam slot.",
+          "kind": "source",
+          "line": 1549,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/tinsel/tinlib.cpp"
+        }
+      ]
+    },
+    {
+      "id": "scummvm-0214-route-0017",
+      "allocated_type": "CoroContextTag",
+      "source_path": "engines/tinsel/tinlib.cpp",
+      "source_line": 1591,
+      "path_evidence": "results/scummvm/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Same macro-structure invariant: the CoroContextTag allocated by the tinlib.cpp:1591 coroutine's CORO_BEGIN_CODE can only be referenced by that function's own coroParam slot, never by PolygonEvent's coroParam at events.cpp:662. Structurally blocked.",
+      "evidence": [
+        {
+          "claim": "CORO_BEGIN_CODE expands to `if (!x) { coroParam = x = new CoroContextTag(); }`, so each coroutine function allocates its own locally-declared CoroContextTag and stores it into its own coroParam slot.",
+          "kind": "source",
+          "line": 149,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.h"
+        },
+        {
+          "claim": "CORO_END_CONTEXT(x) expands to `} *x = (CoroContextTag *)coroParam`, casting the coroParam reference of the same function that declares and allocates the context type.",
+          "kind": "source",
+          "line": 141,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.h"
+        },
+        {
+          "claim": "The scheduler invokes a coroutine as pProc->coroAddr(pProc->state, pProc->param), so the coroParam reference at the sink cast dereferences the per-process state slot bound to exactly one coroutine entry point.",
+          "kind": "source",
+          "line": 228,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.cpp"
+        },
+        {
+          "claim": "createProcess initializes pProc->state = nullptr and never assigns a context created by a different coroutine function; only the coroutine itself (via CORO_BEGIN_CODE) fills the slot.",
+          "kind": "source",
+          "line": 529,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.cpp"
+        },
+        {
+          "claim": "CORO_INVOKE_ARGS zeroes coroParam->_subctx before each sub-coroutine call and passes CORO_SUBCTX, so a nested coroutine receives a fresh slot it allocates itself, never the caller's context object.",
+          "kind": "source",
+          "line": 216,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.h"
+        },
+        {
+          "claim": "The incompatible allocation at tinlib.cpp:1591 is the CORO_BEGIN_CODE expansion of a tinlib coroutine distinct from the sink's PolygonEvent; its context object is only reachable through its own coroParam slot.",
+          "kind": "source",
+          "line": 1591,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/tinsel/tinlib.cpp"
+        }
+      ]
+    },
+    {
+      "id": "scummvm-0214-route-0018",
+      "allocated_type": "CoroContextTag",
+      "source_path": "engines/tinsel/tinlib.cpp",
+      "source_line": 1658,
+      "path_evidence": "results/scummvm/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Same macro-structure invariant: the CoroContextTag allocated by the tinlib.cpp:1658 coroutine's CORO_BEGIN_CODE can only be referenced by that function's own coroParam slot, never by PolygonEvent's coroParam at events.cpp:662. Structurally blocked.",
+      "evidence": [
+        {
+          "claim": "CORO_BEGIN_CODE expands to `if (!x) { coroParam = x = new CoroContextTag(); }`, so each coroutine function allocates its own locally-declared CoroContextTag and stores it into its own coroParam slot.",
+          "kind": "source",
+          "line": 149,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.h"
+        },
+        {
+          "claim": "CORO_END_CONTEXT(x) expands to `} *x = (CoroContextTag *)coroParam`, casting the coroParam reference of the same function that declares and allocates the context type.",
+          "kind": "source",
+          "line": 141,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.h"
+        },
+        {
+          "claim": "The scheduler invokes a coroutine as pProc->coroAddr(pProc->state, pProc->param), so the coroParam reference at the sink cast dereferences the per-process state slot bound to exactly one coroutine entry point.",
+          "kind": "source",
+          "line": 228,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.cpp"
+        },
+        {
+          "claim": "createProcess initializes pProc->state = nullptr and never assigns a context created by a different coroutine function; only the coroutine itself (via CORO_BEGIN_CODE) fills the slot.",
+          "kind": "source",
+          "line": 529,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.cpp"
+        },
+        {
+          "claim": "CORO_INVOKE_ARGS zeroes coroParam->_subctx before each sub-coroutine call and passes CORO_SUBCTX, so a nested coroutine receives a fresh slot it allocates itself, never the caller's context object.",
+          "kind": "source",
+          "line": 216,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.h"
+        },
+        {
+          "claim": "The incompatible allocation at tinlib.cpp:1658 is the CORO_BEGIN_CODE expansion of a tinlib coroutine distinct from the sink's PolygonEvent; its context object is only reachable through its own coroParam slot.",
+          "kind": "source",
+          "line": 1658,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/tinsel/tinlib.cpp"
+        }
+      ]
+    },
+    {
+      "id": "scummvm-0214-route-0019",
+      "allocated_type": "CoroContextTag",
+      "source_path": "engines/tinsel/tinlib.cpp",
+      "source_line": 1688,
+      "path_evidence": "results/scummvm/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Same macro-structure invariant: the CoroContextTag allocated by the tinlib.cpp:1688 coroutine's CORO_BEGIN_CODE can only be referenced by that function's own coroParam slot, never by PolygonEvent's coroParam at events.cpp:662. Structurally blocked.",
+      "evidence": [
+        {
+          "claim": "CORO_BEGIN_CODE expands to `if (!x) { coroParam = x = new CoroContextTag(); }`, so each coroutine function allocates its own locally-declared CoroContextTag and stores it into its own coroParam slot.",
+          "kind": "source",
+          "line": 149,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.h"
+        },
+        {
+          "claim": "CORO_END_CONTEXT(x) expands to `} *x = (CoroContextTag *)coroParam`, casting the coroParam reference of the same function that declares and allocates the context type.",
+          "kind": "source",
+          "line": 141,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.h"
+        },
+        {
+          "claim": "The scheduler invokes a coroutine as pProc->coroAddr(pProc->state, pProc->param), so the coroParam reference at the sink cast dereferences the per-process state slot bound to exactly one coroutine entry point.",
+          "kind": "source",
+          "line": 228,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.cpp"
+        },
+        {
+          "claim": "createProcess initializes pProc->state = nullptr and never assigns a context created by a different coroutine function; only the coroutine itself (via CORO_BEGIN_CODE) fills the slot.",
+          "kind": "source",
+          "line": 529,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.cpp"
+        },
+        {
+          "claim": "CORO_INVOKE_ARGS zeroes coroParam->_subctx before each sub-coroutine call and passes CORO_SUBCTX, so a nested coroutine receives a fresh slot it allocates itself, never the caller's context object.",
+          "kind": "source",
+          "line": 216,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.h"
+        },
+        {
+          "claim": "The incompatible allocation at tinlib.cpp:1688 is the CORO_BEGIN_CODE expansion of a tinlib coroutine distinct from the sink's PolygonEvent; its context object is only reachable through its own coroParam slot.",
+          "kind": "source",
+          "line": 1688,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/tinsel/tinlib.cpp"
+        }
+      ]
+    },
+    {
+      "id": "scummvm-0214-route-0020",
+      "allocated_type": "CoroContextTag",
+      "source_path": "engines/tinsel/tinlib.cpp",
+      "source_line": 1719,
+      "path_evidence": "results/scummvm/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Same macro-structure invariant: the CoroContextTag allocated by the tinlib.cpp:1719 coroutine's CORO_BEGIN_CODE can only be referenced by that function's own coroParam slot, never by PolygonEvent's coroParam at events.cpp:662. Structurally blocked.",
+      "evidence": [
+        {
+          "claim": "CORO_BEGIN_CODE expands to `if (!x) { coroParam = x = new CoroContextTag(); }`, so each coroutine function allocates its own locally-declared CoroContextTag and stores it into its own coroParam slot.",
+          "kind": "source",
+          "line": 149,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.h"
+        },
+        {
+          "claim": "CORO_END_CONTEXT(x) expands to `} *x = (CoroContextTag *)coroParam`, casting the coroParam reference of the same function that declares and allocates the context type.",
+          "kind": "source",
+          "line": 141,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.h"
+        },
+        {
+          "claim": "The scheduler invokes a coroutine as pProc->coroAddr(pProc->state, pProc->param), so the coroParam reference at the sink cast dereferences the per-process state slot bound to exactly one coroutine entry point.",
+          "kind": "source",
+          "line": 228,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.cpp"
+        },
+        {
+          "claim": "createProcess initializes pProc->state = nullptr and never assigns a context created by a different coroutine function; only the coroutine itself (via CORO_BEGIN_CODE) fills the slot.",
+          "kind": "source",
+          "line": 529,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.cpp"
+        },
+        {
+          "claim": "CORO_INVOKE_ARGS zeroes coroParam->_subctx before each sub-coroutine call and passes CORO_SUBCTX, so a nested coroutine receives a fresh slot it allocates itself, never the caller's context object.",
+          "kind": "source",
+          "line": 216,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.h"
+        },
+        {
+          "claim": "The incompatible allocation at tinlib.cpp:1719 is the CORO_BEGIN_CODE expansion of a tinlib coroutine distinct from the sink's PolygonEvent; its context object is only reachable through its own coroParam slot.",
+          "kind": "source",
+          "line": 1719,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/tinsel/tinlib.cpp"
+        }
+      ]
+    },
+    {
+      "id": "scummvm-0214-route-0021",
+      "allocated_type": "CoroContextTag",
+      "source_path": "engines/tinsel/tinlib.cpp",
+      "source_line": 1764,
+      "path_evidence": "results/scummvm/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Same macro-structure invariant: the CoroContextTag allocated by the tinlib.cpp:1764 coroutine's CORO_BEGIN_CODE can only be referenced by that function's own coroParam slot, never by PolygonEvent's coroParam at events.cpp:662. Structurally blocked.",
+      "evidence": [
+        {
+          "claim": "CORO_BEGIN_CODE expands to `if (!x) { coroParam = x = new CoroContextTag(); }`, so each coroutine function allocates its own locally-declared CoroContextTag and stores it into its own coroParam slot.",
+          "kind": "source",
+          "line": 149,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.h"
+        },
+        {
+          "claim": "CORO_END_CONTEXT(x) expands to `} *x = (CoroContextTag *)coroParam`, casting the coroParam reference of the same function that declares and allocates the context type.",
+          "kind": "source",
+          "line": 141,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.h"
+        },
+        {
+          "claim": "The scheduler invokes a coroutine as pProc->coroAddr(pProc->state, pProc->param), so the coroParam reference at the sink cast dereferences the per-process state slot bound to exactly one coroutine entry point.",
+          "kind": "source",
+          "line": 228,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.cpp"
+        },
+        {
+          "claim": "createProcess initializes pProc->state = nullptr and never assigns a context created by a different coroutine function; only the coroutine itself (via CORO_BEGIN_CODE) fills the slot.",
+          "kind": "source",
+          "line": 529,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.cpp"
+        },
+        {
+          "claim": "CORO_INVOKE_ARGS zeroes coroParam->_subctx before each sub-coroutine call and passes CORO_SUBCTX, so a nested coroutine receives a fresh slot it allocates itself, never the caller's context object.",
+          "kind": "source",
+          "line": 216,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.h"
+        },
+        {
+          "claim": "The incompatible allocation at tinlib.cpp:1764 is the CORO_BEGIN_CODE expansion of a tinlib coroutine distinct from the sink's PolygonEvent; its context object is only reachable through its own coroParam slot.",
+          "kind": "source",
+          "line": 1764,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/tinsel/tinlib.cpp"
+        }
+      ]
+    },
+    {
+      "id": "scummvm-0214-route-0022",
+      "allocated_type": "CoroContextTag",
+      "source_path": "engines/tinsel/tinlib.cpp",
+      "source_line": 1807,
+      "path_evidence": "results/scummvm/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Same macro-structure invariant: the CoroContextTag allocated by the tinlib.cpp:1807 coroutine's CORO_BEGIN_CODE can only be referenced by that function's own coroParam slot, never by PolygonEvent's coroParam at events.cpp:662. Structurally blocked.",
+      "evidence": [
+        {
+          "claim": "CORO_BEGIN_CODE expands to `if (!x) { coroParam = x = new CoroContextTag(); }`, so each coroutine function allocates its own locally-declared CoroContextTag and stores it into its own coroParam slot.",
+          "kind": "source",
+          "line": 149,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.h"
+        },
+        {
+          "claim": "CORO_END_CONTEXT(x) expands to `} *x = (CoroContextTag *)coroParam`, casting the coroParam reference of the same function that declares and allocates the context type.",
+          "kind": "source",
+          "line": 141,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.h"
+        },
+        {
+          "claim": "The scheduler invokes a coroutine as pProc->coroAddr(pProc->state, pProc->param), so the coroParam reference at the sink cast dereferences the per-process state slot bound to exactly one coroutine entry point.",
+          "kind": "source",
+          "line": 228,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.cpp"
+        },
+        {
+          "claim": "createProcess initializes pProc->state = nullptr and never assigns a context created by a different coroutine function; only the coroutine itself (via CORO_BEGIN_CODE) fills the slot.",
+          "kind": "source",
+          "line": 529,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.cpp"
+        },
+        {
+          "claim": "CORO_INVOKE_ARGS zeroes coroParam->_subctx before each sub-coroutine call and passes CORO_SUBCTX, so a nested coroutine receives a fresh slot it allocates itself, never the caller's context object.",
+          "kind": "source",
+          "line": 216,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.h"
+        },
+        {
+          "claim": "The incompatible allocation at tinlib.cpp:1807 is the CORO_BEGIN_CODE expansion of a tinlib coroutine distinct from the sink's PolygonEvent; its context object is only reachable through its own coroParam slot.",
+          "kind": "source",
+          "line": 1807,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/tinsel/tinlib.cpp"
+        }
+      ]
+    },
+    {
+      "id": "scummvm-0214-route-0023",
+      "allocated_type": "CoroContextTag",
+      "source_path": "engines/tinsel/tinlib.cpp",
+      "source_line": 1968,
+      "path_evidence": "results/scummvm/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Same macro-structure invariant: the CoroContextTag allocated by the tinlib.cpp:1968 coroutine's CORO_BEGIN_CODE can only be referenced by that function's own coroParam slot, never by PolygonEvent's coroParam at events.cpp:662. Structurally blocked.",
+      "evidence": [
+        {
+          "claim": "CORO_BEGIN_CODE expands to `if (!x) { coroParam = x = new CoroContextTag(); }`, so each coroutine function allocates its own locally-declared CoroContextTag and stores it into its own coroParam slot.",
+          "kind": "source",
+          "line": 149,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.h"
+        },
+        {
+          "claim": "CORO_END_CONTEXT(x) expands to `} *x = (CoroContextTag *)coroParam`, casting the coroParam reference of the same function that declares and allocates the context type.",
+          "kind": "source",
+          "line": 141,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.h"
+        },
+        {
+          "claim": "The scheduler invokes a coroutine as pProc->coroAddr(pProc->state, pProc->param), so the coroParam reference at the sink cast dereferences the per-process state slot bound to exactly one coroutine entry point.",
+          "kind": "source",
+          "line": 228,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.cpp"
+        },
+        {
+          "claim": "createProcess initializes pProc->state = nullptr and never assigns a context created by a different coroutine function; only the coroutine itself (via CORO_BEGIN_CODE) fills the slot.",
+          "kind": "source",
+          "line": 529,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.cpp"
+        },
+        {
+          "claim": "CORO_INVOKE_ARGS zeroes coroParam->_subctx before each sub-coroutine call and passes CORO_SUBCTX, so a nested coroutine receives a fresh slot it allocates itself, never the caller's context object.",
+          "kind": "source",
+          "line": 216,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.h"
+        },
+        {
+          "claim": "The incompatible allocation at tinlib.cpp:1968 is the CORO_BEGIN_CODE expansion of a tinlib coroutine distinct from the sink's PolygonEvent; its context object is only reachable through its own coroParam slot.",
+          "kind": "source",
+          "line": 1968,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/tinsel/tinlib.cpp"
+        }
+      ]
+    },
+    {
+      "id": "scummvm-0214-route-0024",
+      "allocated_type": "CoroContextTag",
+      "source_path": "engines/tinsel/tinlib.cpp",
+      "source_line": 2123,
+      "path_evidence": "results/scummvm/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Same macro-structure invariant: the CoroContextTag allocated by the tinlib.cpp:2123 coroutine's CORO_BEGIN_CODE can only be referenced by that function's own coroParam slot, never by PolygonEvent's coroParam at events.cpp:662. Structurally blocked.",
+      "evidence": [
+        {
+          "claim": "CORO_BEGIN_CODE expands to `if (!x) { coroParam = x = new CoroContextTag(); }`, so each coroutine function allocates its own locally-declared CoroContextTag and stores it into its own coroParam slot.",
+          "kind": "source",
+          "line": 149,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.h"
+        },
+        {
+          "claim": "CORO_END_CONTEXT(x) expands to `} *x = (CoroContextTag *)coroParam`, casting the coroParam reference of the same function that declares and allocates the context type.",
+          "kind": "source",
+          "line": 141,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.h"
+        },
+        {
+          "claim": "The scheduler invokes a coroutine as pProc->coroAddr(pProc->state, pProc->param), so the coroParam reference at the sink cast dereferences the per-process state slot bound to exactly one coroutine entry point.",
+          "kind": "source",
+          "line": 228,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.cpp"
+        },
+        {
+          "claim": "createProcess initializes pProc->state = nullptr and never assigns a context created by a different coroutine function; only the coroutine itself (via CORO_BEGIN_CODE) fills the slot.",
+          "kind": "source",
+          "line": 529,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.cpp"
+        },
+        {
+          "claim": "CORO_INVOKE_ARGS zeroes coroParam->_subctx before each sub-coroutine call and passes CORO_SUBCTX, so a nested coroutine receives a fresh slot it allocates itself, never the caller's context object.",
+          "kind": "source",
+          "line": 216,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.h"
+        },
+        {
+          "claim": "The incompatible allocation at tinlib.cpp:2123 is the CORO_BEGIN_CODE expansion of a tinlib coroutine distinct from the sink's PolygonEvent; its context object is only reachable through its own coroParam slot.",
+          "kind": "source",
+          "line": 2123,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/tinsel/tinlib.cpp"
+        }
+      ]
+    },
+    {
+      "id": "scummvm-0214-route-0025",
+      "allocated_type": "CoroContextTag",
+      "source_path": "engines/tinsel/tinlib.cpp",
+      "source_line": 2519,
+      "path_evidence": "results/scummvm/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Same macro-structure invariant: the CoroContextTag allocated by the tinlib.cpp:2519 coroutine's CORO_BEGIN_CODE can only be referenced by that function's own coroParam slot, never by PolygonEvent's coroParam at events.cpp:662. Structurally blocked.",
+      "evidence": [
+        {
+          "claim": "CORO_BEGIN_CODE expands to `if (!x) { coroParam = x = new CoroContextTag(); }`, so each coroutine function allocates its own locally-declared CoroContextTag and stores it into its own coroParam slot.",
+          "kind": "source",
+          "line": 149,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.h"
+        },
+        {
+          "claim": "CORO_END_CONTEXT(x) expands to `} *x = (CoroContextTag *)coroParam`, casting the coroParam reference of the same function that declares and allocates the context type.",
+          "kind": "source",
+          "line": 141,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.h"
+        },
+        {
+          "claim": "The scheduler invokes a coroutine as pProc->coroAddr(pProc->state, pProc->param), so the coroParam reference at the sink cast dereferences the per-process state slot bound to exactly one coroutine entry point.",
+          "kind": "source",
+          "line": 228,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.cpp"
+        },
+        {
+          "claim": "createProcess initializes pProc->state = nullptr and never assigns a context created by a different coroutine function; only the coroutine itself (via CORO_BEGIN_CODE) fills the slot.",
+          "kind": "source",
+          "line": 529,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.cpp"
+        },
+        {
+          "claim": "CORO_INVOKE_ARGS zeroes coroParam->_subctx before each sub-coroutine call and passes CORO_SUBCTX, so a nested coroutine receives a fresh slot it allocates itself, never the caller's context object.",
+          "kind": "source",
+          "line": 216,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.h"
+        },
+        {
+          "claim": "The incompatible allocation at tinlib.cpp:2519 is the CORO_BEGIN_CODE expansion of a tinlib coroutine distinct from the sink's PolygonEvent; its context object is only reachable through its own coroParam slot.",
+          "kind": "source",
+          "line": 2519,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/tinsel/tinlib.cpp"
+        }
+      ]
+    },
+    {
+      "id": "scummvm-0214-route-0026",
+      "allocated_type": "CoroContextTag",
+      "source_path": "engines/tinsel/tinlib.cpp",
+      "source_line": 2572,
+      "path_evidence": "results/scummvm/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Same macro-structure invariant: the CoroContextTag allocated by the tinlib.cpp:2572 coroutine's CORO_BEGIN_CODE can only be referenced by that function's own coroParam slot, never by PolygonEvent's coroParam at events.cpp:662. Structurally blocked.",
+      "evidence": [
+        {
+          "claim": "CORO_BEGIN_CODE expands to `if (!x) { coroParam = x = new CoroContextTag(); }`, so each coroutine function allocates its own locally-declared CoroContextTag and stores it into its own coroParam slot.",
+          "kind": "source",
+          "line": 149,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.h"
+        },
+        {
+          "claim": "CORO_END_CONTEXT(x) expands to `} *x = (CoroContextTag *)coroParam`, casting the coroParam reference of the same function that declares and allocates the context type.",
+          "kind": "source",
+          "line": 141,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.h"
+        },
+        {
+          "claim": "The scheduler invokes a coroutine as pProc->coroAddr(pProc->state, pProc->param), so the coroParam reference at the sink cast dereferences the per-process state slot bound to exactly one coroutine entry point.",
+          "kind": "source",
+          "line": 228,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.cpp"
+        },
+        {
+          "claim": "createProcess initializes pProc->state = nullptr and never assigns a context created by a different coroutine function; only the coroutine itself (via CORO_BEGIN_CODE) fills the slot.",
+          "kind": "source",
+          "line": 529,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.cpp"
+        },
+        {
+          "claim": "CORO_INVOKE_ARGS zeroes coroParam->_subctx before each sub-coroutine call and passes CORO_SUBCTX, so a nested coroutine receives a fresh slot it allocates itself, never the caller's context object.",
+          "kind": "source",
+          "line": 216,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.h"
+        },
+        {
+          "claim": "The incompatible allocation at tinlib.cpp:2572 is the CORO_BEGIN_CODE expansion of a tinlib coroutine distinct from the sink's PolygonEvent; its context object is only reachable through its own coroParam slot.",
+          "kind": "source",
+          "line": 2572,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/tinsel/tinlib.cpp"
+        }
+      ]
+    },
+    {
+      "id": "scummvm-0214-route-0027",
+      "allocated_type": "CoroContextTag",
+      "source_path": "engines/tinsel/tinlib.cpp",
+      "source_line": 2613,
+      "path_evidence": "results/scummvm/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Same macro-structure invariant: the CoroContextTag allocated by the tinlib.cpp:2613 coroutine's CORO_BEGIN_CODE can only be referenced by that function's own coroParam slot, never by PolygonEvent's coroParam at events.cpp:662. Structurally blocked.",
+      "evidence": [
+        {
+          "claim": "CORO_BEGIN_CODE expands to `if (!x) { coroParam = x = new CoroContextTag(); }`, so each coroutine function allocates its own locally-declared CoroContextTag and stores it into its own coroParam slot.",
+          "kind": "source",
+          "line": 149,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.h"
+        },
+        {
+          "claim": "CORO_END_CONTEXT(x) expands to `} *x = (CoroContextTag *)coroParam`, casting the coroParam reference of the same function that declares and allocates the context type.",
+          "kind": "source",
+          "line": 141,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.h"
+        },
+        {
+          "claim": "The scheduler invokes a coroutine as pProc->coroAddr(pProc->state, pProc->param), so the coroParam reference at the sink cast dereferences the per-process state slot bound to exactly one coroutine entry point.",
+          "kind": "source",
+          "line": 228,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.cpp"
+        },
+        {
+          "claim": "createProcess initializes pProc->state = nullptr and never assigns a context created by a different coroutine function; only the coroutine itself (via CORO_BEGIN_CODE) fills the slot.",
+          "kind": "source",
+          "line": 529,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.cpp"
+        },
+        {
+          "claim": "CORO_INVOKE_ARGS zeroes coroParam->_subctx before each sub-coroutine call and passes CORO_SUBCTX, so a nested coroutine receives a fresh slot it allocates itself, never the caller's context object.",
+          "kind": "source",
+          "line": 216,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.h"
+        },
+        {
+          "claim": "The incompatible allocation at tinlib.cpp:2613 is the CORO_BEGIN_CODE expansion of a tinlib coroutine distinct from the sink's PolygonEvent; its context object is only reachable through its own coroParam slot.",
+          "kind": "source",
+          "line": 2613,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/tinsel/tinlib.cpp"
+        }
+      ]
+    },
+    {
+      "id": "scummvm-0214-route-0028",
+      "allocated_type": "CoroContextTag",
+      "source_path": "engines/tinsel/tinlib.cpp",
+      "source_line": 2926,
+      "path_evidence": "results/scummvm/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Same macro-structure invariant: the CoroContextTag allocated by the tinlib.cpp:2926 coroutine's CORO_BEGIN_CODE can only be referenced by that function's own coroParam slot, never by PolygonEvent's coroParam at events.cpp:662. Structurally blocked.",
+      "evidence": [
+        {
+          "claim": "CORO_BEGIN_CODE expands to `if (!x) { coroParam = x = new CoroContextTag(); }`, so each coroutine function allocates its own locally-declared CoroContextTag and stores it into its own coroParam slot.",
+          "kind": "source",
+          "line": 149,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.h"
+        },
+        {
+          "claim": "CORO_END_CONTEXT(x) expands to `} *x = (CoroContextTag *)coroParam`, casting the coroParam reference of the same function that declares and allocates the context type.",
+          "kind": "source",
+          "line": 141,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.h"
+        },
+        {
+          "claim": "The scheduler invokes a coroutine as pProc->coroAddr(pProc->state, pProc->param), so the coroParam reference at the sink cast dereferences the per-process state slot bound to exactly one coroutine entry point.",
+          "kind": "source",
+          "line": 228,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.cpp"
+        },
+        {
+          "claim": "createProcess initializes pProc->state = nullptr and never assigns a context created by a different coroutine function; only the coroutine itself (via CORO_BEGIN_CODE) fills the slot.",
+          "kind": "source",
+          "line": 529,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.cpp"
+        },
+        {
+          "claim": "CORO_INVOKE_ARGS zeroes coroParam->_subctx before each sub-coroutine call and passes CORO_SUBCTX, so a nested coroutine receives a fresh slot it allocates itself, never the caller's context object.",
+          "kind": "source",
+          "line": 216,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.h"
+        },
+        {
+          "claim": "The incompatible allocation at tinlib.cpp:2926 is the CORO_BEGIN_CODE expansion of a tinlib coroutine distinct from the sink's PolygonEvent; its context object is only reachable through its own coroParam slot.",
+          "kind": "source",
+          "line": 2926,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/tinsel/tinlib.cpp"
+        }
+      ]
+    },
+    {
+      "id": "scummvm-0214-route-0029",
+      "allocated_type": "CoroContextTag",
+      "source_path": "engines/tinsel/tinlib.cpp",
+      "source_line": 3138,
+      "path_evidence": "results/scummvm/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Same macro-structure invariant: the CoroContextTag allocated by the tinlib.cpp:3138 coroutine's CORO_BEGIN_CODE can only be referenced by that function's own coroParam slot, never by PolygonEvent's coroParam at events.cpp:662. Structurally blocked.",
+      "evidence": [
+        {
+          "claim": "CORO_BEGIN_CODE expands to `if (!x) { coroParam = x = new CoroContextTag(); }`, so each coroutine function allocates its own locally-declared CoroContextTag and stores it into its own coroParam slot.",
+          "kind": "source",
+          "line": 149,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.h"
+        },
+        {
+          "claim": "CORO_END_CONTEXT(x) expands to `} *x = (CoroContextTag *)coroParam`, casting the coroParam reference of the same function that declares and allocates the context type.",
+          "kind": "source",
+          "line": 141,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.h"
+        },
+        {
+          "claim": "The scheduler invokes a coroutine as pProc->coroAddr(pProc->state, pProc->param), so the coroParam reference at the sink cast dereferences the per-process state slot bound to exactly one coroutine entry point.",
+          "kind": "source",
+          "line": 228,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.cpp"
+        },
+        {
+          "claim": "createProcess initializes pProc->state = nullptr and never assigns a context created by a different coroutine function; only the coroutine itself (via CORO_BEGIN_CODE) fills the slot.",
+          "kind": "source",
+          "line": 529,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.cpp"
+        },
+        {
+          "claim": "CORO_INVOKE_ARGS zeroes coroParam->_subctx before each sub-coroutine call and passes CORO_SUBCTX, so a nested coroutine receives a fresh slot it allocates itself, never the caller's context object.",
+          "kind": "source",
+          "line": 216,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.h"
+        },
+        {
+          "claim": "The incompatible allocation at tinlib.cpp:3138 is the CORO_BEGIN_CODE expansion of a tinlib coroutine distinct from the sink's PolygonEvent; its context object is only reachable through its own coroParam slot.",
+          "kind": "source",
+          "line": 3138,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/tinsel/tinlib.cpp"
+        }
+      ]
+    },
+    {
+      "id": "scummvm-0214-route-0030",
+      "allocated_type": "CoroContextTag",
+      "source_path": "engines/tinsel/tinlib.cpp",
+      "source_line": 3281,
+      "path_evidence": "results/scummvm/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Same macro-structure invariant: the CoroContextTag allocated by the tinlib.cpp:3281 coroutine's CORO_BEGIN_CODE can only be referenced by that function's own coroParam slot, never by PolygonEvent's coroParam at events.cpp:662. Structurally blocked.",
+      "evidence": [
+        {
+          "claim": "CORO_BEGIN_CODE expands to `if (!x) { coroParam = x = new CoroContextTag(); }`, so each coroutine function allocates its own locally-declared CoroContextTag and stores it into its own coroParam slot.",
+          "kind": "source",
+          "line": 149,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.h"
+        },
+        {
+          "claim": "CORO_END_CONTEXT(x) expands to `} *x = (CoroContextTag *)coroParam`, casting the coroParam reference of the same function that declares and allocates the context type.",
+          "kind": "source",
+          "line": 141,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.h"
+        },
+        {
+          "claim": "The scheduler invokes a coroutine as pProc->coroAddr(pProc->state, pProc->param), so the coroParam reference at the sink cast dereferences the per-process state slot bound to exactly one coroutine entry point.",
+          "kind": "source",
+          "line": 228,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.cpp"
+        },
+        {
+          "claim": "createProcess initializes pProc->state = nullptr and never assigns a context created by a different coroutine function; only the coroutine itself (via CORO_BEGIN_CODE) fills the slot.",
+          "kind": "source",
+          "line": 529,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.cpp"
+        },
+        {
+          "claim": "CORO_INVOKE_ARGS zeroes coroParam->_subctx before each sub-coroutine call and passes CORO_SUBCTX, so a nested coroutine receives a fresh slot it allocates itself, never the caller's context object.",
+          "kind": "source",
+          "line": 216,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.h"
+        },
+        {
+          "claim": "The incompatible allocation at tinlib.cpp:3281 is the CORO_BEGIN_CODE expansion of a tinlib coroutine distinct from the sink's PolygonEvent; its context object is only reachable through its own coroParam slot.",
+          "kind": "source",
+          "line": 3281,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/tinsel/tinlib.cpp"
+        }
+      ]
+    },
+    {
+      "id": "scummvm-0214-route-0031",
+      "allocated_type": "CoroContextTag",
+      "source_path": "engines/tinsel/tinlib.cpp",
+      "source_line": 3763,
+      "path_evidence": "results/scummvm/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Same macro-structure invariant: the CoroContextTag allocated by the tinlib.cpp:3763 coroutine's CORO_BEGIN_CODE can only be referenced by that function's own coroParam slot, never by PolygonEvent's coroParam at events.cpp:662. Structurally blocked.",
+      "evidence": [
+        {
+          "claim": "CORO_BEGIN_CODE expands to `if (!x) { coroParam = x = new CoroContextTag(); }`, so each coroutine function allocates its own locally-declared CoroContextTag and stores it into its own coroParam slot.",
+          "kind": "source",
+          "line": 149,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.h"
+        },
+        {
+          "claim": "CORO_END_CONTEXT(x) expands to `} *x = (CoroContextTag *)coroParam`, casting the coroParam reference of the same function that declares and allocates the context type.",
+          "kind": "source",
+          "line": 141,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.h"
+        },
+        {
+          "claim": "The scheduler invokes a coroutine as pProc->coroAddr(pProc->state, pProc->param), so the coroParam reference at the sink cast dereferences the per-process state slot bound to exactly one coroutine entry point.",
+          "kind": "source",
+          "line": 228,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.cpp"
+        },
+        {
+          "claim": "createProcess initializes pProc->state = nullptr and never assigns a context created by a different coroutine function; only the coroutine itself (via CORO_BEGIN_CODE) fills the slot.",
+          "kind": "source",
+          "line": 529,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.cpp"
+        },
+        {
+          "claim": "CORO_INVOKE_ARGS zeroes coroParam->_subctx before each sub-coroutine call and passes CORO_SUBCTX, so a nested coroutine receives a fresh slot it allocates itself, never the caller's context object.",
+          "kind": "source",
+          "line": 216,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.h"
+        },
+        {
+          "claim": "The incompatible allocation at tinlib.cpp:3763 is the CORO_BEGIN_CODE expansion of a tinlib coroutine distinct from the sink's PolygonEvent; its context object is only reachable through its own coroParam slot.",
+          "kind": "source",
+          "line": 3763,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/tinsel/tinlib.cpp"
+        }
+      ]
+    },
+    {
+      "id": "scummvm-0214-route-0032",
+      "allocated_type": "CoroContextTag",
+      "source_path": "engines/tinsel/tinlib.cpp",
+      "source_line": 3795,
+      "path_evidence": "results/scummvm/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Same macro-structure invariant: the CoroContextTag allocated by the tinlib.cpp:3795 coroutine's CORO_BEGIN_CODE can only be referenced by that function's own coroParam slot, never by PolygonEvent's coroParam at events.cpp:662. Structurally blocked.",
+      "evidence": [
+        {
+          "claim": "CORO_BEGIN_CODE expands to `if (!x) { coroParam = x = new CoroContextTag(); }`, so each coroutine function allocates its own locally-declared CoroContextTag and stores it into its own coroParam slot.",
+          "kind": "source",
+          "line": 149,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.h"
+        },
+        {
+          "claim": "CORO_END_CONTEXT(x) expands to `} *x = (CoroContextTag *)coroParam`, casting the coroParam reference of the same function that declares and allocates the context type.",
+          "kind": "source",
+          "line": 141,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.h"
+        },
+        {
+          "claim": "The scheduler invokes a coroutine as pProc->coroAddr(pProc->state, pProc->param), so the coroParam reference at the sink cast dereferences the per-process state slot bound to exactly one coroutine entry point.",
+          "kind": "source",
+          "line": 228,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.cpp"
+        },
+        {
+          "claim": "createProcess initializes pProc->state = nullptr and never assigns a context created by a different coroutine function; only the coroutine itself (via CORO_BEGIN_CODE) fills the slot.",
+          "kind": "source",
+          "line": 529,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.cpp"
+        },
+        {
+          "claim": "CORO_INVOKE_ARGS zeroes coroParam->_subctx before each sub-coroutine call and passes CORO_SUBCTX, so a nested coroutine receives a fresh slot it allocates itself, never the caller's context object.",
+          "kind": "source",
+          "line": 216,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.h"
+        },
+        {
+          "claim": "The incompatible allocation at tinlib.cpp:3795 is the CORO_BEGIN_CODE expansion of a tinlib coroutine distinct from the sink's PolygonEvent; its context object is only reachable through its own coroParam slot.",
+          "kind": "source",
+          "line": 3795,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/tinsel/tinlib.cpp"
+        }
+      ]
+    },
+    {
+      "id": "scummvm-0214-route-0033",
+      "allocated_type": "CoroContextTag",
+      "source_path": "engines/tinsel/tinlib.cpp",
+      "source_line": 3817,
+      "path_evidence": "results/scummvm/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Same macro-structure invariant: the CoroContextTag allocated by the tinlib.cpp:3817 coroutine's CORO_BEGIN_CODE can only be referenced by that function's own coroParam slot, never by PolygonEvent's coroParam at events.cpp:662. Structurally blocked.",
+      "evidence": [
+        {
+          "claim": "CORO_BEGIN_CODE expands to `if (!x) { coroParam = x = new CoroContextTag(); }`, so each coroutine function allocates its own locally-declared CoroContextTag and stores it into its own coroParam slot.",
+          "kind": "source",
+          "line": 149,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.h"
+        },
+        {
+          "claim": "CORO_END_CONTEXT(x) expands to `} *x = (CoroContextTag *)coroParam`, casting the coroParam reference of the same function that declares and allocates the context type.",
+          "kind": "source",
+          "line": 141,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.h"
+        },
+        {
+          "claim": "The scheduler invokes a coroutine as pProc->coroAddr(pProc->state, pProc->param), so the coroParam reference at the sink cast dereferences the per-process state slot bound to exactly one coroutine entry point.",
+          "kind": "source",
+          "line": 228,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.cpp"
+        },
+        {
+          "claim": "createProcess initializes pProc->state = nullptr and never assigns a context created by a different coroutine function; only the coroutine itself (via CORO_BEGIN_CODE) fills the slot.",
+          "kind": "source",
+          "line": 529,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.cpp"
+        },
+        {
+          "claim": "CORO_INVOKE_ARGS zeroes coroParam->_subctx before each sub-coroutine call and passes CORO_SUBCTX, so a nested coroutine receives a fresh slot it allocates itself, never the caller's context object.",
+          "kind": "source",
+          "line": 216,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.h"
+        },
+        {
+          "claim": "The incompatible allocation at tinlib.cpp:3817 is the CORO_BEGIN_CODE expansion of a tinlib coroutine distinct from the sink's PolygonEvent; its context object is only reachable through its own coroParam slot.",
+          "kind": "source",
+          "line": 3817,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/tinsel/tinlib.cpp"
+        }
+      ]
+    },
+    {
+      "id": "scummvm-0214-route-0034",
+      "allocated_type": "CoroContextTag",
+      "source_path": "engines/tinsel/tinlib.cpp",
+      "source_line": 3866,
+      "path_evidence": "results/scummvm/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Same macro-structure invariant: the CoroContextTag allocated by the tinlib.cpp:3866 coroutine's CORO_BEGIN_CODE can only be referenced by that function's own coroParam slot, never by PolygonEvent's coroParam at events.cpp:662. Structurally blocked.",
+      "evidence": [
+        {
+          "claim": "CORO_BEGIN_CODE expands to `if (!x) { coroParam = x = new CoroContextTag(); }`, so each coroutine function allocates its own locally-declared CoroContextTag and stores it into its own coroParam slot.",
+          "kind": "source",
+          "line": 149,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.h"
+        },
+        {
+          "claim": "CORO_END_CONTEXT(x) expands to `} *x = (CoroContextTag *)coroParam`, casting the coroParam reference of the same function that declares and allocates the context type.",
+          "kind": "source",
+          "line": 141,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.h"
+        },
+        {
+          "claim": "The scheduler invokes a coroutine as pProc->coroAddr(pProc->state, pProc->param), so the coroParam reference at the sink cast dereferences the per-process state slot bound to exactly one coroutine entry point.",
+          "kind": "source",
+          "line": 228,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.cpp"
+        },
+        {
+          "claim": "createProcess initializes pProc->state = nullptr and never assigns a context created by a different coroutine function; only the coroutine itself (via CORO_BEGIN_CODE) fills the slot.",
+          "kind": "source",
+          "line": 529,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.cpp"
+        },
+        {
+          "claim": "CORO_INVOKE_ARGS zeroes coroParam->_subctx before each sub-coroutine call and passes CORO_SUBCTX, so a nested coroutine receives a fresh slot it allocates itself, never the caller's context object.",
+          "kind": "source",
+          "line": 216,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.h"
+        },
+        {
+          "claim": "The incompatible allocation at tinlib.cpp:3866 is the CORO_BEGIN_CODE expansion of a tinlib coroutine distinct from the sink's PolygonEvent; its context object is only reachable through its own coroParam slot.",
+          "kind": "source",
+          "line": 3866,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/tinsel/tinlib.cpp"
+        }
+      ]
+    },
+    {
+      "id": "scummvm-0214-route-0035",
+      "allocated_type": "CoroContextTag",
+      "source_path": "engines/tinsel/tinlib.cpp",
+      "source_line": 3887,
+      "path_evidence": "results/scummvm/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Same macro-structure invariant: the CoroContextTag allocated by the tinlib.cpp:3887 coroutine's CORO_BEGIN_CODE can only be referenced by that function's own coroParam slot, never by PolygonEvent's coroParam at events.cpp:662. Structurally blocked.",
+      "evidence": [
+        {
+          "claim": "CORO_BEGIN_CODE expands to `if (!x) { coroParam = x = new CoroContextTag(); }`, so each coroutine function allocates its own locally-declared CoroContextTag and stores it into its own coroParam slot.",
+          "kind": "source",
+          "line": 149,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.h"
+        },
+        {
+          "claim": "CORO_END_CONTEXT(x) expands to `} *x = (CoroContextTag *)coroParam`, casting the coroParam reference of the same function that declares and allocates the context type.",
+          "kind": "source",
+          "line": 141,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.h"
+        },
+        {
+          "claim": "The scheduler invokes a coroutine as pProc->coroAddr(pProc->state, pProc->param), so the coroParam reference at the sink cast dereferences the per-process state slot bound to exactly one coroutine entry point.",
+          "kind": "source",
+          "line": 228,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.cpp"
+        },
+        {
+          "claim": "createProcess initializes pProc->state = nullptr and never assigns a context created by a different coroutine function; only the coroutine itself (via CORO_BEGIN_CODE) fills the slot.",
+          "kind": "source",
+          "line": 529,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.cpp"
+        },
+        {
+          "claim": "CORO_INVOKE_ARGS zeroes coroParam->_subctx before each sub-coroutine call and passes CORO_SUBCTX, so a nested coroutine receives a fresh slot it allocates itself, never the caller's context object.",
+          "kind": "source",
+          "line": 216,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.h"
+        },
+        {
+          "claim": "The incompatible allocation at tinlib.cpp:3887 is the CORO_BEGIN_CODE expansion of a tinlib coroutine distinct from the sink's PolygonEvent; its context object is only reachable through its own coroParam slot.",
+          "kind": "source",
+          "line": 3887,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/tinsel/tinlib.cpp"
+        }
+      ]
+    },
+    {
+      "id": "scummvm-0214-route-0036",
+      "allocated_type": "CoroContextTag",
+      "source_path": "engines/tinsel/tinlib.cpp",
+      "source_line": 3922,
+      "path_evidence": "results/scummvm/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Same macro-structure invariant: the CoroContextTag allocated by the tinlib.cpp:3922 coroutine's CORO_BEGIN_CODE can only be referenced by that function's own coroParam slot, never by PolygonEvent's coroParam at events.cpp:662. Structurally blocked.",
+      "evidence": [
+        {
+          "claim": "CORO_BEGIN_CODE expands to `if (!x) { coroParam = x = new CoroContextTag(); }`, so each coroutine function allocates its own locally-declared CoroContextTag and stores it into its own coroParam slot.",
+          "kind": "source",
+          "line": 149,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.h"
+        },
+        {
+          "claim": "CORO_END_CONTEXT(x) expands to `} *x = (CoroContextTag *)coroParam`, casting the coroParam reference of the same function that declares and allocates the context type.",
+          "kind": "source",
+          "line": 141,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.h"
+        },
+        {
+          "claim": "The scheduler invokes a coroutine as pProc->coroAddr(pProc->state, pProc->param), so the coroParam reference at the sink cast dereferences the per-process state slot bound to exactly one coroutine entry point.",
+          "kind": "source",
+          "line": 228,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.cpp"
+        },
+        {
+          "claim": "createProcess initializes pProc->state = nullptr and never assigns a context created by a different coroutine function; only the coroutine itself (via CORO_BEGIN_CODE) fills the slot.",
+          "kind": "source",
+          "line": 529,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.cpp"
+        },
+        {
+          "claim": "CORO_INVOKE_ARGS zeroes coroParam->_subctx before each sub-coroutine call and passes CORO_SUBCTX, so a nested coroutine receives a fresh slot it allocates itself, never the caller's context object.",
+          "kind": "source",
+          "line": 216,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.h"
+        },
+        {
+          "claim": "The incompatible allocation at tinlib.cpp:3922 is the CORO_BEGIN_CODE expansion of a tinlib coroutine distinct from the sink's PolygonEvent; its context object is only reachable through its own coroParam slot.",
+          "kind": "source",
+          "line": 3922,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/tinsel/tinlib.cpp"
+        }
+      ]
+    },
+    {
+      "id": "scummvm-0214-route-0037",
+      "allocated_type": "CoroContextTag",
+      "source_path": "engines/tinsel/tinlib.cpp",
+      "source_line": 4009,
+      "path_evidence": "results/scummvm/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Same macro-structure invariant: the CoroContextTag allocated by the tinlib.cpp:4009 coroutine's CORO_BEGIN_CODE can only be referenced by that function's own coroParam slot, never by PolygonEvent's coroParam at events.cpp:662. Structurally blocked.",
+      "evidence": [
+        {
+          "claim": "CORO_BEGIN_CODE expands to `if (!x) { coroParam = x = new CoroContextTag(); }`, so each coroutine function allocates its own locally-declared CoroContextTag and stores it into its own coroParam slot.",
+          "kind": "source",
+          "line": 149,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.h"
+        },
+        {
+          "claim": "CORO_END_CONTEXT(x) expands to `} *x = (CoroContextTag *)coroParam`, casting the coroParam reference of the same function that declares and allocates the context type.",
+          "kind": "source",
+          "line": 141,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.h"
+        },
+        {
+          "claim": "The scheduler invokes a coroutine as pProc->coroAddr(pProc->state, pProc->param), so the coroParam reference at the sink cast dereferences the per-process state slot bound to exactly one coroutine entry point.",
+          "kind": "source",
+          "line": 228,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.cpp"
+        },
+        {
+          "claim": "createProcess initializes pProc->state = nullptr and never assigns a context created by a different coroutine function; only the coroutine itself (via CORO_BEGIN_CODE) fills the slot.",
+          "kind": "source",
+          "line": 529,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.cpp"
+        },
+        {
+          "claim": "CORO_INVOKE_ARGS zeroes coroParam->_subctx before each sub-coroutine call and passes CORO_SUBCTX, so a nested coroutine receives a fresh slot it allocates itself, never the caller's context object.",
+          "kind": "source",
+          "line": 216,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.h"
+        },
+        {
+          "claim": "The incompatible allocation at tinlib.cpp:4009 is the CORO_BEGIN_CODE expansion of a tinlib coroutine distinct from the sink's PolygonEvent; its context object is only reachable through its own coroParam slot.",
+          "kind": "source",
+          "line": 4009,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/tinsel/tinlib.cpp"
+        }
+      ]
+    },
+    {
+      "id": "scummvm-0214-route-0038",
+      "allocated_type": "CoroContextTag",
+      "source_path": "engines/tinsel/tinlib.cpp",
+      "source_line": 4112,
+      "path_evidence": "results/scummvm/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Same macro-structure invariant: the CoroContextTag allocated by the tinlib.cpp:4112 coroutine's CORO_BEGIN_CODE can only be referenced by that function's own coroParam slot, never by PolygonEvent's coroParam at events.cpp:662. Structurally blocked.",
+      "evidence": [
+        {
+          "claim": "CORO_BEGIN_CODE expands to `if (!x) { coroParam = x = new CoroContextTag(); }`, so each coroutine function allocates its own locally-declared CoroContextTag and stores it into its own coroParam slot.",
+          "kind": "source",
+          "line": 149,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.h"
+        },
+        {
+          "claim": "CORO_END_CONTEXT(x) expands to `} *x = (CoroContextTag *)coroParam`, casting the coroParam reference of the same function that declares and allocates the context type.",
+          "kind": "source",
+          "line": 141,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.h"
+        },
+        {
+          "claim": "The scheduler invokes a coroutine as pProc->coroAddr(pProc->state, pProc->param), so the coroParam reference at the sink cast dereferences the per-process state slot bound to exactly one coroutine entry point.",
+          "kind": "source",
+          "line": 228,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.cpp"
+        },
+        {
+          "claim": "createProcess initializes pProc->state = nullptr and never assigns a context created by a different coroutine function; only the coroutine itself (via CORO_BEGIN_CODE) fills the slot.",
+          "kind": "source",
+          "line": 529,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.cpp"
+        },
+        {
+          "claim": "CORO_INVOKE_ARGS zeroes coroParam->_subctx before each sub-coroutine call and passes CORO_SUBCTX, so a nested coroutine receives a fresh slot it allocates itself, never the caller's context object.",
+          "kind": "source",
+          "line": 216,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.h"
+        },
+        {
+          "claim": "The incompatible allocation at tinlib.cpp:4112 is the CORO_BEGIN_CODE expansion of a tinlib coroutine distinct from the sink's PolygonEvent; its context object is only reachable through its own coroParam slot.",
+          "kind": "source",
+          "line": 4112,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/tinsel/tinlib.cpp"
+        }
+      ]
+    },
+    {
+      "id": "scummvm-0214-route-0039",
+      "allocated_type": "CoroContextTag",
+      "source_path": "engines/tinsel/tinlib.cpp",
+      "source_line": 4170,
+      "path_evidence": "results/scummvm/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Same macro-structure invariant: the CoroContextTag allocated by the tinlib.cpp:4170 coroutine's CORO_BEGIN_CODE can only be referenced by that function's own coroParam slot, never by PolygonEvent's coroParam at events.cpp:662. Structurally blocked.",
+      "evidence": [
+        {
+          "claim": "CORO_BEGIN_CODE expands to `if (!x) { coroParam = x = new CoroContextTag(); }`, so each coroutine function allocates its own locally-declared CoroContextTag and stores it into its own coroParam slot.",
+          "kind": "source",
+          "line": 149,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.h"
+        },
+        {
+          "claim": "CORO_END_CONTEXT(x) expands to `} *x = (CoroContextTag *)coroParam`, casting the coroParam reference of the same function that declares and allocates the context type.",
+          "kind": "source",
+          "line": 141,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.h"
+        },
+        {
+          "claim": "The scheduler invokes a coroutine as pProc->coroAddr(pProc->state, pProc->param), so the coroParam reference at the sink cast dereferences the per-process state slot bound to exactly one coroutine entry point.",
+          "kind": "source",
+          "line": 228,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.cpp"
+        },
+        {
+          "claim": "createProcess initializes pProc->state = nullptr and never assigns a context created by a different coroutine function; only the coroutine itself (via CORO_BEGIN_CODE) fills the slot.",
+          "kind": "source",
+          "line": 529,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.cpp"
+        },
+        {
+          "claim": "CORO_INVOKE_ARGS zeroes coroParam->_subctx before each sub-coroutine call and passes CORO_SUBCTX, so a nested coroutine receives a fresh slot it allocates itself, never the caller's context object.",
+          "kind": "source",
+          "line": 216,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.h"
+        },
+        {
+          "claim": "The incompatible allocation at tinlib.cpp:4170 is the CORO_BEGIN_CODE expansion of a tinlib coroutine distinct from the sink's PolygonEvent; its context object is only reachable through its own coroParam slot.",
+          "kind": "source",
+          "line": 4170,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/tinsel/tinlib.cpp"
+        }
+      ]
+    }
+  ],
+  "finished": true,
+  "candidate_label": "blocked",
+  "summary": "All 39 routes blocked: each CoroContextTag allocation and the sink cast occur within the same coroutine function via its own coroParam slot; the scheduler/subctx slot mechanics make cross-function context flow impossible, so scummvm-0214 is a coroutine-macro false positive."
+}

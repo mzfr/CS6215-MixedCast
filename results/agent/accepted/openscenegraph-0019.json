@@ -1,0 +1,55 @@
+{
+  "version": 1,
+  "candidate_id": "openscenegraph-0019",
+  "sink": {
+    "path": "src/osg/NodeVisitor.cpp",
+    "line": 192,
+    "target_type": "Group"
+  },
+  "routes": [
+    {
+      "id": "openscenegraph-0019-route-0001",
+      "allocated_type": "Geometry",
+      "source_path": "src/osgPlugins/obj/ReaderWriterOBJ.cpp",
+      "source_line": 539,
+      "path_evidence": "results/openscenegraph/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "The single incompatible route (Geometry allocated at src/osgPlugins/obj/ReaderWriterOBJ.cpp:539 reaching the cast to Group& inside NodeVisitor::apply(ClearNode&) at src/osg/NodeVisitor.cpp:192) is prevented by a demonstrated dispatch invariant. NodeVisitor's per-type apply overloads (include/osg/NodeVisitor:357) are virtual, and the only traversal entry point is Node::accept's virtual call nv.apply(*this) (src/osg/Node.cpp:119), which selects the overload matching the object's dynamic type. An osg::Geometry therefore dispatches only to apply(Geometry&) and can never enter apply(ClearNode&); conversely apply(ClearNode&) is entered only with real ClearNode objects, for which static_cast<Group&> is a safe up-cast. A repository-wide search for ClearNode casts found no downcast of a non-ClearNode to ClearNode& (only the deprecated-dotosg wrapper casting its own newly allocated osg::ClearNode, and the CullVisitor virtual override). The CodeQL mixed path conflates the single virtual apply(*this) call site in Node::accept with every per-type overload — a structural false positive; no runtime confirmation is possible because the invalid cast cannot execute.",
+      "evidence": [
+        {
+          "claim": "The sink cast apply(static_cast<Group&>(node)) sits in NodeVisitor::apply(ClearNode&); the referenced parameter 'node' is statically typed ClearNode&. ClearNode derives from Group, so whenever this function is entered with a genuine ClearNode the cast is a safe derived-to-base up-cast; confusion requires a non-ClearNode (e.g. Geometry) reaching this parameter.",
+          "kind": "source",
+          "line": 192,
+          "path": "build/docker-analysis/parallel/sources/openscenegraph/src/osg/NodeVisitor.cpp"
+        },
+        {
+          "claim": "Node::accept(NodeVisitor&) contains the only scene-graph dispatch site: 'nv.apply(*this)' at line 119 is a virtual call where *this has the caller's dynamic type; the overload is selected by the object's dynamic type, so an osg::Geometry can only dispatch to apply(Geometry&), never to apply(ClearNode&).",
+          "kind": "source",
+          "line": 119,
+          "path": "build/docker-analysis/parallel/sources/openscenegraph/src/osg/Node.cpp"
+        },
+        {
+          "claim": "apply(ClearNode&) is declared virtual alongside the other per-type overloads in NodeVisitor, so dispatch is per dynamic type via the vtable; there is no non-virtual funnel through which a Node& could be routed into a specific overload.",
+          "kind": "source",
+          "line": 357,
+          "path": "build/docker-analysis/parallel/sources/openscenegraph/include/osg/NodeVisitor"
+        },
+        {
+          "claim": "The incompatible source is 'new osg::Geometry' in ReaderWriterOBJ; the Geometry is attached to an osg::Geode and later traversed only via Node::accept virtual dispatch, so it can only ever enter NodeVisitor::apply(Geometry&).",
+          "kind": "source",
+          "line": 539,
+          "path": "build/docker-analysis/parallel/sources/openscenegraph/src/osgPlugins/obj/ReaderWriterOBJ.cpp"
+        },
+        {
+          "claim": "A repository-wide grep for ClearNode casts/references found no downcast of a non-ClearNode object to ClearNode& or ClearNode*: the only static_cast<ClearNode&> is in the deprecated-dotosg wrapper (this line), where obj is the wrapper's own newly allocated osg::ClearNode (line 19 of the same file), and the only other entry point is the virtual CullVisitor::apply(osg::ClearNode&) override, which can only be dispatched on a real ClearNode.",
+          "kind": "source",
+          "line": 39,
+          "path": "build/docker-analysis/parallel/sources/openscenegraph/src/osgWrappers/deprecated-dotosg/osg/ClearNode.cpp"
+        }
+      ]
+    }
+  ],
+  "finished": true,
+  "candidate_label": "blocked",
+  "summary": "openscenegraph-0019: the sole incompatible route (osg::Geometry allocated at src/osgPlugins/obj/ReaderWriterOBJ.cpp:539 flowing into the static_cast<Group&> in NodeVisitor::apply(ClearNode&) at src/osg/NodeVisitor.cpp:192) is blocked. NodeVisitor's per-type apply overloads are virtual (include/osg/NodeVisitor:357) and are invoked only via Node::accept's virtual call nv.apply(*this) (src/osg/Node.cpp:119), where overload selection follows the object's dynamic type: a Geometry dispatches to apply(Geometry&) only. No code path downcasts a non-ClearNode to ClearNode& (the only static_cast<ClearNode&> is the deprecated-dotosg wrapper acting on its own newly allocated osg::ClearNode). The CodeQL mixed path conflates one virtual apply(*this) call site with all per-type overloads — a structural false positive. Decisive evidence: src/osg/Node.cpp:119, src/osg/NodeVisitor.cpp:192, include/osg/NodeVisitor:357, src/osgPlugins/obj/ReaderWriterOBJ.cpp:539, src/osgWrappers/deprecated-dotosg/osg/ClearNode.cpp:39. No dynamic confirmation attempted because the invalid cast cannot execute under the dispatch invariant."
+}

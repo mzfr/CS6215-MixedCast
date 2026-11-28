@@ -1,0 +1,164 @@
+{
+  "version": 1,
+  "candidate_id": "openscenegraph-0037",
+  "sink": {
+    "path": "src/osgPlugins/3ds/lib3ds/lib3ds_node.c",
+    "line": 645,
+    "target_type": "Lib3dsCameraNode"
+  },
+  "routes": [
+    {
+      "id": "openscenegraph-0037-route-0001",
+      "allocated_type": "Lib3dsAmbientColorNode",
+      "source_path": "src/osgPlugins/3ds/lib3ds/lib3ds_node.c",
+      "source_line": 34,
+      "path_evidence": "results/openscenegraph/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Blocked: node->type is written exactly once, in lib3ds_node_new (lib3ds_node.c:99), where it is set to the same enum value that selected the calloc of this node struct. The only call site that allocates a node and passes it to lib3ds_node_read is lib3ds_file.c:531/541, which derives the allocation type from the chunk tag (e.g. CHK_CAMERA_NODE_TAG -> LIB3DS_NODE_CAMERA -> Lib3dsCameraNode calloc). Therefore a Lib3dsAmbientColorNode can never carry node->type == LIB3DS_NODE_CAMERA, which is the guard controlling the Lib3dsCameraNode cast at lib3ds_node.c:645. Route infeasible by single-writer tag invariant.",
+      "evidence": [
+        {
+          "claim": "lib3ds_node_new assigns node->type = type, where type is the same switch value that selected the allocation, so the runtime tag always equals the allocated struct type",
+          "kind": "source",
+          "line": 99,
+          "path": "build/docker-analysis/parallel/sources/openscenegraph/src/osgPlugins/3ds/lib3ds/lib3ds_node.c"
+        },
+        {
+          "claim": "lib3ds_node_read never writes node->type; it only reads node_id, name, flags and user_id from the stream",
+          "kind": "source",
+          "line": 543,
+          "path": "build/docker-analysis/parallel/sources/openscenegraph/src/osgPlugins/3ds/lib3ds/lib3ds_node.c"
+        },
+        {
+          "claim": "Lib3dsAmbientColorNode allocation reaches lib3ds_node_read only via lib3ds_file.c:531/541, where the allocation type is derived from the same chunk tag that determines type, so node->type == LIB3DS_NODE_CAMERA is impossible for this allocation",
+          "kind": "source",
+          "line": 531,
+          "path": "build/docker-analysis/parallel/sources/openscenegraph/src/osgPlugins/3ds/lib3ds/lib3ds_file.c"
+        }
+      ]
+    },
+    {
+      "id": "openscenegraph-0037-route-0002",
+      "allocated_type": "Lib3dsMeshInstanceNode",
+      "source_path": "src/osgPlugins/3ds/lib3ds/lib3ds_node.c",
+      "source_line": 42,
+      "path_evidence": "results/openscenegraph/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Blocked: same single-writer tag invariant. A Lib3dsMeshInstanceNode is created only with type LIB3DS_NODE_MESH_INSTANCE (lib3ds_node.c:41-48, tag set at line 99) and the sink cast at line 645 requires node->type == LIB3DS_NODE_CAMERA, which the mesh-instance case handles separately at lines 639-643. The two branches are mutually exclusive at runtime.",
+      "evidence": [
+        {
+          "claim": "lib3ds_node_new assigns node->type = type, the same value that selected the allocation, so a Lib3dsMeshInstanceNode always carries node->type == LIB3DS_NODE_MESH_INSTANCE",
+          "kind": "source",
+          "line": 99,
+          "path": "build/docker-analysis/parallel/sources/openscenegraph/src/osgPlugins/3ds/lib3ds/lib3ds_node.c"
+        },
+        {
+          "claim": "lib3ds_file.c allocates the node via lib3ds_node_new(type) and immediately calls lib3ds_node_read(node, io) with the matching chunk tag; LIB3DS_NODE_MESH_INSTANCE is chosen only for CHK_OBJECT_NODE_TAG, never CHK_CAMERA_NODE_TAG",
+          "kind": "source",
+          "line": 531,
+          "path": "build/docker-analysis/parallel/sources/openscenegraph/src/osgPlugins/3ds/lib3ds/lib3ds_file.c"
+        },
+        {
+          "claim": "no other code writes node->type for Lib3dsNode objects; grep over the 3ds lib3ds sources shows type assignment only at lib3ds_node.c:99",
+          "kind": "source",
+          "line": 645,
+          "path": "build/docker-analysis/parallel/sources/openscenegraph/src/osgPlugins/3ds/lib3ds/lib3ds_node.c"
+        }
+      ]
+    },
+    {
+      "id": "openscenegraph-0037-route-0003",
+      "allocated_type": "Lib3dsTargetNode",
+      "source_path": "src/osgPlugins/3ds/lib3ds/lib3ds_node.c",
+      "source_line": 62,
+      "path_evidence": "results/openscenegraph/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Blocked: a Lib3dsTargetNode created for CHK_CAMERA_NODE_TAG/CHK_TARGET_NODE_TAG carries node->type == LIB3DS_NODE_CAMERA_TARGET or LIB3DS_NODE_SPOTLIGHT_TARGET, never LIB3DS_NODE_CAMERA. The sink's switch arm for LIB3DS_NODE_CAMERA_TARGET (lib3ds_node.c:649-652) is a separate arm from the LIB3DS_NODE_CAMERA arm at 644-648, so the incompatible TargetNode allocation cannot reach the Lib3dsCameraNode cast.",
+      "evidence": [
+        {
+          "claim": "node->type is assigned only in lib3ds_node_new at line 99, set to the enum value that selected the allocation",
+          "kind": "source",
+          "line": 99,
+          "path": "build/docker-analysis/parallel/sources/openscenegraph/src/osgPlugins/3ds/lib3ds/lib3ds_node.c"
+        },
+        {
+          "claim": "CHK_TARGET_NODE_TAG maps to type LIB3DS_NODE_CAMERA_TARGET at lib3ds_file.c:516-519, producing a Lib3dsTargetNode allocation whose tag is LIB3DS_NODE_CAMERA_TARGET, not LIB3DS_NODE_CAMERA",
+          "kind": "source",
+          "line": 516,
+          "path": "build/docker-analysis/parallel/sources/openscenegraph/src/osgPlugins/3ds/lib3ds/lib3ds_file.c"
+        }
+      ]
+    },
+    {
+      "id": "openscenegraph-0037-route-0004",
+      "allocated_type": "Lib3dsOmnilightNode",
+      "source_path": "src/osgPlugins/3ds/lib3ds/lib3ds_node.c",
+      "source_line": 69,
+      "path_evidence": "results/openscenegraph/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Blocked: the omnilight allocation's immutable runtime tag LIB3DS_NODE_OMNILIGHT selects a different arm of the CHK_POS_TRACK_TAG switch than LIB3DS_NODE_CAMERA; the Lib3dsCameraNode cast at line 645 is unreachable for this allocation.",
+      "evidence": [
+        {
+          "claim": "node->type is assigned only at lib3ds_node.c:99, where it equals the type argument used to select the calloc of Lib3dsOmnilightNode",
+          "kind": "source",
+          "line": 99,
+          "path": "build/docker-analysis/parallel/sources/openscenegraph/src/osgPlugins/3ds/lib3ds/lib3ds_node.c"
+        },
+        {
+          "claim": "CHK_LIGHT_NODE_TAG maps to LIB3DS_NODE_OMNILIGHT at lib3ds_file.c:520-523, so omnilight nodes always carry node->type == LIB3DS_NODE_OMNILIGHT and take the switch arm at lib3ds_node.c:654-657, not the camera arm at 644-648",
+          "kind": "source",
+          "line": 520,
+          "path": "build/docker-analysis/parallel/sources/openscenegraph/src/osgPlugins/3ds/lib3ds/lib3ds_file.c"
+        }
+      ]
+    },
+    {
+      "id": "openscenegraph-0037-route-0005",
+      "allocated_type": "Lib3dsSpotlightNode",
+      "source_path": "src/osgPlugins/3ds/lib3ds/lib3ds_node.c",
+      "source_line": 77,
+      "path_evidence": "results/openscenegraph/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Blocked: the spotlight allocation's immutable runtime tag LIB3DS_NODE_SPOTLIGHT dispatches to the spotlight arm of the CHK_POS_TRACK_TAG switch; the guard node->type == LIB3DS_NODE_CAMERA at line 644 is mutually exclusive with it.",
+      "evidence": [
+        {
+          "claim": "node->type is assigned only at lib3ds_node.c:99, equal to the type that selected the Lib3dsSpotlightNode calloc",
+          "kind": "source",
+          "line": 99,
+          "path": "build/docker-analysis/parallel/sources/openscenegraph/src/osgPlugins/3ds/lib3ds/lib3ds_node.c"
+        },
+        {
+          "claim": "CHK_SPOTLIGHT_NODE_TAG maps to LIB3DS_NODE_SPOTLIGHT at lib3ds_file.c:524-527, so spotlight nodes carry node->type == LIB3DS_NODE_SPOTLIGHT and take the arm at lib3ds_node.c:660-663, never the camera arm at 644-648",
+          "kind": "source",
+          "line": 524,
+          "path": "build/docker-analysis/parallel/sources/openscenegraph/src/osgPlugins/3ds/lib3ds/lib3ds_file.c"
+        }
+      ]
+    },
+    {
+      "id": "openscenegraph-0037-route-0006",
+      "allocated_type": "Lib3dsTargetNode",
+      "source_path": "src/osgPlugins/3ds/lib3ds/lib3ds_node.c",
+      "source_line": 88,
+      "path_evidence": "results/openscenegraph/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Blocked: the spotlight-target Lib3dsTargetNode allocation carries the immutable tag LIB3DS_NODE_SPOTLIGHT_TARGET, which is a separate switch arm from LIB3DS_NODE_CAMERA; the Lib3dsCameraNode cast at line 645 cannot execute on this allocation.",
+      "evidence": [
+        {
+          "claim": "node->type is assigned only at lib3ds_node.c:99, equal to the type that selected the Lib3dsTargetNode calloc",
+          "kind": "source",
+          "line": 99,
+          "path": "build/docker-analysis/parallel/sources/openscenegraph/src/osgPlugins/3ds/lib3ds/lib3ds_node.c"
+        },
+        {
+          "claim": "CHK_L_TARGET_NODE_TAG maps to type LIB3DS_NODE_SPOTLIGHT_TARGET at lib3ds_file.c:528-531, producing a Lib3dsTargetNode whose tag is LIB3DS_NODE_SPOTLIGHT_TARGET and which dispatches to the arm at lib3ds_node.c:664-667, not the camera arm at 644-648",
+          "kind": "source",
+          "line": 528,
+          "path": "build/docker-analysis/parallel/sources/openscenegraph/src/osgPlugins/3ds/lib3ds/lib3ds_file.c"
+        }
+      ]
+    }
+  ],
+  "finished": true,
+  "candidate_label": "blocked",
+  "summary": "All 6 incompatible routes blocked. Sink: lib3ds_node.c:645, cast of Lib3dsNode to Lib3dsCameraNode guarded by node->type == LIB3DS_NODE_CAMERA. Single-writer invariant: node->type is assigned only in lib3ds_node_new (lib3ds_node.c:99) where it equals the enum that selected the calloc, and lib3ds_node_read never modifies it. The only allocation site feeding lib3ds_node_read (lib3ds_file.c:531/541) derives the allocation type from the chunk tag, so each incompatible allocation (AmbientColor, MeshInstance, TargetNode@62, Omnilight, Spotlight, TargetNode@88) carries a tag that selects a mutually exclusive switch arm at the sink. No runtime confirmation attempted: no invalid cast execution can exist, so a sanitizer witness is impossible by construction."
+}

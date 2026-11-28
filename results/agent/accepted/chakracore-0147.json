@@ -1,0 +1,119 @@
+{
+  "version": 1,
+  "candidate_id": "chakracore-0147",
+  "sink": {
+    "path": "lib/Runtime/Language/ProfilingHelpers.cpp",
+    "line": 655,
+    "target_type": "JavascriptNativeFloatArray"
+  },
+  "routes": [
+    {
+      "id": "chakracore-0147-route-0001",
+      "allocated_type": "JavascriptNativeIntArray",
+      "source_path": "lib/Runtime/Library/JavascriptArray.inl",
+      "source_line": 184,
+      "path_evidence": "results/chakracore/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "The cast is guarded by a runtime vtable equality check (HasVirtualTable, vtinfo.h:101) at ProfilingHelpers.cpp:653 that passes only when the object's dynamic vtable is exactly JavascriptNativeFloatArray's. A JavascriptNativeIntArray allocation (JavascriptArray.inl:184 via CreateNativeIntArray, JavascriptLibrary.cpp:5947) has the NativeIntArray vtable at allocation; the only code that rewrites an object's vtable to FloatArray's is the legitimate IntArr_ToNativeFloatArray conversion (JavascriptArray.cpp:1815), which simultaneously converts the type/element storage, so by the time the check passes the cast target matches the object's actual representation. Therefore an incompatible NativeIntArray allocation can never reach the cast while still being an int array; the sink's vtable guard is exactly the missing runtime type check, making the static_cast sound for every reachable state.",
+      "evidence": [
+        {
+          "claim": "The static_cast<JavascriptNativeFloatArray*>(array) at line 655 executes only inside the branch guarded by VirtualTableInfo<JavascriptNativeFloatArray>::HasVirtualTable(array) at line 653.",
+          "kind": "source",
+          "line": 653,
+          "path": "sources/ChakraCore-codeql-2024/lib/Runtime/Language/ProfilingHelpers.cpp"
+        },
+        {
+          "claim": "VirtualTableInfo<T>::HasVirtualTable(ptr) returns true only when the object's runtime vtable pointer equals VirtualTableInfo<T>::Address, i.e. the object dynamically has T's exact vtable.",
+          "kind": "source",
+          "line": 101,
+          "path": "sources/ChakraCore-codeql-2024/lib/Common/Common/vtinfo.h"
+        },
+        {
+          "claim": "This route's allocation is JavascriptArray::New(recycler, type) with className=JavascriptNativeIntArray, which allocates a JavascriptNativeIntArray; it is reached from JavascriptLibrary::CreateNativeIntArray() at JavascriptLibrary.cpp:5947.",
+          "kind": "source",
+          "line": 184,
+          "path": "sources/ChakraCore-codeql-2024/lib/Runtime/Library/JavascriptArray.inl"
+        },
+        {
+          "claim": "An object originally allocated as JavascriptNativeIntArray can only acquire JavascriptNativeFloatArray's vtable via the legitimate IntArr_ToNativeFloatArray conversion, which converts the type and rewrites the vtable (VirtualTableInfo<JavascriptNativeFloatArray>::SetVirtualTable) before returning it as a JavascriptNativeFloatArray*.",
+          "kind": "source",
+          "line": 1815,
+          "path": "sources/ChakraCore-codeql-2024/lib/Runtime/Library/JavascriptArray.cpp"
+        }
+      ]
+    },
+    {
+      "id": "chakracore-0147-route-0002",
+      "allocated_type": "JavascriptNativeIntArray",
+      "source_path": "lib/Runtime/Library/JavascriptArray.inl",
+      "source_line": 197,
+      "path_evidence": "results/chakracore/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Same guard structure as route 1: the cast at ProfilingHelpers.cpp:655 only runs after VirtualTableInfo<JavascriptNativeFloatArray>::HasVirtualTable(array) (vtinfo.h:101) proves the object's runtime vtable is exactly JavascriptNativeFloatArray's. The allocation (JavascriptArray.inl:197, className=JavascriptNativeIntArray via CreateNativeIntArray, JavascriptLibrary.cpp:5953) produces a NativeIntArray vtable; a FloatArray vtable on such an object exists only after the legitimate IntArr_ToNativeFloatArray conversion (JavascriptArray.cpp:1815) that also converts type and storage. Hence the incompatible allocation and the invalid cast can never occur together; the vtable check makes the static_cast sound in every reachable state.",
+      "evidence": [
+        {
+          "claim": "The static_cast<JavascriptNativeFloatArray*>(array) at line 655 executes only inside the branch guarded by VirtualTableInfo<JavascriptNativeFloatArray>::HasVirtualTable(array) at line 653.",
+          "kind": "source",
+          "line": 653,
+          "path": "sources/ChakraCore-codeql-2024/lib/Runtime/Language/ProfilingHelpers.cpp"
+        },
+        {
+          "claim": "VirtualTableInfo<T>::HasVirtualTable(ptr) returns true only when the object's runtime vtable pointer equals VirtualTableInfo<T>::Address, i.e. the object dynamically has T's exact vtable.",
+          "kind": "source",
+          "line": 101,
+          "path": "sources/ChakraCore-codeql-2024/lib/Common/Common/vtinfo.h"
+        },
+        {
+          "claim": "This route's allocation is JavascriptArray::New<unitType,className,inlineSlots>(length, arrayType, recycler) with className=JavascriptNativeIntArray (RecyclerNew at line 197 for length > HEAD_CHUNK_SIZE); it is reached from JavascriptLibrary::CreateNativeIntArray(uint32) at JavascriptLibrary.cpp:5953.",
+          "kind": "source",
+          "line": 197,
+          "path": "sources/ChakraCore-codeql-2024/lib/Runtime/Library/JavascriptArray.inl"
+        },
+        {
+          "claim": "An object originally allocated as JavascriptNativeIntArray can only acquire JavascriptNativeFloatArray's vtable via the legitimate IntArr_ToNativeFloatArray conversion, which converts the type and rewrites the vtable (VirtualTableInfo<JavascriptNativeFloatArray>::SetVirtualTable) before returning it as a JavascriptNativeFloatArray*.",
+          "kind": "source",
+          "line": 1815,
+          "path": "sources/ChakraCore-codeql-2024/lib/Runtime/Library/JavascriptArray.cpp"
+        }
+      ]
+    },
+    {
+      "id": "chakracore-0147-route-0003",
+      "allocated_type": "JavascriptNativeIntArray",
+      "source_path": "lib/Runtime/Library/JavascriptArray.inl",
+      "source_line": 206,
+      "path_evidence": "results/chakracore/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Identical guard for the third NativeIntArray allocation site: ProfilingHelpers.cpp:653 requires VirtualTableInfo<JavascriptNativeFloatArray>::HasVirtualTable(array) (vtinfo.h:101, runtime vtable == FloatArray vtable address) before the line 655 static_cast. The allocation (JavascriptArray.inl:206, className=JavascriptNativeIntArray via CreateNativeIntArray, JavascriptLibrary.cpp:5953) carries the NativeIntArray vtable; it can only present a FloatArray vtable after the legitimate IntArr_ToNativeFloatArray conversion (JavascriptArray.cpp:1815) that converts type and element storage first. The incompatible allocation and the cast therefore cannot co-occur; the cast is sound in all reachable states, so the route is blocked.",
+      "evidence": [
+        {
+          "claim": "The static_cast<JavascriptNativeFloatArray*>(array) at line 655 executes only inside the branch guarded by VirtualTableInfo<JavascriptNativeFloatArray>::HasVirtualTable(array) at line 653.",
+          "kind": "source",
+          "line": 653,
+          "path": "sources/ChakraCore-codeql-2024/lib/Runtime/Language/ProfilingHelpers.cpp"
+        },
+        {
+          "claim": "VirtualTableInfo<T>::HasVirtualTable(ptr) returns true only when the object's runtime vtable pointer equals VirtualTableInfo<T>::Address, i.e. the object dynamically has T's exact vtable.",
+          "kind": "source",
+          "line": 101,
+          "path": "sources/ChakraCore-codeql-2024/lib/Common/Common/vtinfo.h"
+        },
+        {
+          "claim": "This route's allocation is the RecyclerNewPlusZ path of JavascriptArray::New<unitType,className,inlineSlots>(length, arrayType, recycler) with className=JavascriptNativeIntArray (line 206); it is reached from JavascriptLibrary::CreateNativeIntArray(uint32) at JavascriptLibrary.cpp:5953.",
+          "kind": "source",
+          "line": 206,
+          "path": "sources/ChakraCore-codeql-2024/lib/Runtime/Library/JavascriptArray.inl"
+        },
+        {
+          "claim": "An object originally allocated as JavascriptNativeIntArray can only acquire JavascriptNativeFloatArray's vtable via the legitimate IntArr_ToNativeFloatArray conversion, which converts the type and rewrites the vtable (VirtualTableInfo<JavascriptNativeFloatArray>::SetVirtualTable) before returning it as a JavascriptNativeFloatArray*.",
+          "kind": "source",
+          "line": 1815,
+          "path": "sources/ChakraCore-codeql-2024/lib/Runtime/Library/JavascriptArray.cpp"
+        }
+      ]
+    }
+  ],
+  "finished": true,
+  "candidate_label": "blocked",
+  "summary": "All three incompatible routes (JavascriptNativeIntArray allocations at JavascriptArray.inl:184/197/206, reached via JavascriptLibrary::CreateNativeIntArray) are blocked. The cast of `array` to JavascriptNativeFloatArray* at ProfilingHelpers.cpp:655 executes only after VirtualTableInfo<JavascriptNativeFloatArray>::HasVirtualTable(array) (line 653) verifies at runtime that the object's vtable pointer equals JavascriptNativeFloatArray's vtable address (vtinfo.h:101). A NativeIntArray allocation carries the NativeIntArray vtable; the only code that rewrites it to FloatArray's is the legitimate IntArr_ToNativeFloatArray helper (JavascriptArray.cpp:1815), which converts type and element storage first — after which the cast target matches the object's actual representation. No execution exists where the incompatible allocation reaches the cast while still an int array."
+}

@@ -1,0 +1,73 @@
+{
+  "version": 1,
+  "candidate_id": "chakracore-0069",
+  "sink": {
+    "path": "lib/Backend/Opnd.inl",
+    "line": 494,
+    "target_type": "MemRefOpnd"
+  },
+  "routes": [
+    {
+      "id": "chakracore-0069-route-0001",
+      "allocated_type": "IntConstOpnd",
+      "source_path": "lib/Backend/Opnd.cpp",
+      "source_line": 1437,
+      "path_evidence": "results/chakracore/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "The single incompatible route (IntConstOpnd allocated at lib/Backend/Opnd.cpp:1437 flowing to Opnd::AsMemRefOpnd, lib/Backend/Opnd.inl:494) is blocked by a demonstrated invariant: m_kind is fixed at allocation time (IntConstOpnd::New sets OpndKindIntConst; no code mutates m_kind on a live Opnd), and every AsMemRefOpnd() call site in the codebase is dominated by a kind check (switch on GetKind() == OpndKindMemRef or IsMemRefOpnd()/IsRegOpnd() tests, or a statically-typed MemRefOpnd* parameter) on the same operand. An object allocated as IntConstOpnd can therefore never satisfy the guard and reach the reinterpret_cast, so the CodeQL flow is polymorphic-dispatch noise across Opnd*, not a feasible execution.",
+      "evidence": [
+        {
+          "kind": "source",
+          "path": "sources/ChakraCore-codeql-2024/lib/Backend/Opnd.cpp",
+          "line": 1440,
+          "claim": "IntConstOpnd::New sets m_kind = OpndKindIntConst at allocation; the object can never present as MemRefOpnd."
+        },
+        {
+          "kind": "source",
+          "path": "sources/ChakraCore-codeql-2024/lib/Backend/Opnd.h",
+          "line": 137,
+          "claim": "m_kind is assigned only in the Opnd default constructor, the copy constructor, and each concrete subclass's New; no code path mutates an existing Opnd's m_kind after allocation, so the kind is fixed for the object's lifetime."
+        },
+        {
+          "kind": "source",
+          "path": "sources/ChakraCore-codeql-2024/lib/Backend/Opnd.inl",
+          "line": 478,
+          "claim": "IsMemRefOpnd() returns GetKind() == OpndKindMemRef, and AsMemRefOpnd() (line 494) asserts this before the reinterpret_cast, so the cast is valid iff the same object's kind is OpndKindMemRef."
+        },
+        {
+          "kind": "source",
+          "path": "sources/ChakraCore-codeql-2024/lib/Backend/amd64/EncoderMD.cpp",
+          "line": 521,
+          "claim": "AsMemRefOpnd() call in GetOpndValue is inside case IR::OpndKindMemRef of a switch on opnd->GetKind(), so only objects with kind MemRef reach it; i386/EncoderMD.cpp:470 and arm/arm64 LegalizeMD.cpp use identical switch guards."
+        },
+        {
+          "kind": "source",
+          "path": "sources/ChakraCore-codeql-2024/lib/Backend/LowerMDShared.cpp",
+          "line": 1969,
+          "claim": "AsMemRefOpnd() call in LegalizeDst is inside case IR::OpndKindMemRef of a switch on dst->GetKind(); the analogous src call at line 2173 is likewise switch-guarded."
+        },
+        {
+          "kind": "source",
+          "path": "sources/ChakraCore-codeql-2024/lib/Backend/LowerMDShared.cpp",
+          "line": 1885,
+          "claim": "The Assert-path AsMemRefOpnd() call is dominated by 'else if (instr->GetSrc2()->IsMemRefOpnd())' at line 1884 (and lines 1866/1879 are dominated by IsMemRefOpnd tests), so an IntConstOpnd cannot reach it even in DBG builds."
+        },
+        {
+          "kind": "source",
+          "path": "sources/ChakraCore-codeql-2024/lib/Backend/Lower.cpp",
+          "line": 6172,
+          "claim": "opndSlotArray->AsMemRefOpnd() is in the else branch of 'if (opndSlotArray->IsRegOpnd())' with an Assert(opndSlotArray->IsMemRefOpnd()); same pattern at Lower.cpp:7358 and 7370."
+        },
+        {
+          "kind": "source",
+          "path": "sources/ChakraCore-codeql-2024/lib/Backend/Opnd.cpp",
+          "line": 2939,
+          "claim": "MemRefOpnd::IsEqualInternal calls opnd->AsMemRefOpnd() only after 'if (!opnd->IsMemRefOpnd() ...) return false;', and Opnd::DumpOpndKindMemRef (Opnd.cpp:3538) is reached only from case OpndKindMemRef in Opnd::Dump (Opnd.cpp:3482-3484); LowererMD::GenerateWriteBarrierAssign takes an already-typed IR::MemRefOpnd* parameter (LowerMDShared.cpp:4099)."
+        }
+      ]
+    }
+  ],
+  "finished": true,
+  "candidate_label": "blocked",
+  "summary": "Candidate chakracore-0069: sink Opnd::AsMemRefOpnd (lib/Backend/Opnd.inl:494) with the single incompatible route from IntConstOpnd::New (lib/Backend/Opnd.cpp:1437). Blocked: an Opnd's m_kind is assigned only at construction/allocation (IntConstOpnd::New sets OpndKindIntConst) and is never mutated afterwards, while every AsMemRefOpnd call site in the tree is dominated by a guard on the same operand — a switch case OpndKindMemRef (amd64/i386 EncoderMD.cpp, arm/arm64 LegalizeMD.cpp, LowerMDShared.cpp:1969/2173), an IsMemRefOpnd() test (Opnd.cpp:2939, Lower.cpp:6172/7358/7370, LowerMDShared.cpp:1866/1879/1885), or a statically typed MemRefOpnd* parameter (LowerMDShared.cpp:4099). The CodeQL flow is polymorphic dispatch across Opnd* and does not correspond to a feasible execution; no runtime confirmation is needed for the demonstrated type invariant."
+}

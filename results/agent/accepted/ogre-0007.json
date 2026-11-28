@@ -1,0 +1,113 @@
+{
+  "version": 1,
+  "candidate_id": "ogre-0007",
+  "sink": {
+    "path": "OgreMain/src/OgreAnimationTrack.cpp",
+    "line": 654,
+    "target_type": "TransformKeyFrame"
+  },
+  "routes": [
+    {
+      "id": "ogre-0007-route-0001",
+      "allocated_type": "NumericKeyFrame",
+      "source_path": "OgreMain/src/OgreAnimationTrack.cpp",
+      "source_line": 233,
+      "path_evidence": "results/ogre/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Virtual dispatch invariant: the sink's cast is in NodeAnimationTrack::createNodeKeyFrame; the virtual createKeyFrame it calls dispatches on the dynamic type of `this`, which is NodeAnimationTrack or a subclass. The only reachable createKeyFrameImpl for that dynamic type (OgreAnimationTrack.cpp:649) unconditionally allocates TransformKeyFrame. NumericKeyFrame is allocated only by NumericAnimationTrack::createKeyFrameImpl (line 233), a sibling class, and AnimationTrack::createKeyFrame (line 129) never mixes allocations. No subclass of NodeAnimationTrack exists anywhere in the repository that could override createKeyFrameImpl to return a NumericKeyFrame, and the cast's KeyFrame* comes directly from the just-created object, never from the shared mKeyFrames list of a differently-typed track. The incompatible allocation and the cast cannot occur together.",
+      "evidence": [
+        {
+          "kind": "source",
+          "path": "build/docker-analysis/replacement2/sources/ogre/OgreMain/src/OgreAnimationTrack.cpp",
+          "line": 654,
+          "claim": "The sink cast sits in NodeAnimationTrack::createNodeKeyFrame, whose receiver is a NodeAnimationTrack."
+        },
+        {
+          "kind": "source",
+          "path": "build/docker-analysis/replacement2/sources/ogre/OgreMain/src/OgreAnimationTrack.cpp",
+          "line": 129,
+          "claim": "AnimationTrack::createKeyFrame returns the result of the virtual createKeyFrameImpl call, so the allocated type is fixed by the dynamic type of the receiver."
+        },
+        {
+          "kind": "source",
+          "path": "build/docker-analysis/replacement2/sources/ogre/OgreMain/src/OgreAnimationTrack.cpp",
+          "line": 649,
+          "claim": "NodeAnimationTrack::createKeyFrameImpl unconditionally allocates TransformKeyFrame, so any createNodeKeyFrame call on this receiver can only produce TransformKeyFrame."
+        },
+        {
+          "kind": "source",
+          "path": "build/docker-analysis/replacement2/sources/ogre/OgreMain/src/OgreAnimationTrack.cpp",
+          "line": 233,
+          "claim": "NumericKeyFrame is allocated only inside NumericAnimationTrack::createKeyFrameImpl, a sibling class that is not the dynamic type of the createNodeKeyFrame receiver."
+        },
+        {
+          "kind": "source",
+          "path": "build/docker-analysis/replacement2/sources/ogre/OgreMain/include/OgreAnimationTrack.h",
+          "line": 247,
+          "claim": "createKeyFrameImpl is a pure virtual with no non-virtual path, so no cross-class allocation can flow into NodeAnimationTrack::createKeyFrame."
+        }
+      ]
+    },
+    {
+      "id": "ogre-0007-route-0002",
+      "allocated_type": "VertexMorphKeyFrame",
+      "source_path": "OgreMain/src/OgreAnimationTrack.cpp",
+      "source_line": 965,
+      "path_evidence": "results/ogre/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Same virtual-dispatch invariant: VertexMorphKeyFrame is produced exclusively by VertexAnimationTrack::createKeyFrameImpl (line 965). The sink cast executes on a NodeAnimationTrack receiver whose virtual createKeyFrame resolves to NodeAnimationTrack::createKeyFrameImpl, allocating only TransformKeyFrame (line 649). No subclass of NodeAnimationTrack exists in the repository that could override createKeyFrameImpl; therefore the incompatible allocation and the static_cast<TransformKeyFrame*> can never occur in the same execution.",
+      "evidence": [
+        {
+          "kind": "source",
+          "path": "build/docker-analysis/replacement2/sources/ogre/OgreMain/src/OgreAnimationTrack.cpp",
+          "line": 965,
+          "claim": "VertexMorphKeyFrame is allocated only inside VertexAnimationTrack::createKeyFrameImpl under the VAT_MORPH branch of a VertexAnimationTrack instance."
+        },
+        {
+          "kind": "source",
+          "path": "build/docker-analysis/replacement2/sources/ogre/OgreMain/src/OgreAnimationTrack.cpp",
+          "line": 649,
+          "claim": "For a NodeAnimationTrack receiver, createKeyFrameImpl is NodeAnimationTrack's own override, which allocates only TransformKeyFrame, so VertexMorphKeyFrame can never be returned to the sink cast."
+        },
+        {
+          "kind": "source",
+          "path": "build/docker-analysis/replacement2/sources/ogre/OgreMain/include/OgreAnimationTrack.h",
+          "line": 314,
+          "claim": "NodeAnimationTrack is a direct subclass of AnimationTrack and no class in the repository derives from NodeAnimationTrack, so no override can substitute a VertexMorphKeyFrame allocation."
+        }
+      ]
+    },
+    {
+      "id": "ogre-0007-route-0003",
+      "allocated_type": "VertexPoseKeyFrame",
+      "source_path": "OgreMain/src/OgreAnimationTrack.cpp",
+      "source_line": 967,
+      "path_evidence": "results/ogre/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Same virtual-dispatch invariant: VertexPoseKeyFrame is produced exclusively by VertexAnimationTrack::createKeyFrameImpl (line 967). The sink cast is reached only via NodeAnimationTrack::createNodeKeyFrame on a NodeAnimationTrack receiver, whose createKeyFrameImpl (line 647-649) unconditionally allocates TransformKeyFrame. No NodeAnimationTrack subclass exists in the repository, so the incompatible allocation and the cast cannot co-occur.",
+      "evidence": [
+        {
+          "kind": "source",
+          "path": "build/docker-analysis/replacement2/sources/ogre/OgreMain/src/OgreAnimationTrack.cpp",
+          "line": 967,
+          "claim": "VertexPoseKeyFrame is allocated only inside VertexAnimationTrack::createKeyFrameImpl under the VAT_POSE branch of a VertexAnimationTrack instance."
+        },
+        {
+          "kind": "source",
+          "path": "build/docker-analysis/replacement2/sources/ogre/OgreMain/src/OgreAnimationTrack.cpp",
+          "line": 647,
+          "claim": "NodeAnimationTrack::createKeyFrameImpl is the sole impl reachable from a NodeAnimationTrack receiver and returns OGRE_NEW TransformKeyFrame unconditionally."
+        },
+        {
+          "kind": "source",
+          "path": "build/docker-analysis/replacement2/sources/ogre/OgreMain/include/OgreAnimationTrack.h",
+          "line": 314,
+          "claim": "No class in the repository derives from NodeAnimationTrack, so no polymorphic override can inject a VertexPoseKeyFrame into the sink cast."
+        }
+      ]
+    }
+  ],
+  "finished": true,
+  "candidate_label": "blocked",
+  "summary": "All three incompatible routes blocked by a demonstrated virtual-dispatch invariant. The sink static_cast<TransformKeyFrame*> at OgreAnimationTrack.cpp:654 lives in NodeAnimationTrack::createNodeKeyFrame, whose virtual createKeyFrame (AnimationTrack::createKeyFrame, line 129) dispatches on the dynamic type of the receiver. Since the receiver is a NodeAnimationTrack and no class in the repository derives from NodeAnimationTrack, the only reachable createKeyFrameImpl is NodeAnimationTrack's own (line 647-649), which unconditionally allocates TransformKeyFrame. The incompatible allocations — NumericKeyFrame (route 1, line 233, NumericAnimationTrack), VertexMorphKeyFrame (route 2, line 965, VAT_MORPH branch of VertexAnimationTrack), and VertexPoseKeyFrame (route 3, line 967, VAT_POSE branch) — are produced exclusively by sibling track classes whose impls can never be dispatched from this sink. No runtime confirmation was needed: the class-hierarchy invariant is statically demonstrated from source."
+}

@@ -1,0 +1,170 @@
+{
+  "version": 1,
+  "candidate_id": "openscenegraph-0036",
+  "sink": {
+    "path": "src/osgPlugins/3ds/lib3ds/lib3ds_node.c",
+    "line": 640,
+    "target_type": "Lib3dsMeshInstanceNode"
+  },
+  "routes": [
+    {
+      "id": "openscenegraph-0036-route-0001",
+      "allocated_type": "Lib3dsAmbientColorNode",
+      "source_path": "src/osgPlugins/3ds/lib3ds/lib3ds_node.c",
+      "source_line": 34,
+      "path_evidence": "results/openscenegraph/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "node->type is assigned only in lib3ds_node_new (line 99), immediately after the per-type calloc, and always equals the allocated subtype. An Lib3dsAmbientColorNode is created only when type==LIB3DS_NODE_AMBIENT_COLOR, so node->type==LIB3DS_NODE_MESH_INSTANCE can never hold for it, and the sink cast at line 640 is guarded by switch(node->type) case LIB3DS_NODE_MESH_INSTANCE. The route is unreachable.",
+      "evidence": [
+        {
+          "claim": "lib3ds_node_new allocates Lib3dsAmbientColorNode in the LIB3DS_NODE_AMBIENT_COLOR case and sets node->type = type at line 99, so allocation subtype always matches the stored type",
+          "kind": "source",
+          "line": 34,
+          "path": "build/docker-analysis/parallel/sources/openscenegraph/src/osgPlugins/3ds/lib3ds/lib3ds_node.c"
+        },
+        {
+          "claim": "node->type is assigned only at lib3ds_node.c:99 inside lib3ds_node_new; no other code in src/osgPlugins/3ds writes node->type, so the value never diverges from the allocated subtype",
+          "kind": "source",
+          "line": 99,
+          "path": "build/docker-analysis/parallel/sources/openscenegraph/src/osgPlugins/3ds/lib3ds/lib3ds_node.c"
+        },
+        {
+          "claim": "The sink cast to Lib3dsMeshInstanceNode* at line 640 executes only inside switch(node->type) case LIB3DS_NODE_MESH_INSTANCE (line 639)",
+          "kind": "source",
+          "line": 639,
+          "path": "build/docker-analysis/parallel/sources/openscenegraph/src/osgPlugins/3ds/lib3ds/lib3ds_node.c"
+        }
+      ]
+    },
+    {
+      "id": "openscenegraph-0036-route-0002",
+      "allocated_type": "Lib3dsCameraNode",
+      "source_path": "src/osgPlugins/3ds/lib3ds/lib3ds_node.c",
+      "source_line": 53,
+      "path_evidence": "results/openscenegraph/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "An Lib3dsCameraNode is allocated only when the requested type is LIB3DS_NODE_CAMERA, and node->type is set to that same value at line 99 and never modified afterward. The sink cast at line 640 runs only under switch(node->type) case LIB3DS_NODE_MESH_INSTANCE, which cannot hold for a camera allocation. The route is unreachable.",
+      "evidence": [
+        {
+          "claim": "lib3ds_node_new allocates Lib3dsCameraNode in the LIB3DS_NODE_CAMERA case (line 53) and sets node->type = type at line 99, so the stored type always matches the allocated subtype",
+          "kind": "source",
+          "line": 53,
+          "path": "build/docker-analysis/parallel/sources/openscenegraph/src/osgPlugins/3ds/lib3ds/lib3ds_node.c"
+        },
+        {
+          "claim": "node->type is written only at lib3ds_node.c:99 inside lib3ds_node_new; grep for '->type =' across src/osgPlugins/3ds finds no other assignment, so type never diverges from allocation",
+          "kind": "source",
+          "line": 99,
+          "path": "build/docker-analysis/parallel/sources/openscenegraph/src/osgPlugins/3ds/lib3ds/lib3ds_node.c"
+        },
+        {
+          "claim": "The only creation site during 3ds-file parsing is lib3ds_file.c line 531, node = lib3ds_node_new(type), where type is chosen from the chunk tag (CHK_OBJECT_NODE_TAG -> MESH_INSTANCE, CHK_CAMERA_NODE_TAG -> CAMERA, etc.), so subtype and type value are set together from the same constant",
+          "kind": "source",
+          "line": 531,
+          "path": "build/docker-analysis/parallel/sources/openscenegraph/src/osgPlugins/3ds/lib3ds/lib3ds_file.c"
+        }
+      ]
+    },
+    {
+      "id": "openscenegraph-0036-route-0003",
+      "allocated_type": "Lib3dsTargetNode",
+      "source_path": "src/osgPlugins/3ds/lib3ds/lib3ds_node.c",
+      "source_line": 62,
+      "path_evidence": "results/openscenegraph/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "An Lib3dsTargetNode created for LIB3DS_NODE_CAMERA_TARGET carries node->type == LIB3DS_NODE_CAMERA_TARGET for its whole lifetime because type is never reassigned. The sink cast at line 640 executes only for node->type == LIB3DS_NODE_MESH_INSTANCE, so this allocation cannot reach it. Route blocked.",
+      "evidence": [
+        {
+          "claim": "lib3ds_node_new allocates Lib3dsTargetNode only in the LIB3DS_NODE_CAMERA_TARGET case (line 62) and sets node->type = type at line 99",
+          "kind": "source",
+          "line": 62,
+          "path": "build/docker-analysis/parallel/sources/openscenegraph/src/osgPlugins/3ds/lib3ds/lib3ds_node.c"
+        },
+        {
+          "claim": "node->type is written only at lib3ds_node.c:99 inside lib3ds_node_new; no other assignment exists anywhere under src/osgPlugins/3ds, so the type flag always equals the allocated subtype",
+          "kind": "source",
+          "line": 99,
+          "path": "build/docker-analysis/parallel/sources/openscenegraph/src/osgPlugins/3ds/lib3ds/lib3ds_node.c"
+        }
+      ]
+    },
+    {
+      "id": "openscenegraph-0036-route-0004",
+      "allocated_type": "Lib3dsOmnilightNode",
+      "source_path": "src/osgPlugins/3ds/lib3ds/lib3ds_node.c",
+      "source_line": 69,
+      "path_evidence": "results/openscenegraph/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "An Lib3dsOmnilightNode always has node->type == LIB3DS_NODE_OMNILIGHT, set at line 99 immediately after allocation and never modified. The sink cast at line 640 runs only for node->type == LIB3DS_NODE_MESH_INSTANCE. The incompatible allocation and cast cannot co-occur; route blocked.",
+      "evidence": [
+        {
+          "claim": "lib3ds_node_new allocates Lib3dsOmnilightNode only in the LIB3DS_NODE_OMNILIGHT case (line 69) and sets node->type = type at line 99",
+          "kind": "source",
+          "line": 69,
+          "path": "build/docker-analysis/parallel/sources/openscenegraph/src/osgPlugins/3ds/lib3ds/lib3ds_node.c"
+        },
+        {
+          "claim": "node->type is written only at lib3ds_node.c:99 inside lib3ds_node_new; grep across src/osgPlugins/3ds shows no other assignment of node->type, so type is immutable after construction and always equals the allocated subtype",
+          "kind": "source",
+          "line": 99,
+          "path": "build/docker-analysis/parallel/sources/openscenegraph/src/osgPlugins/3ds/lib3ds/lib3ds_node.c"
+        }
+      ]
+    },
+    {
+      "id": "openscenegraph-0036-route-0005",
+      "allocated_type": "Lib3dsSpotlightNode",
+      "source_path": "src/osgPlugins/3ds/lib3ds/lib3ds_node.c",
+      "source_line": 77,
+      "path_evidence": "results/openscenegraph/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "An Lib3dsSpotlightNode always has node->type == LIB3DS_NODE_SPOTLIGHT (set once at line 99 after the calloc, never reassigned). The sink cast at line 640 executes only under switch(node->type) case LIB3DS_NODE_MESH_INSTANCE. The incompatible allocation and cast cannot occur together; route blocked.",
+      "evidence": [
+        {
+          "claim": "lib3ds_node_new allocates Lib3dsSpotlightNode only in the LIB3DS_NODE_SPOTLIGHT case (line 77) and sets node->type = type at line 99",
+          "kind": "source",
+          "line": 77,
+          "path": "build/docker-analysis/parallel/sources/openscenegraph/src/osgPlugins/3ds/lib3ds/lib3ds_node.c"
+        },
+        {
+          "claim": "node->type is written only at lib3ds_node.c:99 inside lib3ds_node_new; no other assignment exists in src/osgPlugins/3ds, so type always equals the allocated subtype for the node lifetime",
+          "kind": "source",
+          "line": 99,
+          "path": "build/docker-analysis/parallel/sources/openscenegraph/src/osgPlugins/3ds/lib3ds/lib3ds_node.c"
+        }
+      ]
+    },
+    {
+      "id": "openscenegraph-0036-route-0006",
+      "allocated_type": "Lib3dsTargetNode",
+      "source_path": "src/osgPlugins/3ds/lib3ds/lib3ds_node.c",
+      "source_line": 88,
+      "path_evidence": "results/openscenegraph/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "The spotlight-target Lib3dsTargetNode always has node->type == LIB3DS_NODE_SPOTLIGHT_TARGET (set at line 99 after allocation, never reassigned). The sink cast at line 640 runs only when node->type == LIB3DS_NODE_MESH_INSTANCE. The incompatible allocation and cast cannot co-occur; route blocked.",
+      "evidence": [
+        {
+          "claim": "lib3ds_node_new allocates Lib3dsTargetNode for LIB3DS_NODE_SPOTLIGHT_TARGET (line 88) and sets node->type = type at line 99",
+          "kind": "source",
+          "line": 88,
+          "path": "build/docker-analysis/parallel/sources/openscenegraph/src/osgPlugins/3ds/lib3ds/lib3ds_node.c"
+        },
+        {
+          "claim": "node->type is written only at lib3ds_node.c:99 inside lib3ds_node_new; grep across src/osgPlugins/3ds finds no other write, so type is immutable after construction and equals the allocated subtype",
+          "kind": "source",
+          "line": 99,
+          "path": "build/docker-analysis/parallel/sources/openscenegraph/src/osgPlugins/3ds/lib3ds/lib3ds_node.c"
+        },
+        {
+          "claim": "During 3ds parsing the only node creation is lib3ds_file.c line 531 where the subtype and the type constant (e.g. CHK_L_TARGET_NODE_TAG -> LIB3DS_NODE_SPOTLIGHT_TARGET) come from the same chunk-tag switch, so subtype/type can never disagree",
+          "kind": "source",
+          "line": 531,
+          "path": "build/docker-analysis/parallel/sources/openscenegraph/src/osgPlugins/3ds/lib3ds/lib3ds_file.c"
+        }
+      ]
+    }
+  ],
+  "finished": true,
+  "candidate_label": "blocked",
+  "summary": "All 6 incompatible allocation routes are blocked by a demonstrated type invariant: node->type is written only in lib3ds_node_new (lib3ds_node.c:99), immediately after the per-type calloc, and always equals the allocated subtype; the only parsing-side creation site (lib3ds_file.c:531) derives subtype and type constant from the same chunk tag. The sink cast at lib3ds_node.c:640 executes only under switch(node->type) case LIB3DS_NODE_MESH_INSTANCE, so no incompatible allocation (AmbientColor, Camera, Target x2, Omnilight, Spotlight) can reach it."
+}

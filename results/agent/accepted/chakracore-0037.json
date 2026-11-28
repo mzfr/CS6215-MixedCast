@@ -1,0 +1,171 @@
+{
+  "version": 1,
+  "candidate_id": "chakracore-0037",
+  "sink": {
+    "path": "lib/Backend/Opnd.cpp",
+    "line": 350,
+    "target_type": "RegBVOpnd"
+  },
+  "routes": [
+    {
+      "id": "chakracore-0037-route-0001",
+      "allocated_type": "PropertySymOpnd",
+      "source_path": "lib/Backend/Opnd.cpp",
+      "source_line": 855,
+      "path_evidence": "results/chakracore/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "The sink cast is guarded by case OpndKindRegBV dispatching on m_kind; PropertySymOpnd carries m_kind = OpndKindSym for its whole lifetime, so the incompatible allocation can never reach the cast.",
+      "evidence": [
+        {
+          "claim": "The RegBVOpnd cast at line 350 executes only inside case OpndKindRegBV of a switch on this->GetKind() in Opnd::IsEqual, and GetKind() returns m_kind.",
+          "kind": "source",
+          "line": 349,
+          "path": "sources/ChakraCore-codeql-2024/lib/Backend/Opnd.cpp"
+        },
+        {
+          "claim": "Opnd::GetKind() simply returns this->m_kind.",
+          "kind": "source",
+          "line": 143,
+          "path": "sources/ChakraCore-codeql-2024/lib/Backend/Opnd.cpp"
+        },
+        {
+          "claim": "PropertySymOpnd::New sets newOpnd->m_kind = OpndKindSym on the object allocated at line 855, so it dispatches to case OpndKindSym, never case OpndKindRegBV.",
+          "kind": "source",
+          "line": 868,
+          "path": "sources/ChakraCore-codeql-2024/lib/Backend/Opnd.cpp"
+        },
+        {
+          "claim": "m_kind is only assigned in the Opnd constructors (Opnd.h:137,151) and in per-class New functions; no external code can retag a PropertySymOpnd as OpndKindRegBV.",
+          "kind": "source",
+          "line": 332,
+          "path": "sources/ChakraCore-codeql-2024/lib/Backend/Opnd.h"
+        }
+      ]
+    },
+    {
+      "id": "chakracore-0037-route-0002",
+      "allocated_type": "ArrayRegOpnd",
+      "source_path": "lib/Backend/Opnd.cpp",
+      "source_line": 1403,
+      "path_evidence": "results/chakracore/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "ArrayRegOpnd always carries m_kind = OpndKindReg (set by RegOpnd::Initialize in its constructor chain), so the kind-switch can never route it into case OpndKindRegBV and the cast at line 350.",
+      "evidence": [
+        {
+          "claim": "The RegBVOpnd cast at line 350 executes only inside case OpndKindRegBV of a switch on this->GetKind() in Opnd::IsEqual, and GetKind() returns m_kind.",
+          "kind": "source",
+          "line": 349,
+          "path": "sources/ChakraCore-codeql-2024/lib/Backend/Opnd.cpp"
+        },
+        {
+          "claim": "ArrayRegOpnd derives from RegOpnd and its constructor copies a RegOpnd; RegOpnd::Initialize sets m_kind = OpndKindReg (line 1100), so every ArrayRegOpnd carries OpndKindReg and dispatches to case OpndKindReg.",
+          "kind": "source",
+          "line": 1100,
+          "path": "sources/ChakraCore-codeql-2024/lib/Backend/Opnd.cpp"
+        },
+        {
+          "claim": "ArrayRegOpnd asserts m_kind == OpndKindReg throughout its methods, confirming its kind never changes to OpndKindRegBV.",
+          "kind": "source",
+          "line": 1363,
+          "path": "sources/ChakraCore-codeql-2024/lib/Backend/Opnd.cpp"
+        },
+        {
+          "claim": "m_kind is only assigned in Opnd constructors and per-class New functions; no external code can retag an ArrayRegOpnd as OpndKindRegBV.",
+          "kind": "source",
+          "line": 332,
+          "path": "sources/ChakraCore-codeql-2024/lib/Backend/Opnd.h"
+        }
+      ]
+    },
+    {
+      "id": "chakracore-0037-route-0003",
+      "allocated_type": "IntConstOpnd",
+      "source_path": "lib/Backend/Opnd.cpp",
+      "source_line": 1437,
+      "path_evidence": "results/chakracore/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "IntConstOpnd carries m_kind = OpndKindIntConst for its whole lifetime, so the kind-switch dispatch can never route it into case OpndKindRegBV and the cast at line 350.",
+      "evidence": [
+        {
+          "claim": "The RegBVOpnd cast at line 350 executes only inside case OpndKindRegBV of a switch on this->GetKind() in Opnd::IsEqual, and GetKind() returns m_kind.",
+          "kind": "source",
+          "line": 349,
+          "path": "sources/ChakraCore-codeql-2024/lib/Backend/Opnd.cpp"
+        },
+        {
+          "claim": "IntConstOpnd::New sets intConstOpnd->m_kind = OpndKindIntConst on the object allocated at line 1437, so it dispatches to case OpndKindIntConst (handled in the default branch), never case OpndKindRegBV.",
+          "kind": "source",
+          "line": 1440,
+          "path": "sources/ChakraCore-codeql-2024/lib/Backend/Opnd.cpp"
+        },
+        {
+          "claim": "m_kind is only assigned in Opnd constructors and per-class New functions; no external code can retag an IntConstOpnd as OpndKindRegBV.",
+          "kind": "source",
+          "line": 332,
+          "path": "sources/ChakraCore-codeql-2024/lib/Backend/Opnd.h"
+        }
+      ]
+    },
+    {
+      "id": "chakracore-0037-route-0004",
+      "allocated_type": "DiagHelperCallOpnd",
+      "source_path": "lib/Backend/Opnd.cpp",
+      "source_line": 2030,
+      "path_evidence": "results/chakracore/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "DiagHelperCallOpnd carries m_kind = OpndKindHelperCall for its whole lifetime, so the kind-switch dispatch can never route it into case OpndKindRegBV and the cast at line 350.",
+      "evidence": [
+        {
+          "claim": "The RegBVOpnd cast at line 350 executes only inside case OpndKindRegBV of a switch on this->GetKind() in Opnd::IsEqual, and GetKind() returns m_kind.",
+          "kind": "source",
+          "line": 349,
+          "path": "sources/ChakraCore-codeql-2024/lib/Backend/Opnd.cpp"
+        },
+        {
+          "claim": "DiagHelperCallOpnd::New calls HelperCallOpnd::Init which sets this->m_kind = OpndKindHelperCall on the object allocated at line 2030, so it dispatches to case OpndKindHelperCall, never case OpndKindRegBV.",
+          "kind": "source",
+          "line": 1981,
+          "path": "sources/ChakraCore-codeql-2024/lib/Backend/Opnd.cpp"
+        },
+        {
+          "claim": "m_kind is only assigned in Opnd constructors and per-class New functions; no external code can retag a DiagHelperCallOpnd as OpndKindRegBV.",
+          "kind": "source",
+          "line": 332,
+          "path": "sources/ChakraCore-codeql-2024/lib/Backend/Opnd.h"
+        }
+      ]
+    },
+    {
+      "id": "chakracore-0037-route-0005",
+      "allocated_type": "ListOpnd",
+      "source_path": "lib/Backend/Opnd.cpp",
+      "source_line": 2344,
+      "path_evidence": "results/chakracore/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "ListOpnd carries m_kind = OpndKindList for its whole lifetime, so the kind-switch dispatch can never route it into case OpndKindRegBV and the cast at line 350.",
+      "evidence": [
+        {
+          "claim": "The RegBVOpnd cast at line 350 executes only inside case OpndKindRegBV of a switch on this->GetKind() in Opnd::IsEqual, and GetKind() returns m_kind.",
+          "kind": "source",
+          "line": 349,
+          "path": "sources/ChakraCore-codeql-2024/lib/Backend/Opnd.cpp"
+        },
+        {
+          "claim": "The ListOpnd constructor (reached from ListOpnd::New at line 2344) sets m_kind = OpndKindList, so it dispatches to case OpndKindList, never case OpndKindRegBV.",
+          "kind": "source",
+          "line": 2363,
+          "path": "sources/ChakraCore-codeql-2024/lib/Backend/Opnd.cpp"
+        },
+        {
+          "claim": "m_kind is only assigned in Opnd constructors and per-class New functions; no external code can retag a ListOpnd as OpndKindRegBV.",
+          "kind": "source",
+          "line": 332,
+          "path": "sources/ChakraCore-codeql-2024/lib/Backend/Opnd.h"
+        }
+      ]
+    }
+  ],
+  "finished": true,
+  "candidate_label": "blocked",
+  "summary": "All 5 incompatible routes (PropertySymOpnd, ArrayRegOpnd, IntConstOpnd, DiagHelperCallOpnd, ListOpnd) are blocked. The sink cast static_cast<RegBVOpnd*>(this) at lib/Backend/Opnd.cpp:350 is only reachable inside `case OpndKindRegBV:` of Opnd::IsEqual's switch on this->GetKind(), which returns the private m_kind field. Each incompatible allocation site constructs an object whose m_kind is permanently set to its own kind (OpndKindSym at Opnd.cpp:868, OpndKindReg via RegOpnd::Initialize at 1100, OpndKindIntConst at 1440, OpndKindHelperCall at 1981, OpndKindList at 2363), and m_kind is only ever assigned in Opnd constructors (Opnd.h:137,151) and per-class New functions, with no mutation path. Therefore the incompatible allocation and the invalid cast can never occur together; CodeQL's suppression is correct here. No dynamic confirmation was attempted because no source-level path to the cast exists."
+}

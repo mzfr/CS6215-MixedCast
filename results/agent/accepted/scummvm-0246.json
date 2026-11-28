@@ -1,0 +1,1379 @@
+{
+  "version": 1,
+  "candidate_id": "scummvm-0246",
+  "sink": {
+    "path": "engines/tinsel/tinlib.cpp",
+    "line": 4004,
+    "target_type": "CoroContextTag"
+  },
+  "routes": [
+    {
+      "id": "scummvm-0246-route-0001",
+      "allocated_type": "CoroContextTag",
+      "source_path": "engines/tinsel/actors.cpp",
+      "source_line": 1592,
+      "path_evidence": "results/scummvm/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "The cast at tinlib.cpp:4004 is CORO_END_CONTEXT(_ctx) = (CoroContextTag *)coroParam inside Walked(). coroParam is CoroContext& (a reference to a CoroBaseContext*). Contexts of type CoroContextTag are allocated in CORO_BEGIN_CODE only when the incoming context is null (coroutines.h:148-149) and stored back through that same coroParam reference. Walked is reachable only via CallLibraryRoutine (tinlib.cpp:6786) from Interpret (pcode.cpp:831), and Interpret is only ever entered via CORO_INVOKE_x with CORO_SUBCTX, which CORO_INVOKE_ARGS zeroes before each call (coroutines.h:218). Hence at line 4004 coroParam is null on first entry and thereafter holds only the context Walked itself allocated at tinlib.cpp:4009 (the compatible source). The allocation at actors.cpp:1592, a different function's CoroContextTag, lives either in that function's own PROCESS::state (scheduler always invokes the paired coroAddr, coroutines.cpp:228; state initialized nullptr at 529) or in its parent's _subctx slot, which is zeroed before each invocation and nulled after completion by CoroContextHolder (coroutines.h:73-80). The allocation cannot be the value of coroParam when the line-4004 cast executes; the incompatible flow is blocked by the coroutine protocol invariant.",
+      "evidence": [
+        {
+          "claim": "CORO_INVOKE_ARGS sets coroParam->_subctx = 0 immediately before every sub-coroutine invocation, so any coroutine entered through CORO_INVOKE sees a null context on first entry",
+          "kind": "source",
+          "line": 218,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.h"
+        },
+        {
+          "claim": "CORO_BEGIN_CODE allocates a new context only when the incoming context is null and writes it back through the same coroParam reference",
+          "kind": "source",
+          "line": 148,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.h"
+        },
+        {
+          "claim": "Walked is only invoked from CallLibraryRoutine at tinlib.cpp:6786; Interpret, which supplies that coroParam, is only entered via CORO_INVOKE_1/CORO_INVOKE with a zeroed CORO_SUBCTX slot at all of its call sites (tinsel.cpp:479, sched.cpp:82, actors.cpp:1500, events.cpp:609, dialogs.cpp:5848)",
+          "kind": "source",
+          "line": 6786,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/tinsel/tinlib.cpp"
+        },
+        {
+          "claim": "The scheduler pairs each PROCESS's saved state pointer with the same coroAddr that allocated it (pProc->coroAddr(pProc->state, pProc->param)) and createProcess initializes state to nullptr, so a context allocated in one coroutine function can never be passed as coroParam to a different coroutine function",
+          "kind": "source",
+          "line": 228,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.cpp"
+        }
+      ]
+    },
+    {
+      "id": "scummvm-0246-route-0002",
+      "allocated_type": "CoroContextTag",
+      "source_path": "engines/tinsel/actors.cpp",
+      "source_line": 1630,
+      "path_evidence": "results/scummvm/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Same protocol invariant as route-0001. The allocation at actors.cpp:1630 is the CoroContextTag of a different tinsel coroutine function. Any context allocated inside a coroutine function F is stored either in F's own PROCESS::state (coroutines.cpp:228/529 pair state with F's entry address) or in F's parent's _subctx slot, which CORO_INVOKE_ARGS zeroes before each invocation (coroutines.h:218) and which CoroContextHolder nulls after F completes (coroutines.h:73-80). Walked's coroParam at the tinlib.cpp:4004 cast is only ever null or Walked's own context from tinlib.cpp:4009, so this foreign allocation cannot reach the cast. Blocked.",
+      "evidence": [
+        {
+          "claim": "CORO_INVOKE_ARGS sets coroParam->_subctx = 0 immediately before every sub-coroutine invocation, so any coroutine entered through CORO_INVOKE sees a null context on first entry",
+          "kind": "source",
+          "line": 218,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.h"
+        },
+        {
+          "claim": "CORO_BEGIN_CODE allocates a new context only when the incoming context is null and writes it back through the same coroParam reference",
+          "kind": "source",
+          "line": 148,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.h"
+        },
+        {
+          "claim": "Walked is only invoked from CallLibraryRoutine at tinlib.cpp:6786; Interpret, which supplies that coroParam, is only entered via CORO_INVOKE_1/CORO_INVOKE with a zeroed CORO_SUBCTX slot at all of its call sites (tinsel.cpp:479, sched.cpp:82, actors.cpp:1500, events.cpp:609, dialogs.cpp:5848)",
+          "kind": "source",
+          "line": 6786,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/tinsel/tinlib.cpp"
+        },
+        {
+          "claim": "The scheduler pairs each PROCESS's saved state pointer with the same coroAddr that allocated it (pProc->coroAddr(pProc->state, pProc->param)) and createProcess initializes state to nullptr, so a context allocated in one coroutine function can never be passed as coroParam to a different coroutine function",
+          "kind": "source",
+          "line": 228,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.cpp"
+        }
+      ]
+    },
+    {
+      "id": "scummvm-0246-route-0003",
+      "allocated_type": "CoroContextTag",
+      "source_path": "engines/tinsel/actors.cpp",
+      "source_line": 1659,
+      "path_evidence": "results/scummvm/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Same protocol invariant as route-0001. The allocation at actors.cpp:1659 is the CoroContextTag of a different tinsel coroutine function. Any context allocated inside a coroutine function F is stored either in F's own PROCESS::state (coroutines.cpp:228/529 pair state with F's entry address) or in F's parent's _subctx slot, which CORO_INVOKE_ARGS zeroes before each invocation (coroutines.h:218) and which CoroContextHolder nulls after F completes (coroutines.h:73-80). Walked's coroParam at the tinlib.cpp:4004 cast is only ever null or Walked's own context from tinlib.cpp:4009, so this foreign allocation cannot reach the cast. Blocked.",
+      "evidence": [
+        {
+          "claim": "CORO_INVOKE_ARGS sets coroParam->_subctx = 0 immediately before every sub-coroutine invocation, so any coroutine entered through CORO_INVOKE sees a null context on first entry",
+          "kind": "source",
+          "line": 218,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.h"
+        },
+        {
+          "claim": "CORO_BEGIN_CODE allocates a new context only when the incoming context is null and writes it back through the same coroParam reference",
+          "kind": "source",
+          "line": 148,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.h"
+        },
+        {
+          "claim": "Walked is only invoked from CallLibraryRoutine at tinlib.cpp:6786; Interpret, which supplies that coroParam, is only entered via CORO_INVOKE_1/CORO_INVOKE with a zeroed CORO_SUBCTX slot at all of its call sites (tinsel.cpp:479, sched.cpp:82, actors.cpp:1500, events.cpp:609, dialogs.cpp:5848)",
+          "kind": "source",
+          "line": 6786,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/tinsel/tinlib.cpp"
+        },
+        {
+          "claim": "The scheduler pairs each PROCESS's saved state pointer with the same coroAddr that allocated it (pProc->coroAddr(pProc->state, pProc->param)) and createProcess initializes state to nullptr, so a context allocated in one coroutine function can never be passed as coroParam to a different coroutine function",
+          "kind": "source",
+          "line": 228,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.cpp"
+        }
+      ]
+    },
+    {
+      "id": "scummvm-0246-route-0004",
+      "allocated_type": "CoroContextTag",
+      "source_path": "engines/tinsel/bg.cpp",
+      "source_line": 178,
+      "path_evidence": "results/scummvm/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Same protocol invariant as route-0001. The allocation at bg.cpp:178 is the CoroContextTag of a different tinsel coroutine function. Any context allocated inside a coroutine function F is stored either in F's own PROCESS::state (coroutines.cpp:228/529 pair state with F's entry address) or in F's parent's _subctx slot, which CORO_INVOKE_ARGS zeroes before each invocation (coroutines.h:218) and which CoroContextHolder nulls after F completes (coroutines.h:73-80). Walked's coroParam at the tinlib.cpp:4004 cast is only ever null or Walked's own context from tinlib.cpp:4009, so this foreign allocation cannot reach the cast. Blocked.",
+      "evidence": [
+        {
+          "claim": "CORO_INVOKE_ARGS sets coroParam->_subctx = 0 immediately before every sub-coroutine invocation, so any coroutine entered through CORO_INVOKE sees a null context on first entry",
+          "kind": "source",
+          "line": 218,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.h"
+        },
+        {
+          "claim": "CORO_BEGIN_CODE allocates a new context only when the incoming context is null and writes it back through the same coroParam reference",
+          "kind": "source",
+          "line": 148,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.h"
+        },
+        {
+          "claim": "Walked is only invoked from CallLibraryRoutine at tinlib.cpp:6786; Interpret, which supplies that coroParam, is only entered via CORO_INVOKE_1/CORO_INVOKE with a zeroed CORO_SUBCTX slot at all of its call sites (tinsel.cpp:479, sched.cpp:82, actors.cpp:1500, events.cpp:609, dialogs.cpp:5848)",
+          "kind": "source",
+          "line": 6786,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/tinsel/tinlib.cpp"
+        },
+        {
+          "claim": "The scheduler pairs each PROCESS's saved state pointer with the same coroAddr that allocated it (pProc->coroAddr(pProc->state, pProc->param)) and createProcess initializes state to nullptr, so a context allocated in one coroutine function can never be passed as coroParam to a different coroutine function",
+          "kind": "source",
+          "line": 228,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.cpp"
+        }
+      ]
+    },
+    {
+      "id": "scummvm-0246-route-0005",
+      "allocated_type": "CoroContextTag",
+      "source_path": "engines/tinsel/dialogs.cpp",
+      "source_line": 5892,
+      "path_evidence": "results/scummvm/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Same protocol invariant as route-0001. The allocation at dialogs.cpp:5892 is the CoroContextTag of a different tinsel coroutine function. Any context allocated inside a coroutine function F is stored either in F's own PROCESS::state (coroutines.cpp:228/529 pair state with F's entry address) or in F's parent's _subctx slot, which CORO_INVOKE_ARGS zeroes before each invocation (coroutines.h:218) and which CoroContextHolder nulls after F completes (coroutines.h:73-80). Walked's coroParam at the tinlib.cpp:4004 cast is only ever null or Walked's own context from tinlib.cpp:4009, so this foreign allocation cannot reach the cast. Blocked.",
+      "evidence": [
+        {
+          "claim": "CORO_INVOKE_ARGS sets coroParam->_subctx = 0 immediately before every sub-coroutine invocation, so any coroutine entered through CORO_INVOKE sees a null context on first entry",
+          "kind": "source",
+          "line": 218,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.h"
+        },
+        {
+          "claim": "CORO_BEGIN_CODE allocates a new context only when the incoming context is null and writes it back through the same coroParam reference",
+          "kind": "source",
+          "line": 148,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.h"
+        },
+        {
+          "claim": "Walked is only invoked from CallLibraryRoutine at tinlib.cpp:6786; Interpret, which supplies that coroParam, is only entered via CORO_INVOKE_1/CORO_INVOKE with a zeroed CORO_SUBCTX slot at all of its call sites (tinsel.cpp:479, sched.cpp:82, actors.cpp:1500, events.cpp:609, dialogs.cpp:5848)",
+          "kind": "source",
+          "line": 6786,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/tinsel/tinlib.cpp"
+        },
+        {
+          "claim": "The scheduler pairs each PROCESS's saved state pointer with the same coroAddr that allocated it (pProc->coroAddr(pProc->state, pProc->param)) and createProcess initializes state to nullptr, so a context allocated in one coroutine function can never be passed as coroParam to a different coroutine function",
+          "kind": "source",
+          "line": 228,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.cpp"
+        }
+      ]
+    },
+    {
+      "id": "scummvm-0246-route-0006",
+      "allocated_type": "CoroContextTag",
+      "source_path": "engines/tinsel/events.cpp",
+      "source_line": 664,
+      "path_evidence": "results/scummvm/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Same protocol invariant as route-0001. The allocation at events.cpp:664 is the CoroContextTag of a different tinsel coroutine function. Any context allocated inside a coroutine function F is stored either in F's own PROCESS::state (coroutines.cpp:228/529 pair state with F's entry address) or in F's parent's _subctx slot, which CORO_INVOKE_ARGS zeroes before each invocation (coroutines.h:218) and which CoroContextHolder nulls after F completes (coroutines.h:73-80). Walked's coroParam at the tinlib.cpp:4004 cast is only ever null or Walked's own context from tinlib.cpp:4009, so this foreign allocation cannot reach the cast. Blocked.",
+      "evidence": [
+        {
+          "claim": "CORO_INVOKE_ARGS sets coroParam->_subctx = 0 immediately before every sub-coroutine invocation, so any coroutine entered through CORO_INVOKE sees a null context on first entry",
+          "kind": "source",
+          "line": 218,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.h"
+        },
+        {
+          "claim": "CORO_BEGIN_CODE allocates a new context only when the incoming context is null and writes it back through the same coroParam reference",
+          "kind": "source",
+          "line": 148,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.h"
+        },
+        {
+          "claim": "Walked is only invoked from CallLibraryRoutine at tinlib.cpp:6786; Interpret, which supplies that coroParam, is only entered via CORO_INVOKE_1/CORO_INVOKE with a zeroed CORO_SUBCTX slot at all of its call sites (tinsel.cpp:479, sched.cpp:82, actors.cpp:1500, events.cpp:609, dialogs.cpp:5848)",
+          "kind": "source",
+          "line": 6786,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/tinsel/tinlib.cpp"
+        },
+        {
+          "claim": "The scheduler pairs each PROCESS's saved state pointer with the same coroAddr that allocated it (pProc->coroAddr(pProc->state, pProc->param)) and createProcess initializes state to nullptr, so a context allocated in one coroutine function can never be passed as coroParam to a different coroutine function",
+          "kind": "source",
+          "line": 228,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.cpp"
+        }
+      ]
+    },
+    {
+      "id": "scummvm-0246-route-0007",
+      "allocated_type": "CoroContextTag",
+      "source_path": "engines/tinsel/polygons.cpp",
+      "source_line": 2278,
+      "path_evidence": "results/scummvm/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Same protocol invariant as route-0001. The allocation at polygons.cpp:2278 (EnableTag) is the CoroContextTag of a different tinsel coroutine function. Any context allocated inside a coroutine function F is stored either in F's own PROCESS::state (coroutines.cpp:228/529 pair state with F's entry address) or in F's parent's _subctx slot, which CORO_INVOKE_ARGS zeroes before each invocation (coroutines.h:218) and which CoroContextHolder nulls after F completes (coroutines.h:73-80). Walked's coroParam at the tinlib.cpp:4004 cast is only ever null or Walked's own context from tinlib.cpp:4009, so this foreign allocation cannot reach the cast. Blocked.",
+      "evidence": [
+        {
+          "claim": "CORO_INVOKE_ARGS sets coroParam->_subctx = 0 immediately before every sub-coroutine invocation, so any coroutine entered through CORO_INVOKE sees a null context on first entry",
+          "kind": "source",
+          "line": 218,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.h"
+        },
+        {
+          "claim": "CORO_BEGIN_CODE allocates a new context only when the incoming context is null and writes it back through the same coroParam reference",
+          "kind": "source",
+          "line": 148,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.h"
+        },
+        {
+          "claim": "Walked is only invoked from CallLibraryRoutine at tinlib.cpp:6786; Interpret, which supplies that coroParam, is only entered via CORO_INVOKE_1/CORO_INVOKE with a zeroed CORO_SUBCTX slot at all of its call sites (tinsel.cpp:479, sched.cpp:82, actors.cpp:1500, events.cpp:609, dialogs.cpp:5848)",
+          "kind": "source",
+          "line": 6786,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/tinsel/tinlib.cpp"
+        },
+        {
+          "claim": "The scheduler pairs each PROCESS's saved state pointer with the same coroAddr that allocated it (pProc->coroAddr(pProc->state, pProc->param)) and createProcess initializes state to nullptr, so a context allocated in one coroutine function can never be passed as coroParam to a different coroutine function",
+          "kind": "source",
+          "line": 228,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.cpp"
+        }
+      ]
+    },
+    {
+      "id": "scummvm-0246-route-0008",
+      "allocated_type": "CoroContextTag",
+      "source_path": "engines/tinsel/polygons.cpp",
+      "source_line": 2397,
+      "path_evidence": "results/scummvm/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Same protocol invariant as route-0001. The allocation at polygons.cpp:2397 (DisableTag) is the CoroContextTag of a different tinsel coroutine function. Any context allocated inside a coroutine function F is stored either in F's own PROCESS::state (coroutines.cpp:228/529 pair state with F's entry address) or in F's parent's _subctx slot, which CORO_INVOKE_ARGS zeroes before each invocation (coroutines.h:218) and which CoroContextHolder nulls after F completes (coroutines.h:73-80). Walked's coroParam at the tinlib.cpp:4004 cast is only ever null or Walked's own context from tinlib.cpp:4009, so this foreign allocation cannot reach the cast. Blocked.",
+      "evidence": [
+        {
+          "claim": "CORO_INVOKE_ARGS sets coroParam->_subctx = 0 immediately before every sub-coroutine invocation, so any coroutine entered through CORO_INVOKE sees a null context on first entry",
+          "kind": "source",
+          "line": 218,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.h"
+        },
+        {
+          "claim": "CORO_BEGIN_CODE allocates a new context only when the incoming context is null and writes it back through the same coroParam reference",
+          "kind": "source",
+          "line": 148,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.h"
+        },
+        {
+          "claim": "Walked is only invoked from CallLibraryRoutine at tinlib.cpp:6786; Interpret, which supplies that coroParam, is only entered via CORO_INVOKE_1/CORO_INVOKE with a zeroed CORO_SUBCTX slot at all of its call sites (tinsel.cpp:479, sched.cpp:82, actors.cpp:1500, events.cpp:609, dialogs.cpp:5848)",
+          "kind": "source",
+          "line": 6786,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/tinsel/tinlib.cpp"
+        },
+        {
+          "claim": "The scheduler pairs each PROCESS's saved state pointer with the same coroAddr that allocated it (pProc->coroAddr(pProc->state, pProc->param)) and createProcess initializes state to nullptr, so a context allocated in one coroutine function can never be passed as coroParam to a different coroutine function",
+          "kind": "source",
+          "line": 228,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.cpp"
+        }
+      ]
+    },
+    {
+      "id": "scummvm-0246-route-0009",
+      "allocated_type": "CoroContextTag",
+      "source_path": "engines/tinsel/sched.cpp",
+      "source_line": 149,
+      "path_evidence": "results/scummvm/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Same protocol invariant as route-0001. The allocation at sched.cpp:149 is the CoroContextTag of a different tinsel coroutine function. Any context allocated inside a coroutine function F is stored either in F's own PROCESS::state (coroutines.cpp:228/529 pair state with F's entry address) or in F's parent's _subctx slot, which CORO_INVOKE_ARGS zeroes before each invocation (coroutines.h:218) and which CoroContextHolder nulls after F completes (coroutines.h:73-80). Walked's coroParam at the tinlib.cpp:4004 cast is only ever null or Walked's own context from tinlib.cpp:4009, so this foreign allocation cannot reach the cast. Blocked.",
+      "evidence": [
+        {
+          "claim": "CORO_INVOKE_ARGS sets coroParam->_subctx = 0 immediately before every sub-coroutine invocation, so any coroutine entered through CORO_INVOKE sees a null context on first entry",
+          "kind": "source",
+          "line": 218,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.h"
+        },
+        {
+          "claim": "CORO_BEGIN_CODE allocates a new context only when the incoming context is null and writes it back through the same coroParam reference",
+          "kind": "source",
+          "line": 148,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.h"
+        },
+        {
+          "claim": "Walked is only invoked from CallLibraryRoutine at tinlib.cpp:6786; Interpret, which supplies that coroParam, is only entered via CORO_INVOKE_1/CORO_INVOKE with a zeroed CORO_SUBCTX slot at all of its call sites (tinsel.cpp:479, sched.cpp:82, actors.cpp:1500, events.cpp:609, dialogs.cpp:5848)",
+          "kind": "source",
+          "line": 6786,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/tinsel/tinlib.cpp"
+        },
+        {
+          "claim": "The scheduler pairs each PROCESS's saved state pointer with the same coroAddr that allocated it (pProc->coroAddr(pProc->state, pProc->param)) and createProcess initializes state to nullptr, so a context allocated in one coroutine function can never be passed as coroParam to a different coroutine function",
+          "kind": "source",
+          "line": 228,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.cpp"
+        }
+      ]
+    },
+    {
+      "id": "scummvm-0246-route-0010",
+      "allocated_type": "CoroContextTag",
+      "source_path": "engines/tinsel/sched.cpp",
+      "source_line": 252,
+      "path_evidence": "results/scummvm/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Same protocol invariant as route-0001. The allocation at sched.cpp:252 is the CoroContextTag of a different tinsel coroutine function. Any context allocated inside a coroutine function F is stored either in F's own PROCESS::state (coroutines.cpp:228/529 pair state with F's entry address) or in F's parent's _subctx slot, which CORO_INVOKE_ARGS zeroes before each invocation (coroutines.h:218) and which CoroContextHolder nulls after F completes (coroutines.h:73-80). Walked's coroParam at the tinlib.cpp:4004 cast is only ever null or Walked's own context from tinlib.cpp:4009, so this foreign allocation cannot reach the cast. Blocked.",
+      "evidence": [
+        {
+          "claim": "CORO_INVOKE_ARGS sets coroParam->_subctx = 0 immediately before every sub-coroutine invocation, so any coroutine entered through CORO_INVOKE sees a null context on first entry",
+          "kind": "source",
+          "line": 218,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.h"
+        },
+        {
+          "claim": "CORO_BEGIN_CODE allocates a new context only when the incoming context is null and writes it back through the same coroParam reference",
+          "kind": "source",
+          "line": 148,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.h"
+        },
+        {
+          "claim": "Walked is only invoked from CallLibraryRoutine at tinlib.cpp:6786; Interpret, which supplies that coroParam, is only entered via CORO_INVOKE_1/CORO_INVOKE with a zeroed CORO_SUBCTX slot at all of its call sites (tinsel.cpp:479, sched.cpp:82, actors.cpp:1500, events.cpp:609, dialogs.cpp:5848)",
+          "kind": "source",
+          "line": 6786,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/tinsel/tinlib.cpp"
+        },
+        {
+          "claim": "The scheduler pairs each PROCESS's saved state pointer with the same coroAddr that allocated it (pProc->coroAddr(pProc->state, pProc->param)) and createProcess initializes state to nullptr, so a context allocated in one coroutine function can never be passed as coroParam to a different coroutine function",
+          "kind": "source",
+          "line": 228,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.cpp"
+        }
+      ]
+    },
+    {
+      "id": "scummvm-0246-route-0011",
+      "allocated_type": "CoroContextTag",
+      "source_path": "engines/tinsel/tinlib.cpp",
+      "source_line": 386,
+      "path_evidence": "results/scummvm/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Same protocol invariant as route-0001. The allocation at tinlib.cpp:386 (KillSelf) is the CoroContextTag of a different tinsel coroutine function. Any context allocated inside a coroutine function F is stored either in F's own PROCESS::state (coroutines.cpp:228/529 pair state with F's entry address) or in F's parent's _subctx slot, which CORO_INVOKE_ARGS zeroes before each invocation (coroutines.h:218) and which CoroContextHolder nulls after F completes (coroutines.h:73-80). Walked's coroParam at the tinlib.cpp:4004 cast is only ever null or Walked's own context from tinlib.cpp:4009, so this foreign allocation cannot reach the cast. Blocked.",
+      "evidence": [
+        {
+          "claim": "CORO_INVOKE_ARGS sets coroParam->_subctx = 0 immediately before every sub-coroutine invocation, so any coroutine entered through CORO_INVOKE sees a null context on first entry",
+          "kind": "source",
+          "line": 218,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.h"
+        },
+        {
+          "claim": "CORO_BEGIN_CODE allocates a new context only when the incoming context is null and writes it back through the same coroParam reference",
+          "kind": "source",
+          "line": 148,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.h"
+        },
+        {
+          "claim": "Walked is only invoked from CallLibraryRoutine at tinlib.cpp:6786; Interpret, which supplies that coroParam, is only entered via CORO_INVOKE_1/CORO_INVOKE with a zeroed CORO_SUBCTX slot at all of its call sites (tinsel.cpp:479, sched.cpp:82, actors.cpp:1500, events.cpp:609, dialogs.cpp:5848)",
+          "kind": "source",
+          "line": 6786,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/tinsel/tinlib.cpp"
+        },
+        {
+          "claim": "The scheduler pairs each PROCESS's saved state pointer with the same coroAddr that allocated it (pProc->coroAddr(pProc->state, pProc->param)) and createProcess initializes state to nullptr, so a context allocated in one coroutine function can never be passed as coroParam to a different coroutine function",
+          "kind": "source",
+          "line": 228,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.cpp"
+        }
+      ]
+    },
+    {
+      "id": "scummvm-0246-route-0012",
+      "allocated_type": "CoroContextTag",
+      "source_path": "engines/tinsel/tinlib.cpp",
+      "source_line": 499,
+      "path_evidence": "results/scummvm/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Same protocol invariant as route-0001. The allocation at tinlib.cpp:499 (FinishWaiting) is the CoroContextTag of a different tinsel coroutine function. Any context allocated inside a coroutine function F is stored either in F's own PROCESS::state (coroutines.cpp:228/529 pair state with F's entry address) or in F's parent's _subctx slot, which CORO_INVOKE_ARGS zeroes before each invocation (coroutines.h:218) and which CoroContextHolder nulls after F completes (coroutines.h:73-80). Walked's coroParam at the tinlib.cpp:4004 cast is only ever null or Walked's own context from tinlib.cpp:4009, so this foreign allocation cannot reach the cast. Blocked.",
+      "evidence": [
+        {
+          "claim": "CORO_INVOKE_ARGS sets coroParam->_subctx = 0 immediately before every sub-coroutine invocation, so any coroutine entered through CORO_INVOKE sees a null context on first entry",
+          "kind": "source",
+          "line": 218,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.h"
+        },
+        {
+          "claim": "CORO_BEGIN_CODE allocates a new context only when the incoming context is null and writes it back through the same coroParam reference",
+          "kind": "source",
+          "line": 148,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.h"
+        },
+        {
+          "claim": "Walked is only invoked from CallLibraryRoutine at tinlib.cpp:6786; Interpret, which supplies that coroParam, is only entered via CORO_INVOKE_1/CORO_INVOKE with a zeroed CORO_SUBCTX slot at all of its call sites (tinsel.cpp:479, sched.cpp:82, actors.cpp:1500, events.cpp:609, dialogs.cpp:5848)",
+          "kind": "source",
+          "line": 6786,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/tinsel/tinlib.cpp"
+        },
+        {
+          "claim": "The scheduler pairs each PROCESS's saved state pointer with the same coroAddr that allocated it (pProc->coroAddr(pProc->state, pProc->param)) and createProcess initializes state to nullptr, so a context allocated in one coroutine function can never be passed as coroParam to a different coroutine function",
+          "kind": "source",
+          "line": 228,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.cpp"
+        }
+      ]
+    },
+    {
+      "id": "scummvm-0246-route-0013",
+      "allocated_type": "CoroContextTag",
+      "source_path": "engines/tinsel/tinlib.cpp",
+      "source_line": 684,
+      "path_evidence": "results/scummvm/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Same protocol invariant as route-0001. The allocation at tinlib.cpp:684 is the CoroContextTag of a different tinsel coroutine function. Any context allocated inside a coroutine function F is stored either in F's own PROCESS::state (coroutines.cpp:228/529 pair state with F's entry address) or in F's parent's _subctx slot, which CORO_INVOKE_ARGS zeroes before each invocation (coroutines.h:218) and which CoroContextHolder nulls after F completes (coroutines.h:73-80). Walked's coroParam at the tinlib.cpp:4004 cast is only ever null or Walked's own context from tinlib.cpp:4009, so this foreign allocation cannot reach the cast. Blocked.",
+      "evidence": [
+        {
+          "claim": "CORO_INVOKE_ARGS sets coroParam->_subctx = 0 immediately before every sub-coroutine invocation, so any coroutine entered through CORO_INVOKE sees a null context on first entry",
+          "kind": "source",
+          "line": 218,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.h"
+        },
+        {
+          "claim": "CORO_BEGIN_CODE allocates a new context only when the incoming context is null and writes it back through the same coroParam reference",
+          "kind": "source",
+          "line": 148,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.h"
+        },
+        {
+          "claim": "Walked is only invoked from CallLibraryRoutine at tinlib.cpp:6786; Interpret, which supplies that coroParam, is only entered via CORO_INVOKE_1/CORO_INVOKE with a zeroed CORO_SUBCTX slot at all of its call sites (tinsel.cpp:479, sched.cpp:82, actors.cpp:1500, events.cpp:609, dialogs.cpp:5848)",
+          "kind": "source",
+          "line": 6786,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/tinsel/tinlib.cpp"
+        },
+        {
+          "claim": "The scheduler pairs each PROCESS's saved state pointer with the same coroAddr that allocated it (pProc->coroAddr(pProc->state, pProc->param)) and createProcess initializes state to nullptr, so a context allocated in one coroutine function can never be passed as coroParam to a different coroutine function",
+          "kind": "source",
+          "line": 228,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.cpp"
+        }
+      ]
+    },
+    {
+      "id": "scummvm-0246-route-0014",
+      "allocated_type": "CoroContextTag",
+      "source_path": "engines/tinsel/tinlib.cpp",
+      "source_line": 834,
+      "path_evidence": "results/scummvm/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Same protocol invariant as route-0001. The allocation at tinlib.cpp:834 is the CoroContextTag of a different tinsel coroutine function. Any context allocated inside a coroutine function F is stored either in F's own PROCESS::state (coroutines.cpp:228/529 pair state with F's entry address) or in F's parent's _subctx slot, which CORO_INVOKE_ARGS zeroes before each invocation (coroutines.h:218) and which CoroContextHolder nulls after F completes (coroutines.h:73-80). Walked's coroParam at the tinlib.cpp:4004 cast is only ever null or Walked's own context from tinlib.cpp:4009, so this foreign allocation cannot reach the cast. Blocked.",
+      "evidence": [
+        {
+          "claim": "CORO_INVOKE_ARGS sets coroParam->_subctx = 0 immediately before every sub-coroutine invocation, so any coroutine entered through CORO_INVOKE sees a null context on first entry",
+          "kind": "source",
+          "line": 218,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.h"
+        },
+        {
+          "claim": "CORO_BEGIN_CODE allocates a new context only when the incoming context is null and writes it back through the same coroParam reference",
+          "kind": "source",
+          "line": 148,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.h"
+        },
+        {
+          "claim": "Walked is only invoked from CallLibraryRoutine at tinlib.cpp:6786; Interpret, which supplies that coroParam, is only entered via CORO_INVOKE_1/CORO_INVOKE with a zeroed CORO_SUBCTX slot at all of its call sites (tinsel.cpp:479, sched.cpp:82, actors.cpp:1500, events.cpp:609, dialogs.cpp:5848)",
+          "kind": "source",
+          "line": 6786,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/tinsel/tinlib.cpp"
+        },
+        {
+          "claim": "The scheduler pairs each PROCESS's saved state pointer with the same coroAddr that allocated it (pProc->coroAddr(pProc->state, pProc->param)) and createProcess initializes state to nullptr, so a context allocated in one coroutine function can never be passed as coroParam to a different coroutine function",
+          "kind": "source",
+          "line": 228,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.cpp"
+        }
+      ]
+    },
+    {
+      "id": "scummvm-0246-route-0015",
+      "allocated_type": "CoroContextTag",
+      "source_path": "engines/tinsel/tinlib.cpp",
+      "source_line": 1184,
+      "path_evidence": "results/scummvm/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Same protocol invariant as route-0001. The allocation at tinlib.cpp:1184 is the CoroContextTag of a different tinsel coroutine function. Any context allocated inside a coroutine function F is stored either in F's own PROCESS::state (coroutines.cpp:228/529 pair state with F's entry address) or in F's parent's _subctx slot, which CORO_INVOKE_ARGS zeroes before each invocation (coroutines.h:218) and which CoroContextHolder nulls after F completes (coroutines.h:73-80). Walked's coroParam at the tinlib.cpp:4004 cast is only ever null or Walked's own context from tinlib.cpp:4009, so this foreign allocation cannot reach the cast. Blocked.",
+      "evidence": [
+        {
+          "claim": "CORO_INVOKE_ARGS sets coroParam->_subctx = 0 immediately before every sub-coroutine invocation, so any coroutine entered through CORO_INVOKE sees a null context on first entry",
+          "kind": "source",
+          "line": 218,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.h"
+        },
+        {
+          "claim": "CORO_BEGIN_CODE allocates a new context only when the incoming context is null and writes it back through the same coroParam reference",
+          "kind": "source",
+          "line": 148,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.h"
+        },
+        {
+          "claim": "Walked is only invoked from CallLibraryRoutine at tinlib.cpp:6786; Interpret, which supplies that coroParam, is only entered via CORO_INVOKE_1/CORO_INVOKE with a zeroed CORO_SUBCTX slot at all of its call sites (tinsel.cpp:479, sched.cpp:82, actors.cpp:1500, events.cpp:609, dialogs.cpp:5848)",
+          "kind": "source",
+          "line": 6786,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/tinsel/tinlib.cpp"
+        },
+        {
+          "claim": "The scheduler pairs each PROCESS's saved state pointer with the same coroAddr that allocated it (pProc->coroAddr(pProc->state, pProc->param)) and createProcess initializes state to nullptr, so a context allocated in one coroutine function can never be passed as coroParam to a different coroutine function",
+          "kind": "source",
+          "line": 228,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.cpp"
+        }
+      ]
+    },
+    {
+      "id": "scummvm-0246-route-0016",
+      "allocated_type": "CoroContextTag",
+      "source_path": "engines/tinsel/tinlib.cpp",
+      "source_line": 1462,
+      "path_evidence": "results/scummvm/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Same protocol invariant as route-0001. The allocation at tinlib.cpp:1462 is the CoroContextTag of a different tinsel coroutine function. Any context allocated inside a coroutine function F is stored either in F's own PROCESS::state (coroutines.cpp:228/529 pair state with F's entry address) or in F's parent's _subctx slot, which CORO_INVOKE_ARGS zeroes before each invocation (coroutines.h:218) and which CoroContextHolder nulls after F completes (coroutines.h:73-80). Walked's coroParam at the tinlib.cpp:4004 cast is only ever null or Walked's own context from tinlib.cpp:4009, so this foreign allocation cannot reach the cast. Blocked.",
+      "evidence": [
+        {
+          "claim": "CORO_INVOKE_ARGS sets coroParam->_subctx = 0 immediately before every sub-coroutine invocation, so any coroutine entered through CORO_INVOKE sees a null context on first entry",
+          "kind": "source",
+          "line": 218,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.h"
+        },
+        {
+          "claim": "CORO_BEGIN_CODE allocates a new context only when the incoming context is null and writes it back through the same coroParam reference",
+          "kind": "source",
+          "line": 148,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.h"
+        },
+        {
+          "claim": "Walked is only invoked from CallLibraryRoutine at tinlib.cpp:6786; Interpret, which supplies that coroParam, is only entered via CORO_INVOKE_1/CORO_INVOKE with a zeroed CORO_SUBCTX slot at all of its call sites (tinsel.cpp:479, sched.cpp:82, actors.cpp:1500, events.cpp:609, dialogs.cpp:5848)",
+          "kind": "source",
+          "line": 6786,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/tinsel/tinlib.cpp"
+        },
+        {
+          "claim": "The scheduler pairs each PROCESS's saved state pointer with the same coroAddr that allocated it (pProc->coroAddr(pProc->state, pProc->param)) and createProcess initializes state to nullptr, so a context allocated in one coroutine function can never be passed as coroParam to a different coroutine function",
+          "kind": "source",
+          "line": 228,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.cpp"
+        }
+      ]
+    },
+    {
+      "id": "scummvm-0246-route-0017",
+      "allocated_type": "CoroContextTag",
+      "source_path": "engines/tinsel/tinlib.cpp",
+      "source_line": 1549,
+      "path_evidence": "results/scummvm/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Same protocol invariant as route-0001. The allocation at tinlib.cpp:1549 is the CoroContextTag of a different tinsel coroutine function. Any context allocated inside a coroutine function F is stored either in F's own PROCESS::state (coroutines.cpp:228/529 pair state with F's entry address) or in F's parent's _subctx slot, which CORO_INVOKE_ARGS zeroes before each invocation (coroutines.h:218) and which CoroContextHolder nulls after F completes (coroutines.h:73-80). Walked's coroParam at the tinlib.cpp:4004 cast is only ever null or Walked's own context from tinlib.cpp:4009, so this foreign allocation cannot reach the cast. Blocked.",
+      "evidence": [
+        {
+          "claim": "CORO_INVOKE_ARGS sets coroParam->_subctx = 0 immediately before every sub-coroutine invocation, so any coroutine entered through CORO_INVOKE sees a null context on first entry",
+          "kind": "source",
+          "line": 218,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.h"
+        },
+        {
+          "claim": "CORO_BEGIN_CODE allocates a new context only when the incoming context is null and writes it back through the same coroParam reference",
+          "kind": "source",
+          "line": 148,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.h"
+        },
+        {
+          "claim": "Walked is only invoked from CallLibraryRoutine at tinlib.cpp:6786; Interpret, which supplies that coroParam, is only entered via CORO_INVOKE_1/CORO_INVOKE with a zeroed CORO_SUBCTX slot at all of its call sites (tinsel.cpp:479, sched.cpp:82, actors.cpp:1500, events.cpp:609, dialogs.cpp:5848)",
+          "kind": "source",
+          "line": 6786,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/tinsel/tinlib.cpp"
+        },
+        {
+          "claim": "The scheduler pairs each PROCESS's saved state pointer with the same coroAddr that allocated it (pProc->coroAddr(pProc->state, pProc->param)) and createProcess initializes state to nullptr, so a context allocated in one coroutine function can never be passed as coroParam to a different coroutine function",
+          "kind": "source",
+          "line": 228,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.cpp"
+        }
+      ]
+    },
+    {
+      "id": "scummvm-0246-route-0018",
+      "allocated_type": "CoroContextTag",
+      "source_path": "engines/tinsel/tinlib.cpp",
+      "source_line": 1591,
+      "path_evidence": "results/scummvm/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Same protocol invariant as route-0001. The allocation at tinlib.cpp:1591 is the CoroContextTag of a different tinsel coroutine function. Any context allocated inside a coroutine function F is stored either in F's own PROCESS::state (coroutines.cpp:228/529 pair state with F's entry address) or in F's parent's _subctx slot, which CORO_INVOKE_ARGS zeroes before each invocation (coroutines.h:218) and which CoroContextHolder nulls after F completes (coroutines.h:73-80). Walked's coroParam at the tinlib.cpp:4004 cast is only ever null or Walked's own context from tinlib.cpp:4009, so this foreign allocation cannot reach the cast. Blocked.",
+      "evidence": [
+        {
+          "claim": "CORO_INVOKE_ARGS sets coroParam->_subctx = 0 immediately before every sub-coroutine invocation, so any coroutine entered through CORO_INVOKE sees a null context on first entry",
+          "kind": "source",
+          "line": 218,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.h"
+        },
+        {
+          "claim": "CORO_BEGIN_CODE allocates a new context only when the incoming context is null and writes it back through the same coroParam reference",
+          "kind": "source",
+          "line": 148,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.h"
+        },
+        {
+          "claim": "Walked is only invoked from CallLibraryRoutine at tinlib.cpp:6786; Interpret, which supplies that coroParam, is only entered via CORO_INVOKE_1/CORO_INVOKE with a zeroed CORO_SUBCTX slot at all of its call sites (tinsel.cpp:479, sched.cpp:82, actors.cpp:1500, events.cpp:609, dialogs.cpp:5848)",
+          "kind": "source",
+          "line": 6786,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/tinsel/tinlib.cpp"
+        },
+        {
+          "claim": "The scheduler pairs each PROCESS's saved state pointer with the same coroAddr that allocated it (pProc->coroAddr(pProc->state, pProc->param)) and createProcess initializes state to nullptr, so a context allocated in one coroutine function can never be passed as coroParam to a different coroutine function",
+          "kind": "source",
+          "line": 228,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.cpp"
+        }
+      ]
+    },
+    {
+      "id": "scummvm-0246-route-0019",
+      "allocated_type": "CoroContextTag",
+      "source_path": "engines/tinsel/tinlib.cpp",
+      "source_line": 1658,
+      "path_evidence": "results/scummvm/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Same protocol invariant as route-0001. The allocation at tinlib.cpp:1658 is the CoroContextTag of a different tinsel coroutine function. Any context allocated inside a coroutine function F is stored either in F's own PROCESS::state (coroutines.cpp:228/529 pair state with F's entry address) or in F's parent's _subctx slot, which CORO_INVOKE_ARGS zeroes before each invocation (coroutines.h:218) and which CoroContextHolder nulls after F completes (coroutines.h:73-80). Walked's coroParam at the tinlib.cpp:4004 cast is only ever null or Walked's own context from tinlib.cpp:4009, so this foreign allocation cannot reach the cast. Blocked.",
+      "evidence": [
+        {
+          "claim": "CORO_INVOKE_ARGS sets coroParam->_subctx = 0 immediately before every sub-coroutine invocation, so any coroutine entered through CORO_INVOKE sees a null context on first entry",
+          "kind": "source",
+          "line": 218,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.h"
+        },
+        {
+          "claim": "CORO_BEGIN_CODE allocates a new context only when the incoming context is null and writes it back through the same coroParam reference",
+          "kind": "source",
+          "line": 148,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.h"
+        },
+        {
+          "claim": "Walked is only invoked from CallLibraryRoutine at tinlib.cpp:6786; Interpret, which supplies that coroParam, is only entered via CORO_INVOKE_1/CORO_INVOKE with a zeroed CORO_SUBCTX slot at all of its call sites (tinsel.cpp:479, sched.cpp:82, actors.cpp:1500, events.cpp:609, dialogs.cpp:5848)",
+          "kind": "source",
+          "line": 6786,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/tinsel/tinlib.cpp"
+        },
+        {
+          "claim": "The scheduler pairs each PROCESS's saved state pointer with the same coroAddr that allocated it (pProc->coroAddr(pProc->state, pProc->param)) and createProcess initializes state to nullptr, so a context allocated in one coroutine function can never be passed as coroParam to a different coroutine function",
+          "kind": "source",
+          "line": 228,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.cpp"
+        }
+      ]
+    },
+    {
+      "id": "scummvm-0246-route-0020",
+      "allocated_type": "CoroContextTag",
+      "source_path": "engines/tinsel/tinlib.cpp",
+      "source_line": 1688,
+      "path_evidence": "results/scummvm/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Same protocol invariant as route-0001. The allocation at tinlib.cpp:1688 is the CoroContextTag of a different tinsel coroutine function. Any context allocated inside a coroutine function F is stored either in F's own PROCESS::state (coroutines.cpp:228/529 pair state with F's entry address) or in F's parent's _subctx slot, which CORO_INVOKE_ARGS zeroes before each invocation (coroutines.h:218) and which CoroContextHolder nulls after F completes (coroutines.h:73-80). Walked's coroParam at the tinlib.cpp:4004 cast is only ever null or Walked's own context from tinlib.cpp:4009, so this foreign allocation cannot reach the cast. Blocked.",
+      "evidence": [
+        {
+          "claim": "CORO_INVOKE_ARGS sets coroParam->_subctx = 0 immediately before every sub-coroutine invocation, so any coroutine entered through CORO_INVOKE sees a null context on first entry",
+          "kind": "source",
+          "line": 218,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.h"
+        },
+        {
+          "claim": "CORO_BEGIN_CODE allocates a new context only when the incoming context is null and writes it back through the same coroParam reference",
+          "kind": "source",
+          "line": 148,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.h"
+        },
+        {
+          "claim": "Walked is only invoked from CallLibraryRoutine at tinlib.cpp:6786; Interpret, which supplies that coroParam, is only entered via CORO_INVOKE_1/CORO_INVOKE with a zeroed CORO_SUBCTX slot at all of its call sites (tinsel.cpp:479, sched.cpp:82, actors.cpp:1500, events.cpp:609, dialogs.cpp:5848)",
+          "kind": "source",
+          "line": 6786,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/tinsel/tinlib.cpp"
+        },
+        {
+          "claim": "The scheduler pairs each PROCESS's saved state pointer with the same coroAddr that allocated it (pProc->coroAddr(pProc->state, pProc->param)) and createProcess initializes state to nullptr, so a context allocated in one coroutine function can never be passed as coroParam to a different coroutine function",
+          "kind": "source",
+          "line": 228,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.cpp"
+        }
+      ]
+    },
+    {
+      "id": "scummvm-0246-route-0021",
+      "allocated_type": "CoroContextTag",
+      "source_path": "engines/tinsel/tinlib.cpp",
+      "source_line": 1719,
+      "path_evidence": "results/scummvm/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Same protocol invariant as route-0001. The allocation at tinlib.cpp:1719 is the CoroContextTag of a different tinsel coroutine function. Any context allocated inside a coroutine function F is stored either in F's own PROCESS::state (coroutines.cpp:228/529 pair state with F's entry address) or in F's parent's _subctx slot, which CORO_INVOKE_ARGS zeroes before each invocation (coroutines.h:218) and which CoroContextHolder nulls after F completes (coroutines.h:73-80). Walked's coroParam at the tinlib.cpp:4004 cast is only ever null or Walked's own context from tinlib.cpp:4009, so this foreign allocation cannot reach the cast. Blocked.",
+      "evidence": [
+        {
+          "claim": "CORO_INVOKE_ARGS sets coroParam->_subctx = 0 immediately before every sub-coroutine invocation, so any coroutine entered through CORO_INVOKE sees a null context on first entry",
+          "kind": "source",
+          "line": 218,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.h"
+        },
+        {
+          "claim": "CORO_BEGIN_CODE allocates a new context only when the incoming context is null and writes it back through the same coroParam reference",
+          "kind": "source",
+          "line": 148,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.h"
+        },
+        {
+          "claim": "Walked is only invoked from CallLibraryRoutine at tinlib.cpp:6786; Interpret, which supplies that coroParam, is only entered via CORO_INVOKE_1/CORO_INVOKE with a zeroed CORO_SUBCTX slot at all of its call sites (tinsel.cpp:479, sched.cpp:82, actors.cpp:1500, events.cpp:609, dialogs.cpp:5848)",
+          "kind": "source",
+          "line": 6786,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/tinsel/tinlib.cpp"
+        },
+        {
+          "claim": "The scheduler pairs each PROCESS's saved state pointer with the same coroAddr that allocated it (pProc->coroAddr(pProc->state, pProc->param)) and createProcess initializes state to nullptr, so a context allocated in one coroutine function can never be passed as coroParam to a different coroutine function",
+          "kind": "source",
+          "line": 228,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.cpp"
+        }
+      ]
+    },
+    {
+      "id": "scummvm-0246-route-0022",
+      "allocated_type": "CoroContextTag",
+      "source_path": "engines/tinsel/tinlib.cpp",
+      "source_line": 1764,
+      "path_evidence": "results/scummvm/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Same protocol invariant as route-0001. The allocation at tinlib.cpp:1764 is the CoroContextTag of a different tinsel coroutine function. Any context allocated inside a coroutine function F is stored either in F's own PROCESS::state (coroutines.cpp:228/529 pair state with F's entry address) or in F's parent's _subctx slot, which CORO_INVOKE_ARGS zeroes before each invocation (coroutines.h:218) and which CoroContextHolder nulls after F completes (coroutines.h:73-80). Walked's coroParam at the tinlib.cpp:4004 cast is only ever null or Walked's own context from tinlib.cpp:4009, so this foreign allocation cannot reach the cast. Blocked.",
+      "evidence": [
+        {
+          "claim": "CORO_INVOKE_ARGS sets coroParam->_subctx = 0 immediately before every sub-coroutine invocation, so any coroutine entered through CORO_INVOKE sees a null context on first entry",
+          "kind": "source",
+          "line": 218,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.h"
+        },
+        {
+          "claim": "CORO_BEGIN_CODE allocates a new context only when the incoming context is null and writes it back through the same coroParam reference",
+          "kind": "source",
+          "line": 148,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.h"
+        },
+        {
+          "claim": "Walked is only invoked from CallLibraryRoutine at tinlib.cpp:6786; Interpret, which supplies that coroParam, is only entered via CORO_INVOKE_1/CORO_INVOKE with a zeroed CORO_SUBCTX slot at all of its call sites (tinsel.cpp:479, sched.cpp:82, actors.cpp:1500, events.cpp:609, dialogs.cpp:5848)",
+          "kind": "source",
+          "line": 6786,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/tinsel/tinlib.cpp"
+        },
+        {
+          "claim": "The scheduler pairs each PROCESS's saved state pointer with the same coroAddr that allocated it (pProc->coroAddr(pProc->state, pProc->param)) and createProcess initializes state to nullptr, so a context allocated in one coroutine function can never be passed as coroParam to a different coroutine function",
+          "kind": "source",
+          "line": 228,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.cpp"
+        }
+      ]
+    },
+    {
+      "id": "scummvm-0246-route-0023",
+      "allocated_type": "CoroContextTag",
+      "source_path": "engines/tinsel/tinlib.cpp",
+      "source_line": 1807,
+      "path_evidence": "results/scummvm/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Same protocol invariant as route-0001. The allocation at tinlib.cpp:1807 is the CoroContextTag of a different tinsel coroutine function. Any context allocated inside a coroutine function F is stored either in F's own PROCESS::state (coroutines.cpp:228/529 pair state with F's entry address) or in F's parent's _subctx slot, which CORO_INVOKE_ARGS zeroes before each invocation (coroutines.h:218) and which CoroContextHolder nulls after F completes (coroutines.h:73-80). Walked's coroParam at the tinlib.cpp:4004 cast is only ever null or Walked's own context from tinlib.cpp:4009, so this foreign allocation cannot reach the cast. Blocked.",
+      "evidence": [
+        {
+          "claim": "CORO_INVOKE_ARGS sets coroParam->_subctx = 0 immediately before every sub-coroutine invocation, so any coroutine entered through CORO_INVOKE sees a null context on first entry",
+          "kind": "source",
+          "line": 218,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.h"
+        },
+        {
+          "claim": "CORO_BEGIN_CODE allocates a new context only when the incoming context is null and writes it back through the same coroParam reference",
+          "kind": "source",
+          "line": 148,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.h"
+        },
+        {
+          "claim": "Walked is only invoked from CallLibraryRoutine at tinlib.cpp:6786; Interpret, which supplies that coroParam, is only entered via CORO_INVOKE_1/CORO_INVOKE with a zeroed CORO_SUBCTX slot at all of its call sites (tinsel.cpp:479, sched.cpp:82, actors.cpp:1500, events.cpp:609, dialogs.cpp:5848)",
+          "kind": "source",
+          "line": 6786,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/tinsel/tinlib.cpp"
+        },
+        {
+          "claim": "The scheduler pairs each PROCESS's saved state pointer with the same coroAddr that allocated it (pProc->coroAddr(pProc->state, pProc->param)) and createProcess initializes state to nullptr, so a context allocated in one coroutine function can never be passed as coroParam to a different coroutine function",
+          "kind": "source",
+          "line": 228,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.cpp"
+        }
+      ]
+    },
+    {
+      "id": "scummvm-0246-route-0024",
+      "allocated_type": "CoroContextTag",
+      "source_path": "engines/tinsel/tinlib.cpp",
+      "source_line": 1968,
+      "path_evidence": "results/scummvm/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Same protocol invariant as route-0001. The allocation at tinlib.cpp:1968 is the CoroContextTag of a different tinsel coroutine function. Any context allocated inside a coroutine function F is stored either in F's own PROCESS::state (coroutines.cpp:228/529 pair state with F's entry address) or in F's parent's _subctx slot, which CORO_INVOKE_ARGS zeroes before each invocation (coroutines.h:218) and which CoroContextHolder nulls after F completes (coroutines.h:73-80). Walked's coroParam at the tinlib.cpp:4004 cast is only ever null or Walked's own context from tinlib.cpp:4009, so this foreign allocation cannot reach the cast. Blocked.",
+      "evidence": [
+        {
+          "claim": "CORO_INVOKE_ARGS sets coroParam->_subctx = 0 immediately before every sub-coroutine invocation, so any coroutine entered through CORO_INVOKE sees a null context on first entry",
+          "kind": "source",
+          "line": 218,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.h"
+        },
+        {
+          "claim": "CORO_BEGIN_CODE allocates a new context only when the incoming context is null and writes it back through the same coroParam reference",
+          "kind": "source",
+          "line": 148,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.h"
+        },
+        {
+          "claim": "Walked is only invoked from CallLibraryRoutine at tinlib.cpp:6786; Interpret, which supplies that coroParam, is only entered via CORO_INVOKE_1/CORO_INVOKE with a zeroed CORO_SUBCTX slot at all of its call sites (tinsel.cpp:479, sched.cpp:82, actors.cpp:1500, events.cpp:609, dialogs.cpp:5848)",
+          "kind": "source",
+          "line": 6786,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/tinsel/tinlib.cpp"
+        },
+        {
+          "claim": "The scheduler pairs each PROCESS's saved state pointer with the same coroAddr that allocated it (pProc->coroAddr(pProc->state, pProc->param)) and createProcess initializes state to nullptr, so a context allocated in one coroutine function can never be passed as coroParam to a different coroutine function",
+          "kind": "source",
+          "line": 228,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.cpp"
+        }
+      ]
+    },
+    {
+      "id": "scummvm-0246-route-0025",
+      "allocated_type": "CoroContextTag",
+      "source_path": "engines/tinsel/tinlib.cpp",
+      "source_line": 2123,
+      "path_evidence": "results/scummvm/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Same protocol invariant as route-0001. The allocation at tinlib.cpp:2123 is the CoroContextTag of a different tinsel coroutine function. Any context allocated inside a coroutine function F is stored either in F's own PROCESS::state (coroutines.cpp:228/529 pair state with F's entry address) or in F's parent's _subctx slot, which CORO_INVOKE_ARGS zeroes before each invocation (coroutines.h:218) and which CoroContextHolder nulls after F completes (coroutines.h:73-80). Walked's coroParam at the tinlib.cpp:4004 cast is only ever null or Walked's own context from tinlib.cpp:4009, so this foreign allocation cannot reach the cast. Blocked.",
+      "evidence": [
+        {
+          "claim": "CORO_INVOKE_ARGS sets coroParam->_subctx = 0 immediately before every sub-coroutine invocation, so any coroutine entered through CORO_INVOKE sees a null context on first entry",
+          "kind": "source",
+          "line": 218,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.h"
+        },
+        {
+          "claim": "CORO_BEGIN_CODE allocates a new context only when the incoming context is null and writes it back through the same coroParam reference",
+          "kind": "source",
+          "line": 148,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.h"
+        },
+        {
+          "claim": "Walked is only invoked from CallLibraryRoutine at tinlib.cpp:6786; Interpret, which supplies that coroParam, is only entered via CORO_INVOKE_1/CORO_INVOKE with a zeroed CORO_SUBCTX slot at all of its call sites (tinsel.cpp:479, sched.cpp:82, actors.cpp:1500, events.cpp:609, dialogs.cpp:5848)",
+          "kind": "source",
+          "line": 6786,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/tinsel/tinlib.cpp"
+        },
+        {
+          "claim": "The scheduler pairs each PROCESS's saved state pointer with the same coroAddr that allocated it (pProc->coroAddr(pProc->state, pProc->param)) and createProcess initializes state to nullptr, so a context allocated in one coroutine function can never be passed as coroParam to a different coroutine function",
+          "kind": "source",
+          "line": 228,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.cpp"
+        }
+      ]
+    },
+    {
+      "id": "scummvm-0246-route-0026",
+      "allocated_type": "CoroContextTag",
+      "source_path": "engines/tinsel/tinlib.cpp",
+      "source_line": 2519,
+      "path_evidence": "results/scummvm/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Same protocol invariant as route-0001. The allocation at tinlib.cpp:2519 is the CoroContextTag of a different tinsel coroutine function. Any context allocated inside a coroutine function F is stored either in F's own PROCESS::state (coroutines.cpp:228/529 pair state with F's entry address) or in F's parent's _subctx slot, which CORO_INVOKE_ARGS zeroes before each invocation (coroutines.h:218) and which CoroContextHolder nulls after F completes (coroutines.h:73-80). Walked's coroParam at the tinlib.cpp:4004 cast is only ever null or Walked's own context from tinlib.cpp:4009, so this foreign allocation cannot reach the cast. Blocked.",
+      "evidence": [
+        {
+          "claim": "CORO_INVOKE_ARGS sets coroParam->_subctx = 0 immediately before every sub-coroutine invocation, so any coroutine entered through CORO_INVOKE sees a null context on first entry",
+          "kind": "source",
+          "line": 218,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.h"
+        },
+        {
+          "claim": "CORO_BEGIN_CODE allocates a new context only when the incoming context is null and writes it back through the same coroParam reference",
+          "kind": "source",
+          "line": 148,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.h"
+        },
+        {
+          "claim": "Walked is only invoked from CallLibraryRoutine at tinlib.cpp:6786; Interpret, which supplies that coroParam, is only entered via CORO_INVOKE_1/CORO_INVOKE with a zeroed CORO_SUBCTX slot at all of its call sites (tinsel.cpp:479, sched.cpp:82, actors.cpp:1500, events.cpp:609, dialogs.cpp:5848)",
+          "kind": "source",
+          "line": 6786,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/tinsel/tinlib.cpp"
+        },
+        {
+          "claim": "The scheduler pairs each PROCESS's saved state pointer with the same coroAddr that allocated it (pProc->coroAddr(pProc->state, pProc->param)) and createProcess initializes state to nullptr, so a context allocated in one coroutine function can never be passed as coroParam to a different coroutine function",
+          "kind": "source",
+          "line": 228,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.cpp"
+        }
+      ]
+    },
+    {
+      "id": "scummvm-0246-route-0027",
+      "allocated_type": "CoroContextTag",
+      "source_path": "engines/tinsel/tinlib.cpp",
+      "source_line": 2572,
+      "path_evidence": "results/scummvm/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Same protocol invariant as route-0001. The allocation at tinlib.cpp:2572 is the CoroContextTag of a different tinsel coroutine function. Any context allocated inside a coroutine function F is stored either in F's own PROCESS::state (coroutines.cpp:228/529 pair state with F's entry address) or in F's parent's _subctx slot, which CORO_INVOKE_ARGS zeroes before each invocation (coroutines.h:218) and which CoroContextHolder nulls after F completes (coroutines.h:73-80). Walked's coroParam at the tinlib.cpp:4004 cast is only ever null or Walked's own context from tinlib.cpp:4009, so this foreign allocation cannot reach the cast. Blocked.",
+      "evidence": [
+        {
+          "claim": "CORO_INVOKE_ARGS sets coroParam->_subctx = 0 immediately before every sub-coroutine invocation, so any coroutine entered through CORO_INVOKE sees a null context on first entry",
+          "kind": "source",
+          "line": 218,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.h"
+        },
+        {
+          "claim": "CORO_BEGIN_CODE allocates a new context only when the incoming context is null and writes it back through the same coroParam reference",
+          "kind": "source",
+          "line": 148,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.h"
+        },
+        {
+          "claim": "Walked is only invoked from CallLibraryRoutine at tinlib.cpp:6786; Interpret, which supplies that coroParam, is only entered via CORO_INVOKE_1/CORO_INVOKE with a zeroed CORO_SUBCTX slot at all of its call sites (tinsel.cpp:479, sched.cpp:82, actors.cpp:1500, events.cpp:609, dialogs.cpp:5848)",
+          "kind": "source",
+          "line": 6786,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/tinsel/tinlib.cpp"
+        },
+        {
+          "claim": "The scheduler pairs each PROCESS's saved state pointer with the same coroAddr that allocated it (pProc->coroAddr(pProc->state, pProc->param)) and createProcess initializes state to nullptr, so a context allocated in one coroutine function can never be passed as coroParam to a different coroutine function",
+          "kind": "source",
+          "line": 228,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.cpp"
+        }
+      ]
+    },
+    {
+      "id": "scummvm-0246-route-0028",
+      "allocated_type": "CoroContextTag",
+      "source_path": "engines/tinsel/tinlib.cpp",
+      "source_line": 2613,
+      "path_evidence": "results/scummvm/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Same protocol invariant as route-0001. The allocation at tinlib.cpp:2613 is the CoroContextTag of a different tinsel coroutine function. Any context allocated inside a coroutine function F is stored either in F's own PROCESS::state (coroutines.cpp:228/529 pair state with F's entry address) or in F's parent's _subctx slot, which CORO_INVOKE_ARGS zeroes before each invocation (coroutines.h:218) and which CoroContextHolder nulls after F completes (coroutines.h:73-80). Walked's coroParam at the tinlib.cpp:4004 cast is only ever null or Walked's own context from tinlib.cpp:4009, so this foreign allocation cannot reach the cast. Blocked.",
+      "evidence": [
+        {
+          "claim": "CORO_INVOKE_ARGS sets coroParam->_subctx = 0 immediately before every sub-coroutine invocation, so any coroutine entered through CORO_INVOKE sees a null context on first entry",
+          "kind": "source",
+          "line": 218,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.h"
+        },
+        {
+          "claim": "CORO_BEGIN_CODE allocates a new context only when the incoming context is null and writes it back through the same coroParam reference",
+          "kind": "source",
+          "line": 148,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.h"
+        },
+        {
+          "claim": "Walked is only invoked from CallLibraryRoutine at tinlib.cpp:6786; Interpret, which supplies that coroParam, is only entered via CORO_INVOKE_1/CORO_INVOKE with a zeroed CORO_SUBCTX slot at all of its call sites (tinsel.cpp:479, sched.cpp:82, actors.cpp:1500, events.cpp:609, dialogs.cpp:5848)",
+          "kind": "source",
+          "line": 6786,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/tinsel/tinlib.cpp"
+        },
+        {
+          "claim": "The scheduler pairs each PROCESS's saved state pointer with the same coroAddr that allocated it (pProc->coroAddr(pProc->state, pProc->param)) and createProcess initializes state to nullptr, so a context allocated in one coroutine function can never be passed as coroParam to a different coroutine function",
+          "kind": "source",
+          "line": 228,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.cpp"
+        }
+      ]
+    },
+    {
+      "id": "scummvm-0246-route-0029",
+      "allocated_type": "CoroContextTag",
+      "source_path": "engines/tinsel/tinlib.cpp",
+      "source_line": 2926,
+      "path_evidence": "results/scummvm/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Same protocol invariant as route-0001. The allocation at tinlib.cpp:2926 is the CoroContextTag of a different tinsel coroutine function. Any context allocated inside a coroutine function F is stored either in F's own PROCESS::state (coroutines.cpp:228/529 pair state with F's entry address) or in F's parent's _subctx slot, which CORO_INVOKE_ARGS zeroes before each invocation (coroutines.h:218) and which CoroContextHolder nulls after F completes (coroutines.h:73-80). Walked's coroParam at the tinlib.cpp:4004 cast is only ever null or Walked's own context from tinlib.cpp:4009, so this foreign allocation cannot reach the cast. Blocked.",
+      "evidence": [
+        {
+          "claim": "CORO_INVOKE_ARGS sets coroParam->_subctx = 0 immediately before every sub-coroutine invocation, so any coroutine entered through CORO_INVOKE sees a null context on first entry",
+          "kind": "source",
+          "line": 218,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.h"
+        },
+        {
+          "claim": "CORO_BEGIN_CODE allocates a new context only when the incoming context is null and writes it back through the same coroParam reference",
+          "kind": "source",
+          "line": 148,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.h"
+        },
+        {
+          "claim": "Walked is only invoked from CallLibraryRoutine at tinlib.cpp:6786; Interpret, which supplies that coroParam, is only entered via CORO_INVOKE_1/CORO_INVOKE with a zeroed CORO_SUBCTX slot at all of its call sites (tinsel.cpp:479, sched.cpp:82, actors.cpp:1500, events.cpp:609, dialogs.cpp:5848)",
+          "kind": "source",
+          "line": 6786,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/tinsel/tinlib.cpp"
+        },
+        {
+          "claim": "The scheduler pairs each PROCESS's saved state pointer with the same coroAddr that allocated it (pProc->coroAddr(pProc->state, pProc->param)) and createProcess initializes state to nullptr, so a context allocated in one coroutine function can never be passed as coroParam to a different coroutine function",
+          "kind": "source",
+          "line": 228,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.cpp"
+        }
+      ]
+    },
+    {
+      "id": "scummvm-0246-route-0030",
+      "allocated_type": "CoroContextTag",
+      "source_path": "engines/tinsel/tinlib.cpp",
+      "source_line": 3138,
+      "path_evidence": "results/scummvm/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Same protocol invariant as route-0001. The allocation at tinlib.cpp:3138 is the CoroContextTag of a different tinsel coroutine function. Any context allocated inside a coroutine function F is stored either in F's own PROCESS::state (coroutines.cpp:228/529 pair state with F's entry address) or in F's parent's _subctx slot, which CORO_INVOKE_ARGS zeroes before each invocation (coroutines.h:218) and which CoroContextHolder nulls after F completes (coroutines.h:73-80). Walked's coroParam at the tinlib.cpp:4004 cast is only ever null or Walked's own context from tinlib.cpp:4009, so this foreign allocation cannot reach the cast. Blocked.",
+      "evidence": [
+        {
+          "claim": "CORO_INVOKE_ARGS sets coroParam->_subctx = 0 immediately before every sub-coroutine invocation, so any coroutine entered through CORO_INVOKE sees a null context on first entry",
+          "kind": "source",
+          "line": 218,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.h"
+        },
+        {
+          "claim": "CORO_BEGIN_CODE allocates a new context only when the incoming context is null and writes it back through the same coroParam reference",
+          "kind": "source",
+          "line": 148,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.h"
+        },
+        {
+          "claim": "Walked is only invoked from CallLibraryRoutine at tinlib.cpp:6786; Interpret, which supplies that coroParam, is only entered via CORO_INVOKE_1/CORO_INVOKE with a zeroed CORO_SUBCTX slot at all of its call sites (tinsel.cpp:479, sched.cpp:82, actors.cpp:1500, events.cpp:609, dialogs.cpp:5848)",
+          "kind": "source",
+          "line": 6786,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/tinsel/tinlib.cpp"
+        },
+        {
+          "claim": "The scheduler pairs each PROCESS's saved state pointer with the same coroAddr that allocated it (pProc->coroAddr(pProc->state, pProc->param)) and createProcess initializes state to nullptr, so a context allocated in one coroutine function can never be passed as coroParam to a different coroutine function",
+          "kind": "source",
+          "line": 228,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.cpp"
+        }
+      ]
+    },
+    {
+      "id": "scummvm-0246-route-0031",
+      "allocated_type": "CoroContextTag",
+      "source_path": "engines/tinsel/tinlib.cpp",
+      "source_line": 3281,
+      "path_evidence": "results/scummvm/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Same protocol invariant as route-0001. The allocation at tinlib.cpp:3281 is the CoroContextTag of a different tinsel coroutine function. Any context allocated inside a coroutine function F is stored either in F's own PROCESS::state (coroutines.cpp:228/529 pair state with F's entry address) or in F's parent's _subctx slot, which CORO_INVOKE_ARGS zeroes before each invocation (coroutines.h:218) and which CoroContextHolder nulls after F completes (coroutines.h:73-80). Walked's coroParam at the tinlib.cpp:4004 cast is only ever null or Walked's own context from tinlib.cpp:4009, so this foreign allocation cannot reach the cast. Blocked.",
+      "evidence": [
+        {
+          "claim": "CORO_INVOKE_ARGS sets coroParam->_subctx = 0 immediately before every sub-coroutine invocation, so any coroutine entered through CORO_INVOKE sees a null context on first entry",
+          "kind": "source",
+          "line": 218,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.h"
+        },
+        {
+          "claim": "CORO_BEGIN_CODE allocates a new context only when the incoming context is null and writes it back through the same coroParam reference",
+          "kind": "source",
+          "line": 148,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.h"
+        },
+        {
+          "claim": "Walked is only invoked from CallLibraryRoutine at tinlib.cpp:6786; Interpret, which supplies that coroParam, is only entered via CORO_INVOKE_1/CORO_INVOKE with a zeroed CORO_SUBCTX slot at all of its call sites (tinsel.cpp:479, sched.cpp:82, actors.cpp:1500, events.cpp:609, dialogs.cpp:5848)",
+          "kind": "source",
+          "line": 6786,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/tinsel/tinlib.cpp"
+        },
+        {
+          "claim": "The scheduler pairs each PROCESS's saved state pointer with the same coroAddr that allocated it (pProc->coroAddr(pProc->state, pProc->param)) and createProcess initializes state to nullptr, so a context allocated in one coroutine function can never be passed as coroParam to a different coroutine function",
+          "kind": "source",
+          "line": 228,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.cpp"
+        }
+      ]
+    },
+    {
+      "id": "scummvm-0246-route-0032",
+      "allocated_type": "CoroContextTag",
+      "source_path": "engines/tinsel/tinlib.cpp",
+      "source_line": 3763,
+      "path_evidence": "results/scummvm/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Same protocol invariant as route-0001. The allocation at tinlib.cpp:3763 is the CoroContextTag of a different tinsel coroutine function. Any context allocated inside a coroutine function F is stored either in F's own PROCESS::state (coroutines.cpp:228/529 pair state with F's entry address) or in F's parent's _subctx slot, which CORO_INVOKE_ARGS zeroes before each invocation (coroutines.h:218) and which CoroContextHolder nulls after F completes (coroutines.h:73-80). Walked's coroParam at the tinlib.cpp:4004 cast is only ever null or Walked's own context from tinlib.cpp:4009, so this foreign allocation cannot reach the cast. Blocked.",
+      "evidence": [
+        {
+          "claim": "CORO_INVOKE_ARGS sets coroParam->_subctx = 0 immediately before every sub-coroutine invocation, so any coroutine entered through CORO_INVOKE sees a null context on first entry",
+          "kind": "source",
+          "line": 218,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.h"
+        },
+        {
+          "claim": "CORO_BEGIN_CODE allocates a new context only when the incoming context is null and writes it back through the same coroParam reference",
+          "kind": "source",
+          "line": 148,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.h"
+        },
+        {
+          "claim": "Walked is only invoked from CallLibraryRoutine at tinlib.cpp:6786; Interpret, which supplies that coroParam, is only entered via CORO_INVOKE_1/CORO_INVOKE with a zeroed CORO_SUBCTX slot at all of its call sites (tinsel.cpp:479, sched.cpp:82, actors.cpp:1500, events.cpp:609, dialogs.cpp:5848)",
+          "kind": "source",
+          "line": 6786,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/tinsel/tinlib.cpp"
+        },
+        {
+          "claim": "The scheduler pairs each PROCESS's saved state pointer with the same coroAddr that allocated it (pProc->coroAddr(pProc->state, pProc->param)) and createProcess initializes state to nullptr, so a context allocated in one coroutine function can never be passed as coroParam to a different coroutine function",
+          "kind": "source",
+          "line": 228,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.cpp"
+        }
+      ]
+    },
+    {
+      "id": "scummvm-0246-route-0033",
+      "allocated_type": "CoroContextTag",
+      "source_path": "engines/tinsel/tinlib.cpp",
+      "source_line": 3795,
+      "path_evidence": "results/scummvm/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Same protocol invariant as route-0001. The allocation at tinlib.cpp:3795 is the CoroContextTag of a different tinsel coroutine function. Any context allocated inside a coroutine function F is stored either in F's own PROCESS::state (coroutines.cpp:228/529 pair state with F's entry address) or in F's parent's _subctx slot, which CORO_INVOKE_ARGS zeroes before each invocation (coroutines.h:218) and which CoroContextHolder nulls after F completes (coroutines.h:73-80). Walked's coroParam at the tinlib.cpp:4004 cast is only ever null or Walked's own context from tinlib.cpp:4009, so this foreign allocation cannot reach the cast. Blocked.",
+      "evidence": [
+        {
+          "claim": "CORO_INVOKE_ARGS sets coroParam->_subctx = 0 immediately before every sub-coroutine invocation, so any coroutine entered through CORO_INVOKE sees a null context on first entry",
+          "kind": "source",
+          "line": 218,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.h"
+        },
+        {
+          "claim": "CORO_BEGIN_CODE allocates a new context only when the incoming context is null and writes it back through the same coroParam reference",
+          "kind": "source",
+          "line": 148,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.h"
+        },
+        {
+          "claim": "Walked is only invoked from CallLibraryRoutine at tinlib.cpp:6786; Interpret, which supplies that coroParam, is only entered via CORO_INVOKE_1/CORO_INVOKE with a zeroed CORO_SUBCTX slot at all of its call sites (tinsel.cpp:479, sched.cpp:82, actors.cpp:1500, events.cpp:609, dialogs.cpp:5848)",
+          "kind": "source",
+          "line": 6786,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/tinsel/tinlib.cpp"
+        },
+        {
+          "claim": "The scheduler pairs each PROCESS's saved state pointer with the same coroAddr that allocated it (pProc->coroAddr(pProc->state, pProc->param)) and createProcess initializes state to nullptr, so a context allocated in one coroutine function can never be passed as coroParam to a different coroutine function",
+          "kind": "source",
+          "line": 228,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.cpp"
+        }
+      ]
+    },
+    {
+      "id": "scummvm-0246-route-0034",
+      "allocated_type": "CoroContextTag",
+      "source_path": "engines/tinsel/tinlib.cpp",
+      "source_line": 3817,
+      "path_evidence": "results/scummvm/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Same protocol invariant as route-0001. The allocation at tinlib.cpp:3817 is the CoroContextTag of a different tinsel coroutine function. Any context allocated inside a coroutine function F is stored either in F's own PROCESS::state (coroutines.cpp:228/529 pair state with F's entry address) or in F's parent's _subctx slot, which CORO_INVOKE_ARGS zeroes before each invocation (coroutines.h:218) and which CoroContextHolder nulls after F completes (coroutines.h:73-80). Walked's coroParam at the tinlib.cpp:4004 cast is only ever null or Walked's own context from tinlib.cpp:4009, so this foreign allocation cannot reach the cast. Blocked.",
+      "evidence": [
+        {
+          "claim": "CORO_INVOKE_ARGS sets coroParam->_subctx = 0 immediately before every sub-coroutine invocation, so any coroutine entered through CORO_INVOKE sees a null context on first entry",
+          "kind": "source",
+          "line": 218,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.h"
+        },
+        {
+          "claim": "CORO_BEGIN_CODE allocates a new context only when the incoming context is null and writes it back through the same coroParam reference",
+          "kind": "source",
+          "line": 148,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.h"
+        },
+        {
+          "claim": "Walked is only invoked from CallLibraryRoutine at tinlib.cpp:6786; Interpret, which supplies that coroParam, is only entered via CORO_INVOKE_1/CORO_INVOKE with a zeroed CORO_SUBCTX slot at all of its call sites (tinsel.cpp:479, sched.cpp:82, actors.cpp:1500, events.cpp:609, dialogs.cpp:5848)",
+          "kind": "source",
+          "line": 6786,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/tinsel/tinlib.cpp"
+        },
+        {
+          "claim": "The scheduler pairs each PROCESS's saved state pointer with the same coroAddr that allocated it (pProc->coroAddr(pProc->state, pProc->param)) and createProcess initializes state to nullptr, so a context allocated in one coroutine function can never be passed as coroParam to a different coroutine function",
+          "kind": "source",
+          "line": 228,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.cpp"
+        }
+      ]
+    },
+    {
+      "id": "scummvm-0246-route-0035",
+      "allocated_type": "CoroContextTag",
+      "source_path": "engines/tinsel/tinlib.cpp",
+      "source_line": 3866,
+      "path_evidence": "results/scummvm/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Same protocol invariant as route-0001. The allocation at tinlib.cpp:3866 is the CoroContextTag of a different tinsel coroutine function. Any context allocated inside a coroutine function F is stored either in F's own PROCESS::state (coroutines.cpp:228/529 pair state with F's entry address) or in F's parent's _subctx slot, which CORO_INVOKE_ARGS zeroes before each invocation (coroutines.h:218) and which CoroContextHolder nulls after F completes (coroutines.h:73-80). Walked's coroParam at the tinlib.cpp:4004 cast is only ever null or Walked's own context from tinlib.cpp:4009, so this foreign allocation cannot reach the cast. Blocked.",
+      "evidence": [
+        {
+          "claim": "CORO_INVOKE_ARGS sets coroParam->_subctx = 0 immediately before every sub-coroutine invocation, so any coroutine entered through CORO_INVOKE sees a null context on first entry",
+          "kind": "source",
+          "line": 218,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.h"
+        },
+        {
+          "claim": "CORO_BEGIN_CODE allocates a new context only when the incoming context is null and writes it back through the same coroParam reference",
+          "kind": "source",
+          "line": 148,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.h"
+        },
+        {
+          "claim": "Walked is only invoked from CallLibraryRoutine at tinlib.cpp:6786; Interpret, which supplies that coroParam, is only entered via CORO_INVOKE_1/CORO_INVOKE with a zeroed CORO_SUBCTX slot at all of its call sites (tinsel.cpp:479, sched.cpp:82, actors.cpp:1500, events.cpp:609, dialogs.cpp:5848)",
+          "kind": "source",
+          "line": 6786,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/tinsel/tinlib.cpp"
+        },
+        {
+          "claim": "The scheduler pairs each PROCESS's saved state pointer with the same coroAddr that allocated it (pProc->coroAddr(pProc->state, pProc->param)) and createProcess initializes state to nullptr, so a context allocated in one coroutine function can never be passed as coroParam to a different coroutine function",
+          "kind": "source",
+          "line": 228,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.cpp"
+        }
+      ]
+    },
+    {
+      "id": "scummvm-0246-route-0036",
+      "allocated_type": "CoroContextTag",
+      "source_path": "engines/tinsel/tinlib.cpp",
+      "source_line": 3887,
+      "path_evidence": "results/scummvm/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Same protocol invariant as route-0001. The allocation at tinlib.cpp:3887 is the CoroContextTag of a different tinsel coroutine function. Any context allocated inside a coroutine function F is stored either in F's own PROCESS::state (coroutines.cpp:228/529 pair state with F's entry address) or in F's parent's _subctx slot, which CORO_INVOKE_ARGS zeroes before each invocation (coroutines.h:218) and which CoroContextHolder nulls after F completes (coroutines.h:73-80). Walked's coroParam at the tinlib.cpp:4004 cast is only ever null or Walked's own context from tinlib.cpp:4009, so this foreign allocation cannot reach the cast. Blocked.",
+      "evidence": [
+        {
+          "claim": "CORO_INVOKE_ARGS sets coroParam->_subctx = 0 immediately before every sub-coroutine invocation, so any coroutine entered through CORO_INVOKE sees a null context on first entry",
+          "kind": "source",
+          "line": 218,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.h"
+        },
+        {
+          "claim": "CORO_BEGIN_CODE allocates a new context only when the incoming context is null and writes it back through the same coroParam reference",
+          "kind": "source",
+          "line": 148,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.h"
+        },
+        {
+          "claim": "Walked is only invoked from CallLibraryRoutine at tinlib.cpp:6786; Interpret, which supplies that coroParam, is only entered via CORO_INVOKE_1/CORO_INVOKE with a zeroed CORO_SUBCTX slot at all of its call sites (tinsel.cpp:479, sched.cpp:82, actors.cpp:1500, events.cpp:609, dialogs.cpp:5848)",
+          "kind": "source",
+          "line": 6786,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/tinsel/tinlib.cpp"
+        },
+        {
+          "claim": "The scheduler pairs each PROCESS's saved state pointer with the same coroAddr that allocated it (pProc->coroAddr(pProc->state, pProc->param)) and createProcess initializes state to nullptr, so a context allocated in one coroutine function can never be passed as coroParam to a different coroutine function",
+          "kind": "source",
+          "line": 228,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.cpp"
+        }
+      ]
+    },
+    {
+      "id": "scummvm-0246-route-0037",
+      "allocated_type": "CoroContextTag",
+      "source_path": "engines/tinsel/tinlib.cpp",
+      "source_line": 3922,
+      "path_evidence": "results/scummvm/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Same protocol invariant as route-0001. The allocation at tinlib.cpp:3922 is the CoroContextTag of a different tinsel coroutine function. Any context allocated inside a coroutine function F is stored either in F's own PROCESS::state (coroutines.cpp:228/529 pair state with F's entry address) or in F's parent's _subctx slot, which CORO_INVOKE_ARGS zeroes before each invocation (coroutines.h:218) and which CoroContextHolder nulls after F completes (coroutines.h:73-80). Walked's coroParam at the tinlib.cpp:4004 cast is only ever null or Walked's own context from tinlib.cpp:4009, so this foreign allocation cannot reach the cast. Blocked.",
+      "evidence": [
+        {
+          "claim": "CORO_INVOKE_ARGS sets coroParam->_subctx = 0 immediately before every sub-coroutine invocation, so any coroutine entered through CORO_INVOKE sees a null context on first entry",
+          "kind": "source",
+          "line": 218,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.h"
+        },
+        {
+          "claim": "CORO_BEGIN_CODE allocates a new context only when the incoming context is null and writes it back through the same coroParam reference",
+          "kind": "source",
+          "line": 148,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.h"
+        },
+        {
+          "claim": "Walked is only invoked from CallLibraryRoutine at tinlib.cpp:6786; Interpret, which supplies that coroParam, is only entered via CORO_INVOKE_1/CORO_INVOKE with a zeroed CORO_SUBCTX slot at all of its call sites (tinsel.cpp:479, sched.cpp:82, actors.cpp:1500, events.cpp:609, dialogs.cpp:5848)",
+          "kind": "source",
+          "line": 6786,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/tinsel/tinlib.cpp"
+        },
+        {
+          "claim": "The scheduler pairs each PROCESS's saved state pointer with the same coroAddr that allocated it (pProc->coroAddr(pProc->state, pProc->param)) and createProcess initializes state to nullptr, so a context allocated in one coroutine function can never be passed as coroParam to a different coroutine function",
+          "kind": "source",
+          "line": 228,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.cpp"
+        }
+      ]
+    },
+    {
+      "id": "scummvm-0246-route-0038",
+      "allocated_type": "CoroContextTag",
+      "source_path": "engines/tinsel/tinlib.cpp",
+      "source_line": 4112,
+      "path_evidence": "results/scummvm/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Same protocol invariant as route-0001. The allocation at tinlib.cpp:4112 is the CoroContextTag of a different tinsel coroutine function. Any context allocated inside a coroutine function F is stored either in F's own PROCESS::state (coroutines.cpp:228/529 pair state with F's entry address) or in F's parent's _subctx slot, which CORO_INVOKE_ARGS zeroes before each invocation (coroutines.h:218) and which CoroContextHolder nulls after F completes (coroutines.h:73-80). Walked's coroParam at the tinlib.cpp:4004 cast is only ever null or Walked's own context from tinlib.cpp:4009, so this foreign allocation cannot reach the cast. Blocked.",
+      "evidence": [
+        {
+          "claim": "CORO_INVOKE_ARGS sets coroParam->_subctx = 0 immediately before every sub-coroutine invocation, so any coroutine entered through CORO_INVOKE sees a null context on first entry",
+          "kind": "source",
+          "line": 218,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.h"
+        },
+        {
+          "claim": "CORO_BEGIN_CODE allocates a new context only when the incoming context is null and writes it back through the same coroParam reference",
+          "kind": "source",
+          "line": 148,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.h"
+        },
+        {
+          "claim": "Walked is only invoked from CallLibraryRoutine at tinlib.cpp:6786; Interpret, which supplies that coroParam, is only entered via CORO_INVOKE_1/CORO_INVOKE with a zeroed CORO_SUBCTX slot at all of its call sites (tinsel.cpp:479, sched.cpp:82, actors.cpp:1500, events.cpp:609, dialogs.cpp:5848)",
+          "kind": "source",
+          "line": 6786,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/tinsel/tinlib.cpp"
+        },
+        {
+          "claim": "The scheduler pairs each PROCESS's saved state pointer with the same coroAddr that allocated it (pProc->coroAddr(pProc->state, pProc->param)) and createProcess initializes state to nullptr, so a context allocated in one coroutine function can never be passed as coroParam to a different coroutine function",
+          "kind": "source",
+          "line": 228,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.cpp"
+        }
+      ]
+    },
+    {
+      "id": "scummvm-0246-route-0039",
+      "allocated_type": "CoroContextTag",
+      "source_path": "engines/tinsel/tinlib.cpp",
+      "source_line": 4170,
+      "path_evidence": "results/scummvm/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Same protocol invariant as route-0001. The allocation at tinlib.cpp:4170 is the CoroContextTag of a different tinsel coroutine function. Any context allocated inside a coroutine function F is stored either in F's own PROCESS::state (coroutines.cpp:228/529 pair state with F's entry address) or in F's parent's _subctx slot, which CORO_INVOKE_ARGS zeroes before each invocation (coroutines.h:218) and which CoroContextHolder nulls after F completes (coroutines.h:73-80). Walked's coroParam at the tinlib.cpp:4004 cast is only ever null or Walked's own context from tinlib.cpp:4009, so this foreign allocation cannot reach the cast. Blocked.",
+      "evidence": [
+        {
+          "claim": "CORO_INVOKE_ARGS sets coroParam->_subctx = 0 immediately before every sub-coroutine invocation, so any coroutine entered through CORO_INVOKE sees a null context on first entry",
+          "kind": "source",
+          "line": 218,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.h"
+        },
+        {
+          "claim": "CORO_BEGIN_CODE allocates a new context only when the incoming context is null and writes it back through the same coroParam reference",
+          "kind": "source",
+          "line": 148,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.h"
+        },
+        {
+          "claim": "Walked is only invoked from CallLibraryRoutine at tinlib.cpp:6786; Interpret, which supplies that coroParam, is only entered via CORO_INVOKE_1/CORO_INVOKE with a zeroed CORO_SUBCTX slot at all of its call sites (tinsel.cpp:479, sched.cpp:82, actors.cpp:1500, events.cpp:609, dialogs.cpp:5848)",
+          "kind": "source",
+          "line": 6786,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/tinsel/tinlib.cpp"
+        },
+        {
+          "claim": "The scheduler pairs each PROCESS's saved state pointer with the same coroAddr that allocated it (pProc->coroAddr(pProc->state, pProc->param)) and createProcess initializes state to nullptr, so a context allocated in one coroutine function can never be passed as coroParam to a different coroutine function",
+          "kind": "source",
+          "line": 228,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.cpp"
+        }
+      ]
+    }
+  ],
+  "finished": true,
+  "candidate_label": "blocked",
+  "summary": "scummvm-0246: all 39 incompatible allocation-to-cast routes blocked. The sink is the standard ScummVM tinsel coroutine context cast in Walked(); CORO_INVOKE_ARGS's _subctx zeroing plus the scheduler's per-process coroAddr/state pairing guarantee the cast only ever sees null or Walked's own context. No runtime confirmation was needed because the blocking invariant is a source-level protocol invariant verified in the frozen revision (dee22f64869d2bc0045a77be75072372403faf39)."
+}

@@ -1,0 +1,61 @@
+{
+  "version": 1,
+  "candidate_id": "openscenegraph-0006",
+  "sink": {
+    "path": "src/osg/NodeVisitor.cpp",
+    "line": 122,
+    "target_type": "Group"
+  },
+  "routes": [
+    {
+      "id": "openscenegraph-0006-route-0001",
+      "allocated_type": "Geometry",
+      "source_path": "src/osgPlugins/obj/ReaderWriterOBJ.cpp",
+      "source_line": 539,
+      "path_evidence": "results/openscenegraph/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "The sink static_cast<Group&>(node) in NodeVisitor::apply(CoordinateSystemNode&) is only entered through CoordinateSystemNode's virtual accept() dispatch (META_Node in include/osg/Node), so the bound reference is always a genuine CoordinateSystemNode, which publicly derives from Group (include/osg/CoordinateSystemNode:95) — the cast is always valid. The incompatible allocation (osg::Geometry, src/osgPlugins/obj/ReaderWriterOBJ.cpp:539) is a Drawable, not a Node; it is added to a Geode (line 829) and its accept dispatch can only reach apply(Geometry&)/apply(Drawable&), never apply(CoordinateSystemNode&). No unchecked cast to CoordinateSystemNode exists in the codebase, so the incompatible allocation and the cast can never occur together.",
+      "evidence": [
+        {
+          "claim": "CoordinateSystemNode derives from Group, so static_cast<Group&> on a real CoordinateSystemNode is a valid upcast",
+          "kind": "source",
+          "line": 95,
+          "path": "build/docker-analysis/parallel/sources/openscenegraph/include/osg/CoordinateSystemNode"
+        },
+        {
+          "claim": "NodeVisitor::apply(CoordinateSystemNode&) at line 120 is only reached via virtual double dispatch (META_Node accept calls nv.apply(*this) on the concrete node type); apply(Node&) at line 170 of Node.h dispatches by concrete type, so a non-CoordinateSystemNode object can never bind the node parameter at line 122",
+          "kind": "source",
+          "line": 122,
+          "path": "build/docker-analysis/parallel/sources/openscenegraph/src/osg/NodeVisitor.cpp"
+        },
+        {
+          "claim": "The incompatible allocation is osg::Geometry which derives from Drawable, not Node; it can never enter Node::accept dispatch to reach apply(CoordinateSystemNode&)",
+          "kind": "source",
+          "line": 539,
+          "path": "build/docker-analysis/parallel/sources/openscenegraph/src/osgPlugins/obj/ReaderWriterOBJ.cpp"
+        },
+        {
+          "claim": "The Geometry allocated at line 539 is returned and added as a drawable to a Geode (line 829), never treated as a Group or CoordinateSystemNode",
+          "kind": "source",
+          "line": 829,
+          "path": "build/docker-analysis/parallel/sources/openscenegraph/src/osgPlugins/obj/ReaderWriterOBJ.cpp"
+        },
+        {
+          "claim": "apply(Geometry&) only forwards to apply(Drawable&), never toward Group or CoordinateSystemNode overloads",
+          "kind": "source",
+          "line": 90,
+          "path": "build/docker-analysis/parallel/sources/openscenegraph/src/osg/NodeVisitor.cpp"
+        },
+        {
+          "claim": "Repo-wide grep for static_cast<CoordinateSystemNode in src and include returned no unchecked downcasts; only virtual dispatch (e.g. osgViewer/View.cpp:67) uses the real node type",
+          "kind": "command",
+          "line": 1,
+          "path": "$PROJECT_ROOT/build/docker-analysis/parallel/sources/openscenegraph"
+        }
+      ]
+    }
+  ],
+  "finished": true,
+  "candidate_label": "blocked",
+  "summary": "openscenegraph-0006: blocked. All 1 incompatible route blocked. The CodeQL mixed path from the osg::Geometry allocation (ReaderWriterOBJ.cpp:539) to the static_cast<Group&> sink (NodeVisitor.cpp:122) is infeasible because apply(CoordinateSystemNode&) is reachable only through CoordinateSystemNode's virtual accept() dispatch, and CoordinateSystemNode is itself a Group."
+}

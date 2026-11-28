@@ -1,0 +1,228 @@
+{
+  "version": 1,
+  "candidate_id": "chakracore-0150",
+  "sink": {
+    "path": "lib/Runtime/Language/ValueType.cpp",
+    "line": 1374,
+    "target_type": "JavascriptArray"
+  },
+  "routes": [
+    {
+      "id": "chakracore-0150-route-0001",
+      "allocated_type": "CompoundString",
+      "source_path": "lib/Runtime/Library/CompoundString.cpp",
+      "source_line": 547,
+      "path_evidence": "results/chakracore/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "The sink's only path to line 1374 requires IsNonES5Array(typeId) i.e. typeId in [29,32]; a CompoundString is created with a static string type (TypeIds_String=7), a fixed invariant set at construction, so the incompatible allocation can never reach the cast.",
+      "evidence": [
+        {
+          "claim": "The cast at line 1374 is only reached when JavascriptArray::IsNonES5Array(typeId) is true, i.e. typeId in [TypeIds_ArrayFirst, TypeIds_ArrayLast] per JavascriptArray.cpp:466.",
+          "kind": "source",
+          "line": 1365,
+          "path": "sources/ChakraCore-codeql-2024/lib/Runtime/Language/ValueType.cpp"
+        },
+        {
+          "claim": "IsNonES5Array requires typeId >= TypeIds_ArrayFirst (29) and <= TypeIds_NativeFloatArray (32).",
+          "kind": "source",
+          "line": 466,
+          "path": "sources/ChakraCore-codeql-2024/lib/Runtime/Library/JavascriptArray.cpp"
+        },
+        {
+          "claim": "CompoundString is allocated with a static string type; strings have TypeIds_String = 7, far below TypeIds_ArrayFirst = 29, so this allocation can never satisfy the guard.",
+          "kind": "source",
+          "line": 25,
+          "path": "sources/ChakraCore-codeql-2024/lib/Runtime/Types/TypeId.h"
+        }
+      ]
+    },
+    {
+      "id": "chakracore-0150-route-0002",
+      "allocated_type": "CompoundString",
+      "source_path": "lib/Runtime/Library/CompoundString.cpp",
+      "source_line": 554,
+      "path_evidence": "results/chakracore/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Same invariant as route 0001: CompoundString typeId (7) is fixed at construction and can never be in [29,32], so the guard at ValueType.cpp:1365 always diverts to the DynamicObject branch (or an earlier TypeIdToBits return).",
+      "evidence": [
+        {
+          "claim": "The cast at line 1374 is only reached when IsNonES5Array(typeId) is true (typeId in [TypeIds_ArrayFirst=29, TypeIds_NativeFloatArray=32] per JavascriptArray.cpp:466).",
+          "kind": "source",
+          "line": 1365,
+          "path": "sources/ChakraCore-codeql-2024/lib/Runtime/Language/ValueType.cpp"
+        },
+        {
+          "claim": "This route allocates CompoundString via NewWithBlockSize with the same static string type (TypeIds_String=7 per TypeId.h:25), outside the array typeId range.",
+          "kind": "source",
+          "line": 554,
+          "path": "sources/ChakraCore-codeql-2024/lib/Runtime/Library/CompoundString.cpp"
+        }
+      ]
+    },
+    {
+      "id": "chakracore-0150-route-0003",
+      "allocated_type": "JavascriptExternalFunction",
+      "source_path": "lib/Runtime/Library/JavascriptLibrary.cpp",
+      "source_line": 6702,
+      "path_evidence": "results/chakracore/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "JavascriptExternalFunction's typeId (TypeIds_Function = 27) is fixed and outside the non-ES5-array range [29,32]; the guard at ValueType.cpp:1365 can never route this allocation to line 1374.",
+      "evidence": [
+        {
+          "claim": "The cast at line 1374 requires IsNonES5Array(typeId), i.e. typeId in [29,32] (JavascriptArray.cpp:466).",
+          "kind": "source",
+          "line": 1365,
+          "path": "sources/ChakraCore-codeql-2024/lib/Runtime/Language/ValueType.cpp"
+        },
+        {
+          "claim": "JavascriptExternalFunction is created here with wrappedFunctionWithDeferredPrototypeType, a function type; functions have TypeIds_Function = 27, below TypeIds_ArrayFirst = 29.",
+          "kind": "source",
+          "line": 58,
+          "path": "sources/ChakraCore-codeql-2024/lib/Runtime/Types/TypeId.h"
+        },
+        {
+          "claim": "The allocation site uses RecyclerNew with JavascriptExternalFunction and a deferred-prototype function type, so the object's typeId is a function type, not an array type.",
+          "kind": "source",
+          "line": 6702,
+          "path": "sources/ChakraCore-codeql-2024/lib/Runtime/Library/JavascriptLibrary.cpp"
+        }
+      ]
+    },
+    {
+      "id": "chakracore-0150-route-0004",
+      "allocated_type": "JavascriptNumberObject",
+      "source_path": "lib/Runtime/Library/JavascriptLibrary.cpp",
+      "source_line": 7046,
+      "path_evidence": "results/chakracore/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "JavascriptNumberObject typeId (38) is fixed and outside [29,32]; guard at ValueType.cpp:1365 prevents this allocation from reaching the cast.",
+      "evidence": [
+        {
+          "claim": "The cast at line 1374 requires IsNonES5Array(typeId), i.e. typeId in [29,32] (JavascriptArray.cpp:466).",
+          "kind": "source",
+          "line": 1365,
+          "path": "sources/ChakraCore-codeql-2024/lib/Runtime/Language/ValueType.cpp"
+        },
+        {
+          "claim": "JavascriptNumberObject has TypeIds_NumberObject = 38, above TypeIds_NativeFloatArray = 32, outside the array range.",
+          "kind": "source",
+          "line": 80,
+          "path": "sources/ChakraCore-codeql-2024/lib/Runtime/Types/TypeId.h"
+        },
+        {
+          "claim": "CreateNumberObject allocates JavascriptNumberObject with numberTypeDynamic, whose typeId is TypeIds_NumberObject (38), not an array typeId.",
+          "kind": "source",
+          "line": 7046,
+          "path": "sources/ChakraCore-codeql-2024/lib/Runtime/Library/JavascriptLibrary.cpp"
+        }
+      ]
+    },
+    {
+      "id": "chakracore-0150-route-0005",
+      "allocated_type": "LiteralString",
+      "source_path": "lib/Runtime/Library/LiteralString.cpp",
+      "source_line": 36,
+      "path_evidence": "results/chakracore/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "LiteralString is always created with a static type (typeId <= 25), never an array typeId in [29,32]; the guard blocks the route. Additionally static type IDs have nonzero TypeIdToBits so FromObject returns before line 1365.",
+      "evidence": [
+        {
+          "claim": "The cast at line 1374 requires IsNonES5Array(typeId), i.e. typeId in [29,32] (JavascriptArray.cpp:466).",
+          "kind": "source",
+          "line": 1365,
+          "path": "sources/ChakraCore-codeql-2024/lib/Runtime/Language/ValueType.cpp"
+        },
+        {
+          "claim": "LiteralString::New allocates with a StaticType* whose typeId is a static string type; TypeIds_String = 7 and all static type IDs are <= TypeIds_UndeclBlockVar = 25 (TypeId.h:26), below TypeIds_ArrayFirst = 29.",
+          "kind": "source",
+          "line": 36,
+          "path": "sources/ChakraCore-codeql-2024/lib/Runtime/Library/LiteralString.cpp"
+        },
+        {
+          "claim": "TypeIds_LastStaticType = TypeIds_UndeclBlockVar = 25, so every StaticType typeId is < 29.",
+          "kind": "source",
+          "line": 26,
+          "path": "sources/ChakraCore-codeql-2024/lib/Runtime/Types/TypeId.h"
+        }
+      ]
+    },
+    {
+      "id": "chakracore-0150-route-0006",
+      "allocated_type": "PropertyString",
+      "source_path": "lib/Runtime/Library/PropertyString.cpp",
+      "source_line": 20,
+      "path_evidence": "results/chakracore/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "PropertyString is created with a static string type (typeId <= 25), fixed at construction; the IsNonES5Array guard can never pass for this allocation.",
+      "evidence": [
+        {
+          "claim": "The cast at line 1374 requires IsNonES5Array(typeId), i.e. typeId in [29,32] (JavascriptArray.cpp:466).",
+          "kind": "source",
+          "line": 1365,
+          "path": "sources/ChakraCore-codeql-2024/lib/Runtime/Language/ValueType.cpp"
+        },
+        {
+          "claim": "PropertyString::New allocates with a StaticType* (typeId <= TypeIds_UndeclBlockVar = 25 per TypeId.h:26), so its typeId can never be in the array range [29,32].",
+          "kind": "source",
+          "line": 20,
+          "path": "sources/ChakraCore-codeql-2024/lib/Runtime/Library/PropertyString.cpp"
+        }
+      ]
+    },
+    {
+      "id": "chakracore-0150-route-0007",
+      "allocated_type": "SingleCharString",
+      "source_path": "lib/Runtime/Library/SingleCharString.cpp",
+      "source_line": 25,
+      "path_evidence": "results/chakracore/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "SingleCharString is created with the static string type (typeId 7), fixed at construction; the guard at ValueType.cpp:1365 can never route it to the cast.",
+      "evidence": [
+        {
+          "claim": "The cast at line 1374 requires IsNonES5Array(typeId), i.e. typeId in [29,32] (JavascriptArray.cpp:466).",
+          "kind": "source",
+          "line": 1365,
+          "path": "sources/ChakraCore-codeql-2024/lib/Runtime/Language/ValueType.cpp"
+        },
+        {
+          "claim": "SingleCharString::New allocates with scriptContext->GetLibrary()->GetStringTypeStatic(), a static string type (TypeIds_String = 7 per TypeId.h:25), outside the array range.",
+          "kind": "source",
+          "line": 25,
+          "path": "sources/ChakraCore-codeql-2024/lib/Runtime/Library/SingleCharString.cpp"
+        }
+      ]
+    },
+    {
+      "id": "chakracore-0150-route-0008",
+      "allocated_type": "ThrowErrorObject",
+      "source_path": "lib/Runtime/Library/ThrowErrorObject.cpp",
+      "source_line": 52,
+      "path_evidence": "results/chakracore/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "ThrowErrorObject's typeId is fixed at TypeIds_Undefined (0) by its sole allocation path; it can never be in the non-ES5-array range [29,32] required before the cast.",
+      "evidence": [
+        {
+          "claim": "The cast at line 1374 requires IsNonES5Array(typeId), i.e. typeId in [29,32] (JavascriptArray.cpp:466).",
+          "kind": "source",
+          "line": 1365,
+          "path": "sources/ChakraCore-codeql-2024/lib/Runtime/Language/ValueType.cpp"
+        },
+        {
+          "claim": "ThrowErrorObject instances are always created with throwErrorObjectType, a StaticType constructed with TypeIds_Undefined = 0 (JavascriptLibrary.cpp:723), never an array typeId.",
+          "kind": "source",
+          "line": 7128,
+          "path": "sources/ChakraCore-codeql-2024/lib/Runtime/Library/JavascriptLibrary.cpp"
+        },
+        {
+          "claim": "throwErrorObjectType = StaticType::New(scriptContext, TypeIds_Undefined, ...), fixing ThrowErrorObject's typeId at 0.",
+          "kind": "source",
+          "line": 723,
+          "path": "sources/ChakraCore-codeql-2024/lib/Runtime/Library/JavascriptLibrary.cpp"
+        }
+      ]
+    }
+  ],
+  "finished": true,
+  "candidate_label": "blocked",
+  "summary": "All 8 incompatible allocation routes to ValueType.cpp:1374 (static_cast<JavascriptArray*>) are blocked by the typeId-range guard at line 1365: IsNonES5Array requires typeId in [TypeIds_ArrayFirst=29, TypeIds_NativeFloatArray=32] (JavascriptArray.cpp:466), while every incompatible allocation's typeId is fixed at construction to a non-array value — CompoundString/LiteralString/PropertyString/SingleCharString use static string types (7 or <=25), JavascriptExternalFunction uses TypeIds_Function (27), JavascriptNumberObject uses TypeIds_NumberObject (38), and ThrowErrorObject uses a TypeIds_Undefined (0) static type. Static type IDs additionally have nonzero TypeIdToBits, so FromObject returns before the guard."
+}

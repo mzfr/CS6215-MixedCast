@@ -1,0 +1,780 @@
+{
+  "version": 1,
+  "candidate_id": "chakracore-0141",
+  "sink": {
+    "path": "lib/Runtime/Language/JavascriptOperators.cpp",
+    "line": 2812,
+    "target_type": "RootObjectBase"
+  },
+  "routes": [
+    {
+      "id": "chakracore-0141-route-0001",
+      "allocated_type": "JavascriptArrayBuffer",
+      "source_path": "lib/Runtime/Library/ArrayBuffer.cpp",
+      "source_line": 803,
+      "path_evidence": "results/chakracore/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "The receiver of static_cast<RootObjectBase*> can only be a GlobalObject or ModuleRoot loaded from FunctionBody::RootObjectRegSlot (or an undefined rejected by the IsObject guard). A JavascriptArrayBuffer can never occupy that register, so this allocation-to-cast route is unreachable.",
+      "evidence": [
+        {
+          "claim": "The only caller of JavascriptOperators::SetProperty_Internal with isRoot=true is SetRootProperty at line 2680, which forwards its instance argument as receiver.",
+          "kind": "source",
+          "line": 2680,
+          "path": "sources/ChakraCore-codeql-2024/lib/Runtime/Language/JavascriptOperators.cpp"
+        },
+        {
+          "claim": "Line 2788 rejects non-object receivers before the isRoot branch, blocking the undefined fallback root recorded by FunctionBody::CreateConstantTable (FunctionBody.cpp:4369).",
+          "kind": "source",
+          "line": 2788,
+          "path": "sources/ChakraCore-codeql-2024/lib/Runtime/Language/JavascriptOperators.cpp"
+        },
+        {
+          "claim": "All SetRootProperty callers pass the function-body root object: PatchSetPropertyScoped uses GetReg(FunctionBody::RootObjectRegSlot) and PatchPutRootValue uses the instance operand that IRBuilder builds from RootObjectRegSlot (IRBuilder.cpp:3287).",
+          "kind": "source",
+          "line": 4546,
+          "path": "sources/ChakraCore-codeql-2024/lib/Runtime/Language/InterpreterStackFrame.cpp"
+        },
+        {
+          "claim": "FunctionBody::LoadRootObject returns only OP_LdRoot(scriptContext) = scriptContext->GetGlobalObject() (JavascriptOperators.cpp:6939) or GetModuleRoot; GlobalObject and ModuleRoot both derive from RootObjectBase (GlobalObject.h:10, ModuleRoot.h:12).",
+          "kind": "source",
+          "line": 3358,
+          "path": "sources/ChakraCore-codeql-2024/lib/Runtime/Base/FunctionBody.cpp"
+        },
+        {
+          "claim": "The JavascriptArrayBuffer allocated here is created only via ArrayBuffer creation APIs and is never installed as a function-body root object, so it cannot be the receiver of the isRoot cast.",
+          "kind": "source",
+          "line": 803,
+          "path": "sources/ChakraCore-codeql-2024/lib/Runtime/Library/ArrayBuffer.cpp"
+        }
+      ]
+    },
+    {
+      "id": "chakracore-0141-route-0002",
+      "allocated_type": "JavascriptArray",
+      "source_path": "lib/Runtime/Library/JavascriptArray.inl",
+      "source_line": 184,
+      "path_evidence": "results/chakracore/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "The isRoot cast receiver is constrained by root-register data flow to GlobalObject/ModuleRoot; a JavascriptArray allocation cannot reach it.",
+      "evidence": [
+        {
+          "claim": "The only caller of SetProperty_Internal with isRoot=true is SetRootProperty (line 2680); its receiver comes from FunctionBody::RootObjectRegSlot, populated by LoadRootObject() which returns only GlobalObject or ModuleRoot, both RootObjectBase subclasses.",
+          "kind": "source",
+          "line": 2680,
+          "path": "sources/ChakraCore-codeql-2024/lib/Runtime/Language/JavascriptOperators.cpp"
+        },
+        {
+          "claim": "Line 2788 rejects non-object receivers before the isRoot branch, blocking the undefined fallback root (FunctionBody.cpp:4369); IRBuilder builds the PatchPutRootValue instance operand from RootObjectRegSlot (IRBuilder.cpp:3287).",
+          "kind": "source",
+          "line": 2788,
+          "path": "sources/ChakraCore-codeql-2024/lib/Runtime/Language/JavascriptOperators.cpp"
+        },
+        {
+          "claim": "The JavascriptArray allocated here via RecyclerNewPlusZ is a generic array object that is never installed as a function-body root object, so it cannot be the receiver of the static_cast<RootObjectBase*> at JavascriptOperators.cpp:2812.",
+          "kind": "source",
+          "line": 184,
+          "path": "sources/ChakraCore-codeql-2024/lib/Runtime/Library/JavascriptArray.inl"
+        }
+      ]
+    },
+    {
+      "id": "chakracore-0141-route-0003",
+      "allocated_type": "JavascriptArray",
+      "source_path": "lib/Runtime/Library/JavascriptArray.inl",
+      "source_line": 197,
+      "path_evidence": "results/chakracore/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "The isRoot cast receiver is constrained by root-register data flow to GlobalObject/ModuleRoot; a JavascriptArray allocation cannot reach it.",
+      "evidence": [
+        {
+          "claim": "The only caller of SetProperty_Internal with isRoot=true is SetRootProperty (line 2680); its receiver comes from FunctionBody::RootObjectRegSlot, populated by LoadRootObject() which returns only GlobalObject or ModuleRoot, both RootObjectBase subclasses.",
+          "kind": "source",
+          "line": 2680,
+          "path": "sources/ChakraCore-codeql-2024/lib/Runtime/Language/JavascriptOperators.cpp"
+        },
+        {
+          "claim": "Line 2788 rejects non-object receivers before the isRoot branch, blocking the undefined fallback root (FunctionBody.cpp:4369); IRBuilder builds the PatchPutRootValue instance operand from RootObjectRegSlot (IRBuilder.cpp:3287).",
+          "kind": "source",
+          "line": 2788,
+          "path": "sources/ChakraCore-codeql-2024/lib/Runtime/Language/JavascriptOperators.cpp"
+        },
+        {
+          "claim": "The JavascriptArray allocated here via RecyclerNew is a generic array object that is never installed as a function-body root object, so it cannot be the receiver of the static_cast<RootObjectBase*> at JavascriptOperators.cpp:2812.",
+          "kind": "source",
+          "line": 197,
+          "path": "sources/ChakraCore-codeql-2024/lib/Runtime/Library/JavascriptArray.inl"
+        }
+      ]
+    },
+    {
+      "id": "chakracore-0141-route-0004",
+      "allocated_type": "JavascriptNativeFloatArray",
+      "source_path": "lib/Runtime/Library/JavascriptArray.inl",
+      "source_line": 197,
+      "path_evidence": "results/chakracore/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "The isRoot cast receiver is constrained by root-register data flow to GlobalObject/ModuleRoot; a JavascriptNativeFloatArray allocation cannot reach it.",
+      "evidence": [
+        {
+          "claim": "The only caller of SetProperty_Internal with isRoot=true is SetRootProperty (line 2680); its receiver comes from FunctionBody::RootObjectRegSlot, populated by LoadRootObject() which returns only GlobalObject or ModuleRoot, both RootObjectBase subclasses.",
+          "kind": "source",
+          "line": 2680,
+          "path": "sources/ChakraCore-codeql-2024/lib/Runtime/Language/JavascriptOperators.cpp"
+        },
+        {
+          "claim": "Line 2788 rejects non-object receivers before the isRoot branch, blocking the undefined fallback root (FunctionBody.cpp:4369); IRBuilder builds the PatchPutRootValue instance operand from RootObjectRegSlot (IRBuilder.cpp:3287).",
+          "kind": "source",
+          "line": 2788,
+          "path": "sources/ChakraCore-codeql-2024/lib/Runtime/Language/JavascriptOperators.cpp"
+        },
+        {
+          "claim": "The JavascriptNativeFloatArray allocated here via RecyclerNew is a native float array that is never installed as a function-body root object, so it cannot be the receiver of the static_cast<RootObjectBase*> at JavascriptOperators.cpp:2812.",
+          "kind": "source",
+          "line": 197,
+          "path": "sources/ChakraCore-codeql-2024/lib/Runtime/Library/JavascriptArray.inl"
+        }
+      ]
+    },
+    {
+      "id": "chakracore-0141-route-0005",
+      "allocated_type": "JavascriptNativeIntArray",
+      "source_path": "lib/Runtime/Library/JavascriptArray.inl",
+      "source_line": 197,
+      "path_evidence": "results/chakracore/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "The isRoot cast receiver is constrained by root-register data flow to GlobalObject/ModuleRoot; a JavascriptNativeIntArray allocation cannot reach it.",
+      "evidence": [
+        {
+          "claim": "The only caller of SetProperty_Internal with isRoot=true is SetRootProperty (line 2680); its receiver comes from FunctionBody::RootObjectRegSlot, populated by LoadRootObject() which returns only GlobalObject or ModuleRoot, both RootObjectBase subclasses.",
+          "kind": "source",
+          "line": 2680,
+          "path": "sources/ChakraCore-codeql-2024/lib/Runtime/Language/JavascriptOperators.cpp"
+        },
+        {
+          "claim": "Line 2788 rejects non-object receivers before the isRoot branch, blocking the undefined fallback root (FunctionBody.cpp:4369); IRBuilder builds the PatchPutRootValue instance operand from RootObjectRegSlot (IRBuilder.cpp:3287).",
+          "kind": "source",
+          "line": 2788,
+          "path": "sources/ChakraCore-codeql-2024/lib/Runtime/Language/JavascriptOperators.cpp"
+        },
+        {
+          "claim": "The JavascriptNativeIntArray allocated here via RecyclerNew is a native int array that is never installed as a function-body root object, so it cannot be the receiver of the static_cast<RootObjectBase*> at JavascriptOperators.cpp:2812.",
+          "kind": "source",
+          "line": 197,
+          "path": "sources/ChakraCore-codeql-2024/lib/Runtime/Library/JavascriptArray.inl"
+        }
+      ]
+    },
+    {
+      "id": "chakracore-0141-route-0006",
+      "allocated_type": "JavascriptArray",
+      "source_path": "lib/Runtime/Library/JavascriptArray.inl",
+      "source_line": 206,
+      "path_evidence": "results/chakracore/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "The isRoot cast receiver is constrained by root-register data flow to GlobalObject/ModuleRoot; a JavascriptArray allocation cannot reach it.",
+      "evidence": [
+        {
+          "claim": "The only caller of SetProperty_Internal with isRoot=true is SetRootProperty (line 2680); its receiver comes from FunctionBody::RootObjectRegSlot, populated by LoadRootObject() which returns only GlobalObject or ModuleRoot, both RootObjectBase subclasses.",
+          "kind": "source",
+          "line": 2680,
+          "path": "sources/ChakraCore-codeql-2024/lib/Runtime/Language/JavascriptOperators.cpp"
+        },
+        {
+          "claim": "Line 2788 rejects non-object receivers before the isRoot branch, blocking the undefined fallback root (FunctionBody.cpp:4369); IRBuilder builds the PatchPutRootValue instance operand from RootObjectRegSlot (IRBuilder.cpp:3287).",
+          "kind": "source",
+          "line": 2788,
+          "path": "sources/ChakraCore-codeql-2024/lib/Runtime/Language/JavascriptOperators.cpp"
+        },
+        {
+          "claim": "The JavascriptArray allocated here via RecyclerNewPlusZ is a generic array object that is never installed as a function-body root object, so it cannot be the receiver of the static_cast<RootObjectBase*> at JavascriptOperators.cpp:2812.",
+          "kind": "source",
+          "line": 206,
+          "path": "sources/ChakraCore-codeql-2024/lib/Runtime/Library/JavascriptArray.inl"
+        }
+      ]
+    },
+    {
+      "id": "chakracore-0141-route-0007",
+      "allocated_type": "JavascriptNativeFloatArray",
+      "source_path": "lib/Runtime/Library/JavascriptArray.inl",
+      "source_line": 206,
+      "path_evidence": "results/chakracore/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "The isRoot cast receiver is constrained by root-register data flow to GlobalObject/ModuleRoot; a JavascriptNativeFloatArray allocation cannot reach it.",
+      "evidence": [
+        {
+          "claim": "The only caller of SetProperty_Internal with isRoot=true is SetRootProperty (line 2680); its receiver comes from FunctionBody::RootObjectRegSlot, populated by LoadRootObject() which returns only GlobalObject or ModuleRoot, both RootObjectBase subclasses.",
+          "kind": "source",
+          "line": 2680,
+          "path": "sources/ChakraCore-codeql-2024/lib/Runtime/Language/JavascriptOperators.cpp"
+        },
+        {
+          "claim": "Line 2788 rejects non-object receivers before the isRoot branch, blocking the undefined fallback root (FunctionBody.cpp:4369); IRBuilder builds the PatchPutRootValue instance operand from RootObjectRegSlot (IRBuilder.cpp:3287).",
+          "kind": "source",
+          "line": 2788,
+          "path": "sources/ChakraCore-codeql-2024/lib/Runtime/Language/JavascriptOperators.cpp"
+        },
+        {
+          "claim": "The JavascriptNativeFloatArray allocated here via RecyclerNewPlusZ is a native float array that is never installed as a function-body root object, so it cannot be the receiver of the static_cast<RootObjectBase*> at JavascriptOperators.cpp:2812.",
+          "kind": "source",
+          "line": 206,
+          "path": "sources/ChakraCore-codeql-2024/lib/Runtime/Library/JavascriptArray.inl"
+        }
+      ]
+    },
+    {
+      "id": "chakracore-0141-route-0008",
+      "allocated_type": "JavascriptNativeIntArray",
+      "source_path": "lib/Runtime/Library/JavascriptArray.inl",
+      "source_line": 206,
+      "path_evidence": "results/chakracore/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "The isRoot cast receiver is constrained by root-register data flow to GlobalObject/ModuleRoot; a JavascriptNativeIntArray allocation cannot reach it.",
+      "evidence": [
+        {
+          "claim": "The only caller of SetProperty_Internal with isRoot=true is SetRootProperty (line 2680); its receiver comes from FunctionBody::RootObjectRegSlot, populated by LoadRootObject() which returns only GlobalObject or ModuleRoot, both RootObjectBase subclasses.",
+          "kind": "source",
+          "line": 2680,
+          "path": "sources/ChakraCore-codeql-2024/lib/Runtime/Language/JavascriptOperators.cpp"
+        },
+        {
+          "claim": "Line 2788 rejects non-object receivers before the isRoot branch, blocking the undefined fallback root (FunctionBody.cpp:4369); IRBuilder builds the PatchPutRootValue instance operand from RootObjectRegSlot (IRBuilder.cpp:3287).",
+          "kind": "source",
+          "line": 2788,
+          "path": "sources/ChakraCore-codeql-2024/lib/Runtime/Language/JavascriptOperators.cpp"
+        },
+        {
+          "claim": "The JavascriptNativeIntArray allocated here via RecyclerNewPlusZ is a native int array that is never installed as a function-body root object, so it cannot be the receiver of the static_cast<RootObjectBase*> at JavascriptOperators.cpp:2812.",
+          "kind": "source",
+          "line": 206,
+          "path": "sources/ChakraCore-codeql-2024/lib/Runtime/Library/JavascriptArray.inl"
+        }
+      ]
+    },
+    {
+      "id": "chakracore-0141-route-0009",
+      "allocated_type": "HeapArgumentsObject",
+      "source_path": "lib/Runtime/Library/JavascriptLibrary.cpp",
+      "source_line": 5916,
+      "path_evidence": "results/chakracore/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "The isRoot cast receiver is constrained by root-register data flow to GlobalObject/ModuleRoot; a HeapArgumentsObject allocation cannot reach it.",
+      "evidence": [
+        {
+          "claim": "The only caller of SetProperty_Internal with isRoot=true is SetRootProperty (line 2680); its receiver comes from FunctionBody::RootObjectRegSlot, populated by LoadRootObject() which returns only GlobalObject or ModuleRoot, both RootObjectBase subclasses.",
+          "kind": "source",
+          "line": 2680,
+          "path": "sources/ChakraCore-codeql-2024/lib/Runtime/Language/JavascriptOperators.cpp"
+        },
+        {
+          "claim": "Line 2788 rejects non-object receivers before the isRoot branch, blocking the undefined fallback root (FunctionBody.cpp:4369); IRBuilder builds the PatchPutRootValue instance operand from RootObjectRegSlot (IRBuilder.cpp:3287).",
+          "kind": "source",
+          "line": 2788,
+          "path": "sources/ChakraCore-codeql-2024/lib/Runtime/Language/JavascriptOperators.cpp"
+        },
+        {
+          "claim": "The HeapArgumentsObject allocated here is created only as a JS arguments object and is never installed as a function-body root object, so it cannot be the receiver of the static_cast<RootObjectBase*> at JavascriptOperators.cpp:2812.",
+          "kind": "source",
+          "line": 5916,
+          "path": "sources/ChakraCore-codeql-2024/lib/Runtime/Library/JavascriptLibrary.cpp"
+        }
+      ]
+    },
+    {
+      "id": "chakracore-0141-route-0010",
+      "allocated_type": "JavascriptError",
+      "source_path": "lib/Runtime/Library/JavascriptLibrary.cpp",
+      "source_line": 6239,
+      "path_evidence": "results/chakracore/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "The isRoot cast receiver is constrained by root-register data flow to GlobalObject/ModuleRoot; a JavascriptError allocation cannot reach it.",
+      "evidence": [
+        {
+          "claim": "The only caller of SetProperty_Internal with isRoot=true is SetRootProperty (line 2680); its receiver comes from FunctionBody::RootObjectRegSlot, populated by LoadRootObject() which returns only GlobalObject or ModuleRoot, both RootObjectBase subclasses.",
+          "kind": "source",
+          "line": 2680,
+          "path": "sources/ChakraCore-codeql-2024/lib/Runtime/Language/JavascriptOperators.cpp"
+        },
+        {
+          "claim": "Line 2788 rejects non-object receivers before the isRoot branch, blocking the undefined fallback root (FunctionBody.cpp:4369); IRBuilder builds the PatchPutRootValue instance operand from RootObjectRegSlot (IRBuilder.cpp:3287).",
+          "kind": "source",
+          "line": 2788,
+          "path": "sources/ChakraCore-codeql-2024/lib/Runtime/Language/JavascriptOperators.cpp"
+        },
+        {
+          "claim": "The JavascriptError allocated here is an error object created by the library error factory and is never installed as a function-body root object, so it cannot be the receiver of the static_cast<RootObjectBase*> at JavascriptOperators.cpp:2812.",
+          "kind": "source",
+          "line": 6239,
+          "path": "sources/ChakraCore-codeql-2024/lib/Runtime/Library/JavascriptLibrary.cpp"
+        }
+      ]
+    },
+    {
+      "id": "chakracore-0141-route-0011",
+      "allocated_type": "JavascriptError",
+      "source_path": "lib/Runtime/Library/JavascriptLibrary.cpp",
+      "source_line": 6328,
+      "path_evidence": "results/chakracore/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "The isRoot cast receiver is constrained by root-register data flow to GlobalObject/ModuleRoot; a JavascriptError allocation cannot reach it.",
+      "evidence": [
+        {
+          "claim": "The only caller of SetProperty_Internal with isRoot=true is SetRootProperty (line 2680); its receiver comes from FunctionBody::RootObjectRegSlot, populated by LoadRootObject() which returns only GlobalObject or ModuleRoot, both RootObjectBase subclasses.",
+          "kind": "source",
+          "line": 2680,
+          "path": "sources/ChakraCore-codeql-2024/lib/Runtime/Language/JavascriptOperators.cpp"
+        },
+        {
+          "claim": "Line 2788 rejects non-object receivers before the isRoot branch, blocking the undefined fallback root (FunctionBody.cpp:4369); IRBuilder builds the PatchPutRootValue instance operand from RootObjectRegSlot (IRBuilder.cpp:3287).",
+          "kind": "source",
+          "line": 2788,
+          "path": "sources/ChakraCore-codeql-2024/lib/Runtime/Language/JavascriptOperators.cpp"
+        },
+        {
+          "claim": "The JavascriptError allocated here is an error object created by the library error factory and is never installed as a function-body root object, so it cannot be the receiver of the static_cast<RootObjectBase*> at JavascriptOperators.cpp:2812.",
+          "kind": "source",
+          "line": 6328,
+          "path": "sources/ChakraCore-codeql-2024/lib/Runtime/Library/JavascriptLibrary.cpp"
+        }
+      ]
+    },
+    {
+      "id": "chakracore-0141-route-0012",
+      "allocated_type": "JavascriptError",
+      "source_path": "lib/Runtime/Library/JavascriptLibrary.cpp",
+      "source_line": 6329,
+      "path_evidence": "results/chakracore/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "The isRoot cast receiver is constrained by root-register data flow to GlobalObject/ModuleRoot; a JavascriptError allocation cannot reach it.",
+      "evidence": [
+        {
+          "claim": "The only caller of SetProperty_Internal with isRoot=true is SetRootProperty (line 2680); its receiver comes from FunctionBody::RootObjectRegSlot, populated by LoadRootObject() which returns only GlobalObject or ModuleRoot, both RootObjectBase subclasses.",
+          "kind": "source",
+          "line": 2680,
+          "path": "sources/ChakraCore-codeql-2024/lib/Runtime/Language/JavascriptOperators.cpp"
+        },
+        {
+          "claim": "Line 2788 rejects non-object receivers before the isRoot branch, blocking the undefined fallback root (FunctionBody.cpp:4369); IRBuilder builds the PatchPutRootValue instance operand from RootObjectRegSlot (IRBuilder.cpp:3287).",
+          "kind": "source",
+          "line": 2788,
+          "path": "sources/ChakraCore-codeql-2024/lib/Runtime/Language/JavascriptOperators.cpp"
+        },
+        {
+          "claim": "The JavascriptError allocated here is an error object created by the library error factory and is never installed as a function-body root object, so it cannot be the receiver of the static_cast<RootObjectBase*> at JavascriptOperators.cpp:2812.",
+          "kind": "source",
+          "line": 6329,
+          "path": "sources/ChakraCore-codeql-2024/lib/Runtime/Library/JavascriptLibrary.cpp"
+        }
+      ]
+    },
+    {
+      "id": "chakracore-0141-route-0013",
+      "allocated_type": "JavascriptError",
+      "source_path": "lib/Runtime/Library/JavascriptLibrary.cpp",
+      "source_line": 6330,
+      "path_evidence": "results/chakracore/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "The isRoot cast receiver is constrained by root-register data flow to GlobalObject/ModuleRoot; a JavascriptError allocation cannot reach it.",
+      "evidence": [
+        {
+          "claim": "The only caller of SetProperty_Internal with isRoot=true is SetRootProperty (line 2680); its receiver comes from FunctionBody::RootObjectRegSlot, populated by LoadRootObject() which returns only GlobalObject or ModuleRoot, both RootObjectBase subclasses.",
+          "kind": "source",
+          "line": 2680,
+          "path": "sources/ChakraCore-codeql-2024/lib/Runtime/Language/JavascriptOperators.cpp"
+        },
+        {
+          "claim": "Line 2788 rejects non-object receivers before the isRoot branch, blocking the undefined fallback root (FunctionBody.cpp:4369); IRBuilder builds the PatchPutRootValue instance operand from RootObjectRegSlot (IRBuilder.cpp:3287).",
+          "kind": "source",
+          "line": 2788,
+          "path": "sources/ChakraCore-codeql-2024/lib/Runtime/Language/JavascriptOperators.cpp"
+        },
+        {
+          "claim": "The JavascriptError allocated here is an error object created by the library error factory and is never installed as a function-body root object, so it cannot be the receiver of the static_cast<RootObjectBase*> at JavascriptOperators.cpp:2812.",
+          "kind": "source",
+          "line": 6330,
+          "path": "sources/ChakraCore-codeql-2024/lib/Runtime/Library/JavascriptLibrary.cpp"
+        }
+      ]
+    },
+    {
+      "id": "chakracore-0141-route-0014",
+      "allocated_type": "JavascriptError",
+      "source_path": "lib/Runtime/Library/JavascriptLibrary.cpp",
+      "source_line": 6331,
+      "path_evidence": "results/chakracore/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "The isRoot cast receiver is constrained by root-register data flow to GlobalObject/ModuleRoot; a JavascriptError allocation cannot reach it.",
+      "evidence": [
+        {
+          "claim": "The only caller of SetProperty_Internal with isRoot=true is SetRootProperty (line 2680); its receiver comes from FunctionBody::RootObjectRegSlot, populated by LoadRootObject() which returns only GlobalObject or ModuleRoot, both RootObjectBase subclasses.",
+          "kind": "source",
+          "line": 2680,
+          "path": "sources/ChakraCore-codeql-2024/lib/Runtime/Language/JavascriptOperators.cpp"
+        },
+        {
+          "claim": "Line 2788 rejects non-object receivers before the isRoot branch, blocking the undefined fallback root (FunctionBody.cpp:4369); IRBuilder builds the PatchPutRootValue instance operand from RootObjectRegSlot (IRBuilder.cpp:3287).",
+          "kind": "source",
+          "line": 2788,
+          "path": "sources/ChakraCore-codeql-2024/lib/Runtime/Language/JavascriptOperators.cpp"
+        },
+        {
+          "claim": "The JavascriptError allocated here is an error object created by the library error factory and is never installed as a function-body root object, so it cannot be the receiver of the static_cast<RootObjectBase*> at JavascriptOperators.cpp:2812.",
+          "kind": "source",
+          "line": 6331,
+          "path": "sources/ChakraCore-codeql-2024/lib/Runtime/Library/JavascriptLibrary.cpp"
+        }
+      ]
+    },
+    {
+      "id": "chakracore-0141-route-0015",
+      "allocated_type": "JavascriptError",
+      "source_path": "lib/Runtime/Library/JavascriptLibrary.cpp",
+      "source_line": 6332,
+      "path_evidence": "results/chakracore/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "The isRoot cast receiver is constrained by root-register data flow to GlobalObject/ModuleRoot; a JavascriptError allocation cannot reach it.",
+      "evidence": [
+        {
+          "claim": "The only caller of SetProperty_Internal with isRoot=true is SetRootProperty (line 2680); its receiver comes from FunctionBody::RootObjectRegSlot, populated by LoadRootObject() which returns only GlobalObject or ModuleRoot, both RootObjectBase subclasses.",
+          "kind": "source",
+          "line": 2680,
+          "path": "sources/ChakraCore-codeql-2024/lib/Runtime/Language/JavascriptOperators.cpp"
+        },
+        {
+          "claim": "Line 2788 rejects non-object receivers before the isRoot branch, blocking the undefined fallback root (FunctionBody.cpp:4369); IRBuilder builds the PatchPutRootValue instance operand from RootObjectRegSlot (IRBuilder.cpp:3287).",
+          "kind": "source",
+          "line": 2788,
+          "path": "sources/ChakraCore-codeql-2024/lib/Runtime/Language/JavascriptOperators.cpp"
+        },
+        {
+          "claim": "The JavascriptError allocated here is an error object created by the library error factory and is never installed as a function-body root object, so it cannot be the receiver of the static_cast<RootObjectBase*> at JavascriptOperators.cpp:2812.",
+          "kind": "source",
+          "line": 6332,
+          "path": "sources/ChakraCore-codeql-2024/lib/Runtime/Library/JavascriptLibrary.cpp"
+        }
+      ]
+    },
+    {
+      "id": "chakracore-0141-route-0016",
+      "allocated_type": "JavascriptError",
+      "source_path": "lib/Runtime/Library/JavascriptLibrary.cpp",
+      "source_line": 6333,
+      "path_evidence": "results/chakracore/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "The isRoot cast receiver is constrained by root-register data flow to GlobalObject/ModuleRoot; a JavascriptError allocation cannot reach it.",
+      "evidence": [
+        {
+          "claim": "The only caller of SetProperty_Internal with isRoot=true is SetRootProperty (line 2680); its receiver comes from FunctionBody::RootObjectRegSlot, populated by LoadRootObject() which returns only GlobalObject or ModuleRoot, both RootObjectBase subclasses.",
+          "kind": "source",
+          "line": 2680,
+          "path": "sources/ChakraCore-codeql-2024/lib/Runtime/Language/JavascriptOperators.cpp"
+        },
+        {
+          "claim": "Line 2788 rejects non-object receivers before the isRoot branch, blocking the undefined fallback root (FunctionBody.cpp:4369); IRBuilder builds the PatchPutRootValue instance operand from RootObjectRegSlot (IRBuilder.cpp:3287).",
+          "kind": "source",
+          "line": 2788,
+          "path": "sources/ChakraCore-codeql-2024/lib/Runtime/Language/JavascriptOperators.cpp"
+        },
+        {
+          "claim": "The JavascriptError allocated here is an error object created by the library error factory and is never installed as a function-body root object, so it cannot be the receiver of the static_cast<RootObjectBase*> at JavascriptOperators.cpp:2812.",
+          "kind": "source",
+          "line": 6333,
+          "path": "sources/ChakraCore-codeql-2024/lib/Runtime/Library/JavascriptLibrary.cpp"
+        }
+      ]
+    },
+    {
+      "id": "chakracore-0141-route-0017",
+      "allocated_type": "JavascriptError",
+      "source_path": "lib/Runtime/Library/JavascriptLibrary.cpp",
+      "source_line": 6334,
+      "path_evidence": "results/chakracore/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "The isRoot cast receiver is constrained by root-register data flow to GlobalObject/ModuleRoot; a JavascriptError allocation cannot reach it.",
+      "evidence": [
+        {
+          "claim": "The only caller of SetProperty_Internal with isRoot=true is SetRootProperty (line 2680); its receiver comes from FunctionBody::RootObjectRegSlot, populated by LoadRootObject() which returns only GlobalObject or ModuleRoot, both RootObjectBase subclasses.",
+          "kind": "source",
+          "line": 2680,
+          "path": "sources/ChakraCore-codeql-2024/lib/Runtime/Language/JavascriptOperators.cpp"
+        },
+        {
+          "claim": "Line 2788 rejects non-object receivers before the isRoot branch, blocking the undefined fallback root (FunctionBody.cpp:4369); IRBuilder builds the PatchPutRootValue instance operand from RootObjectRegSlot (IRBuilder.cpp:3287).",
+          "kind": "source",
+          "line": 2788,
+          "path": "sources/ChakraCore-codeql-2024/lib/Runtime/Language/JavascriptOperators.cpp"
+        },
+        {
+          "claim": "The JavascriptError allocated here is an error object created by the library error factory and is never installed as a function-body root object, so it cannot be the receiver of the static_cast<RootObjectBase*> at JavascriptOperators.cpp:2812.",
+          "kind": "source",
+          "line": 6334,
+          "path": "sources/ChakraCore-codeql-2024/lib/Runtime/Library/JavascriptLibrary.cpp"
+        }
+      ]
+    },
+    {
+      "id": "chakracore-0141-route-0018",
+      "allocated_type": "JavascriptError",
+      "source_path": "lib/Runtime/Library/JavascriptLibrary.cpp",
+      "source_line": 6335,
+      "path_evidence": "results/chakracore/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "The isRoot cast receiver is constrained by root-register data flow to GlobalObject/ModuleRoot; a JavascriptError allocation cannot reach it.",
+      "evidence": [
+        {
+          "claim": "The only caller of SetProperty_Internal with isRoot=true is SetRootProperty (line 2680); its receiver comes from FunctionBody::RootObjectRegSlot, populated by LoadRootObject() which returns only GlobalObject or ModuleRoot, both RootObjectBase subclasses.",
+          "kind": "source",
+          "line": 2680,
+          "path": "sources/ChakraCore-codeql-2024/lib/Runtime/Language/JavascriptOperators.cpp"
+        },
+        {
+          "claim": "Line 2788 rejects non-object receivers before the isRoot branch, blocking the undefined fallback root (FunctionBody.cpp:4369); IRBuilder builds the PatchPutRootValue instance operand from RootObjectRegSlot (IRBuilder.cpp:3287).",
+          "kind": "source",
+          "line": 2788,
+          "path": "sources/ChakraCore-codeql-2024/lib/Runtime/Language/JavascriptOperators.cpp"
+        },
+        {
+          "claim": "The JavascriptError allocated here is an error object created by the library error factory and is never installed as a function-body root object, so it cannot be the receiver of the static_cast<RootObjectBase*> at JavascriptOperators.cpp:2812.",
+          "kind": "source",
+          "line": 6335,
+          "path": "sources/ChakraCore-codeql-2024/lib/Runtime/Library/JavascriptLibrary.cpp"
+        }
+      ]
+    },
+    {
+      "id": "chakracore-0141-route-0019",
+      "allocated_type": "JavascriptError",
+      "source_path": "lib/Runtime/Library/JavascriptLibrary.cpp",
+      "source_line": 6336,
+      "path_evidence": "results/chakracore/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "The isRoot cast receiver is constrained by root-register data flow to GlobalObject/ModuleRoot; a JavascriptError allocation cannot reach it.",
+      "evidence": [
+        {
+          "claim": "The only caller of SetProperty_Internal with isRoot=true is SetRootProperty (line 2680); its receiver comes from FunctionBody::RootObjectRegSlot, populated by LoadRootObject() which returns only GlobalObject or ModuleRoot, both RootObjectBase subclasses.",
+          "kind": "source",
+          "line": 2680,
+          "path": "sources/ChakraCore-codeql-2024/lib/Runtime/Language/JavascriptOperators.cpp"
+        },
+        {
+          "claim": "Line 2788 rejects non-object receivers before the isRoot branch, blocking the undefined fallback root (FunctionBody.cpp:4369); IRBuilder builds the PatchPutRootValue instance operand from RootObjectRegSlot (IRBuilder.cpp:3287).",
+          "kind": "source",
+          "line": 2788,
+          "path": "sources/ChakraCore-codeql-2024/lib/Runtime/Language/JavascriptOperators.cpp"
+        },
+        {
+          "claim": "The JavascriptError allocated here is an error object created by the library error factory and is never installed as a function-body root object, so it cannot be the receiver of the static_cast<RootObjectBase*> at JavascriptOperators.cpp:2812.",
+          "kind": "source",
+          "line": 6336,
+          "path": "sources/ChakraCore-codeql-2024/lib/Runtime/Library/JavascriptLibrary.cpp"
+        }
+      ]
+    },
+    {
+      "id": "chakracore-0141-route-0020",
+      "allocated_type": "JavascriptError",
+      "source_path": "lib/Runtime/Library/JavascriptLibrary.cpp",
+      "source_line": 6337,
+      "path_evidence": "results/chakracore/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "The isRoot cast receiver is constrained by root-register data flow to GlobalObject/ModuleRoot; a JavascriptError allocation cannot reach it.",
+      "evidence": [
+        {
+          "claim": "The only caller of SetProperty_Internal with isRoot=true is SetRootProperty (line 2680); its receiver comes from FunctionBody::RootObjectRegSlot, populated by LoadRootObject() which returns only GlobalObject or ModuleRoot, both RootObjectBase subclasses.",
+          "kind": "source",
+          "line": 2680,
+          "path": "sources/ChakraCore-codeql-2024/lib/Runtime/Language/JavascriptOperators.cpp"
+        },
+        {
+          "claim": "Line 2788 rejects non-object receivers before the isRoot branch, blocking the undefined fallback root (FunctionBody.cpp:4369); IRBuilder builds the PatchPutRootValue instance operand from RootObjectRegSlot (IRBuilder.cpp:3287).",
+          "kind": "source",
+          "line": 2788,
+          "path": "sources/ChakraCore-codeql-2024/lib/Runtime/Language/JavascriptOperators.cpp"
+        },
+        {
+          "claim": "The JavascriptError allocated here is an error object created by the library error factory and is never installed as a function-body root object, so it cannot be the receiver of the static_cast<RootObjectBase*> at JavascriptOperators.cpp:2812.",
+          "kind": "source",
+          "line": 6337,
+          "path": "sources/ChakraCore-codeql-2024/lib/Runtime/Library/JavascriptLibrary.cpp"
+        }
+      ]
+    },
+    {
+      "id": "chakracore-0141-route-0021",
+      "allocated_type": "JavascriptExternalFunction",
+      "source_path": "lib/Runtime/Library/JavascriptLibrary.cpp",
+      "source_line": 6702,
+      "path_evidence": "results/chakracore/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "The isRoot cast receiver is constrained by root-register data flow to GlobalObject/ModuleRoot; a JavascriptExternalFunction allocation cannot reach it.",
+      "evidence": [
+        {
+          "claim": "The only caller of SetProperty_Internal with isRoot=true is SetRootProperty (line 2680); its receiver comes from FunctionBody::RootObjectRegSlot, populated by LoadRootObject() which returns only GlobalObject or ModuleRoot, both RootObjectBase subclasses.",
+          "kind": "source",
+          "line": 2680,
+          "path": "sources/ChakraCore-codeql-2024/lib/Runtime/Language/JavascriptOperators.cpp"
+        },
+        {
+          "claim": "Line 2788 rejects non-object receivers before the isRoot branch, blocking the undefined fallback root (FunctionBody.cpp:4369); IRBuilder builds the PatchPutRootValue instance operand from RootObjectRegSlot (IRBuilder.cpp:3287).",
+          "kind": "source",
+          "line": 2788,
+          "path": "sources/ChakraCore-codeql-2024/lib/Runtime/Language/JavascriptOperators.cpp"
+        },
+        {
+          "claim": "The JavascriptExternalFunction allocated here is a host callback wrapper and is never installed as a function-body root object, so it cannot be the receiver of the static_cast<RootObjectBase*> at JavascriptOperators.cpp:2812.",
+          "kind": "source",
+          "line": 6702,
+          "path": "sources/ChakraCore-codeql-2024/lib/Runtime/Library/JavascriptLibrary.cpp"
+        }
+      ]
+    },
+    {
+      "id": "chakracore-0141-route-0022",
+      "allocated_type": "JavascriptNumberObject",
+      "source_path": "lib/Runtime/Library/JavascriptLibrary.cpp",
+      "source_line": 7046,
+      "path_evidence": "results/chakracore/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "The isRoot cast receiver is constrained by root-register data flow to GlobalObject/ModuleRoot; a JavascriptNumberObject allocation cannot reach it.",
+      "evidence": [
+        {
+          "claim": "The only caller of SetProperty_Internal with isRoot=true is SetRootProperty (line 2680); its receiver comes from FunctionBody::RootObjectRegSlot, populated by LoadRootObject() which returns only GlobalObject or ModuleRoot, both RootObjectBase subclasses.",
+          "kind": "source",
+          "line": 2680,
+          "path": "sources/ChakraCore-codeql-2024/lib/Runtime/Language/JavascriptOperators.cpp"
+        },
+        {
+          "claim": "Line 2788 rejects non-object receivers before the isRoot branch, blocking the undefined fallback root (FunctionBody.cpp:4369); IRBuilder builds the PatchPutRootValue instance operand from RootObjectRegSlot (IRBuilder.cpp:3287).",
+          "kind": "source",
+          "line": 2788,
+          "path": "sources/ChakraCore-codeql-2024/lib/Runtime/Language/JavascriptOperators.cpp"
+        },
+        {
+          "claim": "The JavascriptNumberObject allocated here is a boxed number created by the Number constructor and is never installed as a function-body root object, so it cannot be the receiver of the static_cast<RootObjectBase*> at JavascriptOperators.cpp:2812.",
+          "kind": "source",
+          "line": 7046,
+          "path": "sources/ChakraCore-codeql-2024/lib/Runtime/Library/JavascriptLibrary.cpp"
+        }
+      ]
+    },
+    {
+      "id": "chakracore-0141-route-0023",
+      "allocated_type": "JavascriptRegExp",
+      "source_path": "lib/Runtime/Library/JavascriptLibrary.cpp",
+      "source_line": 7070,
+      "path_evidence": "results/chakracore/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "The isRoot cast receiver is constrained by root-register data flow to GlobalObject/ModuleRoot; a JavascriptRegExp allocation cannot reach it.",
+      "evidence": [
+        {
+          "claim": "The only caller of SetProperty_Internal with isRoot=true is SetRootProperty (line 2680); its receiver comes from FunctionBody::RootObjectRegSlot, populated by LoadRootObject() which returns only GlobalObject or ModuleRoot, both RootObjectBase subclasses.",
+          "kind": "source",
+          "line": 2680,
+          "path": "sources/ChakraCore-codeql-2024/lib/Runtime/Language/JavascriptOperators.cpp"
+        },
+        {
+          "claim": "Line 2788 rejects non-object receivers before the isRoot branch, blocking the undefined fallback root (FunctionBody.cpp:4369); IRBuilder builds the PatchPutRootValue instance operand from RootObjectRegSlot (IRBuilder.cpp:3287).",
+          "kind": "source",
+          "line": 2788,
+          "path": "sources/ChakraCore-codeql-2024/lib/Runtime/Language/JavascriptOperators.cpp"
+        },
+        {
+          "claim": "The JavascriptRegExp allocated here is a RegExp object and is never installed as a function-body root object, so it cannot be the receiver of the static_cast<RootObjectBase*> at JavascriptOperators.cpp:2812.",
+          "kind": "source",
+          "line": 7070,
+          "path": "sources/ChakraCore-codeql-2024/lib/Runtime/Library/JavascriptLibrary.cpp"
+        }
+      ]
+    },
+    {
+      "id": "chakracore-0141-route-0024",
+      "allocated_type": "JavascriptListIterator",
+      "source_path": "lib/Runtime/Library/JavascriptLibrary.cpp",
+      "source_line": 7119,
+      "path_evidence": "results/chakracore/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "The isRoot cast receiver is constrained by root-register data flow to GlobalObject/ModuleRoot; a JavascriptListIterator allocation cannot reach it.",
+      "evidence": [
+        {
+          "claim": "The only caller of SetProperty_Internal with isRoot=true is SetRootProperty (line 2680); its receiver comes from FunctionBody::RootObjectRegSlot, populated by LoadRootObject() which returns only GlobalObject or ModuleRoot, both RootObjectBase subclasses.",
+          "kind": "source",
+          "line": 2680,
+          "path": "sources/ChakraCore-codeql-2024/lib/Runtime/Language/JavascriptOperators.cpp"
+        },
+        {
+          "claim": "Line 2788 rejects non-object receivers before the isRoot branch, blocking the undefined fallback root (FunctionBody.cpp:4369); IRBuilder builds the PatchPutRootValue instance operand from RootObjectRegSlot (IRBuilder.cpp:3287).",
+          "kind": "source",
+          "line": 2788,
+          "path": "sources/ChakraCore-codeql-2024/lib/Runtime/Language/JavascriptOperators.cpp"
+        },
+        {
+          "claim": "The JavascriptListIterator allocated here is an ES iterator object and is never installed as a function-body root object, so it cannot be the receiver of the static_cast<RootObjectBase*> at JavascriptOperators.cpp:2812.",
+          "kind": "source",
+          "line": 7119,
+          "path": "sources/ChakraCore-codeql-2024/lib/Runtime/Library/JavascriptLibrary.cpp"
+        }
+      ]
+    },
+    {
+      "id": "chakracore-0141-route-0025",
+      "allocated_type": "PropertyString",
+      "source_path": "lib/Runtime/Library/PropertyString.cpp",
+      "source_line": 20,
+      "path_evidence": "results/chakracore/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "The isRoot cast receiver is constrained by root-register data flow to GlobalObject/ModuleRoot; a PropertyString allocation cannot reach it.",
+      "evidence": [
+        {
+          "claim": "The only caller of SetProperty_Internal with isRoot=true is SetRootProperty (line 2680); its receiver comes from FunctionBody::RootObjectRegSlot, populated by LoadRootObject() which returns only GlobalObject or ModuleRoot, both RootObjectBase subclasses.",
+          "kind": "source",
+          "line": 2680,
+          "path": "sources/ChakraCore-codeql-2024/lib/Runtime/Language/JavascriptOperators.cpp"
+        },
+        {
+          "claim": "Line 2788 rejects non-object receivers before the isRoot branch, blocking the undefined fallback root (FunctionBody.cpp:4369); IRBuilder builds the PatchPutRootValue instance operand from RootObjectRegSlot (IRBuilder.cpp:3287).",
+          "kind": "source",
+          "line": 2788,
+          "path": "sources/ChakraCore-codeql-2024/lib/Runtime/Language/JavascriptOperators.cpp"
+        },
+        {
+          "claim": "The PropertyString allocated here is an interned string primitive object and is never installed as a function-body root object, so it cannot be the receiver of the static_cast<RootObjectBase*> at JavascriptOperators.cpp:2812.",
+          "kind": "source",
+          "line": 20,
+          "path": "sources/ChakraCore-codeql-2024/lib/Runtime/Library/PropertyString.cpp"
+        }
+      ]
+    },
+    {
+      "id": "chakracore-0141-route-0026",
+      "allocated_type": "SingleCharString",
+      "source_path": "lib/Runtime/Library/SingleCharString.cpp",
+      "source_line": 25,
+      "path_evidence": "results/chakracore/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "The isRoot cast receiver is constrained by root-register data flow to GlobalObject/ModuleRoot; a SingleCharString allocation cannot reach it.",
+      "evidence": [
+        {
+          "claim": "The only caller of SetProperty_Internal with isRoot=true is SetRootProperty (line 2680); its receiver comes from FunctionBody::RootObjectRegSlot, populated by LoadRootObject() which returns only GlobalObject or ModuleRoot, both RootObjectBase subclasses.",
+          "kind": "source",
+          "line": 2680,
+          "path": "sources/ChakraCore-codeql-2024/lib/Runtime/Language/JavascriptOperators.cpp"
+        },
+        {
+          "claim": "Line 2788 rejects non-object receivers before the isRoot branch, blocking the undefined fallback root (FunctionBody.cpp:4369); IRBuilder builds the PatchPutRootValue instance operand from RootObjectRegSlot (IRBuilder.cpp:3287).",
+          "kind": "source",
+          "line": 2788,
+          "path": "sources/ChakraCore-codeql-2024/lib/Runtime/Language/JavascriptOperators.cpp"
+        },
+        {
+          "claim": "The SingleCharString allocated here is an interned single-character string and is never installed as a function-body root object, so it cannot be the receiver of the static_cast<RootObjectBase*> at JavascriptOperators.cpp:2812.",
+          "kind": "source",
+          "line": 25,
+          "path": "sources/ChakraCore-codeql-2024/lib/Runtime/Library/SingleCharString.cpp"
+        }
+      ]
+    }
+  ],
+  "finished": true,
+  "candidate_label": "blocked",
+  "summary": "All 26 incompatible allocation-to-cast routes for the static_cast<RootObjectBase*>(receiver) at lib/Runtime/Language/JavascriptOperators.cpp:2812 are blocked by a single demonstrated data-flow invariant: the cast is reachable only through JavascriptOperators::SetRootProperty (JavascriptOperators.cpp:2680), and every SetRootProperty caller passes the function-body root object loaded from FunctionBody::RootObjectRegSlot, which FunctionBody::LoadRootObject (FunctionBody.cpp:3358) populates exclusively with a GlobalObject (OP_LdRoot -> scriptContext->GetGlobalObject(), JavascriptOperators.cpp:6939) or a ModuleRoot — both direct RootObjectBase subclasses (GlobalObject.h:10, ModuleRoot.h:12). The only alternative root value, the undefined fallback recorded by FunctionBody::CreateConstantTable (FunctionBody.cpp:4369), is rejected by the IsObject(receiver) guard at JavascriptOperators.cpp:2788 before the cast. None of the 26 incompatible allocated types (JavascriptArrayBuffer, JavascriptArray variants, HeapArgumentsObject, JavascriptError, JavascriptExternalFunction, JavascriptNumberObject, JavascriptRegExp, JavascriptListIterator, PropertyString, SingleCharString) can occupy the root register, so no incompatible execution exists. Official CodeQL suppression was correct; no sanitizer confirmation was needed because the source-level invariant fully blocks all routes."
+}

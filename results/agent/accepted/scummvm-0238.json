@@ -1,0 +1,2081 @@
+{
+  "version": 1,
+  "candidate_id": "scummvm-0238",
+  "sink": {
+    "path": "engines/tinsel/tinlib.cpp",
+    "line": 3134,
+    "target_type": "CoroContextTag"
+  },
+  "routes": [
+    {
+      "id": "scummvm-0238-route-0001",
+      "allocated_type": "CoroContextTag",
+      "source_path": "engines/tinsel/actors.cpp",
+      "source_line": 1592,
+      "path_evidence": "results/scummvm/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "The sink cast (tinlib.cpp:3134, CORO_END_CONTEXT in Swalk) reads the coroutine storage passed as Swalk's coroParam. Swalk is only invoked from CallLibraryRoutine's SWALK/SWALKZ dispatch cases (tinlib.cpp:6593,6599), which run under Interpret with a fresh (null) or already-Swalk-owned storage. That storage only ever holds a non-null value written by the coroutine function currently being replayed: (1) per coroutines.h:147-152, a coroutine allocates its own CoroContextTag only when the storage is null; (2) per pcode.cpp:831-838, Interpret returns as soon as coroParam becomes non-null and is fully re-entrant, replaying the same OP_LIBCALL on resume (pcode.cpp:989 commits ic->ip only at the end of the loop body, so the same operand — hence the same library routine — is re-dispatched); (3) the scheduler dispatches each PROCESS.state only to its own bound coroAddr (coroutines.cpp:228,529). Therefore when Swalk's cast executes, the storage is null or holds the SwalkTag allocated at tinlib.cpp:3138 (the compatible source); the allocation of the coroutine function containing this route's source line (actors.cpp:1592) is written to that function's own storage and can never be the value read by Swalk's cast. Blocked by a demonstrated execution-structure invariant.",
+      "evidence": [
+        {
+          "claim": "CORO_END_CONTEXT defines the sink cast: each coroutine casts coroParam to its own local CoroContextTag type.",
+          "kind": "source",
+          "line": 141,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.h"
+        },
+        {
+          "claim": "CORO_BEGIN_CODE allocates `coroParam = x = new CoroContextTag()` only when x is null, so a coroutine writes its own tag type into its storage and never overwrites an existing foreign context.",
+          "kind": "source",
+          "line": 148,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.h"
+        },
+        {
+          "claim": "createProcess clears pProc->state to nullptr and binds one coroAddr; schedule() dispatches pProc->state only to that same coroAddr (line 228), so scheduler-level resume always re-enters the owning coroutine.",
+          "kind": "source",
+          "line": 529,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.cpp"
+        },
+        {
+          "claim": "Interpret forwards coroParam to CallLibraryRoutine and returns immediately when coroParam is non-null; the comment states Interpret is fully re-entrant and resumes 'in the very same spot', i.e. the same OP_LIBCALL and the same library routine.",
+          "kind": "source",
+          "line": 831,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/tinsel/pcode.cpp"
+        },
+        {
+          "claim": "ic->ip is committed only at the end of the Interpret loop body, so a yield inside OP_LIBCALL leaves ic->ip at the OP_LIBCALL; on resume the same opcode re-dispatches the same library routine, so no different routine can observe the suspended routine's context in the storage.",
+          "kind": "source",
+          "line": 989,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/tinsel/pcode.cpp"
+        },
+        {
+          "claim": "Swalk's only call sites (6593 and 6599, SWALK and SWALKZ cases) are inside CallLibraryRoutine, which passes the Interpret process storage as coroParam; no other call site exists (grep over engines/tinsel).",
+          "kind": "source",
+          "line": 6593,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/tinsel/tinlib.cpp"
+        },
+        {
+          "claim": "The route's allocation is the CORO_BEGIN_CODE `new CoroContextTag()` of the coroutine function containing actors.cpp:1592; it is written into that function's own coroParam storage, which is only read back by that same function's cast, never by Swalk's.",
+          "kind": "source",
+          "line": 1592,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/tinsel/actors.cpp"
+        }
+      ]
+    },
+    {
+      "id": "scummvm-0238-route-0002",
+      "allocated_type": "CoroContextTag",
+      "source_path": "engines/tinsel/actors.cpp",
+      "source_line": 1630,
+      "path_evidence": "results/scummvm/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Same shared blocking invariant as route 0001: when the sink cast at tinlib.cpp:3134 executes, the coroutine storage is null or holds the SwalkTag allocated at tinlib.cpp:3138, because coroutines only allocate into null storage (coroutines.h:148), Interpret replays the same OP_LIBCALL on resume (pcode.cpp:831,989), and each PROCESS.state is only dispatched to its own coroAddr (coroutines.cpp:529,228). The actors.cpp:1630 allocation belongs to a different coroutine's storage and cannot be the value read by Swalk's cast.",
+      "evidence": [
+        {
+          "claim": "CORO_END_CONTEXT defines the sink cast: each coroutine casts coroParam to its own local CoroContextTag type.",
+          "kind": "source",
+          "line": 141,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.h"
+        },
+        {
+          "claim": "CORO_BEGIN_CODE allocates `coroParam = x = new CoroContextTag()` only when x is null, so a coroutine writes its own tag type into its storage and never overwrites an existing foreign context.",
+          "kind": "source",
+          "line": 148,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.h"
+        },
+        {
+          "claim": "createProcess clears pProc->state to nullptr and binds one coroAddr; schedule() dispatches pProc->state only to that same coroAddr (line 228).",
+          "kind": "source",
+          "line": 529,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.cpp"
+        },
+        {
+          "claim": "Interpret forwards coroParam to CallLibraryRoutine and returns immediately when coroParam is non-null; it is fully re-entrant and resumes at the same OP_LIBCALL.",
+          "kind": "source",
+          "line": 831,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/tinsel/pcode.cpp"
+        },
+        {
+          "claim": "ic->ip is committed only at the end of the Interpret loop body, so a yield inside OP_LIBCALL replays the same opcode and re-dispatches the same library routine on resume.",
+          "kind": "source",
+          "line": 989,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/tinsel/pcode.cpp"
+        },
+        {
+          "claim": "Swalk's only call sites (6593 and 6599) are inside CallLibraryRoutine, which passes the Interpret process storage as coroParam.",
+          "kind": "source",
+          "line": 6593,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/tinsel/tinlib.cpp"
+        },
+        {
+          "claim": "The route's allocation is the CORO_BEGIN_CODE `new CoroContextTag()` of the coroutine function containing actors.cpp:1630; it is written into that function's own coroParam storage, which is only read back by that same function's cast, never by Swalk's.",
+          "kind": "source",
+          "line": 1630,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/tinsel/actors.cpp"
+        }
+      ]
+    },
+    {
+      "id": "scummvm-0238-route-0003",
+      "allocated_type": "CoroContextTag",
+      "source_path": "engines/tinsel/actors.cpp",
+      "source_line": 1659,
+      "path_evidence": "results/scummvm/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Same shared blocking invariant as route 0001: when the sink cast at tinlib.cpp:3134 executes, the coroutine storage is null or holds the SwalkTag allocated at tinlib.cpp:3138, because coroutines only allocate into null storage (coroutines.h:148), Interpret replays the same OP_LIBCALL on resume (pcode.cpp:831,989), and each PROCESS.state is only dispatched to its own coroAddr (coroutines.cpp:529,228). The actors.cpp:1659 allocation belongs to a different coroutine's storage and cannot be the value read by Swalk's cast.",
+      "evidence": [
+        {
+          "claim": "CORO_END_CONTEXT defines the sink cast: each coroutine casts coroParam to its own local CoroContextTag type.",
+          "kind": "source",
+          "line": 141,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.h"
+        },
+        {
+          "claim": "CORO_BEGIN_CODE allocates `coroParam = x = new CoroContextTag()` only when x is null, so a coroutine writes its own tag type into its storage and never overwrites an existing foreign context.",
+          "kind": "source",
+          "line": 148,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.h"
+        },
+        {
+          "claim": "createProcess clears pProc->state to nullptr and binds one coroAddr; schedule() dispatches pProc->state only to that same coroAddr (line 228).",
+          "kind": "source",
+          "line": 529,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.cpp"
+        },
+        {
+          "claim": "Interpret forwards coroParam to CallLibraryRoutine and returns immediately when coroParam is non-null; it is fully re-entrant and resumes at the same OP_LIBCALL.",
+          "kind": "source",
+          "line": 831,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/tinsel/pcode.cpp"
+        },
+        {
+          "claim": "ic->ip is committed only at the end of the Interpret loop body, so a yield inside OP_LIBCALL replays the same opcode and re-dispatches the same library routine on resume.",
+          "kind": "source",
+          "line": 989,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/tinsel/pcode.cpp"
+        },
+        {
+          "claim": "Swalk's only call sites (6593 and 6599) are inside CallLibraryRoutine, which passes the Interpret process storage as coroParam.",
+          "kind": "source",
+          "line": 6593,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/tinsel/tinlib.cpp"
+        },
+        {
+          "claim": "The route's allocation is the CORO_BEGIN_CODE `new CoroContextTag()` of the coroutine function containing actors.cpp:1659; it is written into that function's own coroParam storage, which is only read back by that same function's cast, never by Swalk's.",
+          "kind": "source",
+          "line": 1659,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/tinsel/actors.cpp"
+        }
+      ]
+    },
+    {
+      "id": "scummvm-0238-route-0004",
+      "allocated_type": "CoroContextTag",
+      "source_path": "engines/tinsel/bg.cpp",
+      "source_line": 178,
+      "path_evidence": "results/scummvm/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Same shared blocking invariant as route 0001: when the sink cast at tinlib.cpp:3134 executes, the coroutine storage is null or holds the SwalkTag allocated at tinlib.cpp:3138, because coroutines only allocate into null storage (coroutines.h:148), Interpret replays the same OP_LIBCALL on resume (pcode.cpp:831,989), and each PROCESS.state is only dispatched to its own coroAddr (coroutines.cpp:529,228). The bg.cpp:178 allocation (StartupBackground) belongs to a different coroutine's storage and cannot be the value read by Swalk's cast.",
+      "evidence": [
+        {
+          "claim": "CORO_END_CONTEXT defines the sink cast: each coroutine casts coroParam to its own local CoroContextTag type.",
+          "kind": "source",
+          "line": 141,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.h"
+        },
+        {
+          "claim": "CORO_BEGIN_CODE allocates `coroParam = x = new CoroContextTag()` only when x is null, so a coroutine writes its own tag type into its storage and never overwrites an existing foreign context.",
+          "kind": "source",
+          "line": 148,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.h"
+        },
+        {
+          "claim": "createProcess clears pProc->state to nullptr and binds one coroAddr; schedule() dispatches pProc->state only to that same coroAddr (line 228).",
+          "kind": "source",
+          "line": 529,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.cpp"
+        },
+        {
+          "claim": "Interpret forwards coroParam to CallLibraryRoutine and returns immediately when coroParam is non-null; it is fully re-entrant and resumes at the same OP_LIBCALL.",
+          "kind": "source",
+          "line": 831,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/tinsel/pcode.cpp"
+        },
+        {
+          "claim": "ic->ip is committed only at the end of the Interpret loop body, so a yield inside OP_LIBCALL replays the same opcode and re-dispatches the same library routine on resume.",
+          "kind": "source",
+          "line": 989,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/tinsel/pcode.cpp"
+        },
+        {
+          "claim": "Swalk's only call sites (6593 and 6599) are inside CallLibraryRoutine, which passes the Interpret process storage as coroParam.",
+          "kind": "source",
+          "line": 6593,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/tinsel/tinlib.cpp"
+        },
+        {
+          "claim": "The route's allocation is the CORO_BEGIN_CODE `new CoroContextTag()` of the coroutine function containing bg.cpp:178 (StartupBackground); it is written into that function's own coroParam storage, which is only read back by that same function's cast, never by Swalk's.",
+          "kind": "source",
+          "line": 178,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/tinsel/bg.cpp"
+        }
+      ]
+    },
+    {
+      "id": "scummvm-0238-route-0005",
+      "allocated_type": "CoroContextTag",
+      "source_path": "engines/tinsel/dialogs.cpp",
+      "source_line": 5892,
+      "path_evidence": "results/scummvm/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Same shared blocking invariant as route 0001: when the sink cast at tinlib.cpp:3134 executes, the coroutine storage is null or holds the SwalkTag allocated at tinlib.cpp:3138, because coroutines only allocate into null storage (coroutines.h:148), Interpret replays the same OP_LIBCALL on resume (pcode.cpp:831,989), and each PROCESS.state is only dispatched to its own coroAddr (coroutines.cpp:529,228). The dialogs.cpp:5892 allocation belongs to a different coroutine's storage and cannot be the value read by Swalk's cast.",
+      "evidence": [
+        {
+          "claim": "CORO_END_CONTEXT defines the sink cast: each coroutine casts coroParam to its own local CoroContextTag type.",
+          "kind": "source",
+          "line": 141,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.h"
+        },
+        {
+          "claim": "CORO_BEGIN_CODE allocates `coroParam = x = new CoroContextTag()` only when x is null, so a coroutine writes its own tag type into its storage and never overwrites an existing foreign context.",
+          "kind": "source",
+          "line": 148,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.h"
+        },
+        {
+          "claim": "createProcess clears pProc->state to nullptr and binds one coroAddr; schedule() dispatches pProc->state only to that same coroAddr (line 228).",
+          "kind": "source",
+          "line": 529,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.cpp"
+        },
+        {
+          "claim": "Interpret forwards coroParam to CallLibraryRoutine and returns immediately when coroParam is non-null; it is fully re-entrant and resumes at the same OP_LIBCALL.",
+          "kind": "source",
+          "line": 831,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/tinsel/pcode.cpp"
+        },
+        {
+          "claim": "ic->ip is committed only at the end of the Interpret loop body, so a yield inside OP_LIBCALL replays the same opcode and re-dispatches the same library routine on resume.",
+          "kind": "source",
+          "line": 989,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/tinsel/pcode.cpp"
+        },
+        {
+          "claim": "Swalk's only call sites (6593 and 6599) are inside CallLibraryRoutine, which passes the Interpret process storage as coroParam.",
+          "kind": "source",
+          "line": 6593,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/tinsel/tinlib.cpp"
+        },
+        {
+          "claim": "The route's allocation is the CORO_BEGIN_CODE `new CoroContextTag()` of the coroutine function containing dialogs.cpp:5892; it is written into that function's own coroParam storage, which is only read back by that same function's cast, never by Swalk's.",
+          "kind": "source",
+          "line": 5892,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/tinsel/dialogs.cpp"
+        }
+      ]
+    },
+    {
+      "id": "scummvm-0238-route-0006",
+      "allocated_type": "CoroContextTag",
+      "source_path": "engines/tinsel/events.cpp",
+      "source_line": 664,
+      "path_evidence": "results/scummvm/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Same shared blocking invariant as route 0001: when the sink cast at tinlib.cpp:3134 executes, the coroutine storage is null or holds the SwalkTag allocated at tinlib.cpp:3138, because coroutines only allocate into null storage (coroutines.h:148), Interpret replays the same OP_LIBCALL on resume (pcode.cpp:831,989), and each PROCESS.state is only dispatched to its own coroAddr (coroutines.cpp:529,228). The events.cpp:664 allocation (PolygonEvent) belongs to a different coroutine's storage and cannot be the value read by Swalk's cast.",
+      "evidence": [
+        {
+          "claim": "CORO_END_CONTEXT defines the sink cast: each coroutine casts coroParam to its own local CoroContextTag type.",
+          "kind": "source",
+          "line": 141,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.h"
+        },
+        {
+          "claim": "CORO_BEGIN_CODE allocates `coroParam = x = new CoroContextTag()` only when x is null, so a coroutine writes its own tag type into its storage and never overwrites an existing foreign context.",
+          "kind": "source",
+          "line": 148,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.h"
+        },
+        {
+          "claim": "createProcess clears pProc->state to nullptr and binds one coroAddr; schedule() dispatches pProc->state only to that same coroAddr (line 228).",
+          "kind": "source",
+          "line": 529,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.cpp"
+        },
+        {
+          "claim": "Interpret forwards coroParam to CallLibraryRoutine and returns immediately when coroParam is non-null; it is fully re-entrant and resumes at the same OP_LIBCALL.",
+          "kind": "source",
+          "line": 831,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/tinsel/pcode.cpp"
+        },
+        {
+          "claim": "ic->ip is committed only at the end of the Interpret loop body, so a yield inside OP_LIBCALL replays the same opcode and re-dispatches the same library routine on resume.",
+          "kind": "source",
+          "line": 989,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/tinsel/pcode.cpp"
+        },
+        {
+          "claim": "Swalk's only call sites (6593 and 6599) are inside CallLibraryRoutine, which passes the Interpret process storage as coroParam.",
+          "kind": "source",
+          "line": 6593,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/tinsel/tinlib.cpp"
+        },
+        {
+          "claim": "The route's allocation is the CORO_BEGIN_CODE `new CoroContextTag()` of PolygonEvent (events.cpp:658-664); it is written into that function's own coroParam storage, which is only read back by that same function's cast, never by Swalk's.",
+          "kind": "source",
+          "line": 664,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/tinsel/events.cpp"
+        }
+      ]
+    },
+    {
+      "id": "scummvm-0238-route-0007",
+      "allocated_type": "CoroContextTag",
+      "source_path": "engines/tinsel/polygons.cpp",
+      "source_line": 2278,
+      "path_evidence": "results/scummvm/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Same shared blocking invariant as route 0001: when the sink cast at tinlib.cpp:3134 executes, the coroutine storage is null or holds the SwalkTag allocated at tinlib.cpp:3138, because coroutines only allocate into null storage (coroutines.h:148), Interpret replays the same OP_LIBCALL on resume (pcode.cpp:831,989), and each PROCESS.state is only dispatched to its own coroAddr (coroutines.cpp:529,228). The polygons.cpp:2278 allocation (EnableTag) belongs to a different coroutine's storage and cannot be the value read by Swalk's cast.",
+      "evidence": [
+        {
+          "claim": "CORO_END_CONTEXT defines the sink cast: each coroutine casts coroParam to its own local CoroContextTag type.",
+          "kind": "source",
+          "line": 141,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.h"
+        },
+        {
+          "claim": "CORO_BEGIN_CODE allocates `coroParam = x = new CoroContextTag()` only when x is null, so a coroutine writes its own tag type into its storage and never overwrites an existing foreign context.",
+          "kind": "source",
+          "line": 148,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.h"
+        },
+        {
+          "claim": "createProcess clears pProc->state to nullptr and binds one coroAddr; schedule() dispatches pProc->state only to that same coroAddr (line 228).",
+          "kind": "source",
+          "line": 529,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.cpp"
+        },
+        {
+          "claim": "Interpret forwards coroParam to CallLibraryRoutine and returns immediately when coroParam is non-null; it is fully re-entrant and resumes at the same OP_LIBCALL.",
+          "kind": "source",
+          "line": 831,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/tinsel/pcode.cpp"
+        },
+        {
+          "claim": "ic->ip is committed only at the end of the Interpret loop body, so a yield inside OP_LIBCALL replays the same opcode and re-dispatches the same library routine on resume.",
+          "kind": "source",
+          "line": 989,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/tinsel/pcode.cpp"
+        },
+        {
+          "claim": "Swalk's only call sites (6593 and 6599) are inside CallLibraryRoutine, which passes the Interpret process storage as coroParam.",
+          "kind": "source",
+          "line": 6593,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/tinsel/tinlib.cpp"
+        },
+        {
+          "claim": "The route's allocation is the CORO_BEGIN_CODE `new CoroContextTag()` of EnableTag (polygons.cpp:2273-2278); it is written into that function's own coroParam storage, which is only read back by that same function's cast, never by Swalk's.",
+          "kind": "source",
+          "line": 2278,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/tinsel/polygons.cpp"
+        }
+      ]
+    },
+    {
+      "id": "scummvm-0238-route-0008",
+      "allocated_type": "CoroContextTag",
+      "source_path": "engines/tinsel/polygons.cpp",
+      "source_line": 2397,
+      "path_evidence": "results/scummvm/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Same shared blocking invariant as route 0001: when the sink cast at tinlib.cpp:3134 executes, the coroutine storage is null or holds the SwalkTag allocated at tinlib.cpp:3138, because coroutines only allocate into null storage (coroutines.h:148), Interpret replays the same OP_LIBCALL on resume (pcode.cpp:831,989), and each PROCESS.state is only dispatched to its own coroAddr (coroutines.cpp:529,228). The polygons.cpp:2397 allocation (DisableTag) belongs to a different coroutine's storage and cannot be the value read by Swalk's cast.",
+      "evidence": [
+        {
+          "claim": "CORO_END_CONTEXT defines the sink cast: each coroutine casts coroParam to its own local CoroContextTag type.",
+          "kind": "source",
+          "line": 141,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.h"
+        },
+        {
+          "claim": "CORO_BEGIN_CODE allocates `coroParam = x = new CoroContextTag()` only when x is null, so a coroutine writes its own tag type into its storage and never overwrites an existing foreign context.",
+          "kind": "source",
+          "line": 148,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.h"
+        },
+        {
+          "claim": "createProcess clears pProc->state to nullptr and binds one coroAddr; schedule() dispatches pProc->state only to that same coroAddr (line 228).",
+          "kind": "source",
+          "line": 529,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.cpp"
+        },
+        {
+          "claim": "Interpret forwards coroParam to CallLibraryRoutine and returns immediately when coroParam is non-null; it is fully re-entrant and resumes at the same OP_LIBCALL.",
+          "kind": "source",
+          "line": 831,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/tinsel/pcode.cpp"
+        },
+        {
+          "claim": "ic->ip is committed only at the end of the Interpret loop body, so a yield inside OP_LIBCALL replays the same opcode and re-dispatches the same library routine on resume.",
+          "kind": "source",
+          "line": 989,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/tinsel/pcode.cpp"
+        },
+        {
+          "claim": "Swalk's only call sites (6593 and 6599) are inside CallLibraryRoutine, which passes the Interpret process storage as coroParam.",
+          "kind": "source",
+          "line": 6593,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/tinsel/tinlib.cpp"
+        },
+        {
+          "claim": "The route's allocation is the CORO_BEGIN_CODE `new CoroContextTag()` of DisableTag (polygons.cpp:2392-2397); it is written into that function's own coroParam storage, which is only read back by that same function's cast, never by Swalk's.",
+          "kind": "source",
+          "line": 2397,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/tinsel/polygons.cpp"
+        }
+      ]
+    },
+    {
+      "id": "scummvm-0238-route-0009",
+      "allocated_type": "CoroContextTag",
+      "source_path": "engines/tinsel/sched.cpp",
+      "source_line": 149,
+      "path_evidence": "results/scummvm/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Same shared blocking invariant as route 0001: when the sink cast at tinlib.cpp:3134 executes, the coroutine storage is null or holds the SwalkTag allocated at tinlib.cpp:3138, because coroutines only allocate into null storage (coroutines.h:148), Interpret replays the same OP_LIBCALL on resume (pcode.cpp:831,989), and each PROCESS.state is only dispatched to its own coroAddr (coroutines.cpp:529,228). The sched.cpp:149 allocation belongs to a different coroutine's storage and cannot be the value read by Swalk's cast.",
+      "evidence": [
+        {
+          "claim": "CORO_END_CONTEXT defines the sink cast: each coroutine casts coroParam to its own local CoroContextTag type.",
+          "kind": "source",
+          "line": 141,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.h"
+        },
+        {
+          "claim": "CORO_BEGIN_CODE allocates `coroParam = x = new CoroContextTag()` only when x is null, so a coroutine writes its own tag type into its storage and never overwrites an existing foreign context.",
+          "kind": "source",
+          "line": 148,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.h"
+        },
+        {
+          "claim": "createProcess clears pProc->state to nullptr and binds one coroAddr; schedule() dispatches pProc->state only to that same coroAddr (line 228).",
+          "kind": "source",
+          "line": 529,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.cpp"
+        },
+        {
+          "claim": "Interpret forwards coroParam to CallLibraryRoutine and returns immediately when coroParam is non-null; it is fully re-entrant and resumes at the same OP_LIBCALL.",
+          "kind": "source",
+          "line": 831,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/tinsel/pcode.cpp"
+        },
+        {
+          "claim": "ic->ip is committed only at the end of the Interpret loop body, so a yield inside OP_LIBCALL replays the same opcode and re-dispatches the same library routine on resume.",
+          "kind": "source",
+          "line": 989,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/tinsel/pcode.cpp"
+        },
+        {
+          "claim": "Swalk's only call sites (6593 and 6599) are inside CallLibraryRoutine, which passes the Interpret process storage as coroParam.",
+          "kind": "source",
+          "line": 6593,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/tinsel/tinlib.cpp"
+        },
+        {
+          "claim": "The route's allocation is the CORO_BEGIN_CODE `new CoroContextTag()` of the scene-process coroutine at sched.cpp:143-149; it is written into that function's own coroParam storage, which is only read back by that same function's cast, never by Swalk's.",
+          "kind": "source",
+          "line": 149,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/tinsel/sched.cpp"
+        }
+      ]
+    },
+    {
+      "id": "scummvm-0238-route-0010",
+      "allocated_type": "CoroContextTag",
+      "source_path": "engines/tinsel/sched.cpp",
+      "source_line": 252,
+      "path_evidence": "results/scummvm/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Same shared blocking invariant as route 0001: when the sink cast at tinlib.cpp:3134 executes, the coroutine storage is null or holds the SwalkTag allocated at tinlib.cpp:3138, because coroutines only allocate into null storage (coroutines.h:148), Interpret replays the same OP_LIBCALL on resume (pcode.cpp:831,989), and each PROCESS.state is only dispatched to its own coroAddr (coroutines.cpp:529,228). The sched.cpp:252 allocation belongs to a different coroutine's storage and cannot be the value read by Swalk's cast.",
+      "evidence": [
+        {
+          "claim": "CORO_END_CONTEXT defines the sink cast: each coroutine casts coroParam to its own local CoroContextTag type.",
+          "kind": "source",
+          "line": 141,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.h"
+        },
+        {
+          "claim": "CORO_BEGIN_CODE allocates `coroParam = x = new CoroContextTag()` only when x is null, so a coroutine writes its own tag type into its storage and never overwrites an existing foreign context.",
+          "kind": "source",
+          "line": 148,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.h"
+        },
+        {
+          "claim": "createProcess clears pProc->state to nullptr and binds one coroAddr; schedule() dispatches pProc->state only to that same coroAddr (line 228).",
+          "kind": "source",
+          "line": 529,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.cpp"
+        },
+        {
+          "claim": "Interpret forwards coroParam to CallLibraryRoutine and returns immediately when coroParam is non-null; it is fully re-entrant and resumes at the same OP_LIBCALL.",
+          "kind": "source",
+          "line": 831,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/tinsel/pcode.cpp"
+        },
+        {
+          "claim": "ic->ip is committed only at the end of the Interpret loop body, so a yield inside OP_LIBCALL replays the same opcode and re-dispatches the same library routine on resume.",
+          "kind": "source",
+          "line": 989,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/tinsel/pcode.cpp"
+        },
+        {
+          "claim": "Swalk's only call sites (6593 and 6599) are inside CallLibraryRoutine, which passes the Interpret process storage as coroParam.",
+          "kind": "source",
+          "line": 6593,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/tinsel/tinlib.cpp"
+        },
+        {
+          "claim": "The route's allocation is the CORO_BEGIN_CODE `new CoroContextTag()` of the global-process coroutine at sched.cpp:246-252; it is written into that function's own coroParam storage, which is only read back by that same function's cast, never by Swalk's.",
+          "kind": "source",
+          "line": 252,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/tinsel/sched.cpp"
+        }
+      ]
+    },
+    {
+      "id": "scummvm-0238-route-0011",
+      "allocated_type": "CoroContextTag",
+      "source_path": "engines/tinsel/tinlib.cpp",
+      "source_line": 386,
+      "path_evidence": "results/scummvm/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Same shared blocking invariant as route 0001: when the sink cast at tinlib.cpp:3134 executes, the coroutine storage is null or holds the SwalkTag allocated at tinlib.cpp:3138, because coroutines only allocate into null storage (coroutines.h:148), Interpret replays the same OP_LIBCALL on resume (pcode.cpp:831,989), and each PROCESS.state is only dispatched to its own coroAddr (coroutines.cpp:529,228). The tinlib.cpp:386 allocation (KillSelf) belongs to a different coroutine's storage and cannot be the value read by Swalk's cast.",
+      "evidence": [
+        {
+          "claim": "CORO_END_CONTEXT defines the sink cast: each coroutine casts coroParam to its own local CoroContextTag type.",
+          "kind": "source",
+          "line": 141,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.h"
+        },
+        {
+          "claim": "CORO_BEGIN_CODE allocates `coroParam = x = new CoroContextTag()` only when x is null, so a coroutine writes its own tag type into its storage and never overwrites an existing foreign context.",
+          "kind": "source",
+          "line": 148,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.h"
+        },
+        {
+          "claim": "createProcess clears pProc->state to nullptr and binds one coroAddr; schedule() dispatches pProc->state only to that same coroAddr (line 228).",
+          "kind": "source",
+          "line": 529,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.cpp"
+        },
+        {
+          "claim": "Interpret forwards coroParam to CallLibraryRoutine and returns immediately when coroParam is non-null; it is fully re-entrant and resumes at the same OP_LIBCALL.",
+          "kind": "source",
+          "line": 831,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/tinsel/pcode.cpp"
+        },
+        {
+          "claim": "ic->ip is committed only at the end of the Interpret loop body, so a yield inside OP_LIBCALL replays the same opcode and re-dispatches the same library routine on resume.",
+          "kind": "source",
+          "line": 989,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/tinsel/pcode.cpp"
+        },
+        {
+          "claim": "Swalk's only call sites (6593 and 6599) are inside CallLibraryRoutine, which passes the Interpret process storage as coroParam.",
+          "kind": "source",
+          "line": 6593,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/tinsel/tinlib.cpp"
+        },
+        {
+          "claim": "The route's allocation is the CORO_BEGIN_CODE `new CoroContextTag()` of KillSelf (tinlib.cpp:381-386); it is written into that function's own coroParam storage, which is only read back by that same function's cast, never by Swalk's.",
+          "kind": "source",
+          "line": 386,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/tinsel/tinlib.cpp"
+        }
+      ]
+    },
+    {
+      "id": "scummvm-0238-route-0012",
+      "allocated_type": "CoroContextTag",
+      "source_path": "engines/tinsel/tinlib.cpp",
+      "source_line": 499,
+      "path_evidence": "results/scummvm/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Same shared blocking invariant as route 0001: when the sink cast at tinlib.cpp:3134 executes, the coroutine storage is null or holds the SwalkTag allocated at tinlib.cpp:3138, because coroutines only allocate into null storage (coroutines.h:148), Interpret replays the same OP_LIBCALL on resume (pcode.cpp:831,989), and each PROCESS.state is only dispatched to its own coroAddr (coroutines.cpp:529,228). The tinlib.cpp:499 allocation belongs to a different coroutine's storage and cannot be the value read by Swalk's cast.",
+      "evidence": [
+        {
+          "claim": "CORO_END_CONTEXT defines the sink cast: each coroutine casts coroParam to its own local CoroContextTag type.",
+          "kind": "source",
+          "line": 141,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.h"
+        },
+        {
+          "claim": "CORO_BEGIN_CODE allocates `coroParam = x = new CoroContextTag()` only when x is null, so a coroutine writes its own tag type into its storage and never overwrites an existing foreign context.",
+          "kind": "source",
+          "line": 148,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.h"
+        },
+        {
+          "claim": "createProcess clears pProc->state to nullptr and binds one coroAddr; schedule() dispatches pProc->state only to that same coroAddr (line 228).",
+          "kind": "source",
+          "line": 529,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.cpp"
+        },
+        {
+          "claim": "Interpret forwards coroParam to CallLibraryRoutine and returns immediately when coroParam is non-null; it is fully re-entrant and resumes at the same OP_LIBCALL.",
+          "kind": "source",
+          "line": 831,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/tinsel/pcode.cpp"
+        },
+        {
+          "claim": "ic->ip is committed only at the end of the Interpret loop body, so a yield inside OP_LIBCALL replays the same opcode and re-dispatches the same library routine on resume.",
+          "kind": "source",
+          "line": 989,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/tinsel/pcode.cpp"
+        },
+        {
+          "claim": "Swalk's only call sites (6593 and 6599) are inside CallLibraryRoutine, which passes the Interpret process storage as coroParam.",
+          "kind": "source",
+          "line": 6593,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/tinsel/tinlib.cpp"
+        },
+        {
+          "claim": "The route's allocation is the CORO_BEGIN_CODE `new CoroContextTag()` of the coroutine function containing tinlib.cpp:499 (FinishWaiting); it is written into that function's own coroParam storage, which is only read back by that same function's cast, never by Swalk's.",
+          "kind": "source",
+          "line": 499,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/tinsel/tinlib.cpp"
+        }
+      ]
+    },
+    {
+      "id": "scummvm-0238-route-0013",
+      "allocated_type": "CoroContextTag",
+      "source_path": "engines/tinsel/tinlib.cpp",
+      "source_line": 684,
+      "path_evidence": "results/scummvm/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Same shared blocking invariant as route 0001: when the sink cast at tinlib.cpp:3134 executes, the coroutine storage is null or holds the SwalkTag allocated at tinlib.cpp:3138, because coroutines only allocate into null storage (coroutines.h:148), Interpret replays the same OP_LIBCALL on resume (pcode.cpp:831,989), and each PROCESS.state is only dispatched to its own coroAddr (coroutines.cpp:529,228). The tinlib.cpp:684 allocation belongs to a different coroutine's storage and cannot be the value read by Swalk's cast.",
+      "evidence": [
+        {
+          "claim": "CORO_END_CONTEXT defines the sink cast: each coroutine casts coroParam to its own local CoroContextTag type.",
+          "kind": "source",
+          "line": 141,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.h"
+        },
+        {
+          "claim": "CORO_BEGIN_CODE allocates `coroParam = x = new CoroContextTag()` only when x is null, so a coroutine writes its own tag type into its storage and never overwrites an existing foreign context.",
+          "kind": "source",
+          "line": 148,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.h"
+        },
+        {
+          "claim": "createProcess clears pProc->state to nullptr and binds one coroAddr; schedule() dispatches pProc->state only to that same coroAddr (line 228).",
+          "kind": "source",
+          "line": 529,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.cpp"
+        },
+        {
+          "claim": "Interpret forwards coroParam to CallLibraryRoutine and returns immediately when coroParam is non-null; it is fully re-entrant and resumes at the same OP_LIBCALL.",
+          "kind": "source",
+          "line": 831,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/tinsel/pcode.cpp"
+        },
+        {
+          "claim": "ic->ip is committed only at the end of the Interpret loop body, so a yield inside OP_LIBCALL replays the same opcode and re-dispatches the same library routine on resume.",
+          "kind": "source",
+          "line": 989,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/tinsel/pcode.cpp"
+        },
+        {
+          "claim": "Swalk's only call sites (6593 and 6599) are inside CallLibraryRoutine, which passes the Interpret process storage as coroParam.",
+          "kind": "source",
+          "line": 6593,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/tinsel/tinlib.cpp"
+        },
+        {
+          "claim": "The route's allocation is the CORO_BEGIN_CODE `new CoroContextTag()` of the coroutine function containing tinlib.cpp:684; it is written into that function's own coroParam storage, which is only read back by that same function's cast, never by Swalk's.",
+          "kind": "source",
+          "line": 684,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/tinsel/tinlib.cpp"
+        }
+      ]
+    },
+    {
+      "id": "scummvm-0238-route-0014",
+      "allocated_type": "CoroContextTag",
+      "source_path": "engines/tinsel/tinlib.cpp",
+      "source_line": 834,
+      "path_evidence": "results/scummvm/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Same shared blocking invariant as route 0001: when the sink cast at tinlib.cpp:3134 executes, the coroutine storage is null or holds the SwalkTag allocated at tinlib.cpp:3138, because coroutines only allocate into null storage (coroutines.h:148), Interpret replays the same OP_LIBCALL on resume (pcode.cpp:831,989), and each PROCESS.state is only dispatched to its own coroAddr (coroutines.cpp:529,228). The tinlib.cpp:834 allocation belongs to a different coroutine's storage and cannot be the value read by Swalk's cast.",
+      "evidence": [
+        {
+          "claim": "CORO_END_CONTEXT defines the sink cast: each coroutine casts coroParam to its own local CoroContextTag type.",
+          "kind": "source",
+          "line": 141,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.h"
+        },
+        {
+          "claim": "CORO_BEGIN_CODE allocates `coroParam = x = new CoroContextTag()` only when x is null, so a coroutine writes its own tag type into its storage and never overwrites an existing foreign context.",
+          "kind": "source",
+          "line": 148,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.h"
+        },
+        {
+          "claim": "createProcess clears pProc->state to nullptr and binds one coroAddr; schedule() dispatches pProc->state only to that same coroAddr (line 228).",
+          "kind": "source",
+          "line": 529,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.cpp"
+        },
+        {
+          "claim": "Interpret forwards coroParam to CallLibraryRoutine and returns immediately when coroParam is non-null; it is fully re-entrant and resumes at the same OP_LIBCALL.",
+          "kind": "source",
+          "line": 831,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/tinsel/pcode.cpp"
+        },
+        {
+          "claim": "ic->ip is committed only at the end of the Interpret loop body, so a yield inside OP_LIBCALL replays the same opcode and re-dispatches the same library routine on resume.",
+          "kind": "source",
+          "line": 989,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/tinsel/pcode.cpp"
+        },
+        {
+          "claim": "Swalk's only call sites (6593 and 6599) are inside CallLibraryRoutine, which passes the Interpret process storage as coroParam.",
+          "kind": "source",
+          "line": 6593,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/tinsel/tinlib.cpp"
+        },
+        {
+          "claim": "The route's allocation is the CORO_BEGIN_CODE `new CoroContextTag()` of the coroutine function containing tinlib.cpp:834; it is written into that function's own coroParam storage, which is only read back by that same function's cast, never by Swalk's.",
+          "kind": "source",
+          "line": 834,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/tinsel/tinlib.cpp"
+        }
+      ]
+    },
+    {
+      "id": "scummvm-0238-route-0015",
+      "allocated_type": "CoroContextTag",
+      "source_path": "engines/tinsel/tinlib.cpp",
+      "source_line": 1184,
+      "path_evidence": "results/scummvm/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Same shared blocking invariant as route 0001: when the sink cast at tinlib.cpp:3134 executes, the coroutine storage is null or holds the SwalkTag allocated at tinlib.cpp:3138, because coroutines only allocate into null storage (coroutines.h:148), Interpret replays the same OP_LIBCALL on resume (pcode.cpp:831,989), and each PROCESS.state is only dispatched to its own coroAddr (coroutines.cpp:529,228). The tinlib.cpp:1184 allocation belongs to a different coroutine's storage and cannot be the value read by Swalk's cast.",
+      "evidence": [
+        {
+          "claim": "CORO_END_CONTEXT defines the sink cast: each coroutine casts coroParam to its own local CoroContextTag type.",
+          "kind": "source",
+          "line": 141,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.h"
+        },
+        {
+          "claim": "CORO_BEGIN_CODE allocates `coroParam = x = new CoroContextTag()` only when x is null, so a coroutine writes its own tag type into its storage and never overwrites an existing foreign context.",
+          "kind": "source",
+          "line": 148,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.h"
+        },
+        {
+          "claim": "createProcess clears pProc->state to nullptr and binds one coroAddr; schedule() dispatches pProc->state only to that same coroAddr (line 228).",
+          "kind": "source",
+          "line": 529,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.cpp"
+        },
+        {
+          "claim": "Interpret forwards coroParam to CallLibraryRoutine and returns immediately when coroParam is non-null; it is fully re-entrant and resumes at the same OP_LIBCALL.",
+          "kind": "source",
+          "line": 831,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/tinsel/pcode.cpp"
+        },
+        {
+          "claim": "ic->ip is committed only at the end of the Interpret loop body, so a yield inside OP_LIBCALL replays the same opcode and re-dispatches the same library routine on resume.",
+          "kind": "source",
+          "line": 989,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/tinsel/pcode.cpp"
+        },
+        {
+          "claim": "Swalk's only call sites (6593 and 6599) are inside CallLibraryRoutine, which passes the Interpret process storage as coroParam.",
+          "kind": "source",
+          "line": 6593,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/tinsel/tinlib.cpp"
+        },
+        {
+          "claim": "The route's allocation is the CORO_BEGIN_CODE `new CoroContextTag()` of the coroutine function containing tinlib.cpp:1184; it is written into that function's own coroParam storage, which is only read back by that same function's cast, never by Swalk's.",
+          "kind": "source",
+          "line": 1184,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/tinsel/tinlib.cpp"
+        }
+      ]
+    },
+    {
+      "id": "scummvm-0238-route-0016",
+      "allocated_type": "CoroContextTag",
+      "source_path": "engines/tinsel/tinlib.cpp",
+      "source_line": 1462,
+      "path_evidence": "results/scummvm/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Same shared blocking invariant as route 0001: when the sink cast at tinlib.cpp:3134 executes, the coroutine storage is null or holds the SwalkTag allocated at tinlib.cpp:3138, because coroutines only allocate into null storage (coroutines.h:148), Interpret replays the same OP_LIBCALL on resume (pcode.cpp:831,989), and each PROCESS.state is only dispatched to its own coroAddr (coroutines.cpp:529,228). The tinlib.cpp:1462 allocation belongs to a different coroutine's storage and cannot be the value read by Swalk's cast.",
+      "evidence": [
+        {
+          "claim": "CORO_END_CONTEXT defines the sink cast: each coroutine casts coroParam to its own local CoroContextTag type.",
+          "kind": "source",
+          "line": 141,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.h"
+        },
+        {
+          "claim": "CORO_BEGIN_CODE allocates `coroParam = x = new CoroContextTag()` only when x is null, so a coroutine writes its own tag type into its storage and never overwrites an existing foreign context.",
+          "kind": "source",
+          "line": 148,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.h"
+        },
+        {
+          "claim": "createProcess clears pProc->state to nullptr and binds one coroAddr; schedule() dispatches pProc->state only to that same coroAddr (line 228).",
+          "kind": "source",
+          "line": 529,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.cpp"
+        },
+        {
+          "claim": "Interpret forwards coroParam to CallLibraryRoutine and returns immediately when coroParam is non-null; it is fully re-entrant and resumes at the same OP_LIBCALL.",
+          "kind": "source",
+          "line": 831,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/tinsel/pcode.cpp"
+        },
+        {
+          "claim": "ic->ip is committed only at the end of the Interpret loop body, so a yield inside OP_LIBCALL replays the same opcode and re-dispatches the same library routine on resume.",
+          "kind": "source",
+          "line": 989,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/tinsel/pcode.cpp"
+        },
+        {
+          "claim": "Swalk's only call sites (6593 and 6599) are inside CallLibraryRoutine, which passes the Interpret process storage as coroParam.",
+          "kind": "source",
+          "line": 6593,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/tinsel/tinlib.cpp"
+        },
+        {
+          "claim": "The route's allocation is the CORO_BEGIN_CODE `new CoroContextTag()` of the coroutine function containing tinlib.cpp:1462; it is written into that function's own coroParam storage, which is only read back by that same function's cast, never by Swalk's.",
+          "kind": "source",
+          "line": 1462,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/tinsel/tinlib.cpp"
+        }
+      ]
+    },
+    {
+      "id": "scummvm-0238-route-0017",
+      "allocated_type": "CoroContextTag",
+      "source_path": "engines/tinsel/tinlib.cpp",
+      "source_line": 1549,
+      "path_evidence": "results/scummvm/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Same shared blocking invariant as route 0001: when the sink cast at tinlib.cpp:3134 executes, the coroutine storage is null or holds the SwalkTag allocated at tinlib.cpp:3138, because coroutines only allocate into null storage (coroutines.h:148), Interpret replays the same OP_LIBCALL on resume (pcode.cpp:831,989), and each PROCESS.state is only dispatched to its own coroAddr (coroutines.cpp:529,228). The tinlib.cpp:1549 allocation belongs to a different coroutine's storage and cannot be the value read by Swalk's cast.",
+      "evidence": [
+        {
+          "claim": "CORO_END_CONTEXT defines the sink cast: each coroutine casts coroParam to its own local CoroContextTag type.",
+          "kind": "source",
+          "line": 141,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.h"
+        },
+        {
+          "claim": "CORO_BEGIN_CODE allocates `coroParam = x = new CoroContextTag()` only when x is null, so a coroutine writes its own tag type into its storage and never overwrites an existing foreign context.",
+          "kind": "source",
+          "line": 148,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.h"
+        },
+        {
+          "claim": "createProcess clears pProc->state to nullptr and binds one coroAddr; schedule() dispatches pProc->state only to that same coroAddr (line 228).",
+          "kind": "source",
+          "line": 529,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.cpp"
+        },
+        {
+          "claim": "Interpret forwards coroParam to CallLibraryRoutine and returns immediately when coroParam is non-null; it is fully re-entrant and resumes at the same OP_LIBCALL.",
+          "kind": "source",
+          "line": 831,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/tinsel/pcode.cpp"
+        },
+        {
+          "claim": "ic->ip is committed only at the end of the Interpret loop body, so a yield inside OP_LIBCALL replays the same opcode and re-dispatches the same library routine on resume.",
+          "kind": "source",
+          "line": 989,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/tinsel/pcode.cpp"
+        },
+        {
+          "claim": "Swalk's only call sites (6593 and 6599) are inside CallLibraryRoutine, which passes the Interpret process storage as coroParam.",
+          "kind": "source",
+          "line": 6593,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/tinsel/tinlib.cpp"
+        },
+        {
+          "claim": "The route's allocation is the CORO_BEGIN_CODE `new CoroContextTag()` of the coroutine function containing tinlib.cpp:1549; it is written into that function's own coroParam storage, which is only read back by that same function's cast, never by Swalk's.",
+          "kind": "source",
+          "line": 1549,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/tinsel/tinlib.cpp"
+        }
+      ]
+    },
+    {
+      "id": "scummvm-0238-route-0018",
+      "allocated_type": "CoroContextTag",
+      "source_path": "engines/tinsel/tinlib.cpp",
+      "source_line": 1591,
+      "path_evidence": "results/scummvm/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Same shared blocking invariant as route 0001: when the sink cast at tinlib.cpp:3134 executes, the coroutine storage is null or holds the SwalkTag allocated at tinlib.cpp:3138, because coroutines only allocate into null storage (coroutines.h:148), Interpret replays the same OP_LIBCALL on resume (pcode.cpp:831,989), and each PROCESS.state is only dispatched to its own coroAddr (coroutines.cpp:529,228). The tinlib.cpp:1591 allocation belongs to a different coroutine's storage and cannot be the value read by Swalk's cast.",
+      "evidence": [
+        {
+          "claim": "CORO_END_CONTEXT defines the sink cast: each coroutine casts coroParam to its own local CoroContextTag type.",
+          "kind": "source",
+          "line": 141,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.h"
+        },
+        {
+          "claim": "CORO_BEGIN_CODE allocates `coroParam = x = new CoroContextTag()` only when x is null, so a coroutine writes its own tag type into its storage and never overwrites an existing foreign context.",
+          "kind": "source",
+          "line": 148,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.h"
+        },
+        {
+          "claim": "createProcess clears pProc->state to nullptr and binds one coroAddr; schedule() dispatches pProc->state only to that same coroAddr (line 228).",
+          "kind": "source",
+          "line": 529,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.cpp"
+        },
+        {
+          "claim": "Interpret forwards coroParam to CallLibraryRoutine and returns immediately when coroParam is non-null; it is fully re-entrant and resumes at the same OP_LIBCALL.",
+          "kind": "source",
+          "line": 831,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/tinsel/pcode.cpp"
+        },
+        {
+          "claim": "ic->ip is committed only at the end of the Interpret loop body, so a yield inside OP_LIBCALL replays the same opcode and re-dispatches the same library routine on resume.",
+          "kind": "source",
+          "line": 989,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/tinsel/pcode.cpp"
+        },
+        {
+          "claim": "Swalk's only call sites (6593 and 6599) are inside CallLibraryRoutine, which passes the Interpret process storage as coroParam.",
+          "kind": "source",
+          "line": 6593,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/tinsel/tinlib.cpp"
+        },
+        {
+          "claim": "The route's allocation is the CORO_BEGIN_CODE `new CoroContextTag()` of the coroutine function containing tinlib.cpp:1591; it is written into that function's own coroParam storage, which is only read back by that same function's cast, never by Swalk's.",
+          "kind": "source",
+          "line": 1591,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/tinsel/tinlib.cpp"
+        }
+      ]
+    },
+    {
+      "id": "scummvm-0238-route-0019",
+      "allocated_type": "CoroContextTag",
+      "source_path": "engines/tinsel/tinlib.cpp",
+      "source_line": 1658,
+      "path_evidence": "results/scummvm/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Same shared blocking invariant as route 0001: when the sink cast at tinlib.cpp:3134 executes, the coroutine storage is null or holds the SwalkTag allocated at tinlib.cpp:3138, because coroutines only allocate into null storage (coroutines.h:148), Interpret replays the same OP_LIBCALL on resume (pcode.cpp:831,989), and each PROCESS.state is only dispatched to its own coroAddr (coroutines.cpp:529,228). The tinlib.cpp:1658 allocation belongs to a different coroutine's storage and cannot be the value read by Swalk's cast.",
+      "evidence": [
+        {
+          "claim": "CORO_END_CONTEXT defines the sink cast: each coroutine casts coroParam to its own local CoroContextTag type.",
+          "kind": "source",
+          "line": 141,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.h"
+        },
+        {
+          "claim": "CORO_BEGIN_CODE allocates `coroParam = x = new CoroContextTag()` only when x is null, so a coroutine writes its own tag type into its storage and never overwrites an existing foreign context.",
+          "kind": "source",
+          "line": 148,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.h"
+        },
+        {
+          "claim": "createProcess clears pProc->state to nullptr and binds one coroAddr; schedule() dispatches pProc->state only to that same coroAddr (line 228).",
+          "kind": "source",
+          "line": 529,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.cpp"
+        },
+        {
+          "claim": "Interpret forwards coroParam to CallLibraryRoutine and returns immediately when coroParam is non-null; it is fully re-entrant and resumes at the same OP_LIBCALL.",
+          "kind": "source",
+          "line": 831,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/tinsel/pcode.cpp"
+        },
+        {
+          "claim": "ic->ip is committed only at the end of the Interpret loop body, so a yield inside OP_LIBCALL replays the same opcode and re-dispatches the same library routine on resume.",
+          "kind": "source",
+          "line": 989,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/tinsel/pcode.cpp"
+        },
+        {
+          "claim": "Swalk's only call sites (6593 and 6599) are inside CallLibraryRoutine, which passes the Interpret process storage as coroParam.",
+          "kind": "source",
+          "line": 6593,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/tinsel/tinlib.cpp"
+        },
+        {
+          "claim": "The route's allocation is the CORO_BEGIN_CODE `new CoroContextTag()` of the coroutine function containing tinlib.cpp:1658; it is written into that function's own coroParam storage, which is only read back by that same function's cast, never by Swalk's.",
+          "kind": "source",
+          "line": 1658,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/tinsel/tinlib.cpp"
+        }
+      ]
+    },
+    {
+      "id": "scummvm-0238-route-0020",
+      "allocated_type": "CoroContextTag",
+      "source_path": "engines/tinsel/tinlib.cpp",
+      "source_line": 1688,
+      "path_evidence": "results/scummvm/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Same shared blocking invariant as route 0001: when the sink cast at tinlib.cpp:3134 executes, the coroutine storage is null or holds the SwalkTag allocated at tinlib.cpp:3138, because coroutines only allocate into null storage (coroutines.h:148), Interpret replays the same OP_LIBCALL on resume (pcode.cpp:831,989), and each PROCESS.state is only dispatched to its own coroAddr (coroutines.cpp:529,228). The tinlib.cpp:1688 allocation belongs to a different coroutine's storage and cannot be the value read by Swalk's cast.",
+      "evidence": [
+        {
+          "claim": "CORO_END_CONTEXT defines the sink cast: each coroutine casts coroParam to its own local CoroContextTag type.",
+          "kind": "source",
+          "line": 141,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.h"
+        },
+        {
+          "claim": "CORO_BEGIN_CODE allocates `coroParam = x = new CoroContextTag()` only when x is null, so a coroutine writes its own tag type into its storage and never overwrites an existing foreign context.",
+          "kind": "source",
+          "line": 148,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.h"
+        },
+        {
+          "claim": "createProcess clears pProc->state to nullptr and binds one coroAddr; schedule() dispatches pProc->state only to that same coroAddr (line 228).",
+          "kind": "source",
+          "line": 529,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.cpp"
+        },
+        {
+          "claim": "Interpret forwards coroParam to CallLibraryRoutine and returns immediately when coroParam is non-null; it is fully re-entrant and resumes at the same OP_LIBCALL.",
+          "kind": "source",
+          "line": 831,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/tinsel/pcode.cpp"
+        },
+        {
+          "claim": "ic->ip is committed only at the end of the Interpret loop body, so a yield inside OP_LIBCALL replays the same opcode and re-dispatches the same library routine on resume.",
+          "kind": "source",
+          "line": 989,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/tinsel/pcode.cpp"
+        },
+        {
+          "claim": "Swalk's only call sites (6593 and 6599) are inside CallLibraryRoutine, which passes the Interpret process storage as coroParam.",
+          "kind": "source",
+          "line": 6593,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/tinsel/tinlib.cpp"
+        },
+        {
+          "claim": "The route's allocation is the CORO_BEGIN_CODE `new CoroContextTag()` of the coroutine function containing tinlib.cpp:1688; it is written into that function's own coroParam storage, which is only read back by that same function's cast, never by Swalk's.",
+          "kind": "source",
+          "line": 1688,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/tinsel/tinlib.cpp"
+        }
+      ]
+    },
+    {
+      "id": "scummvm-0238-route-0021",
+      "allocated_type": "CoroContextTag",
+      "source_path": "engines/tinsel/tinlib.cpp",
+      "source_line": 1719,
+      "path_evidence": "results/scummvm/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Same shared blocking invariant as route 0001: when the sink cast at tinlib.cpp:3134 executes, the coroutine storage is null or holds the SwalkTag allocated at tinlib.cpp:3138, because coroutines only allocate into null storage (coroutines.h:148), Interpret replays the same OP_LIBCALL on resume (pcode.cpp:831,989), and each PROCESS.state is only dispatched to its own coroAddr (coroutines.cpp:529,228). The tinlib.cpp:1719 allocation belongs to a different coroutine's storage and cannot be the value read by Swalk's cast.",
+      "evidence": [
+        {
+          "claim": "CORO_END_CONTEXT defines the sink cast: each coroutine casts coroParam to its own local CoroContextTag type.",
+          "kind": "source",
+          "line": 141,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.h"
+        },
+        {
+          "claim": "CORO_BEGIN_CODE allocates `coroParam = x = new CoroContextTag()` only when x is null, so a coroutine writes its own tag type into its storage and never overwrites an existing foreign context.",
+          "kind": "source",
+          "line": 148,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.h"
+        },
+        {
+          "claim": "createProcess clears pProc->state to nullptr and binds one coroAddr; schedule() dispatches pProc->state only to that same coroAddr (line 228).",
+          "kind": "source",
+          "line": 529,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.cpp"
+        },
+        {
+          "claim": "Interpret forwards coroParam to CallLibraryRoutine and returns immediately when coroParam is non-null; it is fully re-entrant and resumes at the same OP_LIBCALL.",
+          "kind": "source",
+          "line": 831,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/tinsel/pcode.cpp"
+        },
+        {
+          "claim": "ic->ip is committed only at the end of the Interpret loop body, so a yield inside OP_LIBCALL replays the same opcode and re-dispatches the same library routine on resume.",
+          "kind": "source",
+          "line": 989,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/tinsel/pcode.cpp"
+        },
+        {
+          "claim": "Swalk's only call sites (6593 and 6599) are inside CallLibraryRoutine, which passes the Interpret process storage as coroParam.",
+          "kind": "source",
+          "line": 6593,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/tinsel/tinlib.cpp"
+        },
+        {
+          "claim": "The route's allocation is the CORO_BEGIN_CODE `new CoroContextTag()` of the coroutine function containing tinlib.cpp:1719; it is written into that function's own coroParam storage, which is only read back by that same function's cast, never by Swalk's.",
+          "kind": "source",
+          "line": 1719,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/tinsel/tinlib.cpp"
+        }
+      ]
+    },
+    {
+      "id": "scummvm-0238-route-0022",
+      "allocated_type": "CoroContextTag",
+      "source_path": "engines/tinsel/tinlib.cpp",
+      "source_line": 1764,
+      "path_evidence": "results/scummvm/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Same shared blocking invariant as route 0001: when the sink cast at tinlib.cpp:3134 executes, the coroutine storage is null or holds the SwalkTag allocated at tinlib.cpp:3138, because coroutines only allocate into null storage (coroutines.h:148), Interpret replays the same OP_LIBCALL on resume (pcode.cpp:831,989), and each PROCESS.state is only dispatched to its own coroAddr (coroutines.cpp:529,228). The tinlib.cpp:1764 allocation belongs to a different coroutine's storage and cannot be the value read by Swalk's cast.",
+      "evidence": [
+        {
+          "claim": "CORO_END_CONTEXT defines the sink cast: each coroutine casts coroParam to its own local CoroContextTag type.",
+          "kind": "source",
+          "line": 141,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.h"
+        },
+        {
+          "claim": "CORO_BEGIN_CODE allocates `coroParam = x = new CoroContextTag()` only when x is null, so a coroutine writes its own tag type into its storage and never overwrites an existing foreign context.",
+          "kind": "source",
+          "line": 148,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.h"
+        },
+        {
+          "claim": "createProcess clears pProc->state to nullptr and binds one coroAddr; schedule() dispatches pProc->state only to that same coroAddr (line 228).",
+          "kind": "source",
+          "line": 529,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.cpp"
+        },
+        {
+          "claim": "Interpret forwards coroParam to CallLibraryRoutine and returns immediately when coroParam is non-null; it is fully re-entrant and resumes at the same OP_LIBCALL.",
+          "kind": "source",
+          "line": 831,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/tinsel/pcode.cpp"
+        },
+        {
+          "claim": "ic->ip is committed only at the end of the Interpret loop body, so a yield inside OP_LIBCALL replays the same opcode and re-dispatches the same library routine on resume.",
+          "kind": "source",
+          "line": 989,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/tinsel/pcode.cpp"
+        },
+        {
+          "claim": "Swalk's only call sites (6593 and 6599) are inside CallLibraryRoutine, which passes the Interpret process storage as coroParam.",
+          "kind": "source",
+          "line": 6593,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/tinsel/tinlib.cpp"
+        },
+        {
+          "claim": "The route's allocation is the CORO_BEGIN_CODE `new CoroContextTag()` of the coroutine function containing tinlib.cpp:1764; it is written into that function's own coroParam storage, which is only read back by that same function's cast, never by Swalk's.",
+          "kind": "source",
+          "line": 1764,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/tinsel/tinlib.cpp"
+        }
+      ]
+    },
+    {
+      "id": "scummvm-0238-route-0023",
+      "allocated_type": "CoroContextTag",
+      "source_path": "engines/tinsel/tinlib.cpp",
+      "source_line": 1807,
+      "path_evidence": "results/scummvm/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Same shared blocking invariant as route 0001: when the sink cast at tinlib.cpp:3134 executes, the coroutine storage is null or holds the SwalkTag allocated at tinlib.cpp:3138, because coroutines only allocate into null storage (coroutines.h:148), Interpret replays the same OP_LIBCALL on resume (pcode.cpp:831,989), and each PROCESS.state is only dispatched to its own coroAddr (coroutines.cpp:529,228). The tinlib.cpp:1807 allocation belongs to a different coroutine's storage and cannot be the value read by Swalk's cast.",
+      "evidence": [
+        {
+          "claim": "CORO_END_CONTEXT defines the sink cast: each coroutine casts coroParam to its own local CoroContextTag type.",
+          "kind": "source",
+          "line": 141,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.h"
+        },
+        {
+          "claim": "CORO_BEGIN_CODE allocates `coroParam = x = new CoroContextTag()` only when x is null, so a coroutine writes its own tag type into its storage and never overwrites an existing foreign context.",
+          "kind": "source",
+          "line": 148,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.h"
+        },
+        {
+          "claim": "createProcess clears pProc->state to nullptr and binds one coroAddr; schedule() dispatches pProc->state only to that same coroAddr (line 228).",
+          "kind": "source",
+          "line": 529,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.cpp"
+        },
+        {
+          "claim": "Interpret forwards coroParam to CallLibraryRoutine and returns immediately when coroParam is non-null; it is fully re-entrant and resumes at the same OP_LIBCALL.",
+          "kind": "source",
+          "line": 831,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/tinsel/pcode.cpp"
+        },
+        {
+          "claim": "ic->ip is committed only at the end of the Interpret loop body, so a yield inside OP_LIBCALL replays the same opcode and re-dispatches the same library routine on resume.",
+          "kind": "source",
+          "line": 989,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/tinsel/pcode.cpp"
+        },
+        {
+          "claim": "Swalk's only call sites (6593 and 6599) are inside CallLibraryRoutine, which passes the Interpret process storage as coroParam.",
+          "kind": "source",
+          "line": 6593,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/tinsel/tinlib.cpp"
+        },
+        {
+          "claim": "The route's allocation is the CORO_BEGIN_CODE `new CoroContextTag()` of the coroutine function containing tinlib.cpp:1807; it is written into that function's own coroParam storage, which is only read back by that same function's cast, never by Swalk's.",
+          "kind": "source",
+          "line": 1807,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/tinsel/tinlib.cpp"
+        }
+      ]
+    },
+    {
+      "id": "scummvm-0238-route-0024",
+      "allocated_type": "CoroContextTag",
+      "source_path": "engines/tinsel/tinlib.cpp",
+      "source_line": 1968,
+      "path_evidence": "results/scummvm/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Same shared blocking invariant as route 0001: when the sink cast at tinlib.cpp:3134 executes, the coroutine storage is null or holds the SwalkTag allocated at tinlib.cpp:3138, because coroutines only allocate into null storage (coroutines.h:148), Interpret replays the same OP_LIBCALL on resume (pcode.cpp:831,989), and each PROCESS.state is only dispatched to its own coroAddr (coroutines.cpp:529,228). The tinlib.cpp:1968 allocation belongs to a different coroutine's storage and cannot be the value read by Swalk's cast.",
+      "evidence": [
+        {
+          "claim": "CORO_END_CONTEXT defines the sink cast: each coroutine casts coroParam to its own local CoroContextTag type.",
+          "kind": "source",
+          "line": 141,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.h"
+        },
+        {
+          "claim": "CORO_BEGIN_CODE allocates `coroParam = x = new CoroContextTag()` only when x is null, so a coroutine writes its own tag type into its storage and never overwrites an existing foreign context.",
+          "kind": "source",
+          "line": 148,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.h"
+        },
+        {
+          "claim": "createProcess clears pProc->state to nullptr and binds one coroAddr; schedule() dispatches pProc->state only to that same coroAddr (line 228).",
+          "kind": "source",
+          "line": 529,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.cpp"
+        },
+        {
+          "claim": "Interpret forwards coroParam to CallLibraryRoutine and returns immediately when coroParam is non-null; it is fully re-entrant and resumes at the same OP_LIBCALL.",
+          "kind": "source",
+          "line": 831,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/tinsel/pcode.cpp"
+        },
+        {
+          "claim": "ic->ip is committed only at the end of the Interpret loop body, so a yield inside OP_LIBCALL replays the same opcode and re-dispatches the same library routine on resume.",
+          "kind": "source",
+          "line": 989,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/tinsel/pcode.cpp"
+        },
+        {
+          "claim": "Swalk's only call sites (6593 and 6599) are inside CallLibraryRoutine, which passes the Interpret process storage as coroParam.",
+          "kind": "source",
+          "line": 6593,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/tinsel/tinlib.cpp"
+        },
+        {
+          "claim": "The route's allocation is the CORO_BEGIN_CODE `new CoroContextTag()` of the coroutine function containing tinlib.cpp:1968; it is written into that function's own coroParam storage, which is only read back by that same function's cast, never by Swalk's.",
+          "kind": "source",
+          "line": 1968,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/tinsel/tinlib.cpp"
+        }
+      ]
+    },
+    {
+      "id": "scummvm-0238-route-0025",
+      "allocated_type": "CoroContextTag",
+      "source_path": "engines/tinsel/tinlib.cpp",
+      "source_line": 2123,
+      "path_evidence": "results/scummvm/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Same shared blocking invariant as route 0001: when the sink cast at tinlib.cpp:3134 executes, the coroutine storage is null or holds the SwalkTag allocated at tinlib.cpp:3138, because coroutines only allocate into null storage (coroutines.h:148), Interpret replays the same OP_LIBCALL on resume (pcode.cpp:831,989), and each PROCESS.state is only dispatched to its own coroAddr (coroutines.cpp:529,228). The tinlib.cpp:2123 allocation belongs to a different coroutine's storage and cannot be the value read by Swalk's cast.",
+      "evidence": [
+        {
+          "claim": "CORO_END_CONTEXT defines the sink cast: each coroutine casts coroParam to its own local CoroContextTag type.",
+          "kind": "source",
+          "line": 141,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.h"
+        },
+        {
+          "claim": "CORO_BEGIN_CODE allocates `coroParam = x = new CoroContextTag()` only when x is null, so a coroutine writes its own tag type into its storage and never overwrites an existing foreign context.",
+          "kind": "source",
+          "line": 148,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.h"
+        },
+        {
+          "claim": "createProcess clears pProc->state to nullptr and binds one coroAddr; schedule() dispatches pProc->state only to that same coroAddr (line 228).",
+          "kind": "source",
+          "line": 529,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.cpp"
+        },
+        {
+          "claim": "Interpret forwards coroParam to CallLibraryRoutine and returns immediately when coroParam is non-null; it is fully re-entrant and resumes at the same OP_LIBCALL.",
+          "kind": "source",
+          "line": 831,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/tinsel/pcode.cpp"
+        },
+        {
+          "claim": "ic->ip is committed only at the end of the Interpret loop body, so a yield inside OP_LIBCALL replays the same opcode and re-dispatches the same library routine on resume.",
+          "kind": "source",
+          "line": 989,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/tinsel/pcode.cpp"
+        },
+        {
+          "claim": "Swalk's only call sites (6593 and 6599) are inside CallLibraryRoutine, which passes the Interpret process storage as coroParam.",
+          "kind": "source",
+          "line": 6593,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/tinsel/tinlib.cpp"
+        },
+        {
+          "claim": "The route's allocation is the CORO_BEGIN_CODE `new CoroContextTag()` of the coroutine function containing tinlib.cpp:2123; it is written into that function's own coroParam storage, which is only read back by that same function's cast, never by Swalk's.",
+          "kind": "source",
+          "line": 2123,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/tinsel/tinlib.cpp"
+        }
+      ]
+    },
+    {
+      "id": "scummvm-0238-route-0026",
+      "allocated_type": "CoroContextTag",
+      "source_path": "engines/tinsel/tinlib.cpp",
+      "source_line": 2519,
+      "path_evidence": "results/scummvm/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Same shared blocking invariant as route 0001: when the sink cast at tinlib.cpp:3134 executes, the coroutine storage is null or holds the SwalkTag allocated at tinlib.cpp:3138, because coroutines only allocate into null storage (coroutines.h:148), Interpret replays the same OP_LIBCALL on resume (pcode.cpp:831,989), and each PROCESS.state is only dispatched to its own coroAddr (coroutines.cpp:529,228). The tinlib.cpp:2519 allocation belongs to a different coroutine's storage and cannot be the value read by Swalk's cast.",
+      "evidence": [
+        {
+          "claim": "CORO_END_CONTEXT defines the sink cast: each coroutine casts coroParam to its own local CoroContextTag type.",
+          "kind": "source",
+          "line": 141,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.h"
+        },
+        {
+          "claim": "CORO_BEGIN_CODE allocates `coroParam = x = new CoroContextTag()` only when x is null, so a coroutine writes its own tag type into its storage and never overwrites an existing foreign context.",
+          "kind": "source",
+          "line": 148,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.h"
+        },
+        {
+          "claim": "createProcess clears pProc->state to nullptr and binds one coroAddr; schedule() dispatches pProc->state only to that same coroAddr (line 228).",
+          "kind": "source",
+          "line": 529,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.cpp"
+        },
+        {
+          "claim": "Interpret forwards coroParam to CallLibraryRoutine and returns immediately when coroParam is non-null; it is fully re-entrant and resumes at the same OP_LIBCALL.",
+          "kind": "source",
+          "line": 831,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/tinsel/pcode.cpp"
+        },
+        {
+          "claim": "ic->ip is committed only at the end of the Interpret loop body, so a yield inside OP_LIBCALL replays the same opcode and re-dispatches the same library routine on resume.",
+          "kind": "source",
+          "line": 989,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/tinsel/pcode.cpp"
+        },
+        {
+          "claim": "Swalk's only call sites (6593 and 6599) are inside CallLibraryRoutine, which passes the Interpret process storage as coroParam.",
+          "kind": "source",
+          "line": 6593,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/tinsel/tinlib.cpp"
+        },
+        {
+          "claim": "The route's allocation is the CORO_BEGIN_CODE `new CoroContextTag()` of the coroutine function containing tinlib.cpp:2519; it is written into that function's own coroParam storage, which is only read back by that same function's cast, never by Swalk's.",
+          "kind": "source",
+          "line": 2519,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/tinsel/tinlib.cpp"
+        }
+      ]
+    },
+    {
+      "id": "scummvm-0238-route-0027",
+      "allocated_type": "CoroContextTag",
+      "source_path": "engines/tinsel/tinlib.cpp",
+      "source_line": 2572,
+      "path_evidence": "results/scummvm/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Same shared blocking invariant as route 0001: when the sink cast at tinlib.cpp:3134 executes, the coroutine storage is null or holds the SwalkTag allocated at tinlib.cpp:3138, because coroutines only allocate into null storage (coroutines.h:148), Interpret replays the same OP_LIBCALL on resume (pcode.cpp:831,989), and each PROCESS.state is only dispatched to its own coroAddr (coroutines.cpp:529,228). The tinlib.cpp:2572 allocation belongs to a different coroutine's storage and cannot be the value read by Swalk's cast.",
+      "evidence": [
+        {
+          "claim": "CORO_END_CONTEXT defines the sink cast: each coroutine casts coroParam to its own local CoroContextTag type.",
+          "kind": "source",
+          "line": 141,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.h"
+        },
+        {
+          "claim": "CORO_BEGIN_CODE allocates `coroParam = x = new CoroContextTag()` only when x is null, so a coroutine writes its own tag type into its storage and never overwrites an existing foreign context.",
+          "kind": "source",
+          "line": 148,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.h"
+        },
+        {
+          "claim": "createProcess clears pProc->state to nullptr and binds one coroAddr; schedule() dispatches pProc->state only to that same coroAddr (line 228).",
+          "kind": "source",
+          "line": 529,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.cpp"
+        },
+        {
+          "claim": "Interpret forwards coroParam to CallLibraryRoutine and returns immediately when coroParam is non-null; it is fully re-entrant and resumes at the same OP_LIBCALL.",
+          "kind": "source",
+          "line": 831,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/tinsel/pcode.cpp"
+        },
+        {
+          "claim": "ic->ip is committed only at the end of the Interpret loop body, so a yield inside OP_LIBCALL replays the same opcode and re-dispatches the same library routine on resume.",
+          "kind": "source",
+          "line": 989,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/tinsel/pcode.cpp"
+        },
+        {
+          "claim": "Swalk's only call sites (6593 and 6599) are inside CallLibraryRoutine, which passes the Interpret process storage as coroParam.",
+          "kind": "source",
+          "line": 6593,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/tinsel/tinlib.cpp"
+        },
+        {
+          "claim": "The route's allocation is the CORO_BEGIN_CODE `new CoroContextTag()` of the coroutine function containing tinlib.cpp:2572; it is written into that function's own coroParam storage, which is only read back by that same function's cast, never by Swalk's.",
+          "kind": "source",
+          "line": 2572,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/tinsel/tinlib.cpp"
+        }
+      ]
+    },
+    {
+      "id": "scummvm-0238-route-0028",
+      "allocated_type": "CoroContextTag",
+      "source_path": "engines/tinsel/tinlib.cpp",
+      "source_line": 2613,
+      "path_evidence": "results/scummvm/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Same shared blocking invariant as route 0001: when the sink cast at tinlib.cpp:3134 executes, the coroutine storage is null or holds the SwalkTag allocated at tinlib.cpp:3138, because coroutines only allocate into null storage (coroutines.h:148), Interpret replays the same OP_LIBCALL on resume (pcode.cpp:831,989), and each PROCESS.state is only dispatched to its own coroAddr (coroutines.cpp:529,228). The tinlib.cpp:2613 allocation belongs to a different coroutine's storage and cannot be the value read by Swalk's cast.",
+      "evidence": [
+        {
+          "claim": "CORO_END_CONTEXT defines the sink cast: each coroutine casts coroParam to its own local CoroContextTag type.",
+          "kind": "source",
+          "line": 141,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.h"
+        },
+        {
+          "claim": "CORO_BEGIN_CODE allocates `coroParam = x = new CoroContextTag()` only when x is null, so a coroutine writes its own tag type into its storage and never overwrites an existing foreign context.",
+          "kind": "source",
+          "line": 148,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.h"
+        },
+        {
+          "claim": "createProcess clears pProc->state to nullptr and binds one coroAddr; schedule() dispatches pProc->state only to that same coroAddr (line 228).",
+          "kind": "source",
+          "line": 529,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.cpp"
+        },
+        {
+          "claim": "Interpret forwards coroParam to CallLibraryRoutine and returns immediately when coroParam is non-null; it is fully re-entrant and resumes at the same OP_LIBCALL.",
+          "kind": "source",
+          "line": 831,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/tinsel/pcode.cpp"
+        },
+        {
+          "claim": "ic->ip is committed only at the end of the Interpret loop body, so a yield inside OP_LIBCALL replays the same opcode and re-dispatches the same library routine on resume.",
+          "kind": "source",
+          "line": 989,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/tinsel/pcode.cpp"
+        },
+        {
+          "claim": "Swalk's only call sites (6593 and 6599) are inside CallLibraryRoutine, which passes the Interpret process storage as coroParam.",
+          "kind": "source",
+          "line": 6593,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/tinsel/tinlib.cpp"
+        },
+        {
+          "claim": "The route's allocation is the CORO_BEGIN_CODE `new CoroContextTag()` of the coroutine function containing tinlib.cpp:2613; it is written into that function's own coroParam storage, which is only read back by that same function's cast, never by Swalk's.",
+          "kind": "source",
+          "line": 2613,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/tinsel/tinlib.cpp"
+        }
+      ]
+    },
+    {
+      "id": "scummvm-0238-route-0029",
+      "allocated_type": "CoroContextTag",
+      "source_path": "engines/tinsel/tinlib.cpp",
+      "source_line": 2926,
+      "path_evidence": "results/scummvm/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Same shared blocking invariant as route 0001: when the sink cast at tinlib.cpp:3134 executes, the coroutine storage is null or holds the SwalkTag allocated at tinlib.cpp:3138, because coroutines only allocate into null storage (coroutines.h:148), Interpret replays the same OP_LIBCALL on resume (pcode.cpp:831,989), and each PROCESS.state is only dispatched to its own coroAddr (coroutines.cpp:529,228). The tinlib.cpp:2926 allocation belongs to a different coroutine's storage and cannot be the value read by Swalk's cast.",
+      "evidence": [
+        {
+          "claim": "CORO_END_CONTEXT defines the sink cast: each coroutine casts coroParam to its own local CoroContextTag type.",
+          "kind": "source",
+          "line": 141,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.h"
+        },
+        {
+          "claim": "CORO_BEGIN_CODE allocates `coroParam = x = new CoroContextTag()` only when x is null, so a coroutine writes its own tag type into its storage and never overwrites an existing foreign context.",
+          "kind": "source",
+          "line": 148,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.h"
+        },
+        {
+          "claim": "createProcess clears pProc->state to nullptr and binds one coroAddr; schedule() dispatches pProc->state only to that same coroAddr (line 228).",
+          "kind": "source",
+          "line": 529,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.cpp"
+        },
+        {
+          "claim": "Interpret forwards coroParam to CallLibraryRoutine and returns immediately when coroParam is non-null; it is fully re-entrant and resumes at the same OP_LIBCALL.",
+          "kind": "source",
+          "line": 831,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/tinsel/pcode.cpp"
+        },
+        {
+          "claim": "ic->ip is committed only at the end of the Interpret loop body, so a yield inside OP_LIBCALL replays the same opcode and re-dispatches the same library routine on resume.",
+          "kind": "source",
+          "line": 989,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/tinsel/pcode.cpp"
+        },
+        {
+          "claim": "Swalk's only call sites (6593 and 6599) are inside CallLibraryRoutine, which passes the Interpret process storage as coroParam.",
+          "kind": "source",
+          "line": 6593,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/tinsel/tinlib.cpp"
+        },
+        {
+          "claim": "The route's allocation is the CORO_BEGIN_CODE `new CoroContextTag()` of the coroutine function containing tinlib.cpp:2926; it is written into that function's own coroParam storage, which is only read back by that same function's cast, never by Swalk's.",
+          "kind": "source",
+          "line": 2926,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/tinsel/tinlib.cpp"
+        }
+      ]
+    },
+    {
+      "id": "scummvm-0238-route-0030",
+      "allocated_type": "CoroContextTag",
+      "source_path": "engines/tinsel/tinlib.cpp",
+      "source_line": 3281,
+      "path_evidence": "results/scummvm/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Same shared blocking invariant as route 0001: when the sink cast at tinlib.cpp:3134 executes, the coroutine storage is null or holds the SwalkTag allocated at tinlib.cpp:3138, because coroutines only allocate into null storage (coroutines.h:148), Interpret replays the same OP_LIBCALL on resume (pcode.cpp:831,989), and each PROCESS.state is only dispatched to its own coroAddr (coroutines.cpp:529,228). The tinlib.cpp:3281 allocation belongs to a different coroutine's storage and cannot be the value read by Swalk's cast.",
+      "evidence": [
+        {
+          "claim": "CORO_END_CONTEXT defines the sink cast: each coroutine casts coroParam to its own local CoroContextTag type.",
+          "kind": "source",
+          "line": 141,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.h"
+        },
+        {
+          "claim": "CORO_BEGIN_CODE allocates `coroParam = x = new CoroContextTag()` only when x is null, so a coroutine writes its own tag type into its storage and never overwrites an existing foreign context.",
+          "kind": "source",
+          "line": 148,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.h"
+        },
+        {
+          "claim": "createProcess clears pProc->state to nullptr and binds one coroAddr; schedule() dispatches pProc->state only to that same coroAddr (line 228).",
+          "kind": "source",
+          "line": 529,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.cpp"
+        },
+        {
+          "claim": "Interpret forwards coroParam to CallLibraryRoutine and returns immediately when coroParam is non-null; it is fully re-entrant and resumes at the same OP_LIBCALL.",
+          "kind": "source",
+          "line": 831,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/tinsel/pcode.cpp"
+        },
+        {
+          "claim": "ic->ip is committed only at the end of the Interpret loop body, so a yield inside OP_LIBCALL replays the same opcode and re-dispatches the same library routine on resume.",
+          "kind": "source",
+          "line": 989,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/tinsel/pcode.cpp"
+        },
+        {
+          "claim": "Swalk's only call sites (6593 and 6599) are inside CallLibraryRoutine, which passes the Interpret process storage as coroParam.",
+          "kind": "source",
+          "line": 6593,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/tinsel/tinlib.cpp"
+        },
+        {
+          "claim": "The route's allocation is the CORO_BEGIN_CODE `new CoroContextTag()` of the coroutine function containing tinlib.cpp:3281; it is written into that function's own coroParam storage, which is only read back by that same function's cast, never by Swalk's.",
+          "kind": "source",
+          "line": 3281,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/tinsel/tinlib.cpp"
+        }
+      ]
+    },
+    {
+      "id": "scummvm-0238-route-0031",
+      "allocated_type": "CoroContextTag",
+      "source_path": "engines/tinsel/tinlib.cpp",
+      "source_line": 3763,
+      "path_evidence": "results/scummvm/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Same shared blocking invariant as route 0001: when the sink cast at tinlib.cpp:3134 executes, the coroutine storage is null or holds the SwalkTag allocated at tinlib.cpp:3138, because coroutines only allocate into null storage (coroutines.h:148), Interpret replays the same OP_LIBCALL on resume (pcode.cpp:831,989), and each PROCESS.state is only dispatched to its own coroAddr (coroutines.cpp:529,228). The tinlib.cpp:3763 allocation belongs to a different coroutine's storage and cannot be the value read by Swalk's cast.",
+      "evidence": [
+        {
+          "claim": "CORO_END_CONTEXT defines the sink cast: each coroutine casts coroParam to its own local CoroContextTag type.",
+          "kind": "source",
+          "line": 141,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.h"
+        },
+        {
+          "claim": "CORO_BEGIN_CODE allocates `coroParam = x = new CoroContextTag()` only when x is null, so a coroutine writes its own tag type into its storage and never overwrites an existing foreign context.",
+          "kind": "source",
+          "line": 148,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.h"
+        },
+        {
+          "claim": "createProcess clears pProc->state to nullptr and binds one coroAddr; schedule() dispatches pProc->state only to that same coroAddr (line 228).",
+          "kind": "source",
+          "line": 529,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.cpp"
+        },
+        {
+          "claim": "Interpret forwards coroParam to CallLibraryRoutine and returns immediately when coroParam is non-null; it is fully re-entrant and resumes at the same OP_LIBCALL.",
+          "kind": "source",
+          "line": 831,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/tinsel/pcode.cpp"
+        },
+        {
+          "claim": "ic->ip is committed only at the end of the Interpret loop body, so a yield inside OP_LIBCALL replays the same opcode and re-dispatches the same library routine on resume.",
+          "kind": "source",
+          "line": 989,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/tinsel/pcode.cpp"
+        },
+        {
+          "claim": "Swalk's only call sites (6593 and 6599) are inside CallLibraryRoutine, which passes the Interpret process storage as coroParam.",
+          "kind": "source",
+          "line": 6593,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/tinsel/tinlib.cpp"
+        },
+        {
+          "claim": "The route's allocation is the CORO_BEGIN_CODE `new CoroContextTag()` of the coroutine function containing tinlib.cpp:3763; it is written into that function's own coroParam storage, which is only read back by that same function's cast, never by Swalk's.",
+          "kind": "source",
+          "line": 3763,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/tinsel/tinlib.cpp"
+        }
+      ]
+    },
+    {
+      "id": "scummvm-0238-route-0032",
+      "allocated_type": "CoroContextTag",
+      "source_path": "engines/tinsel/tinlib.cpp",
+      "source_line": 3795,
+      "path_evidence": "results/scummvm/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Same shared blocking invariant as route 0001: when the sink cast at tinlib.cpp:3134 executes, the coroutine storage is null or holds the SwalkTag allocated at tinlib.cpp:3138, because coroutines only allocate into null storage (coroutines.h:148), Interpret replays the same OP_LIBCALL on resume (pcode.cpp:831,989), and each PROCESS.state is only dispatched to its own coroAddr (coroutines.cpp:529,228). The tinlib.cpp:3795 allocation belongs to a different coroutine's storage and cannot be the value read by Swalk's cast.",
+      "evidence": [
+        {
+          "claim": "CORO_END_CONTEXT defines the sink cast: each coroutine casts coroParam to its own local CoroContextTag type.",
+          "kind": "source",
+          "line": 141,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.h"
+        },
+        {
+          "claim": "CORO_BEGIN_CODE allocates `coroParam = x = new CoroContextTag()` only when x is null, so a coroutine writes its own tag type into its storage and never overwrites an existing foreign context.",
+          "kind": "source",
+          "line": 148,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.h"
+        },
+        {
+          "claim": "createProcess clears pProc->state to nullptr and binds one coroAddr; schedule() dispatches pProc->state only to that same coroAddr (line 228).",
+          "kind": "source",
+          "line": 529,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.cpp"
+        },
+        {
+          "claim": "Interpret forwards coroParam to CallLibraryRoutine and returns immediately when coroParam is non-null; it is fully re-entrant and resumes at the same OP_LIBCALL.",
+          "kind": "source",
+          "line": 831,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/tinsel/pcode.cpp"
+        },
+        {
+          "claim": "ic->ip is committed only at the end of the Interpret loop body, so a yield inside OP_LIBCALL replays the same opcode and re-dispatches the same library routine on resume.",
+          "kind": "source",
+          "line": 989,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/tinsel/pcode.cpp"
+        },
+        {
+          "claim": "Swalk's only call sites (6593 and 6599) are inside CallLibraryRoutine, which passes the Interpret process storage as coroParam.",
+          "kind": "source",
+          "line": 6593,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/tinsel/tinlib.cpp"
+        },
+        {
+          "claim": "The route's allocation is the CORO_BEGIN_CODE `new CoroContextTag()` of the coroutine function containing tinlib.cpp:3795; it is written into that function's own coroParam storage, which is only read back by that same function's cast, never by Swalk's.",
+          "kind": "source",
+          "line": 3795,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/tinsel/tinlib.cpp"
+        }
+      ]
+    },
+    {
+      "id": "scummvm-0238-route-0033",
+      "allocated_type": "CoroContextTag",
+      "source_path": "engines/tinsel/tinlib.cpp",
+      "source_line": 3817,
+      "path_evidence": "results/scummvm/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Same shared blocking invariant as route 0001: when the sink cast at tinlib.cpp:3134 executes, the coroutine storage is null or holds the SwalkTag allocated at tinlib.cpp:3138, because coroutines only allocate into null storage (coroutines.h:148), Interpret replays the same OP_LIBCALL on resume (pcode.cpp:831,989), and each PROCESS.state is only dispatched to its own coroAddr (coroutines.cpp:529,228). The tinlib.cpp:3817 allocation belongs to a different coroutine's storage and cannot be the value read by Swalk's cast.",
+      "evidence": [
+        {
+          "claim": "CORO_END_CONTEXT defines the sink cast: each coroutine casts coroParam to its own local CoroContextTag type.",
+          "kind": "source",
+          "line": 141,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.h"
+        },
+        {
+          "claim": "CORO_BEGIN_CODE allocates `coroParam = x = new CoroContextTag()` only when x is null, so a coroutine writes its own tag type into its storage and never overwrites an existing foreign context.",
+          "kind": "source",
+          "line": 148,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.h"
+        },
+        {
+          "claim": "createProcess clears pProc->state to nullptr and binds one coroAddr; schedule() dispatches pProc->state only to that same coroAddr (line 228).",
+          "kind": "source",
+          "line": 529,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.cpp"
+        },
+        {
+          "claim": "Interpret forwards coroParam to CallLibraryRoutine and returns immediately when coroParam is non-null; it is fully re-entrant and resumes at the same OP_LIBCALL.",
+          "kind": "source",
+          "line": 831,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/tinsel/pcode.cpp"
+        },
+        {
+          "claim": "ic->ip is committed only at the end of the Interpret loop body, so a yield inside OP_LIBCALL replays the same opcode and re-dispatches the same library routine on resume.",
+          "kind": "source",
+          "line": 989,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/tinsel/pcode.cpp"
+        },
+        {
+          "claim": "Swalk's only call sites (6593 and 6599) are inside CallLibraryRoutine, which passes the Interpret process storage as coroParam.",
+          "kind": "source",
+          "line": 6593,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/tinsel/tinlib.cpp"
+        },
+        {
+          "claim": "The route's allocation is the CORO_BEGIN_CODE `new CoroContextTag()` of the coroutine function containing tinlib.cpp:3817; it is written into that function's own coroParam storage, which is only read back by that same function's cast, never by Swalk's.",
+          "kind": "source",
+          "line": 3817,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/tinsel/tinlib.cpp"
+        }
+      ]
+    },
+    {
+      "id": "scummvm-0238-route-0034",
+      "allocated_type": "CoroContextTag",
+      "source_path": "engines/tinsel/tinlib.cpp",
+      "source_line": 3866,
+      "path_evidence": "results/scummvm/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Same shared blocking invariant as route 0001: when the sink cast at tinlib.cpp:3134 executes, the coroutine storage is null or holds the SwalkTag allocated at tinlib.cpp:3138, because coroutines only allocate into null storage (coroutines.h:148), Interpret replays the same OP_LIBCALL on resume (pcode.cpp:831,989), and each PROCESS.state is only dispatched to its own coroAddr (coroutines.cpp:529,228). The tinlib.cpp:3866 allocation belongs to a different coroutine's storage and cannot be the value read by Swalk's cast.",
+      "evidence": [
+        {
+          "claim": "CORO_END_CONTEXT defines the sink cast: each coroutine casts coroParam to its own local CoroContextTag type.",
+          "kind": "source",
+          "line": 141,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.h"
+        },
+        {
+          "claim": "CORO_BEGIN_CODE allocates `coroParam = x = new CoroContextTag()` only when x is null, so a coroutine writes its own tag type into its storage and never overwrites an existing foreign context.",
+          "kind": "source",
+          "line": 148,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.h"
+        },
+        {
+          "claim": "createProcess clears pProc->state to nullptr and binds one coroAddr; schedule() dispatches pProc->state only to that same coroAddr (line 228).",
+          "kind": "source",
+          "line": 529,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.cpp"
+        },
+        {
+          "claim": "Interpret forwards coroParam to CallLibraryRoutine and returns immediately when coroParam is non-null; it is fully re-entrant and resumes at the same OP_LIBCALL.",
+          "kind": "source",
+          "line": 831,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/tinsel/pcode.cpp"
+        },
+        {
+          "claim": "ic->ip is committed only at the end of the Interpret loop body, so a yield inside OP_LIBCALL replays the same opcode and re-dispatches the same library routine on resume.",
+          "kind": "source",
+          "line": 989,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/tinsel/pcode.cpp"
+        },
+        {
+          "claim": "Swalk's only call sites (6593 and 6599) are inside CallLibraryRoutine, which passes the Interpret process storage as coroParam.",
+          "kind": "source",
+          "line": 6593,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/tinsel/tinlib.cpp"
+        },
+        {
+          "claim": "The route's allocation is the CORO_BEGIN_CODE `new CoroContextTag()` of the coroutine function containing tinlib.cpp:3866; it is written into that function's own coroParam storage, which is only read back by that same function's cast, never by Swalk's.",
+          "kind": "source",
+          "line": 3866,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/tinsel/tinlib.cpp"
+        }
+      ]
+    },
+    {
+      "id": "scummvm-0238-route-0035",
+      "allocated_type": "CoroContextTag",
+      "source_path": "engines/tinsel/tinlib.cpp",
+      "source_line": 3887,
+      "path_evidence": "results/scummvm/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Same shared blocking invariant as route 0001: when the sink cast at tinlib.cpp:3134 executes, the coroutine storage is null or holds the SwalkTag allocated at tinlib.cpp:3138, because coroutines only allocate into null storage (coroutines.h:148), Interpret replays the same OP_LIBCALL on resume (pcode.cpp:831,989), and each PROCESS.state is only dispatched to its own coroAddr (coroutines.cpp:529,228). The tinlib.cpp:3887 allocation belongs to a different coroutine's storage and cannot be the value read by Swalk's cast.",
+      "evidence": [
+        {
+          "claim": "CORO_END_CONTEXT defines the sink cast: each coroutine casts coroParam to its own local CoroContextTag type.",
+          "kind": "source",
+          "line": 141,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.h"
+        },
+        {
+          "claim": "CORO_BEGIN_CODE allocates `coroParam = x = new CoroContextTag()` only when x is null, so a coroutine writes its own tag type into its storage and never overwrites an existing foreign context.",
+          "kind": "source",
+          "line": 148,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.h"
+        },
+        {
+          "claim": "createProcess clears pProc->state to nullptr and binds one coroAddr; schedule() dispatches pProc->state only to that same coroAddr (line 228).",
+          "kind": "source",
+          "line": 529,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.cpp"
+        },
+        {
+          "claim": "Interpret forwards coroParam to CallLibraryRoutine and returns immediately when coroParam is non-null; it is fully re-entrant and resumes at the same OP_LIBCALL.",
+          "kind": "source",
+          "line": 831,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/tinsel/pcode.cpp"
+        },
+        {
+          "claim": "ic->ip is committed only at the end of the Interpret loop body, so a yield inside OP_LIBCALL replays the same opcode and re-dispatches the same library routine on resume.",
+          "kind": "source",
+          "line": 989,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/tinsel/pcode.cpp"
+        },
+        {
+          "claim": "Swalk's only call sites (6593 and 6599) are inside CallLibraryRoutine, which passes the Interpret process storage as coroParam.",
+          "kind": "source",
+          "line": 6593,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/tinsel/tinlib.cpp"
+        },
+        {
+          "claim": "The route's allocation is the CORO_BEGIN_CODE `new CoroContextTag()` of the coroutine function containing tinlib.cpp:3887; it is written into that function's own coroParam storage, which is only read back by that same function's cast, never by Swalk's.",
+          "kind": "source",
+          "line": 3887,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/tinsel/tinlib.cpp"
+        }
+      ]
+    },
+    {
+      "id": "scummvm-0238-route-0036",
+      "allocated_type": "CoroContextTag",
+      "source_path": "engines/tinsel/tinlib.cpp",
+      "source_line": 3922,
+      "path_evidence": "results/scummvm/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Same shared blocking invariant as route 0001: when the sink cast at tinlib.cpp:3134 executes, the coroutine storage is null or holds the SwalkTag allocated at tinlib.cpp:3138, because coroutines only allocate into null storage (coroutines.h:148), Interpret replays the same OP_LIBCALL on resume (pcode.cpp:831,989), and each PROCESS.state is only dispatched to its own coroAddr (coroutines.cpp:529,228). The tinlib.cpp:3922 allocation belongs to a different coroutine's storage and cannot be the value read by Swalk's cast.",
+      "evidence": [
+        {
+          "claim": "CORO_END_CONTEXT defines the sink cast: each coroutine casts coroParam to its own local CoroContextTag type.",
+          "kind": "source",
+          "line": 141,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.h"
+        },
+        {
+          "claim": "CORO_BEGIN_CODE allocates `coroParam = x = new CoroContextTag()` only when x is null, so a coroutine writes its own tag type into its storage and never overwrites an existing foreign context.",
+          "kind": "source",
+          "line": 148,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.h"
+        },
+        {
+          "claim": "createProcess clears pProc->state to nullptr and binds one coroAddr; schedule() dispatches pProc->state only to that same coroAddr (line 228).",
+          "kind": "source",
+          "line": 529,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.cpp"
+        },
+        {
+          "claim": "Interpret forwards coroParam to CallLibraryRoutine and returns immediately when coroParam is non-null; it is fully re-entrant and resumes at the same OP_LIBCALL.",
+          "kind": "source",
+          "line": 831,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/tinsel/pcode.cpp"
+        },
+        {
+          "claim": "ic->ip is committed only at the end of the Interpret loop body, so a yield inside OP_LIBCALL replays the same opcode and re-dispatches the same library routine on resume.",
+          "kind": "source",
+          "line": 989,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/tinsel/pcode.cpp"
+        },
+        {
+          "claim": "Swalk's only call sites (6593 and 6599) are inside CallLibraryRoutine, which passes the Interpret process storage as coroParam.",
+          "kind": "source",
+          "line": 6593,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/tinsel/tinlib.cpp"
+        },
+        {
+          "claim": "The route's allocation is the CORO_BEGIN_CODE `new CoroContextTag()` of the coroutine function containing tinlib.cpp:3922; it is written into that function's own coroParam storage, which is only read back by that same function's cast, never by Swalk's.",
+          "kind": "source",
+          "line": 3922,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/tinsel/tinlib.cpp"
+        }
+      ]
+    },
+    {
+      "id": "scummvm-0238-route-0037",
+      "allocated_type": "CoroContextTag",
+      "source_path": "engines/tinsel/tinlib.cpp",
+      "source_line": 4009,
+      "path_evidence": "results/scummvm/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Same shared blocking invariant as route 0001: when the sink cast at tinlib.cpp:3134 executes, the coroutine storage is null or holds the SwalkTag allocated at tinlib.cpp:3138, because coroutines only allocate into null storage (coroutines.h:148), Interpret replays the same OP_LIBCALL on resume (pcode.cpp:831,989), and each PROCESS.state is only dispatched to its own coroAddr (coroutines.cpp:529,228). The tinlib.cpp:4009 allocation belongs to a different coroutine's storage and cannot be the value read by Swalk's cast.",
+      "evidence": [
+        {
+          "claim": "CORO_END_CONTEXT defines the sink cast: each coroutine casts coroParam to its own local CoroContextTag type.",
+          "kind": "source",
+          "line": 141,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.h"
+        },
+        {
+          "claim": "CORO_BEGIN_CODE allocates `coroParam = x = new CoroContextTag()` only when x is null, so a coroutine writes its own tag type into its storage and never overwrites an existing foreign context.",
+          "kind": "source",
+          "line": 148,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.h"
+        },
+        {
+          "claim": "createProcess clears pProc->state to nullptr and binds one coroAddr; schedule() dispatches pProc->state only to that same coroAddr (line 228).",
+          "kind": "source",
+          "line": 529,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.cpp"
+        },
+        {
+          "claim": "Interpret forwards coroParam to CallLibraryRoutine and returns immediately when coroParam is non-null; it is fully re-entrant and resumes at the same OP_LIBCALL.",
+          "kind": "source",
+          "line": 831,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/tinsel/pcode.cpp"
+        },
+        {
+          "claim": "ic->ip is committed only at the end of the Interpret loop body, so a yield inside OP_LIBCALL replays the same opcode and re-dispatches the same library routine on resume.",
+          "kind": "source",
+          "line": 989,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/tinsel/pcode.cpp"
+        },
+        {
+          "claim": "Swalk's only call sites (6593 and 6599) are inside CallLibraryRoutine, which passes the Interpret process storage as coroParam.",
+          "kind": "source",
+          "line": 6593,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/tinsel/tinlib.cpp"
+        },
+        {
+          "claim": "The route's allocation is the CORO_BEGIN_CODE `new CoroContextTag()` of the coroutine function containing tinlib.cpp:4009; it is written into that function's own coroParam storage, which is only read back by that same function's cast, never by Swalk's.",
+          "kind": "source",
+          "line": 4009,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/tinsel/tinlib.cpp"
+        }
+      ]
+    },
+    {
+      "id": "scummvm-0238-route-0038",
+      "allocated_type": "CoroContextTag",
+      "source_path": "engines/tinsel/tinlib.cpp",
+      "source_line": 4112,
+      "path_evidence": "results/scummvm/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Same shared blocking invariant as route 0001: when the sink cast at tinlib.cpp:3134 executes, the coroutine storage is null or holds the SwalkTag allocated at tinlib.cpp:3138, because coroutines only allocate into null storage (coroutines.h:148), Interpret replays the same OP_LIBCALL on resume (pcode.cpp:831,989), and each PROCESS.state is only dispatched to its own coroAddr (coroutines.cpp:529,228). The tinlib.cpp:4112 allocation belongs to a different coroutine's storage and cannot be the value read by Swalk's cast.",
+      "evidence": [
+        {
+          "claim": "CORO_END_CONTEXT defines the sink cast: each coroutine casts coroParam to its own local CoroContextTag type.",
+          "kind": "source",
+          "line": 141,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.h"
+        },
+        {
+          "claim": "CORO_BEGIN_CODE allocates `coroParam = x = new CoroContextTag()` only when x is null, so a coroutine writes its own tag type into its storage and never overwrites an existing foreign context.",
+          "kind": "source",
+          "line": 148,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.h"
+        },
+        {
+          "claim": "createProcess clears pProc->state to nullptr and binds one coroAddr; schedule() dispatches pProc->state only to that same coroAddr (line 228).",
+          "kind": "source",
+          "line": 529,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.cpp"
+        },
+        {
+          "claim": "Interpret forwards coroParam to CallLibraryRoutine and returns immediately when coroParam is non-null; it is fully re-entrant and resumes at the same OP_LIBCALL.",
+          "kind": "source",
+          "line": 831,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/tinsel/pcode.cpp"
+        },
+        {
+          "claim": "ic->ip is committed only at the end of the Interpret loop body, so a yield inside OP_LIBCALL replays the same opcode and re-dispatches the same library routine on resume.",
+          "kind": "source",
+          "line": 989,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/tinsel/pcode.cpp"
+        },
+        {
+          "claim": "Swalk's only call sites (6593 and 6599) are inside CallLibraryRoutine, which passes the Interpret process storage as coroParam.",
+          "kind": "source",
+          "line": 6593,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/tinsel/tinlib.cpp"
+        },
+        {
+          "claim": "The route's allocation is the CORO_BEGIN_CODE `new CoroContextTag()` of the coroutine function containing tinlib.cpp:4112; it is written into that function's own coroParam storage, which is only read back by that same function's cast, never by Swalk's.",
+          "kind": "source",
+          "line": 4112,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/tinsel/tinlib.cpp"
+        }
+      ]
+    },
+    {
+      "id": "scummvm-0238-route-0039",
+      "allocated_type": "CoroContextTag",
+      "source_path": "engines/tinsel/tinlib.cpp",
+      "source_line": 4170,
+      "path_evidence": "results/scummvm/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Same shared blocking invariant as route 0001: when the sink cast at tinlib.cpp:3134 executes, the coroutine storage is null or holds the SwalkTag allocated at tinlib.cpp:3138, because coroutines only allocate into null storage (coroutines.h:148), Interpret replays the same OP_LIBCALL on resume (pcode.cpp:831,989), and each PROCESS.state is only dispatched to its own coroAddr (coroutines.cpp:529,228). The tinlib.cpp:4170 allocation belongs to a different coroutine's storage and cannot be the value read by Swalk's cast.",
+      "evidence": [
+        {
+          "claim": "CORO_END_CONTEXT defines the sink cast: each coroutine casts coroParam to its own local CoroContextTag type.",
+          "kind": "source",
+          "line": 141,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.h"
+        },
+        {
+          "claim": "CORO_BEGIN_CODE allocates `coroParam = x = new CoroContextTag()` only when x is null, so a coroutine writes its own tag type into its storage and never overwrites an existing foreign context.",
+          "kind": "source",
+          "line": 148,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.h"
+        },
+        {
+          "claim": "createProcess clears pProc->state to nullptr and binds one coroAddr; schedule() dispatches pProc->state only to that same coroAddr (line 228).",
+          "kind": "source",
+          "line": 529,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.cpp"
+        },
+        {
+          "claim": "Interpret forwards coroParam to CallLibraryRoutine and returns immediately when coroParam is non-null; it is fully re-entrant and resumes at the same OP_LIBCALL.",
+          "kind": "source",
+          "line": 831,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/tinsel/pcode.cpp"
+        },
+        {
+          "claim": "ic->ip is committed only at the end of the Interpret loop body, so a yield inside OP_LIBCALL replays the same opcode and re-dispatches the same library routine on resume.",
+          "kind": "source",
+          "line": 989,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/tinsel/pcode.cpp"
+        },
+        {
+          "claim": "Swalk's only call sites (6593 and 6599) are inside CallLibraryRoutine, which passes the Interpret process storage as coroParam.",
+          "kind": "source",
+          "line": 6593,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/tinsel/tinlib.cpp"
+        },
+        {
+          "claim": "The route's allocation is the CORO_BEGIN_CODE `new CoroContextTag()` of the WalkActor-family coroutine containing tinlib.cpp:4170; it is written into that function's own coroParam storage, which is only read back by that same function's cast, never by Swalk's.",
+          "kind": "source",
+          "line": 4170,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/tinsel/tinlib.cpp"
+        }
+      ]
+    }
+  ],
+  "finished": true,
+  "candidate_label": "blocked",
+  "summary": "Candidate scummvm-0238 (sink: C-style cast `(CoroContextTag *)coroParam` in Swalk's CORO_END_CONTEXT, engines/tinsel/tinlib.cpp:3134) is a CodeQL mixed-source false positive. All 39 incompatible routes are allocations of other coroutine functions' local CoroContextTag types (via CORO_BEGIN_CODE, e.g. actors.cpp:1592, polygons.cpp:2278, tinlib.cpp:386...4170), which CodeQL joins to the sink through the shared coroutine context storage. The blocking invariant is structural: (1) Swalk's only call sites (tinlib.cpp:6593/6599) are inside CallLibraryRoutine, dispatched by Interpret's OP_LIBCALL, which forwards the process's coroutine storage as coroParam; (2) per common/coroutines.h:148, a coroutine allocates its own tag only when the storage is null, so a coroutine never overwrites a foreign context; (3) per pcode.cpp:831-838 and 989, Interpret returns as soon as coroParam becomes non-null and commits ic->ip only at the end of its loop body, so on resume the same OP_LIBCALL replays the same operand and re-dispatches the same library routine into the same storage; (4) the scheduler clears PROCESS.state on createProcess and dispatches it only to its bound coroAddr (common/coroutines.cpp:529, 228). Hence when the tinlib.cpp:3134 cast executes, the storage is either null or holds the SwalkTag allocated by Swalk itself at tinlib.cpp:3138 (the official query's compatible source); no foreign CoroContextTag allocation can ever be the cast operand. Dynamic confirmation was not attempted because no feasible route exists to confirm; the block is established from source-level execution-structure invariants. Pinned source inspected at revision dee22f64869d2bc0045a77be75072372403faf39 under build/docker-analysis/replacement2/sources/scummvm."
+}

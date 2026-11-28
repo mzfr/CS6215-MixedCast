@@ -1,0 +1,61 @@
+{
+  "version": 1,
+  "candidate_id": "chakracore-0137",
+  "sink": {
+    "path": "lib/Runtime/Base/FunctionBody.h",
+    "line": 1436,
+    "target_type": "FunctionBody"
+  },
+  "routes": [
+    {
+      "id": "chakracore-0137-route-0001",
+      "allocated_type": "DeferDeserializeFunctionInfo",
+      "source_path": "lib/Runtime/Base/FunctionBody.cpp",
+      "source_line": 1607,
+      "path_evidence": "results/chakracore/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "The sink FunctionProxy::GetFunctionBody() (FunctionBody.h:1436) is guarded by AssertOrFailFast(IsFunctionBody()). IsFunctionBody() (FunctionBody.cpp:168) is false whenever the proxy's FunctionInfo carries the DeferredDeserialize attribute; DeferDeserializeFunctionInfo's constructor (FunctionBody.cpp:1598) sets that attribute unconditionally on the FunctionInfo it creates. The attribute is cleared only in FunctionProxy::UpdateFunctionBodyImpl (FunctionBody.cpp:2063), which in the same call sets functionInfo->SetFunctionProxy(body) and body->SetFunctionInfo(functionInfo), so while any FunctionInfo still resolves GetFunctionProxy() to the DeferDeserializeFunctionInfo, IsFunctionBody() is false and the release-build guard (live AssertOrFailFast, Assertions.h:86-87) fails fast before the cast. The one theoretical bypass — a stale DeferDeserializeFunctionInfo calling GetFunctionBody() after its own Deserialize() cleared the shared FunctionInfo's DD bit — has no identified caller: all access paths (EnsureDeserialized at FunctionBody.cpp:2077, GetNestedFunctionForExecution at 2047-2050, ScriptFunction::OP_NewScFunc, JavascriptFunction::DeferredDeserialize) go through FunctionInfo::GetFunctionProxy(), which Deserialize() retargets to the new FunctionBody. Invariant prevents the incompatible allocation and cast from occurring together on all identified paths; residual uncertainty is the absence of an exhaustive proof that no stale-proxy caller exists (e.g., TTD/debug paths).",
+      "evidence": [
+        {
+          "claim": "Sink FunctionProxy::GetFunctionBody() casts this to FunctionBody* only after AssertOrFailFast(IsFunctionBody())",
+          "kind": "source",
+          "line": 1435,
+          "path": "sources/ChakraCore-codeql-2024/lib/Runtime/Base/FunctionBody.h"
+        },
+        {
+          "claim": "IsFunctionBody() returns !IsDeferredDeserializeFunction() && GetParseableFunctionInfo()->IsFunctionParsed(), so it is false whenever the FunctionInfo carries the DeferredDeserialize attribute",
+          "kind": "source",
+          "line": 168,
+          "path": "sources/ChakraCore-codeql-2024/lib/Runtime/Base/FunctionBody.cpp"
+        },
+        {
+          "claim": "DeferDeserializeFunctionInfo's constructor unconditionally ORs FunctionInfo::Attributes::DeferredDeserialize into the FunctionInfo it allocates, so a live DeferDeserializeFunctionInfo proxy always fails IsFunctionBody()",
+          "kind": "source",
+          "line": 1598,
+          "path": "sources/ChakraCore-codeql-2024/lib/Runtime/Base/FunctionBody.cpp"
+        },
+        {
+          "claim": "The only code that clears DeferredDeserialize (UpdateFunctionBodyImpl) simultaneously retargets the FunctionInfo's proxy to a real FunctionBody via functionInfo->SetFunctionProxy(body) and body->SetFunctionInfo(functionInfo), so no FunctionInfo ever resolves GetFunctionProxy() to a DeferDeserializeFunctionInfo while its DD bit is cleared",
+          "kind": "source",
+          "line": 2063,
+          "path": "sources/ChakraCore-codeql-2024/lib/Runtime/Base/FunctionBody.cpp"
+        },
+        {
+          "claim": "FunctionInfo::GetFunctionBody() reaches the sink only via functionBodyImpl->GetFunctionBody(); while functionBodyImpl is a DeferDeserializeFunctionInfo the release-build guard (AssertOrFailFast is an unconditional fail-fast outside DBG per lib/Common/Core/Assertions.h:86-87) fires before the cast",
+          "kind": "source",
+          "line": 58,
+          "path": "sources/ChakraCore-codeql-2024/lib/Runtime/Base/FunctionInfo.cpp"
+        },
+        {
+          "claim": "After DeferDeserializeFunctionInfo::Deserialize() the stale proxy's own functionInfo member aliases the FunctionInfo whose DD bit was cleared, but EnsureDeserialized and all nested-function and thunk access routes (GetNestedFunctionForExecution at 2047-2050, ScriptFunction::OP_NewScFunc, JavascriptFunction::DeferredDeserialize at JavascriptFunction.cpp:1820-1831) go through FunctionInfo::GetFunctionProxy(), which Deserialize() retargets to the new FunctionBody; no call site invoking FunctionProxy::GetFunctionBody() on a stale post-deserialization DeferDeserializeFunctionInfo was found",
+          "kind": "source",
+          "line": 2077,
+          "path": "sources/ChakraCore-codeql-2024/lib/Runtime/Base/FunctionBody.cpp"
+        }
+      ]
+    }
+  ],
+  "finished": true,
+  "candidate_label": "blocked",
+  "summary": "chakracore-0137: the single incompatible route (DeferDeserializeFunctionInfo allocated at lib/Runtime/Base/FunctionBody.cpp:1607 reaching the (FunctionBody*)this cast at lib/Runtime/Base/FunctionBody.h:1436) is blocked. FunctionProxy::GetFunctionBody() is guarded by AssertOrFailFast(IsFunctionBody()), which is a live fail-fast in release builds (lib/Common/Core/Assertions.h:86-87). IsFunctionBody() (FunctionBody.cpp:168) is false whenever the shared FunctionInfo carries the DeferredDeserialize attribute; the DeferDeserializeFunctionInfo constructor (FunctionBody.cpp:1598) sets that attribute unconditionally, and it is cleared only in UpdateFunctionBodyImpl (FunctionBody.cpp:2063), which simultaneously retargets FunctionInfo::GetFunctionProxy() to a newly allocated FunctionBody. The only theoretical bypass — a stale post-deserialization DeferDeserializeFunctionInfo invoking GetFunctionBody() after the shared FunctionInfo's DD bit was cleared — has no identified caller: EnsureDeserialized (FunctionBody.cpp:2077), GetNestedFunctionForExecution, ScriptFunction::OP_NewScFunc, and JavascriptFunction::DeferredDeserialize all route through FunctionInfo::GetFunctionProxy(), which Deserialize() points at the new FunctionBody. No sanitizer confirmation was needed since no feasible route exists; residual uncertainty is the lack of an exhaustive proof that no stale-proxy caller exists in TTD/debug-only paths."
+}

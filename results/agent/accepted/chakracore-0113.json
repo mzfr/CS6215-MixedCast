@@ -1,0 +1,229 @@
+{
+  "version": 1,
+  "candidate_id": "chakracore-0113",
+  "sink": {
+    "path": "lib/Parser/ptree.cpp",
+    "line": 140,
+    "target_type": "ParseNodeParamPattern"
+  },
+  "routes": [
+    {
+      "id": "chakracore-0113-route-0001",
+      "allocated_type": "ParseNodeBin",
+      "source_path": "lib/Parser/Parse.cpp",
+      "source_line": 900,
+      "path_evidence": "results/chakracore/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Every reachable AsParseNodeParamPattern call site is guarded by a nop == knopParamPattern dispatch check (ptree.cpp:281, pnodewalk.h:189, FormalsUtil.h:37/43, ByteCodeEmitter.cpp:2654, ByteCodeGenerator.cpp:2332, HasPatternParam sites ByteCodeGenerator.cpp:3693, ByteCodeEmitter.cpp:4014/12376/12463). ParseNodeBin allocations carry their own opcode and can never satisfy the guard, so the reinterpret_cast at ptree.cpp:140 cannot execute on a Bin allocation.",
+      "evidence": [
+        {
+          "claim": "ParseNode::GetFormalNext calls AsParseNodeParamPattern only inside `if (nop == knopParamPattern)`; other node types take the AsParseNodeVar branch",
+          "kind": "source",
+          "line": 281,
+          "path": "sources/ChakraCore-codeql-2024/lib/Parser/ptree.cpp"
+        },
+        {
+          "claim": "pnodewalk WalkFnc casts argNode via AsParseNodeParamPattern only when argNode->nop == knopParamPattern, else uses AsParseNodeVar",
+          "kind": "source",
+          "line": 189,
+          "path": "sources/ChakraCore-codeql-2024/lib/Parser/pnodewalk.h"
+        },
+        {
+          "claim": "EmitDefaultArgs performs AsParseNodeParamPattern casts only inside `if (pnodeArg->nop == knopParamPattern)`",
+          "kind": "source",
+          "line": 2654,
+          "path": "sources/ChakraCore-codeql-2024/lib/Runtime/ByteCode/ByteCodeEmitter.cpp"
+        },
+        {
+          "claim": "StaticCreateBinNode is called only with opcodes knopList/knopAsg and Parse.cpp-internal binary ops; nodes are constructed with their own nop, never knopParamPattern (knopParamPattern nodes are built by CreateNodeForOpT<knopParamPattern> at Parse.cpp:1193/1202 producing ParseNodeParamPattern)",
+          "kind": "source",
+          "line": 3982,
+          "path": "sources/ChakraCore-codeql-2024/lib/Runtime/ByteCode/ByteCodeGenerator.cpp"
+        }
+      ]
+    },
+    {
+      "id": "chakracore-0113-route-0002",
+      "allocated_type": "ParseNodeBlock",
+      "source_path": "lib/Parser/Parse.cpp",
+      "source_line": 1011,
+      "path_evidence": "results/chakracore/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "ParseNodeBlock allocations (StaticCreateBlockNode) become catch/func blocks whose pnodeParam is set only via SetParam with a ParseNodeName or ParseNodeParamPattern created by the parser. All AsParseNodeParamPattern casts on GetParam()/formals are guarded by HasPatternParam()/nop checks. The cast at ptree.cpp:140 therefore cannot execute on a ParseNodeBlock allocation.",
+      "evidence": [
+        {
+          "claim": "GetFormalNext calls AsParseNodeParamPattern only inside `if (nop == knopParamPattern)`",
+          "kind": "source",
+          "line": 281,
+          "path": "sources/ChakraCore-codeql-2024/lib/Parser/ptree.cpp"
+        },
+        {
+          "claim": "pnodewalk WalkFnc casts argNode via AsParseNodeParamPattern only when argNode->nop == knopParamPattern",
+          "kind": "source",
+          "line": 189,
+          "path": "sources/ChakraCore-codeql-2024/lib/Parser/pnodewalk.h"
+        },
+        {
+          "claim": "HasPatternParam() tests pnodeParam->nop == knopParamPattern, so GetParam()->AsParseNodeParamPattern() sites (ByteCodeGenerator.cpp:3696, ByteCodeEmitter.cpp:4015/12377/12464) execute only for ParamPattern nodes; SetParam is only invoked with CreateParamPatternNode/CreateNameNode results (Parse.cpp:9965/9988/10008/11334)",
+          "kind": "source",
+          "line": 1026,
+          "path": "sources/ChakraCore-codeql-2024/lib/Parser/ptree.h"
+        }
+      ]
+    },
+    {
+      "id": "chakracore-0113-route-0003",
+      "allocated_type": "ParseNodeCall",
+      "source_path": "lib/Parser/Parse.cpp",
+      "source_line": 1175,
+      "path_evidence": "results/chakracore/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "ParseNodeCall allocations carry call-family opcodes, never knopParamPattern, and every AsParseNodeParamPattern call site (formal-list walkers, HasPatternParam guards, nop switches) is dispatch-guarded, so the cast cannot execute on a Call allocation.",
+      "evidence": [
+        {
+          "claim": "GetFormalNext calls AsParseNodeParamPattern only inside `if (nop == knopParamPattern)`",
+          "kind": "source",
+          "line": 281,
+          "path": "sources/ChakraCore-codeql-2024/lib/Parser/ptree.cpp"
+        },
+        {
+          "claim": "ByteCodeGenerator MarkFormals lambda casts arg via AsParseNodeParamPattern only when arg->nop == knopParamPattern",
+          "kind": "source",
+          "line": 2332,
+          "path": "sources/ChakraCore-codeql-2024/lib/Runtime/ByteCode/ByteCodeGenerator.cpp"
+        },
+        {
+          "claim": "MapFormalsFromPattern casts pnode/rest via AsParseNodeParamPattern only after nop == knopParamPattern checks",
+          "kind": "source",
+          "line": 37,
+          "path": "sources/ChakraCore-codeql-2024/lib/Parser/FormalsUtil.h"
+        },
+        {
+          "claim": "ParseNodeCall nodes are allocated by CreateCallNode with call/op nops (VerifyNodeSize asserts sizeof(ParseNodeCall)); knopParamPattern nodes are allocated separately as ParseNodeParamPattern (Parse.cpp:1193/1202)",
+          "kind": "source",
+          "line": 1175,
+          "path": "sources/ChakraCore-codeql-2024/lib/Parser/Parse.cpp"
+        }
+      ]
+    },
+    {
+      "id": "chakracore-0113-route-0004",
+      "allocated_type": "ParseNodeFor",
+      "source_path": "lib/Parser/Parse.h",
+      "source_line": 371,
+      "path_evidence": "results/chakracore/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "StaticCreateNodeT binds allocation type to the opcode via OpCodeTrait; a ParseNodeFor object always has a for-family nop, and all AsParseNodeParamPattern call sites are guarded by nop == knopParamPattern checks, so the cast cannot execute on a For allocation.",
+      "evidence": [
+        {
+          "claim": "Parse.h:371 is StaticCreateNodeT, which allocates exactly typename OpCodeTrait<nop>::ParseNodeType with the given nop, so a ParseNodeFor allocation always carries a for-family opcode, never knopParamPattern",
+          "kind": "source",
+          "line": 371,
+          "path": "sources/ChakraCore-codeql-2024/lib/Parser/Parse.h"
+        },
+        {
+          "claim": "GetFormalNext calls AsParseNodeParamPattern only inside `if (nop == knopParamPattern)`",
+          "kind": "source",
+          "line": 281,
+          "path": "sources/ChakraCore-codeql-2024/lib/Parser/ptree.cpp"
+        },
+        {
+          "claim": "pnodewalk WalkFnc casts argNode via AsParseNodeParamPattern only when argNode->nop == knopParamPattern",
+          "kind": "source",
+          "line": 189,
+          "path": "sources/ChakraCore-codeql-2024/lib/Parser/pnodewalk.h"
+        }
+      ]
+    },
+    {
+      "id": "chakracore-0113-route-0005",
+      "allocated_type": "ParseNodeModule",
+      "source_path": "lib/Parser/Parse.h",
+      "source_line": 371,
+      "path_evidence": "results/chakracore/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "ParseNodeModule allocations carry a module-family opcode via the OpCodeTrait-bound StaticCreateNodeT, and all AsParseNodeParamPattern call sites are dispatch-guarded on nop == knopParamPattern, so the cast cannot execute on a Module allocation.",
+      "evidence": [
+        {
+          "claim": "Parse.h:371 is StaticCreateNodeT, which allocates exactly typename OpCodeTrait<nop>::ParseNodeType with the given nop, so a ParseNodeModule allocation always carries a module-family opcode, never knopParamPattern",
+          "kind": "source",
+          "line": 371,
+          "path": "sources/ChakraCore-codeql-2024/lib/Parser/Parse.h"
+        },
+        {
+          "claim": "GetFormalNext calls AsParseNodeParamPattern only inside `if (nop == knopParamPattern)`",
+          "kind": "source",
+          "line": 281,
+          "path": "sources/ChakraCore-codeql-2024/lib/Parser/ptree.cpp"
+        },
+        {
+          "claim": "ByteCodeEmitter casts pnodeCatch->GetParam() via AsParseNodeParamPattern only under pnodeCatch->HasPatternParam(), which tests pnodeParam->nop == knopParamPattern",
+          "kind": "source",
+          "line": 12376,
+          "path": "sources/ChakraCore-codeql-2024/lib/Runtime/ByteCode/ByteCodeEmitter.cpp"
+        }
+      ]
+    },
+    {
+      "id": "chakracore-0113-route-0006",
+      "allocated_type": "ParseNodeProg",
+      "source_path": "lib/Parser/Parse.h",
+      "source_line": 371,
+      "path_evidence": "results/chakracore/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "ParseNodeProg allocations always carry knopProg via OpCodeTrait-bound StaticCreateNodeT, and all AsParseNodeParamPattern call sites are dispatch-guarded on nop == knopParamPattern, so the cast cannot execute on a Prog allocation.",
+      "evidence": [
+        {
+          "claim": "Parse.h:371 is StaticCreateNodeT, which allocates exactly typename OpCodeTrait<nop>::ParseNodeType with the given nop, so a ParseNodeProg allocation always carries knopProg, never knopParamPattern",
+          "kind": "source",
+          "line": 371,
+          "path": "sources/ChakraCore-codeql-2024/lib/Parser/Parse.h"
+        },
+        {
+          "claim": "GetFormalNext calls AsParseNodeParamPattern only inside `if (nop == knopParamPattern)`",
+          "kind": "source",
+          "line": 281,
+          "path": "sources/ChakraCore-codeql-2024/lib/Parser/ptree.cpp"
+        },
+        {
+          "claim": "pnodewalk WalkFnc casts argNode via AsParseNodeParamPattern only when argNode->nop == knopParamPattern",
+          "kind": "source",
+          "line": 189,
+          "path": "sources/ChakraCore-codeql-2024/lib/Parser/pnodewalk.h"
+        }
+      ]
+    },
+    {
+      "id": "chakracore-0113-route-0007",
+      "allocated_type": "ParseNodeReturn",
+      "source_path": "lib/Parser/Parse.h",
+      "source_line": 371,
+      "path_evidence": "results/chakracore/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "ParseNodeReturn allocations always carry knopReturn via OpCodeTrait-bound StaticCreateNodeT, and all AsParseNodeParamPattern call sites (nop switches, HasPatternParam guards, formal-list walkers) are dispatch-guarded, so the cast cannot execute on a Return allocation.",
+      "evidence": [
+        {
+          "claim": "Parse.h:371 is StaticCreateNodeT, which allocates exactly typename OpCodeTrait<nop>::ParseNodeType with the given nop, so a ParseNodeReturn allocation always carries knopReturn, never knopParamPattern",
+          "kind": "source",
+          "line": 371,
+          "path": "sources/ChakraCore-codeql-2024/lib/Parser/Parse.h"
+        },
+        {
+          "claim": "GetFormalNext calls AsParseNodeParamPattern only inside `if (nop == knopParamPattern)`",
+          "kind": "source",
+          "line": 281,
+          "path": "sources/ChakraCore-codeql-2024/lib/Parser/ptree.cpp"
+        },
+        {
+          "claim": "PrintPnodeWIndent casts via AsParseNodeParamPattern only in `case knopParamPattern:` of a switch on pnode->nop",
+          "kind": "source",
+          "line": 14175,
+          "path": "sources/ChakraCore-codeql-2024/lib/Parser/Parse.cpp"
+        }
+      ]
+    }
+  ],
+  "finished": true,
+  "candidate_label": "blocked",
+  "summary": "All 7 incompatible routes (ParseNodeBin/Block/Call/For/Module/Prog/Return allocations) are blocked: every reachable AsParseNodeParamPattern call site is guarded by a nop == knopParamPattern dispatch check (nop switches, HasPatternParam(), formal-list walkers in FormalsUtil.h/pnodewalk.h, GetFormalNext), and these node types are always constructed with their own opcode via OpCodeTrait-bound factories, so the reinterpret_cast at ptree.cpp:140 can never execute on an incompatible allocation. No runtime reproduction needed; guards are source-demonstrated invariants."
+}

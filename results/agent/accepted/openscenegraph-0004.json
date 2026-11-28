@@ -1,0 +1,55 @@
+{
+  "version": 1,
+  "candidate_id": "openscenegraph-0004",
+  "sink": {
+    "path": "src/osg/NodeVisitor.cpp",
+    "line": 112,
+    "target_type": "Group"
+  },
+  "routes": [
+    {
+      "id": "openscenegraph-0004-route-0001",
+      "allocated_type": "Geometry",
+      "source_path": "src/osgPlugins/obj/ReaderWriterOBJ.cpp",
+      "source_line": 539,
+      "path_evidence": "results/openscenegraph/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "The parameter `node` of NodeVisitor::apply(ProxyNode&) has static type ProxyNode&. A C++ reference parameter of static type ProxyNode& can only be bound by a ProxyNode-typed expression; the sole dispatch site is the META_Node-generated ProxyNode::accept (include/osg/Node:66, include/osg/ProxyNode:32) where the dynamic type is ProxyNode by construction, and no unchecked downcast to ProxyNode exists anywhere in the tree (serializer-wrapper static_casts receive registry-created ProxyNode objects; ive casts are dynamic_cast-guarded). The incompatible allocation is an osg::Geometry (a Drawable), whose META_Node-generated accept() statically calls apply(Geometry&) (include/osg/Geometry:39). The CodeQL mixed path is an artifact of name-based call-to-parameter matching across the overloaded NodeVisitor::apply family; at runtime the Geometry allocation and the cast at src/osg/NodeVisitor.cpp:112 cannot occur together, so the route is blocked.",
+      "evidence": [
+        {
+          "claim": "META_Node generates Node::accept as nv.apply(*this) with *this statically typed as the concrete class, so the parameter of NodeVisitor::apply(ProxyNode&) is bound only by static dispatch to the exact overload, never by dispatch on the argument's dynamic type.",
+          "kind": "source",
+          "line": 66,
+          "path": "build/docker-analysis/parallel/sources/openscenegraph/include/osg/Node"
+        },
+        {
+          "claim": "osg::Geometry uses META_Node(osg, Geometry), so a Geometry's accept() statically calls apply(Geometry&); a Geometry object can never bind the ProxyNode& parameter of apply(ProxyNode&).",
+          "kind": "source",
+          "line": 39,
+          "path": "build/docker-analysis/parallel/sources/openscenegraph/include/osg/Geometry"
+        },
+        {
+          "claim": "osg::ProxyNode uses META_Node(osg, ProxyNode), so the only dispatch site passing an expression of static type ProxyNode& to apply() supplies an object whose dynamic type is ProxyNode by construction.",
+          "kind": "source",
+          "line": 32,
+          "path": "build/docker-analysis/parallel/sources/openscenegraph/include/osg/ProxyNode"
+        },
+        {
+          "claim": "Repo-wide search for casts to ProxyNode (static_cast/reinterpret_cast/C-style) finds no unchecked downcast: the static_cast<ProxyNode&>(obj) wrappers receive obj created as a ProxyNode by the wrapper registry (src/osgWrappers/serializers/osg/ProxyNode.cpp:130-133), and the ive writer casts are guarded by dynamic_cast (src/osgPlugins/ive/DataOutputStream.cpp:1393).",
+          "kind": "source",
+          "line": 1393,
+          "path": "build/docker-analysis/parallel/sources/openscenegraph/src/osgPlugins/ive/DataOutputStream.cpp"
+        },
+        {
+          "claim": "The sink static_cast<Group&>(node) executes only inside NodeVisitor::apply(ProxyNode&); every invocation route requires a ProxyNode-typed expression, which the Drawable osg::Geometry allocated at src/osgPlugins/obj/ReaderWriterOBJ.cpp:539 can never satisfy, so the incompatible allocation and this cast cannot occur together at runtime.",
+          "kind": "source",
+          "line": 112,
+          "path": "build/docker-analysis/parallel/sources/openscenegraph/src/osg/NodeVisitor.cpp"
+        }
+      ]
+    }
+  ],
+  "finished": true,
+  "candidate_label": "blocked",
+  "summary": "Single incompatible route (osg::Geometry allocated at src/osgPlugins/obj/ReaderWriterOBJ.cpp:539 flowing to static_cast<Group&>(node) at src/osg/NodeVisitor.cpp:112 in NodeVisitor::apply(ProxyNode&)) is blocked. The ProxyNode& parameter can only be bound by a ProxyNode-typed expression via static dispatch: META_Node-generated ProxyNode::accept (include/osg/Node:66, include/osg/ProxyNode:32) always supplies a genuine ProxyNode, and repo-wide search shows no unchecked downcast to ProxyNode (wrapper static_casts receive registry-created ProxyNode objects; ive casts are dynamic_cast-guarded). Geometry's own accept() statically calls apply(Geometry&) (include/osg/Geometry:39). The CodeQL mixed path is a call-to-parameter matching artifact across the overloaded apply() family. No runtime confirmation needed since the route is source-blocked."
+}

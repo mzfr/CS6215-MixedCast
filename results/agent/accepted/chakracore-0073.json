@@ -1,0 +1,67 @@
+{
+  "version": 1,
+  "candidate_id": "chakracore-0073",
+  "sink": {
+    "path": "lib/Backend/Sym.cpp",
+    "line": 404,
+    "target_type": "ByteCodeStackSym"
+  },
+  "routes": [
+    {
+      "id": "chakracore-0073-route-0001",
+      "allocated_type": "PropertySym",
+      "source_path": "lib/Backend/Sym.cpp",
+      "source_line": 968,
+      "path_evidence": "results/chakracore/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "The incompatible allocation (PropertySym at Sym.cpp:968) can only reach the ((ByteCodeStackSym*)this) cast at Sym.cpp:404 if a PropertySym is returned by SymTable::FindStackSym or stored in a stack-sym-only structure. SymTable::Find matches by SymID equality only, but the SymID space is partitioned by construction: top-level NewID starts at localsCount+1 (Func.cpp:222) while regSlot-derived stack-sym IDs are < localsCount+1; during inlining SetIDAdjustment + IncreaseStartingID(localsCount) (Inline.cpp:1512-1513) keeps inlinee regSlot IDs (raw+A, raw<localsCount) strictly below counter-based PropertySym IDs (>= A+localsCount). Hence FindStackSym cannot return a PropertySym, and all release-build callers of GetByteCodeFunc use StackSyms from RegOpnds, bailOutInfo, or stack-sym-only bitvectors (the unguarded FindStackSym-bitmap callers in BackwardPass are #if DBG only). The demonstrated ID-partitioning invariant prevents the incompatible allocation and the cast from occurring together.",
+      "evidence": [
+        {
+          "claim": "PropertySym is not a StackSym (class PropertySym : public Sym), so a PropertySym reaching the (ByteCodeStackSym*)this cast at Sym.cpp:404 would be type confusion.",
+          "kind": "source",
+          "line": 303,
+          "path": "sources/ChakraCore-codeql-2024/lib/Backend/Sym.h"
+        },
+        {
+          "claim": "PropertySym::New sets m_kind = SymKindProperty, so IsStackSym() (m_kind == SymKindStack) is false for it.",
+          "kind": "source",
+          "line": 972,
+          "path": "sources/ChakraCore-codeql-2024/lib/Backend/Sym.cpp"
+        },
+        {
+          "claim": "The only reinterpret_cast from Sym* to StackSym* (Sym::AsStackSym) is reached via SymTable::FindStackSym, which matches purely by SymID equality in SymTable::Find, so a PropertySym could only be confused if its stored m_id collided with a queried stack-sym ID.",
+          "kind": "source",
+          "line": 29,
+          "path": "sources/ChakraCore-codeql-2024/lib/Backend/Sym.inl"
+        },
+        {
+          "claim": "StackSym::New adds every stack sym to the SymTable keyed by its m_id, so all stack-sym lookups route through the single ID-keyed table.",
+          "kind": "source",
+          "line": 67,
+          "path": "sources/ChakraCore-codeql-2024/lib/Backend/Sym.cpp"
+        },
+        {
+          "claim": "For the top-level function the NewID counter starts at localsCount+1 (SetStartingID), partitioning the ID space: regSlot-derived stack-sym IDs are < localsCount+1 while all PropertySym IDs from NewID are >= localsCount+1, so FindStackSym can never return a PropertySym.",
+          "kind": "source",
+          "line": 222,
+          "path": "sources/ChakraCore-codeql-2024/lib/Backend/Func.cpp"
+        },
+        {
+          "claim": "During inlining the shared SymTable uses SetIDAdjustment() followed by IncreaseStartingID(localsCount), so inlinee regSlot-based stack-sym IDs (raw + A, raw < localsCount) stay strictly below inlinee PropertySym/counter IDs (>= A + localsCount), preserving the disjointness invariant.",
+          "kind": "source",
+          "line": 1513,
+          "path": "sources/ChakraCore-codeql-2024/lib/Backend/Inline.cpp"
+        },
+        {
+          "claim": "All release-build callers of StackSym::GetByteCodeFunc operate on StackSyms from IR RegOpnd/bailOutInfo or ID-keyed bitvectors containing only stack sym IDs (LinearScan.cpp:1477/1518/1545, GlobOpt.cpp:1388 guarded by HasByteCodeRegSlot); the unguarded FindStackSym-bitmap callers at BackwardPass.cpp:8023 and 7892 are inside #if DBG blocks, so no release path feeds a PropertySym into the cast.",
+          "kind": "source",
+          "line": 8023,
+          "path": "sources/ChakraCore-codeql-2024/lib/Backend/BackwardPass.cpp"
+        }
+      ]
+    }
+  ],
+  "finished": true,
+  "candidate_label": "blocked",
+  "summary": "Single incompatible route (PropertySym allocated at lib/Backend/Sym.cpp:968 flowing to the ((ByteCodeStackSym*)this) cast in StackSym::GetByteCodeFunc, lib/Backend/Sym.cpp:404) is blocked by a demonstrated invariant: SymTable::Find/FindStackSym resolve syms purely by SymID equality, but the SymID space is partitioned by construction — top-level NewID starts at localsCount+1 (Func.cpp:222 SetStartingID) so regSlot-derived stack-sym IDs (< localsCount+1) never equal counter-based PropertySym IDs (>= localsCount+1); during inlining SetIDAdjustment + IncreaseStartingID(localsCount) (Inline.cpp:1512-1513) keeps inlinee regSlot IDs (raw+A, raw<localsCount) strictly below inlinee counter-based IDs (>= A+localsCount). Additionally all release-build callers of GetByteCodeFunc (LinearScan.cpp:1477/1518/1545, GlobOpt.cpp:1388 guarded by HasByteCodeRegSlot, Sym.cpp:457) operate on StackSyms from RegOpnds, bailOutInfo, or stack-sym-only bitvectors; the unguarded FindStackSym-bitmap call sites in BackwardPass.cpp:7892/8023 are inside #if DBG blocks. Hence a PropertySym (m_kind = SymKindProperty, Sym.cpp:972) can never be the `this` of the ByteCodeStackSym cast; the CodeQL flow is polymorphic noise across the shared SymTable/Sym* type."
+}

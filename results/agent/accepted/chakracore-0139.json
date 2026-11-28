@@ -1,0 +1,246 @@
+{
+  "version": 1,
+  "candidate_id": "chakracore-0139",
+  "sink": {
+    "path": "lib/Runtime/Language/JavascriptConversion.cpp",
+    "line": 656,
+    "target_type": "GlobalObject"
+  },
+  "routes": [
+    {
+      "id": "chakracore-0139-route-0001",
+      "allocated_type": "CompoundString",
+      "source_path": "lib/Runtime/Library/CompoundString.cpp",
+      "source_line": 547,
+      "path_evidence": "results/chakracore/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "The cast static_cast<GlobalObject*>(aValue) only executes when GetTypeId(aValue)==TypeIds_GlobalObject (switch at line 598). GetTypeId reads the dynamic type pointer set at RecyclerNew construction; a CompoundString's type carries TypeIds_String=7, distinct from TypeIds_GlobalObject=80, so this incompatible allocation can never reach the cast without prior memory corruption.",
+      "evidence": [
+        {
+          "claim": "The cast at line 656 is guarded by 'switch (JavascriptOperators::GetTypeId(aValue))' at line 598 and executes only in 'case TypeIds_GlobalObject'.",
+          "kind": "source",
+          "line": 598,
+          "path": "sources/ChakraCore-codeql-2024/lib/Runtime/Language/JavascriptConversion.cpp"
+        },
+        {
+          "claim": "CompoundString is allocated via RecyclerNew with a CompoundString type whose TypeId is TypeIds_String (=7), not TypeIds_GlobalObject (=80).",
+          "kind": "source",
+          "line": 547,
+          "path": "sources/ChakraCore-codeql-2024/lib/Runtime/Library/CompoundString.cpp"
+        },
+        {
+          "claim": "TypeIds_String = 7 and TypeIds_GlobalObject = 80 are distinct enum values in TypeId.h.",
+          "kind": "source",
+          "line": 129,
+          "path": "sources/ChakraCore-codeql-2024/lib/Runtime/Types/TypeId.h"
+        }
+      ]
+    },
+    {
+      "id": "chakracore-0139-route-0002",
+      "allocated_type": "CompoundString",
+      "source_path": "lib/Runtime/Library/CompoundString.cpp",
+      "source_line": 554,
+      "path_evidence": "results/chakracore/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Same type-tag guard as route 1: this CompoundString allocation (NewWithBlockSize) also carries TypeIds_String=7, which can never equal TypeIds_GlobalObject=80 at the switch dispatch, so the cast is unreachable for this allocation.",
+      "evidence": [
+        {
+          "claim": "The cast at line 656 is guarded by 'switch (JavascriptOperators::GetTypeId(aValue))' at line 598 and executes only in 'case TypeIds_GlobalObject'.",
+          "kind": "source",
+          "line": 598,
+          "path": "sources/ChakraCore-codeql-2024/lib/Runtime/Language/JavascriptConversion.cpp"
+        },
+        {
+          "claim": "CompoundString is allocated via RecyclerNew with a CompoundString type whose TypeId is TypeIds_String (=7), not TypeIds_GlobalObject (=80).",
+          "kind": "source",
+          "line": 554,
+          "path": "sources/ChakraCore-codeql-2024/lib/Runtime/Library/CompoundString.cpp"
+        },
+        {
+          "claim": "TypeIds_String = 7 and TypeIds_GlobalObject = 80 are distinct enum values in TypeId.h.",
+          "kind": "source",
+          "line": 129,
+          "path": "sources/ChakraCore-codeql-2024/lib/Runtime/Types/TypeId.h"
+        }
+      ]
+    },
+    {
+      "id": "chakracore-0139-route-0003",
+      "allocated_type": "JavascriptBigInt",
+      "source_path": "lib/Runtime/Library/JavascriptBigInt.cpp",
+      "source_line": 21,
+      "path_evidence": "results/chakracore/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "A JavascriptBigInt allocation's dynamic type carries TypeIds_BigInt=9, never TypeIds_GlobalObject=80, so the switch dispatch at line 598 cannot route this allocation into the static_cast<GlobalObject*> at line 656.",
+      "evidence": [
+        {
+          "claim": "The cast at line 656 is guarded by 'switch (JavascriptOperators::GetTypeId(aValue))' at line 598 and executes only in 'case TypeIds_GlobalObject'.",
+          "kind": "source",
+          "line": 598,
+          "path": "sources/ChakraCore-codeql-2024/lib/Runtime/Language/JavascriptConversion.cpp"
+        },
+        {
+          "claim": "JavascriptBigInt is allocated via RecyclerNew with the BigInt type static (GetBigIntTypeStatic), whose TypeId is TypeIds_BigInt (=9).",
+          "kind": "source",
+          "line": 21,
+          "path": "sources/ChakraCore-codeql-2024/lib/Runtime/Library/JavascriptBigInt.cpp"
+        },
+        {
+          "claim": "TypeIds_BigInt = 9 and TypeIds_GlobalObject = 80 are distinct enum values; BigInt has its own dedicated case (TypeIds_Symbol at 649 precedes; BigInt reaches default ToPrimitive, not the GlobalObject cast).",
+          "kind": "source",
+          "line": 27,
+          "path": "sources/ChakraCore-codeql-2024/lib/Runtime/Types/TypeId.h"
+        }
+      ]
+    },
+    {
+      "id": "chakracore-0139-route-0004",
+      "allocated_type": "HeapArgumentsObject",
+      "source_path": "lib/Runtime/Library/JavascriptLibrary.cpp",
+      "source_line": 5916,
+      "path_evidence": "results/chakracore/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "A HeapArgumentsObject allocation's dynamic type carries TypeIds_Arguments=42, never TypeIds_GlobalObject=80, so the switch dispatch at line 598 cannot route this allocation into the static_cast<GlobalObject*> at line 656.",
+      "evidence": [
+        {
+          "claim": "The cast at line 656 is guarded by 'switch (JavascriptOperators::GetTypeId(aValue))' at line 598 and executes only in 'case TypeIds_GlobalObject'.",
+          "kind": "source",
+          "line": 598,
+          "path": "sources/ChakraCore-codeql-2024/lib/Runtime/Language/JavascriptConversion.cpp"
+        },
+        {
+          "claim": "HeapArgumentsObject is allocated via RecyclerNewPlusZ with argumentsType = strictHeapArgumentsType or heapArgumentsType, dynamic types whose TypeId is TypeIds_Arguments (=42), not TypeIds_GlobalObject (=80).",
+          "kind": "source",
+          "line": 5916,
+          "path": "sources/ChakraCore-codeql-2024/lib/Runtime/Library/JavascriptLibrary.cpp"
+        },
+        {
+          "claim": "TypeIds_Arguments = 42 and TypeIds_GlobalObject = 80 are distinct enum values in TypeId.h.",
+          "kind": "source",
+          "line": 129,
+          "path": "sources/ChakraCore-codeql-2024/lib/Runtime/Types/TypeId.h"
+        }
+      ]
+    },
+    {
+      "id": "chakracore-0139-route-0005",
+      "allocated_type": "JavascriptExternalFunction",
+      "source_path": "lib/Runtime/Library/JavascriptLibrary.cpp",
+      "source_line": 6702,
+      "path_evidence": "results/chakracore/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "A JavascriptExternalFunction allocation's dynamic type is a function type, whose TypeId differs from TypeIds_GlobalObject=80, so the switch dispatch at line 598 cannot route this allocation into the static_cast<GlobalObject*> at line 656.",
+      "evidence": [
+        {
+          "claim": "The cast at line 656 is guarded by 'switch (JavascriptOperators::GetTypeId(aValue))' at line 598 and executes only in 'case TypeIds_GlobalObject'.",
+          "kind": "source",
+          "line": 598,
+          "path": "sources/ChakraCore-codeql-2024/lib/Runtime/Language/JavascriptConversion.cpp"
+        },
+        {
+          "claim": "JavascriptExternalFunction is allocated via RecyclerNew with wrappedFunctionWithDeferredPrototypeType, a DeferredFunctionType whose TypeId is TypeIds_Function (=58 family), not TypeIds_GlobalObject (=80).",
+          "kind": "source",
+          "line": 6702,
+          "path": "sources/ChakraCore-codeql-2024/lib/Runtime/Library/JavascriptLibrary.cpp"
+        },
+        {
+          "claim": "TypeIds_GlobalObject = 80 is a distinct enum value from function type ids in TypeId.h.",
+          "kind": "source",
+          "line": 129,
+          "path": "sources/ChakraCore-codeql-2024/lib/Runtime/Types/TypeId.h"
+        }
+      ]
+    },
+    {
+      "id": "chakracore-0139-route-0006",
+      "allocated_type": "LiteralString",
+      "source_path": "lib/Runtime/Library/LiteralString.cpp",
+      "source_line": 36,
+      "path_evidence": "results/chakracore/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "A LiteralString allocation's dynamic type carries TypeIds_String=7, never TypeIds_GlobalObject=80, so the switch dispatch at line 598 cannot route this allocation into the static_cast<GlobalObject*> at line 656.",
+      "evidence": [
+        {
+          "claim": "The cast at line 656 is guarded by 'switch (JavascriptOperators::GetTypeId(aValue))' at line 598 and executes only in 'case TypeIds_GlobalObject'.",
+          "kind": "source",
+          "line": 598,
+          "path": "sources/ChakraCore-codeql-2024/lib/Runtime/Language/JavascriptConversion.cpp"
+        },
+        {
+          "claim": "LiteralString is allocated via RecyclerNew with a StaticType for string content, whose TypeId is TypeIds_String (=7), not TypeIds_GlobalObject (=80).",
+          "kind": "source",
+          "line": 36,
+          "path": "sources/ChakraCore-codeql-2024/lib/Runtime/Library/LiteralString.cpp"
+        },
+        {
+          "claim": "TypeIds_String = 7 and TypeIds_GlobalObject = 80 are distinct enum values in TypeId.h.",
+          "kind": "source",
+          "line": 129,
+          "path": "sources/ChakraCore-codeql-2024/lib/Runtime/Types/TypeId.h"
+        }
+      ]
+    },
+    {
+      "id": "chakracore-0139-route-0007",
+      "allocated_type": "PropertyString",
+      "source_path": "lib/Runtime/Library/PropertyString.cpp",
+      "source_line": 20,
+      "path_evidence": "results/chakracore/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "A PropertyString allocation's dynamic type carries TypeIds_String=7, never TypeIds_GlobalObject=80, so the switch dispatch at line 598 cannot route this allocation into the static_cast<GlobalObject*> at line 656.",
+      "evidence": [
+        {
+          "claim": "The cast at line 656 is guarded by 'switch (JavascriptOperators::GetTypeId(aValue))' at line 598 and executes only in 'case TypeIds_GlobalObject'.",
+          "kind": "source",
+          "line": 598,
+          "path": "sources/ChakraCore-codeql-2024/lib/Runtime/Language/JavascriptConversion.cpp"
+        },
+        {
+          "claim": "PropertyString is allocated via RecyclerNewZ with a StaticType whose TypeId is TypeIds_String (=7), not TypeIds_GlobalObject (=80).",
+          "kind": "source",
+          "line": 20,
+          "path": "sources/ChakraCore-codeql-2024/lib/Runtime/Library/PropertyString.cpp"
+        },
+        {
+          "claim": "TypeIds_String = 7 and TypeIds_GlobalObject = 80 are distinct enum values in TypeId.h.",
+          "kind": "source",
+          "line": 129,
+          "path": "sources/ChakraCore-codeql-2024/lib/Runtime/Types/TypeId.h"
+        }
+      ]
+    },
+    {
+      "id": "chakracore-0139-route-0008",
+      "allocated_type": "SingleCharString",
+      "source_path": "lib/Runtime/Library/SingleCharString.cpp",
+      "source_line": 25,
+      "path_evidence": "results/chakracore/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "A SingleCharString allocation's dynamic type carries TypeIds_String=7, never TypeIds_GlobalObject=80, so the switch dispatch at line 598 cannot route this allocation into the static_cast<GlobalObject*> at line 656.",
+      "evidence": [
+        {
+          "claim": "The cast at line 656 is guarded by 'switch (JavascriptOperators::GetTypeId(aValue))' at line 598 and executes only in 'case TypeIds_GlobalObject'.",
+          "kind": "source",
+          "line": 598,
+          "path": "sources/ChakraCore-codeql-2024/lib/Runtime/Language/JavascriptConversion.cpp"
+        },
+        {
+          "claim": "SingleCharString is allocated via RecyclerNew with GetStringTypeStatic() whose TypeId is TypeIds_String (=7), not TypeIds_GlobalObject (=80).",
+          "kind": "source",
+          "line": 25,
+          "path": "sources/ChakraCore-codeql-2024/lib/Runtime/Library/SingleCharString.cpp"
+        },
+        {
+          "claim": "TypeIds_String = 7 and TypeIds_GlobalObject = 80 are distinct enum values in TypeId.h.",
+          "kind": "source",
+          "line": 129,
+          "path": "sources/ChakraCore-codeql-2024/lib/Runtime/Types/TypeId.h"
+        }
+      ]
+    }
+  ],
+  "finished": true,
+  "candidate_label": "blocked",
+  "summary": "All 8 incompatible routes blocked by the runtime type-tag dispatch at the sink: the static_cast<Js::GlobalObject*>(aValue) at JavascriptConversion.cpp:656 executes only under 'case TypeIds_GlobalObject' of 'switch (JavascriptOperators::GetTypeId(aValue))' (line 598). Every incompatible allocation (CompoundString x2, JavascriptBigInt, HeapArgumentsObject, JavascriptExternalFunction, LiteralString, PropertyString, SingleCharString) constructs its object with a dynamic type whose TypeId is distinct from TypeIds_GlobalObject=80 (TypeIds_String=7, TypeIds_BigInt=9, TypeIds_Arguments=42, function type), and GetTypeId reads that type pointer, so none can reach the cast without prior memory corruption. This is a CodeQL false positive from mixed-source path enumeration across a type-switch guard."
+}

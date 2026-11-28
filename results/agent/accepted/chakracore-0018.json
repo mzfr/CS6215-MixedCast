@@ -1,0 +1,246 @@
+{
+  "version": 1,
+  "candidate_id": "chakracore-0018",
+  "sink": {
+    "path": "lib/Backend/Opnd.cpp",
+    "line": 264,
+    "target_type": "AddrOpnd"
+  },
+  "routes": [
+    {
+      "id": "chakracore-0018-route-0001",
+      "allocated_type": "SymOpnd",
+      "source_path": "lib/Backend/Opnd.cpp",
+      "source_line": 678,
+      "path_evidence": "results/chakracore/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "The sink cast is guarded by switch(this->m_kind) (Opnd.cpp:224). Every SymOpnd carries m_kind == OpndKindSym (set in SymOpnd::New, Opnd.cpp:686; preserved by the copy ctor, Opnd.h:151), so case OpndKindAddr is unreachable for it. Repo-wide grep over lib/ shows the only writes of m_kind = OpndKindAddr are in AddrOpnd::New (Opnd.cpp:2108, 2158); no post-construction mutation of m_kind exists.",
+      "evidence": [
+        {
+          "claim": "Opnd::Free reaches the AddrOpnd cast at line 264 only under case OpndKindAddr of switch(this->m_kind)",
+          "kind": "source",
+          "line": 224,
+          "path": "sources/ChakraCore-codeql-2024/lib/Backend/Opnd.cpp"
+        },
+        {
+          "claim": "SymOpnd::New sets m_kind = OpndKindSym on every allocation",
+          "kind": "source",
+          "line": 686,
+          "path": "sources/ChakraCore-codeql-2024/lib/Backend/Opnd.cpp"
+        },
+        {
+          "claim": "The Opnd copy constructor preserves m_kind from the source operand, so no re-tagging is possible",
+          "kind": "source",
+          "line": 151,
+          "path": "sources/ChakraCore-codeql-2024/lib/Backend/Opnd.h"
+        }
+      ]
+    },
+    {
+      "id": "chakracore-0018-route-0002",
+      "allocated_type": "PropertySymOpnd",
+      "source_path": "lib/Backend/Opnd.cpp",
+      "source_line": 855,
+      "path_evidence": "results/chakracore/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Sink cast guarded by switch(this->m_kind) (Opnd.cpp:224). Every PropertySymOpnd carries m_kind == OpndKindSym (PropertySymOpnd::New, Opnd.cpp:868; copy ctor preserves, Opnd.h:151), so it can never dispatch to case OpndKindAddr. The only writes of m_kind = OpndKindAddr in lib/ are in AddrOpnd::New (Opnd.cpp:2108, 2158).",
+      "evidence": [
+        {
+          "claim": "Opnd::Free reaches the AddrOpnd cast at line 264 only under case OpndKindAddr of switch(this->m_kind)",
+          "kind": "source",
+          "line": 224,
+          "path": "sources/ChakraCore-codeql-2024/lib/Backend/Opnd.cpp"
+        },
+        {
+          "claim": "PropertySymOpnd::New sets m_kind = OpndKindSym on every allocation",
+          "kind": "source",
+          "line": 868,
+          "path": "sources/ChakraCore-codeql-2024/lib/Backend/Opnd.cpp"
+        },
+        {
+          "claim": "The Opnd copy constructor preserves m_kind from the source operand, so no re-tagging is possible",
+          "kind": "source",
+          "line": 151,
+          "path": "sources/ChakraCore-codeql-2024/lib/Backend/Opnd.h"
+        }
+      ]
+    },
+    {
+      "id": "chakracore-0018-route-0003",
+      "allocated_type": "RegOpnd",
+      "source_path": "lib/Backend/Opnd.cpp",
+      "source_line": 1148,
+      "path_evidence": "results/chakracore/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Sink cast guarded by switch(this->m_kind) (Opnd.cpp:224). Every RegOpnd carries m_kind == OpndKindReg (RegOpnd::Initialize, Opnd.cpp:1100; copy ctor preserves, Opnd.h:151), so it can never dispatch to case OpndKindAddr. The only writes of m_kind = OpndKindAddr in lib/ are in AddrOpnd::New (Opnd.cpp:2108, 2158).",
+      "evidence": [
+        {
+          "claim": "Opnd::Free reaches the AddrOpnd cast at line 264 only under case OpndKindAddr of switch(this->m_kind)",
+          "kind": "source",
+          "line": 224,
+          "path": "sources/ChakraCore-codeql-2024/lib/Backend/Opnd.cpp"
+        },
+        {
+          "claim": "RegOpnd::Initialize sets m_kind = OpndKindReg and is the constructor path used by RegOpnd::New at line 1148",
+          "kind": "source",
+          "line": 1100,
+          "path": "sources/ChakraCore-codeql-2024/lib/Backend/Opnd.cpp"
+        },
+        {
+          "claim": "The Opnd copy constructor preserves m_kind from the source operand, so no re-tagging is possible",
+          "kind": "source",
+          "line": 151,
+          "path": "sources/ChakraCore-codeql-2024/lib/Backend/Opnd.h"
+        }
+      ]
+    },
+    {
+      "id": "chakracore-0018-route-0004",
+      "allocated_type": "RegOpnd",
+      "source_path": "lib/Backend/Opnd.cpp",
+      "source_line": 1162,
+      "path_evidence": "results/chakracore/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Sink cast guarded by switch(this->m_kind) (Opnd.cpp:224). RegOpnd::CopyInternal allocates via JitAnew(func->m_alloc, IR::RegOpnd, *this, sym) using the RegOpnd copy path whose m_kind is OpndKindReg (RegOpnd::Initialize, Opnd.cpp:1100; preserved by copy ctor, Opnd.h:151). It can never dispatch to case OpndKindAddr; only AddrOpnd::New writes OpndKindAddr (Opnd.cpp:2108, 2158).",
+      "evidence": [
+        {
+          "claim": "Opnd::Free reaches the AddrOpnd cast at line 264 only under case OpndKindAddr of switch(this->m_kind)",
+          "kind": "source",
+          "line": 224,
+          "path": "sources/ChakraCore-codeql-2024/lib/Backend/Opnd.cpp"
+        },
+        {
+          "claim": "RegOpnd::Initialize sets m_kind = OpndKindReg; RegOpnd::CopyInternal at line 1162 copies via the RegOpnd copy constructor, which preserves m_kind",
+          "kind": "source",
+          "line": 1100,
+          "path": "sources/ChakraCore-codeql-2024/lib/Backend/Opnd.cpp"
+        },
+        {
+          "claim": "The Opnd copy constructor preserves m_kind from the source operand, so the copied RegOpnd keeps OpndKindReg",
+          "kind": "source",
+          "line": 151,
+          "path": "sources/ChakraCore-codeql-2024/lib/Backend/Opnd.h"
+        }
+      ]
+    },
+    {
+      "id": "chakracore-0018-route-0005",
+      "allocated_type": "ArrayRegOpnd",
+      "source_path": "lib/Backend/Opnd.cpp",
+      "source_line": 1403,
+      "path_evidence": "results/chakracore/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Sink cast guarded by switch(this->m_kind) (Opnd.cpp:224). ArrayRegOpnd (allocated at Opnd.cpp:1403) derives from RegOpnd whose Initialize sets m_kind = OpndKindReg (Opnd.cpp:1100); the copy ctor preserves it (Opnd.h:151). It can never dispatch to case OpndKindAddr; only AddrOpnd::New writes OpndKindAddr (Opnd.cpp:2108, 2158).",
+      "evidence": [
+        {
+          "claim": "Opnd::Free reaches the AddrOpnd cast at line 264 only under case OpndKindAddr of switch(this->m_kind)",
+          "kind": "source",
+          "line": 224,
+          "path": "sources/ChakraCore-codeql-2024/lib/Backend/Opnd.cpp"
+        },
+        {
+          "claim": "ArrayRegOpnd derives from RegOpnd and is allocated through the RegOpnd copy path, so it inherits m_kind = OpndKindReg set by RegOpnd::Initialize",
+          "kind": "source",
+          "line": 1100,
+          "path": "sources/ChakraCore-codeql-2024/lib/Backend/Opnd.cpp"
+        },
+        {
+          "claim": "The Opnd copy constructor preserves m_kind from the source operand, so the copied ArrayRegOpnd keeps OpndKindReg",
+          "kind": "source",
+          "line": 151,
+          "path": "sources/ChakraCore-codeql-2024/lib/Backend/Opnd.h"
+        }
+      ]
+    },
+    {
+      "id": "chakracore-0018-route-0006",
+      "allocated_type": "DiagHelperCallOpnd",
+      "source_path": "lib/Backend/Opnd.cpp",
+      "source_line": 2030,
+      "path_evidence": "results/chakracore/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Sink cast guarded by switch(this->m_kind) (Opnd.cpp:224). DiagHelperCallOpnd::New (Opnd.cpp:2030) invokes HelperCallOpnd::Init which sets m_kind = OpndKindHelperCall (Opnd.cpp:1981); the copy ctor preserves it (Opnd.h:151). It can never dispatch to case OpndKindAddr; only AddrOpnd::New writes OpndKindAddr (Opnd.cpp:2108, 2158).",
+      "evidence": [
+        {
+          "claim": "Opnd::Free reaches the AddrOpnd cast at line 264 only under case OpndKindAddr of switch(this->m_kind)",
+          "kind": "source",
+          "line": 224,
+          "path": "sources/ChakraCore-codeql-2024/lib/Backend/Opnd.cpp"
+        },
+        {
+          "claim": "DiagHelperCallOpnd::New calls Init(fnHelper), and HelperCallOpnd::Init sets m_kind = OpndKindHelperCall",
+          "kind": "source",
+          "line": 1981,
+          "path": "sources/ChakraCore-codeql-2024/lib/Backend/Opnd.cpp"
+        },
+        {
+          "claim": "The Opnd copy constructor preserves m_kind from the source operand, so no re-tagging is possible",
+          "kind": "source",
+          "line": 151,
+          "path": "sources/ChakraCore-codeql-2024/lib/Backend/Opnd.h"
+        }
+      ]
+    },
+    {
+      "id": "chakracore-0018-route-0007",
+      "allocated_type": "IndirOpnd",
+      "source_path": "lib/Backend/Opnd.cpp",
+      "source_line": 2451,
+      "path_evidence": "results/chakracore/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Sink cast guarded by switch(this->m_kind) (Opnd.cpp:224). Every IndirOpnd allocated by IndirOpnd::New carries m_kind = OpndKindIndir (Opnd.cpp:2460; copy ctor preserves, Opnd.h:151), so it can never dispatch to case OpndKindAddr; only AddrOpnd::New writes OpndKindAddr (Opnd.cpp:2108, 2158).",
+      "evidence": [
+        {
+          "claim": "Opnd::Free reaches the AddrOpnd cast at line 264 only under case OpndKindAddr of switch(this->m_kind)",
+          "kind": "source",
+          "line": 224,
+          "path": "sources/ChakraCore-codeql-2024/lib/Backend/Opnd.cpp"
+        },
+        {
+          "claim": "IndirOpnd::New(baseOpnd, indexOpnd, ...) sets m_kind = OpndKindIndir on the allocation at line 2451",
+          "kind": "source",
+          "line": 2460,
+          "path": "sources/ChakraCore-codeql-2024/lib/Backend/Opnd.cpp"
+        },
+        {
+          "claim": "The Opnd copy constructor preserves m_kind from the source operand, so no re-tagging is possible",
+          "kind": "source",
+          "line": 151,
+          "path": "sources/ChakraCore-codeql-2024/lib/Backend/Opnd.h"
+        }
+      ]
+    },
+    {
+      "id": "chakracore-0018-route-0008",
+      "allocated_type": "IndirOpnd",
+      "source_path": "lib/Backend/Opnd.cpp",
+      "source_line": 2525,
+      "path_evidence": "results/chakracore/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Sink cast guarded by switch(this->m_kind) (Opnd.cpp:224). Every IndirOpnd allocated by the offset form of IndirOpnd::New carries m_kind = OpndKindIndir (Opnd.cpp:2536; copy ctor preserves, Opnd.h:151), so it can never dispatch to case OpndKindAddr; only AddrOpnd::New writes OpndKindAddr (Opnd.cpp:2108, 2158).",
+      "evidence": [
+        {
+          "claim": "Opnd::Free reaches the AddrOpnd cast at line 264 only under case OpndKindAddr of switch(this->m_kind)",
+          "kind": "source",
+          "line": 224,
+          "path": "sources/ChakraCore-codeql-2024/lib/Backend/Opnd.cpp"
+        },
+        {
+          "claim": "IndirOpnd::New(baseOpnd, offset, ...) sets m_kind = OpndKindIndir on the allocation at line 2525",
+          "kind": "source",
+          "line": 2536,
+          "path": "sources/ChakraCore-codeql-2024/lib/Backend/Opnd.cpp"
+        },
+        {
+          "claim": "The Opnd copy constructor preserves m_kind from the source operand, so no re-tagging is possible",
+          "kind": "source",
+          "line": 151,
+          "path": "sources/ChakraCore-codeql-2024/lib/Backend/Opnd.h"
+        }
+      ]
+    }
+  ],
+  "finished": true,
+  "candidate_label": "blocked",
+  "summary": "All 8 incompatible routes blocked. Sink IR::Opnd::Free (lib/Backend/Opnd.cpp:264) casts to AddrOpnd only under case OpndKindAddr of switch(this->m_kind) (Opnd.cpp:224). Each incompatible allocation type carries its own kind tag at construction (SymOpnd/PropertySymOpnd: OpndKindSym at Opnd.cpp:686/868; RegOpnd/ArrayRegOpnd: OpndKindReg at :1100; DiagHelperCallOpnd: OpndKindHelperCall via Init at :1981; IndirOpnd: OpndKindIndir at :2460/:2536), the copy constructor preserves the tag (Opnd.h:151), and the only writes of m_kind = OpndKindAddr in lib/ are AddrOpnd::New (:2108, :2158). No code path can present an incompatible type with the Addr kind tag, so the cast cannot be type-confused; this is a CodeQL false positive on the manual devirtualized dispatch."
+}

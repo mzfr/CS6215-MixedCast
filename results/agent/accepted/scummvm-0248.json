@@ -1,0 +1,1145 @@
+{
+  "version": 1,
+  "candidate_id": "scummvm-0248",
+  "sink": {
+    "path": "engines/tinsel/tinlib.cpp",
+    "line": 4165,
+    "target_type": "CoroContextTag"
+  },
+  "routes": [
+    {
+      "id": "scummvm-0248-route-0001",
+      "allocated_type": "CoroContextTag",
+      "source_path": "engines/tinsel/actors.cpp",
+      "source_line": 1592,
+      "path_evidence": "results/scummvm/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "WalkTag's coroParam is only ever null or WalkTag's own CoroContextTag; dispatcher resumption re-enters the same library routine, so the actors.cpp:1592 allocation never reaches the sink cast.",
+      "evidence": [
+        {
+          "claim": "CORO_END_CONTEXT casts coroParam; on first entry coroParam is null and thereafter it is the context allocated by this same function at coroutines.h:149, so each coroutine function only ever casts null or its own CoroContextTag.",
+          "kind": "source",
+          "line": 141,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.h"
+        },
+        {
+          "claim": "OP_LIBCALL returns whenever coroParam is set; ic->ip is only advanced at line 989 after the libcall completes, so every scheduler resume re-enters the same library routine via the same opcode and never routes a live foreign context into a different coroutine.",
+          "kind": "source",
+          "line": 832,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/tinsel/pcode.cpp"
+        },
+        {
+          "claim": "WalkTag's only call sites are the WALKTAG cases of CallLibraryRoutine, so its coroParam comes only from the dispatcher chain and is null or WalkTag's own context; the context allocated at actors.cpp:1592 can never be the pointer cast at tinlib.cpp:4165.",
+          "kind": "source",
+          "line": 6822,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/tinsel/tinlib.cpp"
+        }
+      ]
+    },
+    {
+      "id": "scummvm-0248-route-0002",
+      "allocated_type": "CoroContextTag",
+      "source_path": "engines/tinsel/actors.cpp",
+      "source_line": 1630,
+      "path_evidence": "results/scummvm/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "The actors.cpp:1630 context is consumed only in its own call chain; WalkTag's coroParam is null or WalkTag-owned.",
+      "evidence": [
+        {
+          "claim": "CORO_END_CONTEXT casts coroParam; on first entry coroParam is null and thereafter it is the context allocated by this same function at coroutines.h:149.",
+          "kind": "source",
+          "line": 141,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.h"
+        },
+        {
+          "claim": "OP_LIBCALL yields leave ic->ip at the OP_LIBCALL opcode (updated only at line 989), so resumes re-dispatch the same library routine; a live foreign context is never passed to WalkTag.",
+          "kind": "source",
+          "line": 832,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/tinsel/pcode.cpp"
+        },
+        {
+          "claim": "On normal completion CoroContextHolder deletes the context and nulls coroParam, so the next library routine in the same Interpret invocation starts from a null coroParam.",
+          "kind": "source",
+          "line": 100,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.h"
+        }
+      ]
+    },
+    {
+      "id": "scummvm-0248-route-0003",
+      "allocated_type": "CoroContextTag",
+      "source_path": "engines/tinsel/actors.cpp",
+      "source_line": 1659,
+      "path_evidence": "results/scummvm/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "The actors.cpp:1659 context is consumed only in its own call chain; WalkTag's coroParam is null or WalkTag-owned.",
+      "evidence": [
+        {
+          "claim": "CORO_END_CONTEXT casts coroParam; on first entry coroParam is null and thereafter it is the context allocated by this same function at coroutines.h:149.",
+          "kind": "source",
+          "line": 141,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.h"
+        },
+        {
+          "claim": "OP_LIBCALL yields leave ic->ip at the OP_LIBCALL opcode (updated only at line 989), so resumes re-dispatch the same library routine; a live foreign context is never passed to WalkTag.",
+          "kind": "source",
+          "line": 832,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/tinsel/pcode.cpp"
+        },
+        {
+          "claim": "On normal completion CoroContextHolder deletes the context and nulls coroParam, so the next library routine in the same Interpret invocation starts from a null coroParam.",
+          "kind": "source",
+          "line": 100,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.h"
+        }
+      ]
+    },
+    {
+      "id": "scummvm-0248-route-0004",
+      "allocated_type": "CoroContextTag",
+      "source_path": "engines/tinsel/bg.cpp",
+      "source_line": 178,
+      "path_evidence": "results/scummvm/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "The bg.cpp:178 context (StartupBackground chain) is consumed only in its own call chain; WalkTag's coroParam is null or WalkTag-owned.",
+      "evidence": [
+        {
+          "claim": "CORO_END_CONTEXT casts coroParam; on first entry coroParam is null and thereafter it is the context allocated by this same function at coroutines.h:149.",
+          "kind": "source",
+          "line": 141,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.h"
+        },
+        {
+          "claim": "OP_LIBCALL yields leave ic->ip at the OP_LIBCALL opcode (updated only at line 989), so resumes re-dispatch the same library routine; a live foreign context is never passed to WalkTag.",
+          "kind": "source",
+          "line": 832,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/tinsel/pcode.cpp"
+        },
+        {
+          "claim": "On normal completion CoroContextHolder deletes the context and nulls coroParam, so the next library routine in the same Interpret invocation starts from a null coroParam.",
+          "kind": "source",
+          "line": 100,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.h"
+        }
+      ]
+    },
+    {
+      "id": "scummvm-0248-route-0005",
+      "allocated_type": "CoroContextTag",
+      "source_path": "engines/tinsel/dialogs.cpp",
+      "source_line": 5892,
+      "path_evidence": "results/scummvm/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "The dialogs.cpp:5892 context is consumed only in its own call chain; WalkTag's coroParam is null or WalkTag-owned.",
+      "evidence": [
+        {
+          "claim": "CORO_END_CONTEXT casts coroParam; on first entry coroParam is null and thereafter it is the context allocated by this same function at coroutines.h:149.",
+          "kind": "source",
+          "line": 141,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.h"
+        },
+        {
+          "claim": "OP_LIBCALL yields leave ic->ip at the OP_LIBCALL opcode (updated only at line 989), so resumes re-dispatch the same library routine; a live foreign context is never passed to WalkTag.",
+          "kind": "source",
+          "line": 832,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/tinsel/pcode.cpp"
+        },
+        {
+          "claim": "On normal completion CoroContextHolder deletes the context and nulls coroParam, so the next library routine in the same Interpret invocation starts from a null coroParam.",
+          "kind": "source",
+          "line": 100,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.h"
+        }
+      ]
+    },
+    {
+      "id": "scummvm-0248-route-0006",
+      "allocated_type": "CoroContextTag",
+      "source_path": "engines/tinsel/events.cpp",
+      "source_line": 664,
+      "path_evidence": "results/scummvm/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "The events.cpp:664 context (PolygonEvent) is consumed only in its own call chain; WalkTag's coroParam is null or WalkTag-owned.",
+      "evidence": [
+        {
+          "claim": "CORO_END_CONTEXT casts coroParam; on first entry coroParam is null and thereafter it is the context allocated by this same function at coroutines.h:149.",
+          "kind": "source",
+          "line": 141,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.h"
+        },
+        {
+          "claim": "OP_LIBCALL yields leave ic->ip at the OP_LIBCALL opcode (updated only at line 989), so resumes re-dispatch the same library routine; a live foreign context is never passed to WalkTag.",
+          "kind": "source",
+          "line": 832,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/tinsel/pcode.cpp"
+        },
+        {
+          "claim": "On normal completion CoroContextHolder deletes the context and nulls coroParam, so the next library routine in the same Interpret invocation starts from a null coroParam.",
+          "kind": "source",
+          "line": 100,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.h"
+        }
+      ]
+    },
+    {
+      "id": "scummvm-0248-route-0007",
+      "allocated_type": "CoroContextTag",
+      "source_path": "engines/tinsel/polygons.cpp",
+      "source_line": 2278,
+      "path_evidence": "results/scummvm/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "The polygons.cpp:2278 context (EnableTag) is consumed only in its own call chain; WalkTag's coroParam is null or WalkTag-owned.",
+      "evidence": [
+        {
+          "claim": "CORO_END_CONTEXT casts coroParam; on first entry coroParam is null and thereafter it is the context allocated by this same function at coroutines.h:149.",
+          "kind": "source",
+          "line": 141,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.h"
+        },
+        {
+          "claim": "OP_LIBCALL yields leave ic->ip at the OP_LIBCALL opcode (updated only at line 989), so resumes re-dispatch the same library routine; a live foreign context is never passed to WalkTag.",
+          "kind": "source",
+          "line": 832,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/tinsel/pcode.cpp"
+        },
+        {
+          "claim": "On normal completion CoroContextHolder deletes the context and nulls coroParam, so the next library routine in the same Interpret invocation starts from a null coroParam.",
+          "kind": "source",
+          "line": 100,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.h"
+        }
+      ]
+    },
+    {
+      "id": "scummvm-0248-route-0008",
+      "allocated_type": "CoroContextTag",
+      "source_path": "engines/tinsel/polygons.cpp",
+      "source_line": 2397,
+      "path_evidence": "results/scummvm/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "The polygons.cpp:2397 context is consumed only in its own call chain; WalkTag's coroParam is null or WalkTag-owned.",
+      "evidence": [
+        {
+          "claim": "CORO_END_CONTEXT casts coroParam; on first entry coroParam is null and thereafter it is the context allocated by this same function at coroutines.h:149.",
+          "kind": "source",
+          "line": 141,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.h"
+        },
+        {
+          "claim": "OP_LIBCALL yields leave ic->ip at the OP_LIBCALL opcode (updated only at line 989), so resumes re-dispatch the same library routine; a live foreign context is never passed to WalkTag.",
+          "kind": "source",
+          "line": 832,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/tinsel/pcode.cpp"
+        },
+        {
+          "claim": "On normal completion CoroContextHolder deletes the context and nulls coroParam, so the next library routine in the same Interpret invocation starts from a null coroParam.",
+          "kind": "source",
+          "line": 100,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.h"
+        }
+      ]
+    },
+    {
+      "id": "scummvm-0248-route-0009",
+      "allocated_type": "CoroContextTag",
+      "source_path": "engines/tinsel/sched.cpp",
+      "source_line": 149,
+      "path_evidence": "results/scummvm/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "The sched.cpp:149 context (SceneProcessEvent) is consumed only in its own call chain; WalkTag's coroParam is null or WalkTag-owned.",
+      "evidence": [
+        {
+          "claim": "CORO_END_CONTEXT casts coroParam; on first entry coroParam is null and thereafter it is the context allocated by this same function at coroutines.h:149.",
+          "kind": "source",
+          "line": 141,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.h"
+        },
+        {
+          "claim": "OP_LIBCALL yields leave ic->ip at the OP_LIBCALL opcode (updated only at line 989), so resumes re-dispatch the same library routine; a live foreign context is never passed to WalkTag.",
+          "kind": "source",
+          "line": 832,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/tinsel/pcode.cpp"
+        },
+        {
+          "claim": "On normal completion CoroContextHolder deletes the context and nulls coroParam, so the next library routine in the same Interpret invocation starts from a null coroParam.",
+          "kind": "source",
+          "line": 100,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.h"
+        }
+      ]
+    },
+    {
+      "id": "scummvm-0248-route-0010",
+      "allocated_type": "CoroContextTag",
+      "source_path": "engines/tinsel/sched.cpp",
+      "source_line": 252,
+      "path_evidence": "results/scummvm/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "The sched.cpp:252 context (GlobalProcessEvent) is consumed only in its own call chain; WalkTag's coroParam is null or WalkTag-owned.",
+      "evidence": [
+        {
+          "claim": "CORO_END_CONTEXT casts coroParam; on first entry coroParam is null and thereafter it is the context allocated by this same function at coroutines.h:149.",
+          "kind": "source",
+          "line": 141,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.h"
+        },
+        {
+          "claim": "OP_LIBCALL yields leave ic->ip at the OP_LIBCALL opcode (updated only at line 989), so resumes re-dispatch the same library routine; a live foreign context is never passed to WalkTag.",
+          "kind": "source",
+          "line": 832,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/tinsel/pcode.cpp"
+        },
+        {
+          "claim": "On normal completion CoroContextHolder deletes the context and nulls coroParam, so the next library routine in the same Interpret invocation starts from a null coroParam.",
+          "kind": "source",
+          "line": 100,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.h"
+        }
+      ]
+    },
+    {
+      "id": "scummvm-0248-route-0011",
+      "allocated_type": "CoroContextTag",
+      "source_path": "engines/tinsel/tinlib.cpp",
+      "source_line": 386,
+      "path_evidence": "results/scummvm/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "The tinlib.cpp:386 context is consumed only in its own call chain; WalkTag's coroParam is null or WalkTag-owned.",
+      "evidence": [
+        {
+          "claim": "CORO_END_CONTEXT casts coroParam; on first entry coroParam is null and thereafter it is the context allocated by this same function at coroutines.h:149.",
+          "kind": "source",
+          "line": 141,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.h"
+        },
+        {
+          "claim": "OP_LIBCALL yields leave ic->ip at the OP_LIBCALL opcode (updated only at line 989), so resumes re-dispatch the same library routine; a live foreign context is never passed to WalkTag.",
+          "kind": "source",
+          "line": 832,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/tinsel/pcode.cpp"
+        },
+        {
+          "claim": "On normal completion CoroContextHolder deletes the context and nulls coroParam, so the next library routine in the same Interpret invocation starts from a null coroParam.",
+          "kind": "source",
+          "line": 100,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.h"
+        }
+      ]
+    },
+    {
+      "id": "scummvm-0248-route-0012",
+      "allocated_type": "CoroContextTag",
+      "source_path": "engines/tinsel/tinlib.cpp",
+      "source_line": 499,
+      "path_evidence": "results/scummvm/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "The tinlib.cpp:499 context is consumed only in its own call chain; WalkTag's coroParam is null or WalkTag-owned.",
+      "evidence": [
+        {
+          "claim": "CORO_END_CONTEXT casts coroParam; on first entry coroParam is null and thereafter it is the context allocated by this same function at coroutines.h:149.",
+          "kind": "source",
+          "line": 141,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.h"
+        },
+        {
+          "claim": "OP_LIBCALL yields leave ic->ip at the OP_LIBCALL opcode (updated only at line 989), so resumes re-dispatch the same library routine; a live foreign context is never passed to WalkTag.",
+          "kind": "source",
+          "line": 832,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/tinsel/pcode.cpp"
+        },
+        {
+          "claim": "On normal completion CoroContextHolder deletes the context and nulls coroParam, so the next library routine in the same Interpret invocation starts from a null coroParam.",
+          "kind": "source",
+          "line": 100,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.h"
+        }
+      ]
+    },
+    {
+      "id": "scummvm-0248-route-0013",
+      "allocated_type": "CoroContextTag",
+      "source_path": "engines/tinsel/tinlib.cpp",
+      "source_line": 684,
+      "path_evidence": "results/scummvm/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "The tinlib.cpp:684 context is consumed only in its own call chain; WalkTag's coroParam is null or WalkTag-owned.",
+      "evidence": [
+        {
+          "claim": "CORO_END_CONTEXT casts coroParam; on first entry coroParam is null and thereafter it is the context allocated by this same function at coroutines.h:149.",
+          "kind": "source",
+          "line": 141,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.h"
+        },
+        {
+          "claim": "OP_LIBCALL yields leave ic->ip at the OP_LIBCALL opcode (updated only at line 989), so resumes re-dispatch the same library routine; a live foreign context is never passed to WalkTag.",
+          "kind": "source",
+          "line": 832,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/tinsel/pcode.cpp"
+        },
+        {
+          "claim": "On normal completion CoroContextHolder deletes the context and nulls coroParam, so the next library routine in the same Interpret invocation starts from a null coroParam.",
+          "kind": "source",
+          "line": 100,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.h"
+        }
+      ]
+    },
+    {
+      "id": "scummvm-0248-route-0014",
+      "allocated_type": "CoroContextTag",
+      "source_path": "engines/tinsel/tinlib.cpp",
+      "source_line": 834,
+      "path_evidence": "results/scummvm/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "The tinlib.cpp:834 context is consumed only in its own call chain; WalkTag's coroParam is null or WalkTag-owned.",
+      "evidence": [
+        {
+          "claim": "CORO_END_CONTEXT casts coroParam; on first entry coroParam is null and thereafter it is the context allocated by this same function at coroutines.h:149.",
+          "kind": "source",
+          "line": 141,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.h"
+        },
+        {
+          "claim": "OP_LIBCALL yields leave ic->ip at the OP_LIBCALL opcode (updated only at line 989), so resumes re-dispatch the same library routine; a live foreign context is never passed to WalkTag.",
+          "kind": "source",
+          "line": 832,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/tinsel/pcode.cpp"
+        },
+        {
+          "claim": "On normal completion CoroContextHolder deletes the context and nulls coroParam, so the next library routine in the same Interpret invocation starts from a null coroParam.",
+          "kind": "source",
+          "line": 100,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.h"
+        }
+      ]
+    },
+    {
+      "id": "scummvm-0248-route-0015",
+      "allocated_type": "CoroContextTag",
+      "source_path": "engines/tinsel/tinlib.cpp",
+      "source_line": 1184,
+      "path_evidence": "results/scummvm/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "The tinlib.cpp:1184 context is consumed only in its own call chain; WalkTag's coroParam is null or WalkTag-owned.",
+      "evidence": [
+        {
+          "claim": "CORO_END_CONTEXT casts coroParam; on first entry coroParam is null and thereafter it is the context allocated by this same function at coroutines.h:149.",
+          "kind": "source",
+          "line": 141,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.h"
+        },
+        {
+          "claim": "OP_LIBCALL yields leave ic->ip at the OP_LIBCALL opcode (updated only at line 989), so resumes re-dispatch the same library routine; a live foreign context is never passed to WalkTag.",
+          "kind": "source",
+          "line": 832,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/tinsel/pcode.cpp"
+        },
+        {
+          "claim": "On normal completion CoroContextHolder deletes the context and nulls coroParam, so the next library routine in the same Interpret invocation starts from a null coroParam.",
+          "kind": "source",
+          "line": 100,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.h"
+        }
+      ]
+    },
+    {
+      "id": "scummvm-0248-route-0016",
+      "allocated_type": "CoroContextTag",
+      "source_path": "engines/tinsel/tinlib.cpp",
+      "source_line": 1462,
+      "path_evidence": "results/scummvm/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "The tinlib.cpp:1462 context is consumed only in its own call chain; WalkTag's coroParam is null or WalkTag-owned.",
+      "evidence": [
+        {
+          "claim": "CORO_END_CONTEXT casts coroParam; on first entry coroParam is null and thereafter it is the context allocated by this same function at coroutines.h:149.",
+          "kind": "source",
+          "line": 141,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.h"
+        },
+        {
+          "claim": "OP_LIBCALL yields leave ic->ip at the OP_LIBCALL opcode (updated only at line 989), so resumes re-dispatch the same library routine; a live foreign context is never passed to WalkTag.",
+          "kind": "source",
+          "line": 832,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/tinsel/pcode.cpp"
+        },
+        {
+          "claim": "On normal completion CoroContextHolder deletes the context and nulls coroParam, so the next library routine in the same Interpret invocation starts from a null coroParam.",
+          "kind": "source",
+          "line": 100,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.h"
+        }
+      ]
+    },
+    {
+      "id": "scummvm-0248-route-0017",
+      "allocated_type": "CoroContextTag",
+      "source_path": "engines/tinsel/tinlib.cpp",
+      "source_line": 1549,
+      "path_evidence": "results/scummvm/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "The tinlib.cpp:1549 context is consumed only in its own call chain; WalkTag's coroParam is null or WalkTag-owned.",
+      "evidence": [
+        {
+          "claim": "CORO_END_CONTEXT casts coroParam; on first entry coroParam is null and thereafter it is the context allocated by this same function at coroutines.h:149.",
+          "kind": "source",
+          "line": 141,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.h"
+        },
+        {
+          "claim": "OP_LIBCALL yields leave ic->ip at the OP_LIBCALL opcode (updated only at line 989), so resumes re-dispatch the same library routine; a live foreign context is never passed to WalkTag.",
+          "kind": "source",
+          "line": 832,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/tinsel/pcode.cpp"
+        },
+        {
+          "claim": "On normal completion CoroContextHolder deletes the context and nulls coroParam, so the next library routine in the same Interpret invocation starts from a null coroParam.",
+          "kind": "source",
+          "line": 100,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.h"
+        }
+      ]
+    },
+    {
+      "id": "scummvm-0248-route-0018",
+      "allocated_type": "CoroContextTag",
+      "source_path": "engines/tinsel/tinlib.cpp",
+      "source_line": 1591,
+      "path_evidence": "results/scummvm/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "The tinlib.cpp:1591 context is consumed only in its own call chain; WalkTag's coroParam is null or WalkTag-owned.",
+      "evidence": [
+        {
+          "claim": "CORO_END_CONTEXT casts coroParam; on first entry coroParam is null and thereafter it is the context allocated by this same function at coroutines.h:149.",
+          "kind": "source",
+          "line": 141,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.h"
+        },
+        {
+          "claim": "OP_LIBCALL yields leave ic->ip at the OP_LIBCALL opcode (updated only at line 989), so resumes re-dispatch the same library routine; a live foreign context is never passed to WalkTag.",
+          "kind": "source",
+          "line": 832,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/tinsel/pcode.cpp"
+        },
+        {
+          "claim": "On normal completion CoroContextHolder deletes the context and nulls coroParam, so the next library routine in the same Interpret invocation starts from a null coroParam.",
+          "kind": "source",
+          "line": 100,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.h"
+        }
+      ]
+    },
+    {
+      "id": "scummvm-0248-route-0019",
+      "allocated_type": "CoroContextTag",
+      "source_path": "engines/tinsel/tinlib.cpp",
+      "source_line": 1658,
+      "path_evidence": "results/scummvm/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "The tinlib.cpp:1658 context is consumed only in its own call chain; WalkTag's coroParam is null or WalkTag-owned.",
+      "evidence": [
+        {
+          "claim": "CORO_END_CONTEXT casts coroParam; on first entry coroParam is null and thereafter it is the context allocated by this same function at coroutines.h:149.",
+          "kind": "source",
+          "line": 141,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.h"
+        },
+        {
+          "claim": "OP_LIBCALL yields leave ic->ip at the OP_LIBCALL opcode (updated only at line 989), so resumes re-dispatch the same library routine; a live foreign context is never passed to WalkTag.",
+          "kind": "source",
+          "line": 832,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/tinsel/pcode.cpp"
+        },
+        {
+          "claim": "On normal completion CoroContextHolder deletes the context and nulls coroParam, so the next library routine in the same Interpret invocation starts from a null coroParam.",
+          "kind": "source",
+          "line": 100,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.h"
+        }
+      ]
+    },
+    {
+      "id": "scummvm-0248-route-0020",
+      "allocated_type": "CoroContextTag",
+      "source_path": "engines/tinsel/tinlib.cpp",
+      "source_line": 1688,
+      "path_evidence": "results/scummvm/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "The tinlib.cpp:1688 context is consumed only in its own call chain; WalkTag's coroParam is null or WalkTag-owned.",
+      "evidence": [
+        {
+          "claim": "CORO_END_CONTEXT casts coroParam; on first entry coroParam is null and thereafter it is the context allocated by this same function at coroutines.h:149.",
+          "kind": "source",
+          "line": 141,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.h"
+        },
+        {
+          "claim": "OP_LIBCALL yields leave ic->ip at the OP_LIBCALL opcode (updated only at line 989), so resumes re-dispatch the same library routine; a live foreign context is never passed to WalkTag.",
+          "kind": "source",
+          "line": 832,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/tinsel/pcode.cpp"
+        },
+        {
+          "claim": "On normal completion CoroContextHolder deletes the context and nulls coroParam, so the next library routine in the same Interpret invocation starts from a null coroParam.",
+          "kind": "source",
+          "line": 100,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.h"
+        }
+      ]
+    },
+    {
+      "id": "scummvm-0248-route-0021",
+      "allocated_type": "CoroContextTag",
+      "source_path": "engines/tinsel/tinlib.cpp",
+      "source_line": 1719,
+      "path_evidence": "results/scummvm/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "The tinlib.cpp:1719 context is consumed only in its own call chain; WalkTag's coroParam is null or WalkTag-owned.",
+      "evidence": [
+        {
+          "claim": "CORO_END_CONTEXT casts coroParam; on first entry coroParam is null and thereafter it is the context allocated by this same function at coroutines.h:149.",
+          "kind": "source",
+          "line": 141,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.h"
+        },
+        {
+          "claim": "OP_LIBCALL yields leave ic->ip at the OP_LIBCALL opcode (updated only at line 989), so resumes re-dispatch the same library routine; a live foreign context is never passed to WalkTag.",
+          "kind": "source",
+          "line": 832,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/tinsel/pcode.cpp"
+        },
+        {
+          "claim": "On normal completion CoroContextHolder deletes the context and nulls coroParam, so the next library routine in the same Interpret invocation starts from a null coroParam.",
+          "kind": "source",
+          "line": 100,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.h"
+        }
+      ]
+    },
+    {
+      "id": "scummvm-0248-route-0022",
+      "allocated_type": "CoroContextTag",
+      "source_path": "engines/tinsel/tinlib.cpp",
+      "source_line": 1764,
+      "path_evidence": "results/scummvm/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "The tinlib.cpp:1764 context is consumed only in its own call chain; WalkTag's coroParam is null or WalkTag-owned.",
+      "evidence": [
+        {
+          "claim": "CORO_END_CONTEXT casts coroParam; on first entry coroParam is null and thereafter it is the context allocated by this same function at coroutines.h:149.",
+          "kind": "source",
+          "line": 141,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.h"
+        },
+        {
+          "claim": "OP_LIBCALL yields leave ic->ip at the OP_LIBCALL opcode (updated only at line 989), so resumes re-dispatch the same library routine; a live foreign context is never passed to WalkTag.",
+          "kind": "source",
+          "line": 832,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/tinsel/pcode.cpp"
+        },
+        {
+          "claim": "On normal completion CoroContextHolder deletes the context and nulls coroParam, so the next library routine in the same Interpret invocation starts from a null coroParam.",
+          "kind": "source",
+          "line": 100,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.h"
+        }
+      ]
+    },
+    {
+      "id": "scummvm-0248-route-0023",
+      "allocated_type": "CoroContextTag",
+      "source_path": "engines/tinsel/tinlib.cpp",
+      "source_line": 1807,
+      "path_evidence": "results/scummvm/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "The tinlib.cpp:1807 context is consumed only in its own call chain; WalkTag's coroParam is null or WalkTag-owned.",
+      "evidence": [
+        {
+          "claim": "CORO_END_CONTEXT casts coroParam; on first entry coroParam is null and thereafter it is the context allocated by this same function at coroutines.h:149.",
+          "kind": "source",
+          "line": 141,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.h"
+        },
+        {
+          "claim": "OP_LIBCALL yields leave ic->ip at the OP_LIBCALL opcode (updated only at line 989), so resumes re-dispatch the same library routine; a live foreign context is never passed to WalkTag.",
+          "kind": "source",
+          "line": 832,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/tinsel/pcode.cpp"
+        },
+        {
+          "claim": "On normal completion CoroContextHolder deletes the context and nulls coroParam, so the next library routine in the same Interpret invocation starts from a null coroParam.",
+          "kind": "source",
+          "line": 100,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.h"
+        }
+      ]
+    },
+    {
+      "id": "scummvm-0248-route-0024",
+      "allocated_type": "CoroContextTag",
+      "source_path": "engines/tinsel/tinlib.cpp",
+      "source_line": 1968,
+      "path_evidence": "results/scummvm/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "The tinlib.cpp:1968 context is consumed only in its own call chain; WalkTag's coroParam is null or WalkTag-owned.",
+      "evidence": [
+        {
+          "claim": "CORO_END_CONTEXT casts coroParam; on first entry coroParam is null and thereafter it is the context allocated by this same function at coroutines.h:149.",
+          "kind": "source",
+          "line": 141,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.h"
+        },
+        {
+          "claim": "OP_LIBCALL yields leave ic->ip at the OP_LIBCALL opcode (updated only at line 989), so resumes re-dispatch the same library routine; a live foreign context is never passed to WalkTag.",
+          "kind": "source",
+          "line": 832,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/tinsel/pcode.cpp"
+        },
+        {
+          "claim": "On normal completion CoroContextHolder deletes the context and nulls coroParam, so the next library routine in the same Interpret invocation starts from a null coroParam.",
+          "kind": "source",
+          "line": 100,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.h"
+        }
+      ]
+    },
+    {
+      "id": "scummvm-0248-route-0025",
+      "allocated_type": "CoroContextTag",
+      "source_path": "engines/tinsel/tinlib.cpp",
+      "source_line": 2123,
+      "path_evidence": "results/scummvm/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "The tinlib.cpp:2123 context is consumed only in its own call chain; WalkTag's coroParam is null or WalkTag-owned.",
+      "evidence": [
+        {
+          "claim": "CORO_END_CONTEXT casts coroParam; on first entry coroParam is null and thereafter it is the context allocated by this same function at coroutines.h:149.",
+          "kind": "source",
+          "line": 141,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.h"
+        },
+        {
+          "claim": "OP_LIBCALL yields leave ic->ip at the OP_LIBCALL opcode (updated only at line 989), so resumes re-dispatch the same library routine; a live foreign context is never passed to WalkTag.",
+          "kind": "source",
+          "line": 832,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/tinsel/pcode.cpp"
+        },
+        {
+          "claim": "On normal completion CoroContextHolder deletes the context and nulls coroParam, so the next library routine in the same Interpret invocation starts from a null coroParam.",
+          "kind": "source",
+          "line": 100,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.h"
+        }
+      ]
+    },
+    {
+      "id": "scummvm-0248-route-0026",
+      "allocated_type": "CoroContextTag",
+      "source_path": "engines/tinsel/tinlib.cpp",
+      "source_line": 2519,
+      "path_evidence": "results/scummvm/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "The tinlib.cpp:2519 context is consumed only in its own call chain; WalkTag's coroParam is null or WalkTag-owned.",
+      "evidence": [
+        {
+          "claim": "CORO_END_CONTEXT casts coroParam; on first entry coroParam is null and thereafter it is the context allocated by this same function at coroutines.h:149.",
+          "kind": "source",
+          "line": 141,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.h"
+        },
+        {
+          "claim": "OP_LIBCALL yields leave ic->ip at the OP_LIBCALL opcode (updated only at line 989), so resumes re-dispatch the same library routine; a live foreign context is never passed to WalkTag.",
+          "kind": "source",
+          "line": 832,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/tinsel/pcode.cpp"
+        },
+        {
+          "claim": "On normal completion CoroContextHolder deletes the context and nulls coroParam, so the next library routine in the same Interpret invocation starts from a null coroParam.",
+          "kind": "source",
+          "line": 100,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.h"
+        }
+      ]
+    },
+    {
+      "id": "scummvm-0248-route-0027",
+      "allocated_type": "CoroContextTag",
+      "source_path": "engines/tinsel/tinlib.cpp",
+      "source_line": 2572,
+      "path_evidence": "results/scummvm/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "The tinlib.cpp:2572 context is consumed only in its own call chain; WalkTag's coroParam is null or WalkTag-owned.",
+      "evidence": [
+        {
+          "claim": "CORO_END_CONTEXT casts coroParam; on first entry coroParam is null and thereafter it is the context allocated by this same function at coroutines.h:149.",
+          "kind": "source",
+          "line": 141,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.h"
+        },
+        {
+          "claim": "OP_LIBCALL yields leave ic->ip at the OP_LIBCALL opcode (updated only at line 989), so resumes re-dispatch the same library routine; a live foreign context is never passed to WalkTag.",
+          "kind": "source",
+          "line": 832,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/tinsel/pcode.cpp"
+        },
+        {
+          "claim": "On normal completion CoroContextHolder deletes the context and nulls coroParam, so the next library routine in the same Interpret invocation starts from a null coroParam.",
+          "kind": "source",
+          "line": 100,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.h"
+        }
+      ]
+    },
+    {
+      "id": "scummvm-0248-route-0028",
+      "allocated_type": "CoroContextTag",
+      "source_path": "engines/tinsel/tinlib.cpp",
+      "source_line": 2613,
+      "path_evidence": "results/scummvm/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "The tinlib.cpp:2613 context is consumed only in its own call chain; WalkTag's coroParam is null or WalkTag-owned.",
+      "evidence": [
+        {
+          "claim": "CORO_END_CONTEXT casts coroParam; on first entry coroParam is null and thereafter it is the context allocated by this same function at coroutines.h:149.",
+          "kind": "source",
+          "line": 141,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.h"
+        },
+        {
+          "claim": "OP_LIBCALL yields leave ic->ip at the OP_LIBCALL opcode (updated only at line 989), so resumes re-dispatch the same library routine; a live foreign context is never passed to WalkTag.",
+          "kind": "source",
+          "line": 832,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/tinsel/pcode.cpp"
+        },
+        {
+          "claim": "On normal completion CoroContextHolder deletes the context and nulls coroParam, so the next library routine in the same Interpret invocation starts from a null coroParam.",
+          "kind": "source",
+          "line": 100,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.h"
+        }
+      ]
+    },
+    {
+      "id": "scummvm-0248-route-0029",
+      "allocated_type": "CoroContextTag",
+      "source_path": "engines/tinsel/tinlib.cpp",
+      "source_line": 2926,
+      "path_evidence": "results/scummvm/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "The tinlib.cpp:2926 context is consumed only in its own call chain; WalkTag's coroParam is null or WalkTag-owned.",
+      "evidence": [
+        {
+          "claim": "CORO_END_CONTEXT casts coroParam; on first entry coroParam is null and thereafter it is the context allocated by this same function at coroutines.h:149.",
+          "kind": "source",
+          "line": 141,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.h"
+        },
+        {
+          "claim": "OP_LIBCALL yields leave ic->ip at the OP_LIBCALL opcode (updated only at line 989), so resumes re-dispatch the same library routine; a live foreign context is never passed to WalkTag.",
+          "kind": "source",
+          "line": 832,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/tinsel/pcode.cpp"
+        },
+        {
+          "claim": "On normal completion CoroContextHolder deletes the context and nulls coroParam, so the next library routine in the same Interpret invocation starts from a null coroParam.",
+          "kind": "source",
+          "line": 100,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.h"
+        }
+      ]
+    },
+    {
+      "id": "scummvm-0248-route-0030",
+      "allocated_type": "CoroContextTag",
+      "source_path": "engines/tinsel/tinlib.cpp",
+      "source_line": 3138,
+      "path_evidence": "results/scummvm/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "The tinlib.cpp:3138 context is consumed only in its own call chain; WalkTag's coroParam is null or WalkTag-owned.",
+      "evidence": [
+        {
+          "claim": "CORO_END_CONTEXT casts coroParam; on first entry coroParam is null and thereafter it is the context allocated by this same function at coroutines.h:149.",
+          "kind": "source",
+          "line": 141,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.h"
+        },
+        {
+          "claim": "OP_LIBCALL yields leave ic->ip at the OP_LIBCALL opcode (updated only at line 989), so resumes re-dispatch the same library routine; a live foreign context is never passed to WalkTag.",
+          "kind": "source",
+          "line": 832,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/tinsel/pcode.cpp"
+        },
+        {
+          "claim": "On normal completion CoroContextHolder deletes the context and nulls coroParam, so the next library routine in the same Interpret invocation starts from a null coroParam.",
+          "kind": "source",
+          "line": 100,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.h"
+        }
+      ]
+    },
+    {
+      "id": "scummvm-0248-route-0031",
+      "allocated_type": "CoroContextTag",
+      "source_path": "engines/tinsel/tinlib.cpp",
+      "source_line": 3281,
+      "path_evidence": "results/scummvm/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "The tinlib.cpp:3281 context is consumed only in its own call chain; WalkTag's coroParam is null or WalkTag-owned.",
+      "evidence": [
+        {
+          "claim": "CORO_END_CONTEXT casts coroParam; on first entry coroParam is null and thereafter it is the context allocated by this same function at coroutines.h:149.",
+          "kind": "source",
+          "line": 141,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.h"
+        },
+        {
+          "claim": "OP_LIBCALL yields leave ic->ip at the OP_LIBCALL opcode (updated only at line 989), so resumes re-dispatch the same library routine; a live foreign context is never passed to WalkTag.",
+          "kind": "source",
+          "line": 832,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/tinsel/pcode.cpp"
+        },
+        {
+          "claim": "On normal completion CoroContextHolder deletes the context and nulls coroParam, so the next library routine in the same Interpret invocation starts from a null coroParam.",
+          "kind": "source",
+          "line": 100,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.h"
+        }
+      ]
+    },
+    {
+      "id": "scummvm-0248-route-0032",
+      "allocated_type": "CoroContextTag",
+      "source_path": "engines/tinsel/tinlib.cpp",
+      "source_line": 3763,
+      "path_evidence": "results/scummvm/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "The tinlib.cpp:3763 context is consumed only in its own call chain; WalkTag's coroParam is null or WalkTag-owned.",
+      "evidence": [
+        {
+          "claim": "CORO_END_CONTEXT casts coroParam; on first entry coroParam is null and thereafter it is the context allocated by this same function at coroutines.h:149.",
+          "kind": "source",
+          "line": 141,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.h"
+        },
+        {
+          "claim": "OP_LIBCALL yields leave ic->ip at the OP_LIBCALL opcode (updated only at line 989), so resumes re-dispatch the same library routine; a live foreign context is never passed to WalkTag.",
+          "kind": "source",
+          "line": 832,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/tinsel/pcode.cpp"
+        },
+        {
+          "claim": "On normal completion CoroContextHolder deletes the context and nulls coroParam, so the next library routine in the same Interpret invocation starts from a null coroParam.",
+          "kind": "source",
+          "line": 100,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.h"
+        }
+      ]
+    },
+    {
+      "id": "scummvm-0248-route-0033",
+      "allocated_type": "CoroContextTag",
+      "source_path": "engines/tinsel/tinlib.cpp",
+      "source_line": 3795,
+      "path_evidence": "results/scummvm/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "The tinlib.cpp:3795 context is consumed only in its own call chain; WalkTag's coroParam is null or WalkTag-owned.",
+      "evidence": [
+        {
+          "claim": "CORO_END_CONTEXT casts coroParam; on first entry coroParam is null and thereafter it is the context allocated by this same function at coroutines.h:149.",
+          "kind": "source",
+          "line": 141,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.h"
+        },
+        {
+          "claim": "OP_LIBCALL yields leave ic->ip at the OP_LIBCALL opcode (updated only at line 989), so resumes re-dispatch the same library routine; a live foreign context is never passed to WalkTag.",
+          "kind": "source",
+          "line": 832,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/tinsel/pcode.cpp"
+        },
+        {
+          "claim": "On normal completion CoroContextHolder deletes the context and nulls coroParam, so the next library routine in the same Interpret invocation starts from a null coroParam.",
+          "kind": "source",
+          "line": 100,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.h"
+        }
+      ]
+    },
+    {
+      "id": "scummvm-0248-route-0034",
+      "allocated_type": "CoroContextTag",
+      "source_path": "engines/tinsel/tinlib.cpp",
+      "source_line": 3817,
+      "path_evidence": "results/scummvm/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "The tinlib.cpp:3817 context is consumed only in its own call chain; WalkTag's coroParam is null or WalkTag-owned.",
+      "evidence": [
+        {
+          "claim": "CORO_END_CONTEXT casts coroParam; on first entry coroParam is null and thereafter it is the context allocated by this same function at coroutines.h:149.",
+          "kind": "source",
+          "line": 141,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.h"
+        },
+        {
+          "claim": "OP_LIBCALL yields leave ic->ip at the OP_LIBCALL opcode (updated only at line 989), so resumes re-dispatch the same library routine; a live foreign context is never passed to WalkTag.",
+          "kind": "source",
+          "line": 832,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/tinsel/pcode.cpp"
+        },
+        {
+          "claim": "On normal completion CoroContextHolder deletes the context and nulls coroParam, so the next library routine in the same Interpret invocation starts from a null coroParam.",
+          "kind": "source",
+          "line": 100,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.h"
+        }
+      ]
+    },
+    {
+      "id": "scummvm-0248-route-0035",
+      "allocated_type": "CoroContextTag",
+      "source_path": "engines/tinsel/tinlib.cpp",
+      "source_line": 3866,
+      "path_evidence": "results/scummvm/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "The tinlib.cpp:3866 context is consumed only in its own call chain; WalkTag's coroParam is null or WalkTag-owned.",
+      "evidence": [
+        {
+          "claim": "CORO_END_CONTEXT casts coroParam; on first entry coroParam is null and thereafter it is the context allocated by this same function at coroutines.h:149.",
+          "kind": "source",
+          "line": 141,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.h"
+        },
+        {
+          "claim": "OP_LIBCALL yields leave ic->ip at the OP_LIBCALL opcode (updated only at line 989), so resumes re-dispatch the same library routine; a live foreign context is never passed to WalkTag.",
+          "kind": "source",
+          "line": 832,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/tinsel/pcode.cpp"
+        },
+        {
+          "claim": "On normal completion CoroContextHolder deletes the context and nulls coroParam, so the next library routine in the same Interpret invocation starts from a null coroParam.",
+          "kind": "source",
+          "line": 100,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.h"
+        }
+      ]
+    },
+    {
+      "id": "scummvm-0248-route-0036",
+      "allocated_type": "CoroContextTag",
+      "source_path": "engines/tinsel/tinlib.cpp",
+      "source_line": 3887,
+      "path_evidence": "results/scummvm/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "The tinlib.cpp:3887 context is consumed only in its own call chain; WalkTag's coroParam is null or WalkTag-owned.",
+      "evidence": [
+        {
+          "claim": "CORO_END_CONTEXT casts coroParam; on first entry coroParam is null and thereafter it is the context allocated by this same function at coroutines.h:149.",
+          "kind": "source",
+          "line": 141,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.h"
+        },
+        {
+          "claim": "OP_LIBCALL yields leave ic->ip at the OP_LIBCALL opcode (updated only at line 989), so resumes re-dispatch the same library routine; a live foreign context is never passed to WalkTag.",
+          "kind": "source",
+          "line": 832,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/tinsel/pcode.cpp"
+        },
+        {
+          "claim": "On normal completion CoroContextHolder deletes the context and nulls coroParam, so the next library routine in the same Interpret invocation starts from a null coroParam.",
+          "kind": "source",
+          "line": 100,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.h"
+        }
+      ]
+    },
+    {
+      "id": "scummvm-0248-route-0037",
+      "allocated_type": "CoroContextTag",
+      "source_path": "engines/tinsel/tinlib.cpp",
+      "source_line": 3922,
+      "path_evidence": "results/scummvm/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "The tinlib.cpp:3922 context is consumed only in its own call chain; WalkTag's coroParam is null or WalkTag-owned.",
+      "evidence": [
+        {
+          "claim": "CORO_END_CONTEXT casts coroParam; on first entry coroParam is null and thereafter it is the context allocated by this same function at coroutines.h:149.",
+          "kind": "source",
+          "line": 141,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.h"
+        },
+        {
+          "claim": "OP_LIBCALL yields leave ic->ip at the OP_LIBCALL opcode (updated only at line 989), so resumes re-dispatch the same library routine; a live foreign context is never passed to WalkTag.",
+          "kind": "source",
+          "line": 832,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/tinsel/pcode.cpp"
+        },
+        {
+          "claim": "On normal completion CoroContextHolder deletes the context and nulls coroParam, so the next library routine in the same Interpret invocation starts from a null coroParam.",
+          "kind": "source",
+          "line": 100,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.h"
+        }
+      ]
+    },
+    {
+      "id": "scummvm-0248-route-0038",
+      "allocated_type": "CoroContextTag",
+      "source_path": "engines/tinsel/tinlib.cpp",
+      "source_line": 4009,
+      "path_evidence": "results/scummvm/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "The tinlib.cpp:4009 context (Walked) is consumed only in its own call chain; WalkTag's coroParam is null or WalkTag-owned.",
+      "evidence": [
+        {
+          "claim": "CORO_END_CONTEXT casts coroParam; on first entry coroParam is null and thereafter it is the context allocated by this same function at coroutines.h:149.",
+          "kind": "source",
+          "line": 141,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.h"
+        },
+        {
+          "claim": "OP_LIBCALL yields leave ic->ip at the OP_LIBCALL opcode (updated only at line 989), so resumes re-dispatch the same library routine; a live foreign context is never passed to WalkTag.",
+          "kind": "source",
+          "line": 832,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/tinsel/pcode.cpp"
+        },
+        {
+          "claim": "On normal completion CoroContextHolder deletes the context and nulls coroParam, so the next library routine in the same Interpret invocation starts from a null coroParam.",
+          "kind": "source",
+          "line": 100,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.h"
+        }
+      ]
+    },
+    {
+      "id": "scummvm-0248-route-0039",
+      "allocated_type": "CoroContextTag",
+      "source_path": "engines/tinsel/tinlib.cpp",
+      "source_line": 4112,
+      "path_evidence": "results/scummvm/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "The tinlib.cpp:4112 context (WalkPoly) is consumed only in its own call chain; WalkTag's coroParam is null or WalkTag-owned.",
+      "evidence": [
+        {
+          "claim": "CORO_END_CONTEXT casts coroParam; on first entry coroParam is null and thereafter it is the context allocated by this same function at coroutines.h:149.",
+          "kind": "source",
+          "line": 141,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.h"
+        },
+        {
+          "claim": "OP_LIBCALL yields leave ic->ip at the OP_LIBCALL opcode (updated only at line 989), so resumes re-dispatch the same library routine; a live foreign context is never passed to WalkTag.",
+          "kind": "source",
+          "line": 832,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/tinsel/pcode.cpp"
+        },
+        {
+          "claim": "On normal completion CoroContextHolder deletes the context and nulls coroParam, so the next library routine in the same Interpret invocation starts from a null coroParam.",
+          "kind": "source",
+          "line": 100,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.h"
+        }
+      ]
+    }
+  ],
+  "finished": true,
+  "candidate_label": "blocked",
+  "summary": "Sink is WalkTag's CORO_END_CONTEXT downcast at engines/tinsel/tinlib.cpp:4165. All 39 incompatible routes blocked: WalkTag is only called from the WALKTAG cases of CallLibraryRoutine (tinlib.cpp:6822/6826). Interpret passes coroParam to OP_LIBCALL handlers and returns whenever it is set (pcode.cpp:832) without advancing ic->ip (line 989), so every scheduler resume re-enters the same library routine; coroParam entering WalkTag is therefore either null (first entry, no object cast) or WalkTag's own CoroContextTag allocated at tinlib.cpp:4170 (coroutines.h:141/149). Contexts are deleted and coroParam re-nulled on normal completion (coroutines.h:100), so no foreign allocation (actors/bg/dialogs/events/polygons/sched/tinlib) can ever be the pointer cast at the sink."
+}

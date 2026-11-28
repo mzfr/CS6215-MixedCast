@@ -1,0 +1,1397 @@
+{
+  "version": 1,
+  "candidate_id": "scummvm-0225",
+  "sink": {
+    "path": "engines/tinsel/tinlib.cpp",
+    "line": 1547,
+    "target_type": "CoroContextTag"
+  },
+  "routes": [
+    {
+      "id": "scummvm-0225-route-0001",
+      "allocated_type": "CoroContextTag",
+      "source_path": "engines/tinsel/actors.cpp",
+      "source_line": 1592,
+      "path_evidence": "results/scummvm/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "The CoroContextTag allocated for this coroutine can only reach Play()'s cast at tinlib.cpp:1547 through the coroParam reference. All paths to Play run through the tinsel interpreter proxy: ProcessTinselProcess invokes Interpret via CORO_INVOKE_1, which passes CORO_SUBCTX (coroutines.h:219 resets it to 0 before each pass), so the first library routine in a pass sees null and allocates its own tag. If that routine sleeps, pcode.cpp:832 ends the pass; on resume the interpreter re-executes the same OP_LIBCALL opcode and re-enters the same routine with its own context until it completes (resume-state branches only ever delegate to FinishWaiting, which consumes the live context within the same opcode). Therefore coroParam is always null or Play's own tag when opcode PLAY / SPlay / TopPlay execute, and this route's allocation can never be cast at tinlib.cpp:1547.",
+      "evidence": [
+        {
+          "claim": "CORO_END_CONTEXT defines the sink cast as *x = (CoroContextTag *)coroParam, so tinlib.cpp:1547 only casts whatever coroParam reference holds when Play() is entered.",
+          "kind": "source",
+          "line": 141,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.h"
+        },
+        {
+          "claim": "CORO_INVOKE_ARGS resets coroParam->_subctx to 0 before every sub-coroutine invocation, so any callee reached via CORO_SUBCTX first sees a null context.",
+          "kind": "source",
+          "line": 219,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.h"
+        },
+        {
+          "claim": "The interpreter forwards coroParam to CallLibraryRoutine and returns the interpretation pass whenever coroParam is non-null after the call, so a live library-routine context never survives into a later opcode.",
+          "kind": "source",
+          "line": 832,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/tinsel/pcode.cpp"
+        },
+        {
+          "claim": "pcode.cpp documents that Interpret is a re-entrant proxy for underlying coroutines and that a non-null coroParam after OP_LIBCALL means the pass must return.",
+          "kind": "source",
+          "line": 819,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/tinsel/pcode.cpp"
+        },
+        {
+          "claim": "Play() at tinlib.cpp:1541-1547 has an empty context and is invoked only from opcode dispatch (tinlib.cpp:6097-6118) and the context-less forwarders SPlay (tinlib.cpp:2914) and TopPlay (tinlib.cpp:3729,3732), which pass coroParam through without allocating one.",
+          "kind": "source",
+          "line": 2914,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/tinsel/tinlib.cpp"
+        }
+      ]
+    },
+    {
+      "id": "scummvm-0225-route-0002",
+      "allocated_type": "CoroContextTag",
+      "source_path": "engines/tinsel/actors.cpp",
+      "source_line": 1630,
+      "path_evidence": "results/scummvm/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Same proxy invariant as route-0001: this routine's CoroContextTag is either returned to it by the scheduler on resume (the context it allocated itself), or allocated fresh after CORO_SUBCTX was reset to 0 (coroutines.h:219). The interpreter proxy ends any pass in which a library-routine context remains live (pcode.cpp:832), and re-executes the same OP_LIBCALL opcode on resume, so no foreign context is live when Play()'s opcode executes. This route's allocation can never be cast at tinlib.cpp:1547.",
+      "evidence": [
+        {
+          "claim": "CORO_END_CONTEXT defines the sink cast as *x = (CoroContextTag *)coroParam, so tinlib.cpp:1547 only casts whatever coroParam reference holds when Play() is entered.",
+          "kind": "source",
+          "line": 141,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.h"
+        },
+        {
+          "claim": "CORO_INVOKE_ARGS resets coroParam->_subctx to 0 before every sub-coroutine invocation, so any callee reached via CORO_SUBCTX first sees a null context.",
+          "kind": "source",
+          "line": 219,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.h"
+        },
+        {
+          "claim": "The interpreter forwards coroParam to CallLibraryRoutine and returns the interpretation pass whenever coroParam is non-null after the call, so a live library-routine context never survives into a later opcode.",
+          "kind": "source",
+          "line": 832,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/tinsel/pcode.cpp"
+        },
+        {
+          "claim": "pcode.cpp documents that Interpret is a re-entrant proxy for underlying coroutines and that a non-null coroParam after OP_LIBCALL means the pass must return.",
+          "kind": "source",
+          "line": 819,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/tinsel/pcode.cpp"
+        }
+      ]
+    },
+    {
+      "id": "scummvm-0225-route-0003",
+      "allocated_type": "CoroContextTag",
+      "source_path": "engines/tinsel/actors.cpp",
+      "source_line": 1659,
+      "path_evidence": "results/scummvm/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Same proxy invariant as route-0001: this routine's CoroContextTag is either returned to it by the scheduler on resume (the context it allocated itself), or allocated fresh after CORO_SUBCTX was reset to 0 (coroutines.h:219). The interpreter proxy ends any pass in which a library-routine context remains live (pcode.cpp:832), and re-executes the same OP_LIBCALL opcode on resume, so no foreign context is live when Play()'s opcode executes. This route's allocation can never be cast at tinlib.cpp:1547.",
+      "evidence": [
+        {
+          "claim": "CORO_END_CONTEXT defines the sink cast as *x = (CoroContextTag *)coroParam, so tinlib.cpp:1547 only casts whatever coroParam reference holds when Play() is entered.",
+          "kind": "source",
+          "line": 141,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.h"
+        },
+        {
+          "claim": "CORO_INVOKE_ARGS resets coroParam->_subctx to 0 before every sub-coroutine invocation, so any callee reached via CORO_SUBCTX first sees a null context.",
+          "kind": "source",
+          "line": 219,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.h"
+        },
+        {
+          "claim": "The interpreter forwards coroParam to CallLibraryRoutine and returns the interpretation pass whenever coroParam is non-null after the call, so a live library-routine context never survives into a later opcode.",
+          "kind": "source",
+          "line": 832,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/tinsel/pcode.cpp"
+        },
+        {
+          "claim": "pcode.cpp documents that Interpret is a re-entrant proxy for underlying coroutines and that a non-null coroParam after OP_LIBCALL means the pass must return.",
+          "kind": "source",
+          "line": 819,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/tinsel/pcode.cpp"
+        }
+      ]
+    },
+    {
+      "id": "scummvm-0225-route-0004",
+      "allocated_type": "CoroContextTag",
+      "source_path": "engines/tinsel/bg.cpp",
+      "source_line": 178,
+      "path_evidence": "results/scummvm/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Same proxy invariant as route-0001: this routine's CoroContextTag is either returned to it by the scheduler on resume (the context it allocated itself), or allocated fresh after CORO_SUBCTX was reset to 0 (coroutines.h:219). The interpreter proxy ends any pass in which a library-routine context remains live (pcode.cpp:832), and re-executes the same OP_LIBCALL opcode on resume, so no foreign context is live when Play()'s opcode executes. This route's allocation can never be cast at tinlib.cpp:1547.",
+      "evidence": [
+        {
+          "claim": "CORO_END_CONTEXT defines the sink cast as *x = (CoroContextTag *)coroParam, so tinlib.cpp:1547 only casts whatever coroParam reference holds when Play() is entered.",
+          "kind": "source",
+          "line": 141,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.h"
+        },
+        {
+          "claim": "CORO_INVOKE_ARGS resets coroParam->_subctx to 0 before every sub-coroutine invocation, so any callee reached via CORO_SUBCTX first sees a null context.",
+          "kind": "source",
+          "line": 219,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.h"
+        },
+        {
+          "claim": "The interpreter forwards coroParam to CallLibraryRoutine and returns the interpretation pass whenever coroParam is non-null after the call, so a live library-routine context never survives into a later opcode.",
+          "kind": "source",
+          "line": 832,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/tinsel/pcode.cpp"
+        },
+        {
+          "claim": "pcode.cpp documents that Interpret is a re-entrant proxy for underlying coroutines and that a non-null coroParam after OP_LIBCALL means the pass must return.",
+          "kind": "source",
+          "line": 819,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/tinsel/pcode.cpp"
+        }
+      ]
+    },
+    {
+      "id": "scummvm-0225-route-0005",
+      "allocated_type": "CoroContextTag",
+      "source_path": "engines/tinsel/dialogs.cpp",
+      "source_line": 5892,
+      "path_evidence": "results/scummvm/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Same proxy invariant as route-0001: this routine's CoroContextTag is either returned to it by the scheduler on resume (the context it allocated itself), or allocated fresh after CORO_SUBCTX was reset to 0 (coroutines.h:219). The interpreter proxy ends any pass in which a library-routine context remains live (pcode.cpp:832), and re-executes the same OP_LIBCALL opcode on resume, so no foreign context is live when Play()'s opcode executes. This route's allocation can never be cast at tinlib.cpp:1547.",
+      "evidence": [
+        {
+          "claim": "CORO_END_CONTEXT defines the sink cast as *x = (CoroContextTag *)coroParam, so tinlib.cpp:1547 only casts whatever coroParam reference holds when Play() is entered.",
+          "kind": "source",
+          "line": 141,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.h"
+        },
+        {
+          "claim": "CORO_INVOKE_ARGS resets coroParam->_subctx to 0 before every sub-coroutine invocation, so any callee reached via CORO_SUBCTX first sees a null context.",
+          "kind": "source",
+          "line": 219,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.h"
+        },
+        {
+          "claim": "The interpreter forwards coroParam to CallLibraryRoutine and returns the interpretation pass whenever coroParam is non-null after the call, so a live library-routine context never survives into a later opcode.",
+          "kind": "source",
+          "line": 832,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/tinsel/pcode.cpp"
+        },
+        {
+          "claim": "pcode.cpp documents that Interpret is a re-entrant proxy for underlying coroutines and that a non-null coroParam after OP_LIBCALL means the pass must return.",
+          "kind": "source",
+          "line": 819,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/tinsel/pcode.cpp"
+        }
+      ]
+    },
+    {
+      "id": "scummvm-0225-route-0006",
+      "allocated_type": "CoroContextTag",
+      "source_path": "engines/tinsel/events.cpp",
+      "source_line": 664,
+      "path_evidence": "results/scummvm/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Same proxy invariant as route-0001: this routine's CoroContextTag is either returned to it by the scheduler on resume (the context it allocated itself), or allocated fresh after CORO_SUBCTX was reset to 0 (coroutines.h:219). The interpreter proxy ends any pass in which a library-routine context remains live (pcode.cpp:832), and re-executes the same OP_LIBCALL opcode on resume, so no foreign context is live when Play()'s opcode executes. This route's allocation can never be cast at tinlib.cpp:1547.",
+      "evidence": [
+        {
+          "claim": "CORO_END_CONTEXT defines the sink cast as *x = (CoroContextTag *)coroParam, so tinlib.cpp:1547 only casts whatever coroParam reference holds when Play() is entered.",
+          "kind": "source",
+          "line": 141,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.h"
+        },
+        {
+          "claim": "CORO_INVOKE_ARGS resets coroParam->_subctx to 0 before every sub-coroutine invocation, so any callee reached via CORO_SUBCTX first sees a null context.",
+          "kind": "source",
+          "line": 219,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.h"
+        },
+        {
+          "claim": "The interpreter forwards coroParam to CallLibraryRoutine and returns the interpretation pass whenever coroParam is non-null after the call, so a live library-routine context never survives into a later opcode.",
+          "kind": "source",
+          "line": 832,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/tinsel/pcode.cpp"
+        },
+        {
+          "claim": "pcode.cpp documents that Interpret is a re-entrant proxy for underlying coroutines and that a non-null coroParam after OP_LIBCALL means the pass must return.",
+          "kind": "source",
+          "line": 819,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/tinsel/pcode.cpp"
+        }
+      ]
+    },
+    {
+      "id": "scummvm-0225-route-0007",
+      "allocated_type": "CoroContextTag",
+      "source_path": "engines/tinsel/polygons.cpp",
+      "source_line": 2278,
+      "path_evidence": "results/scummvm/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Same proxy invariant as route-0001: this routine's CoroContextTag is either returned to it by the scheduler on resume (the context it allocated itself), or allocated fresh after CORO_SUBCTX was reset to 0 (coroutines.h:219). The interpreter proxy ends any pass in which a library-routine context remains live (pcode.cpp:832), and re-executes the same OP_LIBCALL opcode on resume, so no foreign context is live when Play()'s opcode executes. This route's allocation can never be cast at tinlib.cpp:1547.",
+      "evidence": [
+        {
+          "claim": "CORO_END_CONTEXT defines the sink cast as *x = (CoroContextTag *)coroParam, so tinlib.cpp:1547 only casts whatever coroParam reference holds when Play() is entered.",
+          "kind": "source",
+          "line": 141,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.h"
+        },
+        {
+          "claim": "CORO_INVOKE_ARGS resets coroParam->_subctx to 0 before every sub-coroutine invocation, so any callee reached via CORO_SUBCTX first sees a null context.",
+          "kind": "source",
+          "line": 219,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.h"
+        },
+        {
+          "claim": "The interpreter forwards coroParam to CallLibraryRoutine and returns the interpretation pass whenever coroParam is non-null after the call, so a live library-routine context never survives into a later opcode.",
+          "kind": "source",
+          "line": 832,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/tinsel/pcode.cpp"
+        },
+        {
+          "claim": "pcode.cpp documents that Interpret is a re-entrant proxy for underlying coroutines and that a non-null coroParam after OP_LIBCALL means the pass must return.",
+          "kind": "source",
+          "line": 819,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/tinsel/pcode.cpp"
+        }
+      ]
+    },
+    {
+      "id": "scummvm-0225-route-0008",
+      "allocated_type": "CoroContextTag",
+      "source_path": "engines/tinsel/polygons.cpp",
+      "source_line": 2397,
+      "path_evidence": "results/scummvm/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Same proxy invariant as route-0001: this routine's CoroContextTag is either returned to it by the scheduler on resume (the context it allocated itself), or allocated fresh after CORO_SUBCTX was reset to 0 (coroutines.h:219). The interpreter proxy ends any pass in which a library-routine context remains live (pcode.cpp:832), and re-executes the same OP_LIBCALL opcode on resume, so no foreign context is live when Play()'s opcode executes. This route's allocation can never be cast at tinlib.cpp:1547.",
+      "evidence": [
+        {
+          "claim": "CORO_END_CONTEXT defines the sink cast as *x = (CoroContextTag *)coroParam, so tinlib.cpp:1547 only casts whatever coroParam reference holds when Play() is entered.",
+          "kind": "source",
+          "line": 141,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.h"
+        },
+        {
+          "claim": "CORO_INVOKE_ARGS resets coroParam->_subctx to 0 before every sub-coroutine invocation, so any callee reached via CORO_SUBCTX first sees a null context.",
+          "kind": "source",
+          "line": 219,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.h"
+        },
+        {
+          "claim": "The interpreter forwards coroParam to CallLibraryRoutine and returns the interpretation pass whenever coroParam is non-null after the call, so a live library-routine context never survives into a later opcode.",
+          "kind": "source",
+          "line": 832,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/tinsel/pcode.cpp"
+        },
+        {
+          "claim": "pcode.cpp documents that Interpret is a re-entrant proxy for underlying coroutines and that a non-null coroParam after OP_LIBCALL means the pass must return.",
+          "kind": "source",
+          "line": 819,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/tinsel/pcode.cpp"
+        }
+      ]
+    },
+    {
+      "id": "scummvm-0225-route-0009",
+      "allocated_type": "CoroContextTag",
+      "source_path": "engines/tinsel/sched.cpp",
+      "source_line": 149,
+      "path_evidence": "results/scummvm/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "SceneProcessEvent (sched.cpp:138) is entered either with a fresh null CORO_SUBCTX (coroutines.h:219 resets it before each pass) or, when resumed by the scheduler, with the very context it allocated itself at sched.cpp:149. Its context is also forwarded by context-less wrappers (e.g. tinlib.cpp:1923) only while it is the live routine of the current opcode; the interpreter ends the pass whenever a library context stays live (pcode.cpp:832) and re-executes the same opcode on resume. Its tag can therefore never be live when opcode PLAY executes, so it can never be cast at tinlib.cpp:1547.",
+      "evidence": [
+        {
+          "claim": "CORO_END_CONTEXT defines the sink cast as *x = (CoroContextTag *)coroParam, so tinlib.cpp:1547 only casts whatever coroParam reference holds when Play() is entered.",
+          "kind": "source",
+          "line": 141,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.h"
+        },
+        {
+          "claim": "CORO_INVOKE_ARGS resets coroParam->_subctx to 0 before every sub-coroutine invocation, so any callee reached via CORO_SUBCTX first sees a null context.",
+          "kind": "source",
+          "line": 219,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.h"
+        },
+        {
+          "claim": "The interpreter forwards coroParam to CallLibraryRoutine and returns the interpretation pass whenever coroParam is non-null after the call, so a live library-routine context never survives into a later opcode.",
+          "kind": "source",
+          "line": 832,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/tinsel/pcode.cpp"
+        },
+        {
+          "claim": "pcode.cpp documents that Interpret is a re-entrant proxy for underlying coroutines and that a non-null coroParam after OP_LIBCALL means the pass must return.",
+          "kind": "source",
+          "line": 819,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/tinsel/pcode.cpp"
+        }
+      ]
+    },
+    {
+      "id": "scummvm-0225-route-0010",
+      "allocated_type": "CoroContextTag",
+      "source_path": "engines/tinsel/sched.cpp",
+      "source_line": 252,
+      "path_evidence": "results/scummvm/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Same invariant as route-0009: GlobalProcessEvent (sched.cpp:~230) is entered with a fresh null CORO_SUBCTX or its own scheduler-saved context; context-less wrappers only forward coroParam while this routine owns the live context, and the interpreter ends any pass where a library context stays live (pcode.cpp:832). Its tag can never be live when opcode PLAY executes, so it can never be cast at tinlib.cpp:1547.",
+      "evidence": [
+        {
+          "claim": "CORO_END_CONTEXT defines the sink cast as *x = (CoroContextTag *)coroParam, so tinlib.cpp:1547 only casts whatever coroParam reference holds when Play() is entered.",
+          "kind": "source",
+          "line": 141,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.h"
+        },
+        {
+          "claim": "CORO_INVOKE_ARGS resets coroParam->_subctx to 0 before every sub-coroutine invocation, so any callee reached via CORO_SUBCTX first sees a null context.",
+          "kind": "source",
+          "line": 219,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.h"
+        },
+        {
+          "claim": "The interpreter forwards coroParam to CallLibraryRoutine and returns the interpretation pass whenever coroParam is non-null after the call, so a live library-routine context never survives into a later opcode.",
+          "kind": "source",
+          "line": 832,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/tinsel/pcode.cpp"
+        },
+        {
+          "claim": "pcode.cpp documents that Interpret is a re-entrant proxy for underlying coroutines and that a non-null coroParam after OP_LIBCALL means the pass must return.",
+          "kind": "source",
+          "line": 819,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/tinsel/pcode.cpp"
+        }
+      ]
+    },
+    {
+      "id": "scummvm-0225-route-0011",
+      "allocated_type": "CoroContextTag",
+      "source_path": "engines/tinsel/tinlib.cpp",
+      "source_line": 386,
+      "path_evidence": "results/scummvm/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Same proxy invariant as route-0001: this routine's CoroContextTag is either returned to it by the scheduler on resume (the context it allocated itself), or allocated fresh after CORO_SUBCTX was reset to 0 (coroutines.h:219). The interpreter proxy ends any pass in which a library-routine context remains live (pcode.cpp:832), and re-executes the same OP_LIBCALL opcode on resume, so no foreign context is live when Play()'s opcode executes. This route's allocation can never be cast at tinlib.cpp:1547.",
+      "evidence": [
+        {
+          "claim": "CORO_END_CONTEXT defines the sink cast as *x = (CoroContextTag *)coroParam, so tinlib.cpp:1547 only casts whatever coroParam reference holds when Play() is entered.",
+          "kind": "source",
+          "line": 141,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.h"
+        },
+        {
+          "claim": "CORO_INVOKE_ARGS resets coroParam->_subctx to 0 before every sub-coroutine invocation, so any callee reached via CORO_SUBCTX first sees a null context.",
+          "kind": "source",
+          "line": 219,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.h"
+        },
+        {
+          "claim": "The interpreter forwards coroParam to CallLibraryRoutine and returns the interpretation pass whenever coroParam is non-null after the call, so a live library-routine context never survives into a later opcode.",
+          "kind": "source",
+          "line": 832,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/tinsel/pcode.cpp"
+        },
+        {
+          "claim": "pcode.cpp documents that Interpret is a re-entrant proxy for underlying coroutines and that a non-null coroParam after OP_LIBCALL means the pass must return.",
+          "kind": "source",
+          "line": 819,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/tinsel/pcode.cpp"
+        }
+      ]
+    },
+    {
+      "id": "scummvm-0225-route-0012",
+      "allocated_type": "CoroContextTag",
+      "source_path": "engines/tinsel/tinlib.cpp",
+      "source_line": 499,
+      "path_evidence": "results/scummvm/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "FinishWaiting is the one routine that legitimately receives a foreign CoroContextTag (the interpreter's resume-state branches at tinlib.cpp:5453/5484/5510/5886 etc.). But when invoked that way it never allocates (coroParam is the live foreign context), and when it does allocate (called with null CORO_SUBCTX) it consumes its own context within its opcode: if it sleeps, pcode.cpp:832 ends the pass and the same opcode re-enters it on resume until it finishes and CoroContextHolder deletes the context. FinishWaiting never forwards coroParam to Play. Hence this route's allocation can never be cast at tinlib.cpp:1547.",
+      "evidence": [
+        {
+          "claim": "CORO_END_CONTEXT defines the sink cast as *x = (CoroContextTag *)coroParam, so tinlib.cpp:1547 only casts whatever coroParam reference holds when Play() is entered.",
+          "kind": "source",
+          "line": 141,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.h"
+        },
+        {
+          "claim": "CORO_INVOKE_ARGS resets coroParam->_subctx to 0 before every sub-coroutine invocation, so any callee reached via CORO_SUBCTX first sees a null context.",
+          "kind": "source",
+          "line": 219,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.h"
+        },
+        {
+          "claim": "The interpreter forwards coroParam to CallLibraryRoutine and returns the interpretation pass whenever coroParam is non-null after the call, so a live library-routine context never survives into a later opcode.",
+          "kind": "source",
+          "line": 832,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/tinsel/pcode.cpp"
+        },
+        {
+          "claim": "pcode.cpp documents that Interpret is a re-entrant proxy for underlying coroutines and that a non-null coroParam after OP_LIBCALL means the pass must return.",
+          "kind": "source",
+          "line": 819,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/tinsel/pcode.cpp"
+        },
+        {
+          "claim": "The only cross-routine context reuse in the tinsel opcode handlers passes a live foreign context to FinishWaiting (e.g. tinlib.cpp:5453, 5484, 5510, 5886), and FinishWaiting consumes that context to completion within the same OP_LIBCALL opcode before interpretation proceeds to any later opcode.",
+          "kind": "source",
+          "line": 501,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/tinsel/tinlib.cpp"
+        }
+      ]
+    },
+    {
+      "id": "scummvm-0225-route-0013",
+      "allocated_type": "CoroContextTag",
+      "source_path": "engines/tinsel/tinlib.cpp",
+      "source_line": 684,
+      "path_evidence": "results/scummvm/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Same proxy invariant as route-0001: this routine's CoroContextTag is either returned to it by the scheduler on resume (the context it allocated itself), or allocated fresh after CORO_SUBCTX was reset to 0 (coroutines.h:219). The interpreter proxy ends any pass in which a library-routine context remains live (pcode.cpp:832), and re-executes the same OP_LIBCALL opcode on resume, so no foreign context is live when Play()'s opcode executes. This route's allocation can never be cast at tinlib.cpp:1547.",
+      "evidence": [
+        {
+          "claim": "CORO_END_CONTEXT defines the sink cast as *x = (CoroContextTag *)coroParam, so tinlib.cpp:1547 only casts whatever coroParam reference holds when Play() is entered.",
+          "kind": "source",
+          "line": 141,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.h"
+        },
+        {
+          "claim": "CORO_INVOKE_ARGS resets coroParam->_subctx to 0 before every sub-coroutine invocation, so any callee reached via CORO_SUBCTX first sees a null context.",
+          "kind": "source",
+          "line": 219,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.h"
+        },
+        {
+          "claim": "The interpreter forwards coroParam to CallLibraryRoutine and returns the interpretation pass whenever coroParam is non-null after the call, so a live library-routine context never survives into a later opcode.",
+          "kind": "source",
+          "line": 832,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/tinsel/pcode.cpp"
+        },
+        {
+          "claim": "pcode.cpp documents that Interpret is a re-entrant proxy for underlying coroutines and that a non-null coroParam after OP_LIBCALL means the pass must return.",
+          "kind": "source",
+          "line": 819,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/tinsel/pcode.cpp"
+        }
+      ]
+    },
+    {
+      "id": "scummvm-0225-route-0014",
+      "allocated_type": "CoroContextTag",
+      "source_path": "engines/tinsel/tinlib.cpp",
+      "source_line": 834,
+      "path_evidence": "results/scummvm/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Same proxy invariant as route-0001: this routine's CoroContextTag is either returned to it by the scheduler on resume (the context it allocated itself), or allocated fresh after CORO_SUBCTX was reset to 0 (coroutines.h:219). The interpreter proxy ends any pass in which a library-routine context remains live (pcode.cpp:832), and re-executes the same OP_LIBCALL opcode on resume, so no foreign context is live when Play()'s opcode executes. This route's allocation can never be cast at tinlib.cpp:1547.",
+      "evidence": [
+        {
+          "claim": "CORO_END_CONTEXT defines the sink cast as *x = (CoroContextTag *)coroParam, so tinlib.cpp:1547 only casts whatever coroParam reference holds when Play() is entered.",
+          "kind": "source",
+          "line": 141,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.h"
+        },
+        {
+          "claim": "CORO_INVOKE_ARGS resets coroParam->_subctx to 0 before every sub-coroutine invocation, so any callee reached via CORO_SUBCTX first sees a null context.",
+          "kind": "source",
+          "line": 219,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.h"
+        },
+        {
+          "claim": "The interpreter forwards coroParam to CallLibraryRoutine and returns the interpretation pass whenever coroParam is non-null after the call, so a live library-routine context never survives into a later opcode.",
+          "kind": "source",
+          "line": 832,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/tinsel/pcode.cpp"
+        },
+        {
+          "claim": "pcode.cpp documents that Interpret is a re-entrant proxy for underlying coroutines and that a non-null coroParam after OP_LIBCALL means the pass must return.",
+          "kind": "source",
+          "line": 819,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/tinsel/pcode.cpp"
+        }
+      ]
+    },
+    {
+      "id": "scummvm-0225-route-0015",
+      "allocated_type": "CoroContextTag",
+      "source_path": "engines/tinsel/tinlib.cpp",
+      "source_line": 1184,
+      "path_evidence": "results/scummvm/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Same proxy invariant as route-0001: this routine's CoroContextTag is either returned to it by the scheduler on resume (the context it allocated itself), or allocated fresh after CORO_SUBCTX was reset to 0 (coroutines.h:219). The interpreter proxy ends any pass in which a library-routine context remains live (pcode.cpp:832), and re-executes the same OP_LIBCALL opcode on resume, so no foreign context is live when Play()'s opcode executes. This route's allocation can never be cast at tinlib.cpp:1547.",
+      "evidence": [
+        {
+          "claim": "CORO_END_CONTEXT defines the sink cast as *x = (CoroContextTag *)coroParam, so tinlib.cpp:1547 only casts whatever coroParam reference holds when Play() is entered.",
+          "kind": "source",
+          "line": 141,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.h"
+        },
+        {
+          "claim": "CORO_INVOKE_ARGS resets coroParam->_subctx to 0 before every sub-coroutine invocation, so any callee reached via CORO_SUBCTX first sees a null context.",
+          "kind": "source",
+          "line": 219,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.h"
+        },
+        {
+          "claim": "The interpreter forwards coroParam to CallLibraryRoutine and returns the interpretation pass whenever coroParam is non-null after the call, so a live library-routine context never survives into a later opcode.",
+          "kind": "source",
+          "line": 832,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/tinsel/pcode.cpp"
+        },
+        {
+          "claim": "pcode.cpp documents that Interpret is a re-entrant proxy for underlying coroutines and that a non-null coroParam after OP_LIBCALL means the pass must return.",
+          "kind": "source",
+          "line": 819,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/tinsel/pcode.cpp"
+        }
+      ]
+    },
+    {
+      "id": "scummvm-0225-route-0016",
+      "allocated_type": "CoroContextTag",
+      "source_path": "engines/tinsel/tinlib.cpp",
+      "source_line": 1462,
+      "path_evidence": "results/scummvm/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Same proxy invariant as route-0001: this routine's CoroContextTag is either returned to it by the scheduler on resume (the context it allocated itself), or allocated fresh after CORO_SUBCTX was reset to 0 (coroutines.h:219). The interpreter proxy ends any pass in which a library-routine context remains live (pcode.cpp:832), and re-executes the same OP_LIBCALL opcode on resume, so no foreign context is live when Play()'s opcode executes. This route's allocation can never be cast at tinlib.cpp:1547.",
+      "evidence": [
+        {
+          "claim": "CORO_END_CONTEXT defines the sink cast as *x = (CoroContextTag *)coroParam, so tinlib.cpp:1547 only casts whatever coroParam reference holds when Play() is entered.",
+          "kind": "source",
+          "line": 141,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.h"
+        },
+        {
+          "claim": "CORO_INVOKE_ARGS resets coroParam->_subctx to 0 before every sub-coroutine invocation, so any callee reached via CORO_SUBCTX first sees a null context.",
+          "kind": "source",
+          "line": 219,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.h"
+        },
+        {
+          "claim": "The interpreter forwards coroParam to CallLibraryRoutine and returns the interpretation pass whenever coroParam is non-null after the call, so a live library-routine context never survives into a later opcode.",
+          "kind": "source",
+          "line": 832,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/tinsel/pcode.cpp"
+        },
+        {
+          "claim": "pcode.cpp documents that Interpret is a re-entrant proxy for underlying coroutines and that a non-null coroParam after OP_LIBCALL means the pass must return.",
+          "kind": "source",
+          "line": 819,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/tinsel/pcode.cpp"
+        }
+      ]
+    },
+    {
+      "id": "scummvm-0225-route-0017",
+      "allocated_type": "CoroContextTag",
+      "source_path": "engines/tinsel/tinlib.cpp",
+      "source_line": 1591,
+      "path_evidence": "results/scummvm/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "This is the sibling Play() overload. Its only call sites are the opcode dispatcher and context-less forwarders inside the interpreter proxy chain, so it too is entered with coroParam null (fresh CORO_SUBCTX, coroutines.h:219) or with the context it allocated itself on resume; a pass in which its context stays live ends immediately (pcode.cpp:832) and is re-entered at the same opcode. This route's allocation can never be cast at tinlib.cpp:1547 (the first Play overload's cast).",
+      "evidence": [
+        {
+          "claim": "CORO_END_CONTEXT defines the sink cast as *x = (CoroContextTag *)coroParam, so tinlib.cpp:1547 only casts whatever coroParam reference holds when Play() is entered.",
+          "kind": "source",
+          "line": 141,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.h"
+        },
+        {
+          "claim": "CORO_INVOKE_ARGS resets coroParam->_subctx to 0 before every sub-coroutine invocation, so any callee reached via CORO_SUBCTX first sees a null context.",
+          "kind": "source",
+          "line": 219,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.h"
+        },
+        {
+          "claim": "The interpreter forwards coroParam to CallLibraryRoutine and returns the interpretation pass whenever coroParam is non-null after the call, so a live library-routine context never survives into a later opcode.",
+          "kind": "source",
+          "line": 832,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/tinsel/pcode.cpp"
+        },
+        {
+          "claim": "pcode.cpp documents that Interpret is a re-entrant proxy for underlying coroutines and that a non-null coroParam after OP_LIBCALL means the pass must return.",
+          "kind": "source",
+          "line": 819,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/tinsel/pcode.cpp"
+        },
+        {
+          "claim": "The second Play() overload (tinlib.cpp:1585) is invoked only from opcode dispatch (tinlib.cpp:6097-6118) and the context-less forwarders SPlay (tinlib.cpp:2914) and TopPlay (tinlib.cpp:3729,3732), which pass coroParam through without allocating one.",
+          "kind": "source",
+          "line": 2914,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/tinsel/tinlib.cpp"
+        }
+      ]
+    },
+    {
+      "id": "scummvm-0225-route-0018",
+      "allocated_type": "CoroContextTag",
+      "source_path": "engines/tinsel/tinlib.cpp",
+      "source_line": 1658,
+      "path_evidence": "results/scummvm/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Same proxy invariant as route-0001: this routine's CoroContextTag is either returned to it by the scheduler on resume (the context it allocated itself), or allocated fresh after CORO_SUBCTX was reset to 0 (coroutines.h:219). The interpreter proxy ends any pass in which a library-routine context remains live (pcode.cpp:832), and re-executes the same OP_LIBCALL opcode on resume, so no foreign context is live when Play()'s opcode executes. This route's allocation can never be cast at tinlib.cpp:1547.",
+      "evidence": [
+        {
+          "claim": "CORO_END_CONTEXT defines the sink cast as *x = (CoroContextTag *)coroParam, so tinlib.cpp:1547 only casts whatever coroParam reference holds when Play() is entered.",
+          "kind": "source",
+          "line": 141,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.h"
+        },
+        {
+          "claim": "CORO_INVOKE_ARGS resets coroParam->_subctx to 0 before every sub-coroutine invocation, so any callee reached via CORO_SUBCTX first sees a null context.",
+          "kind": "source",
+          "line": 219,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.h"
+        },
+        {
+          "claim": "The interpreter forwards coroParam to CallLibraryRoutine and returns the interpretation pass whenever coroParam is non-null after the call, so a live library-routine context never survives into a later opcode.",
+          "kind": "source",
+          "line": 832,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/tinsel/pcode.cpp"
+        },
+        {
+          "claim": "pcode.cpp documents that Interpret is a re-entrant proxy for underlying coroutines and that a non-null coroParam after OP_LIBCALL means the pass must return.",
+          "kind": "source",
+          "line": 819,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/tinsel/pcode.cpp"
+        }
+      ]
+    },
+    {
+      "id": "scummvm-0225-route-0019",
+      "allocated_type": "CoroContextTag",
+      "source_path": "engines/tinsel/tinlib.cpp",
+      "source_line": 1688,
+      "path_evidence": "results/scummvm/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Same proxy invariant as route-0001: this routine's CoroContextTag is either returned to it by the scheduler on resume (the context it allocated itself), or allocated fresh after CORO_SUBCTX was reset to 0 (coroutines.h:219). The interpreter proxy ends any pass in which a library-routine context remains live (pcode.cpp:832), and re-executes the same OP_LIBCALL opcode on resume, so no foreign context is live when Play()'s opcode executes. This route's allocation can never be cast at tinlib.cpp:1547.",
+      "evidence": [
+        {
+          "claim": "CORO_END_CONTEXT defines the sink cast as *x = (CoroContextTag *)coroParam, so tinlib.cpp:1547 only casts whatever coroParam reference holds when Play() is entered.",
+          "kind": "source",
+          "line": 141,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.h"
+        },
+        {
+          "claim": "CORO_INVOKE_ARGS resets coroParam->_subctx to 0 before every sub-coroutine invocation, so any callee reached via CORO_SUBCTX first sees a null context.",
+          "kind": "source",
+          "line": 219,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.h"
+        },
+        {
+          "claim": "The interpreter forwards coroParam to CallLibraryRoutine and returns the interpretation pass whenever coroParam is non-null after the call, so a live library-routine context never survives into a later opcode.",
+          "kind": "source",
+          "line": 832,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/tinsel/pcode.cpp"
+        },
+        {
+          "claim": "pcode.cpp documents that Interpret is a re-entrant proxy for underlying coroutines and that a non-null coroParam after OP_LIBCALL means the pass must return.",
+          "kind": "source",
+          "line": 819,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/tinsel/pcode.cpp"
+        }
+      ]
+    },
+    {
+      "id": "scummvm-0225-route-0020",
+      "allocated_type": "CoroContextTag",
+      "source_path": "engines/tinsel/tinlib.cpp",
+      "source_line": 1719,
+      "path_evidence": "results/scummvm/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Same proxy invariant as route-0001: this routine's CoroContextTag is either returned to it by the scheduler on resume (the context it allocated itself), or allocated fresh after CORO_SUBCTX was reset to 0 (coroutines.h:219). The interpreter proxy ends any pass in which a library-routine context remains live (pcode.cpp:832), and re-executes the same OP_LIBCALL opcode on resume, so no foreign context is live when Play()'s opcode executes. This route's allocation can never be cast at tinlib.cpp:1547.",
+      "evidence": [
+        {
+          "claim": "CORO_END_CONTEXT defines the sink cast as *x = (CoroContextTag *)coroParam, so tinlib.cpp:1547 only casts whatever coroParam reference holds when Play() is entered.",
+          "kind": "source",
+          "line": 141,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.h"
+        },
+        {
+          "claim": "CORO_INVOKE_ARGS resets coroParam->_subctx to 0 before every sub-coroutine invocation, so any callee reached via CORO_SUBCTX first sees a null context.",
+          "kind": "source",
+          "line": 219,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.h"
+        },
+        {
+          "claim": "The interpreter forwards coroParam to CallLibraryRoutine and returns the interpretation pass whenever coroParam is non-null after the call, so a live library-routine context never survives into a later opcode.",
+          "kind": "source",
+          "line": 832,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/tinsel/pcode.cpp"
+        },
+        {
+          "claim": "pcode.cpp documents that Interpret is a re-entrant proxy for underlying coroutines and that a non-null coroParam after OP_LIBCALL means the pass must return.",
+          "kind": "source",
+          "line": 819,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/tinsel/pcode.cpp"
+        }
+      ]
+    },
+    {
+      "id": "scummvm-0225-route-0021",
+      "allocated_type": "CoroContextTag",
+      "source_path": "engines/tinsel/tinlib.cpp",
+      "source_line": 1764,
+      "path_evidence": "results/scummvm/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Same proxy invariant as route-0001: this routine's CoroContextTag is either returned to it by the scheduler on resume (the context it allocated itself), or allocated fresh after CORO_SUBCTX was reset to 0 (coroutines.h:219). The interpreter proxy ends any pass in which a library-routine context remains live (pcode.cpp:832), and re-executes the same OP_LIBCALL opcode on resume, so no foreign context is live when Play()'s opcode executes. This route's allocation can never be cast at tinlib.cpp:1547.",
+      "evidence": [
+        {
+          "claim": "CORO_END_CONTEXT defines the sink cast as *x = (CoroContextTag *)coroParam, so tinlib.cpp:1547 only casts whatever coroParam reference holds when Play() is entered.",
+          "kind": "source",
+          "line": 141,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.h"
+        },
+        {
+          "claim": "CORO_INVOKE_ARGS resets coroParam->_subctx to 0 before every sub-coroutine invocation, so any callee reached via CORO_SUBCTX first sees a null context.",
+          "kind": "source",
+          "line": 219,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.h"
+        },
+        {
+          "claim": "The interpreter forwards coroParam to CallLibraryRoutine and returns the interpretation pass whenever coroParam is non-null after the call, so a live library-routine context never survives into a later opcode.",
+          "kind": "source",
+          "line": 832,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/tinsel/pcode.cpp"
+        },
+        {
+          "claim": "pcode.cpp documents that Interpret is a re-entrant proxy for underlying coroutines and that a non-null coroParam after OP_LIBCALL means the pass must return.",
+          "kind": "source",
+          "line": 819,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/tinsel/pcode.cpp"
+        }
+      ]
+    },
+    {
+      "id": "scummvm-0225-route-0022",
+      "allocated_type": "CoroContextTag",
+      "source_path": "engines/tinsel/tinlib.cpp",
+      "source_line": 1807,
+      "path_evidence": "results/scummvm/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Same proxy invariant as route-0001: this routine's CoroContextTag is either returned to it by the scheduler on resume (the context it allocated itself), or allocated fresh after CORO_SUBCTX was reset to 0 (coroutines.h:219). The interpreter proxy ends any pass in which a library-routine context remains live (pcode.cpp:832), and re-executes the same OP_LIBCALL opcode on resume, so no foreign context is live when Play()'s opcode executes. This route's allocation can never be cast at tinlib.cpp:1547.",
+      "evidence": [
+        {
+          "claim": "CORO_END_CONTEXT defines the sink cast as *x = (CoroContextTag *)coroParam, so tinlib.cpp:1547 only casts whatever coroParam reference holds when Play() is entered.",
+          "kind": "source",
+          "line": 141,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.h"
+        },
+        {
+          "claim": "CORO_INVOKE_ARGS resets coroParam->_subctx to 0 before every sub-coroutine invocation, so any callee reached via CORO_SUBCTX first sees a null context.",
+          "kind": "source",
+          "line": 219,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.h"
+        },
+        {
+          "claim": "The interpreter forwards coroParam to CallLibraryRoutine and returns the interpretation pass whenever coroParam is non-null after the call, so a live library-routine context never survives into a later opcode.",
+          "kind": "source",
+          "line": 832,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/tinsel/pcode.cpp"
+        },
+        {
+          "claim": "pcode.cpp documents that Interpret is a re-entrant proxy for underlying coroutines and that a non-null coroParam after OP_LIBCALL means the pass must return.",
+          "kind": "source",
+          "line": 819,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/tinsel/pcode.cpp"
+        }
+      ]
+    },
+    {
+      "id": "scummvm-0225-route-0023",
+      "allocated_type": "CoroContextTag",
+      "source_path": "engines/tinsel/tinlib.cpp",
+      "source_line": 1968,
+      "path_evidence": "results/scummvm/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Same proxy invariant as route-0001: this routine's CoroContextTag is either returned to it by the scheduler on resume (the context it allocated itself), or allocated fresh after CORO_SUBCTX was reset to 0 (coroutines.h:219). The interpreter proxy ends any pass in which a library-routine context remains live (pcode.cpp:832), and re-executes the same OP_LIBCALL opcode on resume, so no foreign context is live when Play()'s opcode executes. This route's allocation can never be cast at tinlib.cpp:1547.",
+      "evidence": [
+        {
+          "claim": "CORO_END_CONTEXT defines the sink cast as *x = (CoroContextTag *)coroParam, so tinlib.cpp:1547 only casts whatever coroParam reference holds when Play() is entered.",
+          "kind": "source",
+          "line": 141,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.h"
+        },
+        {
+          "claim": "CORO_INVOKE_ARGS resets coroParam->_subctx to 0 before every sub-coroutine invocation, so any callee reached via CORO_SUBCTX first sees a null context.",
+          "kind": "source",
+          "line": 219,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.h"
+        },
+        {
+          "claim": "The interpreter forwards coroParam to CallLibraryRoutine and returns the interpretation pass whenever coroParam is non-null after the call, so a live library-routine context never survives into a later opcode.",
+          "kind": "source",
+          "line": 832,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/tinsel/pcode.cpp"
+        },
+        {
+          "claim": "pcode.cpp documents that Interpret is a re-entrant proxy for underlying coroutines and that a non-null coroParam after OP_LIBCALL means the pass must return.",
+          "kind": "source",
+          "line": 819,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/tinsel/pcode.cpp"
+        }
+      ]
+    },
+    {
+      "id": "scummvm-0225-route-0024",
+      "allocated_type": "CoroContextTag",
+      "source_path": "engines/tinsel/tinlib.cpp",
+      "source_line": 2123,
+      "path_evidence": "results/scummvm/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Same proxy invariant as route-0001: this routine's CoroContextTag is either returned to it by the scheduler on resume (the context it allocated itself), or allocated fresh after CORO_SUBCTX was reset to 0 (coroutines.h:219). The interpreter proxy ends any pass in which a library-routine context remains live (pcode.cpp:832), and re-executes the same OP_LIBCALL opcode on resume, so no foreign context is live when Play()'s opcode executes. This route's allocation can never be cast at tinlib.cpp:1547.",
+      "evidence": [
+        {
+          "claim": "CORO_END_CONTEXT defines the sink cast as *x = (CoroContextTag *)coroParam, so tinlib.cpp:1547 only casts whatever coroParam reference holds when Play() is entered.",
+          "kind": "source",
+          "line": 141,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.h"
+        },
+        {
+          "claim": "CORO_INVOKE_ARGS resets coroParam->_subctx to 0 before every sub-coroutine invocation, so any callee reached via CORO_SUBCTX first sees a null context.",
+          "kind": "source",
+          "line": 219,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.h"
+        },
+        {
+          "claim": "The interpreter forwards coroParam to CallLibraryRoutine and returns the interpretation pass whenever coroParam is non-null after the call, so a live library-routine context never survives into a later opcode.",
+          "kind": "source",
+          "line": 832,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/tinsel/pcode.cpp"
+        },
+        {
+          "claim": "pcode.cpp documents that Interpret is a re-entrant proxy for underlying coroutines and that a non-null coroParam after OP_LIBCALL means the pass must return.",
+          "kind": "source",
+          "line": 819,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/tinsel/pcode.cpp"
+        }
+      ]
+    },
+    {
+      "id": "scummvm-0225-route-0025",
+      "allocated_type": "CoroContextTag",
+      "source_path": "engines/tinsel/tinlib.cpp",
+      "source_line": 2519,
+      "path_evidence": "results/scummvm/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Same proxy invariant as route-0001: this routine's CoroContextTag is either returned to it by the scheduler on resume (the context it allocated itself), or allocated fresh after CORO_SUBCTX was reset to 0 (coroutines.h:219). The interpreter proxy ends any pass in which a library-routine context remains live (pcode.cpp:832), and re-executes the same OP_LIBCALL opcode on resume, so no foreign context is live when Play()'s opcode executes. This route's allocation can never be cast at tinlib.cpp:1547.",
+      "evidence": [
+        {
+          "claim": "CORO_END_CONTEXT defines the sink cast as *x = (CoroContextTag *)coroParam, so tinlib.cpp:1547 only casts whatever coroParam reference holds when Play() is entered.",
+          "kind": "source",
+          "line": 141,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.h"
+        },
+        {
+          "claim": "CORO_INVOKE_ARGS resets coroParam->_subctx to 0 before every sub-coroutine invocation, so any callee reached via CORO_SUBCTX first sees a null context.",
+          "kind": "source",
+          "line": 219,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.h"
+        },
+        {
+          "claim": "The interpreter forwards coroParam to CallLibraryRoutine and returns the interpretation pass whenever coroParam is non-null after the call, so a live library-routine context never survives into a later opcode.",
+          "kind": "source",
+          "line": 832,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/tinsel/pcode.cpp"
+        },
+        {
+          "claim": "pcode.cpp documents that Interpret is a re-entrant proxy for underlying coroutines and that a non-null coroParam after OP_LIBCALL means the pass must return.",
+          "kind": "source",
+          "line": 819,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/tinsel/pcode.cpp"
+        }
+      ]
+    },
+    {
+      "id": "scummvm-0225-route-0026",
+      "allocated_type": "CoroContextTag",
+      "source_path": "engines/tinsel/tinlib.cpp",
+      "source_line": 2572,
+      "path_evidence": "results/scummvm/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Same proxy invariant as route-0001: this routine's CoroContextTag is either returned to it by the scheduler on resume (the context it allocated itself), or allocated fresh after CORO_SUBCTX was reset to 0 (coroutines.h:219). The interpreter proxy ends any pass in which a library-routine context remains live (pcode.cpp:832), and re-executes the same OP_LIBCALL opcode on resume, so no foreign context is live when Play()'s opcode executes. This route's allocation can never be cast at tinlib.cpp:1547.",
+      "evidence": [
+        {
+          "claim": "CORO_END_CONTEXT defines the sink cast as *x = (CoroContextTag *)coroParam, so tinlib.cpp:1547 only casts whatever coroParam reference holds when Play() is entered.",
+          "kind": "source",
+          "line": 141,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.h"
+        },
+        {
+          "claim": "CORO_INVOKE_ARGS resets coroParam->_subctx to 0 before every sub-coroutine invocation, so any callee reached via CORO_SUBCTX first sees a null context.",
+          "kind": "source",
+          "line": 219,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.h"
+        },
+        {
+          "claim": "The interpreter forwards coroParam to CallLibraryRoutine and returns the interpretation pass whenever coroParam is non-null after the call, so a live library-routine context never survives into a later opcode.",
+          "kind": "source",
+          "line": 832,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/tinsel/pcode.cpp"
+        },
+        {
+          "claim": "pcode.cpp documents that Interpret is a re-entrant proxy for underlying coroutines and that a non-null coroParam after OP_LIBCALL means the pass must return.",
+          "kind": "source",
+          "line": 819,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/tinsel/pcode.cpp"
+        }
+      ]
+    },
+    {
+      "id": "scummvm-0225-route-0027",
+      "allocated_type": "CoroContextTag",
+      "source_path": "engines/tinsel/tinlib.cpp",
+      "source_line": 2613,
+      "path_evidence": "results/scummvm/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Same proxy invariant as route-0001: this routine's CoroContextTag is either returned to it by the scheduler on resume (the context it allocated itself), or allocated fresh after CORO_SUBCTX was reset to 0 (coroutines.h:219). The interpreter proxy ends any pass in which a library-routine context remains live (pcode.cpp:832), and re-executes the same OP_LIBCALL opcode on resume, so no foreign context is live when Play()'s opcode executes. This route's allocation can never be cast at tinlib.cpp:1547.",
+      "evidence": [
+        {
+          "claim": "CORO_END_CONTEXT defines the sink cast as *x = (CoroContextTag *)coroParam, so tinlib.cpp:1547 only casts whatever coroParam reference holds when Play() is entered.",
+          "kind": "source",
+          "line": 141,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.h"
+        },
+        {
+          "claim": "CORO_INVOKE_ARGS resets coroParam->_subctx to 0 before every sub-coroutine invocation, so any callee reached via CORO_SUBCTX first sees a null context.",
+          "kind": "source",
+          "line": 219,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.h"
+        },
+        {
+          "claim": "The interpreter forwards coroParam to CallLibraryRoutine and returns the interpretation pass whenever coroParam is non-null after the call, so a live library-routine context never survives into a later opcode.",
+          "kind": "source",
+          "line": 832,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/tinsel/pcode.cpp"
+        },
+        {
+          "claim": "pcode.cpp documents that Interpret is a re-entrant proxy for underlying coroutines and that a non-null coroParam after OP_LIBCALL means the pass must return.",
+          "kind": "source",
+          "line": 819,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/tinsel/pcode.cpp"
+        }
+      ]
+    },
+    {
+      "id": "scummvm-0225-route-0028",
+      "allocated_type": "CoroContextTag",
+      "source_path": "engines/tinsel/tinlib.cpp",
+      "source_line": 2926,
+      "path_evidence": "results/scummvm/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Same proxy invariant as route-0001: this routine's CoroContextTag is either returned to it by the scheduler on resume (the context it allocated itself), or allocated fresh after CORO_SUBCTX was reset to 0 (coroutines.h:219). The interpreter proxy ends any pass in which a library-routine context remains live (pcode.cpp:832), and re-executes the same OP_LIBCALL opcode on resume, so no foreign context is live when Play()'s opcode executes. This route's allocation can never be cast at tinlib.cpp:1547.",
+      "evidence": [
+        {
+          "claim": "CORO_END_CONTEXT defines the sink cast as *x = (CoroContextTag *)coroParam, so tinlib.cpp:1547 only casts whatever coroParam reference holds when Play() is entered.",
+          "kind": "source",
+          "line": 141,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.h"
+        },
+        {
+          "claim": "CORO_INVOKE_ARGS resets coroParam->_subctx to 0 before every sub-coroutine invocation, so any callee reached via CORO_SUBCTX first sees a null context.",
+          "kind": "source",
+          "line": 219,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.h"
+        },
+        {
+          "claim": "The interpreter forwards coroParam to CallLibraryRoutine and returns the interpretation pass whenever coroParam is non-null after the call, so a live library-routine context never survives into a later opcode.",
+          "kind": "source",
+          "line": 832,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/tinsel/pcode.cpp"
+        },
+        {
+          "claim": "pcode.cpp documents that Interpret is a re-entrant proxy for underlying coroutines and that a non-null coroParam after OP_LIBCALL means the pass must return.",
+          "kind": "source",
+          "line": 819,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/tinsel/pcode.cpp"
+        }
+      ]
+    },
+    {
+      "id": "scummvm-0225-route-0029",
+      "allocated_type": "CoroContextTag",
+      "source_path": "engines/tinsel/tinlib.cpp",
+      "source_line": 3138,
+      "path_evidence": "results/scummvm/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Same proxy invariant as route-0001: this routine's CoroContextTag is either returned to it by the scheduler on resume (the context it allocated itself), or allocated fresh after CORO_SUBCTX was reset to 0 (coroutines.h:219). The interpreter proxy ends any pass in which a library-routine context remains live (pcode.cpp:832), and re-executes the same OP_LIBCALL opcode on resume, so no foreign context is live when Play()'s opcode executes. This route's allocation can never be cast at tinlib.cpp:1547.",
+      "evidence": [
+        {
+          "claim": "CORO_END_CONTEXT defines the sink cast as *x = (CoroContextTag *)coroParam, so tinlib.cpp:1547 only casts whatever coroParam reference holds when Play() is entered.",
+          "kind": "source",
+          "line": 141,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.h"
+        },
+        {
+          "claim": "CORO_INVOKE_ARGS resets coroParam->_subctx to 0 before every sub-coroutine invocation, so any callee reached via CORO_SUBCTX first sees a null context.",
+          "kind": "source",
+          "line": 219,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.h"
+        },
+        {
+          "claim": "The interpreter forwards coroParam to CallLibraryRoutine and returns the interpretation pass whenever coroParam is non-null after the call, so a live library-routine context never survives into a later opcode.",
+          "kind": "source",
+          "line": 832,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/tinsel/pcode.cpp"
+        },
+        {
+          "claim": "pcode.cpp documents that Interpret is a re-entrant proxy for underlying coroutines and that a non-null coroParam after OP_LIBCALL means the pass must return.",
+          "kind": "source",
+          "line": 819,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/tinsel/pcode.cpp"
+        }
+      ]
+    },
+    {
+      "id": "scummvm-0225-route-0030",
+      "allocated_type": "CoroContextTag",
+      "source_path": "engines/tinsel/tinlib.cpp",
+      "source_line": 3281,
+      "path_evidence": "results/scummvm/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Same proxy invariant as route-0001: this routine's CoroContextTag is either returned to it by the scheduler on resume (the context it allocated itself), or allocated fresh after CORO_SUBCTX was reset to 0 (coroutines.h:219). The interpreter proxy ends any pass in which a library-routine context remains live (pcode.cpp:832), and re-executes the same OP_LIBCALL opcode on resume, so no foreign context is live when Play()'s opcode executes. This route's allocation can never be cast at tinlib.cpp:1547.",
+      "evidence": [
+        {
+          "claim": "CORO_END_CONTEXT defines the sink cast as *x = (CoroContextTag *)coroParam, so tinlib.cpp:1547 only casts whatever coroParam reference holds when Play() is entered.",
+          "kind": "source",
+          "line": 141,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.h"
+        },
+        {
+          "claim": "CORO_INVOKE_ARGS resets coroParam->_subctx to 0 before every sub-coroutine invocation, so any callee reached via CORO_SUBCTX first sees a null context.",
+          "kind": "source",
+          "line": 219,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.h"
+        },
+        {
+          "claim": "The interpreter forwards coroParam to CallLibraryRoutine and returns the interpretation pass whenever coroParam is non-null after the call, so a live library-routine context never survives into a later opcode.",
+          "kind": "source",
+          "line": 832,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/tinsel/pcode.cpp"
+        },
+        {
+          "claim": "pcode.cpp documents that Interpret is a re-entrant proxy for underlying coroutines and that a non-null coroParam after OP_LIBCALL means the pass must return.",
+          "kind": "source",
+          "line": 819,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/tinsel/pcode.cpp"
+        }
+      ]
+    },
+    {
+      "id": "scummvm-0225-route-0031",
+      "allocated_type": "CoroContextTag",
+      "source_path": "engines/tinsel/tinlib.cpp",
+      "source_line": 3763,
+      "path_evidence": "results/scummvm/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Same proxy invariant as route-0001: this routine's CoroContextTag is either returned to it by the scheduler on resume (the context it allocated itself), or allocated fresh after CORO_SUBCTX was reset to 0 (coroutines.h:219). The interpreter proxy ends any pass in which a library-routine context remains live (pcode.cpp:832), and re-executes the same OP_LIBCALL opcode on resume, so no foreign context is live when Play()'s opcode executes. This route's allocation can never be cast at tinlib.cpp:1547.",
+      "evidence": [
+        {
+          "claim": "CORO_END_CONTEXT defines the sink cast as *x = (CoroContextTag *)coroParam, so tinlib.cpp:1547 only casts whatever coroParam reference holds when Play() is entered.",
+          "kind": "source",
+          "line": 141,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.h"
+        },
+        {
+          "claim": "CORO_INVOKE_ARGS resets coroParam->_subctx to 0 before every sub-coroutine invocation, so any callee reached via CORO_SUBCTX first sees a null context.",
+          "kind": "source",
+          "line": 219,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.h"
+        },
+        {
+          "claim": "The interpreter forwards coroParam to CallLibraryRoutine and returns the interpretation pass whenever coroParam is non-null after the call, so a live library-routine context never survives into a later opcode.",
+          "kind": "source",
+          "line": 832,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/tinsel/pcode.cpp"
+        },
+        {
+          "claim": "pcode.cpp documents that Interpret is a re-entrant proxy for underlying coroutines and that a non-null coroParam after OP_LIBCALL means the pass must return.",
+          "kind": "source",
+          "line": 819,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/tinsel/pcode.cpp"
+        }
+      ]
+    },
+    {
+      "id": "scummvm-0225-route-0032",
+      "allocated_type": "CoroContextTag",
+      "source_path": "engines/tinsel/tinlib.cpp",
+      "source_line": 3795,
+      "path_evidence": "results/scummvm/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Same proxy invariant as route-0001: this routine's CoroContextTag is either returned to it by the scheduler on resume (the context it allocated itself), or allocated fresh after CORO_SUBCTX was reset to 0 (coroutines.h:219). The interpreter proxy ends any pass in which a library-routine context remains live (pcode.cpp:832), and re-executes the same OP_LIBCALL opcode on resume, so no foreign context is live when Play()'s opcode executes. This route's allocation can never be cast at tinlib.cpp:1547.",
+      "evidence": [
+        {
+          "claim": "CORO_END_CONTEXT defines the sink cast as *x = (CoroContextTag *)coroParam, so tinlib.cpp:1547 only casts whatever coroParam reference holds when Play() is entered.",
+          "kind": "source",
+          "line": 141,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.h"
+        },
+        {
+          "claim": "CORO_INVOKE_ARGS resets coroParam->_subctx to 0 before every sub-coroutine invocation, so any callee reached via CORO_SUBCTX first sees a null context.",
+          "kind": "source",
+          "line": 219,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.h"
+        },
+        {
+          "claim": "The interpreter forwards coroParam to CallLibraryRoutine and returns the interpretation pass whenever coroParam is non-null after the call, so a live library-routine context never survives into a later opcode.",
+          "kind": "source",
+          "line": 832,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/tinsel/pcode.cpp"
+        },
+        {
+          "claim": "pcode.cpp documents that Interpret is a re-entrant proxy for underlying coroutines and that a non-null coroParam after OP_LIBCALL means the pass must return.",
+          "kind": "source",
+          "line": 819,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/tinsel/pcode.cpp"
+        }
+      ]
+    },
+    {
+      "id": "scummvm-0225-route-0033",
+      "allocated_type": "CoroContextTag",
+      "source_path": "engines/tinsel/tinlib.cpp",
+      "source_line": 3817,
+      "path_evidence": "results/scummvm/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Same proxy invariant as route-0001: this routine's CoroContextTag is either returned to it by the scheduler on resume (the context it allocated itself), or allocated fresh after CORO_SUBCTX was reset to 0 (coroutines.h:219). The interpreter proxy ends any pass in which a library-routine context remains live (pcode.cpp:832), and re-executes the same OP_LIBCALL opcode on resume, so no foreign context is live when Play()'s opcode executes. This route's allocation can never be cast at tinlib.cpp:1547.",
+      "evidence": [
+        {
+          "claim": "CORO_END_CONTEXT defines the sink cast as *x = (CoroContextTag *)coroParam, so tinlib.cpp:1547 only casts whatever coroParam reference holds when Play() is entered.",
+          "kind": "source",
+          "line": 141,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.h"
+        },
+        {
+          "claim": "CORO_INVOKE_ARGS resets coroParam->_subctx to 0 before every sub-coroutine invocation, so any callee reached via CORO_SUBCTX first sees a null context.",
+          "kind": "source",
+          "line": 219,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.h"
+        },
+        {
+          "claim": "The interpreter forwards coroParam to CallLibraryRoutine and returns the interpretation pass whenever coroParam is non-null after the call, so a live library-routine context never survives into a later opcode.",
+          "kind": "source",
+          "line": 832,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/tinsel/pcode.cpp"
+        },
+        {
+          "claim": "pcode.cpp documents that Interpret is a re-entrant proxy for underlying coroutines and that a non-null coroParam after OP_LIBCALL means the pass must return.",
+          "kind": "source",
+          "line": 819,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/tinsel/pcode.cpp"
+        }
+      ]
+    },
+    {
+      "id": "scummvm-0225-route-0034",
+      "allocated_type": "CoroContextTag",
+      "source_path": "engines/tinsel/tinlib.cpp",
+      "source_line": 3866,
+      "path_evidence": "results/scummvm/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Same proxy invariant as route-0001: this routine's CoroContextTag is either returned to it by the scheduler on resume (the context it allocated itself), or allocated fresh after CORO_SUBCTX was reset to 0 (coroutines.h:219). The interpreter proxy ends any pass in which a library-routine context remains live (pcode.cpp:832), and re-executes the same OP_LIBCALL opcode on resume, so no foreign context is live when Play()'s opcode executes. This route's allocation can never be cast at tinlib.cpp:1547.",
+      "evidence": [
+        {
+          "claim": "CORO_END_CONTEXT defines the sink cast as *x = (CoroContextTag *)coroParam, so tinlib.cpp:1547 only casts whatever coroParam reference holds when Play() is entered.",
+          "kind": "source",
+          "line": 141,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.h"
+        },
+        {
+          "claim": "CORO_INVOKE_ARGS resets coroParam->_subctx to 0 before every sub-coroutine invocation, so any callee reached via CORO_SUBCTX first sees a null context.",
+          "kind": "source",
+          "line": 219,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.h"
+        },
+        {
+          "claim": "The interpreter forwards coroParam to CallLibraryRoutine and returns the interpretation pass whenever coroParam is non-null after the call, so a live library-routine context never survives into a later opcode.",
+          "kind": "source",
+          "line": 832,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/tinsel/pcode.cpp"
+        },
+        {
+          "claim": "pcode.cpp documents that Interpret is a re-entrant proxy for underlying coroutines and that a non-null coroParam after OP_LIBCALL means the pass must return.",
+          "kind": "source",
+          "line": 819,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/tinsel/pcode.cpp"
+        }
+      ]
+    },
+    {
+      "id": "scummvm-0225-route-0035",
+      "allocated_type": "CoroContextTag",
+      "source_path": "engines/tinsel/tinlib.cpp",
+      "source_line": 3887,
+      "path_evidence": "results/scummvm/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Same proxy invariant as route-0001: this routine's CoroContextTag is either returned to it by the scheduler on resume (the context it allocated itself), or allocated fresh after CORO_SUBCTX was reset to 0 (coroutines.h:219). The interpreter proxy ends any pass in which a library-routine context remains live (pcode.cpp:832), and re-executes the same OP_LIBCALL opcode on resume, so no foreign context is live when Play()'s opcode executes. This route's allocation can never be cast at tinlib.cpp:1547.",
+      "evidence": [
+        {
+          "claim": "CORO_END_CONTEXT defines the sink cast as *x = (CoroContextTag *)coroParam, so tinlib.cpp:1547 only casts whatever coroParam reference holds when Play() is entered.",
+          "kind": "source",
+          "line": 141,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.h"
+        },
+        {
+          "claim": "CORO_INVOKE_ARGS resets coroParam->_subctx to 0 before every sub-coroutine invocation, so any callee reached via CORO_SUBCTX first sees a null context.",
+          "kind": "source",
+          "line": 219,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.h"
+        },
+        {
+          "claim": "The interpreter forwards coroParam to CallLibraryRoutine and returns the interpretation pass whenever coroParam is non-null after the call, so a live library-routine context never survives into a later opcode.",
+          "kind": "source",
+          "line": 832,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/tinsel/pcode.cpp"
+        },
+        {
+          "claim": "pcode.cpp documents that Interpret is a re-entrant proxy for underlying coroutines and that a non-null coroParam after OP_LIBCALL means the pass must return.",
+          "kind": "source",
+          "line": 819,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/tinsel/pcode.cpp"
+        }
+      ]
+    },
+    {
+      "id": "scummvm-0225-route-0036",
+      "allocated_type": "CoroContextTag",
+      "source_path": "engines/tinsel/tinlib.cpp",
+      "source_line": 3922,
+      "path_evidence": "results/scummvm/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Same proxy invariant as route-0001: this routine's CoroContextTag is either returned to it by the scheduler on resume (the context it allocated itself), or allocated fresh after CORO_SUBCTX was reset to 0 (coroutines.h:219). The interpreter proxy ends any pass in which a library-routine context remains live (pcode.cpp:832), and re-executes the same OP_LIBCALL opcode on resume, so no foreign context is live when Play()'s opcode executes. This route's allocation can never be cast at tinlib.cpp:1547.",
+      "evidence": [
+        {
+          "claim": "CORO_END_CONTEXT defines the sink cast as *x = (CoroContextTag *)coroParam, so tinlib.cpp:1547 only casts whatever coroParam reference holds when Play() is entered.",
+          "kind": "source",
+          "line": 141,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.h"
+        },
+        {
+          "claim": "CORO_INVOKE_ARGS resets coroParam->_subctx to 0 before every sub-coroutine invocation, so any callee reached via CORO_SUBCTX first sees a null context.",
+          "kind": "source",
+          "line": 219,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.h"
+        },
+        {
+          "claim": "The interpreter forwards coroParam to CallLibraryRoutine and returns the interpretation pass whenever coroParam is non-null after the call, so a live library-routine context never survives into a later opcode.",
+          "kind": "source",
+          "line": 832,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/tinsel/pcode.cpp"
+        },
+        {
+          "claim": "pcode.cpp documents that Interpret is a re-entrant proxy for underlying coroutines and that a non-null coroParam after OP_LIBCALL means the pass must return.",
+          "kind": "source",
+          "line": 819,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/tinsel/pcode.cpp"
+        }
+      ]
+    },
+    {
+      "id": "scummvm-0225-route-0037",
+      "allocated_type": "CoroContextTag",
+      "source_path": "engines/tinsel/tinlib.cpp",
+      "source_line": 4009,
+      "path_evidence": "results/scummvm/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Same proxy invariant as route-0001: this routine's CoroContextTag is either returned to it by the scheduler on resume (the context it allocated itself), or allocated fresh after CORO_SUBCTX was reset to 0 (coroutines.h:219). The interpreter proxy ends any pass in which a library-routine context remains live (pcode.cpp:832), and re-executes the same OP_LIBCALL opcode on resume, so no foreign context is live when Play()'s opcode executes. This route's allocation can never be cast at tinlib.cpp:1547.",
+      "evidence": [
+        {
+          "claim": "CORO_END_CONTEXT defines the sink cast as *x = (CoroContextTag *)coroParam, so tinlib.cpp:1547 only casts whatever coroParam reference holds when Play() is entered.",
+          "kind": "source",
+          "line": 141,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.h"
+        },
+        {
+          "claim": "CORO_INVOKE_ARGS resets coroParam->_subctx to 0 before every sub-coroutine invocation, so any callee reached via CORO_SUBCTX first sees a null context.",
+          "kind": "source",
+          "line": 219,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.h"
+        },
+        {
+          "claim": "The interpreter forwards coroParam to CallLibraryRoutine and returns the interpretation pass whenever coroParam is non-null after the call, so a live library-routine context never survives into a later opcode.",
+          "kind": "source",
+          "line": 832,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/tinsel/pcode.cpp"
+        },
+        {
+          "claim": "pcode.cpp documents that Interpret is a re-entrant proxy for underlying coroutines and that a non-null coroParam after OP_LIBCALL means the pass must return.",
+          "kind": "source",
+          "line": 819,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/tinsel/pcode.cpp"
+        }
+      ]
+    },
+    {
+      "id": "scummvm-0225-route-0038",
+      "allocated_type": "CoroContextTag",
+      "source_path": "engines/tinsel/tinlib.cpp",
+      "source_line": 4112,
+      "path_evidence": "results/scummvm/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Same proxy invariant as route-0001: this routine's CoroContextTag is either returned to it by the scheduler on resume (the context it allocated itself), or allocated fresh after CORO_SUBCTX was reset to 0 (coroutines.h:219). The interpreter proxy ends any pass in which a library-routine context remains live (pcode.cpp:832), and re-executes the same OP_LIBCALL opcode on resume, so no foreign context is live when Play()'s opcode executes. This route's allocation can never be cast at tinlib.cpp:1547.",
+      "evidence": [
+        {
+          "claim": "CORO_END_CONTEXT defines the sink cast as *x = (CoroContextTag *)coroParam, so tinlib.cpp:1547 only casts whatever coroParam reference holds when Play() is entered.",
+          "kind": "source",
+          "line": 141,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.h"
+        },
+        {
+          "claim": "CORO_INVOKE_ARGS resets coroParam->_subctx to 0 before every sub-coroutine invocation, so any callee reached via CORO_SUBCTX first sees a null context.",
+          "kind": "source",
+          "line": 219,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.h"
+        },
+        {
+          "claim": "The interpreter forwards coroParam to CallLibraryRoutine and returns the interpretation pass whenever coroParam is non-null after the call, so a live library-routine context never survives into a later opcode.",
+          "kind": "source",
+          "line": 832,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/tinsel/pcode.cpp"
+        },
+        {
+          "claim": "pcode.cpp documents that Interpret is a re-entrant proxy for underlying coroutines and that a non-null coroParam after OP_LIBCALL means the pass must return.",
+          "kind": "source",
+          "line": 819,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/tinsel/pcode.cpp"
+        }
+      ]
+    },
+    {
+      "id": "scummvm-0225-route-0039",
+      "allocated_type": "CoroContextTag",
+      "source_path": "engines/tinsel/tinlib.cpp",
+      "source_line": 4170,
+      "path_evidence": "results/scummvm/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Same proxy invariant as route-0001: this routine's CoroContextTag is either returned to it by the scheduler on resume (the context it allocated itself), or allocated fresh after CORO_SUBCTX was reset to 0 (coroutines.h:219). The interpreter proxy ends any pass in which a library-routine context remains live (pcode.cpp:832), and re-executes the same OP_LIBCALL opcode on resume, so no foreign context is live when Play()'s opcode executes. This route's allocation can never be cast at tinlib.cpp:1547.",
+      "evidence": [
+        {
+          "claim": "CORO_END_CONTEXT defines the sink cast as *x = (CoroContextTag *)coroParam, so tinlib.cpp:1547 only casts whatever coroParam reference holds when Play() is entered.",
+          "kind": "source",
+          "line": 141,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.h"
+        },
+        {
+          "claim": "CORO_INVOKE_ARGS resets coroParam->_subctx to 0 before every sub-coroutine invocation, so any callee reached via CORO_SUBCTX first sees a null context.",
+          "kind": "source",
+          "line": 219,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.h"
+        },
+        {
+          "claim": "The interpreter forwards coroParam to CallLibraryRoutine and returns the interpretation pass whenever coroParam is non-null after the call, so a live library-routine context never survives into a later opcode.",
+          "kind": "source",
+          "line": 832,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/tinsel/pcode.cpp"
+        },
+        {
+          "claim": "pcode.cpp documents that Interpret is a re-entrant proxy for underlying coroutines and that a non-null coroParam after OP_LIBCALL means the pass must return.",
+          "kind": "source",
+          "line": 819,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/tinsel/pcode.cpp"
+        }
+      ]
+    }
+  ],
+  "finished": true,
+  "candidate_label": "blocked",
+  "summary": "All 39 incompatible routes blocked. The sink cast at engines/tinsel/tinlib.cpp:1547 is the CORO_END_CONTEXT cast `*x = (CoroContextTag *)coroParam` in Play(); every listed source is the `new CoroContextTag()` inside CORO_BEGIN_CODE of a different tinsel coroutine. coroParam for these routines flows only through (1) the scheduler, which returns each process the context that process function allocated itself, (2) CORO_SUBCTX (coroParam->_subctx), which CORO_INVOKE_ARGS resets to 0 before every invocation (common/coroutines.h:219/238), or (3) the tinsel interpreter proxy chain Interpret -> CallLibraryRoutine (engines/tinsel/pcode.cpp:831) and context-less forwarders (SPlay/TopPlay), which pass the same null-then-self reference. Whenever a library-routine context remains live the interpreter returns the pass (pcode.cpp:832) and re-executes the same OP_LIBCALL opcode on resume, so each routine is re-entered with its own context until it completes; the only cross-routine context reuse (resume-state branches) delegates to FinishWaiting, which consumes the live context within the same opcode and never forwards it to Play. Therefore coroParam at tinlib.cpp:1547 is always null or Play's own CoroContextTag, and no incompatible allocation can be cast there. No dynamic confirmation was needed since a source-level demonstrated invariant blocks every route."
+}

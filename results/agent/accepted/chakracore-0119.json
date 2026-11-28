@@ -1,0 +1,246 @@
+{
+  "version": 1,
+  "candidate_id": "chakracore-0119",
+  "sink": {
+    "path": "lib/Parser/ptree.cpp",
+    "line": 178,
+    "target_type": "ParseNodeSwitch"
+  },
+  "routes": [
+    {
+      "id": "chakracore-0119-route-0001",
+      "allocated_type": "ParseNodeUni",
+      "source_path": "lib/Parser/Parse.cpp",
+      "source_line": 891,
+      "path_evidence": "results/chakracore/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "To reach AsParseNodeSwitch a node must have nop==knopSwitch; every knopSwitch node is allocated as ParseNodeSwitch via the total opcode-to-type OpCodeTrait mapping, while this route only allocates ParseNodeUni (Uni-kind opcodes). All cast call sites dispatch on knopSwitch, so a ParseNodeUni allocation and this cast cannot co-occur.",
+      "evidence": [
+        {
+          "claim": "PTNODE(knopSwitch,...,Switch,...) maps knopSwitch to node kind Switch; ParseNodeUni nodes carry only Uni-kind opcodes",
+          "kind": "source",
+          "line": 145,
+          "path": "sources/ChakraCore-codeql-2024/lib/Parser/ptlist.h"
+        },
+        {
+          "claim": "The sole switch-statement node is created via CreateNodeForOpT<knopSwitch> at Parse.cpp:10627, which allocates OpCodeTrait<knopSwitch>::ParseNodeType == ParseNodeSwitch (template at Parse.cpp:835 / ptree.h:1095-1099)",
+          "kind": "source",
+          "line": 10627,
+          "path": "sources/ChakraCore-codeql-2024/lib/Parser/Parse.cpp"
+        },
+        {
+          "claim": "AsParseNodeSwitch is reached only inside 'case knopSwitch:' dispatch on pnode->nop, so any node entering the cast has nop==knopSwitch and was therefore allocated as ParseNodeSwitch",
+          "kind": "source",
+          "line": 12271,
+          "path": "sources/ChakraCore-codeql-2024/lib/Runtime/ByteCode/ByteCodeEmitter.cpp"
+        }
+      ]
+    },
+    {
+      "id": "chakracore-0119-route-0002",
+      "allocated_type": "ParseNodeBin",
+      "source_path": "lib/Parser/Parse.cpp",
+      "source_line": 900,
+      "path_evidence": "results/chakracore/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "ParseNodeBin allocation (Parse.cpp:900) carries Bin-kind opcodes only; knopSwitch nodes are exclusively ParseNodeSwitch (created at Parse.cpp:10627 via OpCodeTrait dispatch), and every AsParseNodeSwitch call site is guarded by 'case knopSwitch:'. The incompatible allocation and the cast cannot co-occur.",
+      "evidence": [
+        {
+          "claim": "PTNODE maps knopSwitch to Switch node kind; ParseNodeBin nodes carry only Bin-kind opcodes (ptlist.h:145)",
+          "kind": "source",
+          "line": 145,
+          "path": "sources/ChakraCore-codeql-2024/lib/Parser/ptlist.h"
+        },
+        {
+          "claim": "StaticCreateNodeT allocates OpCodeTrait<nop>::ParseNodeType, so allocation type always matches the node opcode; Parse.cpp:10627 is the sole knopSwitch creation and yields ParseNodeSwitch",
+          "kind": "source",
+          "line": 835,
+          "path": "sources/ChakraCore-codeql-2024/lib/Parser/Parse.cpp"
+        },
+        {
+          "claim": "Emitter reaches AsParseNodeSwitch only under 'case knopSwitch:' dispatch",
+          "kind": "source",
+          "line": 12271,
+          "path": "sources/ChakraCore-codeql-2024/lib/Runtime/ByteCode/ByteCodeEmitter.cpp"
+        }
+      ]
+    },
+    {
+      "id": "chakracore-0119-route-0003",
+      "allocated_type": "ParseNodeTri",
+      "source_path": "lib/Parser/Parse.cpp",
+      "source_line": 997,
+      "path_evidence": "results/chakracore/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "ParseNodeTri allocation carries Tri-kind opcodes only; only ParseNodeSwitch allocations produce nop==knopSwitch, and all cast call sites dispatch on knopSwitch. Allocation and cast cannot co-occur.",
+      "evidence": [
+        {
+          "claim": "PTNODE maps knopSwitch to Switch node kind; ParseNodeTri nodes carry only Tri-kind opcodes (ptlist.h:145)",
+          "kind": "source",
+          "line": 145,
+          "path": "sources/ChakraCore-codeql-2024/lib/Parser/ptlist.h"
+        },
+        {
+          "claim": "CreateNodeForOpT<knopSwitch> (Parse.cpp:10627) allocates OpCodeTrait<knopSwitch>::ParseNodeType == ParseNodeSwitch; CreateTriNode (Parse.cpp:997) never receives knopSwitch",
+          "kind": "source",
+          "line": 10627,
+          "path": "sources/ChakraCore-codeql-2024/lib/Parser/Parse.cpp"
+        },
+        {
+          "claim": "All AsParseNodeSwitch call sites (ByteCodeEmitter.cpp:12271, ByteCodeGenerator.cpp:425/662/4923, AsmJsByteCodeGenerator.cpp:549, AsmJsModule.cpp:471, Parse.cpp:10707/13659/14355, pnodewalk.h:501) are inside 'case knopSwitch:' guards",
+          "kind": "source",
+          "line": 500,
+          "path": "sources/ChakraCore-codeql-2024/lib/Parser/pnodewalk.h"
+        }
+      ]
+    },
+    {
+      "id": "chakracore-0119-route-0004",
+      "allocated_type": "ParseNodeName",
+      "source_path": "lib/Parser/Parse.cpp",
+      "source_line": 1068,
+      "path_evidence": "results/chakracore/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "ParseNodeName allocations are identifier nodes whose nop is a Name-kind opcode; knopSwitch nodes are exclusively ParseNodeSwitch. Every AsParseNodeSwitch call site guards on 'case knopSwitch:', so a ParseNodeName allocation can never be 'this' at ptree.cpp:178.",
+      "evidence": [
+        {
+          "claim": "PTNODE maps knopSwitch to Switch node kind; ParseNodeName is the Name kind used for identifiers (ptlist.h:145)",
+          "kind": "source",
+          "line": 145,
+          "path": "sources/ChakraCore-codeql-2024/lib/Parser/ptlist.h"
+        },
+        {
+          "claim": "CreateNameNode (Parse.cpp:1068) allocates ParseNodeName for identifier/name tokens; switch statement nodes come only from CreateNodeForOpT<knopSwitch> at Parse.cpp:10627 yielding ParseNodeSwitch",
+          "kind": "source",
+          "line": 10627,
+          "path": "sources/ChakraCore-codeql-2024/lib/Parser/Parse.cpp"
+        },
+        {
+          "claim": "Emitter reaches AsParseNodeSwitch only under 'case knopSwitch:' dispatch on pnode->nop",
+          "kind": "source",
+          "line": 12271,
+          "path": "sources/ChakraCore-codeql-2024/lib/Runtime/ByteCode/ByteCodeEmitter.cpp"
+        }
+      ]
+    },
+    {
+      "id": "chakracore-0119-route-0005",
+      "allocated_type": "ParseNodeCall",
+      "source_path": "lib/Parser/Parse.cpp",
+      "source_line": 1175,
+      "path_evidence": "results/chakracore/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Call-expression nodes allocated at Parse.cpp:1175 carry Call-kind opcodes and never nop==knopSwitch; switch nodes are exclusively ParseNodeSwitch, and all AsParseNodeSwitch call sites dispatch on knopSwitch. Route cannot occur.",
+      "evidence": [
+        {
+          "claim": "PTNODE maps knopSwitch to Switch node kind; ParseNodeCall is the Call kind for call/new expressions (ptlist.h:145)",
+          "kind": "source",
+          "line": 145,
+          "path": "sources/ChakraCore-codeql-2024/lib/Parser/ptlist.h"
+        },
+        {
+          "claim": "CreateCallNode (Parse.cpp:1175) allocates ParseNodeCall with Call-kind nops; the sole knopSwitch creation is Parse.cpp:10627 CreateNodeForOpT<knopSwitch> yielding ParseNodeSwitch",
+          "kind": "source",
+          "line": 10627,
+          "path": "sources/ChakraCore-codeql-2024/lib/Parser/Parse.cpp"
+        },
+        {
+          "claim": "ByteCodeGenerator reaches AsParseNodeSwitch only inside 'case knopSwitch:' (line 662 region and 425 region dispatch on nop)",
+          "kind": "source",
+          "line": 662,
+          "path": "sources/ChakraCore-codeql-2024/lib/Runtime/ByteCode/ByteCodeGenerator.cpp"
+        }
+      ]
+    },
+    {
+      "id": "chakracore-0119-route-0006",
+      "allocated_type": "ParseNodeVar",
+      "source_path": "lib/Parser/Parse.cpp",
+      "source_line": 12803,
+      "path_evidence": "results/chakracore/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "ParseNodeVar allocations (CopyPnode knopVarDecl case) carry nop==knopVarDecl; a node must have nop==knopSwitch to reach AsParseNodeSwitch, and all such nodes are ParseNodeSwitch from Parse.cpp:10627. All cast call sites dispatch on knopSwitch, so the route cannot occur.",
+      "evidence": [
+        {
+          "claim": "PTNODE maps knopSwitch to Switch node kind; ParseNodeVar is the Var kind used for knopVarDecl (ptlist.h:145, comment at Parse.cpp:12801)",
+          "kind": "source",
+          "line": 145,
+          "path": "sources/ChakraCore-codeql-2024/lib/Parser/ptlist.h"
+        },
+        {
+          "claim": "Parse.cpp:12803 allocates ParseNodeVar only inside 'case knopVarDecl:' of CopyPnode; the sole knopSwitch node creation is Parse.cpp:10627 yielding ParseNodeSwitch",
+          "kind": "source",
+          "line": 12802,
+          "path": "sources/ChakraCore-codeql-2024/lib/Parser/Parse.cpp"
+        },
+        {
+          "claim": "Emitter reaches AsParseNodeSwitch only under 'case knopSwitch:' dispatch",
+          "kind": "source",
+          "line": 12271,
+          "path": "sources/ChakraCore-codeql-2024/lib/Runtime/ByteCode/ByteCodeEmitter.cpp"
+        }
+      ]
+    },
+    {
+      "id": "chakracore-0119-route-0007",
+      "allocated_type": "ParseNodeModule",
+      "source_path": "lib/Parser/Parse.h",
+      "source_line": 371,
+      "path_evidence": "results/chakracore/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "StaticCreateNodeT allocates OpCodeTrait<nop>::ParseNodeType, so a ParseNodeModule allocation implies nop is a Module-kind opcode (knopModule), never knopSwitch. Since AsParseNodeSwitch is only called on nodes dispatched as knopSwitch (which are exclusively ParseNodeSwitch), this route cannot occur.",
+      "evidence": [
+        {
+          "claim": "OpCodeTrait<nop>::ParseNodeType is instantiated from the PTNODE table, so StaticCreateNodeT (Parse.h:371) allocates exactly the type matching nop; ParseNodeModule is allocated only for Module-kind opcodes (ptlist.h:145)",
+          "kind": "source",
+          "line": 371,
+          "path": "sources/ChakraCore-codeql-2024/lib/Parser/Parse.h"
+        },
+        {
+          "claim": "knopModule nodes are created only via CreateNodeForOpT<knopModule> at Parse.cpp:1118 and cannot carry nop==knopSwitch",
+          "kind": "source",
+          "line": 1118,
+          "path": "sources/ChakraCore-codeql-2024/lib/Parser/Parse.cpp"
+        },
+        {
+          "claim": "Emitter reaches AsParseNodeSwitch only under 'case knopSwitch:' dispatch on pnode->nop",
+          "kind": "source",
+          "line": 12271,
+          "path": "sources/ChakraCore-codeql-2024/lib/Runtime/ByteCode/ByteCodeEmitter.cpp"
+        }
+      ]
+    },
+    {
+      "id": "chakracore-0119-route-0008",
+      "allocated_type": "ParseNodeProg",
+      "source_path": "lib/Parser/Parse.h",
+      "source_line": 371,
+      "path_evidence": "results/chakracore/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "A ParseNodeProg allocation implies nop==knopProg (OpCodeTrait instantiation from PTNODE table); a node must have nop==knopSwitch to reach AsParseNodeSwitch, and all such nodes are ParseNodeSwitch. All cast call sites dispatch on knopSwitch, so the route cannot occur.",
+      "evidence": [
+        {
+          "claim": "OpCodeTrait<nop>::ParseNodeType is instantiated from the PTNODE table, so StaticCreateNodeT (Parse.h:371) allocates exactly the type matching nop; ParseNodeProg is allocated only for knopProg (ptlist.h:145)",
+          "kind": "source",
+          "line": 371,
+          "path": "sources/ChakraCore-codeql-2024/lib/Parser/Parse.h"
+        },
+        {
+          "claim": "knopProg nodes are created only via CreateNodeForOpT<knopProg> (Parse.cpp, e.g. program start) and cannot carry nop==knopSwitch",
+          "kind": "source",
+          "line": 1118,
+          "path": "sources/ChakraCore-codeql-2024/lib/Parser/Parse.cpp"
+        },
+        {
+          "claim": "Emitter reaches AsParseNodeSwitch only under 'case knopSwitch:' dispatch on pnode->nop",
+          "kind": "source",
+          "line": 12271,
+          "path": "sources/ChakraCore-codeql-2024/lib/Runtime/ByteCode/ByteCodeEmitter.cpp"
+        }
+      ]
+    }
+  ],
+  "finished": true,
+  "candidate_label": "blocked",
+  "summary": "chakracore-0119: reinterpret_cast to ParseNodeSwitch* at ptree.cpp:178 is always reached on knopSwitch nodes, which are exclusively ParseNodeSwitch allocations. All 8 incompatible source routes (ParseNodeUni/Bin/Tri/Name/Call/Var, ParseNodeModule/Prog) are blocked by the opcode-kind dispatch system."
+}

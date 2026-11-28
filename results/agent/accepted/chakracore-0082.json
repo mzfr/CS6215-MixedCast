@@ -1,0 +1,1272 @@
+{
+  "version": 1,
+  "candidate_id": "chakracore-0082",
+  "sink": {
+    "path": "lib/Parser/RegexCompileTime.cpp",
+    "line": 216,
+    "target_type": "ConcatNode"
+  },
+  "routes": [
+    {
+      "id": "chakracore-0082-route-0001",
+      "allocated_type": "MatchLiteralNode",
+      "source_path": "lib/Parser/RegexParser.cpp",
+      "source_line": 368,
+      "path_evidence": "results/chakracore/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Sink IsBOILiteral2 (RegexCompileTime.cpp:216, sole call site line 4705 on the parser root) rejects any node with tag != Node::Concat before the cast. Tags are assigned only in node constructors and never mutated; MatchLiteralNode fixes tag MatchLiteral. A MatchLiteralNode can therefore never satisfy the guard, and the incompatible allocation and the cast cannot co-occur.",
+      "evidence": [
+        {
+          "claim": "The cast at line 216 is guarded by 'if (tag != Node::Concat) return false;' at line 214, so it executes only for nodes whose tag is Node::Concat.",
+          "kind": "source",
+          "line": 214,
+          "path": "sources/ChakraCore-codeql-2024/lib/Parser/RegexCompileTime.cpp"
+        },
+        {
+          "claim": "ConcatNode's constructor is the only node constructor that sets tag Node::Concat (RegexCompileTime.h:421 ': Node(Concat)').",
+          "kind": "source",
+          "line": 421,
+          "path": "sources/ChakraCore-codeql-2024/lib/Parser/RegexCompileTime.h"
+        },
+        {
+          "claim": "This route's allocation Anew(ctAllocator, MatchLiteralNode, 0, 0) constructs MatchLiteralNode, whose constructor fixes tag to MatchLiteral (RegexCompileTime.h:356), never Concat.",
+          "kind": "source",
+          "line": 368,
+          "path": "sources/ChakraCore-codeql-2024/lib/Parser/RegexParser.cpp"
+        },
+        {
+          "claim": "grep -rnE '(->|\\.)tag *= ' over lib/Parser shows no assignment that mutates a Node's tag after construction; tags are set only in node constructors, so tag==Concat implies the object is genuinely a ConcatNode.",
+          "kind": "command",
+          "path": "sources/ChakraCore-codeql-2024/lib/Parser"
+        }
+      ]
+    },
+    {
+      "id": "chakracore-0082-route-0002",
+      "allocated_type": "AltNode",
+      "source_path": "lib/Parser/RegexParser.cpp",
+      "source_line": 438,
+      "path_evidence": "results/chakracore/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Sink IsBOILiteral2 (sole call site RegexCompileTime.cpp:4705 on the parser root) rejects tag != Node::Concat before the cast. AltNode fixes tag Alt at construction and tags are never mutated, so an AltNode can never pass the guard; allocation and cast cannot co-occur.",
+      "evidence": [
+        {
+          "claim": "The cast at line 216 is guarded by 'if (tag != Node::Concat) return false;' at line 214, so it executes only for nodes whose tag is Node::Concat.",
+          "kind": "source",
+          "line": 214,
+          "path": "sources/ChakraCore-codeql-2024/lib/Parser/RegexCompileTime.cpp"
+        },
+        {
+          "claim": "ConcatNode's constructor is the only node constructor that sets tag Node::Concat (RegexCompileTime.h:421 ': Node(Concat)').",
+          "kind": "source",
+          "line": 421,
+          "path": "sources/ChakraCore-codeql-2024/lib/Parser/RegexCompileTime.h"
+        },
+        {
+          "claim": "This route's allocation Anew(ctAllocator, AltNode, concatNode, nullptr) constructs AltNode, whose constructor fixes tag to Alt (RegexCompileTime.h:453 ': Node(Alt)'), never Concat.",
+          "kind": "source",
+          "line": 438,
+          "path": "sources/ChakraCore-codeql-2024/lib/Parser/RegexParser.cpp"
+        },
+        {
+          "claim": "grep -rnE '(->|\\.)tag *= ' over lib/Parser shows no assignment that mutates a Node's tag after construction; tags are set only in node constructors, so tag==Concat implies the object is genuinely a ConcatNode.",
+          "kind": "command",
+          "path": "sources/ChakraCore-codeql-2024/lib/Parser"
+        }
+      ]
+    },
+    {
+      "id": "chakracore-0082-route-0003",
+      "allocated_type": "AltNode",
+      "source_path": "lib/Parser/RegexParser.cpp",
+      "source_line": 490,
+      "path_evidence": "results/chakracore/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Sink IsBOILiteral2 (sole call site RegexCompileTime.cpp:4705 on the parser root) rejects tag != Node::Concat before the cast. AltNode fixes tag Alt at construction and tags are never mutated, so an AltNode can never pass the guard; allocation and cast cannot co-occur.",
+      "evidence": [
+        {
+          "claim": "The cast at line 216 is guarded by 'if (tag != Node::Concat) return false;' at line 214, so it executes only for nodes whose tag is Node::Concat.",
+          "kind": "source",
+          "line": 214,
+          "path": "sources/ChakraCore-codeql-2024/lib/Parser/RegexCompileTime.cpp"
+        },
+        {
+          "claim": "ConcatNode's constructor is the only node constructor that sets tag Node::Concat (RegexCompileTime.h:421 ': Node(Concat)').",
+          "kind": "source",
+          "line": 421,
+          "path": "sources/ChakraCore-codeql-2024/lib/Parser/RegexCompileTime.h"
+        },
+        {
+          "claim": "This route's allocation Anew(ctAllocator, AltNode, prefixNode, Anew(...)) constructs AltNode, whose constructor fixes tag to Alt (RegexCompileTime.h:453 ': Node(Alt)'), never Concat.",
+          "kind": "source",
+          "line": 490,
+          "path": "sources/ChakraCore-codeql-2024/lib/Parser/RegexParser.cpp"
+        },
+        {
+          "claim": "grep -rnE '(->|\\.)tag *= ' over lib/Parser shows no assignment that mutates a Node's tag after construction; tags are set only in node constructors, so tag==Concat implies the object is genuinely a ConcatNode.",
+          "kind": "command",
+          "path": "sources/ChakraCore-codeql-2024/lib/Parser"
+        }
+      ]
+    },
+    {
+      "id": "chakracore-0082-route-0004",
+      "allocated_type": "AltNode",
+      "source_path": "lib/Parser/RegexParser.cpp",
+      "source_line": 531,
+      "path_evidence": "results/chakracore/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Sink IsBOILiteral2 (sole call site RegexCompileTime.cpp:4705 on the parser root) rejects tag != Node::Concat before the cast. The AltNode from this route always carries tag Alt; the ConcatNode allocated in the same expression is the compatible source. Allocation and cast cannot co-occur.",
+      "evidence": [
+        {
+          "claim": "The cast at line 216 is guarded by 'if (tag != Node::Concat) return false;' at line 214, so it executes only for nodes whose tag is Node::Concat.",
+          "kind": "source",
+          "line": 214,
+          "path": "sources/ChakraCore-codeql-2024/lib/Parser/RegexCompileTime.cpp"
+        },
+        {
+          "claim": "ConcatNode's constructor is the only node constructor that sets tag Node::Concat (RegexCompileTime.h:421 ': Node(Concat)').",
+          "kind": "source",
+          "line": 421,
+          "path": "sources/ChakraCore-codeql-2024/lib/Parser/RegexCompileTime.h"
+        },
+        {
+          "claim": "This route's allocation Anew(ctAllocator, AltNode, Anew(ctAllocator, ConcatNode, ...), tailToAdd) constructs an AltNode wrapper (tag Alt per RegexCompileTime.h:453); the inner ConcatNode is a compatible source, not this route.",
+          "kind": "source",
+          "line": 531,
+          "path": "sources/ChakraCore-codeql-2024/lib/Parser/RegexParser.cpp"
+        },
+        {
+          "claim": "grep -rnE '(->|\\.)tag *= ' over lib/Parser shows no assignment that mutates a Node's tag after construction; tags are set only in node constructors, so tag==Concat implies the object is genuinely a ConcatNode.",
+          "kind": "command",
+          "path": "sources/ChakraCore-codeql-2024/lib/Parser"
+        }
+      ]
+    },
+    {
+      "id": "chakracore-0082-route-0005",
+      "allocated_type": "AltNode",
+      "source_path": "lib/Parser/RegexParser.cpp",
+      "source_line": 550,
+      "path_evidence": "results/chakracore/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Sink IsBOILiteral2 (sole call site RegexCompileTime.cpp:4705 on the parser root) rejects tag != Node::Concat before the cast. AltNode fixes tag Alt at construction and tags are never mutated, so an AltNode can never pass the guard; allocation and cast cannot co-occur.",
+      "evidence": [
+        {
+          "claim": "The cast at line 216 is guarded by 'if (tag != Node::Concat) return false;' at line 214, so it executes only for nodes whose tag is Node::Concat.",
+          "kind": "source",
+          "line": 214,
+          "path": "sources/ChakraCore-codeql-2024/lib/Parser/RegexCompileTime.cpp"
+        },
+        {
+          "claim": "ConcatNode's constructor is the only node constructor that sets tag Node::Concat (RegexCompileTime.h:421 ': Node(Concat)').",
+          "kind": "source",
+          "line": 421,
+          "path": "sources/ChakraCore-codeql-2024/lib/Parser/RegexCompileTime.h"
+        },
+        {
+          "claim": "This route's allocation Anew(ctAllocator, AltNode, CreateSurrogatePairAtom(lower, upper), nullptr) constructs AltNode, whose constructor fixes tag to Alt (RegexCompileTime.h:453 ': Node(Alt)'), never Concat.",
+          "kind": "source",
+          "line": 550,
+          "path": "sources/ChakraCore-codeql-2024/lib/Parser/RegexParser.cpp"
+        },
+        {
+          "claim": "grep -rnE '(->|\\.)tag *= ' over lib/Parser shows no assignment that mutates a Node's tag after construction; tags are set only in node constructors, so tag==Concat implies the object is genuinely a ConcatNode.",
+          "kind": "command",
+          "path": "sources/ChakraCore-codeql-2024/lib/Parser"
+        }
+      ]
+    },
+    {
+      "id": "chakracore-0082-route-0006",
+      "allocated_type": "MatchSetNode",
+      "source_path": "lib/Parser/RegexParser.cpp",
+      "source_line": 648,
+      "path_evidence": "results/chakracore/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Sink IsBOILiteral2 (sole call site RegexCompileTime.cpp:4705 on the parser root) rejects tag != Node::Concat before the cast. MatchSetNode fixes tag MatchSet at construction and tags are never mutated, so a MatchSetNode can never pass the guard; allocation and cast cannot co-occur.",
+      "evidence": [
+        {
+          "claim": "The cast at line 216 is guarded by 'if (tag != Node::Concat) return false;' at line 214, so it executes only for nodes whose tag is Node::Concat.",
+          "kind": "source",
+          "line": 214,
+          "path": "sources/ChakraCore-codeql-2024/lib/Parser/RegexCompileTime.cpp"
+        },
+        {
+          "claim": "ConcatNode's constructor is the only node constructor that sets tag Node::Concat (RegexCompileTime.h:421 ': Node(Concat)').",
+          "kind": "source",
+          "line": 421,
+          "path": "sources/ChakraCore-codeql-2024/lib/Parser/RegexCompileTime.h"
+        },
+        {
+          "claim": "This route's allocation Anew(ctAllocator, MatchSetNode, false) constructs MatchSetNode, whose constructor fixes tag to MatchSet (RegexCompileTime.h:406 ': Node(MatchSet)'), never Concat.",
+          "kind": "source",
+          "line": 648,
+          "path": "sources/ChakraCore-codeql-2024/lib/Parser/RegexParser.cpp"
+        },
+        {
+          "claim": "grep -rnE '(->|\\.)tag *= ' over lib/Parser shows no assignment that mutates a Node's tag after construction; tags are set only in node constructors, so tag==Concat implies the object is genuinely a ConcatNode.",
+          "kind": "command",
+          "path": "sources/ChakraCore-codeql-2024/lib/Parser"
+        }
+      ]
+    },
+    {
+      "id": "chakracore-0082-route-0007",
+      "allocated_type": "MatchSetNode",
+      "source_path": "lib/Parser/RegexParser.cpp",
+      "source_line": 663,
+      "path_evidence": "results/chakracore/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Sink IsBOILiteral2 (sole call site RegexCompileTime.cpp:4705 on the parser root) rejects tag != Node::Concat before the cast. MatchSetNode fixes tag MatchSet at construction and tags are never mutated, so a MatchSetNode can never pass the guard; allocation and cast cannot co-occur.",
+      "evidence": [
+        {
+          "claim": "The cast at line 216 is guarded by 'if (tag != Node::Concat) return false;' at line 214, so it executes only for nodes whose tag is Node::Concat.",
+          "kind": "source",
+          "line": 214,
+          "path": "sources/ChakraCore-codeql-2024/lib/Parser/RegexCompileTime.cpp"
+        },
+        {
+          "claim": "ConcatNode's constructor is the only node constructor that sets tag Node::Concat (RegexCompileTime.h:421 ': Node(Concat)').",
+          "kind": "source",
+          "line": 421,
+          "path": "sources/ChakraCore-codeql-2024/lib/Parser/RegexCompileTime.h"
+        },
+        {
+          "claim": "This route's allocation Anew(ctAllocator, MatchSetNode, false) constructs MatchSetNode, whose constructor fixes tag to MatchSet (RegexCompileTime.h:406 ': Node(MatchSet)'), never Concat.",
+          "kind": "source",
+          "line": 663,
+          "path": "sources/ChakraCore-codeql-2024/lib/Parser/RegexParser.cpp"
+        },
+        {
+          "claim": "grep -rnE '(->|\\.)tag *= ' over lib/Parser shows no assignment that mutates a Node's tag after construction; tags are set only in node constructors, so tag==Concat implies the object is genuinely a ConcatNode.",
+          "kind": "command",
+          "path": "sources/ChakraCore-codeql-2024/lib/Parser"
+        }
+      ]
+    },
+    {
+      "id": "chakracore-0082-route-0008",
+      "allocated_type": "AltNode",
+      "source_path": "lib/Parser/RegexParser.cpp",
+      "source_line": 774,
+      "path_evidence": "results/chakracore/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Sink IsBOILiteral2 (sole call site RegexCompileTime.cpp:4705 on the parser root) rejects tag != Node::Concat before the cast. AltNode fixes tag Alt at construction and tags are never mutated, so an AltNode can never pass the guard; allocation and cast cannot co-occur.",
+      "evidence": [
+        {
+          "claim": "The cast at line 216 is guarded by 'if (tag != Node::Concat) return false;' at line 214, so it executes only for nodes whose tag is Node::Concat.",
+          "kind": "source",
+          "line": 214,
+          "path": "sources/ChakraCore-codeql-2024/lib/Parser/RegexCompileTime.cpp"
+        },
+        {
+          "claim": "ConcatNode's constructor is the only node constructor that sets tag Node::Concat (RegexCompileTime.h:421 ': Node(Concat)').",
+          "kind": "source",
+          "line": 421,
+          "path": "sources/ChakraCore-codeql-2024/lib/Parser/RegexCompileTime.h"
+        },
+        {
+          "claim": "This route's allocation constructs AltNode, whose constructor fixes tag to Alt (RegexCompileTime.h:453 ': Node(Alt)'), never Concat.",
+          "kind": "source",
+          "line": 774,
+          "path": "sources/ChakraCore-codeql-2024/lib/Parser/RegexParser.cpp"
+        },
+        {
+          "claim": "grep -rnE '(->|\\.)tag *= ' over lib/Parser shows no assignment that mutates a Node's tag after construction; tags are set only in node constructors, so tag==Concat implies the object is genuinely a ConcatNode.",
+          "kind": "command",
+          "path": "sources/ChakraCore-codeql-2024/lib/Parser"
+        }
+      ]
+    },
+    {
+      "id": "chakracore-0082-route-0009",
+      "allocated_type": "AltNode",
+      "source_path": "lib/Parser/RegexParser.cpp",
+      "source_line": 787,
+      "path_evidence": "results/chakracore/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Sink IsBOILiteral2 (sole call site RegexCompileTime.cpp:4705 on the parser root) rejects tag != Node::Concat before the cast. AltNode fixes tag Alt at construction and tags are never mutated, so an AltNode can never pass the guard; allocation and cast cannot co-occur.",
+      "evidence": [
+        {
+          "claim": "The cast at line 216 is guarded by 'if (tag != Node::Concat) return false;' at line 214, so it executes only for nodes whose tag is Node::Concat.",
+          "kind": "source",
+          "line": 214,
+          "path": "sources/ChakraCore-codeql-2024/lib/Parser/RegexCompileTime.cpp"
+        },
+        {
+          "claim": "ConcatNode's constructor is the only node constructor that sets tag Node::Concat (RegexCompileTime.h:421 ': Node(Concat)').",
+          "kind": "source",
+          "line": 421,
+          "path": "sources/ChakraCore-codeql-2024/lib/Parser/RegexCompileTime.h"
+        },
+        {
+          "claim": "This route's allocation constructs AltNode, whose constructor fixes tag to Alt (RegexCompileTime.h:453 ': Node(Alt)'), never Concat.",
+          "kind": "source",
+          "line": 787,
+          "path": "sources/ChakraCore-codeql-2024/lib/Parser/RegexParser.cpp"
+        },
+        {
+          "claim": "grep -rnE '(->|\\.)tag *= ' over lib/Parser shows no assignment that mutates a Node's tag after construction; tags are set only in node constructors, so tag==Concat implies the object is genuinely a ConcatNode.",
+          "kind": "command",
+          "path": "sources/ChakraCore-codeql-2024/lib/Parser"
+        }
+      ]
+    },
+    {
+      "id": "chakracore-0082-route-0010",
+      "allocated_type": "MatchCharNode",
+      "source_path": "lib/Parser/RegexParser.cpp",
+      "source_line": 869,
+      "path_evidence": "results/chakracore/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Sink IsBOILiteral2 (sole call site RegexCompileTime.cpp:4705 on the parser root) rejects tag != Node::Concat before the cast. MatchCharNode fixes tag MatchChar at construction and tags are never mutated; allocation and cast cannot co-occur.",
+      "evidence": [
+        {
+          "claim": "The cast at line 216 is guarded by 'if (tag != Node::Concat) return false;' at line 214, so it executes only for nodes whose tag is Node::Concat.",
+          "kind": "source",
+          "line": 214,
+          "path": "sources/ChakraCore-codeql-2024/lib/Parser/RegexCompileTime.cpp"
+        },
+        {
+          "claim": "ConcatNode's constructor is the only node constructor that sets tag Node::Concat (RegexCompileTime.h:421 ': Node(Concat)').",
+          "kind": "source",
+          "line": 421,
+          "path": "sources/ChakraCore-codeql-2024/lib/Parser/RegexCompileTime.h"
+        },
+        {
+          "claim": "This route's allocation constructs MatchCharNode, whose constructor fixes tag to MatchChar (RegexCompileTime.h:375 ': Node(MatchChar)'), never Concat.",
+          "kind": "source",
+          "line": 869,
+          "path": "sources/ChakraCore-codeql-2024/lib/Parser/RegexParser.cpp"
+        },
+        {
+          "claim": "grep -rnE '(->|\\.)tag *= ' over lib/Parser shows no assignment that mutates a Node's tag after construction; tags are set only in node constructors, so tag==Concat implies the object is genuinely a ConcatNode.",
+          "kind": "command",
+          "path": "sources/ChakraCore-codeql-2024/lib/Parser"
+        }
+      ]
+    },
+    {
+      "id": "chakracore-0082-route-0011",
+      "allocated_type": "MatchLiteralNode",
+      "source_path": "lib/Parser/RegexParser.cpp",
+      "source_line": 876,
+      "path_evidence": "results/chakracore/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Sink IsBOILiteral2 (sole call site RegexCompileTime.cpp:4705 on the parser root) rejects tag != Node::Concat before the cast. MatchLiteralNode fixes tag MatchLiteral at construction and tags are never mutated; allocation and cast cannot co-occur.",
+      "evidence": [
+        {
+          "claim": "The cast at line 216 is guarded by 'if (tag != Node::Concat) return false;' at line 214, so it executes only for nodes whose tag is Node::Concat.",
+          "kind": "source",
+          "line": 214,
+          "path": "sources/ChakraCore-codeql-2024/lib/Parser/RegexCompileTime.cpp"
+        },
+        {
+          "claim": "ConcatNode's constructor is the only node constructor that sets tag Node::Concat (RegexCompileTime.h:421 ': Node(Concat)').",
+          "kind": "source",
+          "line": 421,
+          "path": "sources/ChakraCore-codeql-2024/lib/Parser/RegexCompileTime.h"
+        },
+        {
+          "claim": "This route's allocation constructs MatchLiteralNode, whose constructor fixes tag to MatchLiteral (RegexCompileTime.h:356 ': Node(MatchLiteral)'), never Concat.",
+          "kind": "source",
+          "line": 876,
+          "path": "sources/ChakraCore-codeql-2024/lib/Parser/RegexParser.cpp"
+        },
+        {
+          "claim": "grep -rnE '(->|\\.)tag *= ' over lib/Parser shows no assignment that mutates a Node's tag after construction; tags are set only in node constructors, so tag==Concat implies the object is genuinely a ConcatNode.",
+          "kind": "command",
+          "path": "sources/ChakraCore-codeql-2024/lib/Parser"
+        }
+      ]
+    },
+    {
+      "id": "chakracore-0082-route-0012",
+      "allocated_type": "SimpleNode",
+      "source_path": "lib/Parser/RegexParser.cpp",
+      "source_line": 894,
+      "path_evidence": "results/chakracore/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Sink IsBOILiteral2 (sole call site RegexCompileTime.cpp:4705 on the parser root) rejects tag != Node::Concat before the cast. SimpleNode's tag is fixed at construction to Empty/BOL/EOL only (never Concat) and tags are never mutated; allocation and cast cannot co-occur.",
+      "evidence": [
+        {
+          "claim": "The cast at line 216 is guarded by 'if (tag != Node::Concat) return false;' at line 214, so it executes only for nodes whose tag is Node::Concat.",
+          "kind": "source",
+          "line": 214,
+          "path": "sources/ChakraCore-codeql-2024/lib/Parser/RegexCompileTime.cpp"
+        },
+        {
+          "claim": "ConcatNode's constructor is the only node constructor that sets tag Node::Concat (RegexCompileTime.h:421 ': Node(Concat)').",
+          "kind": "source",
+          "line": 421,
+          "path": "sources/ChakraCore-codeql-2024/lib/Parser/RegexCompileTime.h"
+        },
+        {
+          "claim": "This route's allocation constructs SimpleNode with tag Node::Empty. A repo-wide grep for SimpleNode allocations shows the only sites are RegexParser.cpp:894 and 1055 (Node::Empty), 1327 (Node::BOL), 1330 (Node::EOL); SimpleNode is never constructed with Node::Concat.",
+          "kind": "source",
+          "line": 894,
+          "path": "sources/ChakraCore-codeql-2024/lib/Parser/RegexParser.cpp"
+        },
+        {
+          "claim": "grep -rnE '(->|\\.)tag *= ' over lib/Parser shows no assignment that mutates a Node's tag after construction; tags are set only in node constructors, so tag==Concat implies the object is genuinely a ConcatNode.",
+          "kind": "command",
+          "path": "sources/ChakraCore-codeql-2024/lib/Parser"
+        }
+      ]
+    },
+    {
+      "id": "chakracore-0082-route-0013",
+      "allocated_type": "SimpleNode",
+      "source_path": "lib/Parser/RegexParser.cpp",
+      "source_line": 1055,
+      "path_evidence": "results/chakracore/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Sink IsBOILiteral2 (sole call site RegexCompileTime.cpp:4705 on the parser root) rejects tag != Node::Concat before the cast. SimpleNode's tag is fixed at construction to Empty/BOL/EOL only and tags are never mutated; allocation and cast cannot co-occur.",
+      "evidence": [
+        {
+          "claim": "The cast at line 216 is guarded by 'if (tag != Node::Concat) return false;' at line 214, so it executes only for nodes whose tag is Node::Concat.",
+          "kind": "source",
+          "line": 214,
+          "path": "sources/ChakraCore-codeql-2024/lib/Parser/RegexCompileTime.cpp"
+        },
+        {
+          "claim": "ConcatNode's constructor is the only node constructor that sets tag Node::Concat (RegexCompileTime.h:421 ': Node(Concat)').",
+          "kind": "source",
+          "line": 421,
+          "path": "sources/ChakraCore-codeql-2024/lib/Parser/RegexCompileTime.h"
+        },
+        {
+          "claim": "This route's allocation constructs SimpleNode with tag Node::Empty; the only SimpleNode allocation sites in the repo are RegexParser.cpp:894, 1055 (Empty), 1327 (BOL), 1330 (EOL) — never Node::Concat.",
+          "kind": "source",
+          "line": 1055,
+          "path": "sources/ChakraCore-codeql-2024/lib/Parser/RegexParser.cpp"
+        },
+        {
+          "claim": "grep -rnE '(->|\\.)tag *= ' over lib/Parser shows no assignment that mutates a Node's tag after construction; tags are set only in node constructors, so tag==Concat implies the object is genuinely a ConcatNode.",
+          "kind": "command",
+          "path": "sources/ChakraCore-codeql-2024/lib/Parser"
+        }
+      ]
+    },
+    {
+      "id": "chakracore-0082-route-0014",
+      "allocated_type": "LoopNode",
+      "source_path": "lib/Parser/RegexParser.cpp",
+      "source_line": 1057,
+      "path_evidence": "results/chakracore/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Sink IsBOILiteral2 (sole call site RegexCompileTime.cpp:4705 on the parser root) rejects tag != Node::Concat before the cast. LoopNode fixes tag Loop at construction and tags are never mutated; allocation and cast cannot co-occur.",
+      "evidence": [
+        {
+          "claim": "The cast at line 216 is guarded by 'if (tag != Node::Concat) return false;' at line 214, so it executes only for nodes whose tag is Node::Concat.",
+          "kind": "source",
+          "line": 214,
+          "path": "sources/ChakraCore-codeql-2024/lib/Parser/RegexCompileTime.cpp"
+        },
+        {
+          "claim": "ConcatNode's constructor is the only node constructor that sets tag Node::Concat (RegexCompileTime.h:421 ': Node(Concat)').",
+          "kind": "source",
+          "line": 421,
+          "path": "sources/ChakraCore-codeql-2024/lib/Parser/RegexCompileTime.h"
+        },
+        {
+          "claim": "This route's allocation Anew(ctAllocator, LoopNode, lower, upper, isGreedy, body) constructs LoopNode, whose constructor fixes tag to Loop (RegexCompileTime.h:538 ': Node(Loop)'), never Concat.",
+          "kind": "source",
+          "line": 1057,
+          "path": "sources/ChakraCore-codeql-2024/lib/Parser/RegexParser.cpp"
+        },
+        {
+          "claim": "grep -rnE '(->|\\.)tag *= ' over lib/Parser shows no assignment that mutates a Node's tag after construction; tags are set only in node constructors, so tag==Concat implies the object is genuinely a ConcatNode.",
+          "kind": "command",
+          "path": "sources/ChakraCore-codeql-2024/lib/Parser"
+        }
+      ]
+    },
+    {
+      "id": "chakracore-0082-route-0015",
+      "allocated_type": "SimpleNode",
+      "source_path": "lib/Parser/RegexParser.cpp",
+      "source_line": 1327,
+      "path_evidence": "results/chakracore/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Sink IsBOILiteral2 (sole call site RegexCompileTime.cpp:4705 on the parser root) rejects tag != Node::Concat before the cast. SimpleNode's tag is fixed at construction to Empty/BOL/EOL only and tags are never mutated; allocation and cast cannot co-occur.",
+      "evidence": [
+        {
+          "claim": "The cast at line 216 is guarded by 'if (tag != Node::Concat) return false;' at line 214, so it executes only for nodes whose tag is Node::Concat.",
+          "kind": "source",
+          "line": 214,
+          "path": "sources/ChakraCore-codeql-2024/lib/Parser/RegexCompileTime.cpp"
+        },
+        {
+          "claim": "ConcatNode's constructor is the only node constructor that sets tag Node::Concat (RegexCompileTime.h:421 ': Node(Concat)').",
+          "kind": "source",
+          "line": 421,
+          "path": "sources/ChakraCore-codeql-2024/lib/Parser/RegexCompileTime.h"
+        },
+        {
+          "claim": "This route's allocation constructs SimpleNode with tag Node::BOL; the only SimpleNode allocation sites in the repo are RegexParser.cpp:894, 1055 (Empty), 1327 (BOL), 1330 (EOL) — never Node::Concat.",
+          "kind": "source",
+          "line": 1327,
+          "path": "sources/ChakraCore-codeql-2024/lib/Parser/RegexParser.cpp"
+        },
+        {
+          "claim": "grep -rnE '(->|\\.)tag *= ' over lib/Parser shows no assignment that mutates a Node's tag after construction; tags are set only in node constructors, so tag==Concat implies the object is genuinely a ConcatNode.",
+          "kind": "command",
+          "path": "sources/ChakraCore-codeql-2024/lib/Parser"
+        }
+      ]
+    },
+    {
+      "id": "chakracore-0082-route-0016",
+      "allocated_type": "SimpleNode",
+      "source_path": "lib/Parser/RegexParser.cpp",
+      "source_line": 1330,
+      "path_evidence": "results/chakracore/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Sink IsBOILiteral2 (sole call site RegexCompileTime.cpp:4705 on the parser root) rejects tag != Node::Concat before the cast. SimpleNode's tag is fixed at construction to Empty/BOL/EOL only and tags are never mutated; allocation and cast cannot co-occur.",
+      "evidence": [
+        {
+          "claim": "The cast at line 216 is guarded by 'if (tag != Node::Concat) return false;' at line 214, so it executes only for nodes whose tag is Node::Concat.",
+          "kind": "source",
+          "line": 214,
+          "path": "sources/ChakraCore-codeql-2024/lib/Parser/RegexCompileTime.cpp"
+        },
+        {
+          "claim": "ConcatNode's constructor is the only node constructor that sets tag Node::Concat (RegexCompileTime.h:421 ': Node(Concat)').",
+          "kind": "source",
+          "line": 421,
+          "path": "sources/ChakraCore-codeql-2024/lib/Parser/RegexCompileTime.h"
+        },
+        {
+          "claim": "This route's allocation constructs SimpleNode with tag Node::EOL; the only SimpleNode allocation sites in the repo are RegexParser.cpp:894, 1055 (Empty), 1327 (BOL), 1330 (EOL) — never Node::Concat.",
+          "kind": "source",
+          "line": 1330,
+          "path": "sources/ChakraCore-codeql-2024/lib/Parser/RegexParser.cpp"
+        },
+        {
+          "claim": "grep -rnE '(->|\\.)tag *= ' over lib/Parser shows no assignment that mutates a Node's tag after construction; tags are set only in node constructors, so tag==Concat implies the object is genuinely a ConcatNode.",
+          "kind": "command",
+          "path": "sources/ChakraCore-codeql-2024/lib/Parser"
+        }
+      ]
+    },
+    {
+      "id": "chakracore-0082-route-0017",
+      "allocated_type": "AssertionNode",
+      "source_path": "lib/Parser/RegexParser.cpp",
+      "source_line": 1354,
+      "path_evidence": "results/chakracore/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Sink IsBOILiteral2 (sole call site RegexCompileTime.cpp:4705 on the parser root) rejects tag != Node::Concat before the cast. AssertionNode fixes tag Assertion at construction and tags are never mutated; allocation and cast cannot co-occur.",
+      "evidence": [
+        {
+          "claim": "The cast at line 216 is guarded by 'if (tag != Node::Concat) return false;' at line 214, so it executes only for nodes whose tag is Node::Concat.",
+          "kind": "source",
+          "line": 214,
+          "path": "sources/ChakraCore-codeql-2024/lib/Parser/RegexCompileTime.cpp"
+        },
+        {
+          "claim": "ConcatNode's constructor is the only node constructor that sets tag Node::Concat (RegexCompileTime.h:421 ': Node(Concat)').",
+          "kind": "source",
+          "line": 421,
+          "path": "sources/ChakraCore-codeql-2024/lib/Parser/RegexCompileTime.h"
+        },
+        {
+          "claim": "This route's allocation constructs AssertionNode, whose constructor fixes tag to Assertion (RegexCompileTime.h:566 ': Node(Assertion)'), never Concat.",
+          "kind": "source",
+          "line": 1354,
+          "path": "sources/ChakraCore-codeql-2024/lib/Parser/RegexParser.cpp"
+        },
+        {
+          "claim": "grep -rnE '(->|\\.)tag *= ' over lib/Parser shows no assignment that mutates a Node's tag after construction; tags are set only in node constructors, so tag==Concat implies the object is genuinely a ConcatNode.",
+          "kind": "command",
+          "path": "sources/ChakraCore-codeql-2024/lib/Parser"
+        }
+      ]
+    },
+    {
+      "id": "chakracore-0082-route-0018",
+      "allocated_type": "AssertionNode",
+      "source_path": "lib/Parser/RegexParser.cpp",
+      "source_line": 1361,
+      "path_evidence": "results/chakracore/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Sink IsBOILiteral2 (sole call site RegexCompileTime.cpp:4705 on the parser root) rejects tag != Node::Concat before the cast. AssertionNode fixes tag Assertion at construction and tags are never mutated; allocation and cast cannot co-occur.",
+      "evidence": [
+        {
+          "claim": "The cast at line 216 is guarded by 'if (tag != Node::Concat) return false;' at line 214, so it executes only for nodes whose tag is Node::Concat.",
+          "kind": "source",
+          "line": 214,
+          "path": "sources/ChakraCore-codeql-2024/lib/Parser/RegexCompileTime.cpp"
+        },
+        {
+          "claim": "ConcatNode's constructor is the only node constructor that sets tag Node::Concat (RegexCompileTime.h:421 ': Node(Concat)').",
+          "kind": "source",
+          "line": 421,
+          "path": "sources/ChakraCore-codeql-2024/lib/Parser/RegexCompileTime.h"
+        },
+        {
+          "claim": "This route's allocation constructs AssertionNode, whose constructor fixes tag to Assertion (RegexCompileTime.h:566 ': Node(Assertion)'), never Concat.",
+          "kind": "source",
+          "line": 1361,
+          "path": "sources/ChakraCore-codeql-2024/lib/Parser/RegexParser.cpp"
+        },
+        {
+          "claim": "grep -rnE '(->|\\.)tag *= ' over lib/Parser shows no assignment that mutates a Node's tag after construction; tags are set only in node constructors, so tag==Concat implies the object is genuinely a ConcatNode.",
+          "kind": "command",
+          "path": "sources/ChakraCore-codeql-2024/lib/Parser"
+        }
+      ]
+    },
+    {
+      "id": "chakracore-0082-route-0019",
+      "allocated_type": "DefineGroupNode",
+      "source_path": "lib/Parser/RegexParser.cpp",
+      "source_line": 1376,
+      "path_evidence": "results/chakracore/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Sink IsBOILiteral2 (sole call site RegexCompileTime.cpp:4705 on the parser root) rejects tag != Node::Concat before the cast. DefineGroupNode fixes tag DefineGroup at construction and tags are never mutated; allocation and cast cannot co-occur.",
+      "evidence": [
+        {
+          "claim": "The cast at line 216 is guarded by 'if (tag != Node::Concat) return false;' at line 214, so it executes only for nodes whose tag is Node::Concat.",
+          "kind": "source",
+          "line": 214,
+          "path": "sources/ChakraCore-codeql-2024/lib/Parser/RegexCompileTime.cpp"
+        },
+        {
+          "claim": "ConcatNode's constructor is the only node constructor that sets tag Node::Concat (RegexCompileTime.h:421 ': Node(Concat)').",
+          "kind": "source",
+          "line": 421,
+          "path": "sources/ChakraCore-codeql-2024/lib/Parser/RegexCompileTime.h"
+        },
+        {
+          "claim": "This route's allocation constructs DefineGroupNode, whose constructor fixes tag to DefineGroup (RegexCompileTime.h:483 ': Node(DefineGroup)'), never Concat.",
+          "kind": "source",
+          "line": 1376,
+          "path": "sources/ChakraCore-codeql-2024/lib/Parser/RegexParser.cpp"
+        },
+        {
+          "claim": "grep -rnE '(->|\\.)tag *= ' over lib/Parser shows no assignment that mutates a Node's tag after construction; tags are set only in node constructors, so tag==Concat implies the object is genuinely a ConcatNode.",
+          "kind": "command",
+          "path": "sources/ChakraCore-codeql-2024/lib/Parser"
+        }
+      ]
+    },
+    {
+      "id": "chakracore-0082-route-0020",
+      "allocated_type": "DefineGroupNode",
+      "source_path": "lib/Parser/RegexParser.cpp",
+      "source_line": 1388,
+      "path_evidence": "results/chakracore/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Sink IsBOILiteral2 (sole call site RegexCompileTime.cpp:4705 on the parser root) rejects tag != Node::Concat before the cast. DefineGroupNode fixes tag DefineGroup at construction and tags are never mutated; allocation and cast cannot co-occur.",
+      "evidence": [
+        {
+          "claim": "The cast at line 216 is guarded by 'if (tag != Node::Concat) return false;' at line 214, so it executes only for nodes whose tag is Node::Concat.",
+          "kind": "source",
+          "line": 214,
+          "path": "sources/ChakraCore-codeql-2024/lib/Parser/RegexCompileTime.cpp"
+        },
+        {
+          "claim": "ConcatNode's constructor is the only node constructor that sets tag Node::Concat (RegexCompileTime.h:421 ': Node(Concat)').",
+          "kind": "source",
+          "line": 421,
+          "path": "sources/ChakraCore-codeql-2024/lib/Parser/RegexCompileTime.h"
+        },
+        {
+          "claim": "This route's allocation constructs DefineGroupNode, whose constructor fixes tag to DefineGroup (RegexCompileTime.h:483 ': Node(DefineGroup)'), never Concat.",
+          "kind": "source",
+          "line": 1388,
+          "path": "sources/ChakraCore-codeql-2024/lib/Parser/RegexParser.cpp"
+        },
+        {
+          "claim": "grep -rnE '(->|\\.)tag *= ' over lib/Parser shows no assignment that mutates a Node's tag after construction; tags are set only in node constructors, so tag==Concat implies the object is genuinely a ConcatNode.",
+          "kind": "command",
+          "path": "sources/ChakraCore-codeql-2024/lib/Parser"
+        }
+      ]
+    },
+    {
+      "id": "chakracore-0082-route-0021",
+      "allocated_type": "MatchCharNode",
+      "source_path": "lib/Parser/RegexParser.cpp",
+      "source_line": 1460,
+      "path_evidence": "results/chakracore/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Sink IsBOILiteral2 (sole call site RegexCompileTime.cpp:4705 on the parser root) rejects tag != Node::Concat before the cast. MatchCharNode fixes tag MatchChar at construction and tags are never mutated; allocation and cast cannot co-occur.",
+      "evidence": [
+        {
+          "claim": "The cast at line 216 is guarded by 'if (tag != Node::Concat) return false;' at line 214, so it executes only for nodes whose tag is Node::Concat.",
+          "kind": "source",
+          "line": 214,
+          "path": "sources/ChakraCore-codeql-2024/lib/Parser/RegexCompileTime.cpp"
+        },
+        {
+          "claim": "ConcatNode's constructor is the only node constructor that sets tag Node::Concat (RegexCompileTime.h:421 ': Node(Concat)').",
+          "kind": "source",
+          "line": 421,
+          "path": "sources/ChakraCore-codeql-2024/lib/Parser/RegexCompileTime.h"
+        },
+        {
+          "claim": "This route's allocation constructs MatchCharNode, whose constructor fixes tag to MatchChar (RegexCompileTime.h:375 ': Node(MatchChar)'), never Concat.",
+          "kind": "source",
+          "line": 1460,
+          "path": "sources/ChakraCore-codeql-2024/lib/Parser/RegexParser.cpp"
+        },
+        {
+          "claim": "grep -rnE '(->|\\.)tag *= ' over lib/Parser shows no assignment that mutates a Node's tag after construction; tags are set only in node constructors, so tag==Concat implies the object is genuinely a ConcatNode.",
+          "kind": "command",
+          "path": "sources/ChakraCore-codeql-2024/lib/Parser"
+        }
+      ]
+    },
+    {
+      "id": "chakracore-0082-route-0022",
+      "allocated_type": "MatchCharNode",
+      "source_path": "lib/Parser/RegexParser.cpp",
+      "source_line": 1471,
+      "path_evidence": "results/chakracore/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Sink IsBOILiteral2 (sole call site RegexCompileTime.cpp:4705 on the parser root) rejects tag != Node::Concat before the cast. MatchCharNode fixes tag MatchChar at construction and tags are never mutated; allocation and cast cannot co-occur.",
+      "evidence": [
+        {
+          "claim": "The cast at line 216 is guarded by 'if (tag != Node::Concat) return false;' at line 214, so it executes only for nodes whose tag is Node::Concat.",
+          "kind": "source",
+          "line": 214,
+          "path": "sources/ChakraCore-codeql-2024/lib/Parser/RegexCompileTime.cpp"
+        },
+        {
+          "claim": "ConcatNode's constructor is the only node constructor that sets tag Node::Concat (RegexCompileTime.h:421 ': Node(Concat)').",
+          "kind": "source",
+          "line": 421,
+          "path": "sources/ChakraCore-codeql-2024/lib/Parser/RegexCompileTime.h"
+        },
+        {
+          "claim": "This route's allocation constructs MatchCharNode, whose constructor fixes tag to MatchChar (RegexCompileTime.h:375 ': Node(MatchChar)'), never Concat.",
+          "kind": "source",
+          "line": 1471,
+          "path": "sources/ChakraCore-codeql-2024/lib/Parser/RegexParser.cpp"
+        },
+        {
+          "claim": "grep -rnE '(->|\\.)tag *= ' over lib/Parser shows no assignment that mutates a Node's tag after construction; tags are set only in node constructors, so tag==Concat implies the object is genuinely a ConcatNode.",
+          "kind": "command",
+          "path": "sources/ChakraCore-codeql-2024/lib/Parser"
+        }
+      ]
+    },
+    {
+      "id": "chakracore-0082-route-0023",
+      "allocated_type": "MatchGroupNode",
+      "source_path": "lib/Parser/RegexParser.cpp",
+      "source_line": 1642,
+      "path_evidence": "results/chakracore/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Sink IsBOILiteral2 (sole call site RegexCompileTime.cpp:4705 on the parser root) rejects tag != Node::Concat before the cast. MatchGroupNode fixes tag MatchGroup at construction and tags are never mutated; allocation and cast cannot co-occur.",
+      "evidence": [
+        {
+          "claim": "The cast at line 216 is guarded by 'if (tag != Node::Concat) return false;' at line 214, so it executes only for nodes whose tag is Node::Concat.",
+          "kind": "source",
+          "line": 214,
+          "path": "sources/ChakraCore-codeql-2024/lib/Parser/RegexCompileTime.cpp"
+        },
+        {
+          "claim": "ConcatNode's constructor is the only node constructor that sets tag Node::Concat (RegexCompileTime.h:421 ': Node(Concat)').",
+          "kind": "source",
+          "line": 421,
+          "path": "sources/ChakraCore-codeql-2024/lib/Parser/RegexCompileTime.h"
+        },
+        {
+          "claim": "This route's allocation constructs MatchGroupNode, whose constructor fixes tag to MatchGroup (RegexCompileTime.h:499 ': Node(MatchGroup)'), never Concat.",
+          "kind": "source",
+          "line": 1642,
+          "path": "sources/ChakraCore-codeql-2024/lib/Parser/RegexParser.cpp"
+        },
+        {
+          "claim": "grep -rnE '(->|\\.)tag *= ' over lib/Parser shows no assignment that mutates a Node's tag after construction; tags are set only in node constructors, so tag==Concat implies the object is genuinely a ConcatNode.",
+          "kind": "command",
+          "path": "sources/ChakraCore-codeql-2024/lib/Parser"
+        }
+      ]
+    },
+    {
+      "id": "chakracore-0082-route-0024",
+      "allocated_type": "WordBoundaryNode",
+      "source_path": "lib/Parser/RegexParser.cpp",
+      "source_line": 1690,
+      "path_evidence": "results/chakracore/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Sink IsBOILiteral2 (sole call site RegexCompileTime.cpp:4705 on the parser root) rejects tag != Node::Concat before the cast. WordBoundaryNode fixes tag WordBoundary at construction and tags are never mutated; allocation and cast cannot co-occur.",
+      "evidence": [
+        {
+          "claim": "The cast at line 216 is guarded by 'if (tag != Node::Concat) return false;' at line 214, so it executes only for nodes whose tag is Node::Concat.",
+          "kind": "source",
+          "line": 214,
+          "path": "sources/ChakraCore-codeql-2024/lib/Parser/RegexCompileTime.cpp"
+        },
+        {
+          "claim": "ConcatNode's constructor is the only node constructor that sets tag Node::Concat (RegexCompileTime.h:421 ': Node(Concat)').",
+          "kind": "source",
+          "line": 421,
+          "path": "sources/ChakraCore-codeql-2024/lib/Parser/RegexCompileTime.h"
+        },
+        {
+          "claim": "This route's allocation constructs WordBoundaryNode, whose constructor fixes tag to WordBoundary (RegexCompileTime.h:337 ': Node(WordBoundary)'), never Concat.",
+          "kind": "source",
+          "line": 1690,
+          "path": "sources/ChakraCore-codeql-2024/lib/Parser/RegexParser.cpp"
+        },
+        {
+          "claim": "grep -rnE '(->|\\.)tag *= ' over lib/Parser shows no assignment that mutates a Node's tag after construction; tags are set only in node constructors, so tag==Concat implies the object is genuinely a ConcatNode.",
+          "kind": "command",
+          "path": "sources/ChakraCore-codeql-2024/lib/Parser"
+        }
+      ]
+    },
+    {
+      "id": "chakracore-0082-route-0025",
+      "allocated_type": "WordBoundaryNode",
+      "source_path": "lib/Parser/RegexParser.cpp",
+      "source_line": 1693,
+      "path_evidence": "results/chakracore/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Sink IsBOILiteral2 (sole call site RegexCompileTime.cpp:4705 on the parser root) rejects tag != Node::Concat before the cast. WordBoundaryNode fixes tag WordBoundary at construction and tags are never mutated; allocation and cast cannot co-occur.",
+      "evidence": [
+        {
+          "claim": "The cast at line 216 is guarded by 'if (tag != Node::Concat) return false;' at line 214, so it executes only for nodes whose tag is Node::Concat.",
+          "kind": "source",
+          "line": 214,
+          "path": "sources/ChakraCore-codeql-2024/lib/Parser/RegexCompileTime.cpp"
+        },
+        {
+          "claim": "ConcatNode's constructor is the only node constructor that sets tag Node::Concat (RegexCompileTime.h:421 ': Node(Concat)').",
+          "kind": "source",
+          "line": 421,
+          "path": "sources/ChakraCore-codeql-2024/lib/Parser/RegexCompileTime.h"
+        },
+        {
+          "claim": "This route's allocation constructs WordBoundaryNode, whose constructor fixes tag to WordBoundary (RegexCompileTime.h:337 ': Node(WordBoundary)'), never Concat.",
+          "kind": "source",
+          "line": 1693,
+          "path": "sources/ChakraCore-codeql-2024/lib/Parser/RegexParser.cpp"
+        },
+        {
+          "claim": "grep -rnE '(->|\\.)tag *= ' over lib/Parser shows no assignment that mutates a Node's tag after construction; tags are set only in node constructors, so tag==Concat implies the object is genuinely a ConcatNode.",
+          "kind": "command",
+          "path": "sources/ChakraCore-codeql-2024/lib/Parser"
+        }
+      ]
+    },
+    {
+      "id": "chakracore-0082-route-0026",
+      "allocated_type": "MatchSetNode",
+      "source_path": "lib/Parser/RegexParser.cpp",
+      "source_line": 1712,
+      "path_evidence": "results/chakracore/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Sink IsBOILiteral2 (sole call site RegexCompileTime.cpp:4705 on the parser root) rejects tag != Node::Concat before the cast. MatchSetNode fixes tag MatchSet at construction and tags are never mutated; allocation and cast cannot co-occur.",
+      "evidence": [
+        {
+          "claim": "The cast at line 216 is guarded by 'if (tag != Node::Concat) return false;' at line 214, so it executes only for nodes whose tag is Node::Concat.",
+          "kind": "source",
+          "line": 214,
+          "path": "sources/ChakraCore-codeql-2024/lib/Parser/RegexCompileTime.cpp"
+        },
+        {
+          "claim": "ConcatNode's constructor is the only node constructor that sets tag Node::Concat (RegexCompileTime.h:421 ': Node(Concat)').",
+          "kind": "source",
+          "line": 421,
+          "path": "sources/ChakraCore-codeql-2024/lib/Parser/RegexCompileTime.h"
+        },
+        {
+          "claim": "This route's allocation constructs MatchSetNode, whose constructor fixes tag to MatchSet (RegexCompileTime.h:406 ': Node(MatchSet)'), never Concat.",
+          "kind": "source",
+          "line": 1712,
+          "path": "sources/ChakraCore-codeql-2024/lib/Parser/RegexParser.cpp"
+        },
+        {
+          "claim": "grep -rnE '(->|\\.)tag *= ' over lib/Parser shows no assignment that mutates a Node's tag after construction; tags are set only in node constructors, so tag==Concat implies the object is genuinely a ConcatNode.",
+          "kind": "command",
+          "path": "sources/ChakraCore-codeql-2024/lib/Parser"
+        }
+      ]
+    },
+    {
+      "id": "chakracore-0082-route-0027",
+      "allocated_type": "MatchSetNode",
+      "source_path": "lib/Parser/RegexParser.cpp",
+      "source_line": 1724,
+      "path_evidence": "results/chakracore/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Sink IsBOILiteral2 (sole call site RegexCompileTime.cpp:4705 on the parser root) rejects tag != Node::Concat before the cast. MatchSetNode fixes tag MatchSet at construction and tags are never mutated; allocation and cast cannot co-occur.",
+      "evidence": [
+        {
+          "claim": "The cast at line 216 is guarded by 'if (tag != Node::Concat) return false;' at line 214, so it executes only for nodes whose tag is Node::Concat.",
+          "kind": "source",
+          "line": 214,
+          "path": "sources/ChakraCore-codeql-2024/lib/Parser/RegexCompileTime.cpp"
+        },
+        {
+          "claim": "ConcatNode's constructor is the only node constructor that sets tag Node::Concat (RegexCompileTime.h:421 ': Node(Concat)').",
+          "kind": "source",
+          "line": 421,
+          "path": "sources/ChakraCore-codeql-2024/lib/Parser/RegexCompileTime.h"
+        },
+        {
+          "claim": "This route's allocation constructs MatchSetNode, whose constructor fixes tag to MatchSet (RegexCompileTime.h:406 ': Node(MatchSet)'), never Concat.",
+          "kind": "source",
+          "line": 1724,
+          "path": "sources/ChakraCore-codeql-2024/lib/Parser/RegexParser.cpp"
+        },
+        {
+          "claim": "grep -rnE '(->|\\.)tag *= ' over lib/Parser shows no assignment that mutates a Node's tag after construction; tags are set only in node constructors, so tag==Concat implies the object is genuinely a ConcatNode.",
+          "kind": "command",
+          "path": "sources/ChakraCore-codeql-2024/lib/Parser"
+        }
+      ]
+    },
+    {
+      "id": "chakracore-0082-route-0028",
+      "allocated_type": "MatchSetNode",
+      "source_path": "lib/Parser/RegexParser.cpp",
+      "source_line": 1736,
+      "path_evidence": "results/chakracore/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Sink IsBOILiteral2 (sole call site RegexCompileTime.cpp:4705 on the parser root) rejects tag != Node::Concat before the cast. MatchSetNode fixes tag MatchSet at construction and tags are never mutated; allocation and cast cannot co-occur.",
+      "evidence": [
+        {
+          "claim": "The cast at line 216 is guarded by 'if (tag != Node::Concat) return false;' at line 214, so it executes only for nodes whose tag is Node::Concat.",
+          "kind": "source",
+          "line": 214,
+          "path": "sources/ChakraCore-codeql-2024/lib/Parser/RegexCompileTime.cpp"
+        },
+        {
+          "claim": "ConcatNode's constructor is the only node constructor that sets tag Node::Concat (RegexCompileTime.h:421 ': Node(Concat)').",
+          "kind": "source",
+          "line": 421,
+          "path": "sources/ChakraCore-codeql-2024/lib/Parser/RegexCompileTime.h"
+        },
+        {
+          "claim": "This route's allocation constructs MatchSetNode, whose constructor fixes tag to MatchSet (RegexCompileTime.h:406 ': Node(MatchSet)'), never Concat.",
+          "kind": "source",
+          "line": 1736,
+          "path": "sources/ChakraCore-codeql-2024/lib/Parser/RegexParser.cpp"
+        },
+        {
+          "claim": "grep -rnE '(->|\\.)tag *= ' over lib/Parser shows no assignment that mutates a Node's tag after construction; tags are set only in node constructors, so tag==Concat implies the object is genuinely a ConcatNode.",
+          "kind": "command",
+          "path": "sources/ChakraCore-codeql-2024/lib/Parser"
+        }
+      ]
+    },
+    {
+      "id": "chakracore-0082-route-0029",
+      "allocated_type": "MatchCharNode",
+      "source_path": "lib/Parser/RegexParser.cpp",
+      "source_line": 1859,
+      "path_evidence": "results/chakracore/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Sink IsBOILiteral2 (sole call site RegexCompileTime.cpp:4705 on the parser root) rejects tag != Node::Concat before the cast. MatchCharNode fixes tag MatchChar at construction and tags are never mutated; allocation and cast cannot co-occur.",
+      "evidence": [
+        {
+          "claim": "The cast at line 216 is guarded by 'if (tag != Node::Concat) return false;' at line 214, so it executes only for nodes whose tag is Node::Concat.",
+          "kind": "source",
+          "line": 214,
+          "path": "sources/ChakraCore-codeql-2024/lib/Parser/RegexCompileTime.cpp"
+        },
+        {
+          "claim": "ConcatNode's constructor is the only node constructor that sets tag Node::Concat (RegexCompileTime.h:421 ': Node(Concat)').",
+          "kind": "source",
+          "line": 421,
+          "path": "sources/ChakraCore-codeql-2024/lib/Parser/RegexCompileTime.h"
+        },
+        {
+          "claim": "This route's allocation constructs MatchCharNode, whose constructor fixes tag to MatchChar (RegexCompileTime.h:375 ': Node(MatchChar)'), never Concat.",
+          "kind": "source",
+          "line": 1859,
+          "path": "sources/ChakraCore-codeql-2024/lib/Parser/RegexParser.cpp"
+        },
+        {
+          "claim": "grep -rnE '(->|\\.)tag *= ' over lib/Parser shows no assignment that mutates a Node's tag after construction; tags are set only in node constructors, so tag==Concat implies the object is genuinely a ConcatNode.",
+          "kind": "command",
+          "path": "sources/ChakraCore-codeql-2024/lib/Parser"
+        }
+      ]
+    },
+    {
+      "id": "chakracore-0082-route-0030",
+      "allocated_type": "AltNode",
+      "source_path": "lib/Parser/RegexParser.cpp",
+      "source_line": 1871,
+      "path_evidence": "results/chakracore/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Sink IsBOILiteral2 (sole call site RegexCompileTime.cpp:4705 on the parser root) rejects tag != Node::Concat before the cast. AltNode fixes tag Alt at construction and tags are never mutated; allocation and cast cannot co-occur.",
+      "evidence": [
+        {
+          "claim": "The cast at line 216 is guarded by 'if (tag != Node::Concat) return false;' at line 214, so it executes only for nodes whose tag is Node::Concat.",
+          "kind": "source",
+          "line": 214,
+          "path": "sources/ChakraCore-codeql-2024/lib/Parser/RegexCompileTime.cpp"
+        },
+        {
+          "claim": "ConcatNode's constructor is the only node constructor that sets tag Node::Concat (RegexCompileTime.h:421 ': Node(Concat)').",
+          "kind": "source",
+          "line": 421,
+          "path": "sources/ChakraCore-codeql-2024/lib/Parser/RegexCompileTime.h"
+        },
+        {
+          "claim": "This route's allocation constructs AltNode, whose constructor fixes tag to Alt (RegexCompileTime.h:453 ': Node(Alt)'), never Concat.",
+          "kind": "source",
+          "line": 1871,
+          "path": "sources/ChakraCore-codeql-2024/lib/Parser/RegexParser.cpp"
+        },
+        {
+          "claim": "grep -rnE '(->|\\.)tag *= ' over lib/Parser shows no assignment that mutates a Node's tag after construction; tags are set only in node constructors, so tag==Concat implies the object is genuinely a ConcatNode.",
+          "kind": "command",
+          "path": "sources/ChakraCore-codeql-2024/lib/Parser"
+        }
+      ]
+    },
+    {
+      "id": "chakracore-0082-route-0031",
+      "allocated_type": "MatchSetNode",
+      "source_path": "lib/Parser/RegexParser.cpp",
+      "source_line": 2275,
+      "path_evidence": "results/chakracore/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Sink IsBOILiteral2 (sole call site RegexCompileTime.cpp:4705 on the parser root) rejects tag != Node::Concat before the cast. MatchSetNode fixes tag MatchSet at construction and tags are never mutated; allocation and cast cannot co-occur.",
+      "evidence": [
+        {
+          "claim": "The cast at line 216 is guarded by 'if (tag != Node::Concat) return false;' at line 214, so it executes only for nodes whose tag is Node::Concat.",
+          "kind": "source",
+          "line": 214,
+          "path": "sources/ChakraCore-codeql-2024/lib/Parser/RegexCompileTime.cpp"
+        },
+        {
+          "claim": "ConcatNode's constructor is the only node constructor that sets tag Node::Concat (RegexCompileTime.h:421 ': Node(Concat)').",
+          "kind": "source",
+          "line": 421,
+          "path": "sources/ChakraCore-codeql-2024/lib/Parser/RegexCompileTime.h"
+        },
+        {
+          "claim": "This route's allocation constructs MatchSetNode, whose constructor fixes tag to MatchSet (RegexCompileTime.h:406 ': Node(MatchSet)'), never Concat.",
+          "kind": "source",
+          "line": 2275,
+          "path": "sources/ChakraCore-codeql-2024/lib/Parser/RegexParser.cpp"
+        },
+        {
+          "claim": "grep -rnE '(->|\\.)tag *= ' over lib/Parser shows no assignment that mutates a Node's tag after construction; tags are set only in node constructors, so tag==Concat implies the object is genuinely a ConcatNode.",
+          "kind": "command",
+          "path": "sources/ChakraCore-codeql-2024/lib/Parser"
+        }
+      ]
+    },
+    {
+      "id": "chakracore-0082-route-0032",
+      "allocated_type": "MatchSetNode",
+      "source_path": "lib/Parser/RegexParser.cpp",
+      "source_line": 2285,
+      "path_evidence": "results/chakracore/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Sink IsBOILiteral2 (sole call site RegexCompileTime.cpp:4705 on the parser root) rejects tag != Node::Concat before the cast. MatchSetNode fixes tag MatchSet at construction and tags are never mutated; allocation and cast cannot co-occur.",
+      "evidence": [
+        {
+          "claim": "The cast at line 216 is guarded by 'if (tag != Node::Concat) return false;' at line 214, so it executes only for nodes whose tag is Node::Concat.",
+          "kind": "source",
+          "line": 214,
+          "path": "sources/ChakraCore-codeql-2024/lib/Parser/RegexCompileTime.cpp"
+        },
+        {
+          "claim": "ConcatNode's constructor is the only node constructor that sets tag Node::Concat (RegexCompileTime.h:421 ': Node(Concat)').",
+          "kind": "source",
+          "line": 421,
+          "path": "sources/ChakraCore-codeql-2024/lib/Parser/RegexCompileTime.h"
+        },
+        {
+          "claim": "This route's allocation constructs MatchSetNode, whose constructor fixes tag to MatchSet (RegexCompileTime.h:406 ': Node(MatchSet)'), never Concat.",
+          "kind": "source",
+          "line": 2285,
+          "path": "sources/ChakraCore-codeql-2024/lib/Parser/RegexParser.cpp"
+        },
+        {
+          "claim": "grep -rnE '(->|\\.)tag *= ' over lib/Parser shows no assignment that mutates a Node's tag after construction; tags are set only in node constructors, so tag==Concat implies the object is genuinely a ConcatNode.",
+          "kind": "command",
+          "path": "sources/ChakraCore-codeql-2024/lib/Parser"
+        }
+      ]
+    },
+    {
+      "id": "chakracore-0082-route-0033",
+      "allocated_type": "MatchCharNode",
+      "source_path": "lib/Parser/RegexParser.cpp",
+      "source_line": 2302,
+      "path_evidence": "results/chakracore/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Sink IsBOILiteral2 (sole call site RegexCompileTime.cpp:4705 on the parser root) rejects tag != Node::Concat before the cast. MatchCharNode fixes tag MatchChar at construction and tags are never mutated; allocation and cast cannot co-occur.",
+      "evidence": [
+        {
+          "claim": "The cast at line 216 is guarded by 'if (tag != Node::Concat) return false;' at line 214, so it executes only for nodes whose tag is Node::Concat.",
+          "kind": "source",
+          "line": 214,
+          "path": "sources/ChakraCore-codeql-2024/lib/Parser/RegexCompileTime.cpp"
+        },
+        {
+          "claim": "ConcatNode's constructor is the only node constructor that sets tag Node::Concat (RegexCompileTime.h:421 ': Node(Concat)').",
+          "kind": "source",
+          "line": 421,
+          "path": "sources/ChakraCore-codeql-2024/lib/Parser/RegexCompileTime.h"
+        },
+        {
+          "claim": "This route's allocation constructs MatchCharNode, whose constructor fixes tag to MatchChar (RegexCompileTime.h:375 ': Node(MatchChar)'), never Concat.",
+          "kind": "source",
+          "line": 2302,
+          "path": "sources/ChakraCore-codeql-2024/lib/Parser/RegexParser.cpp"
+        },
+        {
+          "claim": "grep -rnE '(->|\\.)tag *= ' over lib/Parser shows no assignment that mutates a Node's tag after construction; tags are set only in node constructors, so tag==Concat implies the object is genuinely a ConcatNode.",
+          "kind": "command",
+          "path": "sources/ChakraCore-codeql-2024/lib/Parser"
+        }
+      ]
+    },
+    {
+      "id": "chakracore-0082-route-0034",
+      "allocated_type": "MatchSetNode",
+      "source_path": "lib/Parser/RegexParser.cpp",
+      "source_line": 2364,
+      "path_evidence": "results/chakracore/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Sink IsBOILiteral2 (sole call site RegexCompileTime.cpp:4705 on the parser root) rejects tag != Node::Concat before the cast. MatchSetNode fixes tag MatchSet at construction and tags are never mutated; allocation and cast cannot co-occur.",
+      "evidence": [
+        {
+          "claim": "The cast at line 216 is guarded by 'if (tag != Node::Concat) return false;' at line 214, so it executes only for nodes whose tag is Node::Concat.",
+          "kind": "source",
+          "line": 214,
+          "path": "sources/ChakraCore-codeql-2024/lib/Parser/RegexCompileTime.cpp"
+        },
+        {
+          "claim": "ConcatNode's constructor is the only node constructor that sets tag Node::Concat (RegexCompileTime.h:421 ': Node(Concat)').",
+          "kind": "source",
+          "line": 421,
+          "path": "sources/ChakraCore-codeql-2024/lib/Parser/RegexCompileTime.h"
+        },
+        {
+          "claim": "This route's allocation constructs MatchSetNode, whose constructor fixes tag to MatchSet (RegexCompileTime.h:406 ': Node(MatchSet)'), never Concat.",
+          "kind": "source",
+          "line": 2364,
+          "path": "sources/ChakraCore-codeql-2024/lib/Parser/RegexParser.cpp"
+        },
+        {
+          "claim": "grep -rnE '(->|\\.)tag *= ' over lib/Parser shows no assignment that mutates a Node's tag after construction; tags are set only in node constructors, so tag==Concat implies the object is genuinely a ConcatNode.",
+          "kind": "command",
+          "path": "sources/ChakraCore-codeql-2024/lib/Parser"
+        }
+      ]
+    },
+    {
+      "id": "chakracore-0082-route-0035",
+      "allocated_type": "AltNode",
+      "source_path": "lib/Parser/RegexParser.cpp",
+      "source_line": 2389,
+      "path_evidence": "results/chakracore/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Sink IsBOILiteral2 (sole call site RegexCompileTime.cpp:4705 on the parser root) rejects tag != Node::Concat before the cast. AltNode fixes tag Alt at construction and tags are never mutated; allocation and cast cannot co-occur.",
+      "evidence": [
+        {
+          "claim": "The cast at line 216 is guarded by 'if (tag != Node::Concat) return false;' at line 214, so it executes only for nodes whose tag is Node::Concat.",
+          "kind": "source",
+          "line": 214,
+          "path": "sources/ChakraCore-codeql-2024/lib/Parser/RegexCompileTime.cpp"
+        },
+        {
+          "claim": "ConcatNode's constructor is the only node constructor that sets tag Node::Concat (RegexCompileTime.h:421 ': Node(Concat)').",
+          "kind": "source",
+          "line": 421,
+          "path": "sources/ChakraCore-codeql-2024/lib/Parser/RegexCompileTime.h"
+        },
+        {
+          "claim": "This route's allocation constructs AltNode, whose constructor fixes tag to Alt (RegexCompileTime.h:453 ': Node(Alt)'), never Concat.",
+          "kind": "source",
+          "line": 2389,
+          "path": "sources/ChakraCore-codeql-2024/lib/Parser/RegexParser.cpp"
+        },
+        {
+          "claim": "grep -rnE '(->|\\.)tag *= ' over lib/Parser shows no assignment that mutates a Node's tag after construction; tags are set only in node constructors, so tag==Concat implies the object is genuinely a ConcatNode.",
+          "kind": "command",
+          "path": "sources/ChakraCore-codeql-2024/lib/Parser"
+        }
+      ]
+    },
+    {
+      "id": "chakracore-0082-route-0036",
+      "allocated_type": "AltNode",
+      "source_path": "lib/Parser/RegexParser.cpp",
+      "source_line": 3145,
+      "path_evidence": "results/chakracore/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Sink IsBOILiteral2 (sole call site RegexCompileTime.cpp:4705 on the parser root) rejects tag != Node::Concat before the cast. AltNode fixes tag Alt at construction and tags are never mutated; allocation and cast cannot co-occur.",
+      "evidence": [
+        {
+          "claim": "The cast at line 216 is guarded by 'if (tag != Node::Concat) return false;' at line 214, so it executes only for nodes whose tag is Node::Concat.",
+          "kind": "source",
+          "line": 214,
+          "path": "sources/ChakraCore-codeql-2024/lib/Parser/RegexCompileTime.cpp"
+        },
+        {
+          "claim": "ConcatNode's constructor is the only node constructor that sets tag Node::Concat (RegexCompileTime.h:421 ': Node(Concat)').",
+          "kind": "source",
+          "line": 421,
+          "path": "sources/ChakraCore-codeql-2024/lib/Parser/RegexCompileTime.h"
+        },
+        {
+          "claim": "This route's allocation constructs AltNode, whose constructor fixes tag to Alt (RegexCompileTime.h:453 ': Node(Alt)'), never Concat.",
+          "kind": "source",
+          "line": 3145,
+          "path": "sources/ChakraCore-codeql-2024/lib/Parser/RegexParser.cpp"
+        },
+        {
+          "claim": "grep -rnE '(->|\\.)tag *= ' over lib/Parser shows no assignment that mutates a Node's tag after construction; tags are set only in node constructors, so tag==Concat implies the object is genuinely a ConcatNode.",
+          "kind": "command",
+          "path": "sources/ChakraCore-codeql-2024/lib/Parser"
+        }
+      ]
+    },
+    {
+      "id": "chakracore-0082-route-0037",
+      "allocated_type": "MatchSetNode",
+      "source_path": "lib/Parser/RegexParser.cpp",
+      "source_line": 3150,
+      "path_evidence": "results/chakracore/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Sink IsBOILiteral2 (sole call site RegexCompileTime.cpp:4705 on the parser root) rejects tag != Node::Concat before the cast. MatchSetNode fixes tag MatchSet at construction and tags are never mutated; allocation and cast cannot co-occur.",
+      "evidence": [
+        {
+          "claim": "The cast at line 216 is guarded by 'if (tag != Node::Concat) return false;' at line 214, so it executes only for nodes whose tag is Node::Concat.",
+          "kind": "source",
+          "line": 214,
+          "path": "sources/ChakraCore-codeql-2024/lib/Parser/RegexCompileTime.cpp"
+        },
+        {
+          "claim": "ConcatNode's constructor is the only node constructor that sets tag Node::Concat (RegexCompileTime.h:421 ': Node(Concat)').",
+          "kind": "source",
+          "line": 421,
+          "path": "sources/ChakraCore-codeql-2024/lib/Parser/RegexCompileTime.h"
+        },
+        {
+          "claim": "This route's allocation constructs MatchSetNode, whose constructor fixes tag to MatchSet (RegexCompileTime.h:406 ': Node(MatchSet)'), never Concat.",
+          "kind": "source",
+          "line": 3150,
+          "path": "sources/ChakraCore-codeql-2024/lib/Parser/RegexParser.cpp"
+        },
+        {
+          "claim": "grep -rnE '(->|\\.)tag *= ' over lib/Parser shows no assignment that mutates a Node's tag after construction; tags are set only in node constructors, so tag==Concat implies the object is genuinely a ConcatNode.",
+          "kind": "command",
+          "path": "sources/ChakraCore-codeql-2024/lib/Parser"
+        }
+      ]
+    }
+  ],
+  "finished": true,
+  "candidate_label": "blocked",
+  "summary": "All 37 incompatible routes to the (const ConcatNode*)this cast at lib/Parser/RegexCompileTime.cpp:216 (Node::IsBOILiteral2) are blocked by a sound type-tag dispatch invariant: the cast is guarded by `if (tag != Node::Concat) return false;` at line 214; Node tags are set exclusively in node constructors (RegexCompileTime.h:323/337/356/375/406/421/453/483/499/538/566), never mutated afterward (repo-wide grep of lib/Parser found no tag assignment), and only ConcatNode constructs with Node::Concat. SimpleNode's caller-supplied tag is only ever Node::Empty/BOL/EOL (RegexParser.cpp:894, 1055, 1327, 1330). The sole call site (RegexCompileTime.cpp:4705) passes the parser root; any non-Concat allocation that becomes root is rejected before the cast, and no object with tag Concat can be anything but a ConcatNode. Label: blocked (false positive)."
+}

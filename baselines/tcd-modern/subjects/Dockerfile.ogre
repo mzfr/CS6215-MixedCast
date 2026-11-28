@@ -1,0 +1,71 @@
+FROM cs6215-tcd-modern:llvm22
+
+ARG DEBIAN_FRONTEND=noninteractive
+ARG OGRE_REV=4e06404ff4d4dafba52ac8b923fa5231de111136
+ARG BUILD_JOBS=8
+
+RUN apt-get update && apt-get install -y --no-install-recommends \
+    file \
+    libfreetype-dev \
+    libx11-dev \
+    libxaw7-dev \
+    libxrandr-dev \
+    libxt-dev \
+    libzzip-dev \
+    python3-pip \
+    && rm -rf /var/lib/apt/lists/* \
+    && python3 -m pip install --break-system-packages --no-cache-dir wllvm==1.3.1
+
+ENV LLVM_COMPILER=clang
+ENV LLVM_COMPILER_PATH=/opt/llvm-build/bin
+
+RUN git clone --filter=blob:none --no-checkout \
+      https://github.com/OGRECave/ogre.git /opt/subjects/ogre \
+    && git -C /opt/subjects/ogre fetch --depth 1 origin "${OGRE_REV}" \
+    && git -C /opt/subjects/ogre checkout --detach "${OGRE_REV}" \
+    && test "$(git -C /opt/subjects/ogre rev-parse HEAD)" = "${OGRE_REV}"
+
+RUN cmake -S /opt/subjects/ogre -B /opt/subjects/ogre-build -G Ninja \
+      -DCMAKE_BUILD_TYPE=Debug \
+      -DCMAKE_C_COMPILER=wllvm \
+      -DCMAKE_CXX_COMPILER=wllvm++ \
+      -DCMAKE_C_FLAGS='-O0 -g -Xclang -disable-O0-optnone' \
+      -DCMAKE_CXX_FLAGS='-O0 -g -Xclang -disable-O0-optnone' \
+      -DOGRE_STATIC=ON \
+      -DOGRE_ENABLE_PRECOMPILED_HEADERS=OFF \
+      -DOGRE_BUILD_COMPONENT_BITES=OFF \
+      -DOGRE_BUILD_COMPONENT_CSHARP=OFF \
+      -DOGRE_BUILD_COMPONENT_JAVA=OFF \
+      -DOGRE_BUILD_COMPONENT_PAGING=OFF \
+      -DOGRE_BUILD_COMPONENT_PROPERTY=OFF \
+      -DOGRE_BUILD_COMPONENT_PYTHON=OFF \
+      -DOGRE_BUILD_COMPONENT_RTSHADERSYSTEM=OFF \
+      -DOGRE_BUILD_COMPONENT_TERRAIN=OFF \
+      -DOGRE_BUILD_COMPONENT_VOLUME=OFF \
+      -DOGRE_BUILD_PLUGIN_BSP=OFF \
+      -DOGRE_BUILD_PLUGIN_OCTREE=OFF \
+      -DOGRE_BUILD_PLUGIN_PCZ=OFF \
+      -DOGRE_BUILD_PLUGIN_PFX=OFF \
+      -DOGRE_BUILD_RENDERSYSTEM_GL=OFF \
+      -DOGRE_BUILD_RENDERSYSTEM_GL3PLUS=OFF \
+      -DOGRE_BUILD_RENDERSYSTEM_GLES2=OFF \
+      -DOGRE_BUILD_RENDERSYSTEM_TINY=OFF \
+      -DOGRE_BUILD_RENDERSYSTEM_VULKAN=OFF \
+      -DOGRE_BUILD_SAMPLES=OFF \
+      -DOGRE_BUILD_TESTS=OFF \
+      -DOGRE_BUILD_TOOLS=OFF \
+    && cmake --build /opt/subjects/ogre-build \
+      --target OgreMain --parallel "${BUILD_JOBS}"
+
+RUN mkdir -p /opt/subject-bitcode \
+    && archive=$(find /opt/subjects/ogre-build -type f \
+         \( -name 'libOgreMain*.a' -o -name 'OgreMain*.a' \) | head -1) \
+    && test -n "${archive}" \
+    && extract-bc -b "${archive}" -o /opt/subject-bitcode/ogre-main.bc \
+    && llvm-dis /opt/subject-bitcode/ogre-main.bc \
+         -o /opt/subject-bitcode/ogre-main.ll \
+    && grep -q '__tcd_cast_marker' /opt/subject-bitcode/ogre-main.ll \
+    && grep -q '__tcd_allocation_marker' /opt/subject-bitcode/ogre-main.ll
+
+WORKDIR /opt/subject-bitcode
+CMD ["bash"]

@@ -1,0 +1,200 @@
+{
+  "version": 1,
+  "candidate_id": "chakracore-0160",
+  "sink": {
+    "path": "lib/Runtime/Library/JavascriptString.cpp",
+    "line": 472,
+    "target_type": "ConcatString"
+  },
+  "routes": [
+    {
+      "id": "chakracore-0160-route-0001",
+      "allocated_type": "CompoundString",
+      "source_path": "lib/Runtime/Library/CompoundString.cpp",
+      "source_line": 547,
+      "path_evidence": "results/chakracore/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "The sole caller (JavascriptString.cpp:407) of the sink is guarded by a real runtime vtable equality check (vtinfo.h:101) requiring `this` to carry ConcatString's exact vtable. A CompoundString allocated at CompoundString.cpp:547 has CompoundString's own vtable and would additionally be diverted to ConcatDestructive_Compound by VarIs<CompoundString> at line 402. The incompatible allocation and the cast cannot occur together; no other caller of the sink exists.",
+      "evidence": [
+        {
+          "claim": "The only call site of ConcatDestructive_ConcatToCompound in the entire codebase is JavascriptString.cpp:407, guarded by `if(VirtualTableInfo<ConcatString>::HasVirtualTable(this))` at line 405, so `this` at the cast has exactly ConcatString's vtable",
+          "kind": "source",
+          "line": 405,
+          "path": "sources/ChakraCore-codeql-2024/lib/Runtime/Library/JavascriptString.cpp"
+        },
+        {
+          "claim": "HasVirtualTable is an exact runtime check `GetVirtualTable(ptr) == Address`, comparing the object's vtable pointer to ConcatString's registered vtable address, not a static assumption",
+          "kind": "source",
+          "line": 101,
+          "path": "sources/ChakraCore-codeql-2024/lib/Common/Common/vtinfo.h"
+        },
+        {
+          "claim": "CompoundString::NewWithBufferCharCapacity allocates a CompoundString whose vtable is CompoundString's own (registered by VirtualTableRecorder), which differs from ConcatString's vtable, so this allocation cannot pass the line-405 guard",
+          "kind": "source",
+          "line": 547,
+          "path": "sources/ChakraCore-codeql-2024/lib/Runtime/Library/CompoundString.cpp"
+        },
+        {
+          "claim": "Additionally, if `this` were a CompoundString, VarIs<CompoundString>(this) at line 402 dispatches to ConcatDestructive_Compound before line 405 is ever reached",
+          "kind": "source",
+          "line": 402,
+          "path": "sources/ChakraCore-codeql-2024/lib/Runtime/Library/JavascriptString.cpp"
+        }
+      ]
+    },
+    {
+      "id": "chakracore-0160-route-0002",
+      "allocated_type": "CompoundString",
+      "source_path": "lib/Runtime/Library/CompoundString.cpp",
+      "source_line": 554,
+      "path_evidence": "results/chakracore/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Same guard invariant as route-0001: the sink's only caller requires exact ConcatString vtable at runtime; a CompoundString allocation carries CompoundString's vtable and is additionally diverted to ConcatDestructive_Compound by VarIs<CompoundString>. The allocation and cast cannot co-occur.",
+      "evidence": [
+        {
+          "claim": "The only call site of ConcatDestructive_ConcatToCompound in the entire codebase is JavascriptString.cpp:407, guarded by `if(VirtualTableInfo<ConcatString>::HasVirtualTable(this))` at line 405",
+          "kind": "source",
+          "line": 405,
+          "path": "sources/ChakraCore-codeql-2024/lib/Runtime/Library/JavascriptString.cpp"
+        },
+        {
+          "claim": "HasVirtualTable is an exact runtime check `GetVirtualTable(ptr) == Address` comparing the object's vtable pointer to ConcatString's registered vtable address",
+          "kind": "source",
+          "line": 101,
+          "path": "sources/ChakraCore-codeql-2024/lib/Common/Common/vtinfo.h"
+        },
+        {
+          "claim": "CompoundString::NewWithBlockSize allocates a CompoundString with CompoundString's own vtable, which cannot equal ConcatString's vtable, so this allocation cannot pass the line-405 guard",
+          "kind": "source",
+          "line": 554,
+          "path": "sources/ChakraCore-codeql-2024/lib/Runtime/Library/CompoundString.cpp"
+        },
+        {
+          "claim": "If `this` were a CompoundString, VarIs<CompoundString>(this) at line 402 dispatches to ConcatDestructive_Compound before the guard at line 405 is evaluated",
+          "kind": "source",
+          "line": 402,
+          "path": "sources/ChakraCore-codeql-2024/lib/Runtime/Library/JavascriptString.cpp"
+        }
+      ]
+    },
+    {
+      "id": "chakracore-0160-route-0003",
+      "allocated_type": "JavascriptBigInt",
+      "source_path": "lib/Runtime/Library/JavascriptBigInt.cpp",
+      "source_line": 21,
+      "path_evidence": "results/chakracore/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "The sink is reachable only as the receiver of JavascriptString::ConcatDestructive with an exact ConcatString vtable check at the only call site. A JavascriptBigInt allocation carries JavascriptBigInt's vtable and is not even a JavascriptString, so the allocation and the cast cannot occur together.",
+      "evidence": [
+        {
+          "claim": "The only call site of ConcatDestructive_ConcatToCompound is JavascriptString.cpp:407 inside JavascriptString::ConcatDestructive, whose receiver is a JavascriptString*; the guard at line 405 requires exact ConcatString vtable",
+          "kind": "source",
+          "line": 405,
+          "path": "sources/ChakraCore-codeql-2024/lib/Runtime/Library/JavascriptString.cpp"
+        },
+        {
+          "claim": "HasVirtualTable performs exact vtable pointer equality against ConcatString's registered vtable address",
+          "kind": "source",
+          "line": 101,
+          "path": "sources/ChakraCore-codeql-2024/lib/Common/Common/vtinfo.h"
+        },
+        {
+          "claim": "JavascriptBigInt is not a JavascriptString at all (it derives from DynamicObject/RecyclableObject), and its allocation at line 21 gives it JavascriptBigInt's vtable; it can never be the receiver of ConcatDestructive nor pass the ConcatString vtable check",
+          "kind": "source",
+          "line": 21,
+          "path": "sources/ChakraCore-codeql-2024/lib/Runtime/Library/JavascriptBigInt.cpp"
+        }
+      ]
+    },
+    {
+      "id": "chakracore-0160-route-0004",
+      "allocated_type": "JavascriptExternalFunction",
+      "source_path": "lib/Runtime/Library/JavascriptLibrary.cpp",
+      "source_line": 6702,
+      "path_evidence": "results/chakracore/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "The sink's only caller requires the receiver to carry ConcatString's exact vtable. A JavascriptExternalFunction allocation carries its own vtable and is not a JavascriptString, so the allocation and the cast cannot occur together.",
+      "evidence": [
+        {
+          "claim": "The only call site of ConcatDestructive_ConcatToCompound is JavascriptString.cpp:407 inside JavascriptString::ConcatDestructive, guarded by exact ConcatString vtable check at line 405",
+          "kind": "source",
+          "line": 405,
+          "path": "sources/ChakraCore-codeql-2024/lib/Runtime/Library/JavascriptString.cpp"
+        },
+        {
+          "claim": "HasVirtualTable performs exact vtable pointer equality against ConcatString's registered vtable address",
+          "kind": "source",
+          "line": 101,
+          "path": "sources/ChakraCore-codeql-2024/lib/Common/Common/vtinfo.h"
+        },
+        {
+          "claim": "CreateWrappedExternalFunction allocates a JavascriptExternalFunction (not a JavascriptString) with JavascriptExternalFunction's vtable; it can never be the receiver of ConcatDestructive nor pass the ConcatString vtable check",
+          "kind": "source",
+          "line": 6702,
+          "path": "sources/ChakraCore-codeql-2024/lib/Runtime/Library/JavascriptLibrary.cpp"
+        }
+      ]
+    },
+    {
+      "id": "chakracore-0160-route-0005",
+      "allocated_type": "PropertyString",
+      "source_path": "lib/Runtime/Library/PropertyString.cpp",
+      "source_line": 20,
+      "path_evidence": "results/chakracore/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "The sink's only caller requires exact ConcatString vtable on the receiver. A PropertyString allocation carries PropertyString's own vtable and cannot pass the runtime guard, so the allocation and cast cannot co-occur.",
+      "evidence": [
+        {
+          "claim": "The only call site of ConcatDestructive_ConcatToCompound is JavascriptString.cpp:407, guarded by `if(VirtualTableInfo<ConcatString>::HasVirtualTable(this))` at line 405",
+          "kind": "source",
+          "line": 405,
+          "path": "sources/ChakraCore-codeql-2024/lib/Runtime/Library/JavascriptString.cpp"
+        },
+        {
+          "claim": "HasVirtualTable is exact vtable pointer equality against ConcatString's registered vtable address, not a subtype check",
+          "kind": "source",
+          "line": 101,
+          "path": "sources/ChakraCore-codeql-2024/lib/Common/Common/vtinfo.h"
+        },
+        {
+          "claim": "PropertyString::New allocates a PropertyString with PropertyString's own vtable, distinct from ConcatString's, so this allocation cannot pass the line-405 guard",
+          "kind": "source",
+          "line": 20,
+          "path": "sources/ChakraCore-codeql-2024/lib/Runtime/Library/PropertyString.cpp"
+        }
+      ]
+    },
+    {
+      "id": "chakracore-0160-route-0006",
+      "allocated_type": "SingleCharString",
+      "source_path": "lib/Runtime/Library/SingleCharString.cpp",
+      "source_line": 25,
+      "path_evidence": "results/chakracore/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "The sink's only caller requires exact ConcatString vtable on the receiver. A SingleCharString allocation carries SingleCharString's own vtable and cannot pass the runtime guard, so the allocation and cast cannot co-occur.",
+      "evidence": [
+        {
+          "claim": "The only call site of ConcatDestructive_ConcatToCompound is JavascriptString.cpp:407, guarded by `if(VirtualTableInfo<ConcatString>::HasVirtualTable(this))` at line 405",
+          "kind": "source",
+          "line": 405,
+          "path": "sources/ChakraCore-codeql-2024/lib/Runtime/Library/JavascriptString.cpp"
+        },
+        {
+          "claim": "HasVirtualTable is exact vtable pointer equality against ConcatString's registered vtable address, not a subtype check",
+          "kind": "source",
+          "line": 101,
+          "path": "sources/ChakraCore-codeql-2024/lib/Common/Common/vtinfo.h"
+        },
+        {
+          "claim": "SingleCharString::New allocates a SingleCharString with SingleCharString's own vtable, distinct from ConcatString's, so this allocation cannot pass the line-405 guard",
+          "kind": "source",
+          "line": 25,
+          "path": "sources/ChakraCore-codeql-2024/lib/Runtime/Library/SingleCharString.cpp"
+        }
+      ]
+    }
+  ],
+  "finished": true,
+  "candidate_label": "blocked",
+  "summary": "All 6 incompatible routes blocked by the same demonstrated invariant: the sink cast JavascriptString.cpp:472 is reachable only from its sole caller at line 407 inside ConcatDestructive, guarded by the runtime check `VirtualTableInfo<ConcatString>::HasVirtualTable(this)` (line 405), an exact vtable-pointer equality test (vtinfo.h:101). None of the incompatible allocations (CompoundString x2, JavascriptBigInt, JavascriptExternalFunction, PropertyString, SingleCharString) can carry ConcatString's vtable; CompoundString allocations are additionally diverted to ConcatDestructive_Compound by VarIs<CompoundString> at line 402, and JavascriptBigInt/JavascriptExternalFunction are not even JavascriptString receivers. No dynamic confirmation needed since no incompatible execution exists."
+}

@@ -1,0 +1,49 @@
+{
+  "version": 1,
+  "candidate_id": "openscenegraph-0005",
+  "sink": {
+    "path": "src/osg/NodeVisitor.cpp",
+    "line": 117,
+    "target_type": "Group"
+  },
+  "routes": [
+    {
+      "id": "openscenegraph-0005-route-0001",
+      "allocated_type": "Geometry",
+      "source_path": "src/osgPlugins/obj/ReaderWriterOBJ.cpp",
+      "source_line": 539,
+      "path_evidence": "results/openscenegraph/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "The route claims an osg::Geometry allocated at src/osgPlugins/obj/ReaderWriterOBJ.cpp:539 flows into NodeVisitor::apply(Projection&) at src/osg/NodeVisitor.cpp:117 and is cast to Group&. This is impossible: META_Node (include/osg/Node:66) makes accept() virtual with nv.apply(*this) dispatching on the object's dynamic type, and apply(Projection&) is itself virtual (include/osg/NodeVisitor:338). A Geometry (Geometry : Drawable : Node, include/osg/Drawable:88, include/osg/Geometry:30) is a sibling of Projection (Projection : Group : Node, include/osg/Projection:24), so its accept() dispatches to apply(Geometry&)/apply(Drawable&)/apply(Node&), never apply(Projection&). No cast to Projection*/Projection& exists anywhere in src/ or include/ outside osgWrappers, so there is no non-dispatch path into the sink either. The CodeQL flow is a virtual-dispatch/call-to-parameter matching artifact across the overloaded NodeVisitor::apply family, not an executable type confusion.",
+      "evidence": [
+        {
+          "claim": "apply(Projection& node) is declared virtual in osg::NodeVisitor, so it is invoked only via virtual dispatch from Projection::accept (or an override), never with a foreign object",
+          "kind": "source",
+          "line": 338,
+          "path": "build/docker-analysis/parallel/sources/openscenegraph/include/osg/NodeVisitor"
+        },
+        {
+          "claim": "META_Node generates Node::accept as nv.apply(*this) with *this statically typed as the concrete class, so the Projection& parameter of apply(Projection&) is bound only by static dispatch on a genuine Projection object",
+          "kind": "source",
+          "line": 66,
+          "path": "build/docker-analysis/parallel/sources/openscenegraph/include/osg/Node"
+        },
+        {
+          "claim": "osg::Drawable derives from osg::Node and osg::Geometry derives from osg::Drawable (include/osg/Geometry:30), making Geometry a sibling branch of Projection (Projection : Group : Node, include/osg/Projection:24); a Geometry's META_Node-generated accept() statically calls apply(Geometry&), never apply(Projection&)",
+          "kind": "source",
+          "line": 88,
+          "path": "build/docker-analysis/parallel/sources/openscenegraph/include/osg/Drawable"
+        },
+        {
+          "claim": "Repo-wide grep for casts to osg::Projection (static_cast/reinterpret_cast/C-style) outside osgWrappers finds none, so there is no unchecked downcast that could present a Geometry as a Projection at the sink; the static_cast<Group&>(node) there is a safe upcast from a genuine Projection",
+          "kind": "source",
+          "line": 117,
+          "path": "build/docker-analysis/parallel/sources/openscenegraph/src/osg/NodeVisitor.cpp"
+        }
+      ]
+    }
+  ],
+  "finished": true,
+  "candidate_label": "blocked",
+  "summary": "Single incompatible route (osg::Geometry allocated at src/osgPlugins/obj/ReaderWriterOBJ.cpp:539 flowing to static_cast<Group&>(node) at src/osg/NodeVisitor.cpp:117 in NodeVisitor::apply(Projection&)) is blocked. The Projection& parameter can only be bound via META_Node-generated Projection::accept (include/osg/Node:66, include/osg/Projection:24) where the dynamic type is Projection by construction; apply(Projection&) is virtual (include/osg/NodeVisitor:338) so dispatch always matches the object's real type. The incompatible allocation, osg::Geometry (Geometry : Drawable : Node, include/osg/Drawable:88, include/osg/Geometry:30), is a sibling branch of Projection (Projection : Group : Node) and its accept() statically calls apply(Geometry&). Repo-wide search finds no unchecked downcast to Projection anywhere (grep over src/ and include/ excluding osgWrappers), so no non-dispatch entry into the sink exists. The sink's static_cast<Group&> is an upcast from a genuine Projection and is always well-defined. The CodeQL mixed path is a call-to-parameter matching artifact across the overloaded NodeVisitor::apply family. No runtime confirmation was needed because the route is source-blocked; workspace artifacts: $PROJECT_ROOT/agent/runs/final-corrected-497-glm/workspaces/openscenegraph-0005."
+}

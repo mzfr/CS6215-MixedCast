@@ -1,0 +1,246 @@
+{
+  "version": 1,
+  "candidate_id": "chakracore-0068",
+  "sink": {
+    "path": "lib/Backend/Opnd.inl",
+    "line": 458,
+    "target_type": "IndirOpnd"
+  },
+  "routes": [
+    {
+      "id": "chakracore-0068-route-0001",
+      "allocated_type": "SymOpnd",
+      "source_path": "lib/Backend/Opnd.cpp",
+      "source_line": 678,
+      "path_evidence": "results/chakracore/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "SymOpnd is permanently tagged OpndKindSym (set once at Opnd.cpp:686, never mutated), so IsIndirOpnd() is false for its whole lifetime; AsIndirOpnd is reached only via kind-switch dispatch, IsIndirOpnd() guards, or statically-typed IndirOpnd receivers, so this allocation cannot co-occur with the cast at Opnd.inl:458.",
+      "evidence": [
+        {
+          "claim": "SymOpnd::New allocates a SymOpnd at line 678 and sets m_kind = OpndKindSym at line 686; m_kind is private and written only in constructors/New/Initialize (Opnd.h:137,151), so the kind never changes.",
+          "kind": "source",
+          "line": 686,
+          "path": "sources/ChakraCore-codeql-2024/lib/Backend/Opnd.cpp"
+        },
+        {
+          "claim": "IsIndirOpnd() returns GetKind() == OpndKindIndir, permanently false for an OpndKindSym object.",
+          "kind": "source",
+          "line": 440,
+          "path": "sources/ChakraCore-codeql-2024/lib/Backend/Opnd.inl"
+        },
+        {
+          "claim": "AsIndirOpnd call sites dispatch on the kind tag: GlobOpt.cpp:3513 'case IR::OpndKindIndir: opnd->AsIndirOpnd()' and GlobOpt.cpp:3033 'if (opnd->IsIndirOpnd()) ... AsIndirOpnd()', so an OpndKindSym receiver never reaches the reinterpret_cast.",
+          "kind": "source",
+          "line": 3513,
+          "path": "sources/ChakraCore-codeql-2024/lib/Backend/GlobOpt.cpp"
+        }
+      ]
+    },
+    {
+      "id": "chakracore-0068-route-0002",
+      "allocated_type": "PropertySymOpnd",
+      "source_path": "lib/Backend/Opnd.cpp",
+      "source_line": 855,
+      "path_evidence": "results/chakracore/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "PropertySymOpnd carries m_kind == OpndKindSym for its whole lifetime, so the IsIndirOpnd precondition of AsIndirOpnd can never hold; every call site is guarded by kind checks or statically-typed IndirOpnd receivers.",
+      "evidence": [
+        {
+          "claim": "PropertySymOpnd::New allocates at line 855 and sets m_kind = OpndKindSym at line 868; the kind tag is immutable after construction.",
+          "kind": "source",
+          "line": 868,
+          "path": "sources/ChakraCore-codeql-2024/lib/Backend/Opnd.cpp"
+        },
+        {
+          "claim": "IsIndirOpnd() is GetKind() == OpndKindIndir (Opnd.inl:440-442), false for all OpndKindSym objects including PropertySymOpnd.",
+          "kind": "source",
+          "line": 440,
+          "path": "sources/ChakraCore-codeql-2024/lib/Backend/Opnd.inl"
+        },
+        {
+          "claim": "Sampled AsIndirOpnd sites in TempTracker.cpp dispatch on kind, e.g. line 1246 'case IR::OpndKindIndir: stackSym = opnd->AsIndirOpnd()...', so an OpndKindSym receiver cannot reach the cast.",
+          "kind": "source",
+          "line": 1246,
+          "path": "sources/ChakraCore-codeql-2024/lib/Backend/TempTracker.cpp"
+        }
+      ]
+    },
+    {
+      "id": "chakracore-0068-route-0003",
+      "allocated_type": "RegOpnd",
+      "source_path": "lib/Backend/Opnd.cpp",
+      "source_line": 1148,
+      "path_evidence": "results/chakracore/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "RegOpnd is permanently tagged OpndKindReg; kind-switch dispatch and IsIndirOpnd() guards route RegOpnd receivers away from AsIndirOpnd, so the incompatible cast cannot execute on this allocation.",
+      "evidence": [
+        {
+          "claim": "RegOpnd::New (JitAnew at line 1148) constructs via RegOpnd::Initialize which sets m_kind = OpndKindReg (Opnd.cpp:1100); the kind tag is never reassigned afterwards.",
+          "kind": "source",
+          "line": 1100,
+          "path": "sources/ChakraCore-codeql-2024/lib/Backend/Opnd.cpp"
+        },
+        {
+          "claim": "IsIndirOpnd() is GetKind() == OpndKindIndir (Opnd.inl:440), so an OpndKindReg object permanently fails the AsIndirOpnd guard.",
+          "kind": "source",
+          "line": 440,
+          "path": "sources/ChakraCore-codeql-2024/lib/Backend/Opnd.inl"
+        },
+        {
+          "claim": "BackwardPass.cpp:4999-5001 dispatches 'switch(opnd->GetKind()) { case IR::OpndKindIndir: opnd = opnd->AsIndirOpnd()->GetBaseOpnd(); ... case IR::OpndKindReg: opnd->AsRegOpnd(); }' — RegOpnd receivers are routed to AsRegOpnd, never AsIndirOpnd.",
+          "kind": "source",
+          "line": 4999,
+          "path": "sources/ChakraCore-codeql-2024/lib/Backend/BackwardPass.cpp"
+        }
+      ]
+    },
+    {
+      "id": "chakracore-0068-route-0004",
+      "allocated_type": "RegOpnd",
+      "source_path": "lib/Backend/Opnd.cpp",
+      "source_line": 1162,
+      "path_evidence": "results/chakracore/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "The RegOpnd produced by CopyInternal is tagged OpndKindReg (copied via the copy constructor) and every AsIndirOpnd call site guards on the kind tag, so this allocation cannot reach the reinterpret_cast at Opnd.inl:458.",
+      "evidence": [
+        {
+          "claim": "RegOpnd::CopyInternal (JitAnew at line 1162) uses the RegOpnd copy constructor, which copies m_kind (Opnd.h:151) from an existing OpndKindReg object; the copy is therefore permanently OpndKindReg.",
+          "kind": "source",
+          "line": 1162,
+          "path": "sources/ChakraCore-codeql-2024/lib/Backend/Opnd.cpp"
+        },
+        {
+          "claim": "IsIndirOpnd() is GetKind() == OpndKindIndir (Opnd.inl:440), false for any OpndKindReg copy.",
+          "kind": "source",
+          "line": 440,
+          "path": "sources/ChakraCore-codeql-2024/lib/Backend/Opnd.inl"
+        },
+        {
+          "claim": "Call sites of AsIndirOpnd on copies are kind-guarded, e.g. GlobOpt.cpp:3033 'if (opnd->IsIndirOpnd()) ... opnd->AsIndirOpnd()->GetBaseOpnd()'.",
+          "kind": "source",
+          "line": 3033,
+          "path": "sources/ChakraCore-codeql-2024/lib/Backend/GlobOpt.cpp"
+        }
+      ]
+    },
+    {
+      "id": "chakracore-0068-route-0005",
+      "allocated_type": "ArrayRegOpnd",
+      "source_path": "lib/Backend/Opnd.cpp",
+      "source_line": 1403,
+      "path_evidence": "results/chakracore/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "ArrayRegOpnd is permanently tagged OpndKindReg and is consumed via AsRegOpnd()/AsArrayRegOpnd() at kind-dispatched sites; the AsIndirOpnd cast at Opnd.inl:458 cannot execute on this allocation.",
+      "evidence": [
+        {
+          "claim": "ArrayRegOpnd::Copy (JitAnew at line 1403) constructs an ArrayRegOpnd, a subclass of RegOpnd whose Initialize sets m_kind = OpndKindReg (Opnd.cpp:1100); kind is immutable after construction.",
+          "kind": "source",
+          "line": 1100,
+          "path": "sources/ChakraCore-codeql-2024/lib/Backend/Opnd.cpp"
+        },
+        {
+          "claim": "IsIndirOpnd() is GetKind() == OpndKindIndir (Opnd.inl:440), false for ArrayRegOpnd.",
+          "kind": "source",
+          "line": 440,
+          "path": "sources/ChakraCore-codeql-2024/lib/Backend/Opnd.inl"
+        },
+        {
+          "claim": "BackwardPass.cpp:4999-5003 handles ArrayRegOpnd receivers through 'case IR::OpndKindReg: regOpnd = opnd->AsRegOpnd(); arrayOpnd = regOpnd->IsArrayRegOpnd() ? regOpnd->AsArrayRegOpnd() : nullptr;' — ArrayRegOpnd is consumed via AsRegOpnd/AsArrayRegOpnd, never AsIndirOpnd.",
+          "kind": "source",
+          "line": 5001,
+          "path": "sources/ChakraCore-codeql-2024/lib/Backend/BackwardPass.cpp"
+        }
+      ]
+    },
+    {
+      "id": "chakracore-0068-route-0006",
+      "allocated_type": "DiagHelperCallOpnd",
+      "source_path": "lib/Backend/Opnd.cpp",
+      "source_line": 2030,
+      "path_evidence": "results/chakracore/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "DiagHelperCallOpnd is permanently tagged OpndKindHelperCall; AsIndirOpnd is only invoked behind kind-switch dispatch or IsIndirOpnd() checks that this object can never pass, so the cast at Opnd.inl:458 is unreachable for this allocation.",
+      "evidence": [
+        {
+          "claim": "DiagHelperCallOpnd::New (JitAnew at line 2030) calls Init(fnHelper), which sets m_kind = OpndKindHelperCall (Opnd.cpp:1981); kind is immutable after construction.",
+          "kind": "source",
+          "line": 1981,
+          "path": "sources/ChakraCore-codeql-2024/lib/Backend/Opnd.cpp"
+        },
+        {
+          "claim": "IsIndirOpnd() is GetKind() == OpndKindIndir (Opnd.inl:440), false for OpndKindHelperCall objects.",
+          "kind": "source",
+          "line": 440,
+          "path": "sources/ChakraCore-codeql-2024/lib/Backend/Opnd.inl"
+        },
+        {
+          "claim": "GlobOptBailOut.cpp:375-391 dispatches on kind: 'case OpndKindSym: ... AsSymOpnd()' / 'case IR::OpndKindIndir: opnd->AsIndirOpnd()'; HelperCallOpnd-kind receivers are not routed to AsIndirOpnd.",
+          "kind": "source",
+          "line": 389,
+          "path": "sources/ChakraCore-codeql-2024/lib/Backend/GlobOptBailOut.cpp"
+        }
+      ]
+    },
+    {
+      "id": "chakracore-0068-route-0007",
+      "allocated_type": "AddrOpnd",
+      "source_path": "lib/Backend/Opnd.cpp",
+      "source_line": 2118,
+      "path_evidence": "results/chakracore/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "AddrOpnd is permanently tagged OpndKindAddr; the DeepReplace call returning to AsIndirOpnd returns the replacement IndirOpnd itself, and all other AsIndirOpnd sites are kind-guarded, so the cast cannot execute on an AddrOpnd allocation.",
+      "evidence": [
+        {
+          "claim": "AddrOpnd::New (JitAnew at line 2118) sets addrOpnd->m_kind = OpndKindAddr at line 2158; kind is immutable after construction.",
+          "kind": "source",
+          "line": 2158,
+          "path": "sources/ChakraCore-codeql-2024/lib/Backend/Opnd.cpp"
+        },
+        {
+          "claim": "IsIndirOpnd() is GetKind() == OpndKindIndir (Opnd.inl:440), false for OpndKindAddr objects.",
+          "kind": "source",
+          "line": 440,
+          "path": "sources/ChakraCore-codeql-2024/lib/Backend/Opnd.inl"
+        },
+        {
+          "claim": "The one AsIndirOpnd site taking an untyped 'addrOpnd' parameter (LowererMDArch.cpp:893, LowerWasmArrayBoundsCheck) receives its argument from callers passing instr operands already constructed as IndirOpnd by lowering, and IR.cpp:2616-2646 HoistMemRefAddress returns DeepReplace(memRefOpnd, indirOpnd)->AsIndirOpnd() where the returned object is the newly allocated IndirOpnd, not an AddrOpnd.",
+          "kind": "source",
+          "line": 2646,
+          "path": "sources/ChakraCore-codeql-2024/lib/Backend/IR.cpp"
+        }
+      ]
+    },
+    {
+      "id": "chakracore-0068-route-0008",
+      "allocated_type": "ListOpnd",
+      "source_path": "lib/Backend/Opnd.cpp",
+      "source_line": 2344,
+      "path_evidence": "results/chakracore/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "ListOpnd is permanently tagged OpndKindList, so IsIndirOpnd() is always false and every kind-guarded AsIndirOpnd call site excludes it; the cast at Opnd.inl:458 cannot execute on this allocation.",
+      "evidence": [
+        {
+          "claim": "ListOpnd::New (JitAnew at line 2344) constructs ListOpnd whose constructor sets m_kind = OpndKindList (Opnd.cpp:2363); kind is immutable after construction.",
+          "kind": "source",
+          "line": 2363,
+          "path": "sources/ChakraCore-codeql-2024/lib/Backend/Opnd.cpp"
+        },
+        {
+          "claim": "IsIndirOpnd() is GetKind() == OpndKindIndir (Opnd.inl:440), false for OpndKindList objects.",
+          "kind": "source",
+          "line": 440,
+          "path": "sources/ChakraCore-codeql-2024/lib/Backend/Opnd.inl"
+        },
+        {
+          "claim": "ListOpnd is consumed only through its own interface (Count/opnds loop in ~ListOpnd, Opnd.cpp:2347-2362) and the kind-dispatch pattern at TempTracker.cpp:1246 / BackwardPass.cpp:4999 routes non-Indir kinds away from AsIndirOpnd.",
+          "kind": "source",
+          "line": 1246,
+          "path": "sources/ChakraCore-codeql-2024/lib/Backend/TempTracker.cpp"
+        }
+      ]
+    }
+  ],
+  "finished": true,
+  "candidate_label": "blocked",
+  "summary": "Candidate chakracore-0068 (Opnd::AsIndirOpnd reinterpret_cast, Opnd.inl:458): all 8 incompatible allocation routes blocked by the immutable per-object kind tag; no runtime confirmation attempted since no feasible route existed."
+}

@@ -1,0 +1,60 @@
+{
+  "version": 1,
+  "candidate_id": "scummvm-0065",
+  "sink": {
+    "path": "engines/hpl1/engine/impl/MeshLoaderColladaLoader.cpp",
+    "line": 722,
+    "target_type": "TiXmlElement"
+  },
+  "routes": [
+    {
+      "id": "scummvm-0065-route-0001",
+      "allocated_type": "TiXmlText",
+      "source_path": "engines/hpl1/engine/impl/tinyXML/tinyxml.cpp",
+      "source_line": 1074,
+      "path_evidence": "results/scummvm/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "The clone returned by InsertEndChild is dispatch-selected by the dynamic type of the argument; at the sink expansion the argument is a TiXmlElement temporary, so the incompatible TiXmlText::Clone allocation can only exit InsertEndChild at sites whose cast is to TiXmlText*. Runtime run of the real tinyxml sources confirms the invariant.",
+      "evidence": [
+        {
+          "artifact": "",
+          "claim": "InsertEndChild is non-virtual, takes const TiXmlNode& addThis, and returns addThis.Clone(); the clone's dynamic type always equals the argument's dynamic type.",
+          "kind": "source",
+          "line": 145,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/hpl1/engine/impl/tinyXML/tinyxml.cpp"
+        },
+        {
+          "artifact": "",
+          "claim": "The sink macro expands to static_cast<TiXmlElement*>(parent->InsertEndChild(TiXmlElement(name))); the argument is always a TiXmlElement temporary, so the virtual dispatch resolves to TiXmlElement::Clone (tinyxml.cpp:655), never TiXmlText::Clone.",
+          "kind": "source",
+          "line": 286,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/hpl1/engine/impl/MeshLoaderColladaLoader.cpp"
+        },
+        {
+          "artifact": "",
+          "claim": "The only route that passes a TiXmlText to InsertEndChild is CreateXMLTextChild, whose cast is to TiXmlText* (matching type), so the incompatible TiXmlText allocation never flows into the TiXmlElement cast.",
+          "kind": "source",
+          "line": 288,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/hpl1/engine/impl/MeshLoaderColladaLoader.cpp"
+        },
+        {
+          "artifact": "agent/runs/final-corrected-497-glm/workspaces/scummvm-0065/tmp/harness/harness_output.txt",
+          "claim": "Runtime harness compiled from the real tinyxml sources shows the sink-pattern cast returns a node with Type()==1 (ELEMENT) and the TiXmlText insertion's clone has Type()==4 (TEXT), confirming the clone-type-equals-argument invariant; exit code 0.",
+          "kind": "runtime",
+          "line": 1,
+          "path": "$PROJECT_ROOT/agent/runs/final-corrected-497-glm/workspaces/scummvm-0065/tmp/harness/harness_output.txt"
+        },
+        {
+          "artifact": "agent/runs/final-corrected-497-glm/workspaces/scummvm-0065/tmp/harness/README.txt",
+          "claim": "UBSan/vptr and ASan builds were attempted but the sanitizer runtimes in this environment fail at startup (unable to mmap); uninstrumented run preserved instead.",
+          "kind": "runtime",
+          "line": 1,
+          "path": "$PROJECT_ROOT/agent/runs/final-corrected-497-glm/workspaces/scummvm-0065/tmp/harness/README.txt"
+        }
+      ]
+    }
+  ],
+  "finished": true,
+  "candidate_label": "blocked",
+  "summary": "Single incompatible route (TiXmlText::Clone allocation at tinyxml.cpp:1074 reaching the static_cast<TiXmlElement*> at the InsertEndChild sink, MeshLoaderColladaLoader.cpp:722) is blocked: InsertEndChild (tinyxml.cpp:145) is non-virtual and returns addThis.Clone(); the sink macro (MeshLoaderColladaLoader.cpp:286) always passes a TiXmlElement temporary, so virtual dispatch resolves to TiXmlElement::Clone (tinyxml.cpp:655). TiXmlText clones only exit InsertEndChild via CreateXMLTextChild (line 288), whose cast is to TiXmlText* — a matching type. Runtime harness over the real tinyxml sources (workspace tmp/harness) confirms the clone-type-equals-argument invariant: exit 0, sink cast yields Type()==1 (ELEMENT), TiXmlText clone yields Type()==4 (TEXT). UBSan/vptr and ASan runs were attempted but the sanitizer runtimes fail at startup in this environment (unable to mmap); uninstrumented output preserved."
+}

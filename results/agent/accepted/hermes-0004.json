@@ -1,0 +1,142 @@
+{
+  "version": 1,
+  "candidate_id": "hermes-0004",
+  "sink": {
+    "path": "include/hermes/AST/RecursiveVisitor.h",
+    "line": 62,
+    "target_type": "BlockStatementNode"
+  },
+  "routes": [
+    {
+      "id": "hermes-0004-route-0001",
+      "allocated_type": "FunctionDeclarationNode",
+      "source_path": "include/hermes/AST/TransformationsBase.h",
+      "source_line": 105,
+      "path_evidence": "results/hermes/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Blocked by dispatch invariant. The sink cast static_cast<N*>(*node) at RecursiveVisitor.h:62 is reached only from the switch(node->getKind()) at RecursiveVisitor.h:197-213 whose case instantiates visitCaller<NAME##Node>. Node::kind_ is immutable after construction (ESTree.h:77,87) and each generated class sets it to its own NodeKind (ESTree.h:617). Therefore a FunctionDeclarationNode allocated at TransformationsBase.h:105 always enters the FunctionDeclaration case and is only ever cast to FunctionDeclarationNode*, never to an incompatible target type such as BlockStatementNode or MemberExpressionNode.",
+      "evidence": [
+        {
+          "claim": "visitCaller<N> is invoked only from case NodeKind::NAME with template argument NAME##Node, so N always matches the node->getKind() value read at the switch",
+          "kind": "source",
+          "line": 209,
+          "path": "agent/runs/final-corrected-497-glm/workspaces/hermes-0004/src/opt/subjects/hermes/include/hermes/AST/RecursiveVisitor.h"
+        },
+        {
+          "claim": "Node::kind_ is private and initialized only by constructor Node(NodeKind kind); no setter for kind_ exists in ESTree.h",
+          "kind": "source",
+          "line": 87,
+          "path": "agent/runs/final-corrected-497-glm/workspaces/hermes-0004/src/opt/subjects/hermes/include/hermes/AST/ESTree.h"
+        },
+        {
+          "claim": "generated node classes initialize the base with their own kind (BASE##Node(NodeKind::NAME)), so an object allocated as FunctionDeclarationNode always reports NodeKind::FunctionDeclaration and can only be dispatched to visitCaller<FunctionDeclarationNode>",
+          "kind": "source",
+          "line": 617,
+          "path": "agent/runs/final-corrected-497-glm/workspaces/hermes-0004/src/opt/subjects/hermes/include/hermes/AST/ESTree.h"
+        },
+        {
+          "claim": "createTransformedNode<T> allocates T via placement new into a Context node allocation and returns T*; no kind spoofing occurs",
+          "kind": "source",
+          "line": 105,
+          "path": "agent/runs/final-corrected-497-glm/workspaces/hermes-0004/src/opt/subjects/hermes/include/hermes/AST/TransformationsBase.h"
+        }
+      ]
+    },
+    {
+      "id": "hermes-0004-route-0002",
+      "allocated_type": "FunctionExpressionNode",
+      "source_path": "include/hermes/AST/TransformationsBase.h",
+      "source_line": 105,
+      "path_evidence": "results/hermes/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Blocked by the same dispatch invariant as route-0001. The FunctionExpressionNode allocated at CommonJS.cpp:33 carries kind_ == NodeKind::FunctionExpression (immutable, set by the generated constructor at ESTree.h:617-style macro), so RecursiveVisitorDispatch::visit dispatches it to visitCaller<FunctionExpressionNode> only; the cast at RecursiveVisitor.h:62 can never be instantiated with an incompatible N for this object. Note the CodeQL mixed path is sound only at the type-identity level: FunctionExpressionNode IS one of the sink target types, and the cast always matches it.",
+      "evidence": [
+        {
+          "claim": "visitCaller<N> is invoked only from case NodeKind::NAME with template argument NAME##Node, so N always matches the node->getKind() value read at the switch",
+          "kind": "source",
+          "line": 209,
+          "path": "agent/runs/final-corrected-497-glm/workspaces/hermes-0004/src/opt/subjects/hermes/include/hermes/AST/RecursiveVisitor.h"
+        },
+        {
+          "claim": "Node::kind_ is private and initialized only by constructor Node(NodeKind kind); no setter for kind_ exists in ESTree.h",
+          "kind": "source",
+          "line": 87,
+          "path": "agent/runs/final-corrected-497-glm/workspaces/hermes-0004/src/opt/subjects/hermes/include/hermes/AST/ESTree.h"
+        },
+        {
+          "claim": "wrapCJSModule allocates ESTree::FunctionExpressionNode with placement new; its constructor sets kind to NodeKind::FunctionExpression, so this object is always dispatched to visitCaller<FunctionExpressionNode>",
+          "kind": "source",
+          "line": 33,
+          "path": "agent/runs/final-corrected-497-glm/workspaces/hermes-0004/src/opt/subjects/hermes/lib/AST/CommonJS.cpp"
+        }
+      ]
+    },
+    {
+      "id": "hermes-0004-route-0003",
+      "allocated_type": "YieldExpressionNode",
+      "source_path": "include/hermes/AST/TransformationsBase.h",
+      "source_line": 105,
+      "path_evidence": "results/hermes/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Blocked by the same dispatch invariant: a YieldExpressionNode allocated at TransformationsBase.h:105 carries kind_ == NodeKind::YieldExpression (immutable after construction), so RecursiveVisitorDispatch::visit dispatches it only to visitCaller<YieldExpressionNode> and the cast at RecursiveVisitor.h:62 is instantiated with N = YieldExpressionNode, matching the dynamic type. Additionally YieldExpressionNode is not in the sink's target_types list, so no incompatible target-type cast exists for this allocation.",
+      "evidence": [
+        {
+          "claim": "visitCaller<N> is invoked only from case NodeKind::NAME with template argument NAME##Node, so N always matches the node->getKind() value read at the switch",
+          "kind": "source",
+          "line": 209,
+          "path": "agent/runs/final-corrected-497-glm/workspaces/hermes-0004/src/opt/subjects/hermes/include/hermes/AST/RecursiveVisitor.h"
+        },
+        {
+          "claim": "Node::kind_ is private and initialized only by constructor Node(NodeKind kind); no setter for kind_ exists in ESTree.h",
+          "kind": "source",
+          "line": 87,
+          "path": "agent/runs/final-corrected-497-glm/workspaces/hermes-0004/src/opt/subjects/hermes/include/hermes/AST/ESTree.h"
+        },
+        {
+          "claim": "createTransformedNode<T> allocates T via placement new into a Context node allocation and returns T*; no kind spoofing occurs",
+          "kind": "source",
+          "line": 105,
+          "path": "agent/runs/final-corrected-497-glm/workspaces/hermes-0004/src/opt/subjects/hermes/include/hermes/AST/TransformationsBase.h"
+        },
+        {
+          "claim": "YieldExpressionNode is not even among the sink target types (BlockStatementNode, ComponentDeclarationNode, DecoratorNode, FunctionDeclarationNode, FunctionExpressionNode, HookDeclarationNode, MemberExpressionNode, MethodDefinitionNode, OptionalMemberExpressionNode, SpreadElementNode), so no flagged cast target exists for this allocation at all",
+          "kind": "source",
+          "line": 617,
+          "path": "agent/runs/final-corrected-497-glm/workspaces/hermes-0004/src/opt/subjects/hermes/include/hermes/AST/ESTree.h"
+        }
+      ]
+    },
+    {
+      "id": "hermes-0004-route-0004",
+      "allocated_type": "FunctionExpressionNode",
+      "source_path": "lib/AST/CommonJS.cpp",
+      "source_line": 33,
+      "path_evidence": "results/hermes/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Blocked by the same dispatch invariant as routes 0001-0003. The FunctionExpressionNode allocated at CommonJS.cpp:33 carries immutable kind_ == NodeKind::FunctionExpression, so RecursiveVisitorDispatch::visit (RecursiveVisitor.h:197-213) instantiates visitCaller with N = FunctionExpressionNode and the cast at line 62 always matches the object's dynamic type. No execution can route this allocation into a cast of an incompatible target type.",
+      "evidence": [
+        {
+          "claim": "visitCaller<N> is invoked only from case NodeKind::NAME with template argument NAME##Node, so N always matches the node->getKind() value read at the switch",
+          "kind": "source",
+          "line": 209,
+          "path": "agent/runs/final-corrected-497-glm/workspaces/hermes-0004/src/opt/subjects/hermes/include/hermes/AST/RecursiveVisitor.h"
+        },
+        {
+          "claim": "Node::kind_ is private and initialized only by constructor Node(NodeKind kind); no setter for kind_ exists in ESTree.h",
+          "kind": "source",
+          "line": 87,
+          "path": "agent/runs/final-corrected-497-glm/workspaces/hermes-0004/src/opt/subjects/hermes/include/hermes/AST/ESTree.h"
+        },
+        {
+          "claim": "wrapCJSModule allocates ESTree::FunctionExpressionNode with placement new; its generated constructor sets kind to NodeKind::FunctionExpression, so this object is always dispatched to visitCaller<FunctionExpressionNode>",
+          "kind": "source",
+          "line": 33,
+          "path": "agent/runs/final-corrected-497-glm/workspaces/hermes-0004/src/opt/subjects/hermes/lib/AST/CommonJS.cpp"
+        }
+      ]
+    }
+  ],
+  "finished": true,
+  "candidate_label": "blocked",
+  "summary": "All 4 incompatible routes blocked by the same demonstrated invariant: the sink cast at include/hermes/AST/RecursiveVisitor.h:62 is a template cast static_cast<N*>(*node) where N is selected exclusively by switch(node->getKind()) at RecursiveVisitor.h:197-213 (case NodeKind::NAME instantiates visitCaller<NAME##Node>). Node::kind_ is a private member with no setter, initialized only by Node(NodeKind) (ESTree.h:77,87), and every generated node class constructor passes its own NodeKind::NAME (ESTree.h:617 macro). Hence an object allocated as FunctionDeclarationNode / FunctionExpressionNode / YieldExpressionNode (TransformationsBase.h:105 via createTransformedNode<T> placement new) or FunctionExpressionNode (CommonJS.cpp:33) can only enter the dispatch case matching its own kind and is only ever cast to its own type. The CodeQL mixed-source flag is a false positive caused by the type-erased Node* allocation feeding a templated, kind-guarded cast. No runtime confirmation needed since the incompatible cast is statically unreachable."
+}

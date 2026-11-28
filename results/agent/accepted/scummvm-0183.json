@@ -1,0 +1,860 @@
+{
+  "version": 1,
+  "candidate_id": "scummvm-0183",
+  "sink": {
+    "path": "engines/nancy/ui/cellphonepopup.cpp",
+    "line": 251,
+    "target_type": "CellPhoneData"
+  },
+  "routes": [
+    {
+      "id": "scummvm-0183-route-0001",
+      "allocated_type": "BuildPuzzleData",
+      "source_path": "engines/nancy/puzzledata.cpp",
+      "source_line": 767,
+      "path_evidence": "results/scummvm/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "The sink calls getPuzzleData with the constant CellPhoneData::getTag() = MKTAG('CELL'). _puzzleData is only ever populated at scene.cpp:1833 with makePuzzleData(tag) keyed by the same tag, and makePuzzleData's switch(tag) returns new BuildPuzzleData() only for tag BuildPuzzleData::getTag() = MKTAG('BLDP') != MKTAG('CELL'). Therefore a BuildPuzzleData allocation can never be stored under or returned for the 'CELL' key, and the cast at cellphonepopup.cpp:251 can never receive a BuildPuzzleData object.",
+      "evidence": [
+        {
+          "claim": "The only write into Scene::_puzzleData is _puzzleData.setVal(tag, newData) where newData = makePuzzleData(tag); entries are always keyed by the same tag used for allocation dispatch.",
+          "kind": "source",
+          "line": 1833,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/state/scene.cpp"
+        },
+        {
+          "claim": "Scene::getPuzzleData(tag) returns _puzzleData[tag] when present, so the returned pointer is always the entry keyed by the tag argument.",
+          "kind": "source",
+          "line": 1829,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/state/scene.cpp"
+        },
+        {
+          "claim": "makePuzzleData dispatches solely on switch(tag), so a BuildPuzzleData allocation (line 767) is returned only when tag == BuildPuzzleData::getTag().",
+          "kind": "source",
+          "line": 764,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/puzzledata.cpp"
+        },
+        {
+          "claim": "CellPhoneData::getTag() is the compile-time constant MKTAG('C','E','L','L'), distinct from BuildPuzzleData::getTag() = MKTAG('B','L','D','P') (puzzledata.h:539).",
+          "kind": "source",
+          "line": 262,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/puzzledata.h"
+        },
+        {
+          "claim": "The sink passes the constant CellPhoneData::getTag() to getPuzzleData, so the cast input can only be the 'CELL'-keyed entry.",
+          "kind": "source",
+          "line": 251,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/ui/cellphonepopup.cpp"
+        }
+      ]
+    },
+    {
+      "id": "scummvm-0183-route-0002",
+      "allocated_type": "MirrorLightData",
+      "source_path": "engines/nancy/puzzledata.cpp",
+      "source_line": 769,
+      "path_evidence": "results/scummvm/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Sink tag is the constant CellPhoneData::getTag() = MKTAG('CELL'); MirrorLightData is allocated only under tag MKTAG('MIRL') via the tag-keyed lazy cache, so this allocation can never reach the cast at cellphonepopup.cpp:251.",
+      "evidence": [
+        {
+          "claim": "The only write into Scene::_puzzleData is _puzzleData.setVal(tag, makePuzzleData(tag)); entries are always keyed by the same tag used for allocation dispatch.",
+          "kind": "source",
+          "line": 1833,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/state/scene.cpp"
+        },
+        {
+          "claim": "Scene::getPuzzleData(tag) returns _puzzleData[tag], so the returned pointer is always the entry keyed by the tag argument.",
+          "kind": "source",
+          "line": 1829,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/state/scene.cpp"
+        },
+        {
+          "claim": "makePuzzleData's switch(tag) returns new MirrorLightData() at line 769 only when tag == MirrorLightData::getTag() = MKTAG('MIRL') (puzzledata.h:526), distinct from CellPhoneData::getTag() = MKTAG('CELL') (puzzledata.h:262).",
+          "kind": "source",
+          "line": 769,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/puzzledata.cpp"
+        },
+        {
+          "claim": "The sink passes the constant CellPhoneData::getTag() to getPuzzleData, so the cast input can only be the 'CELL'-keyed entry.",
+          "kind": "source",
+          "line": 251,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/ui/cellphonepopup.cpp"
+        }
+      ]
+    },
+    {
+      "id": "scummvm-0183-route-0003",
+      "allocated_type": "DrivingData",
+      "source_path": "engines/nancy/puzzledata.cpp",
+      "source_line": 771,
+      "path_evidence": "results/scummvm/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Sink tag is the constant CellPhoneData::getTag() = MKTAG('CELL'); DrivingData is allocated only under tag MKTAG('DRVG') via the tag-keyed lazy cache, so this allocation can never reach the cast at cellphonepopup.cpp:251.",
+      "evidence": [
+        {
+          "claim": "The only write into Scene::_puzzleData is _puzzleData.setVal(tag, makePuzzleData(tag)); entries are always keyed by the same tag used for allocation dispatch.",
+          "kind": "source",
+          "line": 1833,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/state/scene.cpp"
+        },
+        {
+          "claim": "Scene::getPuzzleData(tag) returns _puzzleData[tag], so the returned pointer is always the entry keyed by the tag argument.",
+          "kind": "source",
+          "line": 1829,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/state/scene.cpp"
+        },
+        {
+          "claim": "makePuzzleData's switch(tag) returns new DrivingData() at line 771 only when tag == DrivingData::getTag() = MKTAG('DRVG') (puzzledata.h:506), distinct from CellPhoneData::getTag() = MKTAG('CELL') (puzzledata.h:262).",
+          "kind": "source",
+          "line": 771,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/puzzledata.cpp"
+        },
+        {
+          "claim": "The sink passes the constant CellPhoneData::getTag() to getPuzzleData, so the cast input can only be the 'CELL'-keyed entry.",
+          "kind": "source",
+          "line": 251,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/ui/cellphonepopup.cpp"
+        }
+      ]
+    },
+    {
+      "id": "scummvm-0183-route-0004",
+      "allocated_type": "WordFindPuzzleData",
+      "source_path": "engines/nancy/puzzledata.cpp",
+      "source_line": 773,
+      "path_evidence": "results/scummvm/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Sink tag is the constant CellPhoneData::getTag() = MKTAG('CELL'); WordFindPuzzleData is allocated only under tag MKTAG('WFND') via the tag-keyed lazy cache, so this allocation can never reach the cast at cellphonepopup.cpp:251.",
+      "evidence": [
+        {
+          "claim": "The only write into Scene::_puzzleData is _puzzleData.setVal(tag, makePuzzleData(tag)); entries are always keyed by the same tag used for allocation dispatch.",
+          "kind": "source",
+          "line": 1833,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/state/scene.cpp"
+        },
+        {
+          "claim": "Scene::getPuzzleData(tag) returns _puzzleData[tag], so the returned pointer is always the entry keyed by the tag argument.",
+          "kind": "source",
+          "line": 1829,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/state/scene.cpp"
+        },
+        {
+          "claim": "makePuzzleData's switch(tag) returns new WordFindPuzzleData() at line 773 only when tag == WordFindPuzzleData::getTag() = MKTAG('WFND') (puzzledata.h:463), distinct from CellPhoneData::getTag() = MKTAG('CELL') (puzzledata.h:262).",
+          "kind": "source",
+          "line": 773,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/puzzledata.cpp"
+        },
+        {
+          "claim": "The sink passes the constant CellPhoneData::getTag() to getPuzzleData, so the cast input can only be the 'CELL'-keyed entry.",
+          "kind": "source",
+          "line": 251,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/ui/cellphonepopup.cpp"
+        }
+      ]
+    },
+    {
+      "id": "scummvm-0183-route-0005",
+      "allocated_type": "HangmanData",
+      "source_path": "engines/nancy/puzzledata.cpp",
+      "source_line": 775,
+      "path_evidence": "results/scummvm/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Sink tag is the constant CellPhoneData::getTag() = MKTAG('CELL'); HangmanData is allocated only under tag MKTAG('HANG') via the tag-keyed lazy cache, so this allocation can never reach the cast at cellphonepopup.cpp:251.",
+      "evidence": [
+        {
+          "claim": "The only write into Scene::_puzzleData is _puzzleData.setVal(tag, makePuzzleData(tag)); entries are always keyed by the same tag used for allocation dispatch.",
+          "kind": "source",
+          "line": 1833,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/state/scene.cpp"
+        },
+        {
+          "claim": "Scene::getPuzzleData(tag) returns _puzzleData[tag], so the returned pointer is always the entry keyed by the tag argument.",
+          "kind": "source",
+          "line": 1829,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/state/scene.cpp"
+        },
+        {
+          "claim": "makePuzzleData's switch(tag) returns new HangmanData() at line 775 only when tag == HangmanData::getTag() = MKTAG('HANG') (puzzledata.h:477), distinct from CellPhoneData::getTag() = MKTAG('CELL') (puzzledata.h:262).",
+          "kind": "source",
+          "line": 775,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/puzzledata.cpp"
+        },
+        {
+          "claim": "The sink passes the constant CellPhoneData::getTag() to getPuzzleData, so the cast input can only be the 'CELL'-keyed entry.",
+          "kind": "source",
+          "line": 251,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/ui/cellphonepopup.cpp"
+        }
+      ]
+    },
+    {
+      "id": "scummvm-0183-route-0006",
+      "allocated_type": "DecoderData",
+      "source_path": "engines/nancy/puzzledata.cpp",
+      "source_line": 777,
+      "path_evidence": "results/scummvm/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Sink tag is the constant CellPhoneData::getTag() = MKTAG('CELL'); DecoderData is allocated only under tag MKTAG('DCDR') via the tag-keyed lazy cache, so this allocation can never reach the cast at cellphonepopup.cpp:251.",
+      "evidence": [
+        {
+          "claim": "The only write into Scene::_puzzleData is _puzzleData.setVal(tag, makePuzzleData(tag)); entries are always keyed by the same tag used for allocation dispatch.",
+          "kind": "source",
+          "line": 1833,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/state/scene.cpp"
+        },
+        {
+          "claim": "Scene::getPuzzleData(tag) returns _puzzleData[tag], so the returned pointer is always the entry keyed by the tag argument.",
+          "kind": "source",
+          "line": 1829,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/state/scene.cpp"
+        },
+        {
+          "claim": "makePuzzleData's switch(tag) returns new DecoderData() at line 777 only when tag == DecoderData::getTag() = MKTAG('DCDR') (puzzledata.h:490), distinct from CellPhoneData::getTag() = MKTAG('CELL') (puzzledata.h:262).",
+          "kind": "source",
+          "line": 777,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/puzzledata.cpp"
+        },
+        {
+          "claim": "The sink passes the constant CellPhoneData::getTag() to getPuzzleData, so the cast input can only be the 'CELL'-keyed entry.",
+          "kind": "source",
+          "line": 251,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/ui/cellphonepopup.cpp"
+        }
+      ]
+    },
+    {
+      "id": "scummvm-0183-route-0007",
+      "allocated_type": "SliderPuzzleData",
+      "source_path": "engines/nancy/puzzledata.cpp",
+      "source_line": 779,
+      "path_evidence": "results/scummvm/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Sink tag is the constant CellPhoneData::getTag() = MKTAG('CELL'); SliderPuzzleData is allocated only under tag MKTAG('SLID') via the tag-keyed lazy cache, so this allocation can never reach the cast at cellphonepopup.cpp:251.",
+      "evidence": [
+        {
+          "claim": "The only write into Scene::_puzzleData is _puzzleData.setVal(tag, makePuzzleData(tag)); entries are always keyed by the same tag used for allocation dispatch.",
+          "kind": "source",
+          "line": 1833,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/state/scene.cpp"
+        },
+        {
+          "claim": "Scene::getPuzzleData(tag) returns _puzzleData[tag], so the returned pointer is always the entry keyed by the tag argument.",
+          "kind": "source",
+          "line": 1829,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/state/scene.cpp"
+        },
+        {
+          "claim": "makePuzzleData's switch(tag) returns new SliderPuzzleData() at line 779 only when tag == SliderPuzzleData::getTag() = MKTAG('SLID') (puzzledata.h:48), distinct from CellPhoneData::getTag() = MKTAG('CELL') (puzzledata.h:262).",
+          "kind": "source",
+          "line": 779,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/puzzledata.cpp"
+        },
+        {
+          "claim": "The sink passes the constant CellPhoneData::getTag() to getPuzzleData, so the cast input can only be the 'CELL'-keyed entry.",
+          "kind": "source",
+          "line": 251,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/ui/cellphonepopup.cpp"
+        }
+      ]
+    },
+    {
+      "id": "scummvm-0183-route-0008",
+      "allocated_type": "RippedLetterPuzzleData",
+      "source_path": "engines/nancy/puzzledata.cpp",
+      "source_line": 781,
+      "path_evidence": "results/scummvm/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Sink tag is the constant CellPhoneData::getTag() = MKTAG('CELL'); RippedLetterPuzzleData is allocated only under tag MKTAG('RIPL') via the tag-keyed lazy cache, so this allocation can never reach the cast at cellphonepopup.cpp:251.",
+      "evidence": [
+        {
+          "claim": "The only write into Scene::_puzzleData is _puzzleData.setVal(tag, makePuzzleData(tag)); entries are always keyed by the same tag used for allocation dispatch.",
+          "kind": "source",
+          "line": 1833,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/state/scene.cpp"
+        },
+        {
+          "claim": "Scene::getPuzzleData(tag) returns _puzzleData[tag], so the returned pointer is always the entry keyed by the tag argument.",
+          "kind": "source",
+          "line": 1829,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/state/scene.cpp"
+        },
+        {
+          "claim": "makePuzzleData's switch(tag) returns new RippedLetterPuzzleData() at line 781 only when tag == RippedLetterPuzzleData::getTag() = MKTAG('RIPL') (puzzledata.h:59), distinct from CellPhoneData::getTag() = MKTAG('CELL') (puzzledata.h:262).",
+          "kind": "source",
+          "line": 781,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/puzzledata.cpp"
+        },
+        {
+          "claim": "The sink passes the constant CellPhoneData::getTag() to getPuzzleData, so the cast input can only be the 'CELL'-keyed entry.",
+          "kind": "source",
+          "line": 251,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/ui/cellphonepopup.cpp"
+        }
+      ]
+    },
+    {
+      "id": "scummvm-0183-route-0009",
+      "allocated_type": "TowerPuzzleData",
+      "source_path": "engines/nancy/puzzledata.cpp",
+      "source_line": 783,
+      "path_evidence": "results/scummvm/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Sink tag is the constant CellPhoneData::getTag() = MKTAG('CELL'); TowerPuzzleData is allocated only under tag MKTAG('TOWR') via the tag-keyed lazy cache, so this allocation can never reach the cast at cellphonepopup.cpp:251.",
+      "evidence": [
+        {
+          "claim": "The only write into Scene::_puzzleData is _puzzleData.setVal(tag, makePuzzleData(tag)); entries are always keyed by the same tag used for allocation dispatch.",
+          "kind": "source",
+          "line": 1833,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/state/scene.cpp"
+        },
+        {
+          "claim": "Scene::getPuzzleData(tag) returns _puzzleData[tag], so the returned pointer is always the entry keyed by the tag argument.",
+          "kind": "source",
+          "line": 1829,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/state/scene.cpp"
+        },
+        {
+          "claim": "makePuzzleData's switch(tag) returns new TowerPuzzleData() at line 783 only when tag == TowerPuzzleData::getTag() = MKTAG('TOWR') (puzzledata.h:79), distinct from CellPhoneData::getTag() = MKTAG('CELL') (puzzledata.h:262).",
+          "kind": "source",
+          "line": 783,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/puzzledata.cpp"
+        },
+        {
+          "claim": "The sink passes the constant CellPhoneData::getTag() to getPuzzleData, so the cast input can only be the 'CELL'-keyed entry.",
+          "kind": "source",
+          "line": 251,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/ui/cellphonepopup.cpp"
+        }
+      ]
+    },
+    {
+      "id": "scummvm-0183-route-0010",
+      "allocated_type": "RiddlePuzzleData",
+      "source_path": "engines/nancy/puzzledata.cpp",
+      "source_line": 785,
+      "path_evidence": "results/scummvm/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Sink tag is the constant CellPhoneData::getTag() = MKTAG('CELL'); RiddlePuzzleData is allocated only under tag MKTAG('RIDL') via the tag-keyed lazy cache, so this allocation can never reach the cast at cellphonepopup.cpp:251.",
+      "evidence": [
+        {
+          "claim": "The only write into Scene::_puzzleData is _puzzleData.setVal(tag, makePuzzleData(tag)); entries are always keyed by the same tag used for allocation dispatch.",
+          "kind": "source",
+          "line": 1833,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/state/scene.cpp"
+        },
+        {
+          "claim": "Scene::getPuzzleData(tag) returns _puzzleData[tag], so the returned pointer is always the entry keyed by the tag argument.",
+          "kind": "source",
+          "line": 1829,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/state/scene.cpp"
+        },
+        {
+          "claim": "makePuzzleData's switch(tag) returns new RiddlePuzzleData() at line 785 only when tag == RiddlePuzzleData::getTag() = MKTAG('RIDL') (puzzledata.h:90), distinct from CellPhoneData::getTag() = MKTAG('CELL') (puzzledata.h:262).",
+          "kind": "source",
+          "line": 785,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/puzzledata.cpp"
+        },
+        {
+          "claim": "The sink passes the constant CellPhoneData::getTag() to getPuzzleData, so the cast input can only be the 'CELL'-keyed entry.",
+          "kind": "source",
+          "line": 251,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/ui/cellphonepopup.cpp"
+        }
+      ]
+    },
+    {
+      "id": "scummvm-0183-route-0011",
+      "allocated_type": "SoundEqualizerPuzzleData",
+      "source_path": "engines/nancy/puzzledata.cpp",
+      "source_line": 787,
+      "path_evidence": "results/scummvm/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Sink tag is the constant CellPhoneData::getTag() = MKTAG('CELL'); SoundEqualizerPuzzleData is allocated only under tag MKTAG('SEQL') via the tag-keyed lazy cache, so this allocation can never reach the cast at cellphonepopup.cpp:251.",
+      "evidence": [
+        {
+          "claim": "The only write into Scene::_puzzleData is _puzzleData.setVal(tag, makePuzzleData(tag)); entries are always keyed by the same tag used for allocation dispatch.",
+          "kind": "source",
+          "line": 1833,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/state/scene.cpp"
+        },
+        {
+          "claim": "Scene::getPuzzleData(tag) returns _puzzleData[tag], so the returned pointer is always the entry keyed by the tag argument.",
+          "kind": "source",
+          "line": 1829,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/state/scene.cpp"
+        },
+        {
+          "claim": "makePuzzleData's switch(tag) returns new SoundEqualizerPuzzleData() at line 787 only when tag == SoundEqualizerPuzzleData::getTag() = MKTAG('SEQL') (puzzledata.h:101), distinct from CellPhoneData::getTag() = MKTAG('CELL') (puzzledata.h:262).",
+          "kind": "source",
+          "line": 787,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/puzzledata.cpp"
+        },
+        {
+          "claim": "The sink passes the constant CellPhoneData::getTag() to getPuzzleData, so the cast input can only be the 'CELL'-keyed entry.",
+          "kind": "source",
+          "line": 251,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/ui/cellphonepopup.cpp"
+        }
+      ]
+    },
+    {
+      "id": "scummvm-0183-route-0012",
+      "allocated_type": "AssemblyPuzzleData",
+      "source_path": "engines/nancy/puzzledata.cpp",
+      "source_line": 789,
+      "path_evidence": "results/scummvm/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Sink tag is the constant CellPhoneData::getTag() = MKTAG('CELL'); AssemblyPuzzleData is allocated only under tag MKTAG('ASMB') via the tag-keyed lazy cache, so this allocation can never reach the cast at cellphonepopup.cpp:251.",
+      "evidence": [
+        {
+          "claim": "The only write into Scene::_puzzleData is _puzzleData.setVal(tag, makePuzzleData(tag)); entries are always keyed by the same tag used for allocation dispatch.",
+          "kind": "source",
+          "line": 1833,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/state/scene.cpp"
+        },
+        {
+          "claim": "Scene::getPuzzleData(tag) returns _puzzleData[tag], so the returned pointer is always the entry keyed by the tag argument.",
+          "kind": "source",
+          "line": 1829,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/state/scene.cpp"
+        },
+        {
+          "claim": "makePuzzleData's switch(tag) returns new AssemblyPuzzleData() at line 789 only when tag == AssemblyPuzzleData::getTag() = MKTAG('ASMB') (puzzledata.h:118), distinct from CellPhoneData::getTag() = MKTAG('CELL') (puzzledata.h:262).",
+          "kind": "source",
+          "line": 789,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/puzzledata.cpp"
+        },
+        {
+          "claim": "The sink passes the constant CellPhoneData::getTag() to getPuzzleData, so the cast input can only be the 'CELL'-keyed entry.",
+          "kind": "source",
+          "line": 251,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/ui/cellphonepopup.cpp"
+        }
+      ]
+    },
+    {
+      "id": "scummvm-0183-route-0013",
+      "allocated_type": "QuizPuzzleData",
+      "source_path": "engines/nancy/puzzledata.cpp",
+      "source_line": 791,
+      "path_evidence": "results/scummvm/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Sink tag is the constant CellPhoneData::getTag() = MKTAG('CELL'); QuizPuzzleData is allocated only under tag MKTAG('QUIZ') via the tag-keyed lazy cache, so this allocation can never reach the cast at cellphonepopup.cpp:251.",
+      "evidence": [
+        {
+          "claim": "The only write into Scene::_puzzleData is _puzzleData.setVal(tag, makePuzzleData(tag)); entries are always keyed by the same tag used for allocation dispatch.",
+          "kind": "source",
+          "line": 1833,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/state/scene.cpp"
+        },
+        {
+          "claim": "Scene::getPuzzleData(tag) returns _puzzleData[tag], so the returned pointer is always the entry keyed by the tag argument.",
+          "kind": "source",
+          "line": 1829,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/state/scene.cpp"
+        },
+        {
+          "claim": "makePuzzleData's switch(tag) returns new QuizPuzzleData() at line 791 only when tag == QuizPuzzleData::getTag() = MKTAG('QUIZ') (puzzledata.h:176), distinct from CellPhoneData::getTag() = MKTAG('CELL') (puzzledata.h:262).",
+          "kind": "source",
+          "line": 791,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/puzzledata.cpp"
+        },
+        {
+          "claim": "The sink passes the constant CellPhoneData::getTag() to getPuzzleData, so the cast input can only be the 'CELL'-keyed entry.",
+          "kind": "source",
+          "line": 251,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/ui/cellphonepopup.cpp"
+        }
+      ]
+    },
+    {
+      "id": "scummvm-0183-route-0014",
+      "allocated_type": "BeadPuzzleData",
+      "source_path": "engines/nancy/puzzledata.cpp",
+      "source_line": 793,
+      "path_evidence": "results/scummvm/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Sink tag is the constant CellPhoneData::getTag() = MKTAG('CELL'); BeadPuzzleData is allocated only under tag MKTAG('BEAD') via the tag-keyed lazy cache, so this allocation can never reach the cast at cellphonepopup.cpp:251.",
+      "evidence": [
+        {
+          "claim": "The only write into Scene::_puzzleData is _puzzleData.setVal(tag, makePuzzleData(tag)); entries are always keyed by the same tag used for allocation dispatch.",
+          "kind": "source",
+          "line": 1833,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/state/scene.cpp"
+        },
+        {
+          "claim": "Scene::getPuzzleData(tag) returns _puzzleData[tag], so the returned pointer is always the entry keyed by the tag argument.",
+          "kind": "source",
+          "line": 1829,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/state/scene.cpp"
+        },
+        {
+          "claim": "makePuzzleData's switch(tag) returns new BeadPuzzleData() at line 793 only when tag == BeadPuzzleData::getTag() = MKTAG('BEAD') (puzzledata.h:126), distinct from CellPhoneData::getTag() = MKTAG('CELL') (puzzledata.h:262).",
+          "kind": "source",
+          "line": 793,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/puzzledata.cpp"
+        },
+        {
+          "claim": "The sink passes the constant CellPhoneData::getTag() to getPuzzleData, so the cast input can only be the 'CELL'-keyed entry.",
+          "kind": "source",
+          "line": 251,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/ui/cellphonepopup.cpp"
+        }
+      ]
+    },
+    {
+      "id": "scummvm-0183-route-0015",
+      "allocated_type": "SortPuzzleData",
+      "source_path": "engines/nancy/puzzledata.cpp",
+      "source_line": 795,
+      "path_evidence": "results/scummvm/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Sink tag is the constant CellPhoneData::getTag() = MKTAG('CELL'); SortPuzzleData is allocated only under tag MKTAG('SORT') via the tag-keyed lazy cache, so this allocation can never reach the cast at cellphonepopup.cpp:251.",
+      "evidence": [
+        {
+          "claim": "The only write into Scene::_puzzleData is _puzzleData.setVal(tag, makePuzzleData(tag)); entries are always keyed by the same tag used for allocation dispatch.",
+          "kind": "source",
+          "line": 1833,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/state/scene.cpp"
+        },
+        {
+          "claim": "Scene::getPuzzleData(tag) returns _puzzleData[tag], so the returned pointer is always the entry keyed by the tag argument.",
+          "kind": "source",
+          "line": 1829,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/state/scene.cpp"
+        },
+        {
+          "claim": "makePuzzleData's switch(tag) returns new SortPuzzleData() at line 795 only when tag == SortPuzzleData::getTag() = MKTAG('SORT') (puzzledata.h:139), distinct from CellPhoneData::getTag() = MKTAG('CELL') (puzzledata.h:262).",
+          "kind": "source",
+          "line": 795,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/puzzledata.cpp"
+        },
+        {
+          "claim": "The sink passes the constant CellPhoneData::getTag() to getPuzzleData, so the cast input can only be the 'CELL'-keyed entry.",
+          "kind": "source",
+          "line": 251,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/ui/cellphonepopup.cpp"
+        }
+      ]
+    },
+    {
+      "id": "scummvm-0183-route-0016",
+      "allocated_type": "MagnetMazePuzzleData",
+      "source_path": "engines/nancy/puzzledata.cpp",
+      "source_line": 797,
+      "path_evidence": "results/scummvm/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Sink tag is the constant CellPhoneData::getTag() = MKTAG('CELL'); MagnetMazePuzzleData is allocated only under tag MKTAG('MMAZ') via the tag-keyed lazy cache, so this allocation can never reach the cast at cellphonepopup.cpp:251.",
+      "evidence": [
+        {
+          "claim": "The only write into Scene::_puzzleData is _puzzleData.setVal(tag, makePuzzleData(tag)); entries are always keyed by the same tag used for allocation dispatch.",
+          "kind": "source",
+          "line": 1833,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/state/scene.cpp"
+        },
+        {
+          "claim": "Scene::getPuzzleData(tag) returns _puzzleData[tag], so the returned pointer is always the entry keyed by the tag argument.",
+          "kind": "source",
+          "line": 1829,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/state/scene.cpp"
+        },
+        {
+          "claim": "makePuzzleData's switch(tag) returns new MagnetMazePuzzleData() at line 797 only when tag == MagnetMazePuzzleData::getTag() = MKTAG('MMAZ') (puzzledata.h:153), distinct from CellPhoneData::getTag() = MKTAG('CELL') (puzzledata.h:262).",
+          "kind": "source",
+          "line": 797,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/puzzledata.cpp"
+        },
+        {
+          "claim": "The sink passes the constant CellPhoneData::getTag() to getPuzzleData, so the cast input can only be the 'CELL'-keyed entry.",
+          "kind": "source",
+          "line": 251,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/ui/cellphonepopup.cpp"
+        }
+      ]
+    },
+    {
+      "id": "scummvm-0183-route-0017",
+      "allocated_type": "GridMapPuzzleData",
+      "source_path": "engines/nancy/puzzledata.cpp",
+      "source_line": 799,
+      "path_evidence": "results/scummvm/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Sink tag is the constant CellPhoneData::getTag() = MKTAG('CELL'); GridMapPuzzleData is allocated only under tag MKTAG('GMAP') via the tag-keyed lazy cache, so this allocation can never reach the cast at cellphonepopup.cpp:251.",
+      "evidence": [
+        {
+          "claim": "The only write into Scene::_puzzleData is _puzzleData.setVal(tag, makePuzzleData(tag)); entries are always keyed by the same tag used for allocation dispatch.",
+          "kind": "source",
+          "line": 1833,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/state/scene.cpp"
+        },
+        {
+          "claim": "Scene::getPuzzleData(tag) returns _puzzleData[tag], so the returned pointer is always the entry keyed by the tag argument.",
+          "kind": "source",
+          "line": 1829,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/state/scene.cpp"
+        },
+        {
+          "claim": "makePuzzleData's switch(tag) returns new GridMapPuzzleData() at line 799 only when tag == GridMapPuzzleData::getTag() = MKTAG('GMAP') (puzzledata.h:166), distinct from CellPhoneData::getTag() = MKTAG('CELL') (puzzledata.h:262).",
+          "kind": "source",
+          "line": 799,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/puzzledata.cpp"
+        },
+        {
+          "claim": "The sink passes the constant CellPhoneData::getTag() to getPuzzleData, so the cast input can only be the 'CELL'-keyed entry.",
+          "kind": "source",
+          "line": 251,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/ui/cellphonepopup.cpp"
+        }
+      ]
+    },
+    {
+      "id": "scummvm-0183-route-0018",
+      "allocated_type": "JournalData",
+      "source_path": "engines/nancy/puzzledata.cpp",
+      "source_line": 801,
+      "path_evidence": "results/scummvm/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Sink tag is the constant CellPhoneData::getTag() = MKTAG('CELL'); JournalData is allocated only under tag MKTAG('JOUR') via the tag-keyed lazy cache, so this allocation can never reach the cast at cellphonepopup.cpp:251.",
+      "evidence": [
+        {
+          "claim": "The only write into Scene::_puzzleData is _puzzleData.setVal(tag, makePuzzleData(tag)); entries are always keyed by the same tag used for allocation dispatch.",
+          "kind": "source",
+          "line": 1833,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/state/scene.cpp"
+        },
+        {
+          "claim": "Scene::getPuzzleData(tag) returns _puzzleData[tag], so the returned pointer is always the entry keyed by the tag argument.",
+          "kind": "source",
+          "line": 1829,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/state/scene.cpp"
+        },
+        {
+          "claim": "makePuzzleData's switch(tag) returns new JournalData() at line 801 only when tag == JournalData::getTag() = MKTAG('JOUR') (puzzledata.h:199), distinct from CellPhoneData::getTag() = MKTAG('CELL') (puzzledata.h:262).",
+          "kind": "source",
+          "line": 801,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/puzzledata.cpp"
+        },
+        {
+          "claim": "The sink passes the constant CellPhoneData::getTag() to getPuzzleData, so the cast input can only be the 'CELL'-keyed entry.",
+          "kind": "source",
+          "line": 251,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/ui/cellphonepopup.cpp"
+        }
+      ]
+    },
+    {
+      "id": "scummvm-0183-route-0019",
+      "allocated_type": "TableData",
+      "source_path": "engines/nancy/puzzledata.cpp",
+      "source_line": 803,
+      "path_evidence": "results/scummvm/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Sink tag is the constant CellPhoneData::getTag() = MKTAG('CELL'); TableData is allocated only under tag MKTAG('TABL') via the tag-keyed lazy cache, so this allocation can never reach the cast at cellphonepopup.cpp:251.",
+      "evidence": [
+        {
+          "claim": "The only write into Scene::_puzzleData is _puzzleData.setVal(tag, makePuzzleData(tag)); entries are always keyed by the same tag used for allocation dispatch.",
+          "kind": "source",
+          "line": 1833,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/state/scene.cpp"
+        },
+        {
+          "claim": "Scene::getPuzzleData(tag) returns _puzzleData[tag], so the returned pointer is always the entry keyed by the tag argument.",
+          "kind": "source",
+          "line": 1829,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/state/scene.cpp"
+        },
+        {
+          "claim": "makePuzzleData's switch(tag) returns new TableData() at line 803 only when tag == TableData::getTag() = MKTAG('TABL') (puzzledata.h:227), distinct from CellPhoneData::getTag() = MKTAG('CELL') (puzzledata.h:262).",
+          "kind": "source",
+          "line": 803,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/puzzledata.cpp"
+        },
+        {
+          "claim": "The sink passes the constant CellPhoneData::getTag() to getPuzzleData, so the cast input can only be the 'CELL'-keyed entry.",
+          "kind": "source",
+          "line": 251,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/ui/cellphonepopup.cpp"
+        }
+      ]
+    },
+    {
+      "id": "scummvm-0183-route-0020",
+      "allocated_type": "CellPhonePictureData",
+      "source_path": "engines/nancy/puzzledata.cpp",
+      "source_line": 807,
+      "path_evidence": "results/scummvm/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Sink tag is the constant CellPhoneData::getTag() = MKTAG('CELL'); CellPhonePictureData is allocated only under tag MKTAG('CPIC') via the tag-keyed lazy cache, so this allocation can never reach the cast at cellphonepopup.cpp:251.",
+      "evidence": [
+        {
+          "claim": "The only write into Scene::_puzzleData is _puzzleData.setVal(tag, makePuzzleData(tag)); entries are always keyed by the same tag used for allocation dispatch.",
+          "kind": "source",
+          "line": 1833,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/state/scene.cpp"
+        },
+        {
+          "claim": "Scene::getPuzzleData(tag) returns _puzzleData[tag], so the returned pointer is always the entry keyed by the tag argument.",
+          "kind": "source",
+          "line": 1829,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/state/scene.cpp"
+        },
+        {
+          "claim": "makePuzzleData's switch(tag) returns new CellPhonePictureData() at line 807 only when tag == CellPhonePictureData::getTag() = MKTAG('CPIC') (puzzledata.h:313), distinct from CellPhoneData::getTag() = MKTAG('CELL') (puzzledata.h:262).",
+          "kind": "source",
+          "line": 807,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/puzzledata.cpp"
+        },
+        {
+          "claim": "The sink passes the constant CellPhoneData::getTag() to getPuzzleData, so the cast input can only be the 'CELL'-keyed entry.",
+          "kind": "source",
+          "line": 251,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/ui/cellphonepopup.cpp"
+        }
+      ]
+    },
+    {
+      "id": "scummvm-0183-route-0021",
+      "allocated_type": "TimerData",
+      "source_path": "engines/nancy/puzzledata.cpp",
+      "source_line": 809,
+      "path_evidence": "results/scummvm/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Sink tag is the constant CellPhoneData::getTag() = MKTAG('CELL'); TimerData is allocated only under tag MKTAG('TMRS') via the tag-keyed lazy cache, so this allocation can never reach the cast at cellphonepopup.cpp:251.",
+      "evidence": [
+        {
+          "claim": "The only write into Scene::_puzzleData is _puzzleData.setVal(tag, makePuzzleData(tag)); entries are always keyed by the same tag used for allocation dispatch.",
+          "kind": "source",
+          "line": 1833,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/state/scene.cpp"
+        },
+        {
+          "claim": "Scene::getPuzzleData(tag) returns _puzzleData[tag], so the returned pointer is always the entry keyed by the tag argument.",
+          "kind": "source",
+          "line": 1829,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/state/scene.cpp"
+        },
+        {
+          "claim": "makePuzzleData's switch(tag) returns new TimerData() at line 809 only when tag == TimerData::getTag() = MKTAG('TMRS') (puzzledata.h:368), distinct from CellPhoneData::getTag() = MKTAG('CELL') (puzzledata.h:262).",
+          "kind": "source",
+          "line": 809,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/puzzledata.cpp"
+        },
+        {
+          "claim": "The sink passes the constant CellPhoneData::getTag() to getPuzzleData, so the cast input can only be the 'CELL'-keyed entry.",
+          "kind": "source",
+          "line": 251,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/ui/cellphonepopup.cpp"
+        }
+      ]
+    },
+    {
+      "id": "scummvm-0183-route-0022",
+      "allocated_type": "UIResourceData",
+      "source_path": "engines/nancy/puzzledata.cpp",
+      "source_line": 811,
+      "path_evidence": "results/scummvm/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Sink tag is the constant CellPhoneData::getTag() = MKTAG('CELL'); UIResourceData is allocated only under tag MKTAG('URES') via the tag-keyed lazy cache, so this allocation can never reach the cast at cellphonepopup.cpp:251.",
+      "evidence": [
+        {
+          "claim": "The only write into Scene::_puzzleData is _puzzleData.setVal(tag, makePuzzleData(tag)); entries are always keyed by the same tag used for allocation dispatch.",
+          "kind": "source",
+          "line": 1833,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/state/scene.cpp"
+        },
+        {
+          "claim": "Scene::getPuzzleData(tag) returns _puzzleData[tag], so the returned pointer is always the entry keyed by the tag argument.",
+          "kind": "source",
+          "line": 1829,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/state/scene.cpp"
+        },
+        {
+          "claim": "makePuzzleData's switch(tag) returns new UIResourceData() at line 811 only when tag == UIResourceData::getTag() = MKTAG('URES') (puzzledata.h:381), distinct from CellPhoneData::getTag() = MKTAG('CELL') (puzzledata.h:262).",
+          "kind": "source",
+          "line": 811,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/puzzledata.cpp"
+        },
+        {
+          "claim": "The sink passes the constant CellPhoneData::getTag() to getPuzzleData, so the cast input can only be the 'CELL'-keyed entry.",
+          "kind": "source",
+          "line": 251,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/ui/cellphonepopup.cpp"
+        }
+      ]
+    },
+    {
+      "id": "scummvm-0183-route-0023",
+      "allocated_type": "TaskbarData",
+      "source_path": "engines/nancy/puzzledata.cpp",
+      "source_line": 813,
+      "path_evidence": "results/scummvm/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Sink tag is the constant CellPhoneData::getTag() = MKTAG('CELL'); TaskbarData is allocated only under tag MKTAG('TSKB') via the tag-keyed lazy cache, so this allocation can never reach the cast at cellphonepopup.cpp:251.",
+      "evidence": [
+        {
+          "claim": "The only write into Scene::_puzzleData is _puzzleData.setVal(tag, makePuzzleData(tag)); entries are always keyed by the same tag used for allocation dispatch.",
+          "kind": "source",
+          "line": 1833,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/state/scene.cpp"
+        },
+        {
+          "claim": "Scene::getPuzzleData(tag) returns _puzzleData[tag], so the returned pointer is always the entry keyed by the tag argument.",
+          "kind": "source",
+          "line": 1829,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/state/scene.cpp"
+        },
+        {
+          "claim": "makePuzzleData's switch(tag) returns new TaskbarData() at line 813 only when tag == TaskbarData::getTag() = MKTAG('TSKB') (puzzledata.h:415), distinct from CellPhoneData::getTag() = MKTAG('CELL') (puzzledata.h:262).",
+          "kind": "source",
+          "line": 813,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/puzzledata.cpp"
+        },
+        {
+          "claim": "The sink passes the constant CellPhoneData::getTag() to getPuzzleData, so the cast input can only be the 'CELL'-keyed entry.",
+          "kind": "source",
+          "line": 251,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/ui/cellphonepopup.cpp"
+        }
+      ]
+    },
+    {
+      "id": "scummvm-0183-route-0024",
+      "allocated_type": "PlayerCharacterData",
+      "source_path": "engines/nancy/puzzledata.cpp",
+      "source_line": 815,
+      "path_evidence": "results/scummvm/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Sink tag is the constant CellPhoneData::getTag() = MKTAG('CELL'); PlayerCharacterData is allocated only under tag MKTAG('PCHR') via the tag-keyed lazy cache, so this allocation can never reach the cast at cellphonepopup.cpp:251.",
+      "evidence": [
+        {
+          "claim": "The only write into Scene::_puzzleData is _puzzleData.setVal(tag, makePuzzleData(tag)); entries are always keyed by the same tag used for allocation dispatch.",
+          "kind": "source",
+          "line": 1833,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/state/scene.cpp"
+        },
+        {
+          "claim": "Scene::getPuzzleData(tag) returns _puzzleData[tag], so the returned pointer is always the entry keyed by the tag argument.",
+          "kind": "source",
+          "line": 1829,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/state/scene.cpp"
+        },
+        {
+          "claim": "makePuzzleData's switch(tag) returns new PlayerCharacterData() at line 815 only when tag == PlayerCharacterData::getTag() = MKTAG('PCHR') (puzzledata.h:442), distinct from CellPhoneData::getTag() = MKTAG('CELL') (puzzledata.h:262).",
+          "kind": "source",
+          "line": 815,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/puzzledata.cpp"
+        },
+        {
+          "claim": "The sink passes the constant CellPhoneData::getTag() to getPuzzleData, so the cast input can only be the 'CELL'-keyed entry.",
+          "kind": "source",
+          "line": 251,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/ui/cellphonepopup.cpp"
+        }
+      ]
+    }
+  ],
+  "finished": true,
+  "candidate_label": "blocked",
+  "summary": "All 24 incompatible allocation routes are blocked by the tag-keyed lazy cache invariant. Scene::getPuzzleData(tag) (scene.cpp:1826-1837) is the only consumer path to the C-style cast at cellphonepopup.cpp:251, which passes the compile-time constant CellPhoneData::getTag() = MKTAG('CELL') (puzzledata.h:262). The only write into Scene::_puzzleData is scene.cpp:1833 storing makePuzzleData(tag) keyed by the same tag, and makePuzzleData (puzzledata.cpp:764-816) selects the subclass solely by switch(tag), with every class's getTag() being a distinct MKTAG constant. Therefore each incompatible allocation (e.g. new TableData() under 'TABL') is stored under a different key and can never be returned by getPuzzleData(CellPhoneData::getTag()); the cast always receives either null or the compatible new CellPhoneData() allocation (puzzledata.cpp:805, the compatible source). Dynamic confirmation unnecessary: the invariant is enforced by distinct compile-time constants and a single map insertion site, statically demonstrable."
+}

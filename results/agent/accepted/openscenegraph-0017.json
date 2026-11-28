@@ -1,0 +1,55 @@
+{
+  "version": 1,
+  "candidate_id": "openscenegraph-0017",
+  "sink": {
+    "path": "src/osg/NodeVisitor.cpp",
+    "line": 182,
+    "target_type": "Group"
+  },
+  "routes": [
+    {
+      "id": "openscenegraph-0017-route-0001",
+      "allocated_type": "Geometry",
+      "source_path": "src/osgPlugins/obj/ReaderWriterOBJ.cpp",
+      "source_line": 539,
+      "path_evidence": "results/openscenegraph/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Route: new osg::Geometry at src/osgPlugins/obj/ReaderWriterOBJ.cpp:539 flows to the cast static_cast<Group&>(node) at src/osg/NodeVisitor.cpp:182 in NodeVisitor::apply(LOD&). The sink cast is a valid downcast LOD->Group; confusion requires a non-LOD (the Geometry) to bind to the LOD& parameter. Demonstrated invariant: apply(LOD&) is entered only via META_Node accept() double dispatch (include/osg/Node:66) on genuine LOD/PagedLOD objects, or via apply(PagedLOD&)'s cast of a genuine PagedLOD (NodeVisitor.cpp:187). The OBJ-plugin Geometry is only ever attached as a Drawable (geode->addDrawable, ReaderWriterOBJ.cpp:829) and dispatched via Drawable/Geometry accept to apply(Geometry&)/apply(Drawable&). Every LOD-typed pointer in the tree originates from new osg::LOD or a null-checked dynamic_cast; no unchecked cast to LOD* exists. The CodeQL flow relies on label-merged virtual-summary edges (e.g. asGroup/asNode identity summaries) that cannot produce an actual LOD& binding at runtime; vtable dispatch makes the mismatch unexecutable.",
+      "evidence": [
+        {
+          "claim": "The osg::Geometry allocated at line 539 is only ever used as a Drawable: it is configured, retessellated, tri-stripped, and finally attached to a Geode via geode->addDrawable(geometry) at line 829; it is never cast to any Node subclass.",
+          "kind": "source",
+          "line": 539,
+          "path": "build/docker-analysis/parallel/sources/openscenegraph/src/osgPlugins/obj/ReaderWriterOBJ.cpp"
+        },
+        {
+          "claim": "The META_Node macro defines accept(NodeVisitor&) as nv.apply(*this) with *this statically and dynamically typed as the receiver class, so NodeVisitor::apply(LOD&) can only be entered via LOD::accept or PagedLOD::accept double dispatch on a genuine LOD/PagedLOD object whose vtable selects the LOD overload.",
+          "kind": "source",
+          "line": 66,
+          "path": "build/docker-analysis/parallel/sources/openscenegraph/include/osg/Node"
+        },
+        {
+          "claim": "The only other caller of apply(LOD&) is NodeVisitor::apply(PagedLOD&), which passes a genuine PagedLOD& (itself reached only via PagedLOD::accept dispatch), so the LOD& parameter of the sink can never bind to an osg::Geometry object at runtime.",
+          "kind": "source",
+          "line": 187,
+          "path": "build/docker-analysis/parallel/sources/openscenegraph/src/osg/NodeVisitor.cpp"
+        },
+        {
+          "claim": "A project-wide search shows every conversion to osg::LOD* outside NodeVisitor.cpp is a dynamic_cast with a null check (e.g. Optimizer.cpp:880 and 1528, ReaderWriterTXP.cpp:725, TXPParser.cpp:182-183) or a direct new osg::LOD; there is no unchecked static_cast/C-style cast that can bind a Geometry allocation to an LOD& parameter.",
+          "kind": "source",
+          "line": 880,
+          "path": "build/docker-analysis/parallel/sources/openscenegraph/src/osgUtil/Optimizer.cpp"
+        },
+        {
+          "claim": "The deprecated dotosg LOD wrapper LOD_readLocalData casts Object& to LOD&, but its obj argument always comes from proto->cloneType() of the LOD wrapper prototype inside DeprecatedDotOsgWrapperManager::readObject, so the casted object is always a real LOD; dynamic_cast guards all 'Use UniqueID' alias paths.",
+          "kind": "source",
+          "line": 29,
+          "path": "build/docker-analysis/parallel/sources/openscenegraph/src/osgWrappers/deprecated-dotosg/osg/LOD.cpp"
+        }
+      ]
+    }
+  ],
+  "finished": true,
+  "candidate_label": "blocked",
+  "summary": "Candidate openscenegraph-0017: sink is the valid downcast static_cast<Group&>(node) in NodeVisitor::apply(LOD&) (src/osg/NodeVisitor.cpp:182). The single incompatible route claims the osg::Geometry allocated in src/osgPlugins/obj/ReaderWriterOBJ.cpp:539 can reach that LOD& parameter. Source-level analysis demonstrates this is unexecutable: apply(LOD&) is entered only through META_Node accept() double dispatch (include/osg/Node:66) on genuine LOD/PagedLOD objects, or via apply(PagedLOD&)'s cast of a genuine PagedLOD (src/osg/NodeVisitor.cpp:187); the OBJ-plugin Geometry is only ever attached to a Geode as a Drawable (ReaderWriterOBJ.cpp:829); and every LOD*-typed pointer in the tree comes from new osg::LOD or a null-checked dynamic_cast (Optimizer.cpp:880/1528, ReaderWriterTXP.cpp:725, TXPParser.cpp:182-183), including the dotosg LOD wrapper whose Object& always derives from the LOD prototype clone (deprecated-dotosg/osg/LOD.cpp:29). No runtime confirmation was attempted since the source-level invariant fully prevents the incompatible binding; the CodeQL flow arises from label-merged virtual-dispatch summaries (asGroup/asNode identity edges) that cannot materialize a Geometry as LOD& at runtime. Final label: blocked."
+}

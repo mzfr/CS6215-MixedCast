@@ -1,0 +1,43 @@
+{
+  "version": 1,
+  "candidate_id": "scummvm-0071",
+  "sink": {
+    "path": "engines/hpl1/engine/impl/MeshLoaderMSH.cpp",
+    "line": 212,
+    "target_type": "TiXmlElement"
+  },
+  "routes": [
+    {
+      "id": "scummvm-0071-route-0001",
+      "allocated_type": "TiXmlText",
+      "source_path": "engines/hpl1/engine/impl/tinyXML/tinyxml.cpp",
+      "source_line": 1074,
+      "path_evidence": "results/scummvm/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "The sink's returned pointer is addThis.Clone(). At MeshLoaderMSH.cpp:212 the argument is a stack TiXmlElement (XmlSubMeshes, line 211), so Clone virtual-dispatches to TiXmlElement::Clone (tinyxml.cpp:655, the compatible source). The incompatible TiXmlText::Clone allocation (tinyxml.cpp:1074) can only escape InsertEndChild if a TiXmlText argument were passed, which cannot happen at this sink; LinkEndChild returns the clone unmodified with no further allocation. Demonstrated invariant: incompatible allocation and cast cannot co-occur.",
+      "evidence": [
+        {
+          "claim": "InsertEndChild returns addThis.Clone() (passed to LinkEndChild, which returns the node unmodified), so the returned node's dynamic type equals the dynamic type of the argument passed at the sink.",
+          "kind": "source",
+          "line": 153,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/hpl1/engine/impl/tinyXML/tinyxml.cpp"
+        },
+        {
+          "claim": "The argument at the sink (line 212) is XmlSubMeshes, a stack-allocated TiXmlElement, so Clone() virtual-dispatches to TiXmlElement::Clone, never TiXmlText::Clone.",
+          "kind": "source",
+          "line": 211,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/hpl1/engine/impl/MeshLoaderMSH.cpp"
+        },
+        {
+          "claim": "The incompatible TiXmlText allocation is inside TiXmlText::Clone and can only flow out of InsertEndChild if the argument node is a TiXmlText; no other allocation reaches the function's return value.",
+          "kind": "source",
+          "line": 1074,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/hpl1/engine/impl/tinyXML/tinyxml.cpp"
+        }
+      ]
+    }
+  ],
+  "finished": true,
+  "candidate_label": "blocked",
+  "summary": "Single incompatible route (TiXmlText::Clone allocation at tinyxml.cpp:1074) is blocked: the sink's static_cast<TiXmlElement*>(InsertEndChild(...)) result is addThis.Clone(), and the argument passed at MeshLoaderMSH.cpp:212 is a stack TiXmlElement, so only the compatible TiXmlElement::Clone allocation can produce the returned node. The TiXmlText clone can never reach this cast."
+}

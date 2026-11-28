@@ -1,0 +1,49 @@
+{
+  "version": 1,
+  "candidate_id": "scummvm-0011",
+  "sink": {
+    "path": "engines/hpl1/engine/ai/AINodeGenerator.cpp",
+    "line": 288,
+    "target_type": "TiXmlElement"
+  },
+  "routes": [
+    {
+      "id": "scummvm-0011-route-0001",
+      "allocated_type": "TiXmlText",
+      "source_path": "engines/hpl1/engine/impl/tinyXML/tinyxml.cpp",
+      "source_line": 1074,
+      "path_evidence": "results/scummvm/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "The sink's InsertEndChild argument is a concrete TiXmlElement(\"AiNodes\") temporary, so the virtual Clone() dispatch always executes TiXmlElement::Clone (tinyxml.cpp:655), the compatible allocation. The incompatible TiXmlText allocation (tinyxml.cpp:1074) exists only in TiXmlText::Clone, which requires a TiXmlText argument that cannot occur at this call site; the returned node is always a TiXmlElement, so the static_cast is valid.",
+      "evidence": [
+        {
+          "claim": "Sink casts the result of InsertEndChild whose argument is a concrete TiXmlElement temporary, not a variable-typed TiXmlNode",
+          "kind": "source",
+          "line": 288,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/hpl1/engine/ai/AINodeGenerator.cpp"
+        },
+        {
+          "claim": "TiXmlNode::InsertEndChild returns LinkEndChild(addThis.Clone()); the returned node's dynamic type equals the cloned argument's type",
+          "kind": "source",
+          "line": 151,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/hpl1/engine/impl/tinyXML/tinyxml.cpp"
+        },
+        {
+          "claim": "TiXmlElement::Clone allocates a TiXmlElement, the compatible allocation actually executed for the TiXmlElement argument at the sink",
+          "kind": "source",
+          "line": 655,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/hpl1/engine/impl/tinyXML/tinyxml.cpp"
+        },
+        {
+          "claim": "The incompatible TiXmlText allocation is inside TiXmlText::Clone, reachable only when an InsertEndChild argument is a TiXmlText, which never occurs at AINodeGenerator.cpp:288",
+          "kind": "source",
+          "line": 1074,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/hpl1/engine/impl/tinyXML/tinyxml.cpp"
+        }
+      ]
+    }
+  ],
+  "finished": true,
+  "candidate_label": "blocked",
+  "summary": "The single incompatible route (TiXmlText allocation in TiXmlText::Clone, tinyxml.cpp:1074, flowing to the static_cast<TiXmlElement*> of the InsertEndChild result at AINodeGenerator.cpp:288) is blocked. InsertEndChild returns addThis.Clone() (tinyxml.cpp:151); at the sink the argument is a concrete TiXmlElement(\"AiNodes\") temporary (AINodeGenerator.cpp:288), so the virtual dispatch always executes TiXmlElement::Clone (tinyxml.cpp:655), the compatible allocation. The TiXmlText allocation can only execute if the argument were a TiXmlText, which never occurs at this call site (the only other cast in the function, line 293, likewise passes TiXmlElement(\"Node\")). No dynamic confirmation needed since the route is statically impossible."
+}

@@ -1,0 +1,750 @@
+{
+  "version": 1,
+  "candidate_id": "chakracore-0166",
+  "sink": {
+    "path": "lib/Runtime/Types/RecyclableObject.h",
+    "line": 528,
+    "target_type": "ArrayBuffer"
+  },
+  "routes": [
+    {
+      "id": "chakracore-0166-route-0001",
+      "allocated_type": "JavascriptArrayBuffer",
+      "source_path": "lib/Runtime/Library/ArrayBuffer.cpp",
+      "source_line": 803,
+      "path_evidence": "results/chakracore/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "The only path from the JavascriptArrayBuffer allocation at ArrayBuffer.cpp:803 to the reinterpret_cast passes through the AssertOrFailFast(VarIs<T>) guard at RecyclableObject.h:527. If the dynamic type is not T (or a subtype), fre builds fail-fast via FatalInternalError before line 528 and DBG builds assert; if VarIs<T> is true the object is a T and the cast is valid. The invalid cast is unreachable.",
+      "evidence": [
+        {
+          "claim": "VarTo<T>(Var aValue) executes AssertOrFailFast(VarIs<T>(aValue)) before the reinterpret_cast on line 528, so the cast only runs after the type check passes.",
+          "kind": "source",
+          "line": 527,
+          "path": "sources/ChakraCore-codeql-2024/lib/Runtime/Types/RecyclableObject.h"
+        },
+        {
+          "claim": "In non-DBG builds AssertOrFailFast(x) expands to a fail-fast Js::Throw::FatalInternalError() when the check fails (Throw.cpp:72 ReportFatalException), so a mismatched object terminates the process before the cast executes.",
+          "kind": "source",
+          "line": 87,
+          "path": "sources/ChakraCore-codeql-2024/lib/Common/Core/Assertions.h"
+        }
+      ]
+    },
+    {
+      "id": "chakracore-0166-route-0002",
+      "allocated_type": "CompoundString",
+      "source_path": "lib/Runtime/Library/CompoundString.cpp",
+      "source_line": 547,
+      "path_evidence": "results/chakracore/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "The only path from the CompoundString allocation at CompoundString.cpp:547 to the reinterpret_cast passes through the AssertOrFailFast(VarIs<T>) guard at RecyclableObject.h:527. A CompoundString that is not a T (or subtype) fail-fasts before line 528; if VarIs<T> is true the cast is a valid downcast. The invalid cast is unreachable.",
+      "evidence": [
+        {
+          "claim": "VarTo<T>(Var aValue) executes AssertOrFailFast(VarIs<T>(aValue)) before the reinterpret_cast on line 528, so the cast only runs after the type check passes.",
+          "kind": "source",
+          "line": 527,
+          "path": "sources/ChakraCore-codeql-2024/lib/Runtime/Types/RecyclableObject.h"
+        },
+        {
+          "claim": "In non-DBG builds AssertOrFailFast(x) expands to a fail-fast Js::Throw::FatalInternalError() when the check fails, so a mismatched object terminates the process before the cast executes; in DBG builds Assert is active and also stops execution.",
+          "kind": "source",
+          "line": 87,
+          "path": "sources/ChakraCore-codeql-2024/lib/Common/Core/Assertions.h"
+        }
+      ]
+    },
+    {
+      "id": "chakracore-0166-route-0003",
+      "allocated_type": "CompoundString",
+      "source_path": "lib/Runtime/Library/CompoundString.cpp",
+      "source_line": 554,
+      "path_evidence": "results/chakracore/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Same sink-guard invariant: the CompoundString allocation at CompoundString.cpp:554 can only reach the reinterpret_cast after AssertOrFailFast(VarIs<T>) at RecyclableObject.h:527 passes, which fail-fasts on mismatch and validates the cast on success. Invalid cast unreachable.",
+      "evidence": [
+        {
+          "claim": "VarTo<T>(Var aValue) executes AssertOrFailFast(VarIs<T>(aValue)) before the reinterpret_cast on line 528, so the cast only runs after the type check passes.",
+          "kind": "source",
+          "line": 527,
+          "path": "sources/ChakraCore-codeql-2024/lib/Runtime/Types/RecyclableObject.h"
+        },
+        {
+          "claim": "In non-DBG builds AssertOrFailFast(x) expands to a fail-fast Js::Throw::FatalInternalError() when the check fails, so a mismatched object terminates the process before the cast executes; in DBG builds Assert is active and also stops execution.",
+          "kind": "source",
+          "line": 87,
+          "path": "sources/ChakraCore-codeql-2024/lib/Common/Core/Assertions.h"
+        }
+      ]
+    },
+    {
+      "id": "chakracore-0166-route-0004",
+      "allocated_type": "JavascriptArray",
+      "source_path": "lib/Runtime/Library/JavascriptArray.cpp",
+      "source_line": 12111,
+      "path_evidence": "results/chakracore/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "The JavascriptArray/JavascriptNativeFloatArray/JavascriptNativeIntArray allocations at JavascriptArray.cpp:12111 can only reach the reinterpret_cast after AssertOrFailFast(VarIs<T>) at RecyclableObject.h:527. Additionally, the native array types derive from JavascriptArray, so a VarIs<JavascriptArray> success is a valid base-class cast; a true mismatch fail-fasts before line 528. Invalid cast unreachable.",
+      "evidence": [
+        {
+          "claim": "VarTo<T>(Var aValue) executes AssertOrFailFast(VarIs<T>(aValue)) before the reinterpret_cast on line 528, so the cast only runs after the type check passes.",
+          "kind": "source",
+          "line": 527,
+          "path": "sources/ChakraCore-codeql-2024/lib/Runtime/Types/RecyclableObject.h"
+        },
+        {
+          "claim": "In non-DBG builds AssertOrFailFast(x) expands to a fail-fast Js::Throw::FatalInternalError() when the check fails, so a mismatched object terminates the process before the cast executes; in DBG builds Assert is active and also stops execution.",
+          "kind": "source",
+          "line": 87,
+          "path": "sources/ChakraCore-codeql-2024/lib/Common/Core/Assertions.h"
+        }
+      ]
+    },
+    {
+      "id": "chakracore-0166-route-0005",
+      "allocated_type": "JavascriptNativeFloatArray",
+      "source_path": "lib/Runtime/Library/JavascriptArray.cpp",
+      "source_line": 12111,
+      "path_evidence": "results/chakracore/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Corrected binding: this route is the JavascriptNativeFloatArray allocation at JavascriptArray.cpp:12111. The reinterpret_cast only executes after AssertOrFailFast(VarIs<T>) at RecyclableObject.h:527 passes; a true type mismatch fail-fasts before line 528, and if VarIs<JavascriptArray> succeeds the native float array is a JavascriptArray subtype so the cast is valid. Invalid cast unreachable.",
+      "evidence": [
+        {
+          "claim": "VarTo<T>(Var aValue) executes AssertOrFailFast(VarIs<T>(aValue)) before the reinterpret_cast on line 528, so the cast only runs after the type check passes.",
+          "kind": "source",
+          "line": 527,
+          "path": "sources/ChakraCore-codeql-2024/lib/Runtime/Types/RecyclableObject.h"
+        },
+        {
+          "claim": "In non-DBG builds AssertOrFailFast(x) expands to a fail-fast Js::Throw::FatalInternalError() when the check fails, so a mismatched object terminates the process before the cast executes; in DBG builds Assert is active and also stops execution.",
+          "kind": "source",
+          "line": 87,
+          "path": "sources/ChakraCore-codeql-2024/lib/Common/Core/Assertions.h"
+        }
+      ]
+    },
+    {
+      "id": "chakracore-0166-route-0006",
+      "allocated_type": "JavascriptNativeIntArray",
+      "source_path": "lib/Runtime/Library/JavascriptArray.cpp",
+      "source_line": 12111,
+      "path_evidence": "results/chakracore/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Corrected binding: this route is the JavascriptNativeIntArray allocation at JavascriptArray.cpp:12111. The reinterpret_cast only executes after AssertOrFailFast(VarIs<T>) at RecyclableObject.h:527 passes; a true type mismatch fail-fasts before line 528, and if VarIs<JavascriptArray> succeeds the native int array is a JavascriptArray subtype so the cast is valid. Invalid cast unreachable.",
+      "evidence": [
+        {
+          "claim": "VarTo<T>(Var aValue) executes AssertOrFailFast(VarIs<T>(aValue)) before the reinterpret_cast on line 528, so the cast only runs after the type check passes.",
+          "kind": "source",
+          "line": 527,
+          "path": "sources/ChakraCore-codeql-2024/lib/Runtime/Types/RecyclableObject.h"
+        },
+        {
+          "claim": "In non-DBG builds AssertOrFailFast(x) expands to a fail-fast Js::Throw::FatalInternalError() when the check fails, so a mismatched object terminates the process before the cast executes; in DBG builds Assert is active and also stops execution.",
+          "kind": "source",
+          "line": 87,
+          "path": "sources/ChakraCore-codeql-2024/lib/Common/Core/Assertions.h"
+        }
+      ]
+    },
+    {
+      "id": "chakracore-0166-route-0007",
+      "allocated_type": "JavascriptArray",
+      "source_path": "lib/Runtime/Library/JavascriptArray.cpp",
+      "source_line": 12174,
+      "path_evidence": "results/chakracore/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Corrected binding: this route is the JavascriptArray allocation at JavascriptArray.cpp:12174. The reinterpret_cast only executes after AssertOrFailFast(VarIs<T>) at RecyclableObject.h:527 passes; a true type mismatch fail-fasts before line 528, and VarIs success implies a valid downcast. Invalid cast unreachable.",
+      "evidence": [
+        {
+          "claim": "VarTo<T>(Var aValue) executes AssertOrFailFast(VarIs<T>(aValue)) before the reinterpret_cast on line 528, so the cast only runs after the type check passes.",
+          "kind": "source",
+          "line": 527,
+          "path": "sources/ChakraCore-codeql-2024/lib/Runtime/Types/RecyclableObject.h"
+        },
+        {
+          "claim": "In non-DBG builds AssertOrFailFast(x) expands to a fail-fast Js::Throw::FatalInternalError() when the check fails, so a mismatched object terminates the process before the cast executes; in DBG builds Assert is active and also stops execution.",
+          "kind": "source",
+          "line": 87,
+          "path": "sources/ChakraCore-codeql-2024/lib/Common/Core/Assertions.h"
+        }
+      ]
+    },
+    {
+      "id": "chakracore-0166-route-0008",
+      "allocated_type": "JavascriptNativeFloatArray",
+      "source_path": "lib/Runtime/Library/JavascriptArray.cpp",
+      "source_line": 12174,
+      "path_evidence": "results/chakracore/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Corrected binding: this route is the JavascriptNativeFloatArray allocation at JavascriptArray.cpp:12174. The reinterpret_cast only executes after AssertOrFailFast(VarIs<T>) at RecyclableObject.h:527 passes; a true type mismatch fail-fasts before line 528, and if VarIs<JavascriptArray> succeeds the native float array is a JavascriptArray subtype so the cast is valid. Invalid cast unreachable.",
+      "evidence": [
+        {
+          "claim": "VarTo<T>(Var aValue) executes AssertOrFailFast(VarIs<T>(aValue)) before the reinterpret_cast on line 528, so the cast only runs after the type check passes.",
+          "kind": "source",
+          "line": 527,
+          "path": "sources/ChakraCore-codeql-2024/lib/Runtime/Types/RecyclableObject.h"
+        },
+        {
+          "claim": "In non-DBG builds AssertOrFailFast(x) expands to a fail-fast Js::Throw::FatalInternalError() when the check fails, so a mismatched object terminates the process before the cast executes; in DBG builds Assert is active and also stops execution.",
+          "kind": "source",
+          "line": 87,
+          "path": "sources/ChakraCore-codeql-2024/lib/Common/Core/Assertions.h"
+        }
+      ]
+    },
+    {
+      "id": "chakracore-0166-route-0009",
+      "allocated_type": "JavascriptNativeIntArray",
+      "source_path": "lib/Runtime/Library/JavascriptArray.cpp",
+      "source_line": 12174,
+      "path_evidence": "results/chakracore/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Corrected binding: this route is the JavascriptNativeIntArray allocation at JavascriptArray.cpp:12174. The reinterpret_cast only executes after AssertOrFailFast(VarIs<T>) at RecyclableObject.h:527 passes; a true type mismatch fail-fasts before line 528, and if VarIs<JavascriptArray> succeeds the native int array is a JavascriptArray subtype so the cast is valid. Invalid cast unreachable.",
+      "evidence": [
+        {
+          "claim": "VarTo<T>(Var aValue) executes AssertOrFailFast(VarIs<T>(aValue)) before the reinterpret_cast on line 528, so the cast only runs after the type check passes.",
+          "kind": "source",
+          "line": 527,
+          "path": "sources/ChakraCore-codeql-2024/lib/Runtime/Types/RecyclableObject.h"
+        },
+        {
+          "claim": "In non-DBG builds AssertOrFailFast(x) expands to a fail-fast Js::Throw::FatalInternalError() when the check fails, so a mismatched object terminates the process before the cast executes; in DBG builds Assert is active and also stops execution.",
+          "kind": "source",
+          "line": 87,
+          "path": "sources/ChakraCore-codeql-2024/lib/Common/Core/Assertions.h"
+        }
+      ]
+    },
+    {
+      "id": "chakracore-0166-route-0010",
+      "allocated_type": "JavascriptArray",
+      "source_path": "lib/Runtime/Library/JavascriptArray.cpp",
+      "source_line": 12181,
+      "path_evidence": "results/chakracore/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Corrected binding: this route is the JavascriptArray allocation at JavascriptArray.cpp:12181. The reinterpret_cast only executes after AssertOrFailFast(VarIs<T>) at RecyclableObject.h:527 passes; a true type mismatch fail-fasts before line 528, and VarIs success implies a valid downcast. Invalid cast unreachable.",
+      "evidence": [
+        {
+          "claim": "VarTo<T>(Var aValue) executes AssertOrFailFast(VarIs<T>(aValue)) before the reinterpret_cast on line 528, so the cast only runs after the type check passes.",
+          "kind": "source",
+          "line": 527,
+          "path": "sources/ChakraCore-codeql-2024/lib/Runtime/Types/RecyclableObject.h"
+        },
+        {
+          "claim": "In non-DBG builds AssertOrFailFast(x) expands to a fail-fast Js::Throw::FatalInternalError() when the check fails, so a mismatched object terminates the process before the cast executes; in DBG builds Assert is active and also stops execution.",
+          "kind": "source",
+          "line": 87,
+          "path": "sources/ChakraCore-codeql-2024/lib/Common/Core/Assertions.h"
+        }
+      ]
+    },
+    {
+      "id": "chakracore-0166-route-0011",
+      "allocated_type": "JavascriptNativeFloatArray",
+      "source_path": "lib/Runtime/Library/JavascriptArray.cpp",
+      "source_line": 12181,
+      "path_evidence": "results/chakracore/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Corrected binding: this route is the JavascriptNativeFloatArray allocation at JavascriptArray.cpp:12181. The reinterpret_cast only executes after AssertOrFailFast(VarIs<T>) at RecyclableObject.h:527 passes; a true type mismatch fail-fasts before line 528, and if VarIs<JavascriptArray> succeeds the native float array is a JavascriptArray subtype so the cast is valid. Invalid cast unreachable.",
+      "evidence": [
+        {
+          "claim": "VarTo<T>(Var aValue) executes AssertOrFailFast(VarIs<T>(aValue)) before the reinterpret_cast on line 528, so the cast only runs after the type check passes.",
+          "kind": "source",
+          "line": 527,
+          "path": "sources/ChakraCore-codeql-2024/lib/Runtime/Types/RecyclableObject.h"
+        },
+        {
+          "claim": "In non-DBG builds AssertOrFailFast(x) expands to a fail-fast Js::Throw::FatalInternalError() when the check fails, so a mismatched object terminates the process before the cast executes; in DBG builds Assert is active and also stops execution.",
+          "kind": "source",
+          "line": 87,
+          "path": "sources/ChakraCore-codeql-2024/lib/Common/Core/Assertions.h"
+        }
+      ]
+    },
+    {
+      "id": "chakracore-0166-route-0012",
+      "allocated_type": "JavascriptNativeIntArray",
+      "source_path": "lib/Runtime/Library/JavascriptArray.cpp",
+      "source_line": 12181,
+      "path_evidence": "results/chakracore/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Corrected binding: this route is the JavascriptNativeIntArray allocation at JavascriptArray.cpp:12181. The reinterpret_cast only executes after AssertOrFailFast(VarIs<T>) at RecyclableObject.h:527 passes; a true type mismatch fail-fasts before line 528, and if VarIs<JavascriptArray> succeeds the native int array is a JavascriptArray subtype so the cast is valid. Invalid cast unreachable.",
+      "evidence": [
+        {
+          "claim": "VarTo<T>(Var aValue) executes AssertOrFailFast(VarIs<T>(aValue)) before the reinterpret_cast on line 528, so the cast only runs after the type check passes.",
+          "kind": "source",
+          "line": 527,
+          "path": "sources/ChakraCore-codeql-2024/lib/Runtime/Types/RecyclableObject.h"
+        },
+        {
+          "claim": "In non-DBG builds AssertOrFailFast(x) expands to a fail-fast Js::Throw::FatalInternalError() when the check fails, so a mismatched object terminates the process before the cast executes; in DBG builds Assert is active and also stops execution.",
+          "kind": "source",
+          "line": 87,
+          "path": "sources/ChakraCore-codeql-2024/lib/Common/Core/Assertions.h"
+        }
+      ]
+    },
+    {
+      "id": "chakracore-0166-route-0013",
+      "allocated_type": "JavascriptArray",
+      "source_path": "lib/Runtime/Library/JavascriptArray.cpp",
+      "source_line": 12185,
+      "path_evidence": "results/chakracore/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Corrected binding: this route is the JavascriptArray allocation at JavascriptArray.cpp:12185. The reinterpret_cast only executes after AssertOrFailFast(VarIs<T>) at RecyclableObject.h:527 passes; a true type mismatch fail-fasts before line 528, and VarIs success implies a valid downcast. Invalid cast unreachable.",
+      "evidence": [
+        {
+          "claim": "VarTo<T>(Var aValue) executes AssertOrFailFast(VarIs<T>(aValue)) before the reinterpret_cast on line 528, so the cast only runs after the type check passes.",
+          "kind": "source",
+          "line": 527,
+          "path": "sources/ChakraCore-codeql-2024/lib/Runtime/Types/RecyclableObject.h"
+        },
+        {
+          "claim": "In non-DBG builds AssertOrFailFast(x) expands to a fail-fast Js::Throw::FatalInternalError() when the check fails, so a mismatched object terminates the process before the cast executes; in DBG builds Assert is active and also stops execution.",
+          "kind": "source",
+          "line": 87,
+          "path": "sources/ChakraCore-codeql-2024/lib/Common/Core/Assertions.h"
+        }
+      ]
+    },
+    {
+      "id": "chakracore-0166-route-0014",
+      "allocated_type": "JavascriptNativeFloatArray",
+      "source_path": "lib/Runtime/Library/JavascriptArray.cpp",
+      "source_line": 12185,
+      "path_evidence": "results/chakracore/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Corrected binding: this route is the JavascriptNativeFloatArray allocation at JavascriptArray.cpp:12185. The reinterpret_cast only executes after AssertOrFailFast(VarIs<T>) at RecyclableObject.h:527 passes; a true type mismatch fail-fasts before line 528, and if VarIs<JavascriptArray> succeeds the native float array is a JavascriptArray subtype so the cast is valid. Invalid cast unreachable.",
+      "evidence": [
+        {
+          "claim": "VarTo<T>(Var aValue) executes AssertOrFailFast(VarIs<T>(aValue)) before the reinterpret_cast on line 528, so the cast only runs after the type check passes.",
+          "kind": "source",
+          "line": 527,
+          "path": "sources/ChakraCore-codeql-2024/lib/Runtime/Types/RecyclableObject.h"
+        },
+        {
+          "claim": "In non-DBG builds AssertOrFailFast(x) expands to a fail-fast Js::Throw::FatalInternalError() when the check fails, so a mismatched object terminates the process before the cast executes; in DBG builds Assert is active and also stops execution.",
+          "kind": "source",
+          "line": 87,
+          "path": "sources/ChakraCore-codeql-2024/lib/Common/Core/Assertions.h"
+        }
+      ]
+    },
+    {
+      "id": "chakracore-0166-route-0015",
+      "allocated_type": "JavascriptNativeIntArray",
+      "source_path": "lib/Runtime/Library/JavascriptArray.cpp",
+      "source_line": 12185,
+      "path_evidence": "results/chakracore/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Corrected binding: this route is the JavascriptNativeIntArray allocation at JavascriptArray.cpp:12185. The reinterpret_cast only executes after AssertOrFailFast(VarIs<T>) at RecyclableObject.h:527 passes; a true type mismatch fail-fasts before line 528, and if VarIs<JavascriptArray> succeeds the native int array is a JavascriptArray subtype so the cast is valid. Invalid cast unreachable.",
+      "evidence": [
+        {
+          "claim": "VarTo<T>(Var aValue) executes AssertOrFailFast(VarIs<T>(aValue)) before the reinterpret_cast on line 528, so the cast only runs after the type check passes.",
+          "kind": "source",
+          "line": 527,
+          "path": "sources/ChakraCore-codeql-2024/lib/Runtime/Types/RecyclableObject.h"
+        },
+        {
+          "claim": "In non-DBG builds AssertOrFailFast(x) expands to a fail-fast Js::Throw::FatalInternalError() when the check fails, so a mismatched object terminates the process before the cast executes; in DBG builds Assert is active and also stops execution.",
+          "kind": "source",
+          "line": 87,
+          "path": "sources/ChakraCore-codeql-2024/lib/Common/Core/Assertions.h"
+        }
+      ]
+    },
+    {
+      "id": "chakracore-0166-route-0016",
+      "allocated_type": "JavascriptArray",
+      "source_path": "lib/Runtime/Library/JavascriptArray.inl",
+      "source_line": 197,
+      "path_evidence": "results/chakracore/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Corrected binding: this route is the JavascriptArray allocation at JavascriptArray.inl:197. The reinterpret_cast only executes after AssertOrFailFast(VarIs<T>) at RecyclableObject.h:527 passes; a true type mismatch fail-fasts before line 528, and VarIs success implies a valid downcast. Invalid cast unreachable.",
+      "evidence": [
+        {
+          "claim": "VarTo<T>(Var aValue) executes AssertOrFailFast(VarIs<T>(aValue)) before the reinterpret_cast on line 528, so the cast only runs after the type check passes.",
+          "kind": "source",
+          "line": 527,
+          "path": "sources/ChakraCore-codeql-2024/lib/Runtime/Types/RecyclableObject.h"
+        },
+        {
+          "claim": "In non-DBG builds AssertOrFailFast(x) expands to a fail-fast Js::Throw::FatalInternalError() when the check fails, so a mismatched object terminates the process before the cast executes; in DBG builds Assert is active and also stops execution.",
+          "kind": "source",
+          "line": 87,
+          "path": "sources/ChakraCore-codeql-2024/lib/Common/Core/Assertions.h"
+        }
+      ]
+    },
+    {
+      "id": "chakracore-0166-route-0017",
+      "allocated_type": "JavascriptArray",
+      "source_path": "lib/Runtime/Library/JavascriptArray.inl",
+      "source_line": 206,
+      "path_evidence": "results/chakracore/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Corrected binding: this route is the JavascriptArray allocation at JavascriptArray.inl:206. The reinterpret_cast only executes after AssertOrFailFast(VarIs<T>) at RecyclableObject.h:527 passes; a true type mismatch fail-fasts before line 528, and VarIs success implies a valid downcast. Invalid cast unreachable.",
+      "evidence": [
+        {
+          "claim": "VarTo<T>(Var aValue) executes AssertOrFailFast(VarIs<T>(aValue)) before the reinterpret_cast on line 528, so the cast only runs after the type check passes.",
+          "kind": "source",
+          "line": 527,
+          "path": "sources/ChakraCore-codeql-2024/lib/Runtime/Types/RecyclableObject.h"
+        },
+        {
+          "claim": "In non-DBG builds AssertOrFailFast(x) expands to a fail-fast Js::Throw::FatalInternalError() when the check fails, so a mismatched object terminates the process before the cast executes; in DBG builds Assert is active and also stops execution.",
+          "kind": "source",
+          "line": 87,
+          "path": "sources/ChakraCore-codeql-2024/lib/Common/Core/Assertions.h"
+        }
+      ]
+    },
+    {
+      "id": "chakracore-0166-route-0018",
+      "allocated_type": "HeapArgumentsObject",
+      "source_path": "lib/Runtime/Library/JavascriptLibrary.cpp",
+      "source_line": 5916,
+      "path_evidence": "results/chakracore/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Corrected binding: this route is the HeapArgumentsObject allocation at JavascriptLibrary.cpp:5916. The reinterpret_cast only executes after AssertOrFailFast(VarIs<T>) at RecyclableObject.h:527 passes; a true type mismatch fail-fasts before line 528, and VarIs success implies a valid downcast. Invalid cast unreachable.",
+      "evidence": [
+        {
+          "claim": "VarTo<T>(Var aValue) executes AssertOrFailFast(VarIs<T>(aValue)) before the reinterpret_cast on line 528, so the cast only runs after the type check passes.",
+          "kind": "source",
+          "line": 527,
+          "path": "sources/ChakraCore-codeql-2024/lib/Runtime/Types/RecyclableObject.h"
+        },
+        {
+          "claim": "In non-DBG builds AssertOrFailFast(x) expands to a fail-fast Js::Throw::FatalInternalError() when the check fails, so a mismatched object terminates the process before the cast executes; in DBG builds Assert is active and also stops execution.",
+          "kind": "source",
+          "line": 87,
+          "path": "sources/ChakraCore-codeql-2024/lib/Common/Core/Assertions.h"
+        }
+      ]
+    },
+    {
+      "id": "chakracore-0166-route-0019",
+      "allocated_type": "DataView",
+      "source_path": "lib/Runtime/Library/JavascriptLibrary.cpp",
+      "source_line": 6124,
+      "path_evidence": "results/chakracore/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Corrected binding: this route is the DataView allocation at JavascriptLibrary.cpp:6124. The reinterpret_cast only executes after AssertOrFailFast(VarIs<T>) at RecyclableObject.h:527 passes; a true type mismatch fail-fasts before line 528, and VarIs success implies a valid downcast. Invalid cast unreachable.",
+      "evidence": [
+        {
+          "claim": "VarTo<T>(Var aValue) executes AssertOrFailFast(VarIs<T>(aValue)) before the reinterpret_cast on line 528, so the cast only runs after the type check passes.",
+          "kind": "source",
+          "line": 527,
+          "path": "sources/ChakraCore-codeql-2024/lib/Runtime/Types/RecyclableObject.h"
+        },
+        {
+          "claim": "In non-DBG builds AssertOrFailFast(x) expands to a fail-fast Js::Throw::FatalInternalError() when the check fails, so a mismatched object terminates the process before the cast executes; in DBG builds Assert is active and also stops execution.",
+          "kind": "source",
+          "line": 87,
+          "path": "sources/ChakraCore-codeql-2024/lib/Common/Core/Assertions.h"
+        }
+      ]
+    },
+    {
+      "id": "chakracore-0166-route-0020",
+      "allocated_type": "JavascriptDate",
+      "source_path": "lib/Runtime/Library/JavascriptLibrary.cpp",
+      "source_line": 6145,
+      "path_evidence": "results/chakracore/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Corrected binding: this route is the JavascriptDate allocation at JavascriptLibrary.cpp:6145. The reinterpret_cast only executes after AssertOrFailFast(VarIs<T>) at RecyclableObject.h:527 passes; a true type mismatch fail-fasts before line 528, and VarIs success implies a valid downcast. Invalid cast unreachable.",
+      "evidence": [
+        {
+          "claim": "VarTo<T>(Var aValue) executes AssertOrFailFast(VarIs<T>(aValue)) before the reinterpret_cast on line 528, so the cast only runs after the type check passes.",
+          "kind": "source",
+          "line": 527,
+          "path": "sources/ChakraCore-codeql-2024/lib/Runtime/Types/RecyclableObject.h"
+        },
+        {
+          "claim": "In non-DBG builds AssertOrFailFast(x) expands to a fail-fast Js::Throw::FatalInternalError() when the check fails, so a mismatched object terminates the process before the cast executes; in DBG builds Assert is active and also stops execution.",
+          "kind": "source",
+          "line": 87,
+          "path": "sources/ChakraCore-codeql-2024/lib/Common/Core/Assertions.h"
+        }
+      ]
+    },
+    {
+      "id": "chakracore-0166-route-0021",
+      "allocated_type": "JavascriptMap",
+      "source_path": "lib/Runtime/Library/JavascriptLibrary.cpp",
+      "source_line": 6158,
+      "path_evidence": "results/chakracore/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Corrected binding: this route is the JavascriptMap allocation at JavascriptLibrary.cpp:6158. The reinterpret_cast only executes after AssertOrFailFast(VarIs<T>) at RecyclableObject.h:527 passes; a true type mismatch fail-fasts before line 528, and VarIs success implies a valid downcast. Invalid cast unreachable.",
+      "evidence": [
+        {
+          "claim": "VarTo<T>(Var aValue) executes AssertOrFailFast(VarIs<T>(aValue)) before the reinterpret_cast on line 528, so the cast only runs after the type check passes.",
+          "kind": "source",
+          "line": 527,
+          "path": "sources/ChakraCore-codeql-2024/lib/Runtime/Types/RecyclableObject.h"
+        },
+        {
+          "claim": "In non-DBG builds AssertOrFailFast(x) expands to a fail-fast Js::Throw::FatalInternalError() when the check fails, so a mismatched object terminates the process before the cast executes; in DBG builds Assert is active and also stops execution.",
+          "kind": "source",
+          "line": 87,
+          "path": "sources/ChakraCore-codeql-2024/lib/Common/Core/Assertions.h"
+        }
+      ]
+    },
+    {
+      "id": "chakracore-0166-route-0022",
+      "allocated_type": "JavascriptSet",
+      "source_path": "lib/Runtime/Library/JavascriptLibrary.cpp",
+      "source_line": 6164,
+      "path_evidence": "results/chakracore/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Corrected binding: this route is the JavascriptSet allocation at JavascriptLibrary.cpp:6164. The reinterpret_cast only executes after AssertOrFailFast(VarIs<T>) at RecyclableObject.h:527 passes; a true type mismatch fail-fasts before line 528, and VarIs success implies a valid downcast. Invalid cast unreachable.",
+      "evidence": [
+        {
+          "claim": "VarTo<T>(Var aValue) executes AssertOrFailFast(VarIs<T>(aValue)) before the reinterpret_cast on line 528, so the cast only runs after the type check passes.",
+          "kind": "source",
+          "line": 527,
+          "path": "sources/ChakraCore-codeql-2024/lib/Runtime/Types/RecyclableObject.h"
+        },
+        {
+          "claim": "In non-DBG builds AssertOrFailFast(x) expands to a fail-fast Js::Throw::FatalInternalError() when the check fails, so a mismatched object terminates the process before the cast executes; in DBG builds Assert is active and also stops execution.",
+          "kind": "source",
+          "line": 87,
+          "path": "sources/ChakraCore-codeql-2024/lib/Common/Core/Assertions.h"
+        }
+      ]
+    },
+    {
+      "id": "chakracore-0166-route-0023",
+      "allocated_type": "JavascriptExternalFunction",
+      "source_path": "lib/Runtime/Library/JavascriptLibrary.cpp",
+      "source_line": 6702,
+      "path_evidence": "results/chakracore/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Corrected binding: this route is the JavascriptExternalFunction allocation at JavascriptLibrary.cpp:6702. The reinterpret_cast only executes after AssertOrFailFast(VarIs<T>) at RecyclableObject.h:527 passes; a true type mismatch fail-fasts before line 528, and VarIs success implies a valid downcast. Invalid cast unreachable.",
+      "evidence": [
+        {
+          "claim": "VarTo<T>(Var aValue) executes AssertOrFailFast(VarIs<T>(aValue)) before the reinterpret_cast on line 528, so the cast only runs after the type check passes.",
+          "kind": "source",
+          "line": 527,
+          "path": "sources/ChakraCore-codeql-2024/lib/Runtime/Types/RecyclableObject.h"
+        },
+        {
+          "claim": "In non-DBG builds AssertOrFailFast(x) expands to a fail-fast Js::Throw::FatalInternalError() when the check fails, so a mismatched object terminates the process before the cast executes; in DBG builds Assert is active and also stops execution.",
+          "kind": "source",
+          "line": 87,
+          "path": "sources/ChakraCore-codeql-2024/lib/Common/Core/Assertions.h"
+        }
+      ]
+    },
+    {
+      "id": "chakracore-0166-route-0024",
+      "allocated_type": "JavascriptBooleanObject",
+      "source_path": "lib/Runtime/Library/JavascriptLibrary.cpp",
+      "source_line": 7034,
+      "path_evidence": "results/chakracore/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Corrected binding: this route is the JavascriptBooleanObject allocation at JavascriptLibrary.cpp:7034. The reinterpret_cast only executes after AssertOrFailFast(VarIs<T>) at RecyclableObject.h:527 passes; a true type mismatch fail-fasts before line 528, and VarIs success implies a valid downcast. Invalid cast unreachable.",
+      "evidence": [
+        {
+          "claim": "VarTo<T>(Var aValue) executes AssertOrFailFast(VarIs<T>(aValue)) before the reinterpret_cast on line 528, so the cast only runs after the type check passes.",
+          "kind": "source",
+          "line": 527,
+          "path": "sources/ChakraCore-codeql-2024/lib/Runtime/Types/RecyclableObject.h"
+        },
+        {
+          "claim": "In non-DBG builds AssertOrFailFast(x) expands to a fail-fast Js::Throw::FatalInternalError() when the check fails, so a mismatched object terminates the process before the cast executes; in DBG builds Assert is active and also stops execution.",
+          "kind": "source",
+          "line": 87,
+          "path": "sources/ChakraCore-codeql-2024/lib/Common/Core/Assertions.h"
+        }
+      ]
+    },
+    {
+      "id": "chakracore-0166-route-0025",
+      "allocated_type": "JavascriptNumberObject",
+      "source_path": "lib/Runtime/Library/JavascriptLibrary.cpp",
+      "source_line": 7046,
+      "path_evidence": "results/chakracore/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "The JavascriptNumberObject allocation at JavascriptLibrary.cpp:7046 can only reach the reinterpret_cast after AssertOrFailFast(VarIs<T>) at RecyclableObject.h:527 passes; a type mismatch fail-fasts before line 528 (Assertions.h:87), and VarIs success implies a valid downcast. Invalid cast unreachable.",
+      "evidence": [
+        {
+          "claim": "VarTo<T>(Var aValue) executes AssertOrFailFast(VarIs<T>(aValue)) before the reinterpret_cast on line 528, so the cast only runs after the type check passes.",
+          "kind": "source",
+          "line": 527,
+          "path": "sources/ChakraCore-codeql-2024/lib/Runtime/Types/RecyclableObject.h"
+        },
+        {
+          "claim": "In non-DBG builds AssertOrFailFast(x) expands to a fail-fast Js::Throw::FatalInternalError() when the check fails, so a mismatched object terminates the process before the cast executes; in DBG builds Assert is active and also stops execution.",
+          "kind": "source",
+          "line": 87,
+          "path": "sources/ChakraCore-codeql-2024/lib/Common/Core/Assertions.h"
+        }
+      ]
+    },
+    {
+      "id": "chakracore-0166-route-0026",
+      "allocated_type": "JavascriptStringObject",
+      "source_path": "lib/Runtime/Library/JavascriptLibrary.cpp",
+      "source_line": 7063,
+      "path_evidence": "results/chakracore/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "The JavascriptStringObject allocation at JavascriptLibrary.cpp:7063 can only reach the reinterpret_cast after AssertOrFailFast(VarIs<T>) at RecyclableObject.h:527 passes; a type mismatch fail-fasts before line 528 (Assertions.h:87), and VarIs success implies a valid downcast. Invalid cast unreachable.",
+      "evidence": [
+        {
+          "claim": "VarTo<T>(Var aValue) executes AssertOrFailFast(VarIs<T>(aValue)) before the reinterpret_cast on line 528, so the cast only runs after the type check passes.",
+          "kind": "source",
+          "line": 527,
+          "path": "sources/ChakraCore-codeql-2024/lib/Runtime/Types/RecyclableObject.h"
+        },
+        {
+          "claim": "In non-DBG builds AssertOrFailFast(x) expands to a fail-fast Js::Throw::FatalInternalError() when the check fails, so a mismatched object terminates the process before the cast executes; in DBG builds Assert is active and also stops execution.",
+          "kind": "source",
+          "line": 87,
+          "path": "sources/ChakraCore-codeql-2024/lib/Common/Core/Assertions.h"
+        }
+      ]
+    },
+    {
+      "id": "chakracore-0166-route-0027",
+      "allocated_type": "JavascriptRegExp",
+      "source_path": "lib/Runtime/Library/JavascriptLibrary.cpp",
+      "source_line": 7070,
+      "path_evidence": "results/chakracore/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "The JavascriptRegExp allocation at JavascriptLibrary.cpp:7070 can only reach the reinterpret_cast after AssertOrFailFast(VarIs<T>) at RecyclableObject.h:527 passes; a type mismatch fail-fasts before line 528 (Assertions.h:87), and VarIs success implies a valid downcast. Invalid cast unreachable.",
+      "evidence": [
+        {
+          "claim": "VarTo<T>(Var aValue) executes AssertOrFailFast(VarIs<T>(aValue)) before the reinterpret_cast on line 528, so the cast only runs after the type check passes.",
+          "kind": "source",
+          "line": 527,
+          "path": "sources/ChakraCore-codeql-2024/lib/Runtime/Types/RecyclableObject.h"
+        },
+        {
+          "claim": "In non-DBG builds AssertOrFailFast(x) expands to a fail-fast Js::Throw::FatalInternalError() when the check fails, so a mismatched object terminates the process before the cast executes; in DBG builds Assert is active and also stops execution.",
+          "kind": "source",
+          "line": 87,
+          "path": "sources/ChakraCore-codeql-2024/lib/Common/Core/Assertions.h"
+        }
+      ]
+    },
+    {
+      "id": "chakracore-0166-route-0028",
+      "allocated_type": "LiteralString",
+      "source_path": "lib/Runtime/Library/LiteralString.cpp",
+      "source_line": 36,
+      "path_evidence": "results/chakracore/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "The LiteralString allocation at LiteralString.cpp:36 can only reach the reinterpret_cast after AssertOrFailFast(VarIs<T>) at RecyclableObject.h:527 passes; a type mismatch fail-fasts before line 528 (Assertions.h:87), and VarIs success implies a valid downcast. Invalid cast unreachable.",
+      "evidence": [
+        {
+          "claim": "VarTo<T>(Var aValue) executes AssertOrFailFast(VarIs<T>(aValue)) before the reinterpret_cast on line 528, so the cast only runs after the type check passes.",
+          "kind": "source",
+          "line": 527,
+          "path": "sources/ChakraCore-codeql-2024/lib/Runtime/Types/RecyclableObject.h"
+        },
+        {
+          "claim": "In non-DBG builds AssertOrFailFast(x) expands to a fail-fast Js::Throw::FatalInternalError() when the check fails, so a mismatched object terminates the process before the cast executes; in DBG builds Assert is active and also stops execution.",
+          "kind": "source",
+          "line": 87,
+          "path": "sources/ChakraCore-codeql-2024/lib/Common/Core/Assertions.h"
+        }
+      ]
+    },
+    {
+      "id": "chakracore-0166-route-0029",
+      "allocated_type": "PropertyString",
+      "source_path": "lib/Runtime/Library/PropertyString.cpp",
+      "source_line": 20,
+      "path_evidence": "results/chakracore/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "The PropertyString allocation at PropertyString.cpp:20 can only reach the reinterpret_cast after AssertOrFailFast(VarIs<T>) at RecyclableObject.h:527 passes; a type mismatch fail-fasts before line 528 (Assertions.h:87), and VarIs success implies a valid downcast. Invalid cast unreachable.",
+      "evidence": [
+        {
+          "claim": "VarTo<T>(Var aValue) executes AssertOrFailFast(VarIs<T>(aValue)) before the reinterpret_cast on line 528, so the cast only runs after the type check passes.",
+          "kind": "source",
+          "line": 527,
+          "path": "sources/ChakraCore-codeql-2024/lib/Runtime/Types/RecyclableObject.h"
+        },
+        {
+          "claim": "In non-DBG builds AssertOrFailFast(x) expands to a fail-fast Js::Throw::FatalInternalError() when the check fails, so a mismatched object terminates the process before the cast executes; in DBG builds Assert is active and also stops execution.",
+          "kind": "source",
+          "line": 87,
+          "path": "sources/ChakraCore-codeql-2024/lib/Common/Core/Assertions.h"
+        }
+      ]
+    },
+    {
+      "id": "chakracore-0166-route-0030",
+      "allocated_type": "JavascriptSharedArrayBuffer",
+      "source_path": "lib/Runtime/Library/SharedArrayBuffer.cpp",
+      "source_line": 429,
+      "path_evidence": "results/chakracore/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "The JavascriptSharedArrayBuffer allocation at SharedArrayBuffer.cpp:429 can only reach the reinterpret_cast after AssertOrFailFast(VarIs<T>) at RecyclableObject.h:527 passes; a type mismatch fail-fasts before line 528 (Assertions.h:87), and VarIs success implies a valid downcast. Invalid cast unreachable.",
+      "evidence": [
+        {
+          "claim": "VarTo<T>(Var aValue) executes AssertOrFailFast(VarIs<T>(aValue)) before the reinterpret_cast on line 528, so the cast only runs after the type check passes.",
+          "kind": "source",
+          "line": 527,
+          "path": "sources/ChakraCore-codeql-2024/lib/Runtime/Types/RecyclableObject.h"
+        },
+        {
+          "claim": "In non-DBG builds AssertOrFailFast(x) expands to a fail-fast Js::Throw::FatalInternalError() when the check fails, so a mismatched object terminates the process before the cast executes; in DBG builds Assert is active and also stops execution.",
+          "kind": "source",
+          "line": 87,
+          "path": "sources/ChakraCore-codeql-2024/lib/Common/Core/Assertions.h"
+        }
+      ]
+    },
+    {
+      "id": "chakracore-0166-route-0031",
+      "allocated_type": "WebAssemblySharedArrayBuffer",
+      "source_path": "lib/Runtime/Library/SharedArrayBuffer.cpp",
+      "source_line": 543,
+      "path_evidence": "results/chakracore/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "The WebAssemblySharedArrayBuffer allocation at SharedArrayBuffer.cpp:543 can only reach the reinterpret_cast after AssertOrFailFast(VarIs<T>) at RecyclableObject.h:527 passes; a type mismatch fail-fasts before line 528 (Assertions.h:87), and VarIs success implies a valid downcast. Invalid cast unreachable.",
+      "evidence": [
+        {
+          "claim": "VarTo<T>(Var aValue) executes AssertOrFailFast(VarIs<T>(aValue)) before the reinterpret_cast on line 528, so the cast only runs after the type check passes.",
+          "kind": "source",
+          "line": 527,
+          "path": "sources/ChakraCore-codeql-2024/lib/Runtime/Types/RecyclableObject.h"
+        },
+        {
+          "claim": "In non-DBG builds AssertOrFailFast(x) expands to a fail-fast Js::Throw::FatalInternalError() when the check fails, so a mismatched object terminates the process before the cast executes; in DBG builds Assert is active and also stops execution.",
+          "kind": "source",
+          "line": 87,
+          "path": "sources/ChakraCore-codeql-2024/lib/Common/Core/Assertions.h"
+        }
+      ]
+    },
+    {
+      "id": "chakracore-0166-route-0032",
+      "allocated_type": "SingleCharString",
+      "source_path": "lib/Runtime/Library/SingleCharString.cpp",
+      "source_line": 25,
+      "path_evidence": "results/chakracore/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "The SingleCharString allocation at SingleCharString.cpp:25 can only reach the reinterpret_cast after AssertOrFailFast(VarIs<T>) at RecyclableObject.h:527 passes; a type mismatch fail-fasts before line 528 (Assertions.h:87), and VarIs success implies a valid downcast. Invalid cast unreachable.",
+      "evidence": [
+        {
+          "claim": "VarTo<T>(Var aValue) executes AssertOrFailFast(VarIs<T>(aValue)) before the reinterpret_cast on line 528, so the cast only runs after the type check passes.",
+          "kind": "source",
+          "line": 527,
+          "path": "sources/ChakraCore-codeql-2024/lib/Runtime/Types/RecyclableObject.h"
+        },
+        {
+          "claim": "In non-DBG builds AssertOrFailFast(x) expands to a fail-fast Js::Throw::FatalInternalError() when the check fails, so a mismatched object terminates the process before the cast executes; in DBG builds Assert is active and also stops execution.",
+          "kind": "source",
+          "line": 87,
+          "path": "sources/ChakraCore-codeql-2024/lib/Common/Core/Assertions.h"
+        }
+      ]
+    }
+  ],
+  "finished": true,
+  "candidate_label": "blocked",
+  "summary": "All 32 incompatible routes into the reinterpret_cast<T*>(aValue) at RecyclableObject.h:528 (VarTo<T>(Var)) are blocked by the sink's own guard: AssertOrFailFast(VarIs<T>(aValue)) at line 527 executes before the cast. In fre builds AssertOrFailFast expands to Js::Throw::FatalInternalError() (Assertions.h:87), which fail-fasts via ReportFatalException (Throw.cpp:72) before the cast executes; in DBG builds Assert is active. Consequently an object from any of the 32 incompatible allocation sites can never reach line 528 with an incompatible dynamic type: either the process fail-fasts first, or VarIs<T> is true, meaning the object is a T or a subtype (e.g., JavascriptNativeIntArray/FloatArray are JavascriptArray subtypes) and the cast is a valid downcast. No runtime confirmation was needed because the blocking invariant is a source-level, configuration-independent guard at the sink itself."
+}

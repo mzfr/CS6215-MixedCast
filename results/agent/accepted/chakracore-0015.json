@@ -1,0 +1,179 @@
+{
+  "version": 1,
+  "candidate_id": "chakracore-0015",
+  "sink": {
+    "path": "lib/Backend/Opnd.cpp",
+    "line": 255,
+    "target_type": "RegOpnd"
+  },
+  "routes": [
+    {
+      "id": "chakracore-0015-route-0001",
+      "allocated_type": "SymOpnd",
+      "source_path": "lib/Backend/Opnd.cpp",
+      "source_line": 678,
+      "path_evidence": "results/chakracore/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "The SymOpnd carries m_kind == OpndKindSym for its entire lifetime; Opnd::Free dispatches on m_kind, so a SymOpnd can only reach case OpndKindSym (line 251), never the OpndKindReg cast at line 255. No code path mutates m_kind to OpndKindReg after construction.",
+      "evidence": [
+        {
+          "claim": "SymOpnd::New allocates a SymOpnd and assigns m_kind = OpndKindSym at construction, never OpndKindReg",
+          "kind": "source",
+          "line": 686,
+          "path": "sources/ChakraCore-codeql-2024/lib/Backend/Opnd.cpp"
+        },
+        {
+          "claim": "Opnd::Free only casts to RegOpnd inside case OpndKindReg, so the cast executes only when m_kind == OpndKindReg",
+          "kind": "source",
+          "line": 254,
+          "path": "sources/ChakraCore-codeql-2024/lib/Backend/Opnd.cpp"
+        },
+        {
+          "claim": "grep of lib/Backend shows m_kind is assigned only in per-type constructors/New functions and the base ctor sets m_kind = (OpndKind)0 (OpndKindInvalid); no code assigns OpndKindReg outside RegOpnd::Initialize",
+          "kind": "command",
+          "path": "lib/Backend/Opnd.cpp"
+        }
+      ]
+    },
+    {
+      "id": "chakracore-0015-route-0002",
+      "allocated_type": "PropertySymOpnd",
+      "source_path": "lib/Backend/Opnd.cpp",
+      "source_line": 855,
+      "path_evidence": "results/chakracore/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "PropertySymOpnd is a SymOpnd subclass tagged OpndKindSym; Opnd::Free dispatches it to case OpndKindSym. The OpndKindReg cast is unreachable for this allocation.",
+      "evidence": [
+        {
+          "claim": "PropertySymOpnd::New assigns m_kind = OpndKindSym, and PropertySymOpnd is sealed and derives from SymOpnd, not RegOpnd",
+          "kind": "source",
+          "line": 868,
+          "path": "sources/ChakraCore-codeql-2024/lib/Backend/Opnd.cpp"
+        },
+        {
+          "claim": "Opnd::Free reaches the RegOpnd cast only under case OpndKindReg on m_kind",
+          "kind": "source",
+          "line": 254,
+          "path": "sources/ChakraCore-codeql-2024/lib/Backend/Opnd.cpp"
+        }
+      ]
+    },
+    {
+      "id": "chakracore-0015-route-0003",
+      "allocated_type": "DiagHelperCallOpnd",
+      "source_path": "lib/Backend/Opnd.cpp",
+      "source_line": 2030,
+      "path_evidence": "results/chakracore/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "DiagHelperCallOpnd inherits the OpndKindHelperCall tag from HelperCallOpnd's constructor and never rewrites it; Opnd::Free dispatches it to case OpndKindHelperCall (line 247), never the RegOpnd cast.",
+      "evidence": [
+        {
+          "claim": "DiagHelperCallOpnd derives from HelperCallOpnd, whose constructor assigns m_kind = OpndKindHelperCall; DiagHelperCallOpnd::New sets only isDiagHelperCallOpnd flag and m_argCount, never m_kind",
+          "kind": "source",
+          "line": 1981,
+          "path": "sources/ChakraCore-codeql-2024/lib/Backend/Opnd.cpp"
+        },
+        {
+          "claim": "DiagHelperCallOpnd::New body allocates via JitAnew and initializes Init(fnHelper), m_argCount, isDiagHelperCallOpnd; no m_kind write",
+          "kind": "source",
+          "line": 2030,
+          "path": "sources/ChakraCore-codeql-2024/lib/Backend/Opnd.cpp"
+        }
+      ]
+    },
+    {
+      "id": "chakracore-0015-route-0004",
+      "allocated_type": "AddrOpnd",
+      "source_path": "lib/Backend/Opnd.cpp",
+      "source_line": 2072,
+      "path_evidence": "results/chakracore/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "AddrOpnd allocated at 2072 is tagged OpndKindAddr at line 2108 before any use; Opnd::Free can only take the AddrOpnd case, so the OpndKindReg cast is unreachable for it.",
+      "evidence": [
+        {
+          "claim": "AddrOpnd::New assigns addrOpnd->m_kind = OpndKindAddr after allocation",
+          "kind": "source",
+          "line": 2108,
+          "path": "sources/ChakraCore-codeql-2024/lib/Backend/Opnd.cpp"
+        },
+        {
+          "claim": "AddrOpnd is sealed and derives from Opnd, not RegOpnd; Opnd::Free dispatches m_kind == OpndKindAddr to case OpndKindAddr (line 264)",
+          "kind": "source",
+          "line": 254,
+          "path": "sources/ChakraCore-codeql-2024/lib/Backend/Opnd.cpp"
+        }
+      ]
+    },
+    {
+      "id": "chakracore-0015-route-0005",
+      "allocated_type": "AddrOpnd",
+      "source_path": "lib/Backend/Opnd.cpp",
+      "source_line": 2118,
+      "path_evidence": "results/chakracore/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Same invariant as the first AddrOpnd overload: the allocation at 2118 is tagged OpndKindAddr at line 2158, so Opnd::Free dispatches it to case OpndKindAddr, never to the RegOpnd cast.",
+      "evidence": [
+        {
+          "claim": "the second AddrOpnd::New overload also assigns addrOpnd->m_kind = OpndKindAddr after JitAnew",
+          "kind": "source",
+          "line": 2158,
+          "path": "sources/ChakraCore-codeql-2024/lib/Backend/Opnd.cpp"
+        }
+      ]
+    },
+    {
+      "id": "chakracore-0015-route-0006",
+      "allocated_type": "ListOpnd",
+      "source_path": "lib/Backend/Opnd.cpp",
+      "source_line": 2344,
+      "path_evidence": "results/chakracore/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "ListOpnd is tagged OpndKindList at construction (and AssertOrFailFast guards its use window); Opnd::Free dispatches it to case OpndKindList (line 269 area), so the RegOpnd cast is unreachable.",
+      "evidence": [
+        {
+          "claim": "ListOpnd constructor sets m_kind = OpndKindList in its initializer body",
+          "kind": "source",
+          "line": 2363,
+          "path": "sources/ChakraCore-codeql-2024/lib/Backend/Opnd.cpp"
+        }
+      ]
+    },
+    {
+      "id": "chakracore-0015-route-0007",
+      "allocated_type": "IndirOpnd",
+      "source_path": "lib/Backend/Opnd.cpp",
+      "source_line": 2451,
+      "path_evidence": "results/chakracore/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "The IndirOpnd allocated at 2451 is tagged OpndKindIndir at 2460; Opnd::Free dispatches it to case OpndKindIndir, never the RegOpnd cast.",
+      "evidence": [
+        {
+          "claim": "IndirOpnd::New assigns indirOpnd->m_kind = OpndKindIndir after allocation",
+          "kind": "source",
+          "line": 2460,
+          "path": "sources/ChakraCore-codeql-2024/lib/Backend/Opnd.cpp"
+        }
+      ]
+    },
+    {
+      "id": "chakracore-0015-route-0008",
+      "allocated_type": "IndirOpnd",
+      "source_path": "lib/Backend/Opnd.cpp",
+      "source_line": 2525,
+      "path_evidence": "results/chakracore/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "The IndirOpnd allocated at 2525 is tagged OpndKindIndir in the same New function; Opnd::Free dispatches it to case OpndKindIndir, so the RegOpnd cast is unreachable. Additionally RegOpnd::Initialize is the only writer of m_kind = OpndKindReg in the codebase, and m_isArrayRegOpnd is true only in ArrayRegOpnd constructors (lines 1279/1300), so even for genuine RegOpnd the ArrayRegOpnd sub-cast is guarded.",
+      "evidence": [
+        {
+          "claim": "the second IndirOpnd::New overload assigns indirOpnd->m_kind = OpndKindIndir after allocation",
+          "kind": "source",
+          "line": 2525,
+          "path": "sources/ChakraCore-codeql-2024/lib/Backend/Opnd.cpp"
+        }
+      ]
+    }
+  ],
+  "finished": true,
+  "candidate_label": "blocked",
+  "summary": "Sink Opnd::Free (lib/Backend/Opnd.cpp:255) casts to RegOpnd only under case OpndKindReg of a switch on m_kind. Every incompatible allocation (SymOpnd:686, PropertySymOpnd:868, DiagHelperCallOpnd via HelperCallOpnd:1981, AddrOpnd:2108/2158, ListOpnd:2363, IndirOpnd:2460/2525) is tagged at construction with its own distinct OpndKind, and RegOpnd::Initialize (Opnd.cpp:1100) is the sole writer of m_kind = OpndKindReg; no post-construction mutation of m_kind exists in lib/Backend. All 8 routes blocked by the kind-tag dispatch invariant."
+}

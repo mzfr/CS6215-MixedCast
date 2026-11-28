@@ -1,0 +1,710 @@
+{
+  "version": 1,
+  "candidate_id": "scummvm-0112",
+  "sink": {
+    "path": "engines/nancy/action/puzzle/blockingpuzzle.cpp",
+    "line": 299,
+    "target_type": "TableData"
+  },
+  "routes": [
+    {
+      "id": "scummvm-0112-route-0001",
+      "allocated_type": "BuildPuzzleData",
+      "source_path": "engines/nancy/puzzledata.cpp",
+      "source_line": 767,
+      "path_evidence": "results/scummvm/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Tag-keyed factory invariant: getPuzzleData(TableData::getTag()) can only return a TableData created under the 'TABL' key; the BuildPuzzleData object is created and cached only under key MKTAG('B','L','D','P') (puzzledata.h:539) and can never be returned for the 'TABL' key, so this incompatible allocation-to-cast route is blocked.",
+      "evidence": [
+        {
+          "claim": "makePuzzleData(tag) switches on the tag; the BuildPuzzleData allocation is returned only by the case guarded by BuildPuzzleData::getTag() == MKTAG('B','L','D','P')",
+          "kind": "source",
+          "line": 764,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/puzzledata.cpp"
+        },
+        {
+          "claim": "Scene::getPuzzleData(tag) returns only an object cached under key tag (set exclusively via makePuzzleData(tag) at lines 1831-1833) or makePuzzleData(tag)'s result, so the dynamic type is uniquely determined by the tag argument",
+          "kind": "source",
+          "line": 1828,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/state/scene.cpp"
+        },
+        {
+          "claim": "TableData::getTag() is the distinct constant MKTAG('T','A','B','L'), different from MKTAG('B','L','D','P'); the sink queries getPuzzleData(TableData::getTag()) at blockingpuzzle.cpp:299, so only the `return new TableData()` case (puzzledata.cpp:803) can supply the pointer",
+          "kind": "source",
+          "line": 227,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/puzzledata.h"
+        }
+      ]
+    },
+    {
+      "id": "scummvm-0112-route-0002",
+      "allocated_type": "MirrorLightData",
+      "source_path": "engines/nancy/puzzledata.cpp",
+      "source_line": 769,
+      "path_evidence": "results/scummvm/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Tag-keyed factory invariant: MirrorLightData is created and cached only under key MKTAG('M','I','R','L'); the sink queries the 'TABL' key, so this allocation can never flow to the cast.",
+      "evidence": [
+        {
+          "claim": "MirrorLightData allocation at line 769 is returned only by the makePuzzleData case guarded by MirrorLightData::getTag() == MKTAG('M','I','R','L') (puzzledata.h:524)",
+          "kind": "source",
+          "line": 769,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/puzzledata.cpp"
+        },
+        {
+          "claim": "Scene::getPuzzleData(tag) returns only an object cached under key tag or the makePuzzleData(tag) result, so the dynamic type is uniquely determined by the queried tag",
+          "kind": "source",
+          "line": 1828,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/state/scene.cpp"
+        },
+        {
+          "claim": "Sink blockingpuzzle.cpp:299 queries getPuzzleData(TableData::getTag()) == MKTAG('T','A','B','L') (puzzledata.h:227), which routes only to `return new TableData()` at puzzledata.cpp:803",
+          "kind": "source",
+          "line": 299,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/action/puzzle/blockingpuzzle.cpp"
+        }
+      ]
+    },
+    {
+      "id": "scummvm-0112-route-0003",
+      "allocated_type": "DrivingData",
+      "source_path": "engines/nancy/puzzledata.cpp",
+      "source_line": 771,
+      "path_evidence": "results/scummvm/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Tag-keyed factory invariant: DrivingData is created and cached only under key MKTAG('D','R','V','G'); the sink queries the 'TABL' key, so this allocation can never flow to the cast.",
+      "evidence": [
+        {
+          "claim": "DrivingData allocation at line 771 is returned only by the makePuzzleData case guarded by DrivingData::getTag() == MKTAG('D','R','V','G') (puzzledata.h:506)",
+          "kind": "source",
+          "line": 771,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/puzzledata.cpp"
+        },
+        {
+          "claim": "Scene::getPuzzleData(tag) returns only an object cached under key tag or the makePuzzleData(tag) result, so the dynamic type is uniquely determined by the queried tag",
+          "kind": "source",
+          "line": 1828,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/state/scene.cpp"
+        },
+        {
+          "claim": "Sink blockingpuzzle.cpp:299 queries getPuzzleData(TableData::getTag()) == MKTAG('T','A','B','L') (puzzledata.h:227), which routes only to `return new TableData()` at puzzledata.cpp:803",
+          "kind": "source",
+          "line": 299,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/action/puzzle/blockingpuzzle.cpp"
+        }
+      ]
+    },
+    {
+      "id": "scummvm-0112-route-0004",
+      "allocated_type": "WordFindPuzzleData",
+      "source_path": "engines/nancy/puzzledata.cpp",
+      "source_line": 773,
+      "path_evidence": "results/scummvm/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Tag-keyed factory invariant: WordFindPuzzleData is created and cached only under key MKTAG('W','F','N','D'); the sink queries the 'TABL' key, so this allocation can never flow to the cast.",
+      "evidence": [
+        {
+          "claim": "WordFindPuzzleData allocation at line 773 is returned only by the makePuzzleData case guarded by WordFindPuzzleData::getTag() == MKTAG('W','F','N','D') (puzzledata.h:463)",
+          "kind": "source",
+          "line": 773,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/puzzledata.cpp"
+        },
+        {
+          "claim": "Scene::getPuzzleData(tag) returns only an object cached under key tag or the makePuzzleData(tag) result, so the dynamic type is uniquely determined by the queried tag",
+          "kind": "source",
+          "line": 1828,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/state/scene.cpp"
+        },
+        {
+          "claim": "Sink blockingpuzzle.cpp:299 queries getPuzzleData(TableData::getTag()) == MKTAG('T','A','B','L') (puzzledata.h:227), which routes only to `return new TableData()` at puzzledata.cpp:803",
+          "kind": "source",
+          "line": 299,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/action/puzzle/blockingpuzzle.cpp"
+        }
+      ]
+    },
+    {
+      "id": "scummvm-0112-route-0005",
+      "allocated_type": "HangmanData",
+      "source_path": "engines/nancy/puzzledata.cpp",
+      "source_line": 775,
+      "path_evidence": "results/scummvm/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Tag-keyed factory invariant: HangmanData is created and cached only under key MKTAG('H','A','N','G'); the sink queries the 'TABL' key, so this allocation can never flow to the cast.",
+      "evidence": [
+        {
+          "claim": "HangmanData allocation at line 775 is returned only by the makePuzzleData case guarded by HangmanData::getTag() == MKTAG('H','A','N','G') (puzzledata.h:477)",
+          "kind": "source",
+          "line": 775,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/puzzledata.cpp"
+        },
+        {
+          "claim": "Scene::getPuzzleData(tag) returns only an object cached under key tag or the makePuzzleData(tag) result, so the dynamic type is uniquely determined by the queried tag",
+          "kind": "source",
+          "line": 1828,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/state/scene.cpp"
+        },
+        {
+          "claim": "Sink blockingpuzzle.cpp:299 queries getPuzzleData(TableData::getTag()) == MKTAG('T','A','B','L') (puzzledata.h:227), which routes only to `return new TableData()` at puzzledata.cpp:803",
+          "kind": "source",
+          "line": 299,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/action/puzzle/blockingpuzzle.cpp"
+        }
+      ]
+    },
+    {
+      "id": "scummvm-0112-route-0006",
+      "allocated_type": "DecoderData",
+      "source_path": "engines/nancy/puzzledata.cpp",
+      "source_line": 777,
+      "path_evidence": "results/scummvm/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Tag-keyed factory invariant: DecoderData is created and cached only under key MKTAG('D','C','D','R'); the sink queries the 'TABL' key, so this allocation can never flow to the cast.",
+      "evidence": [
+        {
+          "claim": "DecoderData allocation at line 777 is returned only by the makePuzzleData case guarded by DecoderData::getTag() == MKTAG('D','C','D','R') (puzzledata.h:490)",
+          "kind": "source",
+          "line": 777,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/puzzledata.cpp"
+        },
+        {
+          "claim": "Scene::getPuzzleData(tag) returns only an object cached under key tag or the makePuzzleData(tag) result, so the dynamic type is uniquely determined by the queried tag",
+          "kind": "source",
+          "line": 1828,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/state/scene.cpp"
+        },
+        {
+          "claim": "Sink blockingpuzzle.cpp:299 queries getPuzzleData(TableData::getTag()) == MKTAG('T','A','B','L') (puzzledata.h:227), which routes only to `return new TableData()` at puzzledata.cpp:803",
+          "kind": "source",
+          "line": 299,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/action/puzzle/blockingpuzzle.cpp"
+        }
+      ]
+    },
+    {
+      "id": "scummvm-0112-route-0007",
+      "allocated_type": "SliderPuzzleData",
+      "source_path": "engines/nancy/puzzledata.cpp",
+      "source_line": 779,
+      "path_evidence": "results/scummvm/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Tag-keyed factory invariant: SliderPuzzleData is created and cached only under key MKTAG('S','L','I','D'); the sink queries the 'TABL' key, so this allocation can never flow to the cast.",
+      "evidence": [
+        {
+          "claim": "SliderPuzzleData allocation at line 779 is returned only by the makePuzzleData case guarded by SliderPuzzleData::getTag() == MKTAG('S','L','I','D') (puzzledata.h:48)",
+          "kind": "source",
+          "line": 779,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/puzzledata.cpp"
+        },
+        {
+          "claim": "Scene::getPuzzleData(tag) returns only an object cached under key tag or the makePuzzleData(tag) result, so the dynamic type is uniquely determined by the queried tag",
+          "kind": "source",
+          "line": 1828,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/state/scene.cpp"
+        },
+        {
+          "claim": "Sink blockingpuzzle.cpp:299 queries getPuzzleData(TableData::getTag()) == MKTAG('T','A','B','L') (puzzledata.h:227), which routes only to `return new TableData()` at puzzledata.cpp:803",
+          "kind": "source",
+          "line": 299,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/action/puzzle/blockingpuzzle.cpp"
+        }
+      ]
+    },
+    {
+      "id": "scummvm-0112-route-0008",
+      "allocated_type": "RippedLetterPuzzleData",
+      "source_path": "engines/nancy/puzzledata.cpp",
+      "source_line": 781,
+      "path_evidence": "results/scummvm/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Tag-keyed factory invariant: RippedLetterPuzzleData is created and cached only under key MKTAG('R','I','P','L'); the sink queries the 'TABL' key, so this allocation can never flow to the cast.",
+      "evidence": [
+        {
+          "claim": "RippedLetterPuzzleData allocation at line 781 is returned only by the makePuzzleData case guarded by RippedLetterPuzzleData::getTag() == MKTAG('R','I','P','L') (puzzledata.h:59)",
+          "kind": "source",
+          "line": 781,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/puzzledata.cpp"
+        },
+        {
+          "claim": "Scene::getPuzzleData(tag) returns only an object cached under key tag or the makePuzzleData(tag) result, so the dynamic type is uniquely determined by the queried tag",
+          "kind": "source",
+          "line": 1828,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/state/scene.cpp"
+        },
+        {
+          "claim": "Sink blockingpuzzle.cpp:299 queries getPuzzleData(TableData::getTag()) == MKTAG('T','A','B','L') (puzzledata.h:227), which routes only to `return new TableData()` at puzzledata.cpp:803",
+          "kind": "source",
+          "line": 299,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/action/puzzle/blockingpuzzle.cpp"
+        }
+      ]
+    },
+    {
+      "id": "scummvm-0112-route-0009",
+      "allocated_type": "TowerPuzzleData",
+      "source_path": "engines/nancy/puzzledata.cpp",
+      "source_line": 783,
+      "path_evidence": "results/scummvm/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Tag-keyed factory invariant: TowerPuzzleData is created and cached only under key MKTAG('T','O','W','R'); the sink queries the 'TABL' key, so this allocation can never flow to the cast.",
+      "evidence": [
+        {
+          "claim": "TowerPuzzleData allocation at line 783 is returned only by the makePuzzleData case guarded by TowerPuzzleData::getTag() == MKTAG('T','O','W','R') (puzzledata.h:79)",
+          "kind": "source",
+          "line": 783,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/puzzledata.cpp"
+        },
+        {
+          "claim": "Scene::getPuzzleData(tag) returns only an object cached under key tag or the makePuzzleData(tag) result, so the dynamic type is uniquely determined by the queried tag",
+          "kind": "source",
+          "line": 1828,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/state/scene.cpp"
+        },
+        {
+          "claim": "Sink blockingpuzzle.cpp:299 queries getPuzzleData(TableData::getTag()) == MKTAG('T','A','B','L') (puzzledata.h:227), which routes only to `return new TableData()` at puzzledata.cpp:803",
+          "kind": "source",
+          "line": 299,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/action/puzzle/blockingpuzzle.cpp"
+        }
+      ]
+    },
+    {
+      "id": "scummvm-0112-route-0010",
+      "allocated_type": "RiddlePuzzleData",
+      "source_path": "engines/nancy/puzzledata.cpp",
+      "source_line": 785,
+      "path_evidence": "results/scummvm/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Tag-keyed factory invariant: RiddlePuzzleData is created and cached only under key MKTAG('R','I','D','L'); the sink queries the 'TABL' key, so this allocation can never flow to the cast.",
+      "evidence": [
+        {
+          "claim": "RiddlePuzzleData allocation at line 785 is returned only by the makePuzzleData case guarded by RiddlePuzzleData::getTag() == MKTAG('R','I','D','L') (puzzledata.h:90)",
+          "kind": "source",
+          "line": 785,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/puzzledata.cpp"
+        },
+        {
+          "claim": "Scene::getPuzzleData(tag) returns only an object cached under key tag or the makePuzzleData(tag) result, so the dynamic type is uniquely determined by the queried tag",
+          "kind": "source",
+          "line": 1828,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/state/scene.cpp"
+        },
+        {
+          "claim": "Sink blockingpuzzle.cpp:299 queries getPuzzleData(TableData::getTag()) == MKTAG('T','A','B','L') (puzzledata.h:227), which routes only to `return new TableData()` at puzzledata.cpp:803",
+          "kind": "source",
+          "line": 299,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/action/puzzle/blockingpuzzle.cpp"
+        }
+      ]
+    },
+    {
+      "id": "scummvm-0112-route-0011",
+      "allocated_type": "SoundEqualizerPuzzleData",
+      "source_path": "engines/nancy/puzzledata.cpp",
+      "source_line": 787,
+      "path_evidence": "results/scummvm/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Tag-keyed factory invariant: SoundEqualizerPuzzleData is created and cached only under key MKTAG('S','E','Q','L'); the sink queries the 'TABL' key, so this allocation can never flow to the cast.",
+      "evidence": [
+        {
+          "claim": "SoundEqualizerPuzzleData allocation at line 787 is returned only by the makePuzzleData case guarded by SoundEqualizerPuzzleData::getTag() == MKTAG('S','E','Q','L') (puzzledata.h:101)",
+          "kind": "source",
+          "line": 787,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/puzzledata.cpp"
+        },
+        {
+          "claim": "Scene::getPuzzleData(tag) returns only an object cached under key tag or the makePuzzleData(tag) result, so the dynamic type is uniquely determined by the queried tag",
+          "kind": "source",
+          "line": 1828,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/state/scene.cpp"
+        },
+        {
+          "claim": "Sink blockingpuzzle.cpp:299 queries getPuzzleData(TableData::getTag()) == MKTAG('T','A','B','L') (puzzledata.h:227), which routes only to `return new TableData()` at puzzledata.cpp:803",
+          "kind": "source",
+          "line": 299,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/action/puzzle/blockingpuzzle.cpp"
+        }
+      ]
+    },
+    {
+      "id": "scummvm-0112-route-0012",
+      "allocated_type": "AssemblyPuzzleData",
+      "source_path": "engines/nancy/puzzledata.cpp",
+      "source_line": 789,
+      "path_evidence": "results/scummvm/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Tag-keyed factory invariant: AssemblyPuzzleData is created and cached only under key MKTAG('A','S','M','B'); the sink queries the 'TABL' key, so this allocation can never flow to the cast.",
+      "evidence": [
+        {
+          "claim": "AssemblyPuzzleData allocation at line 789 is returned only by the makePuzzleData case guarded by AssemblyPuzzleData::getTag() == MKTAG('A','S','M','B') (puzzledata.h:118)",
+          "kind": "source",
+          "line": 789,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/puzzledata.cpp"
+        },
+        {
+          "claim": "Scene::getPuzzleData(tag) returns only an object cached under key tag or the makePuzzleData(tag) result, so the dynamic type is uniquely determined by the queried tag",
+          "kind": "source",
+          "line": 1828,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/state/scene.cpp"
+        },
+        {
+          "claim": "Sink blockingpuzzle.cpp:299 queries getPuzzleData(TableData::getTag()) == MKTAG('T','A','B','L') (puzzledata.h:227), which routes only to `return new TableData()` at puzzledata.cpp:803",
+          "kind": "source",
+          "line": 299,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/action/puzzle/blockingpuzzle.cpp"
+        }
+      ]
+    },
+    {
+      "id": "scummvm-0112-route-0013",
+      "allocated_type": "QuizPuzzleData",
+      "source_path": "engines/nancy/puzzledata.cpp",
+      "source_line": 791,
+      "path_evidence": "results/scummvm/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Tag-keyed factory invariant: QuizPuzzleData is created and cached only under key MKTAG('Q','U','I','Z'); the sink queries the 'TABL' key, so this allocation can never flow to the cast.",
+      "evidence": [
+        {
+          "claim": "QuizPuzzleData allocation at line 791 is returned only by the makePuzzleData case guarded by QuizPuzzleData::getTag() == MKTAG('Q','U','I','Z') (puzzledata.h:176)",
+          "kind": "source",
+          "line": 791,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/puzzledata.cpp"
+        },
+        {
+          "claim": "Scene::getPuzzleData(tag) returns only an object cached under key tag or the makePuzzleData(tag) result, so the dynamic type is uniquely determined by the queried tag",
+          "kind": "source",
+          "line": 1828,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/state/scene.cpp"
+        },
+        {
+          "claim": "Sink blockingpuzzle.cpp:299 queries getPuzzleData(TableData::getTag()) == MKTAG('T','A','B','L') (puzzledata.h:227), which routes only to `return new TableData()` at puzzledata.cpp:803",
+          "kind": "source",
+          "line": 299,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/action/puzzle/blockingpuzzle.cpp"
+        }
+      ]
+    },
+    {
+      "id": "scummvm-0112-route-0014",
+      "allocated_type": "BeadPuzzleData",
+      "source_path": "engines/nancy/puzzledata.cpp",
+      "source_line": 793,
+      "path_evidence": "results/scummvm/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Tag-keyed factory invariant: BeadPuzzleData is created and cached only under key MKTAG('B','E','A','D'); the sink queries the 'TABL' key, so this allocation can never flow to the cast.",
+      "evidence": [
+        {
+          "claim": "BeadPuzzleData allocation at line 793 is returned only by the makePuzzleData case guarded by BeadPuzzleData::getTag() == MKTAG('B','E','A','D') (puzzledata.h:126)",
+          "kind": "source",
+          "line": 793,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/puzzledata.cpp"
+        },
+        {
+          "claim": "Scene::getPuzzleData(tag) returns only an object cached under key tag or the makePuzzleData(tag) result, so the dynamic type is uniquely determined by the queried tag",
+          "kind": "source",
+          "line": 1828,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/state/scene.cpp"
+        },
+        {
+          "claim": "Sink blockingpuzzle.cpp:299 queries getPuzzleData(TableData::getTag()) == MKTAG('T','A','B','L') (puzzledata.h:227), which routes only to `return new TableData()` at puzzledata.cpp:803",
+          "kind": "source",
+          "line": 299,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/action/puzzle/blockingpuzzle.cpp"
+        }
+      ]
+    },
+    {
+      "id": "scummvm-0112-route-0015",
+      "allocated_type": "SortPuzzleData",
+      "source_path": "engines/nancy/puzzledata.cpp",
+      "source_line": 795,
+      "path_evidence": "results/scummvm/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Tag-keyed factory invariant: SortPuzzleData is created and cached only under key MKTAG('S','O','R','T'); the sink queries the 'TABL' key, so this allocation can never flow to the cast.",
+      "evidence": [
+        {
+          "claim": "SortPuzzleData allocation at line 795 is returned only by the makePuzzleData case guarded by SortPuzzleData::getTag() == MKTAG('S','O','R','T') (puzzledata.h:139)",
+          "kind": "source",
+          "line": 795,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/puzzledata.cpp"
+        },
+        {
+          "claim": "Scene::getPuzzleData(tag) returns only an object cached under key tag or the makePuzzleData(tag) result, so the dynamic type is uniquely determined by the queried tag",
+          "kind": "source",
+          "line": 1828,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/state/scene.cpp"
+        },
+        {
+          "claim": "Sink blockingpuzzle.cpp:299 queries getPuzzleData(TableData::getTag()) == MKTAG('T','A','B','L') (puzzledata.h:227), which routes only to `return new TableData()` at puzzledata.cpp:803",
+          "kind": "source",
+          "line": 299,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/action/puzzle/blockingpuzzle.cpp"
+        }
+      ]
+    },
+    {
+      "id": "scummvm-0112-route-0016",
+      "allocated_type": "MagnetMazePuzzleData",
+      "source_path": "engines/nancy/puzzledata.cpp",
+      "source_line": 797,
+      "path_evidence": "results/scummvm/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Tag-keyed factory invariant: MagnetMazePuzzleData is created and cached only under key MKTAG('M','M','A','Z'); the sink queries the 'TABL' key, so this allocation can never flow to the cast.",
+      "evidence": [
+        {
+          "claim": "MagnetMazePuzzleData allocation at line 797 is returned only by the makePuzzleData case guarded by MagnetMazePuzzleData::getTag() == MKTAG('M','M','A','Z') (puzzledata.h:153)",
+          "kind": "source",
+          "line": 797,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/puzzledata.cpp"
+        },
+        {
+          "claim": "Scene::getPuzzleData(tag) returns only an object cached under key tag or the makePuzzleData(tag) result, so the dynamic type is uniquely determined by the queried tag",
+          "kind": "source",
+          "line": 1828,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/state/scene.cpp"
+        },
+        {
+          "claim": "Sink blockingpuzzle.cpp:299 queries getPuzzleData(TableData::getTag()) == MKTAG('T','A','B','L') (puzzledata.h:227), which routes only to `return new TableData()` at puzzledata.cpp:803",
+          "kind": "source",
+          "line": 299,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/action/puzzle/blockingpuzzle.cpp"
+        }
+      ]
+    },
+    {
+      "id": "scummvm-0112-route-0017",
+      "allocated_type": "GridMapPuzzleData",
+      "source_path": "engines/nancy/puzzledata.cpp",
+      "source_line": 799,
+      "path_evidence": "results/scummvm/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Tag-keyed factory invariant: GridMapPuzzleData is created and cached only under key MKTAG('G','M','A','P'); the sink queries the 'TABL' key, so this allocation can never flow to the cast.",
+      "evidence": [
+        {
+          "claim": "GridMapPuzzleData allocation at line 799 is returned only by the makePuzzleData case guarded by GridMapPuzzleData::getTag() == MKTAG('G','M','A','P') (puzzledata.h:166)",
+          "kind": "source",
+          "line": 799,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/puzzledata.cpp"
+        },
+        {
+          "claim": "Scene::getPuzzleData(tag) returns only an object cached under key tag or the makePuzzleData(tag) result, so the dynamic type is uniquely determined by the queried tag",
+          "kind": "source",
+          "line": 1828,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/state/scene.cpp"
+        },
+        {
+          "claim": "Sink blockingpuzzle.cpp:299 queries getPuzzleData(TableData::getTag()) == MKTAG('T','A','B','L') (puzzledata.h:227), which routes only to `return new TableData()` at puzzledata.cpp:803",
+          "kind": "source",
+          "line": 299,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/action/puzzle/blockingpuzzle.cpp"
+        }
+      ]
+    },
+    {
+      "id": "scummvm-0112-route-0018",
+      "allocated_type": "JournalData",
+      "source_path": "engines/nancy/puzzledata.cpp",
+      "source_line": 801,
+      "path_evidence": "results/scummvm/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Tag-keyed factory invariant: JournalData is created and cached only under key MKTAG('J','O','U','R'); the sink queries the 'TABL' key, so this allocation can never flow to the cast.",
+      "evidence": [
+        {
+          "claim": "JournalData allocation at line 801 is returned only by the makePuzzleData case guarded by JournalData::getTag() == MKTAG('J','O','U','R') (puzzledata.h:199)",
+          "kind": "source",
+          "line": 801,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/puzzledata.cpp"
+        },
+        {
+          "claim": "Scene::getPuzzleData(tag) returns only an object cached under key tag or the makePuzzleData(tag) result, so the dynamic type is uniquely determined by the queried tag",
+          "kind": "source",
+          "line": 1828,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/state/scene.cpp"
+        },
+        {
+          "claim": "Sink blockingpuzzle.cpp:299 queries getPuzzleData(TableData::getTag()) == MKTAG('T','A','B','L') (puzzledata.h:227), which routes only to `return new TableData()` at puzzledata.cpp:803",
+          "kind": "source",
+          "line": 299,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/action/puzzle/blockingpuzzle.cpp"
+        }
+      ]
+    },
+    {
+      "id": "scummvm-0112-route-0019",
+      "allocated_type": "CellPhoneData",
+      "source_path": "engines/nancy/puzzledata.cpp",
+      "source_line": 805,
+      "path_evidence": "results/scummvm/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Tag-keyed factory invariant: CellPhoneData is created and cached only under key MKTAG('C','E','L','L'); the sink queries the 'TABL' key, so this allocation can never flow to the cast.",
+      "evidence": [
+        {
+          "claim": "CellPhoneData allocation at line 805 is returned only by the makePuzzleData case guarded by CellPhoneData::getTag() == MKTAG('C','E','L','L') (puzzledata.h:262)",
+          "kind": "source",
+          "line": 805,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/puzzledata.cpp"
+        },
+        {
+          "claim": "Scene::getPuzzleData(tag) returns only an object cached under key tag or the makePuzzleData(tag) result, so the dynamic type is uniquely determined by the queried tag",
+          "kind": "source",
+          "line": 1828,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/state/scene.cpp"
+        },
+        {
+          "claim": "Sink blockingpuzzle.cpp:299 queries getPuzzleData(TableData::getTag()) == MKTAG('T','A','B','L') (puzzledata.h:227), which routes only to `return new TableData()` at puzzledata.cpp:803",
+          "kind": "source",
+          "line": 299,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/action/puzzle/blockingpuzzle.cpp"
+        }
+      ]
+    },
+    {
+      "id": "scummvm-0112-route-0020",
+      "allocated_type": "CellPhonePictureData",
+      "source_path": "engines/nancy/puzzledata.cpp",
+      "source_line": 807,
+      "path_evidence": "results/scummvm/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Tag-keyed factory invariant: CellPhonePictureData is created and cached only under key MKTAG('C','P','I','C'); the sink queries the 'TABL' key, so this allocation can never flow to the cast.",
+      "evidence": [
+        {
+          "claim": "CellPhonePictureData allocation at line 807 is returned only by the makePuzzleData case guarded by CellPhonePictureData::getTag() == MKTAG('C','P','I','C') (puzzledata.h:313)",
+          "kind": "source",
+          "line": 807,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/puzzledata.cpp"
+        },
+        {
+          "claim": "Scene::getPuzzleData(tag) returns only an object cached under key tag or the makePuzzleData(tag) result, so the dynamic type is uniquely determined by the queried tag",
+          "kind": "source",
+          "line": 1828,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/state/scene.cpp"
+        },
+        {
+          "claim": "Sink blockingpuzzle.cpp:299 queries getPuzzleData(TableData::getTag()) == MKTAG('T','A','B','L') (puzzledata.h:227), which routes only to `return new TableData()` at puzzledata.cpp:803",
+          "kind": "source",
+          "line": 299,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/action/puzzle/blockingpuzzle.cpp"
+        }
+      ]
+    },
+    {
+      "id": "scummvm-0112-route-0021",
+      "allocated_type": "TimerData",
+      "source_path": "engines/nancy/puzzledata.cpp",
+      "source_line": 809,
+      "path_evidence": "results/scummvm/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Tag-keyed factory invariant: TimerData is created and cached only under key MKTAG('T','M','R','S'); the sink queries the 'TABL' key, so this allocation can never flow to the cast.",
+      "evidence": [
+        {
+          "claim": "TimerData allocation at line 809 is returned only by the makePuzzleData case guarded by TimerData::getTag() == MKTAG('T','M','R','S') (puzzledata.h:368)",
+          "kind": "source",
+          "line": 809,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/puzzledata.cpp"
+        },
+        {
+          "claim": "Scene::getPuzzleData(tag) returns only an object cached under key tag or the makePuzzleData(tag) result, so the dynamic type is uniquely determined by the queried tag",
+          "kind": "source",
+          "line": 1828,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/state/scene.cpp"
+        },
+        {
+          "claim": "Sink blockingpuzzle.cpp:299 queries getPuzzleData(TableData::getTag()) == MKTAG('T','A','B','L') (puzzledata.h:227), which routes only to `return new TableData()` at puzzledata.cpp:803",
+          "kind": "source",
+          "line": 299,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/action/puzzle/blockingpuzzle.cpp"
+        }
+      ]
+    },
+    {
+      "id": "scummvm-0112-route-0022",
+      "allocated_type": "UIResourceData",
+      "source_path": "engines/nancy/puzzledata.cpp",
+      "source_line": 811,
+      "path_evidence": "results/scummvm/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Tag-keyed factory invariant: UIResourceData is created and cached only under key MKTAG('U','R','E','S'); the sink queries the 'TABL' key, so this allocation can never flow to the cast.",
+      "evidence": [
+        {
+          "claim": "UIResourceData allocation at line 811 is returned only by the makePuzzleData case guarded by UIResourceData::getTag() == MKTAG('U','R','E','S') (puzzledata.h:381)",
+          "kind": "source",
+          "line": 811,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/puzzledata.cpp"
+        },
+        {
+          "claim": "Scene::getPuzzleData(tag) returns only an object cached under key tag or the makePuzzleData(tag) result, so the dynamic type is uniquely determined by the queried tag",
+          "kind": "source",
+          "line": 1828,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/state/scene.cpp"
+        },
+        {
+          "claim": "Sink blockingpuzzle.cpp:299 queries getPuzzleData(TableData::getTag()) == MKTAG('T','A','B','L') (puzzledata.h:227), which routes only to `return new TableData()` at puzzledata.cpp:803",
+          "kind": "source",
+          "line": 299,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/action/puzzle/blockingpuzzle.cpp"
+        }
+      ]
+    },
+    {
+      "id": "scummvm-0112-route-0023",
+      "allocated_type": "TaskbarData",
+      "source_path": "engines/nancy/puzzledata.cpp",
+      "source_line": 813,
+      "path_evidence": "results/scummvm/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Tag-keyed factory invariant: TaskbarData is created and cached only under key MKTAG('T','S','K','B'); the sink queries the 'TABL' key, so this allocation can never flow to the cast.",
+      "evidence": [
+        {
+          "claim": "TaskbarData allocation at line 813 is returned only by the makePuzzleData case guarded by TaskbarData::getTag() == MKTAG('T','S','K','B') (puzzledata.h:415)",
+          "kind": "source",
+          "line": 813,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/puzzledata.cpp"
+        },
+        {
+          "claim": "Scene::getPuzzleData(tag) returns only an object cached under key tag or the makePuzzleData(tag) result, so the dynamic type is uniquely determined by the queried tag",
+          "kind": "source",
+          "line": 1828,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/state/scene.cpp"
+        },
+        {
+          "claim": "Sink blockingpuzzle.cpp:299 queries getPuzzleData(TableData::getTag()) == MKTAG('T','A','B','L') (puzzledata.h:227), which routes only to `return new TableData()` at puzzledata.cpp:803",
+          "kind": "source",
+          "line": 299,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/action/puzzle/blockingpuzzle.cpp"
+        }
+      ]
+    },
+    {
+      "id": "scummvm-0112-route-0024",
+      "allocated_type": "PlayerCharacterData",
+      "source_path": "engines/nancy/puzzledata.cpp",
+      "source_line": 815,
+      "path_evidence": "results/scummvm/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Tag-keyed factory invariant: PlayerCharacterData is created and cached only under key MKTAG('P','C','H','R'); the sink queries the 'TABL' key, so this allocation can never flow to the cast.",
+      "evidence": [
+        {
+          "claim": "PlayerCharacterData allocation at line 815 is returned only by the makePuzzleData case guarded by PlayerCharacterData::getTag() == MKTAG('P','C','H','R') (puzzledata.h:442)",
+          "kind": "source",
+          "line": 815,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/puzzledata.cpp"
+        },
+        {
+          "claim": "Scene::getPuzzleData(tag) returns only an object cached under key tag or the makePuzzleData(tag) result, so the dynamic type is uniquely determined by the queried tag",
+          "kind": "source",
+          "line": 1828,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/state/scene.cpp"
+        },
+        {
+          "claim": "Sink blockingpuzzle.cpp:299 queries getPuzzleData(TableData::getTag()) == MKTAG('T','A','B','L') (puzzledata.h:227), which routes only to `return new TableData()` at puzzledata.cpp:803",
+          "kind": "source",
+          "line": 299,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/action/puzzle/blockingpuzzle.cpp"
+        }
+      ]
+    }
+  ],
+  "finished": true,
+  "candidate_label": "blocked",
+  "summary": "All 24 incompatible routes from the makePuzzleData factory (engines/nancy/puzzledata.cpp lines 767-815) are blocked by a tag-keyed factory invariant. The sink at engines/nancy/action/puzzle/blockingpuzzle.cpp:299 casts the result of NancySceneState.getPuzzleData(TableData::getTag()) to TableData*. Scene::getPuzzleData (engines/nancy/state/scene.cpp:1826-1837) returns either an object cached in _puzzleData under key tag — populated only with the result of makePuzzleData(tag) — or makePuzzleData(tag) directly. makePuzzleData is a switch on the tag; each incompatible class is allocated only by the case guarded by its own distinct MKTAG constant (25 unique 4-character tags in engines/nancy/puzzledata.h lines 48-539). For the queried key MKTAG('T','A','B','L') the only reachable case is `return new TableData()` at puzzledata.cpp:803. Therefore no incompatible allocation can ever flow to this cast; official CodeQL's suppression is correct."
+}

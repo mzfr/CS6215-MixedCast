@@ -1,0 +1,55 @@
+{
+  "version": 1,
+  "candidate_id": "chakracore-0006",
+  "sink": {
+    "path": "lib/Backend/Lower.cpp",
+    "line": 27061,
+    "target_type": "JitProfilingInstr"
+  },
+  "routes": [
+    {
+      "id": "chakracore-0006-route-0001",
+      "allocated_type": "BranchInstr",
+      "source_path": "lib/Backend/IR.cpp",
+      "source_line": 1649,
+      "path_evidence": "results/chakracore/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "The BranchInstr allocated at IR.cpp:1649 can only reach the cast inside LowerSpreadCall when setupProfiledVersion==true. The sole such call site (Lower.cpp:4447, LowerProfiledNewArray) is guarded at Lower.cpp:4477 by Instr::IsJitProfilingInstr(), which checks m_kind == InstrKindJitProfiling (IR.inl:191-193). BranchInstr::New sets kind InstrKindBranch (IR.cpp:1650), so a BranchInstr fails the guard and never reaches LowerProfiledNewArray. Every other LowerSpreadCall caller passes setupProfiledVersion=false (default), skipping the cast block entirely. The kind-tag invariant prevents the incompatible allocation and the cast from co-occurring.",
+      "evidence": [
+        {
+          "claim": "The cast to JitProfilingInstr* at Lower.cpp:27061 only executes when setupProfiledVersion is true.",
+          "kind": "source",
+          "line": 27059,
+          "path": "sources/ChakraCore-codeql-2024/lib/Backend/Lower.cpp"
+        },
+        {
+          "claim": "The only caller of LowerSpreadCall with setupProfiledVersion=true is LowerProfiledNewArray at line 4447; all other callers (lines 891, 2877, 2885, 2893, 4651, 4669) use the default false, skipping the cast.",
+          "kind": "source",
+          "line": 4447,
+          "path": "sources/ChakraCore-codeql-2024/lib/Backend/Lower.cpp"
+        },
+        {
+          "claim": "LowerProfiledNewArray is only entered from LowerNewScObject after the guard newObjInstr->IsJitProfilingInstr() && AsJitProfilingInstr()->isNewArray at line 4477.",
+          "kind": "source",
+          "line": 4477,
+          "path": "sources/ChakraCore-codeql-2024/lib/Backend/Lower.cpp"
+        },
+        {
+          "claim": "Instr::IsJitProfilingInstr() returns true only when m_kind == InstrKindJitProfiling, so a BranchInstr (created with Init(opcode, InstrKindBranch, func)) fails this guard and can never reach LowerProfiledNewArray.",
+          "kind": "source",
+          "line": 191,
+          "path": "sources/ChakraCore-codeql-2024/lib/Backend/IR.inl"
+        },
+        {
+          "claim": "BranchInstr::New initializes the instruction with kind InstrKindBranch, distinct from InstrKindJitProfiling.",
+          "kind": "source",
+          "line": 1650,
+          "path": "sources/ChakraCore-codeql-2024/lib/Backend/IR.cpp"
+        }
+      ]
+    }
+  ],
+  "finished": true,
+  "candidate_label": "blocked",
+  "summary": "chakracore-0006: cast (IR::JitProfilingInstr*)instr at Lower.cpp:27061 (Lowerer::LowerSpreadCall) executes only when setupProfiledVersion==true. The sole such call site is LowerProfiledNewArray (Lower.cpp:4447), reached only under the guard newObjInstr->IsJitProfilingInstr() (Lower.cpp:4477), which checks m_kind == InstrKindJitProfiling (IR.inl:191-193). The incompatible allocation, BranchInstr::New (IR.cpp:1649), initializes kind InstrKindBranch (IR.cpp:1650), so it can never pass that guard. All other LowerSpreadCall callers (Lower.cpp:891, 2877, 2885, 2893, 4651, 4669) pass setupProfiledVersion=false and skip the cast block. The single incompatible route is blocked by a demonstrated kind-tag invariant; no runtime confirmation needed."
+}

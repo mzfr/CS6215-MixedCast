@@ -1,0 +1,923 @@
+{
+  "version": 1,
+  "candidate_id": "scummvm-0234",
+  "sink": {
+    "path": "engines/tinsel/tinlib.cpp",
+    "line": 2517,
+    "target_type": "CoroContextTag"
+  },
+  "routes": [
+    {
+      "id": "scummvm-0234-route-0001",
+      "allocated_type": "CoroContextTag",
+      "source_path": "engines/tinsel/actors.cpp",
+      "source_line": 1592,
+      "path_evidence": "results/scummvm/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "ScummVM coroutine macro pattern: this route's allocation is new CoroContextTag() in CORO_BEGIN_CODE of one coroutine function with a function-local CoroContextTag struct type; the sink is CORO_END_CONTEXT in RestoreScene casting coroParam to RestoreScene's own local CoroContextTag. The scheduler invariant makes cross-function mixing impossible: createProcess stores pProc->state = nullptr together with the function pointer, and resumption always calls pProc->coroAddr(pProc->state, pProc->param), so the context passed to a coroutine function is always null or the context that exact function itself allocated. This route's allocation can therefore never be cast at the tinlib.cpp:2517 sink.",
+      "evidence": [
+        {
+          "claim": "CORO_BEGIN_CODE allocates new CoroContextTag() where CoroContextTag is the local struct type declared by that function's CORO_BEGIN_CONTEXT, so each allocation type is function-local",
+          "kind": "source",
+          "line": 149,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.h"
+        },
+        {
+          "claim": "createProcess initializes pProc->state = nullptr and stores the coroutine function pointer coroAddr in the same PROCESS structure",
+          "kind": "source",
+          "line": 529,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.cpp"
+        },
+        {
+          "claim": "The scheduler resumes a process only via pProc->coroAddr(pProc->state, pProc->param), so a context pointer is always passed back only to the exact function that allocated it in its CORO_BEGIN_CODE",
+          "kind": "source",
+          "line": 228,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.cpp"
+        },
+        {
+          "claim": "The sink line 2517 is CORO_END_CONTEXT(_ctx) in RestoreScene, which casts coroParam to RestoreScene's own function-local CoroContextTag; it can only ever receive a context allocated by RestoreScene itself at tinlib.cpp:2519",
+          "kind": "source",
+          "line": 2517,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/tinsel/tinlib.cpp"
+        }
+      ]
+    },
+    {
+      "id": "scummvm-0234-route-0002",
+      "allocated_type": "CoroContextTag",
+      "source_path": "engines/tinsel/actors.cpp",
+      "source_line": 1630,
+      "path_evidence": "results/scummvm/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Blocked by the scheduler binding invariant: the context pointer cast at the RestoreScene sink (tinlib.cpp:2517, CORO_END_CONTEXT to RestoreScene's own function-local CoroContextTag) is always null or allocated by RestoreScene itself (tinlib.cpp:2519); createProcess stores state=nullptr with the function pointer and resumption calls pProc->coroAddr(pProc->state, pProc->param), so this route's foreign-function allocation can never reach the sink cast.",
+      "evidence": [
+        {
+          "claim": "Allocation is new CoroContextTag() in CORO_BEGIN_CODE, where CoroContextTag is the function-local struct declared by this function's CORO_BEGIN_CONTEXT (line 1588)",
+          "kind": "source",
+          "line": 1592,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/tinsel/actors.cpp"
+        },
+        {
+          "claim": "Scheduler resumes a process only via pProc->coroAddr(pProc->state, pProc->param) with state initialized to nullptr in createProcess, so a coroutine function only ever casts a context it allocated itself",
+          "kind": "source",
+          "line": 228,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.cpp"
+        }
+      ]
+    },
+    {
+      "id": "scummvm-0234-route-0003",
+      "allocated_type": "CoroContextTag",
+      "source_path": "engines/tinsel/actors.cpp",
+      "source_line": 1659,
+      "path_evidence": "results/scummvm/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Blocked by scheduler binding invariant: context passed to RestoreScene is always null or RestoreScene's own allocation (tinlib.cpp:2519); this foreign allocation can never be cast at tinlib.cpp:2517.",
+      "evidence": [
+        {
+          "claim": "Allocation is new CoroContextTag() in CORO_BEGIN_CODE with a function-local CoroContextTag declared at line 1656",
+          "kind": "source",
+          "line": 1659,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/tinsel/actors.cpp"
+        },
+        {
+          "claim": "Scheduler resumes a process only via pProc->coroAddr(pProc->state, pProc->param) with state initialized to nullptr in createProcess, so a coroutine function only ever casts a context it allocated itself",
+          "kind": "source",
+          "line": 228,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.cpp"
+        }
+      ]
+    },
+    {
+      "id": "scummvm-0234-route-0004",
+      "allocated_type": "CoroContextTag",
+      "source_path": "engines/tinsel/bg.cpp",
+      "source_line": 178,
+      "path_evidence": "results/scummvm/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Blocked by scheduler binding invariant: context passed to RestoreScene is always null or RestoreScene's own allocation (tinlib.cpp:2519); this foreign allocation can never be cast at tinlib.cpp:2517.",
+      "evidence": [
+        {
+          "claim": "Allocation is new CoroContextTag() in CORO_BEGIN_CODE of BgFilms with a function-local CoroContextTag declared earlier in the function",
+          "kind": "source",
+          "line": 178,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/tinsel/bg.cpp"
+        },
+        {
+          "claim": "Scheduler resumes a process only via pProc->coroAddr(pProc->state, pProc->param) with state initialized to nullptr in createProcess, so a coroutine function only ever casts a context it allocated itself",
+          "kind": "source",
+          "line": 228,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.cpp"
+        }
+      ]
+    },
+    {
+      "id": "scummvm-0234-route-0005",
+      "allocated_type": "CoroContextTag",
+      "source_path": "engines/tinsel/dialogs.cpp",
+      "source_line": 5892,
+      "path_evidence": "results/scummvm/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Blocked by scheduler binding invariant: context passed to RestoreScene is always null or RestoreScene's own allocation (tinlib.cpp:2519); this foreign allocation can never be cast at tinlib.cpp:2517.",
+      "evidence": [
+        {
+          "claim": "Allocation is new CoroContextTag() in CORO_BEGIN_CODE of a dialogs.cpp coroutine with a function-local CoroContextTag declared at line 5886",
+          "kind": "source",
+          "line": 5892,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/tinsel/dialogs.cpp"
+        },
+        {
+          "claim": "Scheduler resumes a process only via pProc->coroAddr(pProc->state, pProc->param) with state initialized to nullptr in createProcess, so a coroutine function only ever casts a context it allocated itself",
+          "kind": "source",
+          "line": 228,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.cpp"
+        }
+      ]
+    },
+    {
+      "id": "scummvm-0234-route-0006",
+      "allocated_type": "CoroContextTag",
+      "source_path": "engines/tinsel/events.cpp",
+      "source_line": 664,
+      "path_evidence": "results/scummvm/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Blocked by scheduler binding invariant: context passed to RestoreScene is always null or RestoreScene's own allocation (tinlib.cpp:2519); this foreign allocation can never be cast at tinlib.cpp:2517.",
+      "evidence": [
+        {
+          "claim": "Allocation is new CoroContextTag() in CORO_BEGIN_CODE of PolygonEvent with a function-local CoroContextTag declared at line 660",
+          "kind": "source",
+          "line": 664,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/tinsel/events.cpp"
+        },
+        {
+          "claim": "Scheduler resumes a process only via pProc->coroAddr(pProc->state, pProc->param) with state initialized to nullptr in createProcess, so a coroutine function only ever casts a context it allocated itself",
+          "kind": "source",
+          "line": 228,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.cpp"
+        }
+      ]
+    },
+    {
+      "id": "scummvm-0234-route-0007",
+      "allocated_type": "CoroContextTag",
+      "source_path": "engines/tinsel/polygons.cpp",
+      "source_line": 2278,
+      "path_evidence": "results/scummvm/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Blocked by scheduler binding invariant: context passed to RestoreScene is always null or RestoreScene's own allocation (tinlib.cpp:2519); this foreign allocation can never be cast at tinlib.cpp:2517.",
+      "evidence": [
+        {
+          "claim": "Allocation is new CoroContextTag() in CORO_BEGIN_CODE of EnableTag with a function-local CoroContextTag declared at line 2274",
+          "kind": "source",
+          "line": 2278,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/tinsel/polygons.cpp"
+        },
+        {
+          "claim": "Scheduler resumes a process only via pProc->coroAddr(pProc->state, pProc->param) with state initialized to nullptr in createProcess, so a coroutine function only ever casts a context it allocated itself",
+          "kind": "source",
+          "line": 228,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.cpp"
+        }
+      ]
+    },
+    {
+      "id": "scummvm-0234-route-0008",
+      "allocated_type": "CoroContextTag",
+      "source_path": "engines/tinsel/polygons.cpp",
+      "source_line": 2397,
+      "path_evidence": "results/scummvm/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Blocked by scheduler binding invariant: context passed to RestoreScene is always null or RestoreScene's own allocation (tinlib.cpp:2519); this foreign allocation can never be cast at tinlib.cpp:2517.",
+      "evidence": [
+        {
+          "claim": "Allocation is new CoroContextTag() in CORO_BEGIN_CODE of DisableTag with a function-local CoroContextTag declared at line 2393",
+          "kind": "source",
+          "line": 2397,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/tinsel/polygons.cpp"
+        },
+        {
+          "claim": "Scheduler resumes a process only via pProc->coroAddr(pProc->state, pProc->param) with state initialized to nullptr in createProcess, so a coroutine function only ever casts a context it allocated itself",
+          "kind": "source",
+          "line": 228,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.cpp"
+        }
+      ]
+    },
+    {
+      "id": "scummvm-0234-route-0009",
+      "allocated_type": "CoroContextTag",
+      "source_path": "engines/tinsel/sched.cpp",
+      "source_line": 149,
+      "path_evidence": "results/scummvm/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Blocked by scheduler binding invariant: context passed to RestoreScene is always null or RestoreScene's own allocation (tinlib.cpp:2519); this foreign allocation can never be cast at tinlib.cpp:2517.",
+      "evidence": [
+        {
+          "claim": "Allocation is new CoroContextTag() in CORO_BEGIN_CODE of a sched.cpp coroutine with a function-local CoroContextTag declared at line 143",
+          "kind": "source",
+          "line": 149,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/tinsel/sched.cpp"
+        },
+        {
+          "claim": "Scheduler resumes a process only via pProc->coroAddr(pProc->state, pProc->param) with state initialized to nullptr in createProcess, so a coroutine function only ever casts a context it allocated itself",
+          "kind": "source",
+          "line": 228,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.cpp"
+        }
+      ]
+    },
+    {
+      "id": "scummvm-0234-route-0010",
+      "allocated_type": "CoroContextTag",
+      "source_path": "engines/tinsel/sched.cpp",
+      "source_line": 252,
+      "path_evidence": "results/scummvm/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Blocked by scheduler binding invariant: context passed to RestoreScene is always null or RestoreScene's own allocation (tinlib.cpp:2519); this foreign allocation can never be cast at tinlib.cpp:2517.",
+      "evidence": [
+        {
+          "claim": "Allocation is new CoroContextTag() in CORO_BEGIN_CODE of a sched.cpp coroutine with a function-local CoroContextTag declared near line 246",
+          "kind": "source",
+          "line": 252,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/tinsel/sched.cpp"
+        },
+        {
+          "claim": "Scheduler resumes a process only via pProc->coroAddr(pProc->state, pProc->param) with state initialized to nullptr in createProcess, so a coroutine function only ever casts a context it allocated itself",
+          "kind": "source",
+          "line": 228,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.cpp"
+        }
+      ]
+    },
+    {
+      "id": "scummvm-0234-route-0011",
+      "allocated_type": "CoroContextTag",
+      "source_path": "engines/tinsel/tinlib.cpp",
+      "source_line": 386,
+      "path_evidence": "results/scummvm/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Blocked by scheduler binding invariant: context passed to RestoreScene is always null or RestoreScene's own allocation (tinlib.cpp:2519); this foreign allocation can never be cast at tinlib.cpp:2517.",
+      "evidence": [
+        {
+          "claim": "Allocation is new CoroContextTag() in CORO_BEGIN_CODE of a tinlib.cpp coroutine with a function-local CoroContextTag declared just above",
+          "kind": "source",
+          "line": 386,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/tinsel/tinlib.cpp"
+        },
+        {
+          "claim": "Scheduler resumes a process only via pProc->coroAddr(pProc->state, pProc->param) with state initialized to nullptr in createProcess, so a coroutine function only ever casts a context it allocated itself",
+          "kind": "source",
+          "line": 228,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.cpp"
+        }
+      ]
+    },
+    {
+      "id": "scummvm-0234-route-0012",
+      "allocated_type": "CoroContextTag",
+      "source_path": "engines/tinsel/tinlib.cpp",
+      "source_line": 499,
+      "path_evidence": "results/scummvm/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Blocked by scheduler binding invariant: context passed to RestoreScene is always null or RestoreScene's own allocation (tinlib.cpp:2519); this foreign allocation can never be cast at tinlib.cpp:2517.",
+      "evidence": [
+        {
+          "claim": "Allocation is new CoroContextTag() in CORO_BEGIN_CODE of a tinlib.cpp coroutine with a function-local CoroContextTag declared just above",
+          "kind": "source",
+          "line": 499,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/tinsel/tinlib.cpp"
+        },
+        {
+          "claim": "Scheduler resumes a process only via pProc->coroAddr(pProc->state, pProc->param) with state initialized to nullptr in createProcess, so a coroutine function only ever casts a context it allocated itself",
+          "kind": "source",
+          "line": 228,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.cpp"
+        }
+      ]
+    },
+    {
+      "id": "scummvm-0234-route-0013",
+      "allocated_type": "CoroContextTag",
+      "source_path": "engines/tinsel/tinlib.cpp",
+      "source_line": 684,
+      "path_evidence": "results/scummvm/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Blocked by scheduler binding invariant: context passed to RestoreScene is always null or RestoreScene's own allocation (tinlib.cpp:2519); this foreign allocation can never be cast at tinlib.cpp:2517.",
+      "evidence": [
+        {
+          "claim": "Allocation is new CoroContextTag() in CORO_BEGIN_CODE of a tinlib.cpp coroutine with a function-local CoroContextTag declared just above",
+          "kind": "source",
+          "line": 684,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/tinsel/tinlib.cpp"
+        },
+        {
+          "claim": "Scheduler resumes a process only via pProc->coroAddr(pProc->state, pProc->param) with state initialized to nullptr in createProcess, so a coroutine function only ever casts a context it allocated itself",
+          "kind": "source",
+          "line": 228,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.cpp"
+        }
+      ]
+    },
+    {
+      "id": "scummvm-0234-route-0014",
+      "allocated_type": "CoroContextTag",
+      "source_path": "engines/tinsel/tinlib.cpp",
+      "source_line": 834,
+      "path_evidence": "results/scummvm/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Blocked by scheduler binding invariant: context passed to RestoreScene is always null or RestoreScene's own allocation (tinlib.cpp:2519); this foreign allocation can never be cast at tinlib.cpp:2517.",
+      "evidence": [
+        {
+          "claim": "Allocation is new CoroContextTag() in CORO_BEGIN_CODE of a tinlib.cpp coroutine with a function-local CoroContextTag declared just above",
+          "kind": "source",
+          "line": 834,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/tinsel/tinlib.cpp"
+        },
+        {
+          "claim": "Scheduler resumes a process only via pProc->coroAddr(pProc->state, pProc->param) with state initialized to nullptr in createProcess, so a coroutine function only ever casts a context it allocated itself",
+          "kind": "source",
+          "line": 228,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.cpp"
+        }
+      ]
+    },
+    {
+      "id": "scummvm-0234-route-0015",
+      "allocated_type": "CoroContextTag",
+      "source_path": "engines/tinsel/tinlib.cpp",
+      "source_line": 1184,
+      "path_evidence": "results/scummvm/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Blocked by scheduler binding invariant: context passed to RestoreScene is always null or RestoreScene's own allocation (tinlib.cpp:2519); this foreign allocation can never be cast at tinlib.cpp:2517.",
+      "evidence": [
+        {
+          "claim": "Allocation is new CoroContextTag() in CORO_BEGIN_CODE of a tinlib.cpp coroutine with a function-local CoroContextTag declared just above",
+          "kind": "source",
+          "line": 1184,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/tinsel/tinlib.cpp"
+        },
+        {
+          "claim": "Scheduler resumes a process only via pProc->coroAddr(pProc->state, pProc->param) with state initialized to nullptr in createProcess, so a coroutine function only ever casts a context it allocated itself",
+          "kind": "source",
+          "line": 228,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.cpp"
+        }
+      ]
+    },
+    {
+      "id": "scummvm-0234-route-0016",
+      "allocated_type": "CoroContextTag",
+      "source_path": "engines/tinsel/tinlib.cpp",
+      "source_line": 1462,
+      "path_evidence": "results/scummvm/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Blocked by scheduler binding invariant: context passed to RestoreScene is always null or RestoreScene's own allocation (tinlib.cpp:2519); this foreign allocation can never be cast at tinlib.cpp:2517.",
+      "evidence": [
+        {
+          "claim": "Allocation is new CoroContextTag() in CORO_BEGIN_CODE of a tinlib.cpp coroutine with a function-local CoroContextTag declared just above",
+          "kind": "source",
+          "line": 1462,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/tinsel/tinlib.cpp"
+        },
+        {
+          "claim": "Scheduler resumes a process only via pProc->coroAddr(pProc->state, pProc->param) with state initialized to nullptr in createProcess, so a coroutine function only ever casts a context it allocated itself",
+          "kind": "source",
+          "line": 228,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.cpp"
+        }
+      ]
+    },
+    {
+      "id": "scummvm-0234-route-0017",
+      "allocated_type": "CoroContextTag",
+      "source_path": "engines/tinsel/tinlib.cpp",
+      "source_line": 1549,
+      "path_evidence": "results/scummvm/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Blocked by scheduler binding invariant: context passed to RestoreScene is always null or RestoreScene's own allocation (tinlib.cpp:2519); this foreign allocation can never be cast at tinlib.cpp:2517.",
+      "evidence": [
+        {
+          "claim": "Allocation is new CoroContextTag() in CORO_BEGIN_CODE of a tinlib.cpp coroutine with a function-local CoroContextTag declared just above",
+          "kind": "source",
+          "line": 1549,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/tinsel/tinlib.cpp"
+        },
+        {
+          "claim": "Scheduler resumes a process only via pProc->coroAddr(pProc->state, pProc->param) with state initialized to nullptr in createProcess, so a coroutine function only ever casts a context it allocated itself",
+          "kind": "source",
+          "line": 228,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.cpp"
+        }
+      ]
+    },
+    {
+      "id": "scummvm-0234-route-0018",
+      "allocated_type": "CoroContextTag",
+      "source_path": "engines/tinsel/tinlib.cpp",
+      "source_line": 1591,
+      "path_evidence": "results/scummvm/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Blocked by scheduler binding invariant: context passed to RestoreScene is always null or RestoreScene's own allocation (tinlib.cpp:2519); this foreign allocation can never be cast at tinlib.cpp:2517.",
+      "evidence": [
+        {
+          "claim": "Allocation is new CoroContextTag() in CORO_BEGIN_CODE of a tinlib.cpp coroutine with a function-local CoroContextTag declared just above",
+          "kind": "source",
+          "line": 1591,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/tinsel/tinlib.cpp"
+        },
+        {
+          "claim": "Scheduler resumes a process only via pProc->coroAddr(pProc->state, pProc->param) with state initialized to nullptr in createProcess, so a coroutine function only ever casts a context it allocated itself",
+          "kind": "source",
+          "line": 228,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.cpp"
+        }
+      ]
+    },
+    {
+      "id": "scummvm-0234-route-0019",
+      "allocated_type": "CoroContextTag",
+      "source_path": "engines/tinsel/tinlib.cpp",
+      "source_line": 1658,
+      "path_evidence": "results/scummvm/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Blocked by scheduler binding invariant: context passed to RestoreScene is always null or RestoreScene's own allocation (tinlib.cpp:2519); this foreign allocation can never be cast at tinlib.cpp:2517.",
+      "evidence": [
+        {
+          "claim": "Allocation is new CoroContextTag() in CORO_BEGIN_CODE of a tinlib.cpp coroutine with a function-local CoroContextTag declared just above",
+          "kind": "source",
+          "line": 1658,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/tinsel/tinlib.cpp"
+        },
+        {
+          "claim": "Scheduler resumes a process only via pProc->coroAddr(pProc->state, pProc->param) with state initialized to nullptr in createProcess, so a coroutine function only ever casts a context it allocated itself",
+          "kind": "source",
+          "line": 228,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.cpp"
+        }
+      ]
+    },
+    {
+      "id": "scummvm-0234-route-0020",
+      "allocated_type": "CoroContextTag",
+      "source_path": "engines/tinsel/tinlib.cpp",
+      "source_line": 1688,
+      "path_evidence": "results/scummvm/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Blocked by scheduler binding invariant: context passed to RestoreScene is always null or RestoreScene's own allocation (tinlib.cpp:2519); this foreign allocation can never be cast at tinlib.cpp:2517.",
+      "evidence": [
+        {
+          "claim": "Allocation is new CoroContextTag() in CORO_BEGIN_CODE of a tinlib.cpp coroutine with a function-local CoroContextTag declared just above",
+          "kind": "source",
+          "line": 1688,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/tinsel/tinlib.cpp"
+        },
+        {
+          "claim": "Scheduler resumes a process only via pProc->coroAddr(pProc->state, pProc->param) with state initialized to nullptr in createProcess, so a coroutine function only ever casts a context it allocated itself",
+          "kind": "source",
+          "line": 228,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.cpp"
+        }
+      ]
+    },
+    {
+      "id": "scummvm-0234-route-0021",
+      "allocated_type": "CoroContextTag",
+      "source_path": "engines/tinsel/tinlib.cpp",
+      "source_line": 1719,
+      "path_evidence": "results/scummvm/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Blocked by scheduler binding invariant: context passed to RestoreScene is always null or RestoreScene's own allocation (tinlib.cpp:2519); this foreign allocation can never be cast at tinlib.cpp:2517.",
+      "evidence": [
+        {
+          "claim": "Allocation is new CoroContextTag() in CORO_BEGIN_CODE of a tinlib.cpp coroutine with a function-local CoroContextTag declared just above",
+          "kind": "source",
+          "line": 1719,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/tinsel/tinlib.cpp"
+        },
+        {
+          "claim": "Scheduler resumes a process only via pProc->coroAddr(pProc->state, pProc->param) with state initialized to nullptr in createProcess, so a coroutine function only ever casts a context it allocated itself",
+          "kind": "source",
+          "line": 228,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.cpp"
+        }
+      ]
+    },
+    {
+      "id": "scummvm-0234-route-0022",
+      "allocated_type": "CoroContextTag",
+      "source_path": "engines/tinsel/tinlib.cpp",
+      "source_line": 1764,
+      "path_evidence": "results/scummvm/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Blocked by scheduler binding invariant: context passed to RestoreScene is always null or RestoreScene's own allocation (tinlib.cpp:2519); this foreign allocation can never be cast at tinlib.cpp:2517.",
+      "evidence": [
+        {
+          "claim": "Allocation is new CoroContextTag() in CORO_BEGIN_CODE of a tinlib.cpp coroutine with a function-local CoroContextTag declared just above",
+          "kind": "source",
+          "line": 1764,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/tinsel/tinlib.cpp"
+        },
+        {
+          "claim": "Scheduler resumes a process only via pProc->coroAddr(pProc->state, pProc->param) with state initialized to nullptr in createProcess, so a coroutine function only ever casts a context it allocated itself",
+          "kind": "source",
+          "line": 228,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.cpp"
+        }
+      ]
+    },
+    {
+      "id": "scummvm-0234-route-0023",
+      "allocated_type": "CoroContextTag",
+      "source_path": "engines/tinsel/tinlib.cpp",
+      "source_line": 1807,
+      "path_evidence": "results/scummvm/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Blocked by scheduler binding invariant: context passed to RestoreScene is always null or RestoreScene's own allocation (tinlib.cpp:2519); this foreign allocation can never be cast at tinlib.cpp:2517.",
+      "evidence": [
+        {
+          "claim": "Allocation is new CoroContextTag() in CORO_BEGIN_CODE of a tinlib.cpp coroutine with a function-local CoroContextTag declared just above",
+          "kind": "source",
+          "line": 1807,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/tinsel/tinlib.cpp"
+        },
+        {
+          "claim": "Scheduler resumes a process only via pProc->coroAddr(pProc->state, pProc->param) with state initialized to nullptr in createProcess, so a coroutine function only ever casts a context it allocated itself",
+          "kind": "source",
+          "line": 228,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.cpp"
+        }
+      ]
+    },
+    {
+      "id": "scummvm-0234-route-0024",
+      "allocated_type": "CoroContextTag",
+      "source_path": "engines/tinsel/tinlib.cpp",
+      "source_line": 1968,
+      "path_evidence": "results/scummvm/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Blocked by scheduler binding invariant: context passed to RestoreScene is always null or RestoreScene's own allocation (tinlib.cpp:2519); this foreign allocation can never be cast at tinlib.cpp:2517.",
+      "evidence": [
+        {
+          "claim": "Allocation is new CoroContextTag() in CORO_BEGIN_CODE of a tinlib.cpp coroutine with a function-local CoroContextTag declared just above",
+          "kind": "source",
+          "line": 1968,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/tinsel/tinlib.cpp"
+        },
+        {
+          "claim": "Scheduler resumes a process only via pProc->coroAddr(pProc->state, pProc->param) with state initialized to nullptr in createProcess, so a coroutine function only ever casts a context it allocated itself",
+          "kind": "source",
+          "line": 228,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.cpp"
+        }
+      ]
+    },
+    {
+      "id": "scummvm-0234-route-0025",
+      "allocated_type": "CoroContextTag",
+      "source_path": "engines/tinsel/tinlib.cpp",
+      "source_line": 2123,
+      "path_evidence": "results/scummvm/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Blocked by scheduler binding invariant: context passed to RestoreScene is always null or RestoreScene's own allocation (tinlib.cpp:2519); this foreign allocation can never be cast at tinlib.cpp:2517.",
+      "evidence": [
+        {
+          "claim": "Allocation is new CoroContextTag() in CORO_BEGIN_CODE of a tinlib.cpp coroutine with a function-local CoroContextTag declared just above",
+          "kind": "source",
+          "line": 2123,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/tinsel/tinlib.cpp"
+        },
+        {
+          "claim": "Scheduler resumes a process only via pProc->coroAddr(pProc->state, pProc->param) with state initialized to nullptr in createProcess, so a coroutine function only ever casts a context it allocated itself",
+          "kind": "source",
+          "line": 228,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.cpp"
+        }
+      ]
+    },
+    {
+      "id": "scummvm-0234-route-0026",
+      "allocated_type": "CoroContextTag",
+      "source_path": "engines/tinsel/tinlib.cpp",
+      "source_line": 2572,
+      "path_evidence": "results/scummvm/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Blocked by scheduler binding invariant: context passed to RestoreScene is always null or RestoreScene's own allocation (tinlib.cpp:2519); this foreign allocation can never be cast at tinlib.cpp:2517.",
+      "evidence": [
+        {
+          "claim": "Allocation is new CoroContextTag() in CORO_BEGIN_CODE of a tinlib.cpp coroutine with a function-local CoroContextTag declared just above",
+          "kind": "source",
+          "line": 2572,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/tinsel/tinlib.cpp"
+        },
+        {
+          "claim": "Scheduler resumes a process only via pProc->coroAddr(pProc->state, pProc->param) with state initialized to nullptr in createProcess, so a coroutine function only ever casts a context it allocated itself",
+          "kind": "source",
+          "line": 228,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.cpp"
+        }
+      ]
+    },
+    {
+      "id": "scummvm-0234-route-0027",
+      "allocated_type": "CoroContextTag",
+      "source_path": "engines/tinsel/tinlib.cpp",
+      "source_line": 2613,
+      "path_evidence": "results/scummvm/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Blocked by scheduler binding invariant: context passed to RestoreScene is always null or RestoreScene's own allocation (tinlib.cpp:2519); this foreign allocation can never be cast at tinlib.cpp:2517.",
+      "evidence": [
+        {
+          "claim": "Allocation is new CoroContextTag() in CORO_BEGIN_CODE of a tinlib.cpp coroutine with a function-local CoroContextTag declared just above",
+          "kind": "source",
+          "line": 2613,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/tinsel/tinlib.cpp"
+        },
+        {
+          "claim": "Scheduler resumes a process only via pProc->coroAddr(pProc->state, pProc->param) with state initialized to nullptr in createProcess, so a coroutine function only ever casts a context it allocated itself",
+          "kind": "source",
+          "line": 228,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.cpp"
+        }
+      ]
+    },
+    {
+      "id": "scummvm-0234-route-0028",
+      "allocated_type": "CoroContextTag",
+      "source_path": "engines/tinsel/tinlib.cpp",
+      "source_line": 2926,
+      "path_evidence": "results/scummvm/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Blocked by scheduler binding invariant: context passed to RestoreScene is always null or RestoreScene's own allocation (tinlib.cpp:2519); this foreign allocation can never be cast at tinlib.cpp:2517.",
+      "evidence": [
+        {
+          "claim": "Allocation is new CoroContextTag() in CORO_BEGIN_CODE of a tinlib.cpp coroutine with a function-local CoroContextTag declared just above",
+          "kind": "source",
+          "line": 2926,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/tinsel/tinlib.cpp"
+        },
+        {
+          "claim": "Scheduler resumes a process only via pProc->coroAddr(pProc->state, pProc->param) with state initialized to nullptr in createProcess, so a coroutine function only ever casts a context it allocated itself",
+          "kind": "source",
+          "line": 228,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.cpp"
+        }
+      ]
+    },
+    {
+      "id": "scummvm-0234-route-0029",
+      "allocated_type": "CoroContextTag",
+      "source_path": "engines/tinsel/tinlib.cpp",
+      "source_line": 3138,
+      "path_evidence": "results/scummvm/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Blocked by scheduler binding invariant: context passed to RestoreScene is always null or RestoreScene's own allocation (tinlib.cpp:2519); this foreign allocation can never be cast at tinlib.cpp:2517.",
+      "evidence": [
+        {
+          "claim": "Allocation is new CoroContextTag() in CORO_BEGIN_CODE of a tinlib.cpp coroutine with a function-local CoroContextTag declared just above",
+          "kind": "source",
+          "line": 3138,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/tinsel/tinlib.cpp"
+        },
+        {
+          "claim": "Scheduler resumes a process only via pProc->coroAddr(pProc->state, pProc->param) with state initialized to nullptr in createProcess, so a coroutine function only ever casts a context it allocated itself",
+          "kind": "source",
+          "line": 228,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.cpp"
+        }
+      ]
+    },
+    {
+      "id": "scummvm-0234-route-0030",
+      "allocated_type": "CoroContextTag",
+      "source_path": "engines/tinsel/tinlib.cpp",
+      "source_line": 3281,
+      "path_evidence": "results/scummvm/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Blocked by scheduler binding invariant: context passed to RestoreScene is always null or RestoreScene's own allocation (tinlib.cpp:2519); this foreign allocation can never be cast at tinlib.cpp:2517.",
+      "evidence": [
+        {
+          "claim": "Allocation is new CoroContextTag() in CORO_BEGIN_CODE of a tinlib.cpp coroutine with a function-local CoroContextTag declared just above",
+          "kind": "source",
+          "line": 3281,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/tinsel/tinlib.cpp"
+        },
+        {
+          "claim": "Scheduler resumes a process only via pProc->coroAddr(pProc->state, pProc->param) with state initialized to nullptr in createProcess, so a coroutine function only ever casts a context it allocated itself",
+          "kind": "source",
+          "line": 228,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.cpp"
+        }
+      ]
+    },
+    {
+      "id": "scummvm-0234-route-0031",
+      "allocated_type": "CoroContextTag",
+      "source_path": "engines/tinsel/tinlib.cpp",
+      "source_line": 3763,
+      "path_evidence": "results/scummvm/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Blocked by scheduler binding invariant: context passed to RestoreScene is always null or RestoreScene's own allocation (tinlib.cpp:2519); this foreign allocation can never be cast at tinlib.cpp:2517.",
+      "evidence": [
+        {
+          "claim": "Allocation is new CoroContextTag() in CORO_BEGIN_CODE of a tinlib.cpp coroutine with a function-local CoroContextTag declared just above",
+          "kind": "source",
+          "line": 3763,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/tinsel/tinlib.cpp"
+        },
+        {
+          "claim": "Scheduler resumes a process only via pProc->coroAddr(pProc->state, pProc->param) with state initialized to nullptr in createProcess, so a coroutine function only ever casts a context it allocated itself",
+          "kind": "source",
+          "line": 228,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.cpp"
+        }
+      ]
+    },
+    {
+      "id": "scummvm-0234-route-0032",
+      "allocated_type": "CoroContextTag",
+      "source_path": "engines/tinsel/tinlib.cpp",
+      "source_line": 3795,
+      "path_evidence": "results/scummvm/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Blocked by scheduler binding invariant: context passed to RestoreScene is always null or RestoreScene's own allocation (tinlib.cpp:2519); this foreign allocation can never be cast at tinlib.cpp:2517.",
+      "evidence": [
+        {
+          "claim": "Allocation is new CoroContextTag() in CORO_BEGIN_CODE of a tinlib.cpp coroutine with a function-local CoroContextTag declared just above",
+          "kind": "source",
+          "line": 3795,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/tinsel/tinlib.cpp"
+        },
+        {
+          "claim": "Scheduler resumes a process only via pProc->coroAddr(pProc->state, pProc->param) with state initialized to nullptr in createProcess, so a coroutine function only ever casts a context it allocated itself",
+          "kind": "source",
+          "line": 228,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.cpp"
+        }
+      ]
+    },
+    {
+      "id": "scummvm-0234-route-0033",
+      "allocated_type": "CoroContextTag",
+      "source_path": "engines/tinsel/tinlib.cpp",
+      "source_line": 3817,
+      "path_evidence": "results/scummvm/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Blocked by scheduler binding invariant: context passed to RestoreScene is always null or RestoreScene's own allocation (tinlib.cpp:2519); this foreign allocation can never be cast at tinlib.cpp:2517.",
+      "evidence": [
+        {
+          "claim": "Allocation is new CoroContextTag() in CORO_BEGIN_CODE of a tinlib.cpp coroutine with a function-local CoroContextTag declared just above",
+          "kind": "source",
+          "line": 3817,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/tinsel/tinlib.cpp"
+        },
+        {
+          "claim": "Scheduler resumes a process only via pProc->coroAddr(pProc->state, pProc->param) with state initialized to nullptr in createProcess, so a coroutine function only ever casts a context it allocated itself",
+          "kind": "source",
+          "line": 228,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.cpp"
+        }
+      ]
+    },
+    {
+      "id": "scummvm-0234-route-0034",
+      "allocated_type": "CoroContextTag",
+      "source_path": "engines/tinsel/tinlib.cpp",
+      "source_line": 3866,
+      "path_evidence": "results/scummvm/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Blocked by scheduler binding invariant: context passed to RestoreScene is always null or RestoreScene's own allocation (tinlib.cpp:2519); this foreign allocation can never be cast at tinlib.cpp:2517.",
+      "evidence": [
+        {
+          "claim": "Allocation is new CoroContextTag() in CORO_BEGIN_CODE of a tinlib.cpp coroutine with a function-local CoroContextTag declared just above",
+          "kind": "source",
+          "line": 3866,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/tinsel/tinlib.cpp"
+        },
+        {
+          "claim": "Scheduler resumes a process only via pProc->coroAddr(pProc->state, pProc->param) with state initialized to nullptr in createProcess, so a coroutine function only ever casts a context it allocated itself",
+          "kind": "source",
+          "line": 228,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.cpp"
+        }
+      ]
+    },
+    {
+      "id": "scummvm-0234-route-0035",
+      "allocated_type": "CoroContextTag",
+      "source_path": "engines/tinsel/tinlib.cpp",
+      "source_line": 3887,
+      "path_evidence": "results/scummvm/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Blocked by scheduler binding invariant: context passed to RestoreScene is always null or RestoreScene's own allocation (tinlib.cpp:2519); this foreign allocation can never be cast at tinlib.cpp:2517.",
+      "evidence": [
+        {
+          "claim": "Allocation is new CoroContextTag() in CORO_BEGIN_CODE of a tinlib.cpp coroutine with a function-local CoroContextTag declared just above",
+          "kind": "source",
+          "line": 3887,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/tinsel/tinlib.cpp"
+        },
+        {
+          "claim": "Scheduler resumes a process only via pProc->coroAddr(pProc->state, pProc->param) with state initialized to nullptr in createProcess, so a coroutine function only ever casts a context it allocated itself",
+          "kind": "source",
+          "line": 228,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.cpp"
+        }
+      ]
+    },
+    {
+      "id": "scummvm-0234-route-0036",
+      "allocated_type": "CoroContextTag",
+      "source_path": "engines/tinsel/tinlib.cpp",
+      "source_line": 3922,
+      "path_evidence": "results/scummvm/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Blocked by scheduler binding invariant: context passed to RestoreScene is always null or RestoreScene's own allocation (tinlib.cpp:2519); this foreign allocation can never be cast at tinlib.cpp:2517.",
+      "evidence": [
+        {
+          "claim": "Allocation is new CoroContextTag() in CORO_BEGIN_CODE of a tinlib.cpp coroutine with a function-local CoroContextTag declared just above",
+          "kind": "source",
+          "line": 3922,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/tinsel/tinlib.cpp"
+        },
+        {
+          "claim": "Scheduler resumes a process only via pProc->coroAddr(pProc->state, pProc->param) with state initialized to nullptr in createProcess, so a coroutine function only ever casts a context it allocated itself",
+          "kind": "source",
+          "line": 228,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.cpp"
+        }
+      ]
+    },
+    {
+      "id": "scummvm-0234-route-0037",
+      "allocated_type": "CoroContextTag",
+      "source_path": "engines/tinsel/tinlib.cpp",
+      "source_line": 4009,
+      "path_evidence": "results/scummvm/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Blocked by scheduler binding invariant: context passed to RestoreScene is always null or RestoreScene's own allocation (tinlib.cpp:2519); this foreign allocation can never be cast at tinlib.cpp:2517.",
+      "evidence": [
+        {
+          "claim": "Allocation is new CoroContextTag() in CORO_BEGIN_CODE of a tinlib.cpp coroutine with a function-local CoroContextTag declared just above",
+          "kind": "source",
+          "line": 4009,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/tinsel/tinlib.cpp"
+        },
+        {
+          "claim": "Scheduler resumes a process only via pProc->coroAddr(pProc->state, pProc->param) with state initialized to nullptr in createProcess, so a coroutine function only ever casts a context it allocated itself",
+          "kind": "source",
+          "line": 228,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.cpp"
+        }
+      ]
+    },
+    {
+      "id": "scummvm-0234-route-0038",
+      "allocated_type": "CoroContextTag",
+      "source_path": "engines/tinsel/tinlib.cpp",
+      "source_line": 4112,
+      "path_evidence": "results/scummvm/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Blocked by scheduler binding invariant: context passed to RestoreScene is always null or RestoreScene's own allocation (tinlib.cpp:2519); this foreign allocation can never be cast at tinlib.cpp:2517.",
+      "evidence": [
+        {
+          "claim": "Allocation is new CoroContextTag() in CORO_BEGIN_CODE of a tinlib.cpp coroutine with a function-local CoroContextTag declared just above",
+          "kind": "source",
+          "line": 4112,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/tinsel/tinlib.cpp"
+        },
+        {
+          "claim": "Scheduler resumes a process only via pProc->coroAddr(pProc->state, pProc->param) with state initialized to nullptr in createProcess, so a coroutine function only ever casts a context it allocated itself",
+          "kind": "source",
+          "line": 228,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.cpp"
+        }
+      ]
+    },
+    {
+      "id": "scummvm-0234-route-0039",
+      "allocated_type": "CoroContextTag",
+      "source_path": "engines/tinsel/tinlib.cpp",
+      "source_line": 4170,
+      "path_evidence": "results/scummvm/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Blocked by scheduler binding invariant: context passed to RestoreScene is always null or RestoreScene's own allocation (tinlib.cpp:2519); this foreign allocation can never be cast at tinlib.cpp:2517.",
+      "evidence": [
+        {
+          "claim": "Allocation is new CoroContextTag() in CORO_BEGIN_CODE of a tinlib.cpp coroutine with a function-local CoroContextTag declared just above",
+          "kind": "source",
+          "line": 4170,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/tinsel/tinlib.cpp"
+        },
+        {
+          "claim": "Scheduler resumes a process only via pProc->coroAddr(pProc->state, pProc->param) with state initialized to nullptr in createProcess, so a coroutine function only ever casts a context it allocated itself",
+          "kind": "source",
+          "line": 228,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.cpp"
+        }
+      ]
+    }
+  ],
+  "finished": true,
+  "candidate_label": "blocked",
+  "summary": "All 39 incompatible routes are false positives of ScummVM's CORO macro system. CORO_BEGIN_CODE allocates new CoroContextTag() where CoroContextTag is the function-local struct declared by that coroutine's CORO_BEGIN_CONTEXT, and CORO_END_CONTEXT casts coroParam to the same function-local tag (sink tinlib.cpp:2517, RestoreScene). The scheduler makes cross-function mixing impossible: createProcess stores state=nullptr together with the function pointer, and resumption always calls pProc->coroAddr(pProc->state, pProc->param), so a context is only ever cast by the function that allocated it. No dynamic confirmation needed; the invariant is a demonstrated scheduling protocol."
+}

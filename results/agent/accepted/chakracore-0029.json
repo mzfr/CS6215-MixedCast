@@ -1,0 +1,101 @@
+{
+  "version": 1,
+  "candidate_id": "chakracore-0029",
+  "sink": {
+    "path": "lib/Backend/Opnd.cpp",
+    "line": 324,
+    "target_type": "HelperCallOpnd"
+  },
+  "routes": [
+    {
+      "id": "chakracore-0029-route-0001",
+      "allocated_type": "PropertySymOpnd",
+      "source_path": "lib/Backend/Opnd.cpp",
+      "source_line": 855,
+      "path_evidence": "results/chakracore/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Blocked by a demonstrated type-tag invariant: PropertySymOpnd::New fixes m_kind = OpndKindSym at construction (Opnd.cpp:868) and m_kind is never reassigned afterwards (only Opnd.h:137/151 and per-type New functions assign it). The sink cast to HelperCallOpnd* at Opnd.cpp:324 is reachable only when m_kind == OpndKindHelperCall (switch at Opnd.cpp:307). A PropertySymOpnd can therefore never reach this cast; the incompatible allocation and the cast cannot occur together.",
+      "evidence": [
+        {
+          "claim": "PropertySymOpnd::New assigns newOpnd->m_kind = OpndKindSym right after the JitAnew allocation at line 855, so every PropertySymOpnd carries OpndKindSym",
+          "kind": "source",
+          "line": 868,
+          "path": "sources/ChakraCore-codeql-2024/lib/Backend/Opnd.cpp"
+        },
+        {
+          "claim": "Opnd::IsEqual switches on this->m_kind; the static_cast<HelperCallOpnd*>(this) at line 324 executes only inside case OpndKindHelperCall",
+          "kind": "source",
+          "line": 307,
+          "path": "sources/ChakraCore-codeql-2024/lib/Backend/Opnd.cpp"
+        },
+        {
+          "claim": "The only assignments to Opnd::m_kind anywhere in lib/ are the Opnd default constructor (m_kind = (OpndKind)0), the Opnd copy constructor (m_kind = oldOpnd.m_kind, same-kind copies), and per-type New functions in Opnd.cpp; m_kind is never mutated after construction, so an object's kind is fixed at allocation",
+          "kind": "source",
+          "line": 151,
+          "path": "sources/ChakraCore-codeql-2024/lib/Backend/Opnd.h"
+        }
+      ]
+    },
+    {
+      "id": "chakracore-0029-route-0002",
+      "allocated_type": "ArrayRegOpnd",
+      "source_path": "lib/Backend/Opnd.cpp",
+      "source_line": 1403,
+      "path_evidence": "results/chakracore/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Blocked by the same type-tag invariant: an ArrayRegOpnd derives from RegOpnd and always carries m_kind = OpndKindReg (set by RegOpnd::New / the Opnd copy constructor used by ArrayRegOpnd::Clone), and m_kind is never reassigned after construction. The sink cast to HelperCallOpnd* at Opnd.cpp:324 is reachable only under case OpndKindHelperCall of the m_kind switch, which an ArrayRegOpnd can never satisfy.",
+      "evidence": [
+        {
+          "claim": "ArrayRegOpnd is declared 'class ArrayRegOpnd sealed : public RegOpnd' and RegOpnd::New sets m_kind = OpndKindReg (Opnd.cpp:1100); ArrayRegOpnd::Clone allocates via JitAnew with the RegOpnd copy constructor (Opnd.cpp:1403), and the Opnd copy constructor copies m_kind from the source RegOpnd (Opnd.h:151), so every ArrayRegOpnd carries OpndKindReg",
+          "kind": "source",
+          "line": 1428,
+          "path": "sources/ChakraCore-codeql-2024/lib/Backend/Opnd.h"
+        },
+        {
+          "claim": "Opnd::IsEqual dispatches on this->m_kind; the static_cast<HelperCallOpnd*>(this) at line 324 executes only inside case OpndKindHelperCall",
+          "kind": "source",
+          "line": 307,
+          "path": "sources/ChakraCore-codeql-2024/lib/Backend/Opnd.cpp"
+        },
+        {
+          "claim": "The only assignments to Opnd::m_kind anywhere in lib/ are the Opnd default constructor, the Opnd copy constructor (same-kind copies), and per-type New functions in Opnd.cpp; m_kind is never mutated after construction, so an object's kind is fixed at allocation",
+          "kind": "source",
+          "line": 151,
+          "path": "sources/ChakraCore-codeql-2024/lib/Backend/Opnd.h"
+        }
+      ]
+    },
+    {
+      "id": "chakracore-0029-route-0003",
+      "allocated_type": "IntConstOpnd",
+      "source_path": "lib/Backend/Opnd.cpp",
+      "source_line": 1437,
+      "path_evidence": "results/chakracore/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Blocked by the same type-tag invariant: IntConstOpnd::New fixes m_kind = OpndKindIntConst at construction (Opnd.cpp:1440) and m_kind is never reassigned afterwards. The sink cast to HelperCallOpnd* at Opnd.cpp:324 is reachable only when m_kind == OpndKindHelperCall (switch at Opnd.cpp:307); an IntConstOpnd instead flows to the IntConstOpnd* cast in case OpndKindIntConst. The incompatible allocation and this cast cannot occur together.",
+      "evidence": [
+        {
+          "claim": "IntConstOpnd::New assigns intConstOpnd->m_kind = OpndKindIntConst immediately after the JitAnew allocation at line 1437, so every IntConstOpnd carries OpndKindIntConst",
+          "kind": "source",
+          "line": 1440,
+          "path": "sources/ChakraCore-codeql-2024/lib/Backend/Opnd.cpp"
+        },
+        {
+          "claim": "Opnd::IsEqual dispatches on this->m_kind; the static_cast<HelperCallOpnd*>(this) at line 324 executes only inside case OpndKindHelperCall, while OpndKindIntConst objects take the IntConstOpnd* cast at line 305",
+          "kind": "source",
+          "line": 307,
+          "path": "sources/ChakraCore-codeql-2024/lib/Backend/Opnd.cpp"
+        },
+        {
+          "claim": "The only assignments to Opnd::m_kind anywhere in lib/ are the Opnd default constructor, the Opnd copy constructor (same-kind copies), and per-type New functions in Opnd.cpp; m_kind is never mutated after construction, so an object's kind is fixed at allocation",
+          "kind": "source",
+          "line": 151,
+          "path": "sources/ChakraCore-codeql-2024/lib/Backend/Opnd.h"
+        }
+      ]
+    }
+  ],
+  "finished": true,
+  "candidate_label": "blocked",
+  "summary": "All three incompatible routes (PropertySymOpnd @ Opnd.cpp:855, ArrayRegOpnd @ 1403, IntConstOpnd @ 1437) are blocked by the Opnd::m_kind type-tag invariant. The sink static_cast<HelperCallOpnd*>(this) at Opnd.cpp:324 executes only inside case OpndKindHelperCall of the m_kind switch in Opnd::IsEqual (Opnd.cpp:307). m_kind is assigned exclusively in Opnd default/copy constructors and per-type New functions and is never mutated after construction, and each incompatible allocation fixes a different kind (OpndKindSym at Opnd.cpp:868, OpndKindReg via RegOpnd, OpndKindIntConst at Opnd.cpp:1440). Therefore an incompatible allocation can never be the 'this' object at this cast; no dynamic confirmation is needed because the guard is a construction-time invariant."
+}

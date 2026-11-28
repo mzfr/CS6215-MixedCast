@@ -1,0 +1,48 @@
+{
+  "version": 1,
+  "candidate_id": "chakracore-0065",
+  "sink": {
+    "path": "lib/Backend/Opnd.inl",
+    "line": 364,
+    "target_type": "HelperCallOpnd"
+  },
+  "routes": [
+    {
+      "id": "chakracore-0065-route-0001",
+      "allocated_type": "IntConstOpnd",
+      "source_path": "lib/Backend/Opnd.cpp",
+      "source_line": 1437,
+      "path_evidence": "results/chakracore/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "The single CodeQL path from IntConstOpnd::New (Opnd.cpp:1437) to the AsHelperCallOpnd cast goes through Lowerer::GetMissingItemOpnd (Lower.cpp:18732) into stElem->GetSrc1()->IsEqual(missingElementOpnd) at Lower.cpp:11322, which virtually dispatches to HelperCallOpnd::IsEqualInternal(Opnd *opnd). There the cast opnd->AsHelperCallOpnd() at Opnd.cpp:2017 is guarded by 'if (!opnd->IsHelperCallOpnd()) return false;' at Opnd.cpp:2014. Since IntConstOpnd::New sets m_kind = OpndKindIntConst (Opnd.cpp:1440) and IsHelperCallOpnd() compares GetKind() against OpndKindHelperCall (Opnd.inl:347), an IntConstOpnd always returns false before reaching the cast; the cast only executes on the compatible HelperCallOpnd receiver. An exhaustive focused query on the chakracore database shows this is the only path from the source to the sink, so no unguarded execution of the incompatible cast exists.",
+      "evidence": [
+        {
+          "claim": "IntConstOpnd::New sets m_kind = OpndKindIntConst on every IntConstOpnd allocation",
+          "kind": "source",
+          "line": 1440,
+          "path": "sources/ChakraCore-codeql-2024/lib/Backend/Opnd.cpp"
+        },
+        {
+          "claim": "IsHelperCallOpnd() returns GetKind() == OpndKindHelperCall, so an IntConstOpnd is never a helper-call opnd",
+          "kind": "source",
+          "line": 347,
+          "path": "sources/ChakraCore-codeql-2024/lib/Backend/Opnd.inl"
+        },
+        {
+          "claim": "HelperCallOpnd::IsEqualInternal guards the AsHelperCallOpnd cast at line 2017 with 'if (!opnd->IsHelperCallOpnd()) return false;', returning before the cast for any IntConstOpnd argument",
+          "kind": "source",
+          "line": 2014,
+          "path": "sources/ChakraCore-codeql-2024/lib/Backend/Opnd.cpp"
+        },
+        {
+          "artifact": "agent/runs/final-corrected-497-glm/workspaces/chakracore-0065/tmp/ql/outd.bqrs",
+          "claim": "A focused dataflow query (tmp/ql/Trace0065d.ql) reproducing the candidate's exact source (Opnd.cpp:1437) and sink (Opnd.inl:364) yields a single path: IntConstOpnd::New <- Lowerer::GetMissingItemOpnd (Lower.cpp:18732) -> missingElementOpnd (Lower.cpp:11321) -> Opnd::IsEqual -> HelperCallOpnd::IsEqualInternal -> AsHelperCallOpnd; no other route reaches the cast",
+          "kind": "codeql"
+        }
+      ]
+    }
+  ],
+  "finished": true,
+  "candidate_label": "blocked",
+  "summary": "chakracore-0065: the sole incompatible route (IntConstOpnd, Opnd.cpp:1437 -> reinterpret_cast<HelperCallOpnd*> in Opnd::AsHelperCallOpnd, Opnd.inl:364) is blocked. The only dataflow path, reproduced with a focused CodeQL query on the chakracore database (Trace0065d.ql -> tmp/ql/outd.bqrs), is IntConstOpnd::New via Lowerer::GetMissingItemOpnd (Lower.cpp:18732) into stElem->GetSrc1()->IsEqual(missingElementOpnd) (Lower.cpp:11322), which dispatches to HelperCallOpnd::IsEqualInternal; there the cast is guarded by 'if (!opnd->IsHelperCallOpnd()) return false;' (Opnd.cpp:2014). Because IntConstOpnd::New sets m_kind = OpndKindIntConst (Opnd.cpp:1440) and IsHelperCallOpnd() checks GetKind() == OpndKindHelperCall (Opnd.inl:347), the IntConstOpnd always returns before the cast; the cast executes only on compatible HelperCallOpnd receivers. No runtime harness needed: the guard is a demonstrated kind invariant, so the candidate label is blocked."
+}

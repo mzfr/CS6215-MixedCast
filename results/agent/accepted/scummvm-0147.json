@@ -1,0 +1,572 @@
+{
+  "version": 1,
+  "candidate_id": "scummvm-0147",
+  "sink": {
+    "path": "engines/nancy/action/puzzle/sortpuzzle.cpp",
+    "line": 286,
+    "target_type": "SortPuzzleData"
+  },
+  "routes": [
+    {
+      "id": "scummvm-0147-route-0001",
+      "allocated_type": "BuildPuzzleData",
+      "source_path": "engines/nancy/puzzledata.cpp",
+      "source_line": 767,
+      "path_evidence": "results/scummvm/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "BuildPuzzleData is only allocated under its own distinct tag 'BLDP' inside makePuzzleData; Scene::getPuzzleData keys the cache map by tag and only inserts makePuzzleData(tag) under that same tag, so the pointer returned for SortPuzzleData::getTag() ('SORT') can never be a BuildPuzzleData. The cast at sortpuzzle.cpp:286 therefore cannot receive this allocation.",
+      "evidence": [
+        {
+          "claim": "BuildPuzzleData is allocated only in the makePuzzleData switch, under case BuildPuzzleData::getTag(); the returned pointer is inserted into _puzzleData keyed by that same tag",
+          "kind": "source",
+          "line": 766,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/puzzledata.cpp"
+        },
+        {
+          "claim": "Scene::getPuzzleData(tag) returns _puzzleData[tag] if present, otherwise calls makePuzzleData(tag) and stores the result under the identical tag key, so the object stored under SortPuzzleData::getTag() can only come from the 'SORT' case",
+          "kind": "source",
+          "line": 1828,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/state/scene.cpp"
+        },
+        {
+          "claim": "All 25 MKTAG constants in puzzledata.h (BLDP, MIRL, DRVG, WFND, HANG, DCDR, SLID, RIPL, TOWR, RIDL, SEQL, ASMB, QUIZ, BEAD, SORT, MMAZ, GMAP, JOUR, TABL, CELL, CPIC, TMRS, URES, TSKB, PCHR) are distinct, so no tag collision can map 'SORT' to another type",
+          "kind": "source",
+          "line": 139,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/puzzledata.h"
+        }
+      ]
+    },
+    {
+      "id": "scummvm-0147-route-0002",
+      "allocated_type": "MirrorLightData",
+      "source_path": "engines/nancy/puzzledata.cpp",
+      "source_line": 769,
+      "path_evidence": "results/scummvm/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "MirrorLightData is only allocated under its own distinct tag 'MIRL'; getPuzzleData('SORT') either returns the cached object stored under 'SORT' (only ever a SortPuzzleData) or allocates via the 'SORT' case. No execution can hand a MirrorLightData to the cast at sortpuzzle.cpp:286.",
+      "evidence": [
+        {
+          "claim": "MirrorLightData is allocated only in makePuzzleData under case MirrorLightData::getTag() ('MIRL')",
+          "kind": "source",
+          "line": 768,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/puzzledata.cpp"
+        },
+        {
+          "claim": "Scene::getPuzzleData returns the object cached under the exact tag key, and only stores makePuzzleData(tag) under that same tag, so the pointer for 'SORT' can only originate from the SortPuzzleData case",
+          "kind": "source",
+          "line": 1828,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/state/scene.cpp"
+        }
+      ]
+    },
+    {
+      "id": "scummvm-0147-route-0003",
+      "allocated_type": "DrivingData",
+      "source_path": "engines/nancy/puzzledata.cpp",
+      "source_line": 771,
+      "path_evidence": "results/scummvm/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "DrivingData is only allocated under its own distinct tag 'DRVG'; getPuzzleData('SORT') can only return a SortPuzzleData. The cast at sortpuzzle.cpp:286 cannot receive a DrivingData.",
+      "evidence": [
+        {
+          "claim": "DrivingData is allocated only in makePuzzleData under case DrivingData::getTag() ('DRVG')",
+          "kind": "source",
+          "line": 770,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/puzzledata.cpp"
+        },
+        {
+          "claim": "Scene::getPuzzleData returns the object cached under the exact tag key, and only stores makePuzzleData(tag) under that same tag, so the pointer for 'SORT' can only originate from the SortPuzzleData case",
+          "kind": "source",
+          "line": 1828,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/state/scene.cpp"
+        }
+      ]
+    },
+    {
+      "id": "scummvm-0147-route-0004",
+      "allocated_type": "WordFindPuzzleData",
+      "source_path": "engines/nancy/puzzledata.cpp",
+      "source_line": 773,
+      "path_evidence": "results/scummvm/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "WordFindPuzzleData is only allocated under its own distinct tag 'WFND'; getPuzzleData('SORT') can only return a SortPuzzleData. The cast at sortpuzzle.cpp:286 cannot receive a WordFindPuzzleData.",
+      "evidence": [
+        {
+          "claim": "WordFindPuzzleData is allocated only in makePuzzleData under case WordFindPuzzleData::getTag() ('WFND')",
+          "kind": "source",
+          "line": 772,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/puzzledata.cpp"
+        },
+        {
+          "claim": "Scene::getPuzzleData returns the object cached under the exact tag key, and only stores makePuzzleData(tag) under that same tag, so the pointer for 'SORT' can only originate from the SortPuzzleData case",
+          "kind": "source",
+          "line": 1828,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/state/scene.cpp"
+        }
+      ]
+    },
+    {
+      "id": "scummvm-0147-route-0005",
+      "allocated_type": "HangmanData",
+      "source_path": "engines/nancy/puzzledata.cpp",
+      "source_line": 775,
+      "path_evidence": "results/scummvm/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "HangmanData is only allocated under its own distinct tag 'HANG'; getPuzzleData('SORT') can only return a SortPuzzleData. The cast at sortpuzzle.cpp:286 cannot receive a HangmanData.",
+      "evidence": [
+        {
+          "claim": "HangmanData is allocated only in makePuzzleData under case HangmanData::getTag() ('HANG')",
+          "kind": "source",
+          "line": 774,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/puzzledata.cpp"
+        },
+        {
+          "claim": "Scene::getPuzzleData returns the object cached under the exact tag key, and only stores makePuzzleData(tag) under that same tag, so the pointer for 'SORT' can only originate from the SortPuzzleData case",
+          "kind": "source",
+          "line": 1828,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/state/scene.cpp"
+        }
+      ]
+    },
+    {
+      "id": "scummvm-0147-route-0006",
+      "allocated_type": "DecoderData",
+      "source_path": "engines/nancy/puzzledata.cpp",
+      "source_line": 777,
+      "path_evidence": "results/scummvm/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "DecoderData is only allocated under its own distinct tag 'DCDR'; getPuzzleData('SORT') can only return a SortPuzzleData. The cast at sortpuzzle.cpp:286 cannot receive a DecoderData.",
+      "evidence": [
+        {
+          "claim": "DecoderData is allocated only in makePuzzleData under case DecoderData::getTag() ('DCDR')",
+          "kind": "source",
+          "line": 776,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/puzzledata.cpp"
+        },
+        {
+          "claim": "Scene::getPuzzleData returns the object cached under the exact tag key, and only stores makePuzzleData(tag) under that same tag, so the pointer for 'SORT' can only originate from the SortPuzzleData case",
+          "kind": "source",
+          "line": 1828,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/state/scene.cpp"
+        }
+      ]
+    },
+    {
+      "id": "scummvm-0147-route-0007",
+      "allocated_type": "SliderPuzzleData",
+      "source_path": "engines/nancy/puzzledata.cpp",
+      "source_line": 779,
+      "path_evidence": "results/scummvm/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "SliderPuzzleData is only allocated under its own distinct tag 'SLID'; getPuzzleData('SORT') can only return a SortPuzzleData. The cast at sortpuzzle.cpp:286 cannot receive a SliderPuzzleData.",
+      "evidence": [
+        {
+          "claim": "SliderPuzzleData is allocated only in makePuzzleData under case SliderPuzzleData::getTag() ('SLID')",
+          "kind": "source",
+          "line": 778,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/puzzledata.cpp"
+        },
+        {
+          "claim": "Scene::getPuzzleData returns the object cached under the exact tag key, and only stores makePuzzleData(tag) under that same tag, so the pointer for 'SORT' can only originate from the SortPuzzleData case",
+          "kind": "source",
+          "line": 1828,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/state/scene.cpp"
+        }
+      ]
+    },
+    {
+      "id": "scummvm-0147-route-0008",
+      "allocated_type": "RippedLetterPuzzleData",
+      "source_path": "engines/nancy/puzzledata.cpp",
+      "source_line": 781,
+      "path_evidence": "results/scummvm/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "RippedLetterPuzzleData is only allocated under its own distinct tag 'RIPL'; getPuzzleData('SORT') can only return a SortPuzzleData. The cast at sortpuzzle.cpp:286 cannot receive a RippedLetterPuzzleData.",
+      "evidence": [
+        {
+          "claim": "RippedLetterPuzzleData is allocated only in makePuzzleData under case RippedLetterPuzzleData::getTag() ('RIPL')",
+          "kind": "source",
+          "line": 780,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/puzzledata.cpp"
+        },
+        {
+          "claim": "Scene::getPuzzleData returns the object cached under the exact tag key, and only stores makePuzzleData(tag) under that same tag, so the pointer for 'SORT' can only originate from the SortPuzzleData case",
+          "kind": "source",
+          "line": 1828,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/state/scene.cpp"
+        }
+      ]
+    },
+    {
+      "id": "scummvm-0147-route-0009",
+      "allocated_type": "TowerPuzzleData",
+      "source_path": "engines/nancy/puzzledata.cpp",
+      "source_line": 783,
+      "path_evidence": "results/scummvm/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "TowerPuzzleData is only allocated under its own distinct tag 'TOWR'; getPuzzleData('SORT') can only return a SortPuzzleData. The cast at sortpuzzle.cpp:286 cannot receive a TowerPuzzleData.",
+      "evidence": [
+        {
+          "claim": "TowerPuzzleData is allocated only in makePuzzleData under case TowerPuzzleData::getTag() ('TOWR')",
+          "kind": "source",
+          "line": 782,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/puzzledata.cpp"
+        },
+        {
+          "claim": "Scene::getPuzzleData returns the object cached under the exact tag key, and only stores makePuzzleData(tag) under that same tag, so the pointer for 'SORT' can only originate from the SortPuzzleData case",
+          "kind": "source",
+          "line": 1828,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/state/scene.cpp"
+        }
+      ]
+    },
+    {
+      "id": "scummvm-0147-route-0010",
+      "allocated_type": "RiddlePuzzleData",
+      "source_path": "engines/nancy/puzzledata.cpp",
+      "source_line": 785,
+      "path_evidence": "results/scummvm/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "RiddlePuzzleData is only allocated under its own distinct tag 'RIDL'; getPuzzleData('SORT') can only return a SortPuzzleData. The cast at sortpuzzle.cpp:286 cannot receive a RiddlePuzzleData.",
+      "evidence": [
+        {
+          "claim": "RiddlePuzzleData is allocated only in makePuzzleData under case RiddlePuzzleData::getTag() ('RIDL')",
+          "kind": "source",
+          "line": 784,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/puzzledata.cpp"
+        },
+        {
+          "claim": "Scene::getPuzzleData returns the object cached under the exact tag key, and only stores makePuzzleData(tag) under that same tag, so the pointer for 'SORT' can only originate from the SortPuzzleData case",
+          "kind": "source",
+          "line": 1828,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/state/scene.cpp"
+        }
+      ]
+    },
+    {
+      "id": "scummvm-0147-route-0011",
+      "allocated_type": "SoundEqualizerPuzzleData",
+      "source_path": "engines/nancy/puzzledata.cpp",
+      "source_line": 787,
+      "path_evidence": "results/scummvm/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "SoundEqualizerPuzzleData is only allocated under its own distinct tag 'SEQL'; getPuzzleData('SORT') can only return a SortPuzzleData. The cast at sortpuzzle.cpp:286 cannot receive a SoundEqualizerPuzzleData.",
+      "evidence": [
+        {
+          "claim": "SoundEqualizerPuzzleData is allocated only in makePuzzleData under case SoundEqualizerPuzzleData::getTag() ('SEQL')",
+          "kind": "source",
+          "line": 786,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/puzzledata.cpp"
+        },
+        {
+          "claim": "Scene::getPuzzleData returns the object cached under the exact tag key, and only stores makePuzzleData(tag) under that same tag, so the pointer for 'SORT' can only originate from the SortPuzzleData case",
+          "kind": "source",
+          "line": 1828,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/state/scene.cpp"
+        }
+      ]
+    },
+    {
+      "id": "scummvm-0147-route-0012",
+      "allocated_type": "AssemblyPuzzleData",
+      "source_path": "engines/nancy/puzzledata.cpp",
+      "source_line": 789,
+      "path_evidence": "results/scummvm/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "AssemblyPuzzleData is only allocated under its own distinct tag 'ASMB'; getPuzzleData('SORT') can only return a SortPuzzleData. The cast at sortpuzzle.cpp:286 cannot receive an AssemblyPuzzleData.",
+      "evidence": [
+        {
+          "claim": "AssemblyPuzzleData is allocated only in makePuzzleData under case AssemblyPuzzleData::getTag() ('ASMB')",
+          "kind": "source",
+          "line": 788,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/puzzledata.cpp"
+        },
+        {
+          "claim": "Scene::getPuzzleData returns the object cached under the exact tag key, and only stores makePuzzleData(tag) under that same tag, so the pointer for 'SORT' can only originate from the SortPuzzleData case",
+          "kind": "source",
+          "line": 1828,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/state/scene.cpp"
+        }
+      ]
+    },
+    {
+      "id": "scummvm-0147-route-0013",
+      "allocated_type": "QuizPuzzleData",
+      "source_path": "engines/nancy/puzzledata.cpp",
+      "source_line": 791,
+      "path_evidence": "results/scummvm/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "QuizPuzzleData is only allocated under its own distinct tag 'QUIZ'; getPuzzleData('SORT') can only return a SortPuzzleData. The cast at sortpuzzle.cpp:286 cannot receive a QuizPuzzleData.",
+      "evidence": [
+        {
+          "claim": "QuizPuzzleData is allocated only in makePuzzleData under case QuizPuzzleData::getTag() ('QUIZ')",
+          "kind": "source",
+          "line": 790,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/puzzledata.cpp"
+        },
+        {
+          "claim": "Scene::getPuzzleData returns the object cached under the exact tag key, and only stores makePuzzleData(tag) under that same tag, so the pointer for 'SORT' can only originate from the SortPuzzleData case",
+          "kind": "source",
+          "line": 1828,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/state/scene.cpp"
+        }
+      ]
+    },
+    {
+      "id": "scummvm-0147-route-0014",
+      "allocated_type": "BeadPuzzleData",
+      "source_path": "engines/nancy/puzzledata.cpp",
+      "source_line": 793,
+      "path_evidence": "results/scummvm/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "BeadPuzzleData is only allocated under its own distinct tag 'BEAD'; getPuzzleData('SORT') can only return a SortPuzzleData. The cast at sortpuzzle.cpp:286 cannot receive a BeadPuzzleData.",
+      "evidence": [
+        {
+          "claim": "BeadPuzzleData is allocated only in makePuzzleData under case BeadPuzzleData::getTag() ('BEAD')",
+          "kind": "source",
+          "line": 792,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/puzzledata.cpp"
+        },
+        {
+          "claim": "Scene::getPuzzleData returns the object cached under the exact tag key, and only stores makePuzzleData(tag) under that same tag, so the pointer for 'SORT' can only originate from the SortPuzzleData case",
+          "kind": "source",
+          "line": 1828,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/state/scene.cpp"
+        }
+      ]
+    },
+    {
+      "id": "scummvm-0147-route-0015",
+      "allocated_type": "MagnetMazePuzzleData",
+      "source_path": "engines/nancy/puzzledata.cpp",
+      "source_line": 797,
+      "path_evidence": "results/scummvm/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "MagnetMazePuzzleData is only allocated under its own distinct tag 'MMAZ'; getPuzzleData('SORT') can only return a SortPuzzleData. The cast at sortpuzzle.cpp:286 cannot receive a MagnetMazePuzzleData.",
+      "evidence": [
+        {
+          "claim": "MagnetMazePuzzleData is allocated only in makePuzzleData under case MagnetMazePuzzleData::getTag() ('MMAZ')",
+          "kind": "source",
+          "line": 796,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/puzzledata.cpp"
+        },
+        {
+          "claim": "Scene::getPuzzleData returns the object cached under the exact tag key, and only stores makePuzzleData(tag) under that same tag, so the pointer for 'SORT' can only originate from the SortPuzzleData case",
+          "kind": "source",
+          "line": 1828,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/state/scene.cpp"
+        }
+      ]
+    },
+    {
+      "id": "scummvm-0147-route-0016",
+      "allocated_type": "GridMapPuzzleData",
+      "source_path": "engines/nancy/puzzledata.cpp",
+      "source_line": 799,
+      "path_evidence": "results/scummvm/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "GridMapPuzzleData is only allocated under its own distinct tag 'GMAP'; getPuzzleData('SORT') can only return a SortPuzzleData. The cast at sortpuzzle.cpp:286 cannot receive a GridMapPuzzleData.",
+      "evidence": [
+        {
+          "claim": "GridMapPuzzleData is allocated only in makePuzzleData under case GridMapPuzzleData::getTag() ('GMAP')",
+          "kind": "source",
+          "line": 798,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/puzzledata.cpp"
+        },
+        {
+          "claim": "Scene::getPuzzleData returns the object cached under the exact tag key, and only stores makePuzzleData(tag) under that same tag, so the pointer for 'SORT' can only originate from the SortPuzzleData case",
+          "kind": "source",
+          "line": 1828,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/state/scene.cpp"
+        }
+      ]
+    },
+    {
+      "id": "scummvm-0147-route-0017",
+      "allocated_type": "JournalData",
+      "source_path": "engines/nancy/puzzledata.cpp",
+      "source_line": 801,
+      "path_evidence": "results/scummvm/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "JournalData is only allocated under its own distinct tag 'JOUR'; getPuzzleData('SORT') can only return a SortPuzzleData. The cast at sortpuzzle.cpp:286 cannot receive a JournalData.",
+      "evidence": [
+        {
+          "claim": "JournalData is allocated only in makePuzzleData under case JournalData::getTag() ('JOUR')",
+          "kind": "source",
+          "line": 800,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/puzzledata.cpp"
+        },
+        {
+          "claim": "Scene::getPuzzleData returns the object cached under the exact tag key, and only stores makePuzzleData(tag) under that same tag, so the pointer for 'SORT' can only originate from the SortPuzzleData case",
+          "kind": "source",
+          "line": 1828,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/state/scene.cpp"
+        }
+      ]
+    },
+    {
+      "id": "scummvm-0147-route-0018",
+      "allocated_type": "TableData",
+      "source_path": "engines/nancy/puzzledata.cpp",
+      "source_line": 803,
+      "path_evidence": "results/scummvm/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "TableData is only allocated under its own distinct tag 'TABL'; getPuzzleData('SORT') can only return a SortPuzzleData. The cast at sortpuzzle.cpp:286 cannot receive a TableData.",
+      "evidence": [
+        {
+          "claim": "TableData is allocated only in makePuzzleData under case TableData::getTag() ('TABL')",
+          "kind": "source",
+          "line": 802,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/puzzledata.cpp"
+        },
+        {
+          "claim": "Scene::getPuzzleData returns the object cached under the exact tag key, and only stores makePuzzleData(tag) under that same tag, so the pointer for 'SORT' can only originate from the SortPuzzleData case",
+          "kind": "source",
+          "line": 1828,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/state/scene.cpp"
+        }
+      ]
+    },
+    {
+      "id": "scummvm-0147-route-0019",
+      "allocated_type": "CellPhoneData",
+      "source_path": "engines/nancy/puzzledata.cpp",
+      "source_line": 805,
+      "path_evidence": "results/scummvm/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "CellPhoneData is only allocated under its own distinct tag 'CELL'; getPuzzleData('SORT') can only return a SortPuzzleData. The cast at sortpuzzle.cpp:286 cannot receive a CellPhoneData.",
+      "evidence": [
+        {
+          "claim": "CellPhoneData is allocated only in makePuzzleData under case CellPhoneData::getTag() ('CELL')",
+          "kind": "source",
+          "line": 804,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/puzzledata.cpp"
+        },
+        {
+          "claim": "Scene::getPuzzleData returns the object cached under the exact tag key, and only stores makePuzzleData(tag) under that same tag, so the pointer for 'SORT' can only originate from the SortPuzzleData case",
+          "kind": "source",
+          "line": 1828,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/state/scene.cpp"
+        }
+      ]
+    },
+    {
+      "id": "scummvm-0147-route-0020",
+      "allocated_type": "CellPhonePictureData",
+      "source_path": "engines/nancy/puzzledata.cpp",
+      "source_line": 807,
+      "path_evidence": "results/scummvm/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "CellPhonePictureData is only allocated under its own distinct tag 'CPIC'; getPuzzleData('SORT') can only return a SortPuzzleData. The cast at sortpuzzle.cpp:286 cannot receive a CellPhonePictureData.",
+      "evidence": [
+        {
+          "claim": "CellPhonePictureData is allocated only in makePuzzleData under case CellPhonePictureData::getTag() ('CPIC')",
+          "kind": "source",
+          "line": 806,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/puzzledata.cpp"
+        },
+        {
+          "claim": "Scene::getPuzzleData returns the object cached under the exact tag key, and only stores makePuzzleData(tag) under that same tag, so the pointer for 'SORT' can only originate from the SortPuzzleData case",
+          "kind": "source",
+          "line": 1828,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/state/scene.cpp"
+        }
+      ]
+    },
+    {
+      "id": "scummvm-0147-route-0021",
+      "allocated_type": "TimerData",
+      "source_path": "engines/nancy/puzzledata.cpp",
+      "source_line": 809,
+      "path_evidence": "results/scummvm/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "TimerData is only allocated under its own distinct tag 'TMRS'; getPuzzleData('SORT') can only return a SortPuzzleData. The cast at sortpuzzle.cpp:286 cannot receive a TimerData.",
+      "evidence": [
+        {
+          "claim": "TimerData is allocated only in makePuzzleData under case TimerData::getTag() ('TMRS')",
+          "kind": "source",
+          "line": 808,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/puzzledata.cpp"
+        },
+        {
+          "claim": "Scene::getPuzzleData returns the object cached under the exact tag key, and only stores makePuzzleData(tag) under that same tag, so the pointer for 'SORT' can only originate from the SortPuzzleData case",
+          "kind": "source",
+          "line": 1828,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/state/scene.cpp"
+        }
+      ]
+    },
+    {
+      "id": "scummvm-0147-route-0022",
+      "allocated_type": "UIResourceData",
+      "source_path": "engines/nancy/puzzledata.cpp",
+      "source_line": 811,
+      "path_evidence": "results/scummvm/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "UIResourceData is only allocated under its own distinct tag 'URES'; getPuzzleData('SORT') can only return a SortPuzzleData. The cast at sortpuzzle.cpp:286 cannot receive a UIResourceData.",
+      "evidence": [
+        {
+          "claim": "UIResourceData is allocated only in makePuzzleData under case UIResourceData::getTag() ('URES')",
+          "kind": "source",
+          "line": 810,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/puzzledata.cpp"
+        },
+        {
+          "claim": "Scene::getPuzzleData returns the object cached under the exact tag key, and only stores makePuzzleData(tag) under that same tag, so the pointer for 'SORT' can only originate from the SortPuzzleData case",
+          "kind": "source",
+          "line": 1828,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/state/scene.cpp"
+        }
+      ]
+    },
+    {
+      "id": "scummvm-0147-route-0023",
+      "allocated_type": "TaskbarData",
+      "source_path": "engines/nancy/puzzledata.cpp",
+      "source_line": 813,
+      "path_evidence": "results/scummvm/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "TaskbarData is only allocated under its own distinct tag 'TSKB'; getPuzzleData('SORT') can only return a SortPuzzleData. The cast at sortpuzzle.cpp:286 cannot receive a TaskbarData.",
+      "evidence": [
+        {
+          "claim": "TaskbarData is allocated only in makePuzzleData under case TaskbarData::getTag() ('TSKB')",
+          "kind": "source",
+          "line": 812,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/puzzledata.cpp"
+        },
+        {
+          "claim": "Scene::getPuzzleData returns the object cached under the exact tag key, and only stores makePuzzleData(tag) under that same tag, so the pointer for 'SORT' can only originate from the SortPuzzleData case",
+          "kind": "source",
+          "line": 1828,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/state/scene.cpp"
+        }
+      ]
+    },
+    {
+      "id": "scummvm-0147-route-0024",
+      "allocated_type": "PlayerCharacterData",
+      "source_path": "engines/nancy/puzzledata.cpp",
+      "source_line": 815,
+      "path_evidence": "results/scummvm/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "PlayerCharacterData is only allocated under its own distinct tag 'PCHR'; getPuzzleData('SORT') can only return a SortPuzzleData. The cast at sortpuzzle.cpp:286 cannot receive a PlayerCharacterData.",
+      "evidence": [
+        {
+          "claim": "PlayerCharacterData is allocated only in makePuzzleData under case PlayerCharacterData::getTag() ('PCHR')",
+          "kind": "source",
+          "line": 814,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/puzzledata.cpp"
+        },
+        {
+          "claim": "Scene::getPuzzleData returns the object cached under the exact tag key, and only stores makePuzzleData(tag) under that same tag, so the pointer for 'SORT' can only originate from the SortPuzzleData case",
+          "kind": "source",
+          "line": 1828,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/state/scene.cpp"
+        }
+      ]
+    }
+  ],
+  "finished": true,
+  "candidate_label": "blocked",
+  "summary": "All 24 incompatible routes blocked. Scene::getPuzzleData(tag) (state/scene.cpp:1821-1838) caches PuzzleData keyed by tag and only ever inserts makePuzzleData(tag) under that same tag; makePuzzleData (puzzledata.cpp:764-818) allocates each type only under its own case. All 25 MKTAG constants in puzzledata.h are distinct strings, so the pointer returned for SortPuzzleData::getTag() ('SORT') at sortpuzzle.cpp:286 can only be a SortPuzzleData; no incompatible allocation can flow to the cast. No dynamic confirmation needed since the blocking invariant is a compile-time distinct-tag switch/key identity."
+}

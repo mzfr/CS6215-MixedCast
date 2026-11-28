@@ -1,0 +1,101 @@
+{
+  "version": 1,
+  "candidate_id": "chakracore-0027",
+  "sink": {
+    "path": "lib/Backend/Opnd.cpp",
+    "line": 320,
+    "target_type": "HelperCallOpnd"
+  },
+  "routes": [
+    {
+      "id": "chakracore-0027-route-0001",
+      "allocated_type": "PropertySymOpnd",
+      "source_path": "lib/Backend/Opnd.cpp",
+      "source_line": 855,
+      "path_evidence": "results/chakracore/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "The sink cast at Opnd.cpp:320 is reached only under 'case OpndKindHelperCall:' of the switch on this->m_kind (Opnd.cpp:300-324). A PropertySymOpnd allocated at line 855 has m_kind set to OpndKindSym at line 868, and m_kind is only ever set to OpndKindHelperCall inside HelperCallOpnd::Init (line 1981), which runs exclusively on HelperCallOpnd allocations. Therefore a PropertySymOpnd can never take the OpndKindHelperCall branch and the cast at line 320 can never execute on it; the flow is guarded by a demonstrated type-tag invariant.",
+      "evidence": [
+        {
+          "claim": "The HelperCallOpnd cast at the sink executes only inside 'case OpndKindHelperCall:' of the switch on this->m_kind in Opnd::IsEqual, so it runs only when the receiver's m_kind is OpndKindHelperCall.",
+          "kind": "source",
+          "line": 300,
+          "path": "sources/ChakraCore-codeql-2024/lib/Backend/Opnd.cpp"
+        },
+        {
+          "claim": "PropertySymOpnd::New sets newOpnd->m_kind = OpndKindSym immediately after the JitAnew allocation at line 855, so a freshly allocated PropertySymOpnd never carries OpndKindHelperCall.",
+          "kind": "source",
+          "line": 868,
+          "path": "sources/ChakraCore-codeql-2024/lib/Backend/Opnd.cpp"
+        },
+        {
+          "claim": "HelperCallOpnd::Init is the only place that assigns m_kind = OpndKindHelperCall for Opnd objects; a repo-wide grep of 'm_kind =' shows every other Opnd assignment sets that object's own kind, and the only other m_kind assignment (IR.inl:590) belongs to MultiBranchInstr, not Opnd.",
+          "kind": "source",
+          "line": 1981,
+          "path": "sources/ChakraCore-codeql-2024/lib/Backend/Opnd.cpp"
+        }
+      ]
+    },
+    {
+      "id": "chakracore-0027-route-0002",
+      "allocated_type": "ArrayRegOpnd",
+      "source_path": "lib/Backend/Opnd.cpp",
+      "source_line": 1403,
+      "path_evidence": "results/chakracore/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "An ArrayRegOpnd allocated at line 1403 inherits m_kind = OpndKindReg from its RegOpnd base (RegOpnd ctor, Opnd.cpp:1100), so Opnd::IsEqual dispatches it to the OpndKindReg case (cast to RegOpnd, which is even noted as intentional in the source comment at lines 331-332). The HelperCallOpnd cast at line 320 executes only when m_kind == OpndKindHelperCall, a value assigned only by HelperCallOpnd::Init (line 1981) on HelperCallOpnd allocations. Hence the ArrayRegOpnd allocation can never reach the sink cast; the route is blocked by the m_kind type-tag invariant.",
+      "evidence": [
+        {
+          "claim": "The HelperCallOpnd cast at the sink executes only inside 'case OpndKindHelperCall:' of the switch on this->m_kind in Opnd::IsEqual, so it runs only when the receiver's m_kind is OpndKindHelperCall.",
+          "kind": "source",
+          "line": 300,
+          "path": "sources/ChakraCore-codeql-2024/lib/Backend/Opnd.cpp"
+        },
+        {
+          "claim": "ArrayRegOpnd extends RegOpnd (its constructors delegate to RegOpnd at line 1270), and the RegOpnd constructor sets m_kind = OpndKindReg at line 1100; the IsEqual switch comment at lines 331-332 confirms ArrayRegOpnd is dispatched to the RegOpnd case, not the HelperCall case.",
+          "kind": "source",
+          "line": 1100,
+          "path": "sources/ChakraCore-codeql-2024/lib/Backend/Opnd.cpp"
+        },
+        {
+          "claim": "HelperCallOpnd::Init is the only place that assigns m_kind = OpndKindHelperCall for Opnd objects; a repo-wide grep of 'm_kind =' shows every other Opnd assignment sets that object's own kind, and the only other m_kind assignment (IR.inl:590) belongs to MultiBranchInstr, not Opnd.",
+          "kind": "source",
+          "line": 1981,
+          "path": "sources/ChakraCore-codeql-2024/lib/Backend/Opnd.cpp"
+        }
+      ]
+    },
+    {
+      "id": "chakracore-0027-route-0003",
+      "allocated_type": "IntConstOpnd",
+      "source_path": "lib/Backend/Opnd.cpp",
+      "source_line": 1437,
+      "path_evidence": "results/chakracore/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "The sink cast at Opnd.cpp:320 executes only under 'case OpndKindHelperCall:' of the switch on this->m_kind. An IntConstOpnd allocated at line 1437 gets m_kind = OpndKindIntConst at line 1440 and therefore always dispatches to the OpndKindIntConst case (line 308). Since m_kind is only ever assigned OpndKindHelperCall by HelperCallOpnd::Init (line 1981), which runs solely on HelperCallOpnd allocations, an IntConstOpnd can never reach the HelperCallOpnd cast; the route is blocked by the m_kind type-tag invariant.",
+      "evidence": [
+        {
+          "claim": "The HelperCallOpnd cast at the sink executes only inside 'case OpndKindHelperCall:' of the switch on this->m_kind in Opnd::IsEqual, so it runs only when the receiver's m_kind is OpndKindHelperCall.",
+          "kind": "source",
+          "line": 300,
+          "path": "sources/ChakraCore-codeql-2024/lib/Backend/Opnd.cpp"
+        },
+        {
+          "claim": "IntConstOpnd::New sets intConstOpnd->m_kind = OpndKindIntConst right after the JitAnew allocation at line 1437, so a freshly allocated IntConstOpnd never carries OpndKindHelperCall and dispatches to the OpndKindIntConst case at line 308 instead.",
+          "kind": "source",
+          "line": 1440,
+          "path": "sources/ChakraCore-codeql-2024/lib/Backend/Opnd.cpp"
+        },
+        {
+          "claim": "HelperCallOpnd::Init is the only place that assigns m_kind = OpndKindHelperCall for Opnd objects; a repo-wide grep of 'm_kind =' shows every other Opnd assignment sets that object's own kind, and the only other m_kind assignment (IR.inl:590) belongs to MultiBranchInstr, not Opnd.",
+          "kind": "source",
+          "line": 1981,
+          "path": "sources/ChakraCore-codeql-2024/lib/Backend/Opnd.cpp"
+        }
+      ]
+    }
+  ],
+  "finished": true,
+  "candidate_label": "blocked",
+  "summary": "All three incompatible allocation routes (PropertySymOpnd @855, ArrayRegOpnd @1403, IntConstOpnd @1437 into the HelperCallOpnd cast at Opnd.cpp:320) are blocked by the m_kind dispatch invariant: the sink cast executes only under 'case OpndKindHelperCall:' of the switch on this->m_kind in Opnd::IsEqual, and m_kind is set to OpndKindHelperCall exclusively by HelperCallOpnd::Init (Opnd.cpp:1981) on HelperCallOpnd allocations. Each incompatible allocation sets its own kind (868, 1100 via RegOpnd base, 1440), so none can ever take the sink branch. No runtime confirmation needed since the guard is a source-demonstrated type-tag invariant; no false positive or real bug here."
+}

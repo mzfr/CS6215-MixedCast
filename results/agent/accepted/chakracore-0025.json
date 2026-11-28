@@ -1,0 +1,159 @@
+{
+  "version": 1,
+  "candidate_id": "chakracore-0025",
+  "sink": {
+    "path": "lib/Backend/Opnd.cpp",
+    "line": 315,
+    "target_type": "FloatConstOpnd"
+  },
+  "routes": [
+    {
+      "id": "chakracore-0025-route-0001",
+      "allocated_type": "PropertySymOpnd",
+      "source_path": "lib/Backend/Opnd.cpp",
+      "source_line": 855,
+      "path_evidence": "results/chakracore/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "The sink cast is guarded by a switch on this->m_kind (Opnd.cpp:306). PropertySymOpnd::New assigns m_kind = OpndKindSym (Opnd.cpp:868) at construction, and Opnd::m_kind is never reassigned after construction anywhere in the repo (only FloatConstOpnd::New sets OpndKindFloatConst, Opnd.cpp:1730). A PropertySymOpnd can never enter case OpndKindFloatConst and reach the cast at line 315; the kind invariant blocks this route.",
+      "evidence": [
+        {
+          "claim": "Opnd::IsEqual dispatches on this->m_kind at line 306; the FloatConstOpnd cast at line 315 is only reachable when m_kind == OpndKindFloatConst",
+          "kind": "source",
+          "line": 306,
+          "path": "sources/ChakraCore-codeql-2024/lib/Backend/Opnd.cpp"
+        },
+        {
+          "claim": "PropertySymOpnd::New sets m_kind = OpndKindSym on the newly allocated PropertySymOpnd, so its runtime kind is never OpndKindFloatConst",
+          "kind": "source",
+          "line": 868,
+          "path": "sources/ChakraCore-codeql-2024/lib/Backend/Opnd.cpp"
+        },
+        {
+          "claim": "Opnd::m_kind is only assigned in constructors (Opnd.h:137 sets (OpndKind)0, Opnd.h:151 copies oldOpnd.m_kind) and in per-type New methods; repo-wide grep found no post-construction mutation of Opnd::m_kind to OpndKindFloatConst outside FloatConstOpnd::New (Opnd.cpp:1730)",
+          "kind": "source",
+          "line": 137,
+          "path": "sources/ChakraCore-codeql-2024/lib/Backend/Opnd.h"
+        }
+      ]
+    },
+    {
+      "id": "chakracore-0025-route-0002",
+      "allocated_type": "ArrayRegOpnd",
+      "source_path": "lib/Backend/Opnd.cpp",
+      "source_line": 1403,
+      "path_evidence": "results/chakracore/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "The cast at line 315 executes only when this->m_kind == OpndKindFloatConst (Opnd.cpp:306). ArrayRegOpnd is a RegOpnd; RegOpnd construction sets m_kind = OpndKindReg (Opnd.cpp:1100) and Opnd::m_kind is immutable after construction (only FloatConstOpnd::New writes OpndKindFloatConst, Opnd.cpp:1730). Hence an ArrayRegOpnd can never dispatch to the FloatConstOpnd case; the kind invariant blocks this route.",
+      "evidence": [
+        {
+          "claim": "Opnd::IsEqual dispatches on this->m_kind at line 306; the FloatConstOpnd cast at line 315 is only reachable when m_kind == OpndKindFloatConst",
+          "kind": "source",
+          "line": 306,
+          "path": "sources/ChakraCore-codeql-2024/lib/Backend/Opnd.cpp"
+        },
+        {
+          "claim": "ArrayRegOpnd derives from RegOpnd whose constructor sets m_kind = OpndKindReg (Opnd.cpp:1100); ArrayRegOpnd::FreeInternalSub asserts m_kind == OpndKindReg, confirming every ArrayRegOpnd carries OpndKindReg, never OpndKindFloatConst",
+          "kind": "source",
+          "line": 1100,
+          "path": "sources/ChakraCore-codeql-2024/lib/Backend/Opnd.cpp"
+        },
+        {
+          "claim": "Opnd::m_kind is only assigned in constructors (Opnd.h:137/151) and per-type New methods; the only assignment of OpndKindFloatConst is FloatConstOpnd::New (Opnd.cpp:1730), so an ArrayRegOpnd can never take kind OpndKindFloatConst",
+          "kind": "source",
+          "line": 1730,
+          "path": "sources/ChakraCore-codeql-2024/lib/Backend/Opnd.cpp"
+        }
+      ]
+    },
+    {
+      "id": "chakracore-0025-route-0003",
+      "allocated_type": "IntConstOpnd",
+      "source_path": "lib/Backend/Opnd.cpp",
+      "source_line": 1437,
+      "path_evidence": "results/chakracore/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "The cast at line 315 executes only when this->m_kind == OpndKindFloatConst (Opnd.cpp:306). IntConstOpnd::New sets m_kind = OpndKindIntConst (Opnd.cpp:1440) immediately after the incompatible allocation at line 1437, and m_kind is never reassigned post-construction (the sole OpndKindFloatConst write is FloatConstOpnd::New, Opnd.cpp:1730). An IntConstOpnd would dispatch to case OpndKindIntConst (line 308-309), never to line 315; the kind invariant blocks this route.",
+      "evidence": [
+        {
+          "claim": "Opnd::IsEqual dispatches on this->m_kind at line 306; the FloatConstOpnd cast at line 315 is only reachable when m_kind == OpndKindFloatConst",
+          "kind": "source",
+          "line": 306,
+          "path": "sources/ChakraCore-codeql-2024/lib/Backend/Opnd.cpp"
+        },
+        {
+          "claim": "IntConstOpnd::New sets m_kind = OpndKindIntConst on the newly allocated IntConstOpnd (the incompatible allocation at Opnd.cpp:1437), and IntConstOpnd methods assert m_kind == OpndKindIntConst, so its kind is never OpndKindFloatConst",
+          "kind": "source",
+          "line": 1440,
+          "path": "sources/ChakraCore-codeql-2024/lib/Backend/Opnd.cpp"
+        },
+        {
+          "claim": "The only assignment of OpndKindFloatConst in the entire repo is FloatConstOpnd::New (Opnd.cpp:1730); Opnd::m_kind is not mutated after construction (assignments only at Opnd.h:137/151 and per-type New methods)",
+          "kind": "source",
+          "line": 1730,
+          "path": "sources/ChakraCore-codeql-2024/lib/Backend/Opnd.cpp"
+        }
+      ]
+    },
+    {
+      "id": "chakracore-0025-route-0004",
+      "allocated_type": "DiagHelperCallOpnd",
+      "source_path": "lib/Backend/Opnd.cpp",
+      "source_line": 2030,
+      "path_evidence": "results/chakracore/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "The cast at line 315 executes only when this->m_kind == OpndKindFloatConst (Opnd.cpp:306). DiagHelperCallOpnd::New invokes HelperCallOpnd::Init, which sets m_kind = OpndKindHelperCall (Opnd.cpp:1981) immediately after the incompatible allocation at line 2030; m_kind is never mutated afterward (sole OpndKindFloatConst write is FloatConstOpnd::New, Opnd.cpp:1730). A DiagHelperCallOpnd dispatches to case OpndKindHelperCall (lines 319-324), never to line 315; the kind invariant blocks this route.",
+      "evidence": [
+        {
+          "claim": "Opnd::IsEqual dispatches on this->m_kind at line 306; the FloatConstOpnd cast at line 315 is only reachable when m_kind == OpndKindFloatConst",
+          "kind": "source",
+          "line": 306,
+          "path": "sources/ChakraCore-codeql-2024/lib/Backend/Opnd.cpp"
+        },
+        {
+          "claim": "DiagHelperCallOpnd::New calls HelperCallOpnd::Init which sets this->m_kind = OpndKindHelperCall (Opnd.cpp:1981) right after the incompatible allocation at line 2030, and DiagHelperCallOpnd methods assert m_kind == OpndKindHelperCall, so its kind is never OpndKindFloatConst",
+          "kind": "source",
+          "line": 1981,
+          "path": "sources/ChakraCore-codeql-2024/lib/Backend/Opnd.cpp"
+        },
+        {
+          "claim": "The only assignment of OpndKindFloatConst in the repo is FloatConstOpnd::New (Opnd.cpp:1730); Opnd::m_kind is never reassigned after construction (assignments only at Opnd.h:137/151 and per-type New/Init methods)",
+          "kind": "source",
+          "line": 1730,
+          "path": "sources/ChakraCore-codeql-2024/lib/Backend/Opnd.cpp"
+        }
+      ]
+    },
+    {
+      "id": "chakracore-0025-route-0005",
+      "allocated_type": "ListOpnd",
+      "source_path": "lib/Backend/Opnd.cpp",
+      "source_line": 2344,
+      "path_evidence": "results/chakracore/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "The cast at line 315 executes only when this->m_kind == OpndKindFloatConst (Opnd.cpp:306). ListOpnd's constructor sets m_kind = OpndKindList (Opnd.cpp:2363) immediately after the incompatible allocation at line 2344, and m_kind is never mutated post-construction (sole OpndKindFloatConst write is FloatConstOpnd::New, Opnd.cpp:1730). A ListOpnd dispatches to case OpndKindList, never to line 315; the kind invariant blocks this route.",
+      "evidence": [
+        {
+          "claim": "Opnd::IsEqual dispatches on this->m_kind at line 306; the FloatConstOpnd cast at line 315 is only reachable when m_kind == OpndKindFloatConst",
+          "kind": "source",
+          "line": 306,
+          "path": "sources/ChakraCore-codeql-2024/lib/Backend/Opnd.cpp"
+        },
+        {
+          "claim": "ListOpnd::ListOpnd sets m_kind = OpndKindList in its constructor body (after the incompatible allocation at Opnd.cpp:2344), and ListOpnd methods assert m_kind == OpndKindList, so its kind is never OpndKindFloatConst",
+          "kind": "source",
+          "line": 2363,
+          "path": "sources/ChakraCore-codeql-2024/lib/Backend/Opnd.cpp"
+        },
+        {
+          "claim": "The only assignment of OpndKindFloatConst in the repo is FloatConstOpnd::New (Opnd.cpp:1730); Opnd::m_kind is never reassigned after construction (assignments only at Opnd.h:137/151 and per-type New/constructor methods)",
+          "kind": "source",
+          "line": 1730,
+          "path": "sources/ChakraCore-codeql-2024/lib/Backend/Opnd.cpp"
+        }
+      ]
+    }
+  ],
+  "finished": true,
+  "candidate_label": "blocked",
+  "summary": "Sink Opnd::IsEqual (Opnd.cpp:315) casts this to FloatConstOpnd under switch(this->m_kind) case OpndKindFloatConst. For all 5 incompatible allocation types (PropertySymOpnd, ArrayRegOpnd, IntConstOpnd, DiagHelperCallOpnd, ListOpnd), m_kind is fixed at construction to a different OpndKind (OpndKindSym, OpndKindReg, OpndKindIntConst, OpndKindHelperCall, OpndKindList respectively) and is never reassigned after construction anywhere in the repo; the sole OpndKindFloatConst write is FloatConstOpnd::New (Opnd.cpp:1730). No incompatible object can therefore reach the cast at line 315. All 5 routes blocked; no feasible or runtime-confirmed route; candidate is a false positive of the mixed-source analysis."
+}

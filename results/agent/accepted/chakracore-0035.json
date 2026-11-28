@@ -1,0 +1,135 @@
+{
+  "version": 1,
+  "candidate_id": "chakracore-0035",
+  "sink": {
+    "path": "lib/Backend/Opnd.cpp",
+    "line": 344,
+    "target_type": "MemRefOpnd"
+  },
+  "routes": [
+    {
+      "id": "chakracore-0035-route-0001",
+      "allocated_type": "PropertySymOpnd",
+      "source_path": "lib/Backend/Opnd.cpp",
+      "source_line": 855,
+      "path_evidence": "results/chakracore/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Blocked: the sink cast is guarded by switch(this->m_kind) case OpndKindMemRef; PropertySymOpnd::New sets m_kind = OpndKindSym (Opnd.cpp:868), and the only assignments of OpndKindMemRef in the repo are inside MemRefOpnd::New (Opnd.cpp:2868, 2884). A PropertySymOpnd can therefore never reach the MemRefOpnd cast.",
+      "evidence": [
+        {
+          "claim": "The sink cast executes only under case OpndKindMemRef of a switch on this->m_kind",
+          "kind": "source",
+          "line": 302,
+          "path": "sources/ChakraCore-codeql-2024/lib/Backend/Opnd.cpp"
+        },
+        {
+          "claim": "PropertySymOpnd::New sets newOpnd->m_kind = OpndKindSym, so a PropertySymOpnd can never enter the OpndKindMemRef case",
+          "kind": "source",
+          "line": 868,
+          "path": "sources/ChakraCore-codeql-2024/lib/Backend/Opnd.cpp"
+        },
+        {
+          "claim": "Only MemRefOpnd::New assigns m_kind = OpndKindMemRef (lines 2868 and 2884 are the sole occurrences in the repo)",
+          "kind": "source",
+          "line": 2868,
+          "path": "sources/ChakraCore-codeql-2024/lib/Backend/Opnd.cpp"
+        }
+      ]
+    },
+    {
+      "id": "chakracore-0035-route-0002",
+      "allocated_type": "ArrayRegOpnd",
+      "source_path": "lib/Backend/Opnd.cpp",
+      "source_line": 1403,
+      "path_evidence": "results/chakracore/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Blocked: ArrayRegOpnd is initialized through RegOpnd::Initialize which sets m_kind = OpndKindReg (Opnd.cpp:1100). The OpndKindReg case casts to RegOpnd (a documented deliberate fallback, Opnd.cpp:330-332), so an ArrayRegOpnd never reaches the OpndKindMemRef case casting to MemRefOpnd.",
+      "evidence": [
+        {
+          "claim": "case OpndKindReg casts to RegOpnd, not MemRefOpnd, and a comment documents that ArrayRegOpnd deliberately falls back to RegOpnd::IsEqualInternal",
+          "kind": "source",
+          "line": 330,
+          "path": "sources/ChakraCore-codeql-2024/lib/Backend/Opnd.cpp"
+        },
+        {
+          "claim": "RegOpnd::Initialize, invoked by ArrayRegOpnd via the RegOpnd constructor, sets m_kind = OpndKindReg",
+          "kind": "source",
+          "line": 1100,
+          "path": "sources/ChakraCore-codeql-2024/lib/Backend/Opnd.cpp"
+        }
+      ]
+    },
+    {
+      "id": "chakracore-0035-route-0003",
+      "allocated_type": "IntConstOpnd",
+      "source_path": "lib/Backend/Opnd.cpp",
+      "source_line": 1437,
+      "path_evidence": "results/chakracore/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Blocked: IntConstOpnd::New sets m_kind = OpndKindIntConst (Opnd.cpp:1440); the dispatch sends it to case OpndKindIntConst (Opnd.cpp:308), never to case OpndKindMemRef at the sink.",
+      "evidence": [
+        {
+          "claim": "IntConstOpnd::New sets intConstOpnd->m_kind = OpndKindIntConst immediately after allocation",
+          "kind": "source",
+          "line": 1440,
+          "path": "sources/ChakraCore-codeql-2024/lib/Backend/Opnd.cpp"
+        },
+        {
+          "claim": "case OpndKindIntConst of the IsEqual switch casts to IntConstOpnd, a distinct case from OpndKindMemRef",
+          "kind": "source",
+          "line": 308,
+          "path": "sources/ChakraCore-codeql-2024/lib/Backend/Opnd.cpp"
+        }
+      ]
+    },
+    {
+      "id": "chakracore-0035-route-0004",
+      "allocated_type": "DiagHelperCallOpnd",
+      "source_path": "lib/Backend/Opnd.cpp",
+      "source_line": 2030,
+      "path_evidence": "results/chakracore/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Blocked: DiagHelperCallOpnd is initialized through HelperCallOpnd::Init setting m_kind = OpndKindHelperCall (Opnd.cpp:1981); the switch's OpndKindHelperCall case (Opnd.cpp:321-325) casts to HelperCallOpnd/DiagHelperCallOpnd, so this allocation cannot reach case OpndKindMemRef.",
+      "evidence": [
+        {
+          "claim": "HelperCallOpnd::Init, shared by DiagHelperCallOpnd, sets this->m_kind = OpndKindHelperCall",
+          "kind": "source",
+          "line": 1981,
+          "path": "sources/ChakraCore-codeql-2024/lib/Backend/Opnd.cpp"
+        },
+        {
+          "claim": "case OpndKindHelperCall casts to HelperCallOpnd or DiagHelperCallOpnd (via IsDiagHelperCallOpnd), never to MemRefOpnd",
+          "kind": "source",
+          "line": 321,
+          "path": "sources/ChakraCore-codeql-2024/lib/Backend/Opnd.cpp"
+        }
+      ]
+    },
+    {
+      "id": "chakracore-0035-route-0005",
+      "allocated_type": "ListOpnd",
+      "source_path": "lib/Backend/Opnd.cpp",
+      "source_line": 2344,
+      "path_evidence": "results/chakracore/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Blocked: ListOpnd's constructor sets m_kind = OpndKindList (Opnd.cpp:2363); dispatch sends it to case OpndKindList (Opnd.cpp:340-341), never to the MemRefOpnd cast.",
+      "evidence": [
+        {
+          "claim": "ListOpnd constructor sets m_kind = OpndKindList",
+          "kind": "source",
+          "line": 2363,
+          "path": "sources/ChakraCore-codeql-2024/lib/Backend/Opnd.cpp"
+        },
+        {
+          "claim": "case OpndKindList of the IsEqual switch casts to ListOpnd, separate from the OpndKindMemRef case",
+          "kind": "source",
+          "line": 340,
+          "path": "sources/ChakraCore-codeql-2024/lib/Backend/Opnd.cpp"
+        }
+      ]
+    }
+  ],
+  "finished": true,
+  "candidate_label": "blocked",
+  "summary": "All 5 incompatible routes blocked. The sink (lib/Backend/Opnd.cpp:344, static_cast<MemRefOpnd*> in Opnd::IsEqual) executes only under case OpndKindMemRef of a switch on this->m_kind (Opnd.cpp:302). The only assignments of m_kind = OpndKindMemRef in the repo are inside MemRefOpnd::New (Opnd.cpp:2868, 2884). Each incompatible allocation sets a different kind tag in its constructor: PropertySymOpnd->OpndKindSym (868), ArrayRegOpnd->OpndKindReg via RegOpnd::Initialize (1100, documented RegOpnd fallback at 330-332), IntConstOpnd->OpndKindIntConst (1440), DiagHelperCallOpnd->OpndKindHelperCall (1981, own case at 321-325), ListOpnd->OpndKindList (2363). The CodeQL paths are abstract dataflow artifacts ignoring the kind-tag guard. No dynamic confirmation needed; blockage is a source-level invariant."
+}

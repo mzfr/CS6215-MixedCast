@@ -1,0 +1,130 @@
+{
+  "version": 1,
+  "candidate_id": "chakracore-0042",
+  "sink": {
+    "path": "lib/Backend/Opnd.cpp",
+    "line": 381,
+    "target_type": "HelperCallOpnd"
+  },
+  "routes": [
+    {
+      "id": "chakracore-0042-route-0001",
+      "allocated_type": "PropertySymOpnd",
+      "source_path": "lib/Backend/Opnd.cpp",
+      "source_line": 855,
+      "path_evidence": "results/chakracore/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "The switch on this->m_kind at line 364 guards the cast at line 381 behind case OpndKindHelperCall. PropertySymOpnd::New assigns m_kind = OpndKindSym at line 868 immediately after the allocation at 855, and a codebase-wide search shows m_kind of an Opnd is only ever assigned in constructors/New/Initialize functions, never to OpndKindHelperCall on a non-HelperCallOpnd. The incompatible allocation and the cast cannot occur together.",
+      "evidence": [
+        {
+          "claim": "The HelperCallOpnd cast at line 381 executes only inside case OpndKindHelperCall of a switch on this->m_kind in Opnd::Copy.",
+          "kind": "source",
+          "line": 364,
+          "path": "sources/ChakraCore-codeql-2024/lib/Backend/Opnd.cpp"
+        },
+        {
+          "claim": "PropertySymOpnd::New sets m_kind = OpndKindSym on the object allocated at line 855, so it dispatches to the OpndKindSym case and cannot reach the OpndKindHelperCall case.",
+          "kind": "source",
+          "line": 868,
+          "path": "sources/ChakraCore-codeql-2024/lib/Backend/Opnd.cpp"
+        },
+        {
+          "claim": "Opnd::m_kind is only assigned in constructors/New/Initialize functions (Opnd.h lines 137 and 151, Opnd.cpp New functions, RegOpnd::Initialize); no code reassigns m_kind of a PropertySymOpnd to OpndKindHelperCall after construction.",
+          "kind": "source",
+          "line": 137,
+          "path": "sources/ChakraCore-codeql-2024/lib/Backend/Opnd.h"
+        }
+      ]
+    },
+    {
+      "id": "chakracore-0042-route-0002",
+      "allocated_type": "ArrayRegOpnd",
+      "source_path": "lib/Backend/Opnd.cpp",
+      "source_line": 1341,
+      "path_evidence": "results/chakracore/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "The switch on m_kind at line 364 only reaches the HelperCallOpnd cast at line 381 in case OpndKindHelperCall. The ArrayRegOpnd allocated at line 1341 goes through the ArrayRegOpnd constructor, which initializes the RegOpnd base, and RegOpnd::Initialize sets m_kind = OpndKindReg (line 1100). It dispatches to case OpndKindReg and can never reach the sink cast.",
+      "evidence": [
+        {
+          "claim": "The HelperCallOpnd cast at line 381 executes only inside case OpndKindHelperCall of a switch on this->m_kind in Opnd::Copy.",
+          "kind": "source",
+          "line": 364,
+          "path": "sources/ChakraCore-codeql-2024/lib/Backend/Opnd.cpp"
+        },
+        {
+          "claim": "ArrayRegOpnd's constructor initializes its RegOpnd base, whose Initialize function sets m_kind = OpndKindReg, so every ArrayRegOpnd carries OpndKindReg.",
+          "kind": "source",
+          "line": 1100,
+          "path": "sources/ChakraCore-codeql-2024/lib/Backend/Opnd.cpp"
+        },
+        {
+          "claim": "ArrayRegOpnd derives from RegOpnd (constructor at line 1262 delegates to RegOpnd(arraySym, RegNOREG, TyVar)) and no code assigns OpndKindHelperCall to an ArrayRegOpnd's m_kind.",
+          "kind": "source",
+          "line": 1262,
+          "path": "sources/ChakraCore-codeql-2024/lib/Backend/Opnd.cpp"
+        }
+      ]
+    },
+    {
+      "id": "chakracore-0042-route-0003",
+      "allocated_type": "ArrayRegOpnd",
+      "source_path": "lib/Backend/Opnd.cpp",
+      "source_line": 1403,
+      "path_evidence": "results/chakracore/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Same dispatch guard as the other ArrayRegOpnd route: the clone allocated at line 1403 is an ArrayRegOpnd whose RegOpnd base sets m_kind = OpndKindReg, so the switch at line 364 sends it to case OpndKindReg, never to case OpndKindHelperCall containing the cast at line 381.",
+      "evidence": [
+        {
+          "claim": "The HelperCallOpnd cast at line 381 executes only inside case OpndKindHelperCall of a switch on this->m_kind in Opnd::Copy.",
+          "kind": "source",
+          "line": 364,
+          "path": "sources/ChakraCore-codeql-2024/lib/Backend/Opnd.cpp"
+        },
+        {
+          "claim": "The ArrayRegOpnd allocated at line 1403 is constructed from an existing RegOpnd via the second ArrayRegOpnd constructor (line 1282), which delegates to the RegOpnd copy constructor and inherits m_kind = OpndKindReg set by RegOpnd::Initialize at line 1100.",
+          "kind": "source",
+          "line": 1282,
+          "path": "sources/ChakraCore-codeql-2024/lib/Backend/Opnd.cpp"
+        },
+        {
+          "claim": "RegOpnd::Initialize sets m_kind = OpndKindReg and this is the only place a RegOpnd's m_kind is set; no code ever assigns OpndKindHelperCall to a RegOpnd/ArrayRegOpnd after construction.",
+          "kind": "source",
+          "line": 1100,
+          "path": "sources/ChakraCore-codeql-2024/lib/Backend/Opnd.cpp"
+        }
+      ]
+    },
+    {
+      "id": "chakracore-0042-route-0004",
+      "allocated_type": "IntConstOpnd",
+      "source_path": "lib/Backend/Opnd.cpp",
+      "source_line": 1437,
+      "path_evidence": "results/chakracore/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "The switch on m_kind at line 364 only reaches the cast at line 381 in case OpndKindHelperCall. IntConstOpnd::New assigns m_kind = OpndKindIntConst at line 1440 right after the allocation at line 1437, and a codebase-wide search shows no post-construction reassignment of m_kind. The incompatible allocation and the cast cannot occur together.",
+      "evidence": [
+        {
+          "claim": "The HelperCallOpnd cast at line 381 executes only inside case OpndKindHelperCall of a switch on this->m_kind in Opnd::Copy.",
+          "kind": "source",
+          "line": 364,
+          "path": "sources/ChakraCore-codeql-2024/lib/Backend/Opnd.cpp"
+        },
+        {
+          "claim": "IntConstOpnd::New sets m_kind = OpndKindIntConst at line 1440 on the object allocated at line 1437, so it dispatches to case OpndKindIntConst and cannot reach the OpndKindHelperCall case.",
+          "kind": "source",
+          "line": 1440,
+          "path": "sources/ChakraCore-codeql-2024/lib/Backend/Opnd.cpp"
+        },
+        {
+          "claim": "Opnd::m_kind is only assigned in constructors/New/Initialize code (Opnd.h line 137 base constructor, line 151 copy constructor, and Opnd.cpp New functions); no code reassigns an IntConstOpnd's m_kind after construction.",
+          "kind": "source",
+          "line": 137,
+          "path": "sources/ChakraCore-codeql-2024/lib/Backend/Opnd.h"
+        }
+      ]
+    }
+  ],
+  "finished": true,
+  "candidate_label": "blocked",
+  "summary": "Sink is the static_cast<HelperCallOpnd*>(this) at lib/Backend/Opnd.cpp:381 inside case OpndKindHelperCall of the switch on this->m_kind in Opnd::Copy (line 364). All four incompatible allocations (PropertySymOpnd:855, ArrayRegOpnd:1341, ArrayRegOpnd:1403, IntConstOpnd:1437) set m_kind at construction (OpndKindSym at line 868, OpndKindReg via RegOpnd::Initialize at line 1100, OpndKindReg via the RegOpnd-base constructor, OpndKindIntConst at line 1440), and a codebase-wide search shows m_kind of an IR::Opnd is only assigned in constructors/New/Initialize functions and never reassigned to OpndKindHelperCall. Each incompatible allocation therefore dispatches to a different switch case and can never reach the sink cast. All four routes blocked; no runtime confirmation needed."
+}

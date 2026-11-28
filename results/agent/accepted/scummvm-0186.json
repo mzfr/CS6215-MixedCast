@@ -1,0 +1,998 @@
+{
+  "version": 1,
+  "candidate_id": "scummvm-0186",
+  "sink": {
+    "path": "engines/nancy/ui/cellphonepopup.cpp",
+    "line": 1010,
+    "target_type": "CellPhoneData"
+  },
+  "routes": [
+    {
+      "id": "scummvm-0186-route-0001",
+      "allocated_type": "BuildPuzzleData",
+      "source_path": "engines/nancy/puzzledata.cpp",
+      "source_line": 767,
+      "path_evidence": "results/scummvm/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Blocked by map-key invariant: Scene::_puzzleData (scene.h:446) is the only store of PuzzleData objects, and its only insertion is Scene::getPuzzleData(tag) at scene.cpp:1828-1835, which stores makePuzzleData(tag) under the key tag. makePuzzleData (puzzledata.cpp:764-822) returns an object of the unique type whose static getTag() equals the switch case's tag; all 25 tags are distinct MKTAG 4-char constants (puzzledata.h). Hence the value stored under key CellPhoneData::getTag() ('CELL') is always of type CellPhoneData; a BuildPuzzleData allocation can never be reached via getPuzzleData(CellPhoneData::getTag()) as required by the sink at cellphonepopup.cpp:1010. No other code path writes _puzzleData; deserialization also uses getPuzzleData(tag) (scene.cpp:1648).",
+      "evidence": [
+        {
+          "claim": "Scene::getPuzzleData(tag) is the only writer of _puzzleData and inserts the object returned by makePuzzleData(tag) under the map key tag, so the object stored under key CellPhoneData::getTag() is always created for that exact tag.",
+          "kind": "source",
+          "line": 1833,
+          "path": "agent/runs/final-corrected-497-glm/workspaces/scummvm-0186/scummvm-src/engines/nancy/state/scene.cpp"
+        },
+        {
+          "claim": "makePuzzleData dispatches on tag and case CellPhoneData::getTag() is the only case returning CellPhoneData; every incompatible type is returned only for its own distinct tag.",
+          "kind": "source",
+          "line": 805,
+          "path": "agent/runs/final-corrected-497-glm/workspaces/scummvm-0186/scummvm-src/engines/nancy/puzzledata.cpp"
+        },
+        {
+          "claim": "Every PuzzleData subclass defines a distinct static getTag() MKTAG constant (e.g. CellPhoneData returns MKTAG('C','E','L','L')), so map keys uniquely identify the stored concrete type.",
+          "kind": "source",
+          "line": 262,
+          "path": "agent/runs/final-corrected-497-glm/workspaces/scummvm-0186/scummvm-src/engines/nancy/puzzledata.h"
+        },
+        {
+          "claim": "_puzzleData is a private HashMap<uint32, PuzzleData*> member and grep over scene.cpp/scene.h shows no other setVal/insertion besides getPuzzleData at line 1833.",
+          "kind": "source",
+          "line": 446,
+          "path": "agent/runs/final-corrected-497-glm/workspaces/scummvm-0186/scummvm-src/engines/nancy/state/scene.h"
+        },
+        {
+          "claim": "The savegame deserialization path also routes through getPuzzleData(tag) rather than inserting foreign-typed objects, preserving the invariant at runtime.",
+          "kind": "source",
+          "line": 1648,
+          "path": "agent/runs/final-corrected-497-glm/workspaces/scummvm-0186/scummvm-src/engines/nancy/state/scene.cpp"
+        }
+      ]
+    },
+    {
+      "id": "scummvm-0186-route-0002",
+      "allocated_type": "MirrorLightData",
+      "source_path": "engines/nancy/puzzledata.cpp",
+      "source_line": 769,
+      "path_evidence": "results/scummvm/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Same map-key invariant as route-0001: the sole insertion _puzzleData.setVal(tag, makePuzzleData(tag)) at scene.cpp:1833 keys by tag; MirrorLightData is only produced for its own tag, never for CellPhoneData::getTag() used by the sink.",
+      "evidence": [
+        {
+          "claim": "Scene::getPuzzleData(tag) is the only writer of _puzzleData and inserts the object returned by makePuzzleData(tag) under the map key tag, so the object stored under key CellPhoneData::getTag() is always created for that exact tag.",
+          "kind": "source",
+          "line": 1833,
+          "path": "agent/runs/final-corrected-497-glm/workspaces/scummvm-0186/scummvm-src/engines/nancy/state/scene.cpp"
+        },
+        {
+          "claim": "makePuzzleData dispatches on tag and each incompatible type is returned only for its own distinct tag case.",
+          "kind": "source",
+          "line": 769,
+          "path": "agent/runs/final-corrected-497-glm/workspaces/scummvm-0186/scummvm-src/engines/nancy/puzzledata.cpp"
+        },
+        {
+          "claim": "Every PuzzleData subclass defines a distinct static getTag() MKTAG constant, so map keys uniquely identify the stored concrete type.",
+          "kind": "source",
+          "line": 262,
+          "path": "agent/runs/final-corrected-497-glm/workspaces/scummvm-0186/scummvm-src/engines/nancy/puzzledata.h"
+        },
+        {
+          "claim": "_puzzleData is a private HashMap<uint32, PuzzleData*> member with no other insertion besides getPuzzleData at scene.cpp:1833.",
+          "kind": "source",
+          "line": 446,
+          "path": "agent/runs/final-corrected-497-glm/workspaces/scummvm-0186/scummvm-src/engines/nancy/state/scene.h"
+        },
+        {
+          "claim": "Savegame deserialization also routes through getPuzzleData(tag), preserving the invariant at runtime.",
+          "kind": "source",
+          "line": 1648,
+          "path": "agent/runs/final-corrected-497-glm/workspaces/scummvm-0186/scummvm-src/engines/nancy/state/scene.cpp"
+        }
+      ]
+    },
+    {
+      "id": "scummvm-0186-route-0003",
+      "allocated_type": "DrivingData",
+      "source_path": "engines/nancy/puzzledata.cpp",
+      "source_line": 771,
+      "path_evidence": "results/scummvm/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Same map-key invariant as route-0001: the sole insertion _puzzleData.setVal(tag, makePuzzleData(tag)) at scene.cpp:1833 keys by tag; DrivingData is only produced for its own tag, never for CellPhoneData::getTag() used by the sink.",
+      "evidence": [
+        {
+          "claim": "Scene::getPuzzleData(tag) is the only writer of _puzzleData and inserts the object returned by makePuzzleData(tag) under the map key tag.",
+          "kind": "source",
+          "line": 1833,
+          "path": "agent/runs/final-corrected-497-glm/workspaces/scummvm-0186/scummvm-src/engines/nancy/state/scene.cpp"
+        },
+        {
+          "claim": "makePuzzleData dispatches on tag and each incompatible type is returned only for its own distinct tag case.",
+          "kind": "source",
+          "line": 771,
+          "path": "agent/runs/final-corrected-497-glm/workspaces/scummvm-0186/scummvm-src/engines/nancy/puzzledata.cpp"
+        },
+        {
+          "claim": "Every PuzzleData subclass defines a distinct static getTag() MKTAG constant, so map keys uniquely identify the stored concrete type.",
+          "kind": "source",
+          "line": 262,
+          "path": "agent/runs/final-corrected-497-glm/workspaces/scummvm-0186/scummvm-src/engines/nancy/puzzledata.h"
+        },
+        {
+          "claim": "_puzzleData is a private HashMap<uint32, PuzzleData*> member with no other insertion besides getPuzzleData at scene.cpp:1833.",
+          "kind": "source",
+          "line": 446,
+          "path": "agent/runs/final-corrected-497-glm/workspaces/scummvm-0186/scummvm-src/engines/nancy/state/scene.h"
+        },
+        {
+          "claim": "Savegame deserialization also routes through getPuzzleData(tag), preserving the invariant at runtime.",
+          "kind": "source",
+          "line": 1648,
+          "path": "agent/runs/final-corrected-497-glm/workspaces/scummvm-0186/scummvm-src/engines/nancy/state/scene.cpp"
+        }
+      ]
+    },
+    {
+      "id": "scummvm-0186-route-0004",
+      "allocated_type": "WordFindPuzzleData",
+      "source_path": "engines/nancy/puzzledata.cpp",
+      "source_line": 773,
+      "path_evidence": "results/scummvm/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Same map-key invariant as route-0001: the sole insertion _puzzleData.setVal(tag, makePuzzleData(tag)) at scene.cpp:1833 keys by tag; WordFindPuzzleData is only produced for its own tag, never for CellPhoneData::getTag() used by the sink.",
+      "evidence": [
+        {
+          "claim": "Scene::getPuzzleData(tag) is the only writer of _puzzleData and inserts the object returned by makePuzzleData(tag) under the map key tag.",
+          "kind": "source",
+          "line": 1833,
+          "path": "agent/runs/final-corrected-497-glm/workspaces/scummvm-0186/scummvm-src/engines/nancy/state/scene.cpp"
+        },
+        {
+          "claim": "makePuzzleData dispatches on tag and each incompatible type is returned only for its own distinct tag case.",
+          "kind": "source",
+          "line": 773,
+          "path": "agent/runs/final-corrected-497-glm/workspaces/scummvm-0186/scummvm-src/engines/nancy/puzzledata.cpp"
+        },
+        {
+          "claim": "Every PuzzleData subclass defines a distinct static getTag() MKTAG constant, so map keys uniquely identify the stored concrete type.",
+          "kind": "source",
+          "line": 262,
+          "path": "agent/runs/final-corrected-497-glm/workspaces/scummvm-0186/scummvm-src/engines/nancy/puzzledata.h"
+        },
+        {
+          "claim": "_puzzleData is a private HashMap<uint32, PuzzleData*> member with no other insertion besides getPuzzleData at scene.cpp:1833.",
+          "kind": "source",
+          "line": 446,
+          "path": "agent/runs/final-corrected-497-glm/workspaces/scummvm-0186/scummvm-src/engines/nancy/state/scene.h"
+        },
+        {
+          "claim": "Savegame deserialization also routes through getPuzzleData(tag), preserving the invariant at runtime.",
+          "kind": "source",
+          "line": 1648,
+          "path": "agent/runs/final-corrected-497-glm/workspaces/scummvm-0186/scummvm-src/engines/nancy/state/scene.cpp"
+        }
+      ]
+    },
+    {
+      "id": "scummvm-0186-route-0005",
+      "allocated_type": "HangmanData",
+      "source_path": "engines/nancy/puzzledata.cpp",
+      "source_line": 775,
+      "path_evidence": "results/scummvm/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Same map-key invariant as route-0001: the sole insertion _puzzleData.setVal(tag, makePuzzleData(tag)) at scene.cpp:1833 keys by tag; HangmanData is only produced for its own tag, never for CellPhoneData::getTag() used by the sink.",
+      "evidence": [
+        {
+          "claim": "Scene::getPuzzleData(tag) is the only writer of _puzzleData and inserts the object returned by makePuzzleData(tag) under the map key tag.",
+          "kind": "source",
+          "line": 1833,
+          "path": "agent/runs/final-corrected-497-glm/workspaces/scummvm-0186/scummvm-src/engines/nancy/state/scene.cpp"
+        },
+        {
+          "claim": "makePuzzleData dispatches on tag and each incompatible type is returned only for its own distinct tag case.",
+          "kind": "source",
+          "line": 775,
+          "path": "agent/runs/final-corrected-497-glm/workspaces/scummvm-0186/scummvm-src/engines/nancy/puzzledata.cpp"
+        },
+        {
+          "claim": "Every PuzzleData subclass defines a distinct static getTag() MKTAG constant, so map keys uniquely identify the stored concrete type.",
+          "kind": "source",
+          "line": 262,
+          "path": "agent/runs/final-corrected-497-glm/workspaces/scummvm-0186/scummvm-src/engines/nancy/puzzledata.h"
+        },
+        {
+          "claim": "_puzzleData is a private HashMap<uint32, PuzzleData*> member with no other insertion besides getPuzzleData at scene.cpp:1833.",
+          "kind": "source",
+          "line": 446,
+          "path": "agent/runs/final-corrected-497-glm/workspaces/scummvm-0186/scummvm-src/engines/nancy/state/scene.h"
+        },
+        {
+          "claim": "Savegame deserialization also routes through getPuzzleData(tag), preserving the invariant at runtime.",
+          "kind": "source",
+          "line": 1648,
+          "path": "agent/runs/final-corrected-497-glm/workspaces/scummvm-0186/scummvm-src/engines/nancy/state/scene.cpp"
+        }
+      ]
+    },
+    {
+      "id": "scummvm-0186-route-0006",
+      "allocated_type": "DecoderData",
+      "source_path": "engines/nancy/puzzledata.cpp",
+      "source_line": 777,
+      "path_evidence": "results/scummvm/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Same map-key invariant as route-0001: the sole insertion _puzzleData.setVal(tag, makePuzzleData(tag)) at scene.cpp:1833 keys by tag; DecoderData is only produced for its own tag, never for CellPhoneData::getTag() used by the sink.",
+      "evidence": [
+        {
+          "claim": "Scene::getPuzzleData(tag) is the only writer of _puzzleData and inserts the object returned by makePuzzleData(tag) under the map key tag.",
+          "kind": "source",
+          "line": 1833,
+          "path": "agent/runs/final-corrected-497-glm/workspaces/scummvm-0186/scummvm-src/engines/nancy/state/scene.cpp"
+        },
+        {
+          "claim": "makePuzzleData dispatches on tag and each incompatible type is returned only for its own distinct tag case.",
+          "kind": "source",
+          "line": 777,
+          "path": "agent/runs/final-corrected-497-glm/workspaces/scummvm-0186/scummvm-src/engines/nancy/puzzledata.cpp"
+        },
+        {
+          "claim": "Every PuzzleData subclass defines a distinct static getTag() MKTAG constant, so map keys uniquely identify the stored concrete type.",
+          "kind": "source",
+          "line": 262,
+          "path": "agent/runs/final-corrected-497-glm/workspaces/scummvm-0186/scummvm-src/engines/nancy/puzzledata.h"
+        },
+        {
+          "claim": "_puzzleData is a private HashMap<uint32, PuzzleData*> member with no other insertion besides getPuzzleData at scene.cpp:1833.",
+          "kind": "source",
+          "line": 446,
+          "path": "agent/runs/final-corrected-497-glm/workspaces/scummvm-0186/scummvm-src/engines/nancy/state/scene.h"
+        },
+        {
+          "claim": "Savegame deserialization also routes through getPuzzleData(tag), preserving the invariant at runtime.",
+          "kind": "source",
+          "line": 1648,
+          "path": "agent/runs/final-corrected-497-glm/workspaces/scummvm-0186/scummvm-src/engines/nancy/state/scene.cpp"
+        }
+      ]
+    },
+    {
+      "id": "scummvm-0186-route-0007",
+      "allocated_type": "SliderPuzzleData",
+      "source_path": "engines/nancy/puzzledata.cpp",
+      "source_line": 779,
+      "path_evidence": "results/scummvm/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Same map-key invariant as route-0001: the sole insertion _puzzleData.setVal(tag, makePuzzleData(tag)) at scene.cpp:1833 keys by tag; SliderPuzzleData is only produced for its own tag, never for CellPhoneData::getTag() used by the sink.",
+      "evidence": [
+        {
+          "claim": "Scene::getPuzzleData(tag) is the only writer of _puzzleData and inserts the object returned by makePuzzleData(tag) under the map key tag.",
+          "kind": "source",
+          "line": 1833,
+          "path": "agent/runs/final-corrected-497-glm/workspaces/scummvm-0186/scummvm-src/engines/nancy/state/scene.cpp"
+        },
+        {
+          "claim": "makePuzzleData dispatches on tag and each incompatible type is returned only for its own distinct tag case.",
+          "kind": "source",
+          "line": 779,
+          "path": "agent/runs/final-corrected-497-glm/workspaces/scummvm-0186/scummvm-src/engines/nancy/puzzledata.cpp"
+        },
+        {
+          "claim": "Every PuzzleData subclass defines a distinct static getTag() MKTAG constant, so map keys uniquely identify the stored concrete type.",
+          "kind": "source",
+          "line": 262,
+          "path": "agent/runs/final-corrected-497-glm/workspaces/scummvm-0186/scummvm-src/engines/nancy/puzzledata.h"
+        },
+        {
+          "claim": "_puzzleData is a private HashMap<uint32, PuzzleData*> member with no other insertion besides getPuzzleData at scene.cpp:1833.",
+          "kind": "source",
+          "line": 446,
+          "path": "agent/runs/final-corrected-497-glm/workspaces/scummvm-0186/scummvm-src/engines/nancy/state/scene.h"
+        },
+        {
+          "claim": "Savegame deserialization also routes through getPuzzleData(tag), preserving the invariant at runtime.",
+          "kind": "source",
+          "line": 1648,
+          "path": "agent/runs/final-corrected-497-glm/workspaces/scummvm-0186/scummvm-src/engines/nancy/state/scene.cpp"
+        }
+      ]
+    },
+    {
+      "id": "scummvm-0186-route-0008",
+      "allocated_type": "RippedLetterPuzzleData",
+      "source_path": "engines/nancy/puzzledata.cpp",
+      "source_line": 781,
+      "path_evidence": "results/scummvm/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Same map-key invariant as route-0001: the sole insertion _puzzleData.setVal(tag, makePuzzleData(tag)) at scene.cpp:1833 keys by tag; RippedLetterPuzzleData is only produced for its own tag, never for CellPhoneData::getTag() used by the sink.",
+      "evidence": [
+        {
+          "claim": "Scene::getPuzzleData(tag) is the only writer of _puzzleData and inserts the object returned by makePuzzleData(tag) under the map key tag.",
+          "kind": "source",
+          "line": 1833,
+          "path": "agent/runs/final-corrected-497-glm/workspaces/scummvm-0186/scummvm-src/engines/nancy/state/scene.cpp"
+        },
+        {
+          "claim": "makePuzzleData dispatches on tag and each incompatible type is returned only for its own distinct tag case.",
+          "kind": "source",
+          "line": 781,
+          "path": "agent/runs/final-corrected-497-glm/workspaces/scummvm-0186/scummvm-src/engines/nancy/puzzledata.cpp"
+        },
+        {
+          "claim": "Every PuzzleData subclass defines a distinct static getTag() MKTAG constant, so map keys uniquely identify the stored concrete type.",
+          "kind": "source",
+          "line": 262,
+          "path": "agent/runs/final-corrected-497-glm/workspaces/scummvm-0186/scummvm-src/engines/nancy/puzzledata.h"
+        },
+        {
+          "claim": "_puzzleData is a private HashMap<uint32, PuzzleData*> member with no other insertion besides getPuzzleData at scene.cpp:1833.",
+          "kind": "source",
+          "line": 446,
+          "path": "agent/runs/final-corrected-497-glm/workspaces/scummvm-0186/scummvm-src/engines/nancy/state/scene.h"
+        },
+        {
+          "claim": "Savegame deserialization also routes through getPuzzleData(tag), preserving the invariant at runtime.",
+          "kind": "source",
+          "line": 1648,
+          "path": "agent/runs/final-corrected-497-glm/workspaces/scummvm-0186/scummvm-src/engines/nancy/state/scene.cpp"
+        }
+      ]
+    },
+    {
+      "id": "scummvm-0186-route-0009",
+      "allocated_type": "TowerPuzzleData",
+      "source_path": "engines/nancy/puzzledata.cpp",
+      "source_line": 783,
+      "path_evidence": "results/scummvm/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Same map-key invariant as route-0001: the sole insertion _puzzleData.setVal(tag, makePuzzleData(tag)) at scene.cpp:1833 keys by tag; TowerPuzzleData is only produced for its own tag, never for CellPhoneData::getTag() used by the sink.",
+      "evidence": [
+        {
+          "claim": "Scene::getPuzzleData(tag) is the only writer of _puzzleData and inserts the object returned by makePuzzleData(tag) under the map key tag.",
+          "kind": "source",
+          "line": 1833,
+          "path": "agent/runs/final-corrected-497-glm/workspaces/scummvm-0186/scummvm-src/engines/nancy/state/scene.cpp"
+        },
+        {
+          "claim": "makePuzzleData dispatches on tag and each incompatible type is returned only for its own distinct tag case.",
+          "kind": "source",
+          "line": 783,
+          "path": "agent/runs/final-corrected-497-glm/workspaces/scummvm-0186/scummvm-src/engines/nancy/puzzledata.cpp"
+        },
+        {
+          "claim": "Every PuzzleData subclass defines a distinct static getTag() MKTAG constant, so map keys uniquely identify the stored concrete type.",
+          "kind": "source",
+          "line": 262,
+          "path": "agent/runs/final-corrected-497-glm/workspaces/scummvm-0186/scummvm-src/engines/nancy/puzzledata.h"
+        },
+        {
+          "claim": "_puzzleData is a private HashMap<uint32, PuzzleData*> member with no other insertion besides getPuzzleData at scene.cpp:1833.",
+          "kind": "source",
+          "line": 446,
+          "path": "agent/runs/final-corrected-497-glm/workspaces/scummvm-0186/scummvm-src/engines/nancy/state/scene.h"
+        },
+        {
+          "claim": "Savegame deserialization also routes through getPuzzleData(tag), preserving the invariant at runtime.",
+          "kind": "source",
+          "line": 1648,
+          "path": "agent/runs/final-corrected-497-glm/workspaces/scummvm-0186/scummvm-src/engines/nancy/state/scene.cpp"
+        }
+      ]
+    },
+    {
+      "id": "scummvm-0186-route-0010",
+      "allocated_type": "RiddlePuzzleData",
+      "source_path": "engines/nancy/puzzledata.cpp",
+      "source_line": 785,
+      "path_evidence": "results/scummvm/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Same map-key invariant as route-0001: the sole insertion _puzzleData.setVal(tag, makePuzzleData(tag)) at scene.cpp:1833 keys by tag; RiddlePuzzleData is only produced for its own tag, never for CellPhoneData::getTag() used by the sink.",
+      "evidence": [
+        {
+          "claim": "Scene::getPuzzleData(tag) is the only writer of _puzzleData and inserts the object returned by makePuzzleData(tag) under the map key tag.",
+          "kind": "source",
+          "line": 1833,
+          "path": "agent/runs/final-corrected-497-glm/workspaces/scummvm-0186/scummvm-src/engines/nancy/state/scene.cpp"
+        },
+        {
+          "claim": "makePuzzleData dispatches on tag and each incompatible type is returned only for its own distinct tag case.",
+          "kind": "source",
+          "line": 785,
+          "path": "agent/runs/final-corrected-497-glm/workspaces/scummvm-0186/scummvm-src/engines/nancy/puzzledata.cpp"
+        },
+        {
+          "claim": "Every PuzzleData subclass defines a distinct static getTag() MKTAG constant, so map keys uniquely identify the stored concrete type.",
+          "kind": "source",
+          "line": 262,
+          "path": "agent/runs/final-corrected-497-glm/workspaces/scummvm-0186/scummvm-src/engines/nancy/puzzledata.h"
+        },
+        {
+          "claim": "_puzzleData is a private HashMap<uint32, PuzzleData*> member with no other insertion besides getPuzzleData at scene.cpp:1833.",
+          "kind": "source",
+          "line": 446,
+          "path": "agent/runs/final-corrected-497-glm/workspaces/scummvm-0186/scummvm-src/engines/nancy/state/scene.h"
+        },
+        {
+          "claim": "Savegame deserialization also routes through getPuzzleData(tag), preserving the invariant at runtime.",
+          "kind": "source",
+          "line": 1648,
+          "path": "agent/runs/final-corrected-497-glm/workspaces/scummvm-0186/scummvm-src/engines/nancy/state/scene.cpp"
+        }
+      ]
+    },
+    {
+      "id": "scummvm-0186-route-0011",
+      "allocated_type": "SoundEqualizerPuzzleData",
+      "source_path": "engines/nancy/puzzledata.cpp",
+      "source_line": 787,
+      "path_evidence": "results/scummvm/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Same map-key invariant as route-0001: the sole insertion _puzzleData.setVal(tag, makePuzzleData(tag)) at scene.cpp:1833 keys by tag; SoundEqualizerPuzzleData is only produced for its own tag, never for CellPhoneData::getTag() used by the sink.",
+      "evidence": [
+        {
+          "claim": "Scene::getPuzzleData(tag) is the only writer of _puzzleData and inserts the object returned by makePuzzleData(tag) under the map key tag.",
+          "kind": "source",
+          "line": 1833,
+          "path": "agent/runs/final-corrected-497-glm/workspaces/scummvm-0186/scummvm-src/engines/nancy/state/scene.cpp"
+        },
+        {
+          "claim": "makePuzzleData dispatches on tag and each incompatible type is returned only for its own distinct tag case.",
+          "kind": "source",
+          "line": 787,
+          "path": "agent/runs/final-corrected-497-glm/workspaces/scummvm-0186/scummvm-src/engines/nancy/puzzledata.cpp"
+        },
+        {
+          "claim": "Every PuzzleData subclass defines a distinct static getTag() MKTAG constant, so map keys uniquely identify the stored concrete type.",
+          "kind": "source",
+          "line": 262,
+          "path": "agent/runs/final-corrected-497-glm/workspaces/scummvm-0186/scummvm-src/engines/nancy/puzzledata.h"
+        },
+        {
+          "claim": "_puzzleData is a private HashMap<uint32, PuzzleData*> member with no other insertion besides getPuzzleData at scene.cpp:1833.",
+          "kind": "source",
+          "line": 446,
+          "path": "agent/runs/final-corrected-497-glm/workspaces/scummvm-0186/scummvm-src/engines/nancy/state/scene.h"
+        },
+        {
+          "claim": "Savegame deserialization also routes through getPuzzleData(tag), preserving the invariant at runtime.",
+          "kind": "source",
+          "line": 1648,
+          "path": "agent/runs/final-corrected-497-glm/workspaces/scummvm-0186/scummvm-src/engines/nancy/state/scene.cpp"
+        }
+      ]
+    },
+    {
+      "id": "scummvm-0186-route-0012",
+      "allocated_type": "AssemblyPuzzleData",
+      "source_path": "engines/nancy/puzzledata.cpp",
+      "source_line": 789,
+      "path_evidence": "results/scummvm/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Same map-key invariant as route-0001: the sole insertion _puzzleData.setVal(tag, makePuzzleData(tag)) at scene.cpp:1833 keys by tag; AssemblyPuzzleData is only produced for its own tag, never for CellPhoneData::getTag() used by the sink.",
+      "evidence": [
+        {
+          "claim": "Scene::getPuzzleData(tag) is the only writer of _puzzleData and inserts the object returned by makePuzzleData(tag) under the map key tag.",
+          "kind": "source",
+          "line": 1833,
+          "path": "agent/runs/final-corrected-497-glm/workspaces/scummvm-0186/scummvm-src/engines/nancy/state/scene.cpp"
+        },
+        {
+          "claim": "makePuzzleData dispatches on tag and each incompatible type is returned only for its own distinct tag case.",
+          "kind": "source",
+          "line": 789,
+          "path": "agent/runs/final-corrected-497-glm/workspaces/scummvm-0186/scummvm-src/engines/nancy/puzzledata.cpp"
+        },
+        {
+          "claim": "Every PuzzleData subclass defines a distinct static getTag() MKTAG constant, so map keys uniquely identify the stored concrete type.",
+          "kind": "source",
+          "line": 262,
+          "path": "agent/runs/final-corrected-497-glm/workspaces/scummvm-0186/scummvm-src/engines/nancy/puzzledata.h"
+        },
+        {
+          "claim": "_puzzleData is a private HashMap<uint32, PuzzleData*> member with no other insertion besides getPuzzleData at scene.cpp:1833.",
+          "kind": "source",
+          "line": 446,
+          "path": "agent/runs/final-corrected-497-glm/workspaces/scummvm-0186/scummvm-src/engines/nancy/state/scene.h"
+        },
+        {
+          "claim": "Savegame deserialization also routes through getPuzzleData(tag), preserving the invariant at runtime.",
+          "kind": "source",
+          "line": 1648,
+          "path": "agent/runs/final-corrected-497-glm/workspaces/scummvm-0186/scummvm-src/engines/nancy/state/scene.cpp"
+        }
+      ]
+    },
+    {
+      "id": "scummvm-0186-route-0013",
+      "allocated_type": "QuizPuzzleData",
+      "source_path": "engines/nancy/puzzledata.cpp",
+      "source_line": 791,
+      "path_evidence": "results/scummvm/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Same map-key invariant as route-0001: the sole insertion _puzzleData.setVal(tag, makePuzzleData(tag)) at scene.cpp:1833 keys by tag; QuizPuzzleData is only produced for its own tag, never for CellPhoneData::getTag() used by the sink.",
+      "evidence": [
+        {
+          "claim": "Scene::getPuzzleData(tag) is the only writer of _puzzleData and inserts the object returned by makePuzzleData(tag) under the map key tag.",
+          "kind": "source",
+          "line": 1833,
+          "path": "agent/runs/final-corrected-497-glm/workspaces/scummvm-0186/scummvm-src/engines/nancy/state/scene.cpp"
+        },
+        {
+          "claim": "makePuzzleData dispatches on tag and each incompatible type is returned only for its own distinct tag case.",
+          "kind": "source",
+          "line": 791,
+          "path": "agent/runs/final-corrected-497-glm/workspaces/scummvm-0186/scummvm-src/engines/nancy/puzzledata.cpp"
+        },
+        {
+          "claim": "Every PuzzleData subclass defines a distinct static getTag() MKTAG constant, so map keys uniquely identify the stored concrete type.",
+          "kind": "source",
+          "line": 262,
+          "path": "agent/runs/final-corrected-497-glm/workspaces/scummvm-0186/scummvm-src/engines/nancy/puzzledata.h"
+        },
+        {
+          "claim": "_puzzleData is a private HashMap<uint32, PuzzleData*> member with no other insertion besides getPuzzleData at scene.cpp:1833.",
+          "kind": "source",
+          "line": 446,
+          "path": "agent/runs/final-corrected-497-glm/workspaces/scummvm-0186/scummvm-src/engines/nancy/state/scene.h"
+        },
+        {
+          "claim": "Savegame deserialization also routes through getPuzzleData(tag), preserving the invariant at runtime.",
+          "kind": "source",
+          "line": 1648,
+          "path": "agent/runs/final-corrected-497-glm/workspaces/scummvm-0186/scummvm-src/engines/nancy/state/scene.cpp"
+        }
+      ]
+    },
+    {
+      "id": "scummvm-0186-route-0014",
+      "allocated_type": "BeadPuzzleData",
+      "source_path": "engines/nancy/puzzledata.cpp",
+      "source_line": 793,
+      "path_evidence": "results/scummvm/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Same map-key invariant as route-0001: the sole insertion _puzzleData.setVal(tag, makePuzzleData(tag)) at scene.cpp:1833 keys by tag; BeadPuzzleData is only produced for its own tag, never for CellPhoneData::getTag() used by the sink.",
+      "evidence": [
+        {
+          "claim": "Scene::getPuzzleData(tag) is the only writer of _puzzleData and inserts the object returned by makePuzzleData(tag) under the map key tag.",
+          "kind": "source",
+          "line": 1833,
+          "path": "agent/runs/final-corrected-497-glm/workspaces/scummvm-0186/scummvm-src/engines/nancy/state/scene.cpp"
+        },
+        {
+          "claim": "makePuzzleData dispatches on tag and each incompatible type is returned only for its own distinct tag case.",
+          "kind": "source",
+          "line": 793,
+          "path": "agent/runs/final-corrected-497-glm/workspaces/scummvm-0186/scummvm-src/engines/nancy/puzzledata.cpp"
+        },
+        {
+          "claim": "Every PuzzleData subclass defines a distinct static getTag() MKTAG constant, so map keys uniquely identify the stored concrete type.",
+          "kind": "source",
+          "line": 262,
+          "path": "agent/runs/final-corrected-497-glm/workspaces/scummvm-0186/scummvm-src/engines/nancy/puzzledata.h"
+        },
+        {
+          "claim": "_puzzleData is a private HashMap<uint32, PuzzleData*> member with no other insertion besides getPuzzleData at scene.cpp:1833.",
+          "kind": "source",
+          "line": 446,
+          "path": "agent/runs/final-corrected-497-glm/workspaces/scummvm-0186/scummvm-src/engines/nancy/state/scene.h"
+        },
+        {
+          "claim": "Savegame deserialization also routes through getPuzzleData(tag), preserving the invariant at runtime.",
+          "kind": "source",
+          "line": 1648,
+          "path": "agent/runs/final-corrected-497-glm/workspaces/scummvm-0186/scummvm-src/engines/nancy/state/scene.cpp"
+        }
+      ]
+    },
+    {
+      "id": "scummvm-0186-route-0015",
+      "allocated_type": "SortPuzzleData",
+      "source_path": "engines/nancy/puzzledata.cpp",
+      "source_line": 795,
+      "path_evidence": "results/scummvm/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Same map-key invariant as route-0001: the sole insertion _puzzleData.setVal(tag, makePuzzleData(tag)) at scene.cpp:1833 keys by tag; SortPuzzleData is only produced for its own tag, never for CellPhoneData::getTag() used by the sink.",
+      "evidence": [
+        {
+          "claim": "Scene::getPuzzleData(tag) is the only writer of _puzzleData and inserts the object returned by makePuzzleData(tag) under the map key tag.",
+          "kind": "source",
+          "line": 1833,
+          "path": "agent/runs/final-corrected-497-glm/workspaces/scummvm-0186/scummvm-src/engines/nancy/state/scene.cpp"
+        },
+        {
+          "claim": "makePuzzleData dispatches on tag and each incompatible type is returned only for its own distinct tag case.",
+          "kind": "source",
+          "line": 795,
+          "path": "agent/runs/final-corrected-497-glm/workspaces/scummvm-0186/scummvm-src/engines/nancy/puzzledata.cpp"
+        },
+        {
+          "claim": "Every PuzzleData subclass defines a distinct static getTag() MKTAG constant, so map keys uniquely identify the stored concrete type.",
+          "kind": "source",
+          "line": 262,
+          "path": "agent/runs/final-corrected-497-glm/workspaces/scummvm-0186/scummvm-src/engines/nancy/puzzledata.h"
+        },
+        {
+          "claim": "_puzzleData is a private HashMap<uint32, PuzzleData*> member with no other insertion besides getPuzzleData at scene.cpp:1833.",
+          "kind": "source",
+          "line": 446,
+          "path": "agent/runs/final-corrected-497-glm/workspaces/scummvm-0186/scummvm-src/engines/nancy/state/scene.h"
+        },
+        {
+          "claim": "Savegame deserialization also routes through getPuzzleData(tag), preserving the invariant at runtime.",
+          "kind": "source",
+          "line": 1648,
+          "path": "agent/runs/final-corrected-497-glm/workspaces/scummvm-0186/scummvm-src/engines/nancy/state/scene.cpp"
+        }
+      ]
+    },
+    {
+      "id": "scummvm-0186-route-0016",
+      "allocated_type": "MagnetMazePuzzleData",
+      "source_path": "engines/nancy/puzzledata.cpp",
+      "source_line": 797,
+      "path_evidence": "results/scummvm/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Same map-key invariant as route-0001: the sole insertion _puzzleData.setVal(tag, makePuzzleData(tag)) at scene.cpp:1833 keys by tag; MagnetMazePuzzleData is only produced for its own tag, never for CellPhoneData::getTag() used by the sink.",
+      "evidence": [
+        {
+          "claim": "Scene::getPuzzleData(tag) is the only writer of _puzzleData and inserts the object returned by makePuzzleData(tag) under the map key tag.",
+          "kind": "source",
+          "line": 1833,
+          "path": "agent/runs/final-corrected-497-glm/workspaces/scummvm-0186/scummvm-src/engines/nancy/state/scene.cpp"
+        },
+        {
+          "claim": "makePuzzleData dispatches on tag and each incompatible type is returned only for its own distinct tag case.",
+          "kind": "source",
+          "line": 797,
+          "path": "agent/runs/final-corrected-497-glm/workspaces/scummvm-0186/scummvm-src/engines/nancy/puzzledata.cpp"
+        },
+        {
+          "claim": "Every PuzzleData subclass defines a distinct static getTag() MKTAG constant, so map keys uniquely identify the stored concrete type.",
+          "kind": "source",
+          "line": 262,
+          "path": "agent/runs/final-corrected-497-glm/workspaces/scummvm-0186/scummvm-src/engines/nancy/puzzledata.h"
+        },
+        {
+          "claim": "_puzzleData is a private HashMap<uint32, PuzzleData*> member with no other insertion besides getPuzzleData at scene.cpp:1833.",
+          "kind": "source",
+          "line": 446,
+          "path": "agent/runs/final-corrected-497-glm/workspaces/scummvm-0186/scummvm-src/engines/nancy/state/scene.h"
+        },
+        {
+          "claim": "Savegame deserialization also routes through getPuzzleData(tag), preserving the invariant at runtime.",
+          "kind": "source",
+          "line": 1648,
+          "path": "agent/runs/final-corrected-497-glm/workspaces/scummvm-0186/scummvm-src/engines/nancy/state/scene.cpp"
+        }
+      ]
+    },
+    {
+      "id": "scummvm-0186-route-0017",
+      "allocated_type": "GridMapPuzzleData",
+      "source_path": "engines/nancy/puzzledata.cpp",
+      "source_line": 799,
+      "path_evidence": "results/scummvm/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Same map-key invariant as route-0001: the sole insertion _puzzleData.setVal(tag, makePuzzleData(tag)) at scene.cpp:1833 keys by tag; GridMapPuzzleData is only produced for its own tag, never for CellPhoneData::getTag() used by the sink.",
+      "evidence": [
+        {
+          "claim": "Scene::getPuzzleData(tag) is the only writer of _puzzleData and inserts the object returned by makePuzzleData(tag) under the map key tag.",
+          "kind": "source",
+          "line": 1833,
+          "path": "agent/runs/final-corrected-497-glm/workspaces/scummvm-0186/scummvm-src/engines/nancy/state/scene.cpp"
+        },
+        {
+          "claim": "makePuzzleData dispatches on tag and each incompatible type is returned only for its own distinct tag case.",
+          "kind": "source",
+          "line": 799,
+          "path": "agent/runs/final-corrected-497-glm/workspaces/scummvm-0186/scummvm-src/engines/nancy/puzzledata.cpp"
+        },
+        {
+          "claim": "Every PuzzleData subclass defines a distinct static getTag() MKTAG constant, so map keys uniquely identify the stored concrete type.",
+          "kind": "source",
+          "line": 262,
+          "path": "agent/runs/final-corrected-497-glm/workspaces/scummvm-0186/scummvm-src/engines/nancy/puzzledata.h"
+        },
+        {
+          "claim": "_puzzleData is a private HashMap<uint32, PuzzleData*> member with no other insertion besides getPuzzleData at scene.cpp:1833.",
+          "kind": "source",
+          "line": 446,
+          "path": "agent/runs/final-corrected-497-glm/workspaces/scummvm-0186/scummvm-src/engines/nancy/state/scene.h"
+        },
+        {
+          "claim": "Savegame deserialization also routes through getPuzzleData(tag), preserving the invariant at runtime.",
+          "kind": "source",
+          "line": 1648,
+          "path": "agent/runs/final-corrected-497-glm/workspaces/scummvm-0186/scummvm-src/engines/nancy/state/scene.cpp"
+        }
+      ]
+    },
+    {
+      "id": "scummvm-0186-route-0018",
+      "allocated_type": "JournalData",
+      "source_path": "engines/nancy/puzzledata.cpp",
+      "source_line": 801,
+      "path_evidence": "results/scummvm/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Same map-key invariant as route-0001: the sole insertion _puzzleData.setVal(tag, makePuzzleData(tag)) at scene.cpp:1833 keys by tag; JournalData is only produced for its own tag, never for CellPhoneData::getTag() used by the sink.",
+      "evidence": [
+        {
+          "claim": "Scene::getPuzzleData(tag) is the only writer of _puzzleData and inserts the object returned by makePuzzleData(tag) under the map key tag.",
+          "kind": "source",
+          "line": 1833,
+          "path": "agent/runs/final-corrected-497-glm/workspaces/scummvm-0186/scummvm-src/engines/nancy/state/scene.cpp"
+        },
+        {
+          "claim": "makePuzzleData dispatches on tag and each incompatible type is returned only for its own distinct tag case.",
+          "kind": "source",
+          "line": 801,
+          "path": "agent/runs/final-corrected-497-glm/workspaces/scummvm-0186/scummvm-src/engines/nancy/puzzledata.cpp"
+        },
+        {
+          "claim": "Every PuzzleData subclass defines a distinct static getTag() MKTAG constant, so map keys uniquely identify the stored concrete type.",
+          "kind": "source",
+          "line": 262,
+          "path": "agent/runs/final-corrected-497-glm/workspaces/scummvm-0186/scummvm-src/engines/nancy/puzzledata.h"
+        },
+        {
+          "claim": "_puzzleData is a private HashMap<uint32, PuzzleData*> member with no other insertion besides getPuzzleData at scene.cpp:1833.",
+          "kind": "source",
+          "line": 446,
+          "path": "agent/runs/final-corrected-497-glm/workspaces/scummvm-0186/scummvm-src/engines/nancy/state/scene.h"
+        },
+        {
+          "claim": "Savegame deserialization also routes through getPuzzleData(tag), preserving the invariant at runtime.",
+          "kind": "source",
+          "line": 1648,
+          "path": "agent/runs/final-corrected-497-glm/workspaces/scummvm-0186/scummvm-src/engines/nancy/state/scene.cpp"
+        }
+      ]
+    },
+    {
+      "id": "scummvm-0186-route-0019",
+      "allocated_type": "TableData",
+      "source_path": "engines/nancy/puzzledata.cpp",
+      "source_line": 803,
+      "path_evidence": "results/scummvm/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Same map-key invariant as route-0001: the sole insertion _puzzleData.setVal(tag, makePuzzleData(tag)) at scene.cpp:1833 keys by tag; TableData is only produced for its own tag, never for CellPhoneData::getTag() used by the sink.",
+      "evidence": [
+        {
+          "claim": "Scene::getPuzzleData(tag) is the only writer of _puzzleData and inserts the object returned by makePuzzleData(tag) under the map key tag.",
+          "kind": "source",
+          "line": 1833,
+          "path": "agent/runs/final-corrected-497-glm/workspaces/scummvm-0186/scummvm-src/engines/nancy/state/scene.cpp"
+        },
+        {
+          "claim": "makePuzzleData dispatches on tag and each incompatible type is returned only for its own distinct tag case.",
+          "kind": "source",
+          "line": 803,
+          "path": "agent/runs/final-corrected-497-glm/workspaces/scummvm-0186/scummvm-src/engines/nancy/puzzledata.cpp"
+        },
+        {
+          "claim": "Every PuzzleData subclass defines a distinct static getTag() MKTAG constant, so map keys uniquely identify the stored concrete type.",
+          "kind": "source",
+          "line": 262,
+          "path": "agent/runs/final-corrected-497-glm/workspaces/scummvm-0186/scummvm-src/engines/nancy/puzzledata.h"
+        },
+        {
+          "claim": "_puzzleData is a private HashMap<uint32, PuzzleData*> member with no other insertion besides getPuzzleData at scene.cpp:1833.",
+          "kind": "source",
+          "line": 446,
+          "path": "agent/runs/final-corrected-497-glm/workspaces/scummvm-0186/scummvm-src/engines/nancy/state/scene.h"
+        },
+        {
+          "claim": "Savegame deserialization also routes through getPuzzleData(tag), preserving the invariant at runtime.",
+          "kind": "source",
+          "line": 1648,
+          "path": "agent/runs/final-corrected-497-glm/workspaces/scummvm-0186/scummvm-src/engines/nancy/state/scene.cpp"
+        }
+      ]
+    },
+    {
+      "id": "scummvm-0186-route-0020",
+      "allocated_type": "CellPhonePictureData",
+      "source_path": "engines/nancy/puzzledata.cpp",
+      "source_line": 807,
+      "path_evidence": "results/scummvm/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Same map-key invariant as route-0001: the sole insertion _puzzleData.setVal(tag, makePuzzleData(tag)) at scene.cpp:1833 keys by tag; CellPhonePictureData is only produced for its own tag CPIC, never for CellPhoneData::getTag() used by the sink.",
+      "evidence": [
+        {
+          "claim": "Scene::getPuzzleData(tag) is the only writer of _puzzleData and inserts the object returned by makePuzzleData(tag) under the map key tag.",
+          "kind": "source",
+          "line": 1833,
+          "path": "agent/runs/final-corrected-497-glm/workspaces/scummvm-0186/scummvm-src/engines/nancy/state/scene.cpp"
+        },
+        {
+          "claim": "makePuzzleData dispatches on tag and each incompatible type is returned only for its own distinct tag case.",
+          "kind": "source",
+          "line": 807,
+          "path": "agent/runs/final-corrected-497-glm/workspaces/scummvm-0186/scummvm-src/engines/nancy/puzzledata.cpp"
+        },
+        {
+          "claim": "Every PuzzleData subclass defines a distinct static getTag() MKTAG constant, so map keys uniquely identify the stored concrete type.",
+          "kind": "source",
+          "line": 262,
+          "path": "agent/runs/final-corrected-497-glm/workspaces/scummvm-0186/scummvm-src/engines/nancy/puzzledata.h"
+        },
+        {
+          "claim": "_puzzleData is a private HashMap<uint32, PuzzleData*> member with no other insertion besides getPuzzleData at scene.cpp:1833.",
+          "kind": "source",
+          "line": 446,
+          "path": "agent/runs/final-corrected-497-glm/workspaces/scummvm-0186/scummvm-src/engines/nancy/state/scene.h"
+        },
+        {
+          "claim": "Savegame deserialization also routes through getPuzzleData(tag), preserving the invariant at runtime.",
+          "kind": "source",
+          "line": 1648,
+          "path": "agent/runs/final-corrected-497-glm/workspaces/scummvm-0186/scummvm-src/engines/nancy/state/scene.cpp"
+        }
+      ]
+    },
+    {
+      "id": "scummvm-0186-route-0021",
+      "allocated_type": "TimerData",
+      "source_path": "engines/nancy/puzzledata.cpp",
+      "source_line": 809,
+      "path_evidence": "results/scummvm/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Same map-key invariant as route-0001: the sole insertion _puzzleData.setVal(tag, makePuzzleData(tag)) at scene.cpp:1833 keys by tag; TimerData is only produced for its own tag TMRS, never for CellPhoneData::getTag() used by the sink.",
+      "evidence": [
+        {
+          "claim": "Scene::getPuzzleData(tag) is the only writer of _puzzleData and inserts the object returned by makePuzzleData(tag) under the map key tag.",
+          "kind": "source",
+          "line": 1833,
+          "path": "agent/runs/final-corrected-497-glm/workspaces/scummvm-0186/scummvm-src/engines/nancy/state/scene.cpp"
+        },
+        {
+          "claim": "makePuzzleData dispatches on tag and each incompatible type is returned only for its own distinct tag case.",
+          "kind": "source",
+          "line": 809,
+          "path": "agent/runs/final-corrected-497-glm/workspaces/scummvm-0186/scummvm-src/engines/nancy/puzzledata.cpp"
+        },
+        {
+          "claim": "Every PuzzleData subclass defines a distinct static getTag() MKTAG constant, so map keys uniquely identify the stored concrete type.",
+          "kind": "source",
+          "line": 262,
+          "path": "agent/runs/final-corrected-497-glm/workspaces/scummvm-0186/scummvm-src/engines/nancy/puzzledata.h"
+        },
+        {
+          "claim": "_puzzleData is a private HashMap<uint32, PuzzleData*> member with no other insertion besides getPuzzleData at scene.cpp:1833.",
+          "kind": "source",
+          "line": 446,
+          "path": "agent/runs/final-corrected-497-glm/workspaces/scummvm-0186/scummvm-src/engines/nancy/state/scene.h"
+        },
+        {
+          "claim": "Savegame deserialization also routes through getPuzzleData(tag), preserving the invariant at runtime.",
+          "kind": "source",
+          "line": 1648,
+          "path": "agent/runs/final-corrected-497-glm/workspaces/scummvm-0186/scummvm-src/engines/nancy/state/scene.cpp"
+        }
+      ]
+    },
+    {
+      "id": "scummvm-0186-route-0022",
+      "allocated_type": "UIResourceData",
+      "source_path": "engines/nancy/puzzledata.cpp",
+      "source_line": 811,
+      "path_evidence": "results/scummvm/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Same map-key invariant as route-0001: the sole insertion _puzzleData.setVal(tag, makePuzzleData(tag)) at scene.cpp:1833 keys by tag; UIResourceData is only produced for its own tag URES, never for CellPhoneData::getTag() used by the sink.",
+      "evidence": [
+        {
+          "claim": "Scene::getPuzzleData(tag) is the only writer of _puzzleData and inserts the object returned by makePuzzleData(tag) under the map key tag.",
+          "kind": "source",
+          "line": 1833,
+          "path": "agent/runs/final-corrected-497-glm/workspaces/scummvm-0186/scummvm-src/engines/nancy/state/scene.cpp"
+        },
+        {
+          "claim": "makePuzzleData dispatches on tag and each incompatible type is returned only for its own distinct tag case.",
+          "kind": "source",
+          "line": 811,
+          "path": "agent/runs/final-corrected-497-glm/workspaces/scummvm-0186/scummvm-src/engines/nancy/puzzledata.cpp"
+        },
+        {
+          "claim": "Every PuzzleData subclass defines a distinct static getTag() MKTAG constant, so map keys uniquely identify the stored concrete type.",
+          "kind": "source",
+          "line": 262,
+          "path": "agent/runs/final-corrected-497-glm/workspaces/scummvm-0186/scummvm-src/engines/nancy/puzzledata.h"
+        },
+        {
+          "claim": "_puzzleData is a private HashMap<uint32, PuzzleData*> member with no other insertion besides getPuzzleData at scene.cpp:1833.",
+          "kind": "source",
+          "line": 446,
+          "path": "agent/runs/final-corrected-497-glm/workspaces/scummvm-0186/scummvm-src/engines/nancy/state/scene.h"
+        },
+        {
+          "claim": "Savegame deserialization also routes through getPuzzleData(tag), preserving the invariant at runtime.",
+          "kind": "source",
+          "line": 1648,
+          "path": "agent/runs/final-corrected-497-glm/workspaces/scummvm-0186/scummvm-src/engines/nancy/state/scene.cpp"
+        }
+      ]
+    },
+    {
+      "id": "scummvm-0186-route-0023",
+      "allocated_type": "TaskbarData",
+      "source_path": "engines/nancy/puzzledata.cpp",
+      "source_line": 813,
+      "path_evidence": "results/scummvm/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Same map-key invariant as route-0001: the sole insertion _puzzleData.setVal(tag, makePuzzleData(tag)) at scene.cpp:1833 keys by tag; TaskbarData is only produced for its own tag TSKB, never for CellPhoneData::getTag() used by the sink.",
+      "evidence": [
+        {
+          "claim": "Scene::getPuzzleData(tag) is the only writer of _puzzleData and inserts the object returned by makePuzzleData(tag) under the map key tag.",
+          "kind": "source",
+          "line": 1833,
+          "path": "agent/runs/final-corrected-497-glm/workspaces/scummvm-0186/scummvm-src/engines/nancy/state/scene.cpp"
+        },
+        {
+          "claim": "makePuzzleData dispatches on tag and each incompatible type is returned only for its own distinct tag case.",
+          "kind": "source",
+          "line": 813,
+          "path": "agent/runs/final-corrected-497-glm/workspaces/scummvm-0186/scummvm-src/engines/nancy/puzzledata.cpp"
+        },
+        {
+          "claim": "Every PuzzleData subclass defines a distinct static getTag() MKTAG constant, so map keys uniquely identify the stored concrete type.",
+          "kind": "source",
+          "line": 262,
+          "path": "agent/runs/final-corrected-497-glm/workspaces/scummvm-0186/scummvm-src/engines/nancy/puzzledata.h"
+        },
+        {
+          "claim": "_puzzleData is a private HashMap<uint32, PuzzleData*> member with no other insertion besides getPuzzleData at scene.cpp:1833.",
+          "kind": "source",
+          "line": 446,
+          "path": "agent/runs/final-corrected-497-glm/workspaces/scummvm-0186/scummvm-src/engines/nancy/state/scene.h"
+        },
+        {
+          "claim": "Savegame deserialization also routes through getPuzzleData(tag), preserving the invariant at runtime.",
+          "kind": "source",
+          "line": 1648,
+          "path": "agent/runs/final-corrected-497-glm/workspaces/scummvm-0186/scummvm-src/engines/nancy/state/scene.cpp"
+        }
+      ]
+    },
+    {
+      "id": "scummvm-0186-route-0024",
+      "allocated_type": "PlayerCharacterData",
+      "source_path": "engines/nancy/puzzledata.cpp",
+      "source_line": 815,
+      "path_evidence": "results/scummvm/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Same map-key invariant as route-0001: the sole insertion _puzzleData.setVal(tag, makePuzzleData(tag)) at scene.cpp:1833 keys by tag; PlayerCharacterData is only produced for its own tag PCHR, never for CellPhoneData::getTag() used by the sink.",
+      "evidence": [
+        {
+          "claim": "Scene::getPuzzleData(tag) is the only writer of _puzzleData and inserts the object returned by makePuzzleData(tag) under the map key tag.",
+          "kind": "source",
+          "line": 1833,
+          "path": "agent/runs/final-corrected-497-glm/workspaces/scummvm-0186/scummvm-src/engines/nancy/state/scene.cpp"
+        },
+        {
+          "claim": "makePuzzleData dispatches on tag and each incompatible type is returned only for its own distinct tag case.",
+          "kind": "source",
+          "line": 815,
+          "path": "agent/runs/final-corrected-497-glm/workspaces/scummvm-0186/scummvm-src/engines/nancy/puzzledata.cpp"
+        },
+        {
+          "claim": "Every PuzzleData subclass defines a distinct static getTag() MKTAG constant, so map keys uniquely identify the stored concrete type.",
+          "kind": "source",
+          "line": 262,
+          "path": "agent/runs/final-corrected-497-glm/workspaces/scummvm-0186/scummvm-src/engines/nancy/puzzledata.h"
+        },
+        {
+          "claim": "_puzzleData is a private HashMap<uint32, PuzzleData*> member with no other insertion besides getPuzzleData at scene.cpp:1833.",
+          "kind": "source",
+          "line": 446,
+          "path": "agent/runs/final-corrected-497-glm/workspaces/scummvm-0186/scummvm-src/engines/nancy/state/scene.h"
+        },
+        {
+          "claim": "Savegame deserialization also routes through getPuzzleData(tag), preserving the invariant at runtime.",
+          "kind": "source",
+          "line": 1648,
+          "path": "agent/runs/final-corrected-497-glm/workspaces/scummvm-0186/scummvm-src/engines/nancy/state/scene.cpp"
+        }
+      ]
+    }
+  ],
+  "finished": true,
+  "candidate_label": "blocked",
+  "summary": "Sink cellphonepopup.cpp:1010 casts the result of NancySceneState.getPuzzleData(CellPhoneData::getTag()) to const CellPhoneData*. All 24 incompatible allocation routes (makePuzzleData returning every non-CellPhoneData PuzzleData subclass) are blocked by a single demonstrated invariant: Scene::_puzzleData (scene.h:446) is the only store of PuzzleData objects; its sole insertion (scene.cpp:1833) puts makePuzzleData(tag) under the key tag; makePuzzleData (puzzledata.cpp:764-822) returns each concrete type only for its own tag, and all 25 getTag() MKTAG constants are distinct (puzzledata.h). Therefore the object stored under key 'CELL' is always a CellPhoneData and the sink's cast is always type-correct; no incompatible object can co-occur with the cast. Deserialization also goes through getPuzzleData(tag) (scene.cpp:1648), preserving the invariant at runtime. No runtime confirmation was needed since no invalid cast is reachable."
+}

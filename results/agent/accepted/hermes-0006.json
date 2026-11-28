@@ -1,0 +1,337 @@
+{
+  "version": 1,
+  "candidate_id": "hermes-0006",
+  "sink": {
+    "path": "include/hermes/VM/JSObject.h",
+    "line": 1624,
+    "target_type": "JSObjectAndDirectProps"
+  },
+  "routes": [
+    {
+      "id": "hermes-0006-route-0001",
+      "allocated_type": "FinalizableNativeFunction",
+      "source_path": "include/hermes/VM/GCBase.h",
+      "source_line": 1398,
+      "path_evidence": "results/hermes/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Route hermes-0006-route-0001 (FinalizableNativeFunction): the cast is a fixed-offset layout-access idiom. The only member ever accessed through the JSObjectAndDirectProps* cast is directProps_, located at offsetof == JSObject::directPropsOffset() (JSObject.h:1617-1633), and every JSObject subclass — including FinalizableNativeFunction (HostModel.h:24 -> NativeFunction -> Callable : JSObject, Callable.h:161) — is allocated with cellSizeImpl >= sizeof(JSObjectAndDirectProps) (JSObject.h:1588-1592, GCBase-inline.h:25-33). No incompatible member is ever dereferenced through the cast and the accessed region is always in-bounds, so an invalid cast cannot occur.",
+      "evidence": [
+        {
+          "claim": "The sink static_casts 'this' to JSObjectAndDirectProps* solely to reach member directProps_, whose offsetof equals JSObject::directPropsOffset() (JSObject.h:1620-1621, 1631-1633), a fixed byte offset independent of the dynamic type.",
+          "kind": "source",
+          "line": 1624,
+          "path": "agent/runs/final-corrected-497-glm/workspaces/hermes-0006/tmp/hermes-src/opt/subjects/hermes/include/hermes/VM/JSObject.h"
+        },
+        {
+          "claim": "JSObject::cellSizeImpl<C>() returns max(sizeof(C), cellSizeJSObject()), so every JSObject subclass allocated via makeAFixed gets a cell of at least sizeof(JSObjectAndDirectProps) (JSObject.h:1635-1638), making the directProps_ region in-bounds for all JSObject-derived allocations.",
+          "kind": "source",
+          "line": 1588,
+          "path": "agent/runs/final-corrected-497-glm/workspaces/hermes-0006/tmp/hermes-src/opt/subjects/hermes/include/hermes/VM/JSObject.h"
+        },
+        {
+          "claim": "GCBase::makeAFixed allocates exactly cellSize<T>() bytes, which for JSObject subclasses resolves through the inherited JSObject::cellSizeImpl guaranteeing the full direct-props area is allocated.",
+          "kind": "source",
+          "line": 25,
+          "path": "agent/runs/final-corrected-497-glm/workspaces/hermes-0006/tmp/hermes-src/opt/subjects/hermes/include/hermes/VM/GCBase-inline.h"
+        },
+        {
+          "claim": "directProps() is a generic JSObject method (used by allocateNewSlotStorage in JSObject.cpp:297) invoked on any JSObject regardless of derived type; the design intent is fixed-offset access to the shared direct-slot region, not an incompatible downcast dereference.",
+          "kind": "source",
+          "line": 297,
+          "path": "agent/runs/final-corrected-497-glm/workspaces/hermes-0006/tmp/hermes-src/opt/subjects/hermes/lib/VM/JSObject.cpp"
+        },
+        {
+          "claim": "All 13 incompatible allocation types in this candidate (FinalizableNativeFunction, JSArrayBuffer, JSArrayIterator, JSCallSite, JSDataView, JSError, JSFinalizationRegistry, JSFunction, JSRegExp, JSRegExpStringIterator, JSStringIterator, NativeFunction, NativeJSFunction) derive from JSObject (JSObject.h:1612; Callable.h:161; JSError.h:49; JSArrayBuffer.h:22), so the cellSize invariant applies to each.",
+          "kind": "source",
+          "line": 161,
+          "path": "agent/runs/final-corrected-497-glm/workspaces/hermes-0006/tmp/hermes-src/opt/subjects/hermes/include/hermes/VM/Callable.h"
+        }
+      ]
+    },
+    {
+      "id": "hermes-0006-route-0002",
+      "allocated_type": "JSArrayBuffer",
+      "source_path": "include/hermes/VM/GCBase.h",
+      "source_line": 1398,
+      "path_evidence": "results/hermes/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Route hermes-0006-route-0002 (JSArrayBuffer): same invariant as route-0001. JSArrayBuffer derives from JSObject and its allocation size is >= sizeof(JSObjectAndDirectProps), so the fixed-offset directProps_ access through the cast is always in-bounds and no incompatible member is dereferenced. The cast is a deliberate layout idiom, so the incompatible allocation and an invalid cast cannot occur together.",
+      "evidence": [
+        {
+          "claim": "JSArrayBuffer is 'final : public JSObject' (JSArrayBuffer.h:22), so it inherits JSObject::cellSizeImpl (JSObject.h:1588-1592) which allocates at least sizeof(JSObjectAndDirectProps) via GCBase::makeAFixed (GCBase-inline.h:25-33).",
+          "kind": "source",
+          "line": 22,
+          "path": "agent/runs/final-corrected-497-glm/workspaces/hermes-0006/tmp/hermes-src/opt/subjects/hermes/include/hermes/VM/JSArrayBuffer.h"
+        },
+        {
+          "claim": "The JSObjectAndDirectProps cast in JSObject::directProps() (JSObject.h:1624) only accesses directProps_, whose offset equals JSObject::directPropsOffset() independent of the dynamic type (JSObject.h:1617-1633); no JSArrayBuffer member is reached through the cast.",
+          "kind": "source",
+          "line": 1624,
+          "path": "agent/runs/final-corrected-497-glm/workspaces/hermes-0006/tmp/hermes-src/opt/subjects/hermes/include/hermes/VM/JSObject.h"
+        }
+      ]
+    },
+    {
+      "id": "hermes-0006-route-0003",
+      "allocated_type": "JSArrayIterator",
+      "source_path": "include/hermes/VM/GCBase.h",
+      "source_line": 1398,
+      "path_evidence": "results/hermes/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Routes hermes-0006-route-0003 through hermes-0006-route-0013 (JSArrayIterator, JSCallSite, JSDataView, JSError, JSFinalizationRegistry, JSFunction, JSRegExp, JSRegExpStringIterator, JSStringIterator, NativeFunction, NativeJSFunction): each type derives from JSObject, each is allocated with cellSize >= sizeof(JSObjectAndDirectProps), and the cast only touches directProps_ at a fixed in-bounds offset. The same demonstrated invariant blocks all remaining routes; no runtime confirmation is needed because the invalid execution is structurally impossible.",
+      "evidence": [
+        {
+          "claim": "JSArrayIterator is 'class JSArrayIterator : public JSObject' (JSArray.h:457) and all other incompatible types (JSCallSite JSObject.h/JSCallSite.h:20, JSDataView JSDataView.h:22, JSError JSError.h:49, JSFinalizationRegistry JSFinalizationRegistry.h:86, JSRegExp JSRegExp.h:23, JSRegExpStringIterator JSRegExpStringIterator.h:18, JSStringIterator PrimitiveBox.h:128, and Callable-derived JSFunction/NativeFunction/NativeJSFunction/FinalizableNativeFunction via Callable.h:161) also derive from JSObject, so each inherits JSObject::cellSizeImpl which guarantees allocation size >= sizeof(JSObjectAndDirectProps).",
+          "kind": "source",
+          "line": 457,
+          "path": "agent/runs/final-corrected-497-glm/workspaces/hermes-0006/tmp/hermes-src/opt/subjects/hermes/include/hermes/VM/JSArray.h"
+        },
+        {
+          "claim": "JSObject::cellSizeImpl returns sizeof(C) < cellSizeJSObject() ? cellSizeJSObject() : sizeof(C), i.e. at least sizeof(JSObjectAndDirectProps) for every JSObject subclass, and GCBase::makeAFixed allocates exactly cellSize<T>() (GCBase-inline.h:25-33).",
+          "kind": "source",
+          "line": 1588,
+          "path": "agent/runs/final-corrected-497-glm/workspaces/hermes-0006/tmp/hermes-src/opt/subjects/hermes/include/hermes/VM/JSObject.h"
+        },
+        {
+          "claim": "The only member accessed through the cast in JSObject::directProps() is directProps_ at offsetof == directPropsOffset (JSObject.h:1617-1633), a fixed offset valid within any JSObject-derived cell.",
+          "kind": "source",
+          "line": 1624,
+          "path": "agent/runs/final-corrected-497-glm/workspaces/hermes-0006/tmp/hermes-src/opt/subjects/hermes/include/hermes/VM/JSObject.h"
+        }
+      ]
+    },
+    {
+      "id": "hermes-0006-route-0004",
+      "allocated_type": "JSCallSite",
+      "source_path": "include/hermes/VM/GCBase.h",
+      "source_line": 1398,
+      "path_evidence": "results/hermes/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Route hermes-0006-route-0004 (JSCallSite): JSCallSite derives from JSObject and is allocated with size >= sizeof(JSObjectAndDirectProps); the cast only touches directProps_ at a fixed in-bounds offset. Invalid cast execution is structurally impossible.",
+      "evidence": [
+        {
+          "claim": "JSCallSite is 'final : public JSObject' (JSCallSite.h:20), inheriting the JSObject::cellSizeImpl guarantee (JSObject.h:1588-1592) that allocation size >= sizeof(JSObjectAndDirectProps).",
+          "kind": "source",
+          "line": 20,
+          "path": "agent/runs/final-corrected-497-glm/workspaces/hermes-0006/tmp/hermes-src/opt/subjects/hermes/include/hermes/VM/JSCallSite.h"
+        },
+        {
+          "claim": "The cast in JSObject::directProps() only reads directProps_ at fixed offset directPropsOffset (JSObject.h:1617-1633), never any JSCallSite member.",
+          "kind": "source",
+          "line": 1624,
+          "path": "agent/runs/final-corrected-497-glm/workspaces/hermes-0006/tmp/hermes-src/opt/subjects/hermes/include/hermes/VM/JSObject.h"
+        }
+      ]
+    },
+    {
+      "id": "hermes-0006-route-0005",
+      "allocated_type": "JSDataView",
+      "source_path": "include/hermes/VM/GCBase.h",
+      "source_line": 1398,
+      "path_evidence": "results/hermes/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Route hermes-0006-route-0005 (JSDataView): JSDataView derives from JSObject and is allocated with size >= sizeof(JSObjectAndDirectProps); the cast only touches directProps_ at a fixed in-bounds offset. Blocked by the demonstrated layout invariant.",
+      "evidence": [
+        {
+          "claim": "JSDataView is 'final : public JSObject' (JSDataView.h:22), inheriting the JSObject::cellSizeImpl guarantee (JSObject.h:1588-1592).",
+          "kind": "source",
+          "line": 22,
+          "path": "agent/runs/final-corrected-497-glm/workspaces/hermes-0006/tmp/hermes-src/opt/subjects/hermes/include/hermes/VM/JSDataView.h"
+        },
+        {
+          "claim": "The cast in JSObject::directProps() only reads directProps_ at fixed offset directPropsOffset (JSObject.h:1617-1633).",
+          "kind": "source",
+          "line": 1624,
+          "path": "agent/runs/final-corrected-497-glm/workspaces/hermes-0006/tmp/hermes-src/opt/subjects/hermes/include/hermes/VM/JSObject.h"
+        }
+      ]
+    },
+    {
+      "id": "hermes-0006-route-0006",
+      "allocated_type": "JSError",
+      "source_path": "include/hermes/VM/GCBase.h",
+      "source_line": 1398,
+      "path_evidence": "results/hermes/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Route hermes-0006-route-0006 (JSError): JSError derives from JSObject and is allocated with size >= sizeof(JSObjectAndDirectProps); the cast only touches directProps_ at a fixed in-bounds offset. Blocked by the demonstrated layout invariant.",
+      "evidence": [
+        {
+          "claim": "JSError is 'final : public JSObject' (JSError.h:49), inheriting the JSObject::cellSizeImpl guarantee (JSObject.h:1588-1592).",
+          "kind": "source",
+          "line": 49,
+          "path": "agent/runs/final-corrected-497-glm/workspaces/hermes-0006/tmp/hermes-src/opt/subjects/hermes/include/hermes/VM/JSError.h"
+        },
+        {
+          "claim": "The cast in JSObject::directProps() only reads directProps_ at fixed offset directPropsOffset (JSObject.h:1617-1633).",
+          "kind": "source",
+          "line": 1624,
+          "path": "agent/runs/final-corrected-497-glm/workspaces/hermes-0006/tmp/hermes-src/opt/subjects/hermes/include/hermes/VM/JSObject.h"
+        }
+      ]
+    },
+    {
+      "id": "hermes-0006-route-0007",
+      "allocated_type": "JSFinalizationRegistry",
+      "source_path": "include/hermes/VM/GCBase.h",
+      "source_line": 1398,
+      "path_evidence": "results/hermes/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Route hermes-0006-route-0007 (JSFinalizationRegistry): derives from JSObject, allocated with size >= sizeof(JSObjectAndDirectProps); the cast only touches directProps_ at a fixed in-bounds offset. Blocked.",
+      "evidence": [
+        {
+          "claim": "JSFinalizationRegistry is 'final : public JSObject' (JSFinalizationRegistry.h:86), inheriting the JSObject::cellSizeImpl guarantee (JSObject.h:1588-1592).",
+          "kind": "source",
+          "line": 86,
+          "path": "agent/runs/final-corrected-497-glm/workspaces/hermes-0006/tmp/hermes-src/opt/subjects/hermes/include/hermes/VM/JSFinalizationRegistry.h"
+        },
+        {
+          "claim": "The cast in JSObject::directProps() only reads directProps_ at fixed offset directPropsOffset (JSObject.h:1617-1633).",
+          "kind": "source",
+          "line": 1624,
+          "path": "agent/runs/final-corrected-497-glm/workspaces/hermes-0006/tmp/hermes-src/opt/subjects/hermes/include/hermes/VM/JSObject.h"
+        }
+      ]
+    },
+    {
+      "id": "hermes-0006-route-0008",
+      "allocated_type": "JSFunction",
+      "source_path": "include/hermes/VM/GCBase.h",
+      "source_line": 1398,
+      "path_evidence": "results/hermes/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Route hermes-0006-route-0008 (JSFunction): Callable : JSObject, allocated with size >= sizeof(JSObjectAndDirectProps); the cast only touches directProps_ at a fixed in-bounds offset. Blocked.",
+      "evidence": [
+        {
+          "claim": "JSFunction derives from Callable which is 'class Callable : public JSObject' (Callable.h:161, JSFunction at Callable.h:936), so it inherits the JSObject::cellSizeImpl guarantee (JSObject.h:1588-1592).",
+          "kind": "source",
+          "line": 161,
+          "path": "agent/runs/final-corrected-497-glm/workspaces/hermes-0006/tmp/hermes-src/opt/subjects/hermes/include/hermes/VM/Callable.h"
+        },
+        {
+          "claim": "The cast in JSObject::directProps() only reads directProps_ at fixed offset directPropsOffset (JSObject.h:1617-1633).",
+          "kind": "source",
+          "line": 1624,
+          "path": "agent/runs/final-corrected-497-glm/workspaces/hermes-0006/tmp/hermes-src/opt/subjects/hermes/include/hermes/VM/JSObject.h"
+        }
+      ]
+    },
+    {
+      "id": "hermes-0006-route-0009",
+      "allocated_type": "JSRegExp",
+      "source_path": "include/hermes/VM/GCBase.h",
+      "source_line": 1398,
+      "path_evidence": "results/hermes/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Route hermes-0006-route-0009 (JSRegExp): derives from JSObject, allocated with size >= sizeof(JSObjectAndDirectProps); the cast only touches directProps_ at a fixed in-bounds offset. Blocked.",
+      "evidence": [
+        {
+          "claim": "JSRegExp is 'final : public JSObject' (JSRegExp.h:23), inheriting the JSObject::cellSizeImpl guarantee (JSObject.h:1588-1592).",
+          "kind": "source",
+          "line": 23,
+          "path": "agent/runs/final-corrected-497-glm/workspaces/hermes-0006/tmp/hermes-src/opt/subjects/hermes/include/hermes/VM/JSRegExp.h"
+        },
+        {
+          "claim": "The cast in JSObject::directProps() only reads directProps_ at fixed offset directPropsOffset (JSObject.h:1617-1633).",
+          "kind": "source",
+          "line": 1624,
+          "path": "agent/runs/final-corrected-497-glm/workspaces/hermes-0006/tmp/hermes-src/opt/subjects/hermes/include/hermes/VM/JSObject.h"
+        }
+      ]
+    },
+    {
+      "id": "hermes-0006-route-0010",
+      "allocated_type": "JSRegExpStringIterator",
+      "source_path": "include/hermes/VM/GCBase.h",
+      "source_line": 1398,
+      "path_evidence": "results/hermes/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Route hermes-0006-route-0010 (JSRegExpStringIterator): derives from JSObject, allocated with size >= sizeof(JSObjectAndDirectProps); the cast only touches directProps_ at a fixed in-bounds offset. Blocked.",
+      "evidence": [
+        {
+          "claim": "JSRegExpStringIterator is 'class JSRegExpStringIterator : public JSObject' (JSRegExpStringIterator.h:18), inheriting the JSObject::cellSizeImpl guarantee (JSObject.h:1588-1592).",
+          "kind": "source",
+          "line": 18,
+          "path": "agent/runs/final-corrected-497-glm/workspaces/hermes-0006/tmp/hermes-src/opt/subjects/hermes/include/hermes/VM/JSRegExpStringIterator.h"
+        },
+        {
+          "claim": "The cast in JSObject::directProps() only reads directProps_ at fixed offset directPropsOffset (JSObject.h:1617-1633).",
+          "kind": "source",
+          "line": 1624,
+          "path": "agent/runs/final-corrected-497-glm/workspaces/hermes-0006/tmp/hermes-src/opt/subjects/hermes/include/hermes/VM/JSObject.h"
+        }
+      ]
+    },
+    {
+      "id": "hermes-0006-route-0011",
+      "allocated_type": "JSStringIterator",
+      "source_path": "include/hermes/VM/GCBase.h",
+      "source_line": 1398,
+      "path_evidence": "results/hermes/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Route hermes-0006-route-0011 (JSStringIterator): derives from JSObject, allocated with size >= sizeof(JSObjectAndDirectProps); the cast only touches directProps_ at a fixed in-bounds offset. Blocked.",
+      "evidence": [
+        {
+          "claim": "JSStringIterator is 'class JSStringIterator : public JSObject' (PrimitiveBox.h:128), inheriting the JSObject::cellSizeImpl guarantee (JSObject.h:1588-1592).",
+          "kind": "source",
+          "line": 128,
+          "path": "agent/runs/final-corrected-497-glm/workspaces/hermes-0006/tmp/hermes-src/opt/subjects/hermes/include/hermes/VM/PrimitiveBox.h"
+        },
+        {
+          "claim": "The cast in JSObject::directProps() only reads directProps_ at fixed offset directPropsOffset (JSObject.h:1617-1633).",
+          "kind": "source",
+          "line": 1624,
+          "path": "agent/runs/final-corrected-497-glm/workspaces/hermes-0006/tmp/hermes-src/opt/subjects/hermes/include/hermes/VM/JSObject.h"
+        }
+      ]
+    },
+    {
+      "id": "hermes-0006-route-0012",
+      "allocated_type": "NativeFunction",
+      "source_path": "include/hermes/VM/GCBase.h",
+      "source_line": 1398,
+      "path_evidence": "results/hermes/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Route hermes-0006-route-0012 (NativeFunction): NativeFunction -> Callable -> JSObject, allocated with size >= sizeof(JSObjectAndDirectProps); the cast only touches directProps_ at a fixed in-bounds offset. Blocked.",
+      "evidence": [
+        {
+          "claim": "NativeFunction is 'class NativeFunction : public Callable' (Callable.h:671) and Callable : public JSObject (Callable.h:161), so it inherits the JSObject::cellSizeImpl guarantee (JSObject.h:1588-1592).",
+          "kind": "source",
+          "line": 671,
+          "path": "agent/runs/final-corrected-497-glm/workspaces/hermes-0006/tmp/hermes-src/opt/subjects/hermes/include/hermes/VM/Callable.h"
+        },
+        {
+          "claim": "The cast in JSObject::directProps() only reads directProps_ at fixed offset directPropsOffset (JSObject.h:1617-1633).",
+          "kind": "source",
+          "line": 1624,
+          "path": "agent/runs/final-corrected-497-glm/workspaces/hermes-0006/tmp/hermes-src/opt/subjects/hermes/include/hermes/VM/JSObject.h"
+        }
+      ]
+    },
+    {
+      "id": "hermes-0006-route-0013",
+      "allocated_type": "NativeJSFunction",
+      "source_path": "include/hermes/VM/GCBase.h",
+      "source_line": 1398,
+      "path_evidence": "results/hermes/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Route hermes-0006-route-0013 (NativeJSFunction): NativeJSFunction -> Callable -> JSObject, allocated with size >= sizeof(JSObjectAndDirectProps); the cast only touches directProps_ at a fixed in-bounds offset. Blocked.",
+      "evidence": [
+        {
+          "claim": "NativeJSFunction is 'class NativeJSFunction : public Callable' (Callable.h:482) and Callable : public JSObject (Callable.h:161), so it inherits the JSObject::cellSizeImpl guarantee (JSObject.h:1588-1592).",
+          "kind": "source",
+          "line": 482,
+          "path": "agent/runs/final-corrected-497-glm/workspaces/hermes-0006/tmp/hermes-src/opt/subjects/hermes/include/hermes/VM/Callable.h"
+        },
+        {
+          "claim": "The cast in JSObject::directProps() only reads directProps_ at fixed offset directPropsOffset (JSObject.h:1617-1633).",
+          "kind": "source",
+          "line": 1624,
+          "path": "agent/runs/final-corrected-497-glm/workspaces/hermes-0006/tmp/hermes-src/opt/subjects/hermes/include/hermes/VM/JSObject.h"
+        }
+      ]
+    }
+  ],
+  "finished": true,
+  "candidate_label": "blocked",
+  "summary": "All 13 incompatible routes (FinalizableNativeFunction, JSArrayBuffer, JSArrayIterator, JSCallSite, JSDataView, JSError, JSFinalizationRegistry, JSFunction, JSRegExp, JSRegExpStringIterator, JSStringIterator, NativeFunction, NativeJSFunction) share the same sink: the static_cast to JSObjectAndDirectProps* in JSObject::directProps() (include/hermes/VM/JSObject.h:1624). This cast is a deliberate fixed-offset layout-access idiom: the only member ever reached is directProps_, at offsetof == JSObject::directPropsOffset(), and every JSObject subclass — including all 13 incompatible allocation types — is allocated with cellSizeImpl >= sizeof(JSObjectAndDirectProps) (JSObject.h:1588-1592, GCBase-inline.h:25-33). No incompatible member is ever dereferenced and the accessed region is always in-bounds, so the invalid-cast execution is structurally impossible for every route. False positive of the mixed-source analysis."
+}

@@ -1,0 +1,1022 @@
+{
+  "version": 1,
+  "candidate_id": "scummvm-0100",
+  "sink": {
+    "path": "engines/nancy/action/datarecords.cpp",
+    "line": 171,
+    "target_type": "TableData"
+  },
+  "routes": [
+    {
+      "id": "scummvm-0100-route-0001",
+      "allocated_type": "BuildPuzzleData",
+      "source_path": "engines/nancy/puzzledata.cpp",
+      "source_line": 767,
+      "path_evidence": "results/scummvm/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "The sink casts the result of NancySceneState.getPuzzleData(TableData::getTag()). Scene::getPuzzleData (state/scene.cpp:1824-1837) is a HashMap<uint32, PuzzleData*> keyed by tag: it either returns _puzzleData[tag] (line 1829) or lazily calls makePuzzleData(tag) (line 1831) and stores the result under that exact tag. makePuzzleData (puzzledata.cpp:764-816) allocates a class only in the switch case matching that class's static getTag(). Tag 'TABL' (puzzledata.h:227) is unique among the 25 puzzle-data tags, so the object stored under key TableData::getTag() can only be the TableData allocated at puzzledata.cpp:803. A BuildPuzzleData allocation is created only under key 'BLDP', which is never passed to the sink's lookup, so the incompatible allocation and the cast can never meet.",
+      "evidence": [
+        {
+          "claim": "Scene::getPuzzleData stores puzzle data in a HashMap keyed by uint32 tag and returns the object stored under the requested tag",
+          "kind": "source",
+          "line": 1824,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/state/scene.cpp"
+        },
+        {
+          "claim": "makePuzzleData(tag) is called with the requested tag, so the allocation type always matches the tag used as the map key",
+          "kind": "source",
+          "line": 1831,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/state/scene.cpp"
+        },
+        {
+          "claim": "makePuzzleData only allocates the class whose static getTag() equals the switch tag; TableData is only allocated for tag TableData::getTag()",
+          "kind": "source",
+          "line": 803,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/puzzledata.cpp"
+        },
+        {
+          "claim": "TableData::getTag() is MKTAG('T','A','B','L') and the 25 puzzle-data classes each declare a distinct 4-char tag, so tag 'TABL' can only reach the TableData case in makePuzzleData",
+          "kind": "source",
+          "line": 227,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/puzzledata.h"
+        },
+        {
+          "artifact": "agent/runs/final-corrected-497-glm/workspaces/scummvm-0100/evidence/no-tabledata-subclass.txt",
+          "claim": "grep for 'public TableData' across the engine exits 1 with no matches, confirming no class derives from TableData",
+          "kind": "command",
+          "line": 1,
+          "path": "agent/runs/final-corrected-497-glm/workspaces/scummvm-0100/evidence/no-tabledata-subclass.txt"
+        }
+      ]
+    },
+    {
+      "id": "scummvm-0100-route-0002",
+      "allocated_type": "MirrorLightData",
+      "source_path": "engines/nancy/puzzledata.cpp",
+      "source_line": 769,
+      "path_evidence": "results/scummvm/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "MirrorLightData is allocated at puzzledata.cpp:769 only under tag MIRL (puzzledata.h:526). The sink looks up key TableData::getTag() = 'TABL'; Scene::getPuzzleData (state/scene.cpp:1824-1837) returns the object stored under that key or lazily allocates via makePuzzleData(tag), which only returns TableData for tag 'TABL' (puzzledata.cpp:803). The MIRL-keyed object is never passed to this cast, so the incompatible allocation and cast cannot meet.",
+      "evidence": [
+        {
+          "claim": "Scene::getPuzzleData stores puzzle data in a HashMap keyed by uint32 tag and returns the object stored under the requested tag",
+          "kind": "source",
+          "line": 1824,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/state/scene.cpp"
+        },
+        {
+          "claim": "makePuzzleData(tag) is called with the requested tag, so the allocation type always matches the tag used as the map key",
+          "kind": "source",
+          "line": 1831,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/state/scene.cpp"
+        },
+        {
+          "claim": "makePuzzleData only allocates the class whose static getTag() equals the switch tag; TableData is only allocated for tag TableData::getTag()",
+          "kind": "source",
+          "line": 803,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/puzzledata.cpp"
+        },
+        {
+          "claim": "TableData::getTag() is MKTAG('T','A','B','L') and the 25 puzzle-data classes each declare a distinct 4-char tag, so tag 'TABL' can only reach the TableData case in makePuzzleData",
+          "kind": "source",
+          "line": 227,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/puzzledata.h"
+        },
+        {
+          "artifact": "agent/runs/final-corrected-497-glm/workspaces/scummvm-0100/evidence/no-tabledata-subclass.txt",
+          "claim": "grep for 'public TableData' across the engine exits 1 with no matches, confirming no class derives from TableData",
+          "kind": "command",
+          "line": 1,
+          "path": "agent/runs/final-corrected-497-glm/workspaces/scummvm-0100/evidence/no-tabledata-subclass.txt"
+        }
+      ]
+    },
+    {
+      "id": "scummvm-0100-route-0003",
+      "allocated_type": "DrivingData",
+      "source_path": "engines/nancy/puzzledata.cpp",
+      "source_line": 771,
+      "path_evidence": "results/scummvm/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "DrivingData is allocated at puzzledata.cpp:771 only under tag DRVG (puzzledata.h:506). The sink looks up key TableData::getTag() = 'TABL'; Scene::getPuzzleData (state/scene.cpp:1824-1837) returns the object stored under that key or lazily allocates via makePuzzleData(tag), which only returns TableData for tag 'TABL' (puzzledata.cpp:803). The DRVG-keyed object is never passed to this cast, so the incompatible allocation and cast cannot meet.",
+      "evidence": [
+        {
+          "claim": "Scene::getPuzzleData stores puzzle data in a HashMap keyed by uint32 tag and returns the object stored under the requested tag",
+          "kind": "source",
+          "line": 1824,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/state/scene.cpp"
+        },
+        {
+          "claim": "makePuzzleData(tag) is called with the requested tag, so the allocation type always matches the tag used as the map key",
+          "kind": "source",
+          "line": 1831,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/state/scene.cpp"
+        },
+        {
+          "claim": "makePuzzleData only allocates the class whose static getTag() equals the switch tag; TableData is only allocated for tag TableData::getTag()",
+          "kind": "source",
+          "line": 803,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/puzzledata.cpp"
+        },
+        {
+          "claim": "TableData::getTag() is MKTAG('T','A','B','L') and the 25 puzzle-data classes each declare a distinct 4-char tag, so tag 'TABL' can only reach the TableData case in makePuzzleData",
+          "kind": "source",
+          "line": 227,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/puzzledata.h"
+        },
+        {
+          "artifact": "agent/runs/final-corrected-497-glm/workspaces/scummvm-0100/evidence/no-tabledata-subclass.txt",
+          "claim": "grep for 'public TableData' across the engine exits 1 with no matches, confirming no class derives from TableData",
+          "kind": "command",
+          "line": 1,
+          "path": "agent/runs/final-corrected-497-glm/workspaces/scummvm-0100/evidence/no-tabledata-subclass.txt"
+        }
+      ]
+    },
+    {
+      "id": "scummvm-0100-route-0004",
+      "allocated_type": "WordFindPuzzleData",
+      "source_path": "engines/nancy/puzzledata.cpp",
+      "source_line": 773,
+      "path_evidence": "results/scummvm/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "WordFindPuzzleData is allocated at puzzledata.cpp:773 only under tag WFND (puzzledata.h:463). The sink looks up key TableData::getTag() = 'TABL'; Scene::getPuzzleData (state/scene.cpp:1824-1837) returns the object stored under that key or lazily allocates via makePuzzleData(tag), which only returns TableData for tag 'TABL' (puzzledata.cpp:803). The WFND-keyed object is never passed to this cast, so the incompatible allocation and cast cannot meet.",
+      "evidence": [
+        {
+          "claim": "Scene::getPuzzleData stores puzzle data in a HashMap keyed by uint32 tag and returns the object stored under the requested tag",
+          "kind": "source",
+          "line": 1824,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/state/scene.cpp"
+        },
+        {
+          "claim": "makePuzzleData(tag) is called with the requested tag, so the allocation type always matches the tag used as the map key",
+          "kind": "source",
+          "line": 1831,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/state/scene.cpp"
+        },
+        {
+          "claim": "makePuzzleData only allocates the class whose static getTag() equals the switch tag; TableData is only allocated for tag TableData::getTag()",
+          "kind": "source",
+          "line": 803,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/puzzledata.cpp"
+        },
+        {
+          "claim": "TableData::getTag() is MKTAG('T','A','B','L') and the 25 puzzle-data classes each declare a distinct 4-char tag, so tag 'TABL' can only reach the TableData case in makePuzzleData",
+          "kind": "source",
+          "line": 227,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/puzzledata.h"
+        },
+        {
+          "artifact": "agent/runs/final-corrected-497-glm/workspaces/scummvm-0100/evidence/no-tabledata-subclass.txt",
+          "claim": "grep for 'public TableData' across the engine exits 1 with no matches, confirming no class derives from TableData",
+          "kind": "command",
+          "line": 1,
+          "path": "agent/runs/final-corrected-497-glm/workspaces/scummvm-0100/evidence/no-tabledata-subclass.txt"
+        }
+      ]
+    },
+    {
+      "id": "scummvm-0100-route-0005",
+      "allocated_type": "HangmanData",
+      "source_path": "engines/nancy/puzzledata.cpp",
+      "source_line": 775,
+      "path_evidence": "results/scummvm/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "HangmanData is allocated at puzzledata.cpp:775 only under tag HANG (puzzledata.h:477). The sink looks up key TableData::getTag() = 'TABL'; Scene::getPuzzleData (state/scene.cpp:1824-1837) returns the object stored under that key or lazily allocates via makePuzzleData(tag), which only returns TableData for tag 'TABL' (puzzledata.cpp:803). The HANG-keyed object is never passed to this cast, so the incompatible allocation and cast cannot meet.",
+      "evidence": [
+        {
+          "claim": "Scene::getPuzzleData stores puzzle data in a HashMap keyed by uint32 tag and returns the object stored under the requested tag",
+          "kind": "source",
+          "line": 1824,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/state/scene.cpp"
+        },
+        {
+          "claim": "makePuzzleData(tag) is called with the requested tag, so the allocation type always matches the tag used as the map key",
+          "kind": "source",
+          "line": 1831,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/state/scene.cpp"
+        },
+        {
+          "claim": "makePuzzleData only allocates the class whose static getTag() equals the switch tag; TableData is only allocated for tag TableData::getTag()",
+          "kind": "source",
+          "line": 803,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/puzzledata.cpp"
+        },
+        {
+          "claim": "TableData::getTag() is MKTAG('T','A','B','L') and the 25 puzzle-data classes each declare a distinct 4-char tag, so tag 'TABL' can only reach the TableData case in makePuzzleData",
+          "kind": "source",
+          "line": 227,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/puzzledata.h"
+        },
+        {
+          "artifact": "agent/runs/final-corrected-497-glm/workspaces/scummvm-0100/evidence/no-tabledata-subclass.txt",
+          "claim": "grep for 'public TableData' across the engine exits 1 with no matches, confirming no class derives from TableData",
+          "kind": "command",
+          "line": 1,
+          "path": "agent/runs/final-corrected-497-glm/workspaces/scummvm-0100/evidence/no-tabledata-subclass.txt"
+        }
+      ]
+    },
+    {
+      "id": "scummvm-0100-route-0006",
+      "allocated_type": "DecoderData",
+      "source_path": "engines/nancy/puzzledata.cpp",
+      "source_line": 777,
+      "path_evidence": "results/scummvm/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "DecoderData is allocated at puzzledata.cpp:777 only under tag DCDR (puzzledata.h:490). The sink looks up key TableData::getTag() = 'TABL'; Scene::getPuzzleData (state/scene.cpp:1824-1837) returns the object stored under that key or lazily allocates via makePuzzleData(tag), which only returns TableData for tag 'TABL' (puzzledata.cpp:803). The DCDR-keyed object is never passed to this cast, so the incompatible allocation and cast cannot meet.",
+      "evidence": [
+        {
+          "claim": "Scene::getPuzzleData stores puzzle data in a HashMap keyed by uint32 tag and returns the object stored under the requested tag",
+          "kind": "source",
+          "line": 1824,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/state/scene.cpp"
+        },
+        {
+          "claim": "makePuzzleData(tag) is called with the requested tag, so the allocation type always matches the tag used as the map key",
+          "kind": "source",
+          "line": 1831,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/state/scene.cpp"
+        },
+        {
+          "claim": "makePuzzleData only allocates the class whose static getTag() equals the switch tag; TableData is only allocated for tag TableData::getTag()",
+          "kind": "source",
+          "line": 803,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/puzzledata.cpp"
+        },
+        {
+          "claim": "TableData::getTag() is MKTAG('T','A','B','L') and the 25 puzzle-data classes each declare a distinct 4-char tag, so tag 'TABL' can only reach the TableData case in makePuzzleData",
+          "kind": "source",
+          "line": 227,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/puzzledata.h"
+        },
+        {
+          "artifact": "agent/runs/final-corrected-497-glm/workspaces/scummvm-0100/evidence/no-tabledata-subclass.txt",
+          "claim": "grep for 'public TableData' across the engine exits 1 with no matches, confirming no class derives from TableData",
+          "kind": "command",
+          "line": 1,
+          "path": "agent/runs/final-corrected-497-glm/workspaces/scummvm-0100/evidence/no-tabledata-subclass.txt"
+        }
+      ]
+    },
+    {
+      "id": "scummvm-0100-route-0007",
+      "allocated_type": "SliderPuzzleData",
+      "source_path": "engines/nancy/puzzledata.cpp",
+      "source_line": 779,
+      "path_evidence": "results/scummvm/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "SliderPuzzleData is allocated at puzzledata.cpp:779 only under tag SLID (puzzledata.h:48). The sink looks up key TableData::getTag() = 'TABL'; Scene::getPuzzleData (state/scene.cpp:1824-1837) returns the object stored under that key or lazily allocates via makePuzzleData(tag), which only returns TableData for tag 'TABL' (puzzledata.cpp:803). The SLID-keyed object is never passed to this cast, so the incompatible allocation and cast cannot meet.",
+      "evidence": [
+        {
+          "claim": "Scene::getPuzzleData stores puzzle data in a HashMap keyed by uint32 tag and returns the object stored under the requested tag",
+          "kind": "source",
+          "line": 1824,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/state/scene.cpp"
+        },
+        {
+          "claim": "makePuzzleData(tag) is called with the requested tag, so the allocation type always matches the tag used as the map key",
+          "kind": "source",
+          "line": 1831,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/state/scene.cpp"
+        },
+        {
+          "claim": "makePuzzleData only allocates the class whose static getTag() equals the switch tag; TableData is only allocated for tag TableData::getTag()",
+          "kind": "source",
+          "line": 803,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/puzzledata.cpp"
+        },
+        {
+          "claim": "TableData::getTag() is MKTAG('T','A','B','L') and the 25 puzzle-data classes each declare a distinct 4-char tag, so tag 'TABL' can only reach the TableData case in makePuzzleData",
+          "kind": "source",
+          "line": 227,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/puzzledata.h"
+        },
+        {
+          "artifact": "agent/runs/final-corrected-497-glm/workspaces/scummvm-0100/evidence/no-tabledata-subclass.txt",
+          "claim": "grep for 'public TableData' across the engine exits 1 with no matches, confirming no class derives from TableData",
+          "kind": "command",
+          "line": 1,
+          "path": "agent/runs/final-corrected-497-glm/workspaces/scummvm-0100/evidence/no-tabledata-subclass.txt"
+        }
+      ]
+    },
+    {
+      "id": "scummvm-0100-route-0008",
+      "allocated_type": "RippedLetterPuzzleData",
+      "source_path": "engines/nancy/puzzledata.cpp",
+      "source_line": 781,
+      "path_evidence": "results/scummvm/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "RippedLetterPuzzleData is allocated at puzzledata.cpp:781 only under tag RIPL (puzzledata.h:59). The sink looks up key TableData::getTag() = 'TABL'; Scene::getPuzzleData (state/scene.cpp:1824-1837) returns the object stored under that key or lazily allocates via makePuzzleData(tag), which only returns TableData for tag 'TABL' (puzzledata.cpp:803). The RIPL-keyed object is never passed to this cast, so the incompatible allocation and cast cannot meet.",
+      "evidence": [
+        {
+          "claim": "Scene::getPuzzleData stores puzzle data in a HashMap keyed by uint32 tag and returns the object stored under the requested tag",
+          "kind": "source",
+          "line": 1824,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/state/scene.cpp"
+        },
+        {
+          "claim": "makePuzzleData(tag) is called with the requested tag, so the allocation type always matches the tag used as the map key",
+          "kind": "source",
+          "line": 1831,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/state/scene.cpp"
+        },
+        {
+          "claim": "makePuzzleData only allocates the class whose static getTag() equals the switch tag; TableData is only allocated for tag TableData::getTag()",
+          "kind": "source",
+          "line": 803,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/puzzledata.cpp"
+        },
+        {
+          "claim": "TableData::getTag() is MKTAG('T','A','B','L') and the 25 puzzle-data classes each declare a distinct 4-char tag, so tag 'TABL' can only reach the TableData case in makePuzzleData",
+          "kind": "source",
+          "line": 227,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/puzzledata.h"
+        },
+        {
+          "artifact": "agent/runs/final-corrected-497-glm/workspaces/scummvm-0100/evidence/no-tabledata-subclass.txt",
+          "claim": "grep for 'public TableData' across the engine exits 1 with no matches, confirming no class derives from TableData",
+          "kind": "command",
+          "line": 1,
+          "path": "agent/runs/final-corrected-497-glm/workspaces/scummvm-0100/evidence/no-tabledata-subclass.txt"
+        }
+      ]
+    },
+    {
+      "id": "scummvm-0100-route-0009",
+      "allocated_type": "TowerPuzzleData",
+      "source_path": "engines/nancy/puzzledata.cpp",
+      "source_line": 783,
+      "path_evidence": "results/scummvm/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "TowerPuzzleData is allocated at puzzledata.cpp:783 only under tag TOWR (puzzledata.h:79). The sink looks up key TableData::getTag() = 'TABL'; Scene::getPuzzleData (state/scene.cpp:1824-1837) returns the object stored under that key or lazily allocates via makePuzzleData(tag), which only returns TableData for tag 'TABL' (puzzledata.cpp:803). The TOWR-keyed object is never passed to this cast, so the incompatible allocation and cast cannot meet.",
+      "evidence": [
+        {
+          "claim": "Scene::getPuzzleData stores puzzle data in a HashMap keyed by uint32 tag and returns the object stored under the requested tag",
+          "kind": "source",
+          "line": 1824,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/state/scene.cpp"
+        },
+        {
+          "claim": "makePuzzleData(tag) is called with the requested tag, so the allocation type always matches the tag used as the map key",
+          "kind": "source",
+          "line": 1831,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/state/scene.cpp"
+        },
+        {
+          "claim": "makePuzzleData only allocates the class whose static getTag() equals the switch tag; TableData is only allocated for tag TableData::getTag()",
+          "kind": "source",
+          "line": 803,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/puzzledata.cpp"
+        },
+        {
+          "claim": "TableData::getTag() is MKTAG('T','A','B','L') and the 25 puzzle-data classes each declare a distinct 4-char tag, so tag 'TABL' can only reach the TableData case in makePuzzleData",
+          "kind": "source",
+          "line": 227,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/puzzledata.h"
+        },
+        {
+          "artifact": "agent/runs/final-corrected-497-glm/workspaces/scummvm-0100/evidence/no-tabledata-subclass.txt",
+          "claim": "grep for 'public TableData' across the engine exits 1 with no matches, confirming no class derives from TableData",
+          "kind": "command",
+          "line": 1,
+          "path": "agent/runs/final-corrected-497-glm/workspaces/scummvm-0100/evidence/no-tabledata-subclass.txt"
+        }
+      ]
+    },
+    {
+      "id": "scummvm-0100-route-0010",
+      "allocated_type": "RiddlePuzzleData",
+      "source_path": "engines/nancy/puzzledata.cpp",
+      "source_line": 785,
+      "path_evidence": "results/scummvm/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "RiddlePuzzleData is allocated at puzzledata.cpp:785 only under tag RIDL (puzzledata.h:90). The sink looks up key TableData::getTag() = 'TABL'; Scene::getPuzzleData (state/scene.cpp:1824-1837) returns the object stored under that key or lazily allocates via makePuzzleData(tag), which only returns TableData for tag 'TABL' (puzzledata.cpp:803). The RIDL-keyed object is never passed to this cast, so the incompatible allocation and cast cannot meet.",
+      "evidence": [
+        {
+          "claim": "Scene::getPuzzleData stores puzzle data in a HashMap keyed by uint32 tag and returns the object stored under the requested tag",
+          "kind": "source",
+          "line": 1824,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/state/scene.cpp"
+        },
+        {
+          "claim": "makePuzzleData(tag) is called with the requested tag, so the allocation type always matches the tag used as the map key",
+          "kind": "source",
+          "line": 1831,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/state/scene.cpp"
+        },
+        {
+          "claim": "makePuzzleData only allocates the class whose static getTag() equals the switch tag; TableData is only allocated for tag TableData::getTag()",
+          "kind": "source",
+          "line": 803,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/puzzledata.cpp"
+        },
+        {
+          "claim": "TableData::getTag() is MKTAG('T','A','B','L') and the 25 puzzle-data classes each declare a distinct 4-char tag, so tag 'TABL' can only reach the TableData case in makePuzzleData",
+          "kind": "source",
+          "line": 227,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/puzzledata.h"
+        },
+        {
+          "artifact": "agent/runs/final-corrected-497-glm/workspaces/scummvm-0100/evidence/no-tabledata-subclass.txt",
+          "claim": "grep for 'public TableData' across the engine exits 1 with no matches, confirming no class derives from TableData",
+          "kind": "command",
+          "line": 1,
+          "path": "agent/runs/final-corrected-497-glm/workspaces/scummvm-0100/evidence/no-tabledata-subclass.txt"
+        }
+      ]
+    },
+    {
+      "id": "scummvm-0100-route-0011",
+      "allocated_type": "SoundEqualizerPuzzleData",
+      "source_path": "engines/nancy/puzzledata.cpp",
+      "source_line": 787,
+      "path_evidence": "results/scummvm/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "SoundEqualizerPuzzleData is allocated at puzzledata.cpp:787 only under tag SEQL (puzzledata.h:101). The sink looks up key TableData::getTag() = 'TABL'; Scene::getPuzzleData (state/scene.cpp:1824-1837) returns the object stored under that key or lazily allocates via makePuzzleData(tag), which only returns TableData for tag 'TABL' (puzzledata.cpp:803). The SEQL-keyed object is never passed to this cast, so the incompatible allocation and cast cannot meet.",
+      "evidence": [
+        {
+          "claim": "Scene::getPuzzleData stores puzzle data in a HashMap keyed by uint32 tag and returns the object stored under the requested tag",
+          "kind": "source",
+          "line": 1824,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/state/scene.cpp"
+        },
+        {
+          "claim": "makePuzzleData(tag) is called with the requested tag, so the allocation type always matches the tag used as the map key",
+          "kind": "source",
+          "line": 1831,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/state/scene.cpp"
+        },
+        {
+          "claim": "makePuzzleData only allocates the class whose static getTag() equals the switch tag; TableData is only allocated for tag TableData::getTag()",
+          "kind": "source",
+          "line": 803,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/puzzledata.cpp"
+        },
+        {
+          "claim": "TableData::getTag() is MKTAG('T','A','B','L') and the 25 puzzle-data classes each declare a distinct 4-char tag, so tag 'TABL' can only reach the TableData case in makePuzzleData",
+          "kind": "source",
+          "line": 227,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/puzzledata.h"
+        },
+        {
+          "artifact": "agent/runs/final-corrected-497-glm/workspaces/scummvm-0100/evidence/no-tabledata-subclass.txt",
+          "claim": "grep for 'public TableData' across the engine exits 1 with no matches, confirming no class derives from TableData",
+          "kind": "command",
+          "line": 1,
+          "path": "agent/runs/final-corrected-497-glm/workspaces/scummvm-0100/evidence/no-tabledata-subclass.txt"
+        }
+      ]
+    },
+    {
+      "id": "scummvm-0100-route-0012",
+      "allocated_type": "AssemblyPuzzleData",
+      "source_path": "engines/nancy/puzzledata.cpp",
+      "source_line": 789,
+      "path_evidence": "results/scummvm/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "AssemblyPuzzleData is allocated at puzzledata.cpp:789 only under tag ASMB (puzzledata.h:118). The sink looks up key TableData::getTag() = 'TABL'; Scene::getPuzzleData (state/scene.cpp:1824-1837) returns the object stored under that key or lazily allocates via makePuzzleData(tag), which only returns TableData for tag 'TABL' (puzzledata.cpp:803). The ASMB-keyed object is never passed to this cast, so the incompatible allocation and cast cannot meet.",
+      "evidence": [
+        {
+          "claim": "Scene::getPuzzleData stores puzzle data in a HashMap keyed by uint32 tag and returns the object stored under the requested tag",
+          "kind": "source",
+          "line": 1824,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/state/scene.cpp"
+        },
+        {
+          "claim": "makePuzzleData(tag) is called with the requested tag, so the allocation type always matches the tag used as the map key",
+          "kind": "source",
+          "line": 1831,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/state/scene.cpp"
+        },
+        {
+          "claim": "makePuzzleData only allocates the class whose static getTag() equals the switch tag; TableData is only allocated for tag TableData::getTag()",
+          "kind": "source",
+          "line": 803,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/puzzledata.cpp"
+        },
+        {
+          "claim": "TableData::getTag() is MKTAG('T','A','B','L') and the 25 puzzle-data classes each declare a distinct 4-char tag, so tag 'TABL' can only reach the TableData case in makePuzzleData",
+          "kind": "source",
+          "line": 227,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/puzzledata.h"
+        },
+        {
+          "artifact": "agent/runs/final-corrected-497-glm/workspaces/scummvm-0100/evidence/no-tabledata-subclass.txt",
+          "claim": "grep for 'public TableData' across the engine exits 1 with no matches, confirming no class derives from TableData",
+          "kind": "command",
+          "line": 1,
+          "path": "agent/runs/final-corrected-497-glm/workspaces/scummvm-0100/evidence/no-tabledata-subclass.txt"
+        }
+      ]
+    },
+    {
+      "id": "scummvm-0100-route-0013",
+      "allocated_type": "QuizPuzzleData",
+      "source_path": "engines/nancy/puzzledata.cpp",
+      "source_line": 791,
+      "path_evidence": "results/scummvm/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "QuizPuzzleData is allocated at puzzledata.cpp:791 only under tag QUIZ (puzzledata.h:176). The sink looks up key TableData::getTag() = 'TABL'; Scene::getPuzzleData (state/scene.cpp:1824-1837) returns the object stored under that key or lazily allocates via makePuzzleData(tag), which only returns TableData for tag 'TABL' (puzzledata.cpp:803). The QUIZ-keyed object is never passed to this cast, so the incompatible allocation and cast cannot meet.",
+      "evidence": [
+        {
+          "claim": "Scene::getPuzzleData stores puzzle data in a HashMap keyed by uint32 tag and returns the object stored under the requested tag",
+          "kind": "source",
+          "line": 1824,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/state/scene.cpp"
+        },
+        {
+          "claim": "makePuzzleData(tag) is called with the requested tag, so the allocation type always matches the tag used as the map key",
+          "kind": "source",
+          "line": 1831,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/state/scene.cpp"
+        },
+        {
+          "claim": "makePuzzleData only allocates the class whose static getTag() equals the switch tag; TableData is only allocated for tag TableData::getTag()",
+          "kind": "source",
+          "line": 803,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/puzzledata.cpp"
+        },
+        {
+          "claim": "TableData::getTag() is MKTAG('T','A','B','L') and the 25 puzzle-data classes each declare a distinct 4-char tag, so tag 'TABL' can only reach the TableData case in makePuzzleData",
+          "kind": "source",
+          "line": 227,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/puzzledata.h"
+        },
+        {
+          "artifact": "agent/runs/final-corrected-497-glm/workspaces/scummvm-0100/evidence/no-tabledata-subclass.txt",
+          "claim": "grep for 'public TableData' across the engine exits 1 with no matches, confirming no class derives from TableData",
+          "kind": "command",
+          "line": 1,
+          "path": "agent/runs/final-corrected-497-glm/workspaces/scummvm-0100/evidence/no-tabledata-subclass.txt"
+        }
+      ]
+    },
+    {
+      "id": "scummvm-0100-route-0014",
+      "allocated_type": "BeadPuzzleData",
+      "source_path": "engines/nancy/puzzledata.cpp",
+      "source_line": 793,
+      "path_evidence": "results/scummvm/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "BeadPuzzleData is allocated at puzzledata.cpp:793 only under tag BEAD (puzzledata.h:126). The sink looks up key TableData::getTag() = 'TABL'; Scene::getPuzzleData (state/scene.cpp:1824-1837) returns the object stored under that key or lazily allocates via makePuzzleData(tag), which only returns TableData for tag 'TABL' (puzzledata.cpp:803). The BEAD-keyed object is never passed to this cast, so the incompatible allocation and cast cannot meet.",
+      "evidence": [
+        {
+          "claim": "Scene::getPuzzleData stores puzzle data in a HashMap keyed by uint32 tag and returns the object stored under the requested tag",
+          "kind": "source",
+          "line": 1824,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/state/scene.cpp"
+        },
+        {
+          "claim": "makePuzzleData(tag) is called with the requested tag, so the allocation type always matches the tag used as the map key",
+          "kind": "source",
+          "line": 1831,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/state/scene.cpp"
+        },
+        {
+          "claim": "makePuzzleData only allocates the class whose static getTag() equals the switch tag; TableData is only allocated for tag TableData::getTag()",
+          "kind": "source",
+          "line": 803,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/puzzledata.cpp"
+        },
+        {
+          "claim": "TableData::getTag() is MKTAG('T','A','B','L') and the 25 puzzle-data classes each declare a distinct 4-char tag, so tag 'TABL' can only reach the TableData case in makePuzzleData",
+          "kind": "source",
+          "line": 227,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/puzzledata.h"
+        },
+        {
+          "artifact": "agent/runs/final-corrected-497-glm/workspaces/scummvm-0100/evidence/no-tabledata-subclass.txt",
+          "claim": "grep for 'public TableData' across the engine exits 1 with no matches, confirming no class derives from TableData",
+          "kind": "command",
+          "line": 1,
+          "path": "agent/runs/final-corrected-497-glm/workspaces/scummvm-0100/evidence/no-tabledata-subclass.txt"
+        }
+      ]
+    },
+    {
+      "id": "scummvm-0100-route-0015",
+      "allocated_type": "SortPuzzleData",
+      "source_path": "engines/nancy/puzzledata.cpp",
+      "source_line": 795,
+      "path_evidence": "results/scummvm/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "SortPuzzleData is allocated at puzzledata.cpp:795 only under tag SORT (puzzledata.h:139). The sink looks up key TableData::getTag() = 'TABL'; Scene::getPuzzleData (state/scene.cpp:1824-1837) returns the object stored under that key or lazily allocates via makePuzzleData(tag), which only returns TableData for tag 'TABL' (puzzledata.cpp:803). The SORT-keyed object is never passed to this cast, so the incompatible allocation and cast cannot meet.",
+      "evidence": [
+        {
+          "claim": "Scene::getPuzzleData stores puzzle data in a HashMap keyed by uint32 tag and returns the object stored under the requested tag",
+          "kind": "source",
+          "line": 1824,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/state/scene.cpp"
+        },
+        {
+          "claim": "makePuzzleData(tag) is called with the requested tag, so the allocation type always matches the tag used as the map key",
+          "kind": "source",
+          "line": 1831,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/state/scene.cpp"
+        },
+        {
+          "claim": "makePuzzleData only allocates the class whose static getTag() equals the switch tag; TableData is only allocated for tag TableData::getTag()",
+          "kind": "source",
+          "line": 803,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/puzzledata.cpp"
+        },
+        {
+          "claim": "TableData::getTag() is MKTAG('T','A','B','L') and the 25 puzzle-data classes each declare a distinct 4-char tag, so tag 'TABL' can only reach the TableData case in makePuzzleData",
+          "kind": "source",
+          "line": 227,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/puzzledata.h"
+        },
+        {
+          "artifact": "agent/runs/final-corrected-497-glm/workspaces/scummvm-0100/evidence/no-tabledata-subclass.txt",
+          "claim": "grep for 'public TableData' across the engine exits 1 with no matches, confirming no class derives from TableData",
+          "kind": "command",
+          "line": 1,
+          "path": "agent/runs/final-corrected-497-glm/workspaces/scummvm-0100/evidence/no-tabledata-subclass.txt"
+        }
+      ]
+    },
+    {
+      "id": "scummvm-0100-route-0016",
+      "allocated_type": "MagnetMazePuzzleData",
+      "source_path": "engines/nancy/puzzledata.cpp",
+      "source_line": 797,
+      "path_evidence": "results/scummvm/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "MagnetMazePuzzleData is allocated at puzzledata.cpp:797 only under tag MMAZ (puzzledata.h:153). The sink looks up key TableData::getTag() = 'TABL'; Scene::getPuzzleData (state/scene.cpp:1824-1837) returns the object stored under that key or lazily allocates via makePuzzleData(tag), which only returns TableData for tag 'TABL' (puzzledata.cpp:803). The MMAZ-keyed object is never passed to this cast, so the incompatible allocation and cast cannot meet.",
+      "evidence": [
+        {
+          "claim": "Scene::getPuzzleData stores puzzle data in a HashMap keyed by uint32 tag and returns the object stored under the requested tag",
+          "kind": "source",
+          "line": 1824,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/state/scene.cpp"
+        },
+        {
+          "claim": "makePuzzleData(tag) is called with the requested tag, so the allocation type always matches the tag used as the map key",
+          "kind": "source",
+          "line": 1831,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/state/scene.cpp"
+        },
+        {
+          "claim": "makePuzzleData only allocates the class whose static getTag() equals the switch tag; TableData is only allocated for tag TableData::getTag()",
+          "kind": "source",
+          "line": 803,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/puzzledata.cpp"
+        },
+        {
+          "claim": "TableData::getTag() is MKTAG('T','A','B','L') and the 25 puzzle-data classes each declare a distinct 4-char tag, so tag 'TABL' can only reach the TableData case in makePuzzleData",
+          "kind": "source",
+          "line": 227,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/puzzledata.h"
+        },
+        {
+          "artifact": "agent/runs/final-corrected-497-glm/workspaces/scummvm-0100/evidence/no-tabledata-subclass.txt",
+          "claim": "grep for 'public TableData' across the engine exits 1 with no matches, confirming no class derives from TableData",
+          "kind": "command",
+          "line": 1,
+          "path": "agent/runs/final-corrected-497-glm/workspaces/scummvm-0100/evidence/no-tabledata-subclass.txt"
+        }
+      ]
+    },
+    {
+      "id": "scummvm-0100-route-0017",
+      "allocated_type": "GridMapPuzzleData",
+      "source_path": "engines/nancy/puzzledata.cpp",
+      "source_line": 799,
+      "path_evidence": "results/scummvm/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "GridMapPuzzleData is allocated at puzzledata.cpp:799 only under tag GMAP (puzzledata.h:166). The sink looks up key TableData::getTag() = 'TABL'; Scene::getPuzzleData (state/scene.cpp:1824-1837) returns the object stored under that key or lazily allocates via makePuzzleData(tag), which only returns TableData for tag 'TABL' (puzzledata.cpp:803). The GMAP-keyed object is never passed to this cast, so the incompatible allocation and cast cannot meet.",
+      "evidence": [
+        {
+          "claim": "Scene::getPuzzleData stores puzzle data in a HashMap keyed by uint32 tag and returns the object stored under the requested tag",
+          "kind": "source",
+          "line": 1824,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/state/scene.cpp"
+        },
+        {
+          "claim": "makePuzzleData(tag) is called with the requested tag, so the allocation type always matches the tag used as the map key",
+          "kind": "source",
+          "line": 1831,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/state/scene.cpp"
+        },
+        {
+          "claim": "makePuzzleData only allocates the class whose static getTag() equals the switch tag; TableData is only allocated for tag TableData::getTag()",
+          "kind": "source",
+          "line": 803,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/puzzledata.cpp"
+        },
+        {
+          "claim": "TableData::getTag() is MKTAG('T','A','B','L') and the 25 puzzle-data classes each declare a distinct 4-char tag, so tag 'TABL' can only reach the TableData case in makePuzzleData",
+          "kind": "source",
+          "line": 227,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/puzzledata.h"
+        },
+        {
+          "artifact": "agent/runs/final-corrected-497-glm/workspaces/scummvm-0100/evidence/no-tabledata-subclass.txt",
+          "claim": "grep for 'public TableData' across the engine exits 1 with no matches, confirming no class derives from TableData",
+          "kind": "command",
+          "line": 1,
+          "path": "agent/runs/final-corrected-497-glm/workspaces/scummvm-0100/evidence/no-tabledata-subclass.txt"
+        }
+      ]
+    },
+    {
+      "id": "scummvm-0100-route-0018",
+      "allocated_type": "JournalData",
+      "source_path": "engines/nancy/puzzledata.cpp",
+      "source_line": 801,
+      "path_evidence": "results/scummvm/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "JournalData is allocated at puzzledata.cpp:801 only under tag JOUR (puzzledata.h:199). The sink looks up key TableData::getTag() = 'TABL'; Scene::getPuzzleData (state/scene.cpp:1824-1837) returns the object stored under that key or lazily allocates via makePuzzleData(tag), which only returns TableData for tag 'TABL' (puzzledata.cpp:803). The JOUR-keyed object is never passed to this cast, so the incompatible allocation and cast cannot meet.",
+      "evidence": [
+        {
+          "claim": "Scene::getPuzzleData stores puzzle data in a HashMap keyed by uint32 tag and returns the object stored under the requested tag",
+          "kind": "source",
+          "line": 1824,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/state/scene.cpp"
+        },
+        {
+          "claim": "makePuzzleData(tag) is called with the requested tag, so the allocation type always matches the tag used as the map key",
+          "kind": "source",
+          "line": 1831,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/state/scene.cpp"
+        },
+        {
+          "claim": "makePuzzleData only allocates the class whose static getTag() equals the switch tag; TableData is only allocated for tag TableData::getTag()",
+          "kind": "source",
+          "line": 803,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/puzzledata.cpp"
+        },
+        {
+          "claim": "TableData::getTag() is MKTAG('T','A','B','L') and the 25 puzzle-data classes each declare a distinct 4-char tag, so tag 'TABL' can only reach the TableData case in makePuzzleData",
+          "kind": "source",
+          "line": 227,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/puzzledata.h"
+        },
+        {
+          "artifact": "agent/runs/final-corrected-497-glm/workspaces/scummvm-0100/evidence/no-tabledata-subclass.txt",
+          "claim": "grep for 'public TableData' across the engine exits 1 with no matches, confirming no class derives from TableData",
+          "kind": "command",
+          "line": 1,
+          "path": "agent/runs/final-corrected-497-glm/workspaces/scummvm-0100/evidence/no-tabledata-subclass.txt"
+        }
+      ]
+    },
+    {
+      "id": "scummvm-0100-route-0019",
+      "allocated_type": "CellPhoneData",
+      "source_path": "engines/nancy/puzzledata.cpp",
+      "source_line": 805,
+      "path_evidence": "results/scummvm/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "CellPhoneData is allocated at puzzledata.cpp:805 only under tag CELL (puzzledata.h:262). The sink looks up key TableData::getTag() = 'TABL'; Scene::getPuzzleData (state/scene.cpp:1824-1837) returns the object stored under that key or lazily allocates via makePuzzleData(tag), which only returns TableData for tag 'TABL' (puzzledata.cpp:803). The CELL-keyed object is never passed to this cast, so the incompatible allocation and cast cannot meet.",
+      "evidence": [
+        {
+          "claim": "Scene::getPuzzleData stores puzzle data in a HashMap keyed by uint32 tag and returns the object stored under the requested tag",
+          "kind": "source",
+          "line": 1824,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/state/scene.cpp"
+        },
+        {
+          "claim": "makePuzzleData(tag) is called with the requested tag, so the allocation type always matches the tag used as the map key",
+          "kind": "source",
+          "line": 1831,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/state/scene.cpp"
+        },
+        {
+          "claim": "makePuzzleData only allocates the class whose static getTag() equals the switch tag; TableData is only allocated for tag TableData::getTag()",
+          "kind": "source",
+          "line": 803,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/puzzledata.cpp"
+        },
+        {
+          "claim": "TableData::getTag() is MKTAG('T','A','B','L') and the 25 puzzle-data classes each declare a distinct 4-char tag, so tag 'TABL' can only reach the TableData case in makePuzzleData",
+          "kind": "source",
+          "line": 227,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/puzzledata.h"
+        },
+        {
+          "artifact": "agent/runs/final-corrected-497-glm/workspaces/scummvm-0100/evidence/no-tabledata-subclass.txt",
+          "claim": "grep for 'public TableData' across the engine exits 1 with no matches, confirming no class derives from TableData",
+          "kind": "command",
+          "line": 1,
+          "path": "agent/runs/final-corrected-497-glm/workspaces/scummvm-0100/evidence/no-tabledata-subclass.txt"
+        }
+      ]
+    },
+    {
+      "id": "scummvm-0100-route-0020",
+      "allocated_type": "CellPhonePictureData",
+      "source_path": "engines/nancy/puzzledata.cpp",
+      "source_line": 807,
+      "path_evidence": "results/scummvm/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "CellPhonePictureData is allocated at puzzledata.cpp:807 only under tag CPIC (puzzledata.h:313). The sink looks up key TableData::getTag() = 'TABL'; Scene::getPuzzleData (state/scene.cpp:1824-1837) returns the object stored under that key or lazily allocates via makePuzzleData(tag), which only returns TableData for tag 'TABL' (puzzledata.cpp:803). The CPIC-keyed object is never passed to this cast, so the incompatible allocation and cast cannot meet.",
+      "evidence": [
+        {
+          "claim": "Scene::getPuzzleData stores puzzle data in a HashMap keyed by uint32 tag and returns the object stored under the requested tag",
+          "kind": "source",
+          "line": 1824,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/state/scene.cpp"
+        },
+        {
+          "claim": "makePuzzleData(tag) is called with the requested tag, so the allocation type always matches the tag used as the map key",
+          "kind": "source",
+          "line": 1831,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/state/scene.cpp"
+        },
+        {
+          "claim": "makePuzzleData only allocates the class whose static getTag() equals the switch tag; TableData is only allocated for tag TableData::getTag()",
+          "kind": "source",
+          "line": 803,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/puzzledata.cpp"
+        },
+        {
+          "claim": "TableData::getTag() is MKTAG('T','A','B','L') and the 25 puzzle-data classes each declare a distinct 4-char tag, so tag 'TABL' can only reach the TableData case in makePuzzleData",
+          "kind": "source",
+          "line": 227,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/puzzledata.h"
+        },
+        {
+          "artifact": "agent/runs/final-corrected-497-glm/workspaces/scummvm-0100/evidence/no-tabledata-subclass.txt",
+          "claim": "grep for 'public TableData' across the engine exits 1 with no matches, confirming no class derives from TableData",
+          "kind": "command",
+          "line": 1,
+          "path": "agent/runs/final-corrected-497-glm/workspaces/scummvm-0100/evidence/no-tabledata-subclass.txt"
+        }
+      ]
+    },
+    {
+      "id": "scummvm-0100-route-0021",
+      "allocated_type": "TimerData",
+      "source_path": "engines/nancy/puzzledata.cpp",
+      "source_line": 809,
+      "path_evidence": "results/scummvm/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "TimerData is allocated at puzzledata.cpp:809 only under tag TMRS (puzzledata.h:368). The sink looks up key TableData::getTag() = 'TABL'; Scene::getPuzzleData (state/scene.cpp:1824-1837) returns the object stored under that key or lazily allocates via makePuzzleData(tag), which only returns TableData for tag 'TABL' (puzzledata.cpp:803). The TMRS-keyed object is never passed to this cast, so the incompatible allocation and cast cannot meet.",
+      "evidence": [
+        {
+          "claim": "Scene::getPuzzleData stores puzzle data in a HashMap keyed by uint32 tag and returns the object stored under the requested tag",
+          "kind": "source",
+          "line": 1824,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/state/scene.cpp"
+        },
+        {
+          "claim": "makePuzzleData(tag) is called with the requested tag, so the allocation type always matches the tag used as the map key",
+          "kind": "source",
+          "line": 1831,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/state/scene.cpp"
+        },
+        {
+          "claim": "makePuzzleData only allocates the class whose static getTag() equals the switch tag; TableData is only allocated for tag TableData::getTag()",
+          "kind": "source",
+          "line": 803,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/puzzledata.cpp"
+        },
+        {
+          "claim": "TableData::getTag() is MKTAG('T','A','B','L') and the 25 puzzle-data classes each declare a distinct 4-char tag, so tag 'TABL' can only reach the TableData case in makePuzzleData",
+          "kind": "source",
+          "line": 227,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/puzzledata.h"
+        },
+        {
+          "artifact": "agent/runs/final-corrected-497-glm/workspaces/scummvm-0100/evidence/no-tabledata-subclass.txt",
+          "claim": "grep for 'public TableData' across the engine exits 1 with no matches, confirming no class derives from TableData",
+          "kind": "command",
+          "line": 1,
+          "path": "agent/runs/final-corrected-497-glm/workspaces/scummvm-0100/evidence/no-tabledata-subclass.txt"
+        }
+      ]
+    },
+    {
+      "id": "scummvm-0100-route-0022",
+      "allocated_type": "UIResourceData",
+      "source_path": "engines/nancy/puzzledata.cpp",
+      "source_line": 811,
+      "path_evidence": "results/scummvm/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "UIResourceData is allocated at puzzledata.cpp:811 only under tag URES (puzzledata.h:381). The sink looks up key TableData::getTag() = 'TABL'; Scene::getPuzzleData (state/scene.cpp:1824-1837) returns the object stored under that key or lazily allocates via makePuzzleData(tag), which only returns TableData for tag 'TABL' (puzzledata.cpp:803). The URES-keyed object is never passed to this cast, so the incompatible allocation and cast cannot meet.",
+      "evidence": [
+        {
+          "claim": "Scene::getPuzzleData stores puzzle data in a HashMap keyed by uint32 tag and returns the object stored under the requested tag",
+          "kind": "source",
+          "line": 1824,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/state/scene.cpp"
+        },
+        {
+          "claim": "makePuzzleData(tag) is called with the requested tag, so the allocation type always matches the tag used as the map key",
+          "kind": "source",
+          "line": 1831,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/state/scene.cpp"
+        },
+        {
+          "claim": "makePuzzleData only allocates the class whose static getTag() equals the switch tag; TableData is only allocated for tag TableData::getTag()",
+          "kind": "source",
+          "line": 803,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/puzzledata.cpp"
+        },
+        {
+          "claim": "TableData::getTag() is MKTAG('T','A','B','L') and the 25 puzzle-data classes each declare a distinct 4-char tag, so tag 'TABL' can only reach the TableData case in makePuzzleData",
+          "kind": "source",
+          "line": 227,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/puzzledata.h"
+        },
+        {
+          "artifact": "agent/runs/final-corrected-497-glm/workspaces/scummvm-0100/evidence/no-tabledata-subclass.txt",
+          "claim": "grep for 'public TableData' across the engine exits 1 with no matches, confirming no class derives from TableData",
+          "kind": "command",
+          "line": 1,
+          "path": "agent/runs/final-corrected-497-glm/workspaces/scummvm-0100/evidence/no-tabledata-subclass.txt"
+        }
+      ]
+    },
+    {
+      "id": "scummvm-0100-route-0023",
+      "allocated_type": "TaskbarData",
+      "source_path": "engines/nancy/puzzledata.cpp",
+      "source_line": 813,
+      "path_evidence": "results/scummvm/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "TaskbarData is allocated at puzzledata.cpp:813 only under tag TSKB (puzzledata.h:415). The sink looks up key TableData::getTag() = 'TABL'; Scene::getPuzzleData (state/scene.cpp:1824-1837) returns the object stored under that key or lazily allocates via makePuzzleData(tag), which only returns TableData for tag 'TABL' (puzzledata.cpp:803). The TSKB-keyed object is never passed to this cast, so the incompatible allocation and cast cannot meet.",
+      "evidence": [
+        {
+          "claim": "Scene::getPuzzleData stores puzzle data in a HashMap keyed by uint32 tag and returns the object stored under the requested tag",
+          "kind": "source",
+          "line": 1824,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/state/scene.cpp"
+        },
+        {
+          "claim": "makePuzzleData(tag) is called with the requested tag, so the allocation type always matches the tag used as the map key",
+          "kind": "source",
+          "line": 1831,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/state/scene.cpp"
+        },
+        {
+          "claim": "makePuzzleData only allocates the class whose static getTag() equals the switch tag; TableData is only allocated for tag TableData::getTag()",
+          "kind": "source",
+          "line": 803,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/puzzledata.cpp"
+        },
+        {
+          "claim": "TableData::getTag() is MKTAG('T','A','B','L') and the 25 puzzle-data classes each declare a distinct 4-char tag, so tag 'TABL' can only reach the TableData case in makePuzzleData",
+          "kind": "source",
+          "line": 227,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/puzzledata.h"
+        },
+        {
+          "artifact": "agent/runs/final-corrected-497-glm/workspaces/scummvm-0100/evidence/no-tabledata-subclass.txt",
+          "claim": "grep for 'public TableData' across the engine exits 1 with no matches, confirming no class derives from TableData",
+          "kind": "command",
+          "line": 1,
+          "path": "agent/runs/final-corrected-497-glm/workspaces/scummvm-0100/evidence/no-tabledata-subclass.txt"
+        }
+      ]
+    },
+    {
+      "id": "scummvm-0100-route-0024",
+      "allocated_type": "PlayerCharacterData",
+      "source_path": "engines/nancy/puzzledata.cpp",
+      "source_line": 815,
+      "path_evidence": "results/scummvm/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "PlayerCharacterData is allocated at puzzledata.cpp:815 only under tag PCHR (puzzledata.h:442). The sink looks up key TableData::getTag() = 'TABL'; Scene::getPuzzleData (state/scene.cpp:1824-1837) returns the object stored under that key or lazily allocates via makePuzzleData(tag), which only returns TableData for tag 'TABL' (puzzledata.cpp:803). The PCHR-keyed object is never passed to this cast, so the incompatible allocation and cast cannot meet. Even on the savefile-restore path (state/scene.cpp:1648), each tag read from the save is passed to makePuzzleData, which re-creates the type bound to that tag, preserving the tag-to-type invariant.",
+      "evidence": [
+        {
+          "claim": "Scene::getPuzzleData stores puzzle data in a HashMap keyed by uint32 tag and returns the object stored under the requested tag",
+          "kind": "source",
+          "line": 1824,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/state/scene.cpp"
+        },
+        {
+          "claim": "makePuzzleData(tag) is called with the requested tag, so the allocation type always matches the tag used as the map key",
+          "kind": "source",
+          "line": 1831,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/state/scene.cpp"
+        },
+        {
+          "claim": "makePuzzleData only allocates the class whose static getTag() equals the switch tag; TableData is only allocated for tag TableData::getTag()",
+          "kind": "source",
+          "line": 803,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/puzzledata.cpp"
+        },
+        {
+          "claim": "TableData::getTag() is MKTAG('T','A','B','L') and the 25 puzzle-data classes each declare a distinct 4-char tag, so tag 'TABL' can only reach the TableData case in makePuzzleData",
+          "kind": "source",
+          "line": 227,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/puzzledata.h"
+        },
+        {
+          "artifact": "agent/runs/final-corrected-497-glm/workspaces/scummvm-0100/evidence/no-tabledata-subclass.txt",
+          "claim": "grep for 'public TableData' across the engine exits 1 with no matches, confirming no class derives from TableData",
+          "kind": "command",
+          "line": 1,
+          "path": "agent/runs/final-corrected-497-glm/workspaces/scummvm-0100/evidence/no-tabledata-subclass.txt"
+        }
+      ]
+    }
+  ],
+  "finished": true,
+  "candidate_label": "blocked",
+  "summary": "All 24 incompatible routes are blocked by the same demonstrated invariant: Scene::getPuzzleData (engines/nancy/state/scene.cpp:1824-1837) stores PuzzleData in a HashMap keyed by the uint32 tag and lazily allocates via makePuzzleData(tag), which allocates each class only in the switch case matching that class's static getTag(). The 25 puzzle-data tags are distinct, and TableData::getTag() = MKTAG('T','A','B','L') (puzzledata.h:227) maps exclusively to the TableData allocation at puzzledata.cpp:803. The sink casts the result of getPuzzleData(TableData::getTag()), so the pointer it casts is always the TableData instance; incompatible allocations (BuildPuzzleData, ..., PlayerCharacterData) live only under their own unique tag keys that never reach this lookup. The savefile-restore path (scene.cpp:1648) re-derives types from makePuzzleData(tag), preserving the tag-to-type binding, and no class derives from TableData. Runtime confirmation unnecessary since the source-level invariant is airtight; no dynamic harness was built."
+}

@@ -1,0 +1,275 @@
+{
+  "version": 1,
+  "candidate_id": "chakracore-0131",
+  "sink": {
+    "path": "lib/Parser/ptree.cpp",
+    "line": 250,
+    "target_type": "ParseNodeProg"
+  },
+  "routes": [
+    {
+      "id": "chakracore-0131-route-0001",
+      "allocated_type": "ParseNodeUni",
+      "source_path": "lib/Parser/Parse.cpp",
+      "source_line": 891,
+      "path_evidence": "results/chakracore/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "A ParseNodeUni (Parse.cpp:891) can never carry nop==knopProg: its constructor nop comes only from CreateUniNode callers (knopComputedName/DecPost/Ellipsis/IncPost/Object/Throw), and the only post-construction write of knopProg (Parse.cpp:1125) is applied to freshly allocated ParseNodeProg/ParseNodeModule objects. All three AsParseNodeProg call sites test nop==knopProg immediately before the cast, so a ParseNodeUni cannot reach the cast.",
+      "evidence": [
+        {
+          "claim": "The only code that writes knopProg into a node's nop is CreateProgNode (Parse.cpp:1125/1129), which allocates ParseNodeProg via CreateNodeForOpT<knopProg> or ParseNodeModule via CreateNodeForOpT<knopModule>, both compatible with the ParseNodeProg cast target",
+          "kind": "source",
+          "line": 1125,
+          "path": "agent/runs/final-corrected-497-glm/workspaces/chakracore-0131/src/opt/subjects/chakracore/lib/Parser/Parse.cpp"
+        },
+        {
+          "claim": "All AsParseNodeProg call sites are guarded: ByteCodeGenerator.cpp:344 and :4372 are inside switch case knopProg, and ByteCodeEmitter.cpp:2490 is reached only when FuncInfo::IsGlobalFunction() tested root->nop == knopProg (FuncInfo.cpp:133)",
+          "kind": "source",
+          "line": 133,
+          "path": "agent/runs/final-corrected-497-glm/workspaces/chakracore-0131/src/opt/subjects/chakracore/lib/Runtime/ByteCode/FuncInfo.cpp"
+        },
+        {
+          "claim": "CreateUniNode call sites pass only unary-expression nops (knopComputedName, knopDecPost, knopEllipsis, knopIncPost, knopObject, knopThrow), never knopProg",
+          "kind": "source",
+          "line": 887,
+          "path": "agent/runs/final-corrected-497-glm/workspaces/chakracore-0131/src/opt/subjects/chakracore/lib/Parser/Parse.cpp"
+        }
+      ]
+    },
+    {
+      "id": "chakracore-0131-route-0002",
+      "allocated_type": "ParseNodeBin",
+      "source_path": "lib/Parser/Parse.cpp",
+      "source_line": 900,
+      "path_evidence": "results/chakracore/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "A ParseNodeBin (Parse.cpp:900) is only created via CreateBinNode/StaticCreateBinNode whose call sites pass binary nops (knopAsg/GetMember/Index/List/Member/MemberShort/ObjectPatternMember/SetMember), never knopProg; the sole write of knopProg into a nop (Parse.cpp:1125) is on ParseNodeProg/ParseNodeModule objects, and every AsParseNodeProg call site tests nop==knopProg first.",
+      "evidence": [
+        {
+          "claim": "The only code that writes knopProg into a node's nop is CreateProgNode (Parse.cpp:1125/1129), which allocates ParseNodeProg or ParseNodeModule, both compatible with the ParseNodeProg cast target",
+          "kind": "source",
+          "line": 1125,
+          "path": "agent/runs/final-corrected-497-glm/workspaces/chakracore-0131/src/opt/subjects/chakracore/lib/Parser/Parse.cpp"
+        },
+        {
+          "claim": "All AsParseNodeProg call sites are guarded: ByteCodeGenerator.cpp:344 and :4372 are inside switch case knopProg, and ByteCodeEmitter.cpp:2490 is reached only when FuncInfo::IsGlobalFunction() tested root->nop == knopProg (FuncInfo.cpp:133)",
+          "kind": "source",
+          "line": 133,
+          "path": "agent/runs/final-corrected-497-glm/workspaces/chakracore-0131/src/opt/subjects/chakracore/lib/Runtime/ByteCode/FuncInfo.cpp"
+        },
+        {
+          "claim": "StaticCreateBinNode call sites pass only binary/operator nops (knopAsg, knopGetMember, knopIndex, knopList, knopMember, knopMemberShort, knopObjectPatternMember, knopSetMember), never knopProg",
+          "kind": "source",
+          "line": 897,
+          "path": "agent/runs/final-corrected-497-glm/workspaces/chakracore-0131/src/opt/subjects/chakracore/lib/Parser/Parse.cpp"
+        }
+      ]
+    },
+    {
+      "id": "chakracore-0131-route-0003",
+      "allocated_type": "ParseNodeTri",
+      "source_path": "lib/Parser/Parse.cpp",
+      "source_line": 997,
+      "path_evidence": "results/chakracore/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "A ParseNodeTri (Parse.cpp:997) is created only by CreateTriNode: the conditional-expression site is guarded by nop==knopQmark (Parse.cpp:9249), and the CopyPnode site cannot see knopProg because CopyPnode asserts false for knopProg (Parse.cpp:12814). The sole knopProg write (Parse.cpp:1125) targets ParseNodeProg/ParseNodeModule, and all cast sites are nop-guarded.",
+      "evidence": [
+        {
+          "claim": "The only code that writes knopProg into a node's nop is CreateProgNode (Parse.cpp:1125/1129), which allocates ParseNodeProg or ParseNodeModule, both compatible with the ParseNodeProg cast target",
+          "kind": "source",
+          "line": 1125,
+          "path": "agent/runs/final-corrected-497-glm/workspaces/chakracore-0131/src/opt/subjects/chakracore/lib/Parser/Parse.cpp"
+        },
+        {
+          "claim": "All AsParseNodeProg call sites are guarded: ByteCodeGenerator.cpp:344 and :4372 are inside switch case knopProg, and ByteCodeEmitter.cpp:2490 is reached only when FuncInfo::IsGlobalFunction() tested root->nop == knopProg (FuncInfo.cpp:133)",
+          "kind": "source",
+          "line": 133,
+          "path": "agent/runs/final-corrected-497-glm/workspaces/chakracore-0131/src/opt/subjects/chakracore/lib/Runtime/ByteCode/FuncInfo.cpp"
+        },
+        {
+          "claim": "ParseNodeTri is created only via CreateTriNode; its non-copy call site (Parse.cpp:9256) is guarded by nop == knopQmark, and CopyPnode's case knopProg asserts false (Parse.cpp:12814), so Tri copies never carry knopProg",
+          "kind": "source",
+          "line": 9249,
+          "path": "agent/runs/final-corrected-497-glm/workspaces/chakracore-0131/src/opt/subjects/chakracore/lib/Parser/Parse.cpp"
+        }
+      ]
+    },
+    {
+      "id": "chakracore-0131-route-0004",
+      "allocated_type": "ParseNodeBlock",
+      "source_path": "lib/Parser/Parse.cpp",
+      "source_line": 1011,
+      "path_evidence": "results/chakracore/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "ParseNodeBlock's constructor hardcodes knopBlock (ptree.cpp:507) and no post-construction write changes it (the only knopProg nop write, Parse.cpp:1125, is applied to new ParseNodeProg/ParseNodeModule objects). All AsParseNodeProg call sites test nop==knopProg immediately before the cast, so a ParseNodeBlock cannot reach it.",
+      "evidence": [
+        {
+          "claim": "The only code that writes knopProg into a node's nop is CreateProgNode (Parse.cpp:1125/1129), which allocates ParseNodeProg or ParseNodeModule, both compatible with the ParseNodeProg cast target",
+          "kind": "source",
+          "line": 1125,
+          "path": "agent/runs/final-corrected-497-glm/workspaces/chakracore-0131/src/opt/subjects/chakracore/lib/Parser/Parse.cpp"
+        },
+        {
+          "claim": "All AsParseNodeProg call sites are guarded: ByteCodeGenerator.cpp:344 and :4372 are inside switch case knopProg, and ByteCodeEmitter.cpp:2490 is reached only when FuncInfo::IsGlobalFunction() tested root->nop == knopProg (FuncInfo.cpp:133)",
+          "kind": "source",
+          "line": 133,
+          "path": "agent/runs/final-corrected-497-glm/workspaces/chakracore-0131/src/opt/subjects/chakracore/lib/Runtime/ByteCode/FuncInfo.cpp"
+        },
+        {
+          "claim": "ParseNodeBlock's constructor hardcodes nop knopBlock (ParseNodeStmt(knopBlock, ...)), so a ParseNodeBlock never carries knopProg",
+          "kind": "source",
+          "line": 507,
+          "path": "agent/runs/final-corrected-497-glm/workspaces/chakracore-0131/src/opt/subjects/chakracore/lib/Parser/ptree.cpp"
+        }
+      ]
+    },
+    {
+      "id": "chakracore-0131-route-0005",
+      "allocated_type": "ParseNodeName",
+      "source_path": "lib/Parser/Parse.cpp",
+      "source_line": 1068,
+      "path_evidence": "results/chakracore/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "ParseNodeName's constructor hardcodes knopName (ptree.cpp:365) and nop is never rewritten afterwards; the only knopProg nop write (Parse.cpp:1125) applies to fresh ParseNodeProg/ParseNodeModule objects. Every AsParseNodeProg call site is immediately nop-guarded, so a ParseNodeName cannot reach the cast.",
+      "evidence": [
+        {
+          "claim": "The only code that writes knopProg into a node's nop is CreateProgNode (Parse.cpp:1125/1129), which allocates ParseNodeProg or ParseNodeModule, both compatible with the ParseNodeProg cast target",
+          "kind": "source",
+          "line": 1125,
+          "path": "agent/runs/final-corrected-497-glm/workspaces/chakracore-0131/src/opt/subjects/chakracore/lib/Parser/Parse.cpp"
+        },
+        {
+          "claim": "All AsParseNodeProg call sites are guarded: ByteCodeGenerator.cpp:344 and :4372 are inside switch case knopProg, and ByteCodeEmitter.cpp:2490 is reached only when FuncInfo::IsGlobalFunction() tested root->nop == knopProg (FuncInfo.cpp:133)",
+          "kind": "source",
+          "line": 133,
+          "path": "agent/runs/final-corrected-497-glm/workspaces/chakracore-0131/src/opt/subjects/chakracore/lib/Runtime/ByteCode/FuncInfo.cpp"
+        },
+        {
+          "claim": "ParseNodeName's constructor hardcodes nop knopName (ParseNode(knopName, ichMin, ichLim)), so a ParseNodeName never carries knopProg",
+          "kind": "source",
+          "line": 365,
+          "path": "agent/runs/final-corrected-497-glm/workspaces/chakracore-0131/src/opt/subjects/chakracore/lib/Parser/ptree.cpp"
+        }
+      ]
+    },
+    {
+      "id": "chakracore-0131-route-0006",
+      "allocated_type": "ParseNodeCall",
+      "source_path": "lib/Parser/Parse.cpp",
+      "source_line": 1175,
+      "path_evidence": "results/chakracore/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "ParseNodeCall allocations (Parse.cpp:1175) receive only call-family nops from CreateCallNode call sites; knopProg is not among them, and the sole knopProg nop write (Parse.cpp:1125) applies to fresh ParseNodeProg/ParseNodeModule objects. All AsParseNodeProg call sites test nop==knopProg first, so a ParseNodeCall cannot reach the cast.",
+      "evidence": [
+        {
+          "claim": "The only code that writes knopProg into a node's nop is CreateProgNode (Parse.cpp:1125/1129), which allocates ParseNodeProg or ParseNodeModule, both compatible with the ParseNodeProg cast target",
+          "kind": "source",
+          "line": 1125,
+          "path": "agent/runs/final-corrected-497-glm/workspaces/chakracore-0131/src/opt/subjects/chakracore/lib/Parser/Parse.cpp"
+        },
+        {
+          "claim": "All AsParseNodeProg call sites are guarded: ByteCodeGenerator.cpp:344 and :4372 are inside switch case knopProg, and ByteCodeEmitter.cpp:2490 is reached only when FuncInfo::IsGlobalFunction() tested root->nop == knopProg (FuncInfo.cpp:133)",
+          "kind": "source",
+          "line": 133,
+          "path": "agent/runs/final-corrected-497-glm/workspaces/chakracore-0131/src/opt/subjects/chakracore/lib/Runtime/ByteCode/FuncInfo.cpp"
+        },
+        {
+          "claim": "CreateCallNode is used for calls, news and class-related special nodes; its documented contract and call sites restrict nop to call-family opcodes (comment at Parse.cpp:1171 notes only size-compatible call subclasses), and knopProg maps to ParseNodeProg via the PTNODE table, not ParseNodeCall",
+          "kind": "source",
+          "line": 1171,
+          "path": "agent/runs/final-corrected-497-glm/workspaces/chakracore-0131/src/opt/subjects/chakracore/lib/Parser/Parse.cpp"
+        }
+      ]
+    },
+    {
+      "id": "chakracore-0131-route-0007",
+      "allocated_type": "ParseNodeVar",
+      "source_path": "lib/Parser/Parse.cpp",
+      "source_line": 12803,
+      "path_evidence": "results/chakracore/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "ParseNodeVar allocations (Parse.cpp:12803 and CreateDeclNode) carry only knopVarDecl/knopConstDecl/knopLetDecl/knopTemp (constructor assert, ptree.cpp:397), never knopProg; the only knopProg nop write (Parse.cpp:1125) applies to fresh ParseNodeProg/ParseNodeModule. All AsParseNodeProg call sites are nop-guarded, so this route cannot complete.",
+      "evidence": [
+        {
+          "claim": "The only code that writes knopProg into a node's nop is CreateProgNode (Parse.cpp:1125/1129), which allocates ParseNodeProg or ParseNodeModule, both compatible with the ParseNodeProg cast target",
+          "kind": "source",
+          "line": 1125,
+          "path": "agent/runs/final-corrected-497-glm/workspaces/chakracore-0131/src/opt/subjects/chakracore/lib/Parser/Parse.cpp"
+        },
+        {
+          "claim": "All AsParseNodeProg call sites are guarded: ByteCodeGenerator.cpp:344 and :4372 are inside switch case knopProg, and ByteCodeEmitter.cpp:2490 is reached only when FuncInfo::IsGlobalFunction() tested root->nop == knopProg (FuncInfo.cpp:133)",
+          "kind": "source",
+          "line": 133,
+          "path": "agent/runs/final-corrected-497-glm/workspaces/chakracore-0131/src/opt/subjects/chakracore/lib/Runtime/ByteCode/FuncInfo.cpp"
+        },
+        {
+          "claim": "ParseNodeVar's constructor asserts nop is knopVarDecl/knopConstDecl/knopLetDecl/knopTemp, so a ParseNodeVar never carries knopProg; the CopyPnode case for ParseNodeVar copies only var/let/const nops",
+          "kind": "source",
+          "line": 397,
+          "path": "agent/runs/final-corrected-497-glm/workspaces/chakracore-0131/src/opt/subjects/chakracore/lib/Parser/ptree.cpp"
+        }
+      ]
+    },
+    {
+      "id": "chakracore-0131-route-0008",
+      "allocated_type": "ParseNodeFor",
+      "source_path": "lib/Parser/Parse.h",
+      "source_line": 371,
+      "path_evidence": "results/chakracore/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "The template allocation at Parse.h:371 for this route is StaticCreateNodeT<knopFor>, which by the PTNODE/OpCodeTrait bijection allocates ParseNodeFor with nop==knopFor (all call sites: Parse.cpp:10581, 12825). Since nop is fixed at allocation and the only knopProg nop write (Parse.cpp:1125) applies to fresh ParseNodeProg/ParseNodeModule, and all cast sites are nop-guarded, this route cannot occur.",
+      "evidence": [
+        {
+          "claim": "The only code that writes knopProg into a node's nop is CreateProgNode (Parse.cpp:1125/1129), which allocates ParseNodeProg or ParseNodeModule, both compatible with the ParseNodeProg cast target",
+          "kind": "source",
+          "line": 1125,
+          "path": "agent/runs/final-corrected-497-glm/workspaces/chakracore-0131/src/opt/subjects/chakracore/lib/Parser/Parse.cpp"
+        },
+        {
+          "claim": "All AsParseNodeProg call sites are guarded: ByteCodeGenerator.cpp:344 and :4372 are inside switch case knopProg, and ByteCodeEmitter.cpp:2490 is reached only when FuncInfo::IsGlobalFunction() tested root->nop == knopProg (FuncInfo.cpp:133)",
+          "kind": "source",
+          "line": 133,
+          "path": "agent/runs/final-corrected-497-glm/workspaces/chakracore-0131/src/opt/subjects/chakracore/lib/Runtime/ByteCode/FuncInfo.cpp"
+        },
+        {
+          "claim": "All StaticCreateNodeT<knopFor> call sites (Parse.cpp:10581 and 12825) use the template constant knopFor, and OpCodeTrait maps knopFor to ParseNodeFor (PTNODE table ptlist.h:131), so this allocation always carries nop == knopFor, never knopProg",
+          "kind": "source",
+          "line": 10581,
+          "path": "agent/runs/final-corrected-497-glm/workspaces/chakracore-0131/src/opt/subjects/chakracore/lib/Parser/Parse.cpp"
+        }
+      ]
+    },
+    {
+      "id": "chakracore-0131-route-0009",
+      "allocated_type": "ParseNodeReturn",
+      "source_path": "lib/Parser/Parse.h",
+      "source_line": 371,
+      "path_evidence": "results/chakracore/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "The template allocation at Parse.h:371 for this route is StaticCreateNodeT<knopReturn>, whose call sites (Parse.cpp:7308, 11102, 12857) fix nop==knopReturn at allocation. The only knopProg nop write (Parse.cpp:1125) applies to fresh ParseNodeProg/ParseNodeModule, and all AsParseNodeProg call sites are nop-guarded, so a ParseNodeReturn cannot reach the cast.",
+      "evidence": [
+        {
+          "claim": "The only code that writes knopProg into a node's nop is CreateProgNode (Parse.cpp:1125/1129), which allocates ParseNodeProg or ParseNodeModule, both compatible with the ParseNodeProg cast target",
+          "kind": "source",
+          "line": 1125,
+          "path": "agent/runs/final-corrected-497-glm/workspaces/chakracore-0131/src/opt/subjects/chakracore/lib/Parser/Parse.cpp"
+        },
+        {
+          "claim": "All AsParseNodeProg call sites are guarded: ByteCodeGenerator.cpp:344 and :4372 are inside switch case knopProg, and ByteCodeEmitter.cpp:2490 is reached only when FuncInfo::IsGlobalFunction() tested root->nop == knopProg (FuncInfo.cpp:133)",
+          "kind": "source",
+          "line": 133,
+          "path": "agent/runs/final-corrected-497-glm/workspaces/chakracore-0131/src/opt/subjects/chakracore/lib/Runtime/ByteCode/FuncInfo.cpp"
+        },
+        {
+          "claim": "All StaticCreateNodeT<knopReturn> call sites (Parse.cpp:7308, 11102, 12857) use the template constant knopReturn, so this allocation always carries nop == knopReturn, never knopProg",
+          "kind": "source",
+          "line": 11102,
+          "path": "agent/runs/final-corrected-497-glm/workspaces/chakracore-0131/src/opt/subjects/chakracore/lib/Parser/Parse.cpp"
+        }
+      ]
+    }
+  ],
+  "finished": true,
+  "candidate_label": "blocked",
+  "summary": "All 9 incompatible allocation-to-cast routes into ParseNode::AsParseNodeProg (ptree.cpp:250) are blocked. The cast target type ParseNodeProg is only produced for nop==knopProg, and that nop value is only ever established in CreateProgNode (Parse.cpp:1125/1129), which allocates ParseNodeProg or the derived ParseNodeModule - both compatible with the cast. Every incompatible allocation (ParseNodeUni/Bin/Tri/Block/Name/Call/Var, and the template-routed ParseNodeFor/ParseNodeReturn) fixes a distinct non-prog nop at construction and never has its nop rewritten to knopProg. All three AsParseNodeProg call sites (ByteCodeGenerator.cpp:344, :4372 inside switch case knopProg; ByteCodeEmitter.cpp:2490 guarded by FuncInfo::IsGlobalFunction() checking root->nop == knopProg at FuncInfo.cpp:133) test nop==knopProg immediately before the cast, so no incompatible allocation and the cast can co-occur in any execution."
+}

@@ -1,0 +1,72 @@
+{
+  "version": 1,
+  "candidate_id": "scummvm-0197",
+  "sink": {
+    "path": "engines/pegasus/items/item.cpp",
+    "line": 187,
+    "target_type": "BiochipItem"
+  },
+  "routes": [
+    {
+      "id": "scummvm-0197-route-0001",
+      "allocated_type": "AirMask",
+      "source_path": "engines/pegasus/pegasus.cpp",
+      "source_line": 307,
+      "path_evidence": "results/scummvm/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Demonstrated invariant: AirMask's getItemType() is InventoryItem::getItemType() returning kInventoryItemType (inventoryitem.cpp:61, no override in airmass.h/keycard.h), so setItemState always enters the first if-branch (item.cpp:185) and the incompatible (BiochipItem*)this cast at line 187 is short-circuited and unreachable for any AirMask allocation.",
+      "evidence": [
+        {
+          "claim": "AirMask derives from InventoryItem (and Idler), not from BiochipItem",
+          "kind": "source",
+          "line": 34,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/pegasus/items/inventory/airmask.h"
+        },
+        {
+          "claim": "InventoryItem::getItemType() returns kInventoryItemType and is not overridden by AirMask or KeyCard",
+          "kind": "source",
+          "line": 61,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/pegasus/items/inventory/inventoryitem.cpp"
+        },
+        {
+          "claim": "In Item::setItemState, line 185's if-branch matches whenever getItemType() == kInventoryItemType, so the else-if at line 187 containing the (BiochipItem*)this cast is never evaluated for AirMask objects",
+          "kind": "source",
+          "line": 185,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/pegasus/items/item.cpp"
+        }
+      ]
+    },
+    {
+      "id": "scummvm-0197-route-0002",
+      "allocated_type": "KeyCard",
+      "source_path": "engines/pegasus/pegasus.cpp",
+      "source_line": 310,
+      "path_evidence": "results/scummvm/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Demonstrated invariant: KeyCard's getItemType() is InventoryItem::getItemType() returning kInventoryItemType (inventoryitem.cpp:61, no override in keycard.h), so setItemState always enters the first if-branch (item.cpp:185) and the incompatible (BiochipItem*)this cast at line 187 is short-circuited and unreachable for any KeyCard allocation.",
+      "evidence": [
+        {
+          "claim": "KeyCard derives from InventoryItem, not from BiochipItem",
+          "kind": "source",
+          "line": 32,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/pegasus/items/inventory/keycard.h"
+        },
+        {
+          "claim": "InventoryItem::getItemType() returns kInventoryItemType and is not overridden by KeyCard",
+          "kind": "source",
+          "line": 61,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/pegasus/items/inventory/inventoryitem.cpp"
+        },
+        {
+          "claim": "In Item::setItemState, line 185's if-branch matches whenever getItemType() == kInventoryItemType, so the else-if at line 187 containing the (BiochipItem*)this cast is never evaluated for KeyCard objects",
+          "kind": "source",
+          "line": 185,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/pegasus/items/item.cpp"
+        }
+      ]
+    }
+  ],
+  "finished": true,
+  "candidate_label": "blocked",
+  "summary": "Both incompatible routes (AirMask at pegasus.cpp:307, KeyCard at pegasus.cpp:310) are blocked: both classes derive from InventoryItem whose getItemType() returns kInventoryItemType (inventoryitem.cpp:61) with no override, so Item::setItemState (item.cpp:185) always takes the first if-branch and the (BiochipItem*)this cast in the else-if at item.cpp:187 is never evaluated for these objects. The only cast executions involve BiochipItem subclasses (compatible sources)."
+}

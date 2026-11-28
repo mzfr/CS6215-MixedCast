@@ -1,0 +1,147 @@
+{
+  "version": 1,
+  "candidate_id": "chakracore-0063",
+  "sink": {
+    "path": "lib/Backend/Opnd.inl",
+    "line": 265,
+    "target_type": "FloatConstOpnd"
+  },
+  "routes": [
+    {
+      "id": "chakracore-0063-route-0001",
+      "allocated_type": "PropertySymOpnd",
+      "source_path": "lib/Backend/Opnd.cpp",
+      "source_line": 855,
+      "path_evidence": "results/chakracore/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Every reachable path into AsFloatConstOpnd() (Opnd.inl:265) is guarded by IsFloatConstOpnd(), i.e. GetKind() == OpndKindFloatConst, or by a GetKind() switch case (Opnd.cpp:3377, GlobOpt.cpp:3357, Lower.cpp:14725). A PropertySymOpnd allocated at Opnd.cpp:855 has m_kind = OpndKindSym (Opnd.cpp:868), so all guards evaluate false and the reinterpret_cast cannot execute on this allocation. A grep of all 15 call sites of AsFloatConstOpnd() in lib/Backend shows no unguarded call. The CodeQL path demonstrates value flow between Opnd subclasses, not an execution that bypasses the runtime kind check.",
+      "evidence": [
+        {
+          "claim": "PropertySymOpnd::New at this line allocates a PropertySymOpnd and immediately sets newOpnd->m_kind = OpndKindSym (Opnd.cpp:868), so IsFloatConstOpnd() (GetKind() == OpndKindFloatConst, Opnd.inl:247-249) is false for this object.",
+          "kind": "source",
+          "line": 868,
+          "path": "sources/ChakraCore-codeql-2024/lib/Backend/Opnd.cpp"
+        },
+        {
+          "claim": "GetConstValue calls AsFloatConstOpnd() only inside 'else if (this->IsFloatConstOpnd())', so a PropertySymOpnd (kind OpndKindSym) falls into the final Assert/IsAddrOpnd branch and never reaches the cast at Opnd.cpp:491.",
+          "kind": "source",
+          "line": 489,
+          "path": "sources/ChakraCore-codeql-2024/lib/Backend/Opnd.cpp"
+        },
+        {
+          "claim": "FloatConstOpnd::IsEqualInternal calls opnd->AsFloatConstOpnd() only after 'if (!opnd->IsFloatConstOpnd() || ...) return false;', so any non-FloatConst-kind operand returns early and the cast at Opnd.cpp:1807 is unreachable for a PropertySymOpnd.",
+          "kind": "source",
+          "line": 1805,
+          "path": "sources/ChakraCore-codeql-2024/lib/Backend/Opnd.cpp"
+        }
+      ]
+    },
+    {
+      "id": "chakracore-0063-route-0002",
+      "allocated_type": "ArrayRegOpnd",
+      "source_path": "lib/Backend/Opnd.cpp",
+      "source_line": 1403,
+      "path_evidence": "results/chakracore/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "An ArrayRegOpnd carries m_kind = OpndKindReg (inherited from RegOpnd, Opnd.cpp:1100), while IsFloatConstOpnd() requires GetKind() == OpndKindFloatConst (Opnd.inl:247-249). All 15 call sites of AsFloatConstOpnd() are guarded either by IsFloatConstOpnd() or by a GetKind() switch dispatch (Sym.cpp:642/733/785, IRViewer.cpp:36-40, Lower.cpp:951/962/14725, GlobOpt.cpp:2031/3357/6663/6693, Opnd.cpp:489-491/1805-1807/3377-3390), so the incompatible cast at Opnd.inl:265 cannot execute on an ArrayRegOpnd allocation. The mixed-source CodeQL path shows data flow through Opnd* pointers, not a bypass of the runtime kind check.",
+      "evidence": [
+        {
+          "claim": "ArrayRegOpnd is declared 'class ArrayRegOpnd sealed : public RegOpnd'; it inherits RegOpnd's kind, and the RegOpnd constructor sets m_kind = OpndKindReg (Opnd.cpp:1100). Therefore IsFloatConstOpnd() is false for the ArrayRegOpnd allocated at Opnd.cpp:1403.",
+          "kind": "source",
+          "line": 1428,
+          "path": "sources/ChakraCore-codeql-2024/lib/Backend/Opnd.h"
+        },
+        {
+          "claim": "GlobOpt::TryAddIntConstantValue calls opnd->AsFloatConstOpnd() only inside 'case IR::OpndKindFloatConst:' of a switch on opnd->GetKind(), so an ArrayRegOpnd (kind OpndKindReg) dispatches to a different case and never reaches the cast at GlobOpt.cpp:3357.",
+          "kind": "source",
+          "line": 3357,
+          "path": "sources/ChakraCore-codeql-2024/lib/Backend/GlobOpt.cpp"
+        },
+        {
+          "claim": "Lowerer::LowerLdElemI / Lower.cpp:14725 reads opndSrc->AsFloatConstOpnd()->m_value only inside 'else if (opndSrc->IsFloatConstOpnd())', which an ArrayRegOpnd cannot satisfy.",
+          "kind": "source",
+          "line": 14725,
+          "path": "sources/ChakraCore-codeql-2024/lib/Backend/Lower.cpp"
+        }
+      ]
+    },
+    {
+      "id": "chakracore-0063-route-0003",
+      "allocated_type": "IntConstOpnd",
+      "source_path": "lib/Backend/Opnd.cpp",
+      "source_line": 1437,
+      "path_evidence": "results/chakracore/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "An IntConstOpnd allocated at Opnd.cpp:1437 has m_kind = OpndKindIntConst (Opnd.cpp:1440), so every IsFloatConstOpnd() guard and every GetKind() switch dispatch on OpndKindFloatConst (Sym.cpp:642/733/785, IRViewer.cpp:36-40, Lower.cpp:951/962/14725, GlobOpt.cpp:2031/3357/6663/6693, Opnd.cpp:489-491/1805-1807/3377-3390) evaluates false or selects a different case. The reinterpret_cast in AsFloatConstOpnd() (Opnd.inl:265) is therefore unreachable for this allocation; the CodeQL path reflects polymorphic value flow, not a guard bypass.",
+      "evidence": [
+        {
+          "claim": "IntConstOpnd::New at this line sets intConstOpnd->m_kind = OpndKindIntConst (Opnd.cpp:1440), so IsFloatConstOpnd() (GetKind() == OpndKindFloatConst, Opnd.inl:247-249) is false for this object.",
+          "kind": "source",
+          "line": 1440,
+          "path": "sources/ChakraCore-codeql-2024/lib/Backend/Opnd.cpp"
+        },
+        {
+          "claim": "Opnd::GetConstValue calls AsFloatConstOpnd() only inside 'else if (this->IsFloatConstOpnd())'; an IntConstOpnd takes the IsIntConstOpnd() branch first (Opnd.cpp:483-488) and never reaches the cast at Opnd.cpp:491.",
+          "kind": "source",
+          "line": 483,
+          "path": "sources/ChakraCore-codeql-2024/lib/Backend/Opnd.cpp"
+        },
+        {
+          "claim": "Lowerer reads opndSrc->AsFloatConstOpnd()->m_value at Lower.cpp:14725 only inside 'else if (opndSrc->IsFloatConstOpnd())', which an IntConstOpnd (kind OpndKindIntConst) cannot satisfy; the IntConstOpnd case is handled earlier at Lower.cpp:14711-14721.",
+          "kind": "source",
+          "line": 14722,
+          "path": "sources/ChakraCore-codeql-2024/lib/Backend/Lower.cpp"
+        }
+      ]
+    },
+    {
+      "id": "chakracore-0063-route-0004",
+      "allocated_type": "DiagHelperCallOpnd",
+      "source_path": "lib/Backend/Opnd.cpp",
+      "source_line": 2030,
+      "path_evidence": "results/chakracore/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "The DiagHelperCallOpnd allocated at Opnd.cpp:2030 has m_kind = OpndKindHelperCall (set via HelperCallOpnd::Init, Opnd.cpp:1981). Every call site of AsFloatConstOpnd() is protected by IsFloatConstOpnd() or a GetKind() switch on OpndKindFloatConst, all of which are false for this object. The kind invariant makes the reinterpret_cast unreachable; the CodeQL path shows only nominal Opnd* value flow.",
+      "evidence": [
+        {
+          "claim": "DiagHelperCallOpnd derives from HelperCallOpnd (Opnd.h:521) and HelperCallOpnd::Init sets this->m_kind = OpndKindHelperCall (Opnd.cpp:1981); DiagHelperCallOpnd::New calls Init at Opnd.cpp:2031, so this object's kind is OpndKindHelperCall, not OpndKindFloatConst.",
+          "kind": "source",
+          "line": 1981,
+          "path": "sources/ChakraCore-codeql-2024/lib/Backend/Opnd.cpp"
+        },
+        {
+          "claim": "IsFloatConstOpnd() requires GetKind() == OpndKindFloatConst (Opnd.inl:247-249), so a DiagHelperCallOpnd (kind OpndKindHelperCall) always fails this guard, and AsFloatConstOpnd()'s own AssertMsg plus all guarded call sites (Sym.cpp:642/733/785, IRViewer.cpp:36-40, Lower.cpp:951/962/14725, GlobOpt.cpp:2031/3357/6663/6693, Opnd.cpp:489-491/1805-1807/3377-3390) prevent the cast at Opnd.inl:265 from executing on this allocation.",
+          "kind": "source",
+          "line": 247,
+          "path": "sources/ChakraCore-codeql-2024/lib/Backend/Opnd.inl"
+        }
+      ]
+    },
+    {
+      "id": "chakracore-0063-route-0005",
+      "allocated_type": "ListOpnd",
+      "source_path": "lib/Backend/Opnd.cpp",
+      "source_line": 2344,
+      "path_evidence": "results/chakracore/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "A ListOpnd allocated at Opnd.cpp:2344 has m_kind = OpndKindList (Opnd.cpp:2363). The invariant GetKind() == OpndKindFloatConst required by IsFloatConstOpnd() (Opnd.inl:247-249) and by every guarded call site of AsFloatConstOpnd() cannot hold for this object, so the reinterpret_cast at Opnd.inl:265 cannot execute on this allocation. The CodeQL path encodes polymorphic Opnd* flow, not a guard bypass.",
+      "evidence": [
+        {
+          "claim": "The ListOpnd constructor sets m_kind = OpndKindList (Opnd.cpp:2363), so IsFloatConstOpnd() (GetKind() == OpndKindFloatConst, Opnd.inl:247-249) is false for the ListOpnd allocated by ListOpnd::New at Opnd.cpp:2344.",
+          "kind": "source",
+          "line": 2363,
+          "path": "sources/ChakraCore-codeql-2024/lib/Backend/Opnd.cpp"
+        },
+        {
+          "claim": "ListOpnd is only created and used post-lowering (its constructor asserts func->isPostLower || func->IsInPhase(Js::LowererPhase), Opnd.cpp:2360-2361), and all AsFloatConstOpnd() call sites are guarded by IsFloatConstOpnd() or GetKind() switch dispatch (Sym.cpp:642/733/785, IRViewer.cpp:36-40, Lower.cpp:951/962/14725, GlobOpt.cpp:2031/3357/6663/6693, Opnd.cpp:489-491/1805-1807/3377-3390), none of which an OpndKindList object can satisfy.",
+          "kind": "source",
+          "line": 2360,
+          "path": "sources/ChakraCore-codeql-2024/lib/Backend/Opnd.cpp"
+        }
+      ]
+    }
+  ],
+  "finished": true,
+  "candidate_label": "blocked",
+  "summary": "All 5 incompatible routes (PropertySymOpnd, ArrayRegOpnd, IntConstOpnd, DiagHelperCallOpnd, ListOpnd -> FloatConstOpnd) are blocked: every call site of AsFloatConstOpnd() (Opnd.inl:265) is guarded by IsFloatConstOpnd() (GetKind() == OpndKindFloatConst, Opnd.inl:247-249) or a GetKind() switch case, and each allocated type carries a non-FloatConst m_kind set at construction (Opnd.cpp:868, 1100, 1440, 1981, 2363), so the reinterpret_cast is unreachable for these allocations. No runtime confirmation is needed since the kind invariant is a demonstrated source-level guard; no feasible or unconfirmed route remains."
+}

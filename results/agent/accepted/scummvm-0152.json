@@ -1,0 +1,854 @@
+{
+  "version": 1,
+  "candidate_id": "scummvm-0152",
+  "sink": {
+    "path": "engines/nancy/action/puzzle/towerpuzzle.cpp",
+    "line": 93,
+    "target_type": "TowerPuzzleData"
+  },
+  "routes": [
+    {
+      "id": "scummvm-0152-route-0001",
+      "allocated_type": "BuildPuzzleData",
+      "source_path": "engines/nancy/puzzledata.cpp",
+      "source_line": 767,
+      "path_evidence": "results/scummvm/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "TowerPuzzle::execute passes the fixed constant TowerPuzzleData::getTag() ('TOWR') to getPuzzleData. Scene::getPuzzleData only serves values from _puzzleData (keyed by tag and populated exclusively via makePuzzleData(tag)) or a fresh makePuzzleData(tag). makePuzzleData's switch maps 'TOWR' solely to new TowerPuzzleData, and all MKTAG constants in puzzledata.h are distinct, so no BuildPuzzleData (or any other subclass) allocation can ever be returned for this tag and cast to TowerPuzzleData. The incompatible allocation and the cast cannot co-occur.",
+      "evidence": [
+        {
+          "claim": "getPuzzleData(tag) only returns entries from _puzzleData keyed by tag, or a fresh makePuzzleData(tag) result, so the returned dynamic type is fully determined by the tag argument",
+          "kind": "source",
+          "line": 1831,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/state/scene.cpp"
+        },
+        {
+          "claim": "makePuzzleData dispatches on the tag with a switch; each tag maps to exactly one concrete allocation, and TowerPuzzleData::getTag() maps to new TowerPuzzleData",
+          "kind": "source",
+          "line": 779,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/puzzledata.cpp"
+        },
+        {
+          "claim": "TowerPuzzle::execute calls getPuzzleData with the compile-time constant TowerPuzzleData::getTag(), not attacker-controlled data",
+          "kind": "source",
+          "line": 93,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/action/puzzle/towerpuzzle.cpp"
+        },
+        {
+          "claim": "All PuzzleData getTag() MKTAG constants are unique; no tag aliasing can map 'TOWR' to a different subclass",
+          "kind": "command",
+          "line": 1,
+          "path": "route-evidence.txt"
+        }
+      ]
+    },
+    {
+      "id": "scummvm-0152-route-0002",
+      "allocated_type": "MirrorLightData",
+      "source_path": "engines/nancy/puzzledata.cpp",
+      "source_line": 769,
+      "path_evidence": "results/scummvm/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "MirrorLightData is allocated only in makePuzzleData under case MirrorLightData::getTag() ('MIRL'), a distinct constant. TowerPuzzle::execute requests 'TOWR'; the switch can never return the MirrorLightData allocation for that tag, and _puzzleData is keyed by tag so no cross-type entry can exist. Incompatible allocation and cast cannot co-occur.",
+      "evidence": [
+        {
+          "claim": "getPuzzleData(tag) only returns entries from _puzzleData keyed by tag, or a fresh makePuzzleData(tag) result, so the returned dynamic type is fully determined by the tag argument",
+          "kind": "source",
+          "line": 1831,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/state/scene.cpp"
+        },
+        {
+          "claim": "makePuzzleData dispatches on the tag with a switch; each tag maps to exactly one concrete allocation and there is no path from any other case to the caller",
+          "kind": "source",
+          "line": 769,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/puzzledata.cpp"
+        },
+        {
+          "claim": "TowerPuzzle::execute calls getPuzzleData with the compile-time constant TowerPuzzleData::getTag(), not attacker-controlled data",
+          "kind": "source",
+          "line": 93,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/action/puzzle/towerpuzzle.cpp"
+        },
+        {
+          "claim": "grep for duplicate MKTAG constants in puzzledata.h produced no output: all 25 subclass tags are unique, so 'TOWR' cannot alias MirrorLightData's tag",
+          "kind": "command",
+          "line": 1,
+          "path": "route-evidence.txt"
+        }
+      ]
+    },
+    {
+      "id": "scummvm-0152-route-0003",
+      "allocated_type": "DrivingData",
+      "source_path": "engines/nancy/puzzledata.cpp",
+      "source_line": 771,
+      "path_evidence": "results/scummvm/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "DrivingData is allocated only in makePuzzleData under case DrivingData::getTag() ('DRVG'), a distinct constant. TowerPuzzle::execute requests 'TOWR'; the switch can never return the DrivingData allocation for that tag. Incompatible allocation and cast cannot co-occur.",
+      "evidence": [
+        {
+          "claim": "getPuzzleData(tag) only returns entries from _puzzleData keyed by tag, or a fresh makePuzzleData(tag) result, so the returned dynamic type is fully determined by the tag argument",
+          "kind": "source",
+          "line": 1831,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/state/scene.cpp"
+        },
+        {
+          "claim": "makePuzzleData dispatches on the tag with a switch; each tag maps to exactly one concrete allocation",
+          "kind": "source",
+          "line": 771,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/puzzledata.cpp"
+        },
+        {
+          "claim": "TowerPuzzle::execute calls getPuzzleData with the compile-time constant TowerPuzzleData::getTag(), not attacker-controlled data",
+          "kind": "source",
+          "line": 93,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/action/puzzle/towerpuzzle.cpp"
+        },
+        {
+          "claim": "grep for duplicate MKTAG constants in puzzledata.h produced no output: all 25 subclass tags are unique, so 'TOWR' cannot alias DrivingData's tag",
+          "kind": "command",
+          "line": 1,
+          "path": "route-evidence.txt"
+        }
+      ]
+    },
+    {
+      "id": "scummvm-0152-route-0004",
+      "allocated_type": "WordFindPuzzleData",
+      "source_path": "engines/nancy/puzzledata.cpp",
+      "source_line": 773,
+      "path_evidence": "results/scummvm/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "WordFindPuzzleData is allocated only in makePuzzleData under case WordFindPuzzleData::getTag() ('WFND'), a distinct constant. TowerPuzzle::execute requests 'TOWR'; the switch can never return the WordFindPuzzleData allocation for that tag. Incompatible allocation and cast cannot co-occur.",
+      "evidence": [
+        {
+          "claim": "getPuzzleData(tag) only returns entries from _puzzleData keyed by tag, or a fresh makePuzzleData(tag) result, so the returned dynamic type is fully determined by the tag argument",
+          "kind": "source",
+          "line": 1831,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/state/scene.cpp"
+        },
+        {
+          "claim": "makePuzzleData dispatches on the tag with a switch; each tag maps to exactly one concrete allocation",
+          "kind": "source",
+          "line": 773,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/puzzledata.cpp"
+        },
+        {
+          "claim": "TowerPuzzle::execute calls getPuzzleData with the compile-time constant TowerPuzzleData::getTag(), not attacker-controlled data",
+          "kind": "source",
+          "line": 93,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/action/puzzle/towerpuzzle.cpp"
+        },
+        {
+          "claim": "grep for duplicate MKTAG constants in puzzledata.h produced no output: all 25 subclass tags are unique, so 'TOWR' cannot alias WordFindPuzzleData's tag",
+          "kind": "command",
+          "line": 1,
+          "path": "route-evidence.txt"
+        }
+      ]
+    },
+    {
+      "id": "scummvm-0152-route-0005",
+      "allocated_type": "HangmanData",
+      "source_path": "engines/nancy/puzzledata.cpp",
+      "source_line": 775,
+      "path_evidence": "results/scummvm/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "HangmanData is allocated only in makePuzzleData under case HangmanData::getTag() ('HANG'), a distinct constant. TowerPuzzle::execute requests 'TOWR'; the switch can never return the HangmanData allocation for that tag. Incompatible allocation and cast cannot co-occur.",
+      "evidence": [
+        {
+          "claim": "getPuzzleData(tag) only returns entries from _puzzleData keyed by tag, or a fresh makePuzzleData(tag) result, so the returned dynamic type is fully determined by the tag argument",
+          "kind": "source",
+          "line": 1831,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/state/scene.cpp"
+        },
+        {
+          "claim": "makePuzzleData dispatches on the tag with a switch; each tag maps to exactly one concrete allocation",
+          "kind": "source",
+          "line": 775,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/puzzledata.cpp"
+        },
+        {
+          "claim": "TowerPuzzle::execute calls getPuzzleData with the compile-time constant TowerPuzzleData::getTag(), not attacker-controlled data",
+          "kind": "source",
+          "line": 93,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/action/puzzle/towerpuzzle.cpp"
+        },
+        {
+          "claim": "grep for duplicate MKTAG constants in puzzledata.h produced no output: all 25 subclass tags are unique, so 'TOWR' cannot alias HangmanData's tag",
+          "kind": "command",
+          "line": 1,
+          "path": "route-evidence.txt"
+        }
+      ]
+    },
+    {
+      "id": "scummvm-0152-route-0006",
+      "allocated_type": "DecoderData",
+      "source_path": "engines/nancy/puzzledata.cpp",
+      "source_line": 777,
+      "path_evidence": "results/scummvm/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "DecoderData is allocated only in makePuzzleData under case DecoderData::getTag() ('DCDR'), a distinct constant. TowerPuzzle::execute requests 'TOWR'; the switch can never return the DecoderData allocation for that tag. Incompatible allocation and cast cannot co-occur.",
+      "evidence": [
+        {
+          "claim": "getPuzzleData(tag) only returns entries from _puzzleData keyed by tag, or a fresh makePuzzleData(tag) result, so the returned dynamic type is fully determined by the tag argument",
+          "kind": "source",
+          "line": 1831,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/state/scene.cpp"
+        },
+        {
+          "claim": "makePuzzleData dispatches on the tag with a switch; each tag maps to exactly one concrete allocation",
+          "kind": "source",
+          "line": 777,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/puzzledata.cpp"
+        },
+        {
+          "claim": "TowerPuzzle::execute calls getPuzzleData with the compile-time constant TowerPuzzleData::getTag(), not attacker-controlled data",
+          "kind": "source",
+          "line": 93,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/action/puzzle/towerpuzzle.cpp"
+        },
+        {
+          "claim": "grep for duplicate MKTAG constants in puzzledata.h produced no output: all 25 subclass tags are unique, so 'TOWR' cannot alias DecoderData's tag",
+          "kind": "command",
+          "line": 1,
+          "path": "route-evidence.txt"
+        }
+      ]
+    },
+    {
+      "id": "scummvm-0152-route-0007",
+      "allocated_type": "SliderPuzzleData",
+      "source_path": "engines/nancy/puzzledata.cpp",
+      "source_line": 779,
+      "path_evidence": "results/scummvm/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "SliderPuzzleData is allocated only in makePuzzleData under case SliderPuzzleData::getTag() ('SLID'), a distinct constant. TowerPuzzle::execute requests 'TOWR'; the switch can never return the SliderPuzzleData allocation for that tag. Incompatible allocation and cast cannot co-occur.",
+      "evidence": [
+        {
+          "claim": "getPuzzleData(tag) only returns entries from _puzzleData keyed by tag, or a fresh makePuzzleData(tag) result, so the returned dynamic type is fully determined by the tag argument",
+          "kind": "source",
+          "line": 1831,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/state/scene.cpp"
+        },
+        {
+          "claim": "makePuzzleData dispatches on the tag with a switch; each tag maps to exactly one concrete allocation",
+          "kind": "source",
+          "line": 779,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/puzzledata.cpp"
+        },
+        {
+          "claim": "TowerPuzzle::execute calls getPuzzleData with the compile-time constant TowerPuzzleData::getTag(), not attacker-controlled data",
+          "kind": "source",
+          "line": 93,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/action/puzzle/towerpuzzle.cpp"
+        },
+        {
+          "claim": "grep for duplicate MKTAG constants in puzzledata.h produced no output: all 25 subclass tags are unique, so 'TOWR' cannot alias SliderPuzzleData's tag",
+          "kind": "command",
+          "line": 1,
+          "path": "route-evidence.txt"
+        }
+      ]
+    },
+    {
+      "id": "scummvm-0152-route-0008",
+      "allocated_type": "RippedLetterPuzzleData",
+      "source_path": "engines/nancy/puzzledata.cpp",
+      "source_line": 781,
+      "path_evidence": "results/scummvm/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "RippedLetterPuzzleData is allocated only in makePuzzleData under case RippedLetterPuzzleData::getTag() ('RIPL'), a distinct constant. TowerPuzzle::execute requests 'TOWR'; the switch can never return the RippedLetterPuzzleData allocation for that tag. Incompatible allocation and cast cannot co-occur.",
+      "evidence": [
+        {
+          "claim": "getPuzzleData(tag) only returns entries from _puzzleData keyed by tag, or a fresh makePuzzleData(tag) result, so the returned dynamic type is fully determined by the tag argument",
+          "kind": "source",
+          "line": 1831,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/state/scene.cpp"
+        },
+        {
+          "claim": "makePuzzleData dispatches on the tag with a switch; each tag maps to exactly one concrete allocation",
+          "kind": "source",
+          "line": 781,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/puzzledata.cpp"
+        },
+        {
+          "claim": "TowerPuzzle::execute calls getPuzzleData with the compile-time constant TowerPuzzleData::getTag(), not attacker-controlled data",
+          "kind": "source",
+          "line": 93,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/action/puzzle/towerpuzzle.cpp"
+        },
+        {
+          "claim": "grep for duplicate MKTAG constants in puzzledata.h produced no output: all 25 subclass tags are unique, so 'TOWR' cannot alias RippedLetterPuzzleData's tag",
+          "kind": "command",
+          "line": 1,
+          "path": "route-evidence.txt"
+        }
+      ]
+    },
+    {
+      "id": "scummvm-0152-route-0009",
+      "allocated_type": "RiddlePuzzleData",
+      "source_path": "engines/nancy/puzzledata.cpp",
+      "source_line": 785,
+      "path_evidence": "results/scummvm/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "RiddlePuzzleData is allocated only in makePuzzleData under case RiddlePuzzleData::getTag() ('RIDL'), a distinct constant. TowerPuzzle::execute requests 'TOWR'; the switch can never return the RiddlePuzzleData allocation for that tag. Incompatible allocation and cast cannot co-occur.",
+      "evidence": [
+        {
+          "claim": "getPuzzleData(tag) only returns entries from _puzzleData keyed by tag, or a fresh makePuzzleData(tag) result, so the returned dynamic type is fully determined by the tag argument",
+          "kind": "source",
+          "line": 1831,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/state/scene.cpp"
+        },
+        {
+          "claim": "makePuzzleData dispatches on the tag with a switch; each tag maps to exactly one concrete allocation",
+          "kind": "source",
+          "line": 785,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/puzzledata.cpp"
+        },
+        {
+          "claim": "TowerPuzzle::execute calls getPuzzleData with the compile-time constant TowerPuzzleData::getTag(), not attacker-controlled data",
+          "kind": "source",
+          "line": 93,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/action/puzzle/towerpuzzle.cpp"
+        },
+        {
+          "claim": "grep for duplicate MKTAG constants in puzzledata.h produced no output: all 25 subclass tags are unique, so 'TOWR' cannot alias RiddlePuzzleData's tag",
+          "kind": "command",
+          "line": 1,
+          "path": "route-evidence.txt"
+        }
+      ]
+    },
+    {
+      "id": "scummvm-0152-route-0010",
+      "allocated_type": "SoundEqualizerPuzzleData",
+      "source_path": "engines/nancy/puzzledata.cpp",
+      "source_line": 787,
+      "path_evidence": "results/scummvm/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "SoundEqualizerPuzzleData is allocated only in makePuzzleData under case SoundEqualizerPuzzleData::getTag() ('SEQL'), a distinct constant. TowerPuzzle::execute requests 'TOWR'; the switch can never return the SoundEqualizerPuzzleData allocation for that tag. Incompatible allocation and cast cannot co-occur.",
+      "evidence": [
+        {
+          "claim": "getPuzzleData(tag) only returns entries from _puzzleData keyed by tag, or a fresh makePuzzleData(tag) result, so the returned dynamic type is fully determined by the tag argument",
+          "kind": "source",
+          "line": 1831,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/state/scene.cpp"
+        },
+        {
+          "claim": "makePuzzleData dispatches on the tag with a switch; each tag maps to exactly one concrete allocation",
+          "kind": "source",
+          "line": 787,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/puzzledata.cpp"
+        },
+        {
+          "claim": "TowerPuzzle::execute calls getPuzzleData with the compile-time constant TowerPuzzleData::getTag(), not attacker-controlled data",
+          "kind": "source",
+          "line": 93,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/action/puzzle/towerpuzzle.cpp"
+        },
+        {
+          "claim": "grep for duplicate MKTAG constants in puzzledata.h produced no output: all 25 subclass tags are unique, so 'TOWR' cannot alias SoundEqualizerPuzzleData's tag",
+          "kind": "command",
+          "line": 1,
+          "path": "route-evidence.txt"
+        }
+      ]
+    },
+    {
+      "id": "scummvm-0152-route-0011",
+      "allocated_type": "AssemblyPuzzleData",
+      "source_path": "engines/nancy/puzzledata.cpp",
+      "source_line": 789,
+      "path_evidence": "results/scummvm/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "AssemblyPuzzleData is allocated only in makePuzzleData under case AssemblyPuzzleData::getTag() ('ASMB'), a distinct constant. TowerPuzzle::execute requests 'TOWR'; the switch can never return the AssemblyPuzzleData allocation for that tag. Incompatible allocation and cast cannot co-occur.",
+      "evidence": [
+        {
+          "claim": "getPuzzleData(tag) only returns entries from _puzzleData keyed by tag, or a fresh makePuzzleData(tag) result, so the returned dynamic type is fully determined by the tag argument",
+          "kind": "source",
+          "line": 1831,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/state/scene.cpp"
+        },
+        {
+          "claim": "makePuzzleData dispatches on the tag with a switch; each tag maps to exactly one concrete allocation",
+          "kind": "source",
+          "line": 789,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/puzzledata.cpp"
+        },
+        {
+          "claim": "TowerPuzzle::execute calls getPuzzleData with the compile-time constant TowerPuzzleData::getTag(), not attacker-controlled data",
+          "kind": "source",
+          "line": 93,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/action/puzzle/towerpuzzle.cpp"
+        },
+        {
+          "claim": "grep for duplicate MKTAG constants in puzzledata.h produced no output: all 25 subclass tags are unique, so 'TOWR' cannot alias AssemblyPuzzleData's tag",
+          "kind": "command",
+          "line": 1,
+          "path": "route-evidence.txt"
+        }
+      ]
+    },
+    {
+      "id": "scummvm-0152-route-0012",
+      "allocated_type": "QuizPuzzleData",
+      "source_path": "engines/nancy/puzzledata.cpp",
+      "source_line": 791,
+      "path_evidence": "results/scummvm/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "QuizPuzzleData is allocated only in makePuzzleData under case QuizPuzzleData::getTag() ('QUIZ'), a distinct constant. TowerPuzzle::execute requests 'TOWR'; the switch can never return the QuizPuzzleData allocation for that tag. Incompatible allocation and cast cannot co-occur.",
+      "evidence": [
+        {
+          "claim": "getPuzzleData(tag) only returns entries from _puzzleData keyed by tag, or a fresh makePuzzleData(tag) result, so the returned dynamic type is fully determined by the tag argument",
+          "kind": "source",
+          "line": 1831,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/state/scene.cpp"
+        },
+        {
+          "claim": "makePuzzleData dispatches on the tag with a switch; each tag maps to exactly one concrete allocation",
+          "kind": "source",
+          "line": 791,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/puzzledata.cpp"
+        },
+        {
+          "claim": "TowerPuzzle::execute calls getPuzzleData with the compile-time constant TowerPuzzleData::getTag(), not attacker-controlled data",
+          "kind": "source",
+          "line": 93,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/action/puzzle/towerpuzzle.cpp"
+        },
+        {
+          "claim": "grep for duplicate MKTAG constants in puzzledata.h produced no output: all 25 subclass tags are unique, so 'TOWR' cannot alias QuizPuzzleData's tag",
+          "kind": "command",
+          "line": 1,
+          "path": "route-evidence.txt"
+        }
+      ]
+    },
+    {
+      "id": "scummvm-0152-route-0013",
+      "allocated_type": "BeadPuzzleData",
+      "source_path": "engines/nancy/puzzledata.cpp",
+      "source_line": 793,
+      "path_evidence": "results/scummvm/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "BeadPuzzleData is allocated only in makePuzzleData under case BeadPuzzleData::getTag() ('BEAD'), a distinct constant. TowerPuzzle::execute requests 'TOWR'; the switch can never return the BeadPuzzleData allocation for that tag. Incompatible allocation and cast cannot co-occur.",
+      "evidence": [
+        {
+          "claim": "getPuzzleData(tag) only returns entries from _puzzleData keyed by tag, or a fresh makePuzzleData(tag) result, so the returned dynamic type is fully determined by the tag argument",
+          "kind": "source",
+          "line": 1831,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/state/scene.cpp"
+        },
+        {
+          "claim": "makePuzzleData dispatches on the tag with a switch; each tag maps to exactly one concrete allocation",
+          "kind": "source",
+          "line": 793,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/puzzledata.cpp"
+        },
+        {
+          "claim": "TowerPuzzle::execute calls getPuzzleData with the compile-time constant TowerPuzzleData::getTag(), not attacker-controlled data",
+          "kind": "source",
+          "line": 93,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/action/puzzle/towerpuzzle.cpp"
+        },
+        {
+          "claim": "grep for duplicate MKTAG constants in puzzledata.h produced no output: all 25 subclass tags are unique, so 'TOWR' cannot alias BeadPuzzleData's tag",
+          "kind": "command",
+          "line": 1,
+          "path": "route-evidence.txt"
+        }
+      ]
+    },
+    {
+      "id": "scummvm-0152-route-0014",
+      "allocated_type": "SortPuzzleData",
+      "source_path": "engines/nancy/puzzledata.cpp",
+      "source_line": 795,
+      "path_evidence": "results/scummvm/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "SortPuzzleData is allocated only in makePuzzleData under case SortPuzzleData::getTag() ('SORT'), a distinct constant. TowerPuzzle::execute requests 'TOWR'; the switch can never return the SortPuzzleData allocation for that tag. Incompatible allocation and cast cannot co-occur.",
+      "evidence": [
+        {
+          "claim": "getPuzzleData(tag) only returns entries from _puzzleData keyed by tag, or a fresh makePuzzleData(tag) result, so the returned dynamic type is fully determined by the tag argument",
+          "kind": "source",
+          "line": 1831,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/state/scene.cpp"
+        },
+        {
+          "claim": "makePuzzleData dispatches on the tag with a switch; each tag maps to exactly one concrete allocation",
+          "kind": "source",
+          "line": 795,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/puzzledata.cpp"
+        },
+        {
+          "claim": "TowerPuzzle::execute calls getPuzzleData with the compile-time constant TowerPuzzleData::getTag(), not attacker-controlled data",
+          "kind": "source",
+          "line": 93,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/action/puzzle/towerpuzzle.cpp"
+        },
+        {
+          "claim": "grep for duplicate MKTAG constants in puzzledata.h produced no output: all 25 subclass tags are unique, so 'TOWR' cannot alias SortPuzzleData's tag",
+          "kind": "command",
+          "line": 1,
+          "path": "route-evidence.txt"
+        }
+      ]
+    },
+    {
+      "id": "scummvm-0152-route-0015",
+      "allocated_type": "MagnetMazePuzzleData",
+      "source_path": "engines/nancy/puzzledata.cpp",
+      "source_line": 797,
+      "path_evidence": "results/scummvm/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "MagnetMazePuzzleData is allocated only in makePuzzleData under case MagnetMazePuzzleData::getTag() ('MMAZ'), a distinct constant. TowerPuzzle::execute requests 'TOWR'; the switch can never return the MagnetMazePuzzleData allocation for that tag. Incompatible allocation and cast cannot co-occur.",
+      "evidence": [
+        {
+          "claim": "getPuzzleData(tag) only returns entries from _puzzleData keyed by tag, or a fresh makePuzzleData(tag) result, so the returned dynamic type is fully determined by the tag argument",
+          "kind": "source",
+          "line": 1831,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/state/scene.cpp"
+        },
+        {
+          "claim": "makePuzzleData dispatches on the tag with a switch; each tag maps to exactly one concrete allocation",
+          "kind": "source",
+          "line": 797,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/puzzledata.cpp"
+        },
+        {
+          "claim": "TowerPuzzle::execute calls getPuzzleData with the compile-time constant TowerPuzzleData::getTag(), not attacker-controlled data",
+          "kind": "source",
+          "line": 93,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/action/puzzle/towerpuzzle.cpp"
+        },
+        {
+          "claim": "grep for duplicate MKTAG constants in puzzledata.h produced no output: all 25 subclass tags are unique, so 'TOWR' cannot alias MagnetMazePuzzleData's tag",
+          "kind": "command",
+          "line": 1,
+          "path": "route-evidence.txt"
+        }
+      ]
+    },
+    {
+      "id": "scummvm-0152-route-0016",
+      "allocated_type": "GridMapPuzzleData",
+      "source_path": "engines/nancy/puzzledata.cpp",
+      "source_line": 799,
+      "path_evidence": "results/scummvm/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "GridMapPuzzleData is allocated only in makePuzzleData under case GridMapPuzzleData::getTag() ('GMAP'), a distinct constant. TowerPuzzle::execute requests 'TOWR'; the switch can never return the GridMapPuzzleData allocation for that tag. Incompatible allocation and cast cannot co-occur.",
+      "evidence": [
+        {
+          "claim": "getPuzzleData(tag) only returns entries from _puzzleData keyed by tag, or a fresh makePuzzleData(tag) result, so the returned dynamic type is fully determined by the tag argument",
+          "kind": "source",
+          "line": 1831,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/state/scene.cpp"
+        },
+        {
+          "claim": "makePuzzleData dispatches on the tag with a switch; each tag maps to exactly one concrete allocation",
+          "kind": "source",
+          "line": 799,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/puzzledata.cpp"
+        },
+        {
+          "claim": "TowerPuzzle::execute calls getPuzzleData with the compile-time constant TowerPuzzleData::getTag(), not attacker-controlled data",
+          "kind": "source",
+          "line": 93,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/action/puzzle/towerpuzzle.cpp"
+        },
+        {
+          "claim": "grep for duplicate MKTAG constants in puzzledata.h produced no output: all 25 subclass tags are unique, so 'TOWR' cannot alias GridMapPuzzleData's tag",
+          "kind": "command",
+          "line": 1,
+          "path": "route-evidence.txt"
+        }
+      ]
+    },
+    {
+      "id": "scummvm-0152-route-0017",
+      "allocated_type": "JournalData",
+      "source_path": "engines/nancy/puzzledata.cpp",
+      "source_line": 801,
+      "path_evidence": "results/scummvm/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "JournalData is allocated only in makePuzzleData under case JournalData::getTag() ('JOUR'), a distinct constant. TowerPuzzle::execute requests 'TOWR'; the switch can never return the JournalData allocation for that tag. Incompatible allocation and cast cannot co-occur.",
+      "evidence": [
+        {
+          "claim": "getPuzzleData(tag) only returns entries from _puzzleData keyed by tag, or a fresh makePuzzleData(tag) result, so the returned dynamic type is fully determined by the tag argument",
+          "kind": "source",
+          "line": 1831,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/state/scene.cpp"
+        },
+        {
+          "claim": "makePuzzleData dispatches on the tag with a switch; each tag maps to exactly one concrete allocation",
+          "kind": "source",
+          "line": 801,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/puzzledata.cpp"
+        },
+        {
+          "claim": "TowerPuzzle::execute calls getPuzzleData with the compile-time constant TowerPuzzleData::getTag(), not attacker-controlled data",
+          "kind": "source",
+          "line": 93,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/action/puzzle/towerpuzzle.cpp"
+        },
+        {
+          "claim": "grep for duplicate MKTAG constants in puzzledata.h produced no output: all 25 subclass tags are unique, so 'TOWR' cannot alias JournalData's tag",
+          "kind": "command",
+          "line": 1,
+          "path": "route-evidence.txt"
+        }
+      ]
+    },
+    {
+      "id": "scummvm-0152-route-0018",
+      "allocated_type": "TableData",
+      "source_path": "engines/nancy/puzzledata.cpp",
+      "source_line": 803,
+      "path_evidence": "results/scummvm/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "TableData is allocated only in makePuzzleData under case TableData::getTag() ('TABL'), a distinct constant. TowerPuzzle::execute requests 'TOWR'; the switch can never return the TableData allocation for that tag. Incompatible allocation and cast cannot co-occur.",
+      "evidence": [
+        {
+          "claim": "getPuzzleData(tag) only returns entries from _puzzleData keyed by tag, or a fresh makePuzzleData(tag) result, so the returned dynamic type is fully determined by the tag argument",
+          "kind": "source",
+          "line": 1831,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/state/scene.cpp"
+        },
+        {
+          "claim": "makePuzzleData dispatches on the tag with a switch; each tag maps to exactly one concrete allocation",
+          "kind": "source",
+          "line": 803,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/puzzledata.cpp"
+        },
+        {
+          "claim": "TowerPuzzle::execute calls getPuzzleData with the compile-time constant TowerPuzzleData::getTag(), not attacker-controlled data",
+          "kind": "source",
+          "line": 93,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/action/puzzle/towerpuzzle.cpp"
+        },
+        {
+          "claim": "grep for duplicate MKTAG constants in puzzledata.h produced no output: all 25 subclass tags are unique, so 'TOWR' cannot alias TableData's tag",
+          "kind": "command",
+          "line": 1,
+          "path": "route-evidence.txt"
+        }
+      ]
+    },
+    {
+      "id": "scummvm-0152-route-0019",
+      "allocated_type": "CellPhoneData",
+      "source_path": "engines/nancy/puzzledata.cpp",
+      "source_line": 805,
+      "path_evidence": "results/scummvm/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "CellPhoneData is allocated only in makePuzzleData under case CellPhoneData::getTag() ('CELL'), a distinct constant. TowerPuzzle::execute requests 'TOWR'; the switch can never return the CellPhoneData allocation for that tag. Incompatible allocation and cast cannot co-occur.",
+      "evidence": [
+        {
+          "claim": "getPuzzleData(tag) only returns entries from _puzzleData keyed by tag, or a fresh makePuzzleData(tag) result, so the returned dynamic type is fully determined by the tag argument",
+          "kind": "source",
+          "line": 1831,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/state/scene.cpp"
+        },
+        {
+          "claim": "makePuzzleData dispatches on the tag with a switch; each tag maps to exactly one concrete allocation",
+          "kind": "source",
+          "line": 805,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/puzzledata.cpp"
+        },
+        {
+          "claim": "TowerPuzzle::execute calls getPuzzleData with the compile-time constant TowerPuzzleData::getTag(), not attacker-controlled data",
+          "kind": "source",
+          "line": 93,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/action/puzzle/towerpuzzle.cpp"
+        },
+        {
+          "claim": "grep for duplicate MKTAG constants in puzzledata.h produced no output: all 25 subclass tags are unique, so 'TOWR' cannot alias CellPhoneData's tag",
+          "kind": "command",
+          "line": 1,
+          "path": "route-evidence.txt"
+        }
+      ]
+    },
+    {
+      "id": "scummvm-0152-route-0020",
+      "allocated_type": "CellPhonePictureData",
+      "source_path": "engines/nancy/puzzledata.cpp",
+      "source_line": 807,
+      "path_evidence": "results/scummvm/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "CellPhonePictureData is allocated only in makePuzzleData under case CellPhonePictureData::getTag() ('CPIC'), a distinct constant. TowerPuzzle::execute requests 'TOWR'; the switch can never return the CellPhonePictureData allocation for that tag. Incompatible allocation and cast cannot co-occur.",
+      "evidence": [
+        {
+          "claim": "getPuzzleData(tag) only returns entries from _puzzleData keyed by tag, or a fresh makePuzzleData(tag) result, so the returned dynamic type is fully determined by the tag argument",
+          "kind": "source",
+          "line": 1831,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/state/scene.cpp"
+        },
+        {
+          "claim": "makePuzzleData dispatches on the tag with a switch; each tag maps to exactly one concrete allocation",
+          "kind": "source",
+          "line": 807,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/puzzledata.cpp"
+        },
+        {
+          "claim": "TowerPuzzle::execute calls getPuzzleData with the compile-time constant TowerPuzzleData::getTag(), not attacker-controlled data",
+          "kind": "source",
+          "line": 93,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/action/puzzle/towerpuzzle.cpp"
+        },
+        {
+          "claim": "grep for duplicate MKTAG constants in puzzledata.h produced no output: all 25 subclass tags are unique, so 'TOWR' cannot alias CellPhonePictureData's tag",
+          "kind": "command",
+          "line": 1,
+          "path": "route-evidence.txt"
+        }
+      ]
+    },
+    {
+      "id": "scummvm-0152-route-0021",
+      "allocated_type": "TimerData",
+      "source_path": "engines/nancy/puzzledata.cpp",
+      "source_line": 809,
+      "path_evidence": "results/scummvm/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "TimerData is allocated only in makePuzzleData under case TimerData::getTag() ('TMRS'), a distinct constant. TowerPuzzle::execute requests 'TOWR'; the switch can never return the TimerData allocation for that tag. Incompatible allocation and cast cannot co-occur.",
+      "evidence": [
+        {
+          "claim": "getPuzzleData(tag) only returns entries from _puzzleData keyed by tag, or a fresh makePuzzleData(tag) result, so the returned dynamic type is fully determined by the tag argument",
+          "kind": "source",
+          "line": 1831,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/state/scene.cpp"
+        },
+        {
+          "claim": "makePuzzleData dispatches on the tag with a switch; each tag maps to exactly one concrete allocation",
+          "kind": "source",
+          "line": 809,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/puzzledata.cpp"
+        },
+        {
+          "claim": "TowerPuzzle::execute calls getPuzzleData with the compile-time constant TowerPuzzleData::getTag(), not attacker-controlled data",
+          "kind": "source",
+          "line": 93,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/action/puzzle/towerpuzzle.cpp"
+        },
+        {
+          "claim": "grep for duplicate MKTAG constants in puzzledata.h produced no output: all 25 subclass tags are unique, so 'TOWR' cannot alias TimerData's tag",
+          "kind": "command",
+          "line": 1,
+          "path": "route-evidence.txt"
+        }
+      ]
+    },
+    {
+      "id": "scummvm-0152-route-0022",
+      "allocated_type": "UIResourceData",
+      "source_path": "engines/nancy/puzzledata.cpp",
+      "source_line": 811,
+      "path_evidence": "results/scummvm/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "UIResourceData is allocated only in makePuzzleData under case UIResourceData::getTag() ('URES'), a distinct constant. TowerPuzzle::execute requests 'TOWR'; the switch can never return the UIResourceData allocation for that tag. Incompatible allocation and cast cannot co-occur.",
+      "evidence": [
+        {
+          "claim": "getPuzzleData(tag) only returns entries from _puzzleData keyed by tag, or a fresh makePuzzleData(tag) result, so the returned dynamic type is fully determined by the tag argument",
+          "kind": "source",
+          "line": 1831,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/state/scene.cpp"
+        },
+        {
+          "claim": "makePuzzleData dispatches on the tag with a switch; each tag maps to exactly one concrete allocation",
+          "kind": "source",
+          "line": 811,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/puzzledata.cpp"
+        },
+        {
+          "claim": "TowerPuzzle::execute calls getPuzzleData with the compile-time constant TowerPuzzleData::getTag(), not attacker-controlled data",
+          "kind": "source",
+          "line": 93,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/action/puzzle/towerpuzzle.cpp"
+        },
+        {
+          "claim": "grep for duplicate MKTAG constants in puzzledata.h produced no output: all 25 subclass tags are unique, so 'TOWR' cannot alias UIResourceData's tag",
+          "kind": "command",
+          "line": 1,
+          "path": "route-evidence.txt"
+        }
+      ]
+    },
+    {
+      "id": "scummvm-0152-route-0023",
+      "allocated_type": "TaskbarData",
+      "source_path": "engines/nancy/puzzledata.cpp",
+      "source_line": 813,
+      "path_evidence": "results/scummvm/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "TaskbarData is allocated only in makePuzzleData under case TaskbarData::getTag() ('TSKB'), a distinct constant. TowerPuzzle::execute requests 'TOWR'; the switch can never return the TaskbarData allocation for that tag. Incompatible allocation and cast cannot co-occur.",
+      "evidence": [
+        {
+          "claim": "getPuzzleData(tag) only returns entries from _puzzleData keyed by tag, or a fresh makePuzzleData(tag) result, so the returned dynamic type is fully determined by the tag argument",
+          "kind": "source",
+          "line": 1831,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/state/scene.cpp"
+        },
+        {
+          "claim": "makePuzzleData dispatches on the tag with a switch; each tag maps to exactly one concrete allocation",
+          "kind": "source",
+          "line": 813,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/puzzledata.cpp"
+        },
+        {
+          "claim": "TowerPuzzle::execute calls getPuzzleData with the compile-time constant TowerPuzzleData::getTag(), not attacker-controlled data",
+          "kind": "source",
+          "line": 93,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/action/puzzle/towerpuzzle.cpp"
+        },
+        {
+          "claim": "grep for duplicate MKTAG constants in puzzledata.h produced no output: all 25 subclass tags are unique, so 'TOWR' cannot alias TaskbarData's tag",
+          "kind": "command",
+          "line": 1,
+          "path": "route-evidence.txt"
+        }
+      ]
+    },
+    {
+      "id": "scummvm-0152-route-0024",
+      "allocated_type": "PlayerCharacterData",
+      "source_path": "engines/nancy/puzzledata.cpp",
+      "source_line": 815,
+      "path_evidence": "results/scummvm/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "PlayerCharacterData is allocated only in makePuzzleData under case PlayerCharacterData::getTag() ('PCHR'), a distinct constant. TowerPuzzle::execute requests 'TOWR'; the switch can never return the PlayerCharacterData allocation for that tag. Incompatible allocation and cast cannot co-occur.",
+      "evidence": [
+        {
+          "claim": "getPuzzleData(tag) only returns entries from _puzzleData keyed by tag, or a fresh makePuzzleData(tag) result, so the returned dynamic type is fully determined by the tag argument",
+          "kind": "source",
+          "line": 1831,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/state/scene.cpp"
+        },
+        {
+          "claim": "makePuzzleData dispatches on the tag with a switch; each tag maps to exactly one concrete allocation",
+          "kind": "source",
+          "line": 815,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/puzzledata.cpp"
+        },
+        {
+          "claim": "TowerPuzzle::execute calls getPuzzleData with the compile-time constant TowerPuzzleData::getTag(), not attacker-controlled data",
+          "kind": "source",
+          "line": 93,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/action/puzzle/towerpuzzle.cpp"
+        },
+        {
+          "claim": "grep for duplicate MKTAG constants in puzzledata.h produced no output: all 25 subclass tags are unique, so 'TOWR' cannot alias PlayerCharacterData's tag",
+          "kind": "command",
+          "line": 1,
+          "path": "route-evidence.txt"
+        }
+      ]
+    }
+  ],
+  "finished": true,
+  "candidate_label": "blocked",
+  "summary": "All 24 incompatible routes blocked by the tag-dispatch invariant: TowerPuzzle::execute passes the fixed constant TowerPuzzleData::getTag() ('TOWR'); Scene::getPuzzleData serves only _puzzleData (keyed by tag, populated solely via makePuzzleData(tag)) or a fresh makePuzzleData(tag); makePuzzleData's switch maps 'TOWR' exclusively to new TowerPuzzleData; all 25 MKTAG constants in puzzledata.h are distinct (no duplicates found). No incompatible subclass allocation can ever be returned for the requested tag and cast."
+}

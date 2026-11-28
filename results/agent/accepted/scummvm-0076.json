@@ -1,0 +1,159 @@
+{
+  "version": 1,
+  "candidate_id": "scummvm-0076",
+  "sink": {
+    "path": "engines/hpl1/engine/libraries/newton/physics/dgCollisionCompound.cpp",
+    "line": 367,
+    "target_type": "dgCollisionConvex"
+  },
+  "routes": [
+    {
+      "id": "scummvm-0076-route-0001",
+      "allocated_type": "dgCollisionScene",
+      "source_path": "engines/hpl1/engine/libraries/newton/physics/dgNarrowPhaseCollision.cpp",
+      "source_line": 431,
+      "path_evidence": "results/scummvm/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "The dgCollisionScene allocation and the sink cast can only co-occur inside the Newton deserialization call chain whose sole public entry, NewtonCreateCollisionFromSerialization (Newton.cpp:4281), has zero call sites in the entire scummvm tree; hpl1's own save system (PhysicsBody.cpp:361) stores shape parameters directly and never invokes any Newton serialize/deserialize API. The incompatible allocation and cast therefore cannot execute together in this program.",
+      "evidence": [
+        {
+          "claim": "The dgCollisionScene allocation occurs only inside dgWorld::CreateFromSerialization's switch (signature[0] == m_sceneCollision), i.e. only during a Newton deserialization call chain.",
+          "kind": "source",
+          "line": 431,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/hpl1/engine/libraries/newton/physics/dgNarrowPhaseCollision.cpp"
+        },
+        {
+          "claim": "The sink cast (line 367) executes only in the dgCollisionCompound deserialization constructor, which itself calls world->CreateFromSerialization; both allocation and cast live on the same deserialization-only path.",
+          "kind": "source",
+          "line": 366,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/hpl1/engine/libraries/newton/physics/dgCollisionCompound.cpp"
+        },
+        {
+          "claim": "NewtonCreateCollisionFromSerialization is the only non-library caller of dgWorld::CreateFromSerialization (Newton.cpp:4286); a repo-wide grep over *.cpp/*.h finds zero call sites of it anywhere in the program (only this definition and the Newton.h:594 declaration).",
+          "kind": "source",
+          "line": 4281,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/hpl1/engine/libraries/newton/Newton.cpp"
+        },
+        {
+          "claim": "The hpl1 save-game system serializes collide-shape parameters via its own kBeginSerialize framework and never serializes Newton collision blobs, so no game-level data reaches dgWorld::CreateFromSerialization.",
+          "kind": "source",
+          "line": 361,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/hpl1/engine/physics/PhysicsBody.cpp"
+        }
+      ]
+    },
+    {
+      "id": "scummvm-0076-route-0002",
+      "allocated_type": "dgCollisionHeightField",
+      "source_path": "engines/hpl1/engine/libraries/newton/physics/dgNarrowPhaseCollision.cpp",
+      "source_line": 437,
+      "path_evidence": "results/scummvm/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Same deserialization-only root as route-0001: dgCollisionHeightField is allocated only under dgWorld::CreateFromSerialization, whose sole public entry NewtonCreateCollisionFromSerialization (Newton.cpp:4281) has zero call sites in the program; hpl1 never calls any Newton serialize/deserialize API (its save system at PhysicsBody.cpp:361 stores shape parameters itself).",
+      "evidence": [
+        {
+          "claim": "The dgCollisionHeightField allocation occurs only inside dgWorld::CreateFromSerialization's switch (signature[0] == m_heightField), i.e. only during a Newton deserialization call chain.",
+          "kind": "source",
+          "line": 437,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/hpl1/engine/libraries/newton/physics/dgNarrowPhaseCollision.cpp"
+        },
+        {
+          "claim": "NewtonCreateCollisionFromSerialization is the only non-library caller of dgWorld::CreateFromSerialization (Newton.cpp:4286); a repo-wide grep over *.cpp/*.h finds zero call sites of it anywhere in the program (only this definition and the Newton.h:594 declaration).",
+          "kind": "source",
+          "line": 4281,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/hpl1/engine/libraries/newton/Newton.cpp"
+        },
+        {
+          "claim": "The sink cast (dgCollisionCompound.cpp:367) executes only in the dgCollisionCompound deserialization constructor, which itself calls world->CreateFromSerialization; allocation and cast share the same deserialization-only path.",
+          "kind": "source",
+          "line": 366,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/hpl1/engine/libraries/newton/physics/dgCollisionCompound.cpp"
+        }
+      ]
+    },
+    {
+      "id": "scummvm-0076-route-0003",
+      "allocated_type": "dgCollisionBVH",
+      "source_path": "engines/hpl1/engine/libraries/newton/physics/dgNarrowPhaseCollision.cpp",
+      "source_line": 442,
+      "path_evidence": "results/scummvm/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Same deserialization-only root: dgCollisionBVH is allocated only under dgWorld::CreateFromSerialization, whose sole public entry NewtonCreateCollisionFromSerialization (Newton.cpp:4281) has zero call sites in the program.",
+      "evidence": [
+        {
+          "claim": "The dgCollisionBVH allocation occurs only inside dgWorld::CreateFromSerialization's switch (signature[0] == m_boundingBoxHierachy), i.e. only during a Newton deserialization call chain.",
+          "kind": "source",
+          "line": 442,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/hpl1/engine/libraries/newton/physics/dgNarrowPhaseCollision.cpp"
+        },
+        {
+          "claim": "NewtonCreateCollisionFromSerialization is the only non-library caller of dgWorld::CreateFromSerialization (Newton.cpp:4286); a repo-wide grep over *.cpp/*.h finds zero call sites of it anywhere in the program (only this definition and the Newton.h:594 declaration).",
+          "kind": "source",
+          "line": 4281,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/hpl1/engine/libraries/newton/Newton.cpp"
+        },
+        {
+          "claim": "The sink cast (dgCollisionCompound.cpp:367) executes only in the dgCollisionCompound deserialization constructor, which itself calls world->CreateFromSerialization; allocation and cast share the same deserialization-only path.",
+          "kind": "source",
+          "line": 366,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/hpl1/engine/libraries/newton/physics/dgCollisionCompound.cpp"
+        }
+      ]
+    },
+    {
+      "id": "scummvm-0076-route-0004",
+      "allocated_type": "dgCollisionCompound",
+      "source_path": "engines/hpl1/engine/libraries/newton/physics/dgNarrowPhaseCollision.cpp",
+      "source_line": 503,
+      "path_evidence": "results/scummvm/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Recursive compound-deserialization route shares the same uncalled root: even a self-nested compound requires dgWorld::CreateFromSerialization to execute at all, and its sole public entry NewtonCreateCollisionFromSerialization (Newton.cpp:4281) has zero call sites in the program.",
+      "evidence": [
+        {
+          "claim": "The dgCollisionCompound allocation at line 503 occurs only inside dgWorld::CreateFromSerialization's switch (signature[0] == m_compoundCollision); the recursive descent constructor then reaches the sink cast at dgCollisionCompound.cpp:367, so allocation and cast share one deserialization-only path.",
+          "kind": "source",
+          "line": 503,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/hpl1/engine/libraries/newton/physics/dgNarrowPhaseCollision.cpp"
+        },
+        {
+          "claim": "NewtonCreateCollisionFromSerialization is the only non-library caller of dgWorld::CreateFromSerialization (Newton.cpp:4286); a repo-wide grep over *.cpp/*.h finds zero call sites of it anywhere in the program (only this definition and the Newton.h:594 declaration).",
+          "kind": "source",
+          "line": 4281,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/hpl1/engine/libraries/newton/Newton.cpp"
+        },
+        {
+          "claim": "All other dgCollisionCompound constructor overloads (dgCollisionCompound.cpp:286, 293, 305) do not deserialize and never reach the sink cast; the deserialization constructor at line 350 is only instantiated from CreateFromSerialization line 503 and from the CompoundBreakable deserialization ctor (dgCollisionCompoundBreakable.cpp:929), which is itself only reachable via CreateFromSerialization.",
+          "kind": "source",
+          "line": 350,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/hpl1/engine/libraries/newton/physics/dgCollisionCompound.cpp"
+        }
+      ]
+    },
+    {
+      "id": "scummvm-0076-route-0005",
+      "allocated_type": "dgCollisionCompoundBreakable",
+      "source_path": "engines/hpl1/engine/libraries/newton/physics/dgNarrowPhaseCollision.cpp",
+      "source_line": 509,
+      "path_evidence": "results/scummvm/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Same deserialization-only root: dgCollisionCompoundBreakable is allocated only under dgWorld::CreateFromSerialization, whose sole public entry NewtonCreateCollisionFromSerialization (Newton.cpp:4281) has zero call sites in the program.",
+      "evidence": [
+        {
+          "claim": "The dgCollisionCompoundBreakable allocation occurs only inside dgWorld::CreateFromSerialization's switch (signature[0] == m_compoundBreakable); its deserialization constructor chains to dgCollisionCompound(world, deserialization, userData) (dgCollisionCompoundBreakable.cpp:929), which reaches the sink cast, so allocation and cast share one deserialization-only path.",
+          "kind": "source",
+          "line": 509,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/hpl1/engine/libraries/newton/physics/dgNarrowPhaseCollision.cpp"
+        },
+        {
+          "claim": "NewtonCreateCollisionFromSerialization is the only non-library caller of dgWorld::CreateFromSerialization (Newton.cpp:4286); a repo-wide grep over *.cpp/*.h finds zero call sites of it anywhere in the program (only this definition and the Newton.h:594 declaration).",
+          "kind": "source",
+          "line": 4281,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/hpl1/engine/libraries/newton/Newton.cpp"
+        }
+      ]
+    }
+  ],
+  "finished": true,
+  "candidate_label": "blocked",
+  "summary": "All five incompatible routes share one root invariant: the allocations (dgNarrowPhaseCollision.cpp:431/437/442/503/509) occur only inside dgWorld::CreateFromSerialization, and the sink cast (dgCollisionCompound.cpp:367) executes only in the dgCollisionCompound deserialization constructor on the same call chain. The chain's sole public entry, NewtonCreateCollisionFromSerialization (Newton.cpp:4281), has zero call sites anywhere in the scummvm tree (verified by repo-wide grep over *.cpp/*.h; only the definition and the Newton.h:594 declaration exist). The hpl1 engine's own save system serializes collide-shape parameters directly (PhysicsBody.cpp:361) and never calls any Newton serialize/deserialize API, so no game data reaches the deserialization path. The incompatible allocation and the invalid cast therefore cannot occur together in this program; no dynamic confirmation is applicable for dead code."
+}

@@ -1,0 +1,854 @@
+{
+  "version": 1,
+  "candidate_id": "scummvm-0148",
+  "sink": {
+    "path": "engines/nancy/action/puzzle/sortpuzzle.cpp",
+    "line": 360,
+    "target_type": "SortPuzzleData"
+  },
+  "routes": [
+    {
+      "id": "scummvm-0148-route-0001",
+      "allocated_type": "BuildPuzzleData",
+      "source_path": "engines/nancy/puzzledata.cpp",
+      "source_line": 767,
+      "path_evidence": "results/scummvm/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Sink calls getPuzzleData(SortPuzzleData::getTag()) (tag 'SORT'). Scene::getPuzzleData only ever stores, under key tag, the object returned by makePuzzleData(tag), whose switch returns the unique type matching that tag. BuildPuzzleData is allocated only for tag 'BLDP', so a BuildPuzzleData object can never be stored under or returned for the 'SORT' key; the cast at sortpuzzle.cpp:360 can only see a SortPuzzleData.",
+      "evidence": [
+        {
+          "claim": "Scene::getPuzzleData returns _puzzleData[tag] if present, else creates the value solely via makePuzzleData(tag) and stores it under the same tag key; grep over engines/nancy shows no other insertion into _puzzleData",
+          "kind": "source",
+          "line": 1828,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/state/scene.cpp"
+        },
+        {
+          "claim": "makePuzzleData dispatches on tag via switch and returns only the type whose static getTag() equals the argument",
+          "kind": "source",
+          "line": 765,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/puzzledata.cpp"
+        },
+        {
+          "claim": "SortPuzzleData::getTag() is MKTAG('S','O','R','T'), a distinct constant from all other PuzzleData tags",
+          "kind": "source",
+          "line": 139,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/puzzledata.h"
+        },
+        {
+          "claim": "Scene::_puzzleData is a Common::HashMap<uint32, PuzzleData*> whose only writes are setVal at scene.cpp:1833 and clear() at scene.cpp:2625",
+          "kind": "source",
+          "line": 446,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/state/scene.h"
+        }
+      ]
+    },
+    {
+      "id": "scummvm-0148-route-0002",
+      "allocated_type": "MirrorLightData",
+      "source_path": "engines/nancy/puzzledata.cpp",
+      "source_line": 769,
+      "path_evidence": "results/scummvm/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Sink calls getPuzzleData(SortPuzzleData::getTag()) (tag 'SORT'). The map entry under a tag is created only by makePuzzleData(tag), which returns new MirrorLightData() only for tag 'MIRL'. A MirrorLightData object is therefore never stored under or returned for the 'SORT' key; the cast at sortpuzzle.cpp:360 can only see a SortPuzzleData.",
+      "evidence": [
+        {
+          "claim": "Scene::getPuzzleData returns _puzzleData[tag] if present, else creates the value solely via makePuzzleData(tag) and stores it under the same tag key; grep over engines/nancy shows no other insertion into _puzzleData",
+          "kind": "source",
+          "line": 1828,
+          "path": "agent/runs/final-corrected-497-glm/workspaces/scummvm-0148/src/engines-nancy/state/scene.cpp"
+        },
+        {
+          "claim": "makePuzzleData dispatches on tag via switch; new MirrorLightData() is returned only for case MirrorLightData::getTag()",
+          "kind": "source",
+          "line": 769,
+          "path": "agent/runs/final-corrected-497-glm/workspaces/scummvm-0148/src/engines-nancy/puzzledata.cpp"
+        },
+        {
+          "claim": "MirrorLightData::getTag() is MKTAG('M','I','R','L'), distinct from SortPuzzleData::getTag() = MKTAG('S','O','R','T') at puzzledata.h:139",
+          "kind": "source",
+          "line": 526,
+          "path": "agent/runs/final-corrected-497-glm/workspaces/scummvm-0148/src/engines-nancy/puzzledata.h"
+        },
+        {
+          "claim": "Scene::_puzzleData is a Common::HashMap<uint32, PuzzleData*> whose only writes are setVal at scene.cpp:1833 and clear() at scene.cpp:2625",
+          "kind": "source",
+          "line": 446,
+          "path": "agent/runs/final-corrected-497-glm/workspaces/scummvm-0148/src/engines-nancy/state/scene.h"
+        }
+      ]
+    },
+    {
+      "id": "scummvm-0148-route-0003",
+      "allocated_type": "DrivingData",
+      "source_path": "engines/nancy/puzzledata.cpp",
+      "source_line": 771,
+      "path_evidence": "results/scummvm/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Sink calls getPuzzleData(SortPuzzleData::getTag()) (tag 'SORT'). The map entry under a tag is created only by makePuzzleData(tag), which returns new DrivingData() only for tag 'DRVG'. A DrivingData object is therefore never stored under or returned for the 'SORT' key; the cast at sortpuzzle.cpp:360 can only see a SortPuzzleData.",
+      "evidence": [
+        {
+          "claim": "Scene::getPuzzleData returns _puzzleData[tag] if present, else creates the value solely via makePuzzleData(tag) and stores it under the same tag key; grep over engines/nancy shows no other insertion into _puzzleData",
+          "kind": "source",
+          "line": 1828,
+          "path": "agent/runs/final-corrected-497-glm/workspaces/scummvm-0148/src/engines-nancy/state/scene.cpp"
+        },
+        {
+          "claim": "makePuzzleData dispatches on tag via switch; new DrivingData() is returned only for case DrivingData::getTag()",
+          "kind": "source",
+          "line": 771,
+          "path": "agent/runs/final-corrected-497-glm/workspaces/scummvm-0148/src/engines-nancy/puzzledata.cpp"
+        },
+        {
+          "claim": "DrivingData::getTag() is MKTAG('D','R','V','G'), distinct from SortPuzzleData::getTag() = MKTAG('S','O','R','T') at puzzledata.h:139",
+          "kind": "source",
+          "line": 506,
+          "path": "agent/runs/final-corrected-497-glm/workspaces/scummvm-0148/src/engines-nancy/puzzledata.h"
+        },
+        {
+          "claim": "Scene::_puzzleData is a Common::HashMap<uint32, PuzzleData*> whose only writes are setVal at scene.cpp:1833 and clear() at scene.cpp:2625",
+          "kind": "source",
+          "line": 446,
+          "path": "agent/runs/final-corrected-497-glm/workspaces/scummvm-0148/src/engines-nancy/state/scene.h"
+        }
+      ]
+    },
+    {
+      "id": "scummvm-0148-route-0004",
+      "allocated_type": "WordFindPuzzleData",
+      "source_path": "engines/nancy/puzzledata.cpp",
+      "source_line": 773,
+      "path_evidence": "results/scummvm/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Sink calls getPuzzleData(SortPuzzleData::getTag()) (tag 'SORT'). The map entry under a tag is created only by makePuzzleData(tag), which returns new WordFindPuzzleData() only for tag 'WFND'. A WordFindPuzzleData object is therefore never stored under or returned for the 'SORT' key; the cast at sortpuzzle.cpp:360 can only see a SortPuzzleData.",
+      "evidence": [
+        {
+          "claim": "Scene::getPuzzleData returns _puzzleData[tag] if present, else creates the value solely via makePuzzleData(tag) and stores it under the same tag key; grep over engines/nancy shows no other insertion into _puzzleData",
+          "kind": "source",
+          "line": 1828,
+          "path": "agent/runs/final-corrected-497-glm/workspaces/scummvm-0148/src/engines-nancy/state/scene.cpp"
+        },
+        {
+          "claim": "makePuzzleData dispatches on tag via switch; new WordFindPuzzleData() is returned only for case WordFindPuzzleData::getTag()",
+          "kind": "source",
+          "line": 773,
+          "path": "agent/runs/final-corrected-497-glm/workspaces/scummvm-0148/src/engines-nancy/puzzledata.cpp"
+        },
+        {
+          "claim": "WordFindPuzzleData::getTag() is MKTAG('W','F','N','D'), distinct from SortPuzzleData::getTag() = MKTAG('S','O','R','T') at puzzledata.h:139",
+          "kind": "source",
+          "line": 463,
+          "path": "agent/runs/final-corrected-497-glm/workspaces/scummvm-0148/src/engines-nancy/puzzledata.h"
+        },
+        {
+          "claim": "Scene::_puzzleData is a Common::HashMap<uint32, PuzzleData*> whose only writes are setVal at scene.cpp:1833 and clear() at scene.cpp:2625",
+          "kind": "source",
+          "line": 446,
+          "path": "agent/runs/final-corrected-497-glm/workspaces/scummvm-0148/src/engines-nancy/state/scene.h"
+        }
+      ]
+    },
+    {
+      "id": "scummvm-0148-route-0005",
+      "allocated_type": "HangmanData",
+      "source_path": "engines/nancy/puzzledata.cpp",
+      "source_line": 775,
+      "path_evidence": "results/scummvm/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Sink calls getPuzzleData(SortPuzzleData::getTag()) (tag 'SORT'). The map entry under a tag is created only by makePuzzleData(tag), which returns new HangmanData() only for tag 'HANG'. A HangmanData object is therefore never stored under or returned for the 'SORT' key; the cast at sortpuzzle.cpp:360 can only see a SortPuzzleData.",
+      "evidence": [
+        {
+          "claim": "Scene::getPuzzleData returns _puzzleData[tag] if present, else creates the value solely via makePuzzleData(tag) and stores it under the same tag key; grep over engines/nancy shows no other insertion into _puzzleData",
+          "kind": "source",
+          "line": 1828,
+          "path": "agent/runs/final-corrected-497-glm/workspaces/scummvm-0148/src/engines-nancy/state/scene.cpp"
+        },
+        {
+          "claim": "makePuzzleData dispatches on tag via switch; new HangmanData() is returned only for case HangmanData::getTag()",
+          "kind": "source",
+          "line": 775,
+          "path": "agent/runs/final-corrected-497-glm/workspaces/scummvm-0148/src/engines-nancy/puzzledata.cpp"
+        },
+        {
+          "claim": "HangmanData::getTag() is MKTAG('H','A','N','G'), distinct from SortPuzzleData::getTag() = MKTAG('S','O','R','T') at puzzledata.h:139",
+          "kind": "source",
+          "line": 477,
+          "path": "agent/runs/final-corrected-497-glm/workspaces/scummvm-0148/src/engines-nancy/puzzledata.h"
+        },
+        {
+          "claim": "Scene::_puzzleData is a Common::HashMap<uint32, PuzzleData*> whose only writes are setVal at scene.cpp:1833 and clear() at scene.cpp:2625",
+          "kind": "source",
+          "line": 446,
+          "path": "agent/runs/final-corrected-497-glm/workspaces/scummvm-0148/src/engines-nancy/state/scene.h"
+        }
+      ]
+    },
+    {
+      "id": "scummvm-0148-route-0006",
+      "allocated_type": "DecoderData",
+      "source_path": "engines/nancy/puzzledata.cpp",
+      "source_line": 777,
+      "path_evidence": "results/scummvm/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Sink calls getPuzzleData(SortPuzzleData::getTag()) (tag 'SORT'). The map entry under a tag is created only by makePuzzleData(tag), which returns new DecoderData() only for tag 'DCDR'. A DecoderData object is therefore never stored under or returned for the 'SORT' key; the cast at sortpuzzle.cpp:360 can only see a SortPuzzleData.",
+      "evidence": [
+        {
+          "claim": "Scene::getPuzzleData returns _puzzleData[tag] if present, else creates the value solely via makePuzzleData(tag) and stores it under the same tag key; grep over engines/nancy shows no other insertion into _puzzleData",
+          "kind": "source",
+          "line": 1828,
+          "path": "agent/runs/final-corrected-497-glm/workspaces/scummvm-0148/src/engines-nancy/state/scene.cpp"
+        },
+        {
+          "claim": "makePuzzleData dispatches on tag via switch; new DecoderData() is returned only for case DecoderData::getTag()",
+          "kind": "source",
+          "line": 777,
+          "path": "agent/runs/final-corrected-497-glm/workspaces/scummvm-0148/src/engines-nancy/puzzledata.cpp"
+        },
+        {
+          "claim": "DecoderData::getTag() is MKTAG('D','C','D','R'), distinct from SortPuzzleData::getTag() = MKTAG('S','O','R','T') at puzzledata.h:139",
+          "kind": "source",
+          "line": 490,
+          "path": "agent/runs/final-corrected-497-glm/workspaces/scummvm-0148/src/engines-nancy/puzzledata.h"
+        },
+        {
+          "claim": "Scene::_puzzleData is a Common::HashMap<uint32, PuzzleData*> whose only writes are setVal at scene.cpp:1833 and clear() at scene.cpp:2625",
+          "kind": "source",
+          "line": 446,
+          "path": "agent/runs/final-corrected-497-glm/workspaces/scummvm-0148/src/engines-nancy/state/scene.h"
+        }
+      ]
+    },
+    {
+      "id": "scummvm-0148-route-0007",
+      "allocated_type": "SliderPuzzleData",
+      "source_path": "engines/nancy/puzzledata.cpp",
+      "source_line": 779,
+      "path_evidence": "results/scummvm/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Sink calls getPuzzleData(SortPuzzleData::getTag()) (tag 'SORT'). The map entry under a tag is created only by makePuzzleData(tag), which returns new SliderPuzzleData() only for tag 'SLID'. A SliderPuzzleData object is therefore never stored under or returned for the 'SORT' key; the cast at sortpuzzle.cpp:360 can only see a SortPuzzleData.",
+      "evidence": [
+        {
+          "claim": "Scene::getPuzzleData returns _puzzleData[tag] if present, else creates the value solely via makePuzzleData(tag) and stores it under the same tag key; grep over engines/nancy shows no other insertion into _puzzleData",
+          "kind": "source",
+          "line": 1828,
+          "path": "agent/runs/final-corrected-497-glm/workspaces/scummvm-0148/src/engines-nancy/state/scene.cpp"
+        },
+        {
+          "claim": "makePuzzleData dispatches on tag via switch; new SliderPuzzleData() is returned only for case SliderPuzzleData::getTag()",
+          "kind": "source",
+          "line": 779,
+          "path": "agent/runs/final-corrected-497-glm/workspaces/scummvm-0148/src/engines-nancy/puzzledata.cpp"
+        },
+        {
+          "claim": "SliderPuzzleData::getTag() is MKTAG('S','L','I','D'), distinct from SortPuzzleData::getTag() = MKTAG('S','O','R','T') at puzzledata.h:139",
+          "kind": "source",
+          "line": 48,
+          "path": "agent/runs/final-corrected-497-glm/workspaces/scummvm-0148/src/engines-nancy/puzzledata.h"
+        },
+        {
+          "claim": "Scene::_puzzleData is a Common::HashMap<uint32, PuzzleData*> whose only writes are setVal at scene.cpp:1833 and clear() at scene.cpp:2625",
+          "kind": "source",
+          "line": 446,
+          "path": "agent/runs/final-corrected-497-glm/workspaces/scummvm-0148/src/engines-nancy/state/scene.h"
+        }
+      ]
+    },
+    {
+      "id": "scummvm-0148-route-0008",
+      "allocated_type": "RippedLetterPuzzleData",
+      "source_path": "engines/nancy/puzzledata.cpp",
+      "source_line": 781,
+      "path_evidence": "results/scummvm/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Sink calls getPuzzleData(SortPuzzleData::getTag()) (tag 'SORT'). The map entry under a tag is created only by makePuzzleData(tag), which returns new RippedLetterPuzzleData() only for tag 'RIPL'. A RippedLetterPuzzleData object is therefore never stored under or returned for the 'SORT' key; the cast at sortpuzzle.cpp:360 can only see a SortPuzzleData.",
+      "evidence": [
+        {
+          "claim": "Scene::getPuzzleData returns _puzzleData[tag] if present, else creates the value solely via makePuzzleData(tag) and stores it under the same tag key; grep over engines/nancy shows no other insertion into _puzzleData",
+          "kind": "source",
+          "line": 1828,
+          "path": "agent/runs/final-corrected-497-glm/workspaces/scummvm-0148/src/engines-nancy/state/scene.cpp"
+        },
+        {
+          "claim": "makePuzzleData dispatches on tag via switch; new RippedLetterPuzzleData() is returned only for case RippedLetterPuzzleData::getTag()",
+          "kind": "source",
+          "line": 781,
+          "path": "agent/runs/final-corrected-497-glm/workspaces/scummvm-0148/src/engines-nancy/puzzledata.cpp"
+        },
+        {
+          "claim": "RippedLetterPuzzleData::getTag() is MKTAG('R','I','P','L'), distinct from SortPuzzleData::getTag() = MKTAG('S','O','R','T') at puzzledata.h:139",
+          "kind": "source",
+          "line": 59,
+          "path": "agent/runs/final-corrected-497-glm/workspaces/scummvm-0148/src/engines-nancy/puzzledata.h"
+        },
+        {
+          "claim": "Scene::_puzzleData is a Common::HashMap<uint32, PuzzleData*> whose only writes are setVal at scene.cpp:1833 and clear() at scene.cpp:2625",
+          "kind": "source",
+          "line": 446,
+          "path": "agent/runs/final-corrected-497-glm/workspaces/scummvm-0148/src/engines-nancy/state/scene.h"
+        }
+      ]
+    },
+    {
+      "id": "scummvm-0148-route-0009",
+      "allocated_type": "TowerPuzzleData",
+      "source_path": "engines/nancy/puzzledata.cpp",
+      "source_line": 783,
+      "path_evidence": "results/scummvm/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Sink calls getPuzzleData(SortPuzzleData::getTag()) (tag 'SORT'). The map entry under a tag is created only by makePuzzleData(tag), which returns new TowerPuzzleData() only for tag 'TOWR'. A TowerPuzzleData object is therefore never stored under or returned for the 'SORT' key; the cast at sortpuzzle.cpp:360 can only see a SortPuzzleData.",
+      "evidence": [
+        {
+          "claim": "Scene::getPuzzleData returns _puzzleData[tag] if present, else creates the value solely via makePuzzleData(tag) and stores it under the same tag key; grep over engines/nancy shows no other insertion into _puzzleData",
+          "kind": "source",
+          "line": 1828,
+          "path": "agent/runs/final-corrected-497-glm/workspaces/scummvm-0148/src/engines-nancy/state/scene.cpp"
+        },
+        {
+          "claim": "makePuzzleData dispatches on tag via switch; new TowerPuzzleData() is returned only for case TowerPuzzleData::getTag()",
+          "kind": "source",
+          "line": 783,
+          "path": "agent/runs/final-corrected-497-glm/workspaces/scummvm-0148/src/engines-nancy/puzzledata.cpp"
+        },
+        {
+          "claim": "TowerPuzzleData::getTag() is MKTAG('T','O','W','R'), distinct from SortPuzzleData::getTag() = MKTAG('S','O','R','T') at puzzledata.h:139",
+          "kind": "source",
+          "line": 79,
+          "path": "agent/runs/final-corrected-497-glm/workspaces/scummvm-0148/src/engines-nancy/puzzledata.h"
+        },
+        {
+          "claim": "Scene::_puzzleData is a Common::HashMap<uint32, PuzzleData*> whose only writes are setVal at scene.cpp:1833 and clear() at scene.cpp:2625",
+          "kind": "source",
+          "line": 446,
+          "path": "agent/runs/final-corrected-497-glm/workspaces/scummvm-0148/src/engines-nancy/state/scene.h"
+        }
+      ]
+    },
+    {
+      "id": "scummvm-0148-route-0010",
+      "allocated_type": "RiddlePuzzleData",
+      "source_path": "engines/nancy/puzzledata.cpp",
+      "source_line": 785,
+      "path_evidence": "results/scummvm/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Sink calls getPuzzleData(SortPuzzleData::getTag()) (tag 'SORT'). The map entry under a tag is created only by makePuzzleData(tag), which returns new RiddlePuzzleData() only for tag 'RIDL'. A RiddlePuzzleData object is therefore never stored under or returned for the 'SORT' key; the cast at sortpuzzle.cpp:360 can only see a SortPuzzleData.",
+      "evidence": [
+        {
+          "claim": "Scene::getPuzzleData returns _puzzleData[tag] if present, else creates the value solely via makePuzzleData(tag) and stores it under the same tag key; grep over engines/nancy shows no other insertion into _puzzleData",
+          "kind": "source",
+          "line": 1828,
+          "path": "agent/runs/final-corrected-497-glm/workspaces/scummvm-0148/src/engines-nancy/state/scene.cpp"
+        },
+        {
+          "claim": "makePuzzleData dispatches on tag via switch; new RiddlePuzzleData() is returned only for case RiddlePuzzleData::getTag()",
+          "kind": "source",
+          "line": 785,
+          "path": "agent/runs/final-corrected-497-glm/workspaces/scummvm-0148/src/engines-nancy/puzzledata.cpp"
+        },
+        {
+          "claim": "RiddlePuzzleData::getTag() is MKTAG('R','I','D','L'), distinct from SortPuzzleData::getTag() = MKTAG('S','O','R','T') at puzzledata.h:139",
+          "kind": "source",
+          "line": 90,
+          "path": "agent/runs/final-corrected-497-glm/workspaces/scummvm-0148/src/engines-nancy/puzzledata.h"
+        },
+        {
+          "claim": "Scene::_puzzleData is a Common::HashMap<uint32, PuzzleData*> whose only writes are setVal at scene.cpp:1833 and clear() at scene.cpp:2625",
+          "kind": "source",
+          "line": 446,
+          "path": "agent/runs/final-corrected-497-glm/workspaces/scummvm-0148/src/engines-nancy/state/scene.h"
+        }
+      ]
+    },
+    {
+      "id": "scummvm-0148-route-0011",
+      "allocated_type": "SoundEqualizerPuzzleData",
+      "source_path": "engines/nancy/puzzledata.cpp",
+      "source_line": 787,
+      "path_evidence": "results/scummvm/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Sink calls getPuzzleData(SortPuzzleData::getTag()) (tag 'SORT'). The map entry under a tag is created only by makePuzzleData(tag), which returns new SoundEqualizerPuzzleData() only for tag 'SEQL'. A SoundEqualizerPuzzleData object is therefore never stored under or returned for the 'SORT' key; the cast at sortpuzzle.cpp:360 can only see a SortPuzzleData.",
+      "evidence": [
+        {
+          "claim": "Scene::getPuzzleData returns _puzzleData[tag] if present, else creates the value solely via makePuzzleData(tag) and stores it under the same tag key; grep over engines/nancy shows no other insertion into _puzzleData",
+          "kind": "source",
+          "line": 1828,
+          "path": "agent/runs/final-corrected-497-glm/workspaces/scummvm-0148/src/engines-nancy/state/scene.cpp"
+        },
+        {
+          "claim": "makePuzzleData dispatches on tag via switch; new SoundEqualizerPuzzleData() is returned only for case SoundEqualizerPuzzleData::getTag()",
+          "kind": "source",
+          "line": 787,
+          "path": "agent/runs/final-corrected-497-glm/workspaces/scummvm-0148/src/engines-nancy/puzzledata.cpp"
+        },
+        {
+          "claim": "SoundEqualizerPuzzleData::getTag() is MKTAG('S','E','Q','L'), distinct from SortPuzzleData::getTag() = MKTAG('S','O','R','T') at puzzledata.h:139",
+          "kind": "source",
+          "line": 101,
+          "path": "agent/runs/final-corrected-497-glm/workspaces/scummvm-0148/src/engines-nancy/puzzledata.h"
+        },
+        {
+          "claim": "Scene::_puzzleData is a Common::HashMap<uint32, PuzzleData*> whose only writes are setVal at scene.cpp:1833 and clear() at scene.cpp:2625",
+          "kind": "source",
+          "line": 446,
+          "path": "agent/runs/final-corrected-497-glm/workspaces/scummvm-0148/src/engines-nancy/state/scene.h"
+        }
+      ]
+    },
+    {
+      "id": "scummvm-0148-route-0012",
+      "allocated_type": "AssemblyPuzzleData",
+      "source_path": "engines/nancy/puzzledata.cpp",
+      "source_line": 789,
+      "path_evidence": "results/scummvm/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Sink calls getPuzzleData(SortPuzzleData::getTag()) (tag 'SORT'). The map entry under a tag is created only by makePuzzleData(tag), which returns new AssemblyPuzzleData() only for tag 'ASMB'. An AssemblyPuzzleData object is therefore never stored under or returned for the 'SORT' key; the cast at sortpuzzle.cpp:360 can only see a SortPuzzleData.",
+      "evidence": [
+        {
+          "claim": "Scene::getPuzzleData returns _puzzleData[tag] if present, else creates the value solely via makePuzzleData(tag) and stores it under the same tag key; grep over engines/nancy shows no other insertion into _puzzleData",
+          "kind": "source",
+          "line": 1828,
+          "path": "agent/runs/final-corrected-497-glm/workspaces/scummvm-0148/src/engines-nancy/state/scene.cpp"
+        },
+        {
+          "claim": "makePuzzleData dispatches on tag via switch; new AssemblyPuzzleData() is returned only for case AssemblyPuzzleData::getTag()",
+          "kind": "source",
+          "line": 789,
+          "path": "agent/runs/final-corrected-497-glm/workspaces/scummvm-0148/src/engines-nancy/puzzledata.cpp"
+        },
+        {
+          "claim": "AssemblyPuzzleData::getTag() is MKTAG('A','S','M','B'), distinct from SortPuzzleData::getTag() = MKTAG('S','O','R','T') at puzzledata.h:139",
+          "kind": "source",
+          "line": 118,
+          "path": "agent/runs/final-corrected-497-glm/workspaces/scummvm-0148/src/engines-nancy/puzzledata.h"
+        },
+        {
+          "claim": "Scene::_puzzleData is a Common::HashMap<uint32, PuzzleData*> whose only writes are setVal at scene.cpp:1833 and clear() at scene.cpp:2625",
+          "kind": "source",
+          "line": 446,
+          "path": "agent/runs/final-corrected-497-glm/workspaces/scummvm-0148/src/engines-nancy/state/scene.h"
+        }
+      ]
+    },
+    {
+      "id": "scummvm-0148-route-0013",
+      "allocated_type": "QuizPuzzleData",
+      "source_path": "engines/nancy/puzzledata.cpp",
+      "source_line": 791,
+      "path_evidence": "results/scummvm/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Sink calls getPuzzleData(SortPuzzleData::getTag()) (tag 'SORT'). The map entry under a tag is created only by makePuzzleData(tag), which returns new QuizPuzzleData() only for tag 'QUIZ'. A QuizPuzzleData object is therefore never stored under or returned for the 'SORT' key; the cast at sortpuzzle.cpp:360 can only see a SortPuzzleData.",
+      "evidence": [
+        {
+          "claim": "Scene::getPuzzleData returns _puzzleData[tag] if present, else creates the value solely via makePuzzleData(tag) and stores it under the same tag key; grep over engines/nancy shows no other insertion into _puzzleData",
+          "kind": "source",
+          "line": 1828,
+          "path": "agent/runs/final-corrected-497-glm/workspaces/scummvm-0148/src/engines-nancy/state/scene.cpp"
+        },
+        {
+          "claim": "makePuzzleData dispatches on tag via switch; new QuizPuzzleData() is returned only for case QuizPuzzleData::getTag()",
+          "kind": "source",
+          "line": 791,
+          "path": "agent/runs/final-corrected-497-glm/workspaces/scummvm-0148/src/engines-nancy/puzzledata.cpp"
+        },
+        {
+          "claim": "QuizPuzzleData::getTag() is MKTAG('Q','U','I','Z'), distinct from SortPuzzleData::getTag() = MKTAG('S','O','R','T') at puzzledata.h:139",
+          "kind": "source",
+          "line": 176,
+          "path": "agent/runs/final-corrected-497-glm/workspaces/scummvm-0148/src/engines-nancy/puzzledata.h"
+        },
+        {
+          "claim": "Scene::_puzzleData is a Common::HashMap<uint32, PuzzleData*> whose only writes are setVal at scene.cpp:1833 and clear() at scene.cpp:2625",
+          "kind": "source",
+          "line": 446,
+          "path": "agent/runs/final-corrected-497-glm/workspaces/scummvm-0148/src/engines-nancy/state/scene.h"
+        }
+      ]
+    },
+    {
+      "id": "scummvm-0148-route-0014",
+      "allocated_type": "BeadPuzzleData",
+      "source_path": "engines/nancy/puzzledata.cpp",
+      "source_line": 793,
+      "path_evidence": "results/scummvm/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Sink calls getPuzzleData(SortPuzzleData::getTag()) (tag 'SORT'). The map entry under a tag is created only by makePuzzleData(tag), which returns new BeadPuzzleData() only for tag 'BEAD'. A BeadPuzzleData object is therefore never stored under or returned for the 'SORT' key; the cast at sortpuzzle.cpp:360 can only see a SortPuzzleData.",
+      "evidence": [
+        {
+          "claim": "Scene::getPuzzleData returns _puzzleData[tag] if present, else creates the value solely via makePuzzleData(tag) and stores it under the same tag key; grep over engines/nancy shows no other insertion into _puzzleData",
+          "kind": "source",
+          "line": 1828,
+          "path": "agent/runs/final-corrected-497-glm/workspaces/scummvm-0148/src/engines-nancy/state/scene.cpp"
+        },
+        {
+          "claim": "makePuzzleData dispatches on tag via switch; new BeadPuzzleData() is returned only for case BeadPuzzleData::getTag()",
+          "kind": "source",
+          "line": 793,
+          "path": "agent/runs/final-corrected-497-glm/workspaces/scummvm-0148/src/engines-nancy/puzzledata.cpp"
+        },
+        {
+          "claim": "BeadPuzzleData::getTag() is MKTAG('B','E','A','D'), distinct from SortPuzzleData::getTag() = MKTAG('S','O','R','T') at puzzledata.h:139",
+          "kind": "source",
+          "line": 126,
+          "path": "agent/runs/final-corrected-497-glm/workspaces/scummvm-0148/src/engines-nancy/puzzledata.h"
+        },
+        {
+          "claim": "Scene::_puzzleData is a Common::HashMap<uint32, PuzzleData*> whose only writes are setVal at scene.cpp:1833 and clear() at scene.cpp:2625",
+          "kind": "source",
+          "line": 446,
+          "path": "agent/runs/final-corrected-497-glm/workspaces/scummvm-0148/src/engines-nancy/state/scene.h"
+        }
+      ]
+    },
+    {
+      "id": "scummvm-0148-route-0015",
+      "allocated_type": "MagnetMazePuzzleData",
+      "source_path": "engines/nancy/puzzledata.cpp",
+      "source_line": 797,
+      "path_evidence": "results/scummvm/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Sink calls getPuzzleData(SortPuzzleData::getTag()) (tag 'SORT'). The map entry under a tag is created only by makePuzzleData(tag), which returns new MagnetMazePuzzleData() only for tag 'MMAZ'. A MagnetMazePuzzleData object is therefore never stored under or returned for the 'SORT' key; the cast at sortpuzzle.cpp:360 can only see a SortPuzzleData.",
+      "evidence": [
+        {
+          "claim": "Scene::getPuzzleData returns _puzzleData[tag] if present, else creates the value solely via makePuzzleData(tag) and stores it under the same tag key; grep over engines/nancy shows no other insertion into _puzzleData",
+          "kind": "source",
+          "line": 1828,
+          "path": "agent/runs/final-corrected-497-glm/workspaces/scummvm-0148/src/engines-nancy/state/scene.cpp"
+        },
+        {
+          "claim": "makePuzzleData dispatches on tag via switch; new MagnetMazePuzzleData() is returned only for case MagnetMazePuzzleData::getTag()",
+          "kind": "source",
+          "line": 797,
+          "path": "agent/runs/final-corrected-497-glm/workspaces/scummvm-0148/src/engines-nancy/puzzledata.cpp"
+        },
+        {
+          "claim": "MagnetMazePuzzleData::getTag() is MKTAG('M','M','A','Z'), distinct from SortPuzzleData::getTag() = MKTAG('S','O','R','T') at puzzledata.h:139",
+          "kind": "source",
+          "line": 153,
+          "path": "agent/runs/final-corrected-497-glm/workspaces/scummvm-0148/src/engines-nancy/puzzledata.h"
+        },
+        {
+          "claim": "Scene::_puzzleData is a Common::HashMap<uint32, PuzzleData*> whose only writes are setVal at scene.cpp:1833 and clear() at scene.cpp:2625",
+          "kind": "source",
+          "line": 446,
+          "path": "agent/runs/final-corrected-497-glm/workspaces/scummvm-0148/src/engines-nancy/state/scene.h"
+        }
+      ]
+    },
+    {
+      "id": "scummvm-0148-route-0016",
+      "allocated_type": "GridMapPuzzleData",
+      "source_path": "engines/nancy/puzzledata.cpp",
+      "source_line": 799,
+      "path_evidence": "results/scummvm/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Sink calls getPuzzleData(SortPuzzleData::getTag()) (tag 'SORT'). The map entry under a tag is created only by makePuzzleData(tag), which returns new GridMapPuzzleData() only for tag 'GMAP'. A GridMapPuzzleData object is therefore never stored under or returned for the 'SORT' key; the cast at sortpuzzle.cpp:360 can only see a SortPuzzleData.",
+      "evidence": [
+        {
+          "claim": "Scene::getPuzzleData returns _puzzleData[tag] if present, else creates the value solely via makePuzzleData(tag) and stores it under the same tag key; grep over engines/nancy shows no other insertion into _puzzleData",
+          "kind": "source",
+          "line": 1828,
+          "path": "agent/runs/final-corrected-497-glm/workspaces/scummvm-0148/src/engines-nancy/state/scene.cpp"
+        },
+        {
+          "claim": "makePuzzleData dispatches on tag via switch; new GridMapPuzzleData() is returned only for case GridMapPuzzleData::getTag()",
+          "kind": "source",
+          "line": 799,
+          "path": "agent/runs/final-corrected-497-glm/workspaces/scummvm-0148/src/engines-nancy/puzzledata.cpp"
+        },
+        {
+          "claim": "GridMapPuzzleData::getTag() is MKTAG('G','M','A','P'), distinct from SortPuzzleData::getTag() = MKTAG('S','O','R','T') at puzzledata.h:139",
+          "kind": "source",
+          "line": 166,
+          "path": "agent/runs/final-corrected-497-glm/workspaces/scummvm-0148/src/engines-nancy/puzzledata.h"
+        },
+        {
+          "claim": "Scene::_puzzleData is a Common::HashMap<uint32, PuzzleData*> whose only writes are setVal at scene.cpp:1833 and clear() at scene.cpp:2625",
+          "kind": "source",
+          "line": 446,
+          "path": "agent/runs/final-corrected-497-glm/workspaces/scummvm-0148/src/engines-nancy/state/scene.h"
+        }
+      ]
+    },
+    {
+      "id": "scummvm-0148-route-0017",
+      "allocated_type": "JournalData",
+      "source_path": "engines/nancy/puzzledata.cpp",
+      "source_line": 801,
+      "path_evidence": "results/scummvm/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Sink calls getPuzzleData(SortPuzzleData::getTag()) (tag 'SORT'). The map entry under a tag is created only by makePuzzleData(tag), which returns new JournalData() only for tag 'JOUR'. A JournalData object is therefore never stored under or returned for the 'SORT' key; the cast at sortpuzzle.cpp:360 can only see a SortPuzzleData.",
+      "evidence": [
+        {
+          "claim": "Scene::getPuzzleData returns _puzzleData[tag] if present, else creates the value solely via makePuzzleData(tag) and stores it under the same tag key; grep over engines/nancy shows no other insertion into _puzzleData",
+          "kind": "source",
+          "line": 1828,
+          "path": "agent/runs/final-corrected-497-glm/workspaces/scummvm-0148/src/engines-nancy/state/scene.cpp"
+        },
+        {
+          "claim": "makePuzzleData dispatches on tag via switch; new JournalData() is returned only for case JournalData::getTag()",
+          "kind": "source",
+          "line": 801,
+          "path": "agent/runs/final-corrected-497-glm/workspaces/scummvm-0148/src/engines-nancy/puzzledata.cpp"
+        },
+        {
+          "claim": "JournalData::getTag() is MKTAG('J','O','U','R'), distinct from SortPuzzleData::getTag() = MKTAG('S','O','R','T') at puzzledata.h:139",
+          "kind": "source",
+          "line": 199,
+          "path": "agent/runs/final-corrected-497-glm/workspaces/scummvm-0148/src/engines-nancy/puzzledata.h"
+        },
+        {
+          "claim": "Scene::_puzzleData is a Common::HashMap<uint32, PuzzleData*> whose only writes are setVal at scene.cpp:1833 and clear() at scene.cpp:2625",
+          "kind": "source",
+          "line": 446,
+          "path": "agent/runs/final-corrected-497-glm/workspaces/scummvm-0148/src/engines-nancy/state/scene.h"
+        }
+      ]
+    },
+    {
+      "id": "scummvm-0148-route-0018",
+      "allocated_type": "TableData",
+      "source_path": "engines/nancy/puzzledata.cpp",
+      "source_line": 803,
+      "path_evidence": "results/scummvm/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Sink calls getPuzzleData(SortPuzzleData::getTag()) (tag 'SORT'). The map entry under a tag is created only by makePuzzleData(tag), which returns new TableData() only for tag 'TABL'. A TableData object is therefore never stored under or returned for the 'SORT' key; the cast at sortpuzzle.cpp:360 can only see a SortPuzzleData.",
+      "evidence": [
+        {
+          "claim": "Scene::getPuzzleData returns _puzzleData[tag] if present, else creates the value solely via makePuzzleData(tag) and stores it under the same tag key; grep over engines/nancy shows no other insertion into _puzzleData",
+          "kind": "source",
+          "line": 1828,
+          "path": "agent/runs/final-corrected-497-glm/workspaces/scummvm-0148/src/engines-nancy/state/scene.cpp"
+        },
+        {
+          "claim": "makePuzzleData dispatches on tag via switch; new TableData() is returned only for case TableData::getTag()",
+          "kind": "source",
+          "line": 803,
+          "path": "agent/runs/final-corrected-497-glm/workspaces/scummvm-0148/src/engines-nancy/puzzledata.cpp"
+        },
+        {
+          "claim": "TableData::getTag() is MKTAG('T','A','B','L'), distinct from SortPuzzleData::getTag() = MKTAG('S','O','R','T') at puzzledata.h:139",
+          "kind": "source",
+          "line": 227,
+          "path": "agent/runs/final-corrected-497-glm/workspaces/scummvm-0148/src/engines-nancy/puzzledata.h"
+        },
+        {
+          "claim": "Scene::_puzzleData is a Common::HashMap<uint32, PuzzleData*> whose only writes are setVal at scene.cpp:1833 and clear() at scene.cpp:2625",
+          "kind": "source",
+          "line": 446,
+          "path": "agent/runs/final-corrected-497-glm/workspaces/scummvm-0148/src/engines-nancy/state/scene.h"
+        }
+      ]
+    },
+    {
+      "id": "scummvm-0148-route-0019",
+      "allocated_type": "CellPhoneData",
+      "source_path": "engines/nancy/puzzledata.cpp",
+      "source_line": 805,
+      "path_evidence": "results/scummvm/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Sink calls getPuzzleData(SortPuzzleData::getTag()) (tag 'SORT'). The map entry under a tag is created only by makePuzzleData(tag), which returns new CellPhoneData() only for tag 'CELL'. A CellPhoneData object is therefore never stored under or returned for the 'SORT' key; the cast at sortpuzzle.cpp:360 can only see a SortPuzzleData.",
+      "evidence": [
+        {
+          "claim": "Scene::getPuzzleData returns _puzzleData[tag] if present, else creates the value solely via makePuzzleData(tag) and stores it under the same tag key; grep over engines/nancy shows no other insertion into _puzzleData",
+          "kind": "source",
+          "line": 1828,
+          "path": "agent/runs/final-corrected-497-glm/workspaces/scummvm-0148/src/engines-nancy/state/scene.cpp"
+        },
+        {
+          "claim": "makePuzzleData dispatches on tag via switch; new CellPhoneData() is returned only for case CellPhoneData::getTag()",
+          "kind": "source",
+          "line": 805,
+          "path": "agent/runs/final-corrected-497-glm/workspaces/scummvm-0148/src/engines-nancy/puzzledata.cpp"
+        },
+        {
+          "claim": "CellPhoneData::getTag() is MKTAG('C','E','L','L'), distinct from SortPuzzleData::getTag() = MKTAG('S','O','R','T') at puzzledata.h:139",
+          "kind": "source",
+          "line": 262,
+          "path": "agent/runs/final-corrected-497-glm/workspaces/scummvm-0148/src/engines-nancy/puzzledata.h"
+        },
+        {
+          "claim": "Scene::_puzzleData is a Common::HashMap<uint32, PuzzleData*> whose only writes are setVal at scene.cpp:1833 and clear() at scene.cpp:2625",
+          "kind": "source",
+          "line": 446,
+          "path": "agent/runs/final-corrected-497-glm/workspaces/scummvm-0148/src/engines-nancy/state/scene.h"
+        }
+      ]
+    },
+    {
+      "id": "scummvm-0148-route-0020",
+      "allocated_type": "CellPhonePictureData",
+      "source_path": "engines/nancy/puzzledata.cpp",
+      "source_line": 807,
+      "path_evidence": "results/scummvm/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Sink calls getPuzzleData(SortPuzzleData::getTag()) (tag 'SORT'). The map entry under a tag is created only by makePuzzleData(tag), which returns new CellPhonePictureData() only for tag 'CPIC'. A CellPhonePictureData object is therefore never stored under or returned for the 'SORT' key; the cast at sortpuzzle.cpp:360 can only see a SortPuzzleData.",
+      "evidence": [
+        {
+          "claim": "Scene::getPuzzleData returns _puzzleData[tag] if present, else creates the value solely via makePuzzleData(tag) and stores it under the same tag key; grep over engines/nancy shows no other insertion into _puzzleData",
+          "kind": "source",
+          "line": 1828,
+          "path": "agent/runs/final-corrected-497-glm/workspaces/scummvm-0148/src/engines-nancy/state/scene.cpp"
+        },
+        {
+          "claim": "makePuzzleData dispatches on tag via switch; new CellPhonePictureData() is returned only for case CellPhonePictureData::getTag()",
+          "kind": "source",
+          "line": 807,
+          "path": "agent/runs/final-corrected-497-glm/workspaces/scummvm-0148/src/engines-nancy/puzzledata.cpp"
+        },
+        {
+          "claim": "CellPhonePictureData::getTag() is MKTAG('C','P','I','C'), distinct from SortPuzzleData::getTag() = MKTAG('S','O','R','T') at puzzledata.h:139",
+          "kind": "source",
+          "line": 313,
+          "path": "agent/runs/final-corrected-497-glm/workspaces/scummvm-0148/src/engines-nancy/puzzledata.h"
+        },
+        {
+          "claim": "Scene::_puzzleData is a Common::HashMap<uint32, PuzzleData*> whose only writes are setVal at scene.cpp:1833 and clear() at scene.cpp:2625",
+          "kind": "source",
+          "line": 446,
+          "path": "agent/runs/final-corrected-497-glm/workspaces/scummvm-0148/src/engines-nancy/state/scene.h"
+        }
+      ]
+    },
+    {
+      "id": "scummvm-0148-route-0021",
+      "allocated_type": "TimerData",
+      "source_path": "engines/nancy/puzzledata.cpp",
+      "source_line": 809,
+      "path_evidence": "results/scummvm/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Sink calls getPuzzleData(SortPuzzleData::getTag()) (tag 'SORT'). The map entry under a tag is created only by makePuzzleData(tag), which returns new TimerData() only for tag 'TMRS'. A TimerData object is therefore never stored under or returned for the 'SORT' key; the cast at sortpuzzle.cpp:360 can only see a SortPuzzleData.",
+      "evidence": [
+        {
+          "claim": "Scene::getPuzzleData returns _puzzleData[tag] if present, else creates the value solely via makePuzzleData(tag) and stores it under the same tag key; grep over engines/nancy shows no other insertion into _puzzleData",
+          "kind": "source",
+          "line": 1828,
+          "path": "agent/runs/final-corrected-497-glm/workspaces/scummvm-0148/src/engines-nancy/state/scene.cpp"
+        },
+        {
+          "claim": "makePuzzleData dispatches on tag via switch; new TimerData() is returned only for case TimerData::getTag()",
+          "kind": "source",
+          "line": 809,
+          "path": "agent/runs/final-corrected-497-glm/workspaces/scummvm-0148/src/engines-nancy/puzzledata.cpp"
+        },
+        {
+          "claim": "TimerData::getTag() is MKTAG('T','M','R','S'), distinct from SortPuzzleData::getTag() = MKTAG('S','O','R','T') at puzzledata.h:139",
+          "kind": "source",
+          "line": 368,
+          "path": "agent/runs/final-corrected-497-glm/workspaces/scummvm-0148/src/engines-nancy/puzzledata.h"
+        },
+        {
+          "claim": "Scene::_puzzleData is a Common::HashMap<uint32, PuzzleData*> whose only writes are setVal at scene.cpp:1833 and clear() at scene.cpp:2625",
+          "kind": "source",
+          "line": 446,
+          "path": "agent/runs/final-corrected-497-glm/workspaces/scummvm-0148/src/engines-nancy/state/scene.h"
+        }
+      ]
+    },
+    {
+      "id": "scummvm-0148-route-0022",
+      "allocated_type": "UIResourceData",
+      "source_path": "engines/nancy/puzzledata.cpp",
+      "source_line": 811,
+      "path_evidence": "results/scummvm/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Sink calls getPuzzleData(SortPuzzleData::getTag()) (tag 'SORT'). The map entry under a tag is created only by makePuzzleData(tag), which returns new UIResourceData() only for tag 'URES'. A UIResourceData object is therefore never stored under or returned for the 'SORT' key; the cast at sortpuzzle.cpp:360 can only see a SortPuzzleData.",
+      "evidence": [
+        {
+          "claim": "Scene::getPuzzleData returns _puzzleData[tag] if present, else creates the value solely via makePuzzleData(tag) and stores it under the same tag key; grep over engines/nancy shows no other insertion into _puzzleData",
+          "kind": "source",
+          "line": 1828,
+          "path": "agent/runs/final-corrected-497-glm/workspaces/scummvm-0148/src/engines-nancy/state/scene.cpp"
+        },
+        {
+          "claim": "makePuzzleData dispatches on tag via switch; new UIResourceData() is returned only for case UIResourceData::getTag()",
+          "kind": "source",
+          "line": 811,
+          "path": "agent/runs/final-corrected-497-glm/workspaces/scummvm-0148/src/engines-nancy/puzzledata.cpp"
+        },
+        {
+          "claim": "UIResourceData::getTag() is MKTAG('U','R','E','S'), distinct from SortPuzzleData::getTag() = MKTAG('S','O','R','T') at puzzledata.h:139",
+          "kind": "source",
+          "line": 381,
+          "path": "agent/runs/final-corrected-497-glm/workspaces/scummvm-0148/src/engines-nancy/puzzledata.h"
+        },
+        {
+          "claim": "Scene::_puzzleData is a Common::HashMap<uint32, PuzzleData*> whose only writes are setVal at scene.cpp:1833 and clear() at scene.cpp:2625",
+          "kind": "source",
+          "line": 446,
+          "path": "agent/runs/final-corrected-497-glm/workspaces/scummvm-0148/src/engines-nancy/state/scene.h"
+        }
+      ]
+    },
+    {
+      "id": "scummvm-0148-route-0023",
+      "allocated_type": "TaskbarData",
+      "source_path": "engines/nancy/puzzledata.cpp",
+      "source_line": 813,
+      "path_evidence": "results/scummvm/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Sink calls getPuzzleData(SortPuzzleData::getTag()) (tag 'SORT'). The map entry under a tag is created only by makePuzzleData(tag), which returns new TaskbarData() only for tag 'TSKB'. A TaskbarData object is therefore never stored under or returned for the 'SORT' key; the cast at sortpuzzle.cpp:360 can only see a SortPuzzleData.",
+      "evidence": [
+        {
+          "claim": "Scene::getPuzzleData returns _puzzleData[tag] if present, else creates the value solely via makePuzzleData(tag) and stores it under the same tag key; grep over engines/nancy shows no other insertion into _puzzleData",
+          "kind": "source",
+          "line": 1828,
+          "path": "agent/runs/final-corrected-497-glm/workspaces/scummvm-0148/src/engines-nancy/state/scene.cpp"
+        },
+        {
+          "claim": "makePuzzleData dispatches on tag via switch; new TaskbarData() is returned only for case TaskbarData::getTag()",
+          "kind": "source",
+          "line": 813,
+          "path": "agent/runs/final-corrected-497-glm/workspaces/scummvm-0148/src/engines-nancy/puzzledata.cpp"
+        },
+        {
+          "claim": "TaskbarData::getTag() is MKTAG('T','S','K','B'), distinct from SortPuzzleData::getTag() = MKTAG('S','O','R','T') at puzzledata.h:139",
+          "kind": "source",
+          "line": 415,
+          "path": "agent/runs/final-corrected-497-glm/workspaces/scummvm-0148/src/engines-nancy/puzzledata.h"
+        },
+        {
+          "claim": "Scene::_puzzleData is a Common::HashMap<uint32, PuzzleData*> whose only writes are setVal at scene.cpp:1833 and clear() at scene.cpp:2625",
+          "kind": "source",
+          "line": 446,
+          "path": "agent/runs/final-corrected-497-glm/workspaces/scummvm-0148/src/engines-nancy/state/scene.h"
+        }
+      ]
+    },
+    {
+      "id": "scummvm-0148-route-0024",
+      "allocated_type": "PlayerCharacterData",
+      "source_path": "engines/nancy/puzzledata.cpp",
+      "source_line": 815,
+      "path_evidence": "results/scummvm/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Sink calls getPuzzleData(SortPuzzleData::getTag()) (tag 'SORT'). The map entry under a tag is created only by makePuzzleData(tag), which returns new PlayerCharacterData() only for tag 'PCHR'. A PlayerCharacterData object is therefore never stored under or returned for the 'SORT' key; the cast at sortpuzzle.cpp:360 can only see a SortPuzzleData.",
+      "evidence": [
+        {
+          "claim": "Scene::getPuzzleData returns _puzzleData[tag] if present, else creates the value solely via makePuzzleData(tag) and stores it under the same tag key; grep over engines/nancy shows no other insertion into _puzzleData",
+          "kind": "source",
+          "line": 1828,
+          "path": "agent/runs/final-corrected-497-glm/workspaces/scummvm-0148/src/engines-nancy/state/scene.cpp"
+        },
+        {
+          "claim": "makePuzzleData dispatches on tag via switch; new PlayerCharacterData() is returned only for case PlayerCharacterData::getTag()",
+          "kind": "source",
+          "line": 815,
+          "path": "agent/runs/final-corrected-497-glm/workspaces/scummvm-0148/src/engines-nancy/puzzledata.cpp"
+        },
+        {
+          "claim": "PlayerCharacterData::getTag() is MKTAG('P','C','H','R'), distinct from SortPuzzleData::getTag() = MKTAG('S','O','R','T') at puzzledata.h:139",
+          "kind": "source",
+          "line": 442,
+          "path": "agent/runs/final-corrected-497-glm/workspaces/scummvm-0148/src/engines-nancy/puzzledata.h"
+        },
+        {
+          "claim": "Scene::_puzzleData is a Common::HashMap<uint32, PuzzleData*> whose only writes are setVal at scene.cpp:1833 and clear() at scene.cpp:2625",
+          "kind": "source",
+          "line": 446,
+          "path": "agent/runs/final-corrected-497-glm/workspaces/scummvm-0148/src/engines-nancy/state/scene.h"
+        }
+      ]
+    }
+  ],
+  "finished": true,
+  "candidate_label": "blocked",
+  "summary": "All 24 incompatible routes blocked by the Scene::_puzzleData tag-key invariant: entries are created only via makePuzzleData(tag) stored under the queried key (scene.cpp:1824-1837, only writer setVal at 1833), and makePuzzleData's switch (puzzledata.cpp:764-816) returns the unique type matching that tag. getPuzzleData(SortPuzzleData::getTag()) at sortpuzzle.cpp:360 can therefore only ever return a SortPuzzleData; no incompatible allocation is reachable for the 'SORT' key. This matches why official CodeQL suppressed the cast; the compatible source (line 795) is the true producer for this tag."
+}

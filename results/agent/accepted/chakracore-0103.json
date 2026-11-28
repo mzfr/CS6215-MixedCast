@@ -1,0 +1,229 @@
+{
+  "version": 1,
+  "candidate_id": "chakracore-0103",
+  "sink": {
+    "path": "lib/Parser/ptree.cpp",
+    "line": 72,
+    "target_type": "ParseNodeStr"
+  },
+  "routes": [
+    {
+      "id": "chakracore-0103-route-0001",
+      "allocated_type": "ParseNodeBlock",
+      "source_path": "lib/Parser/Parse.cpp",
+      "source_line": 1011,
+      "path_evidence": "results/chakracore/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "The ParseNodeStr downcast at ptree.cpp:72 is only validly reached with nop==knopStr. nop is fixed at construction (ptree.cpp:9) and is only ever assigned knopStr by the ParseNodeStr constructor (ptree.cpp:354-355); the only post-construction nop rewrites (Parse.cpp:1125, 4159, 13033) set knopProg/knopDot/knopArrayPattern. A ParseNodeBlock allocated at Parse.cpp:1011 therefore can never carry nop==knopStr, and every AsParseNodeStr call site either checks nop==knopStr at runtime or is structurally fed only nodes produced by Parser::CreateStrNode (Parse.cpp:1048-1055, e.g. the template-literal list at Parse.cpp:8319 and object-literal member names). The CodeQL flow through generic ParseNode* joins reaches the cast only for values that at runtime are knopStr nodes, i.e. the compatible ParseNodeStr allocation, so the incompatible allocation and the cast cannot occur together.",
+      "evidence": [
+        {
+          "kind": "source",
+          "path": "sources/ChakraCore-codeql-2024/lib/Parser/ptree.cpp",
+          "line": 72,
+          "claim": "The sink is reinterpret_cast<ParseNodeStr*>(this) inside AsParseNodeStr, whose only type gate is the debug Assert nop==knopStr; the cast is reached only from call sites of AsParseNodeStr."
+        },
+        {
+          "kind": "source",
+          "path": "sources/ChakraCore-codeql-2024/lib/Parser/ptree.cpp",
+          "line": 354,
+          "claim": "ParseNodeStr is the only node type whose constructor sets nop to knopStr; nop of an incompatible node can never become knopStr afterwards."
+        },
+        {
+          "kind": "source",
+          "path": "sources/ChakraCore-codeql-2024/lib/Parser/Parse.cpp",
+          "line": 1011,
+          "claim": "Route allocation: StaticCreateBlockNode Anews a ParseNodeBlock whose nop is knopBlock, not knopStr."
+        },
+        {
+          "kind": "source",
+          "path": "sources/ChakraCore-codeql-2024/lib/Parser/Parse.cpp",
+          "line": 1125,
+          "claim": "nop is reassigned after construction at only three sites in the parser (Parse.cpp:1125 knopProg, 4159 knopDot, 13033 knopArrayPattern); none assigns knopStr, so a ParseNodeBlock can never satisfy the nop==knopStr guard."
+        },
+        {
+          "kind": "source",
+          "path": "sources/ChakraCore-codeql-2024/lib/Parser/Hash.cpp",
+          "line": 211,
+          "claim": "Representative guarded call site: TrySetIsUsedInLdElem calls AsParseNodeStr only under a runtime check pnode->nop == knopStr; the other call sites (ptree.cpp:262, Parse.cpp:4114/5020/8453/13731, ByteCodeGenerator.cpp:4476/5026, ByteCodeEmitter.cpp:601-615/6986/7115-7119/8718-8749/8861-8879/9020/9097/10226-10238) are likewise nop-dispatched or fed only CreateStrNode-produced nodes."
+        }
+      ]
+    },
+    {
+      "id": "chakracore-0103-route-0002",
+      "allocated_type": "ParseNodeSuperReference",
+      "source_path": "lib/Parser/Parse.cpp",
+      "source_line": 1106,
+      "path_evidence": "results/chakracore/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "A ParseNodeSuperReference is allocated with nop knopDot or knopIndex (Parse.cpp:1104-1106). The sink cast is entered only from AsParseNodeStr call sites, each of which checks nop==knopStr at runtime or is supplied exclusively nodes built by Parser::CreateStrNode. Since nop is immutable after construction except for three rewrites never equal to knopStr (Parse.cpp:1125/4159/13033), a super-reference node can never satisfy the guard, and any value reaching the cast at runtime is a knopStr node from the compatible ParseNodeStr allocation. The CodeQL path arises from type-erased ParseNode* dataflow, not from an executable incompatible execution.",
+      "evidence": [
+        {
+          "kind": "source",
+          "path": "sources/ChakraCore-codeql-2024/lib/Parser/Parse.cpp",
+          "line": 1106,
+          "claim": "Route allocation: CreateSuperReferenceNode Anews a ParseNodeSuperReference with nop knopDot or knopIndex (Assert at 1104), never knopStr."
+        },
+        {
+          "kind": "source",
+          "path": "sources/ChakraCore-codeql-2024/lib/Parser/ptree.cpp",
+          "line": 354,
+          "claim": "Only the ParseNodeStr constructor assigns nop==knopStr, so a ParseNodeSuperReference object can never carry the nop value required at the sink."
+        },
+        {
+          "kind": "source",
+          "path": "sources/ChakraCore-codeql-2024/lib/Parser/Hash.cpp",
+          "line": 211,
+          "claim": "All AsParseNodeStr call sites are runtime nop-guarded (e.g. Hash.cpp:211 pnode->nop == knopStr) or structurally receive only CreateStrNode-built nodes; super-reference nodes with nop knopDot/knopIndex flow through member-access emit paths that dispatch on nop and never enter AsParseNodeStr."
+        }
+      ]
+    },
+    {
+      "id": "chakracore-0103-route-0003",
+      "allocated_type": "ParseNodeSuperCall",
+      "source_path": "lib/Parser/Parse.cpp",
+      "source_line": 1186,
+      "path_evidence": "results/chakracore/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "A ParseNodeSuperCall is allocated with nop knopCall (Parse.cpp:1186). Every call site of AsParseNodeStr requires a value whose nop is knopStr (runtime checks such as Hash.cpp:211, Parse.cpp:4114/5020, ByteCodeGenerator.cpp:4476/5026, ByteCodeEmitter.cpp:6986/7115, or structural supply of CreateStrNode-built nodes). nop is never rewritten to knopStr after construction (only Parse.cpp:1125/4159/13033 rewrite nop, to knopProg/knopDot/knopArrayPattern), so the incompatible ParseNodeSuperCall allocation cannot co-occur with the sink cast; the CodeQL flow is an artifact of type-erased ParseNode* joins.",
+      "evidence": [
+        {
+          "kind": "source",
+          "path": "sources/ChakraCore-codeql-2024/lib/Parser/Parse.cpp",
+          "line": 1186,
+          "claim": "Route allocation: CreateSuperCallNode Anews a ParseNodeSuperCall with nop knopCall (hard-coded at 1186), never knopStr."
+        },
+        {
+          "kind": "source",
+          "path": "sources/ChakraCore-codeql-2024/lib/Parser/ptree.cpp",
+          "line": 354,
+          "claim": "Only the ParseNodeStr constructor assigns nop==knopStr; a ParseNodeSuperCall can never carry nop==knopStr."
+        },
+        {
+          "kind": "source",
+          "path": "sources/ChakraCore-codeql-2024/lib/Runtime/ByteCode/ByteCodeEmitter.cpp",
+          "line": 601,
+          "claim": "AsParseNodeStr call sites such as BuildArrayFromStringList enter only under runtime nop checks (knopList loop with knopStr asserts) or structural guarantees; super-call nodes flow through call-emit paths (EmitSuperCall) that dispatch on nop and never call AsParseNodeStr on the super-call node itself."
+        }
+      ]
+    },
+    {
+      "id": "chakracore-0103-route-0004",
+      "allocated_type": "ParseNodeArrLit",
+      "source_path": "lib/Parser/Parse.h",
+      "source_line": 371,
+      "path_evidence": "results/chakracore/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "ParseNodeArrLit nodes from the StaticCreateNodeT template (Parse.h:371) carry nop knopArray (later possibly knopArrayPattern via Parse.cpp:13033), never knopStr. All AsParseNodeStr call sites dispatch on nop==knopStr or are structurally fed only CreateStrNode nodes, and nop is never rewritten to knopStr after construction (only Parse.cpp:1125/4159/13033 rewrites exist). Hence the incompatible allocation cannot occur together with the sink cast.",
+      "evidence": [
+        {
+          "kind": "source",
+          "path": "sources/ChakraCore-codeql-2024/lib/Parser/Parse.h",
+          "line": 371,
+          "claim": "Route allocation: StaticCreateNodeT<nop> Anews the OpCodeTrait<nop>::ParseNodeType; for ParseNodeArrLit instantiation nop is knopArray, never knopStr."
+        },
+        {
+          "kind": "source",
+          "path": "sources/ChakraCore-codeql-2024/lib/Parser/Parse.cpp",
+          "line": 13033,
+          "claim": "The only nop rewrite applied to an array-literal node sets knopArrayPattern (ConvertArrayToArrayPattern), still not knopStr; no execution makes an ArrLit node carry knopStr."
+        },
+        {
+          "kind": "source",
+          "path": "sources/ChakraCore-codeql-2024/lib/Parser/ptree.cpp",
+          "line": 354,
+          "claim": "Only the ParseNodeStr constructor assigns nop==knopStr; combined with the runtime nop guards at every AsParseNodeStr call site (e.g. Hash.cpp:211), an ArrLit-allocated node can never be the value entering the sink cast."
+        }
+      ]
+    },
+    {
+      "id": "chakracore-0103-route-0005",
+      "allocated_type": "ParseNodeModule",
+      "source_path": "lib/Parser/Parse.h",
+      "source_line": 371,
+      "path_evidence": "results/chakracore/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "A ParseNodeModule from StaticCreateNodeT (Parse.h:371) has nop knopModule, later possibly rewritten to knopProg (Parse.cpp:1125); neither equals knopStr, and nop is never assigned knopStr after construction (only Parse.cpp:1125/4159/13033 rewrites exist). All AsParseNodeStr call sites require nop==knopStr at runtime or receive only CreateStrNode-built nodes, so the incompatible module-node allocation cannot co-occur with the sink cast.",
+      "evidence": [
+        {
+          "kind": "source",
+          "path": "sources/ChakraCore-codeql-2024/lib/Parser/Parse.h",
+          "line": 371,
+          "claim": "Route allocation: StaticCreateNodeT<knopModule> allocates a ParseNodeModule with nop knopModule."
+        },
+        {
+          "kind": "source",
+          "path": "sources/ChakraCore-codeql-2024/lib/Parser/Parse.cpp",
+          "line": 1125,
+          "claim": "CreateProgNode rewrites a module node's nop from knopModule to knopProg (Parse.cpp:1125) — the only rewrite applied to module nodes; it never becomes knopStr."
+        },
+        {
+          "kind": "source",
+          "path": "sources/ChakraCore-codeql-2024/lib/Parser/ptree.cpp",
+          "line": 354,
+          "claim": "Only the ParseNodeStr constructor assigns nop==knopStr; module/prog root nodes are emitted via ByteCodeGenerator on ParseNodeFnc paths and never reach a nop==knopStr-guarded AsParseNodeStr call."
+        }
+      ]
+    },
+    {
+      "id": "chakracore-0103-route-0006",
+      "allocated_type": "ParseNodeObjLit",
+      "source_path": "lib/Parser/Parse.h",
+      "source_line": 371,
+      "path_evidence": "results/chakracore/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "ParseNodeObjLit nodes from StaticCreateNodeT (Parse.h:371) carry nop knopObjLit. The object-literal emitter reaches AsParseNodeStr only on the member-name sub-nodes, which the parser builds exclusively with CreateStrNode (Parse.cpp:1048-1055); the ObjLit node itself only flows through nop-dispatched emit paths. Since nop is never set to knopStr after construction, the incompatible ObjLit allocation and the sink cast cannot occur together.",
+      "evidence": [
+        {
+          "kind": "source",
+          "path": "sources/ChakraCore-codeql-2024/lib/Parser/Parse.h",
+          "line": 371,
+          "claim": "Route allocation: StaticCreateNodeT<knopObjLit> allocates a ParseNodeObjLit with nop knopObjLit, never knopStr."
+        },
+        {
+          "kind": "source",
+          "path": "sources/ChakraCore-codeql-2024/lib/Runtime/ByteCode/ByteCodeEmitter.cpp",
+          "line": 8861,
+          "claim": "The object-literal emit path that calls AsParseNodeStr walks knopList members and reaches AsParseNodeStr only on pnode1 nodes that are not knopEllipsis/knopComputedName — member-name nodes created by Parser::CreateStrNode; the objlit node itself is never passed to AsParseNodeStr."
+        },
+        {
+          "kind": "source",
+          "path": "sources/ChakraCore-codeql-2024/lib/Parser/ptree.cpp",
+          "line": 354,
+          "claim": "Only the ParseNodeStr constructor assigns nop==knopStr, and nop is never rewritten to knopStr after construction (Parse.cpp:1125/4159/13033 are the only rewrites), so an ObjLit-allocated node can never satisfy the guard at any AsParseNodeStr call site."
+        }
+      ]
+    },
+    {
+      "id": "chakracore-0103-route-0007",
+      "allocated_type": "ParseNodeProg",
+      "source_path": "lib/Parser/Parse.h",
+      "source_line": 371,
+      "path_evidence": "results/chakracore/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "A ParseNodeProg from StaticCreateNodeT (Parse.h:371) has nop knopProg, which never equals knopStr; nop is never rewritten to knopStr after construction (only Parse.cpp:1125/4159/13033 rewrites exist). Every AsParseNodeStr call site is runtime-guarded on nop==knopStr or is fed only nodes built by Parser::CreateStrNode, so the program-root allocation cannot co-occur with the sink cast. The CodeQL report stems from type-erased ParseNode* dataflow joins, not from an executable incompatible execution.",
+      "evidence": [
+        {
+          "kind": "source",
+          "path": "sources/ChakraCore-codeql-2024/lib/Parser/Parse.h",
+          "line": 371,
+          "claim": "Route allocation: StaticCreateNodeT<knopProg> allocates a ParseNodeProg with nop knopProg, never knopStr."
+        },
+        {
+          "kind": "source",
+          "path": "sources/ChakraCore-codeql-2024/lib/Parser/ptree.cpp",
+          "line": 354,
+          "claim": "Only the ParseNodeStr constructor assigns nop==knopStr; the program root node is consumed via AsParseNodeFnc/emit paths and no execution passes it to a nop==knopStr-guarded AsParseNodeStr call."
+        },
+        {
+          "kind": "source",
+          "path": "sources/ChakraCore-codeql-2024/lib/Runtime/ByteCode/ByteCodeEmitter.cpp",
+          "line": 6986,
+          "claim": "Representative guard: the emitter calls AsParseNodeStr only after Assert/check of nameNode->nop == knopStr, or inside knopStr/nop-dispatch cases (ByteCodeGenerator.cpp:5026), so only compatible CreateStrNode-built values enter the sink."
+        }
+      ]
+    }
+  ],
+  "finished": true,
+  "candidate_label": "blocked",
+  "summary": "All 7 incompatible routes blocked: the sink reinterpret_cast<ParseNodeStr*>(this) at lib/Parser/ptree.cpp:72 is reachable only through AsParseNodeStr, whose call sites either test nop==knopStr at runtime (Hash.cpp:211, Parse.cpp:4114/5020/8453/13731, ByteCodeGenerator.cpp:4476/5026, ByteCodeEmitter.cpp:601-615/6986/7115/8718-8749/8861-8879/9020/9097/10226-10238, ptree.cpp:262) or are structurally supplied only nodes built by Parser::CreateStrNode (Parse.cpp:1048-1055, e.g. template-literal lists at Parse.cpp:8319 and object/class member names). nop is set at construction (ptree.cpp:9) and only the ParseNodeStr constructor assigns knopStr (ptree.cpp:354-355); the sole post-construction rewrites (Parse.cpp:1125 knopProg, 4159 knopDot, 13033 knopArrayPattern) never produce knopStr. Therefore a node allocated as ParseNodeBlock, ParseNodeSuperReference, ParseNodeSuperCall, ParseNodeArrLit, ParseNodeModule, ParseNodeObjLit, or ParseNodeProg can never carry nop==knopStr and cannot be the value entering the cast; the CodeQL mixed-source flows are artifacts of type-erased ParseNode* dataflow joins."
+}

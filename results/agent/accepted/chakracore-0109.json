@@ -1,0 +1,246 @@
+{
+  "version": 1,
+  "candidate_id": "chakracore-0109",
+  "sink": {
+    "path": "lib/Parser/ptree.cpp",
+    "line": 116,
+    "target_type": "ParseNodeObjLit"
+  },
+  "routes": [
+    {
+      "id": "chakracore-0109-route-0001",
+      "allocated_type": "ParseNodeBin",
+      "source_path": "lib/Parser/Parse.cpp",
+      "source_line": 900,
+      "path_evidence": "results/chakracore/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Route to Parse.cpp:900 (ParseNodeBin): the reinterpret_cast at ptree.cpp:116 is reachable only through EmitDestructuredObject, which is only invoked on nodes already tested to have nop == knopObjectPattern. Since the PTNODE table maps knopObjectPattern solely to ParseNodeObjLit, a ParseNodeBin allocation always carries a different nop and can never reach the cast; the incompatible allocation and cast cannot co-occur.",
+      "evidence": [
+        {
+          "claim": "The only call site of ParseNode::AsParseNodeObjLit is in EmitDestructuredObject (ByteCodeEmitter.cpp:7136); all four of its call sites guard on nop == knopObjectPattern (lines 6602, 6616, 7032) or dispatch via switch (lhs->nop) case knopObjectPattern (line 7335).",
+          "kind": "source",
+          "line": 7134,
+          "path": "sources/ChakraCore-codeql-2024/lib/Runtime/ByteCode/ByteCodeEmitter.cpp"
+        },
+        {
+          "claim": "PTNODE(knopObjectPattern, ..., ObjLit, ...) binds knopObjectPattern exclusively to the ObjLit node class, so any node passing the nop==knopObjectPattern guard is a ParseNodeObjLit allocation.",
+          "kind": "source",
+          "line": 154,
+          "path": "sources/ChakraCore-codeql-2024/lib/Parser/ptlist.h"
+        },
+        {
+          "claim": "StaticCreateBinNode allocates ParseNodeBin and its nops come from the bin-class PTNODE entries, never knopObjectPattern (knopObjectPatternMember at Parse.cpp:5019 is a Bin node with a distinct nop).",
+          "kind": "source",
+          "line": 900,
+          "path": "sources/ChakraCore-codeql-2024/lib/Parser/Parse.cpp"
+        }
+      ]
+    },
+    {
+      "id": "chakracore-0109-route-0002",
+      "allocated_type": "ParseNodeTri",
+      "source_path": "lib/Parser/Parse.cpp",
+      "source_line": 997,
+      "path_evidence": "results/chakracore/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Route to Parse.cpp:997 (ParseNodeTri): the cast at ptree.cpp:116 is only reachable via EmitDestructuredObject whose callers require nop == knopObjectPattern. knopObjectPattern maps exclusively to ParseNodeObjLit in the PTNODE table, while ParseNodeTri is allocated only for tri-class nops; the two cannot coincide, so the route cannot execute.",
+      "evidence": [
+        {
+          "claim": "The only call site of ParseNode::AsParseNodeObjLit is in EmitDestructuredObject (ByteCodeEmitter.cpp:7136); all four of its call sites guard on nop == knopObjectPattern (lines 6602, 6616, 7032) or dispatch via switch (lhs->nop) case knopObjectPattern (line 7335).",
+          "kind": "source",
+          "line": 7134,
+          "path": "sources/ChakraCore-codeql-2024/lib/Runtime/ByteCode/ByteCodeEmitter.cpp"
+        },
+        {
+          "claim": "PTNODE(knopObjectPattern, ..., ObjLit, ...) binds knopObjectPattern exclusively to the ObjLit node class, so any node reaching the cast under the nop guard is a ParseNodeObjLit.",
+          "kind": "source",
+          "line": 154,
+          "path": "sources/ChakraCore-codeql-2024/lib/Parser/ptlist.h"
+        },
+        {
+          "claim": "CreateTriNode allocates ParseNodeTri with tri-class nops (knopIf etc.), which are distinct PTNODE entries from knopObjectPattern.",
+          "kind": "source",
+          "line": 997,
+          "path": "sources/ChakraCore-codeql-2024/lib/Parser/Parse.cpp"
+        }
+      ]
+    },
+    {
+      "id": "chakracore-0109-route-0003",
+      "allocated_type": "ParseNodeBlock",
+      "source_path": "lib/Parser/Parse.cpp",
+      "source_line": 1011,
+      "path_evidence": "results/chakracore/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Route to Parse.cpp:1011 (ParseNodeBlock): the cast at ptree.cpp:116 is only reachable under a nop == knopObjectPattern guard, and knopObjectPattern maps solely to ParseNodeObjLit. A ParseNodeBlock always carries a block-class nop, so the guard fails and the cast cannot execute on this allocation.",
+      "evidence": [
+        {
+          "claim": "The only call site of ParseNode::AsParseNodeObjLit is in EmitDestructuredObject (ByteCodeEmitter.cpp:7136); all four of its call sites guard on nop == knopObjectPattern (lines 6602, 6616, 7032) or dispatch via switch (lhs->nop) case knopObjectPattern (line 7335).",
+          "kind": "source",
+          "line": 7134,
+          "path": "sources/ChakraCore-codeql-2024/lib/Runtime/ByteCode/ByteCodeEmitter.cpp"
+        },
+        {
+          "claim": "PTNODE(knopObjectPattern, ..., ObjLit, ...) binds knopObjectPattern exclusively to the ObjLit node class.",
+          "kind": "source",
+          "line": 154,
+          "path": "sources/ChakraCore-codeql-2024/lib/Parser/ptlist.h"
+        },
+        {
+          "claim": "StaticCreateBlockNode allocates ParseNodeBlock with block-class nops (knopBlock, knopFuncBody, etc.), distinct PTNODE entries from knopObjectPattern.",
+          "kind": "source",
+          "line": 1011,
+          "path": "sources/ChakraCore-codeql-2024/lib/Parser/Parse.cpp"
+        }
+      ]
+    },
+    {
+      "id": "chakracore-0109-route-0004",
+      "allocated_type": "ParseNodeName",
+      "source_path": "lib/Parser/Parse.cpp",
+      "source_line": 1068,
+      "path_evidence": "results/chakracore/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Route to Parse.cpp:1068 (ParseNodeName): the cast at ptree.cpp:116 is only reachable under a nop == knopObjectPattern guard, and knopObjectPattern maps solely to ParseNodeObjLit. ParseNodeName is only allocated for knopName, so the guard can never hold on this allocation and the route cannot execute.",
+      "evidence": [
+        {
+          "claim": "The only call site of ParseNode::AsParseNodeObjLit is in EmitDestructuredObject (ByteCodeEmitter.cpp:7136); all four of its call sites guard on nop == knopObjectPattern (lines 6602, 6616, 7032) or dispatch via switch (lhs->nop) case knopObjectPattern (line 7335).",
+          "kind": "source",
+          "line": 7134,
+          "path": "sources/ChakraCore-codeql-2024/lib/Runtime/ByteCode/ByteCodeEmitter.cpp"
+        },
+        {
+          "claim": "PTNODE(knopObjectPattern, ..., ObjLit, ...) binds knopObjectPattern exclusively to the ObjLit node class.",
+          "kind": "source",
+          "line": 154,
+          "path": "sources/ChakraCore-codeql-2024/lib/Parser/ptlist.h"
+        },
+        {
+          "claim": "CreateNameNode allocates ParseNodeName for name-class nops (knopName); Parse.cpp:13119 uses knopObjectPatternMember (a Bin node), not knopObjectPattern, so no ParseNodeName ever carries knopObjectPattern.",
+          "kind": "source",
+          "line": 1068,
+          "path": "sources/ChakraCore-codeql-2024/lib/Parser/Parse.cpp"
+        }
+      ]
+    },
+    {
+      "id": "chakracore-0109-route-0005",
+      "allocated_type": "ParseNodeCall",
+      "source_path": "lib/Parser/Parse.cpp",
+      "source_line": 1175,
+      "path_evidence": "results/chakracore/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Route to Parse.cpp:1175 (ParseNodeCall): the cast at ptree.cpp:116 is only reachable under a nop == knopObjectPattern guard, and knopObjectPattern maps solely to ParseNodeObjLit. A ParseNodeCall allocation always carries knopCall or knopNew, so the guard can never hold and the cast cannot execute on this allocation.",
+      "evidence": [
+        {
+          "claim": "The only call site of ParseNode::AsParseNodeObjLit is in EmitDestructuredObject (ByteCodeEmitter.cpp:7136); all four of its call sites guard on nop == knopObjectPattern (lines 6602, 6616, 7032) or dispatch via switch (lhs->nop) case knopObjectPattern (line 7335).",
+          "kind": "source",
+          "line": 7134,
+          "path": "sources/ChakraCore-codeql-2024/lib/Runtime/ByteCode/ByteCodeEmitter.cpp"
+        },
+        {
+          "claim": "PTNODE(knopObjectPattern, ..., ObjLit, ...) binds knopObjectPattern exclusively to the ObjLit node class.",
+          "kind": "source",
+          "line": 154,
+          "path": "sources/ChakraCore-codeql-2024/lib/Parser/ptlist.h"
+        },
+        {
+          "claim": "ParseNodeCall is allocated only with call-class nops (knopCall, knopNew) per the VerifyNodeSize assert and comment at Parse.cpp:1169-1175; these are distinct PTNODE entries from knopObjectPattern.",
+          "kind": "source",
+          "line": 1175,
+          "path": "sources/ChakraCore-codeql-2024/lib/Parser/Parse.cpp"
+        }
+      ]
+    },
+    {
+      "id": "chakracore-0109-route-0006",
+      "allocated_type": "ParseNodeVar",
+      "source_path": "lib/Parser/Parse.cpp",
+      "source_line": 12803,
+      "path_evidence": "results/chakracore/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Route to Parse.cpp:12803 (ParseNodeVar): the cast at ptree.cpp:116 is only reachable under a nop == knopObjectPattern guard, and knopObjectPattern maps solely to ParseNodeObjLit. The ParseNodeVar copy carries knopVarDecl, so the guard can never hold and the cast cannot execute on this allocation.",
+      "evidence": [
+        {
+          "claim": "The only call site of ParseNode::AsParseNodeObjLit is in EmitDestructuredObject (ByteCodeEmitter.cpp:7136); all four of its call sites guard on nop == knopObjectPattern (lines 6602, 6616, 7032) or dispatch via switch (lhs->nop) case knopObjectPattern (line 7335).",
+          "kind": "source",
+          "line": 7134,
+          "path": "sources/ChakraCore-codeql-2024/lib/Runtime/ByteCode/ByteCodeEmitter.cpp"
+        },
+        {
+          "claim": "PTNODE(knopObjectPattern, ..., ObjLit, ...) binds knopObjectPattern exclusively to the ObjLit node class.",
+          "kind": "source",
+          "line": 154,
+          "path": "sources/ChakraCore-codeql-2024/lib/Parser/ptlist.h"
+        },
+        {
+          "claim": "The ParseNodeVar copy in CopyPnode is created with nop knopVarDecl (Parse.cpp:12803), a distinct PTNODE entry from knopObjectPattern, and pnode->AsParseNodeVar() there is only entered from case knopVarDecl of the same switch.",
+          "kind": "source",
+          "line": 12803,
+          "path": "sources/ChakraCore-codeql-2024/lib/Parser/Parse.cpp"
+        }
+      ]
+    },
+    {
+      "id": "chakracore-0109-route-0007",
+      "allocated_type": "ParseNodeFor",
+      "source_path": "lib/Parser/Parse.h",
+      "source_line": 371,
+      "path_evidence": "results/chakracore/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Route to Parse.h:371 (ParseNodeFor via StaticCreateNodeT): the cast at ptree.cpp:116 is only reachable under a nop == knopObjectPattern guard, and knopObjectPattern maps solely to ParseNodeObjLit. The template binds the allocated class to the instantiated nop, so a ParseNodeFor allocation always carries a for-class nop and can never satisfy the guard; the route cannot execute.",
+      "evidence": [
+        {
+          "claim": "The only call site of ParseNode::AsParseNodeObjLit is in EmitDestructuredObject (ByteCodeEmitter.cpp:7136); all four of its call sites guard on nop == knopObjectPattern (lines 6602, 6616, 7032) or dispatch via switch (lhs->nop) case knopObjectPattern (line 7335).",
+          "kind": "source",
+          "line": 7134,
+          "path": "sources/ChakraCore-codeql-2024/lib/Runtime/ByteCode/ByteCodeEmitter.cpp"
+        },
+        {
+          "claim": "PTNODE(knopObjectPattern, ..., ObjLit, ...) binds knopObjectPattern exclusively to the ObjLit node class.",
+          "kind": "source",
+          "line": 154,
+          "path": "sources/ChakraCore-codeql-2024/lib/Parser/ptlist.h"
+        },
+        {
+          "claim": "StaticCreateNodeT allocates typename OpCodeTrait<nop>::ParseNodeType for the nop chosen at the template's instantiation site, so a ParseNodeFor instantiation is only created with the for-class nop (knopFor), never knopObjectPattern.",
+          "kind": "source",
+          "line": 371,
+          "path": "sources/ChakraCore-codeql-2024/lib/Parser/Parse.h"
+        }
+      ]
+    },
+    {
+      "id": "chakracore-0109-route-0008",
+      "allocated_type": "ParseNodeReturn",
+      "source_path": "lib/Parser/Parse.h",
+      "source_line": 371,
+      "path_evidence": "results/chakracore/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Route to Parse.h:371 (ParseNodeReturn via StaticCreateNodeT): the cast at ptree.cpp:116 is only reachable under a nop == knopObjectPattern guard, and knopObjectPattern maps solely to ParseNodeObjLit. The template binds the allocated class to the instantiated nop, so a ParseNodeReturn allocation always carries knopReturn and can never satisfy the guard; the route cannot execute.",
+      "evidence": [
+        {
+          "claim": "The only call site of ParseNode::AsParseNodeObjLit is in EmitDestructuredObject (ByteCodeEmitter.cpp:7136); all four of its call sites guard on nop == knopObjectPattern (lines 6602, 6616, 7032) or dispatch via switch (lhs->nop) case knopObjectPattern (line 7335).",
+          "kind": "source",
+          "line": 7134,
+          "path": "sources/ChakraCore-codeql-2024/lib/Runtime/ByteCode/ByteCodeEmitter.cpp"
+        },
+        {
+          "claim": "PTNODE(knopObjectPattern, ..., ObjLit, ...) binds knopObjectPattern exclusively to the ObjLit node class.",
+          "kind": "source",
+          "line": 154,
+          "path": "sources/ChakraCore-codeql-2024/lib/Parser/ptlist.h"
+        },
+        {
+          "claim": "StaticCreateNodeT allocates typename OpCodeTrait<nop>::ParseNodeType for the nop chosen at the template's instantiation site, so a ParseNodeReturn instantiation is only created with the return-class nop (knopReturn), never knopObjectPattern.",
+          "kind": "source",
+          "line": 371,
+          "path": "sources/ChakraCore-codeql-2024/lib/Parser/Parse.h"
+        }
+      ]
+    }
+  ],
+  "finished": true,
+  "candidate_label": "blocked",
+  "summary": "Candidate chakracore-0109: reinterpret_cast<ParseNodeObjLit*>(this) in ParseNode::AsParseNodeObjLit (lib/Parser/ptree.cpp:116). All 8 incompatible allocation routes (ParseNodeBin, ParseNodeTri, ParseNodeBlock, ParseNodeName, ParseNodeCall, ParseNodeVar, ParseNodeFor, ParseNodeReturn) are blocked by the same demonstrated invariant: the cast's only call site is EmitDestructuredObject (ByteCodeEmitter.cpp:7136), and every path to it is guarded by nop == knopObjectPattern (ByteCodeEmitter.cpp:6602, 6616, 7032, 7335), while the PTNODE table (ptlist.h:154) maps knopObjectPattern exclusively to ParseNodeObjLit allocations. No runtime confirmation was needed because source-level invariants exclude all incompatible routes."
+}

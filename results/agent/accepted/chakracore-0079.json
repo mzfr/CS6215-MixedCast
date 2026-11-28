@@ -1,0 +1,50 @@
+{
+  "version": 1,
+  "candidate_id": "chakracore-0079",
+  "sink": {
+    "path": "lib/Common/DataStructures/DictionaryEntry.h",
+    "line": 130,
+    "target_type": "FunctionBody"
+  },
+  "routes": [
+    {
+      "id": "chakracore-0079-route-0001",
+      "allocated_type": "DeferDeserializeFunctionInfo",
+      "source_path": "lib/Runtime/Base/FunctionBody.cpp",
+      "source_line": 1607,
+      "path_evidence": "results/chakracore/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "The only route from the incompatible DeferDeserializeFunctionInfo allocation (FunctionBody.cpp:1607) to the static_cast<FunctionBody>(value) sink (DictionaryEntry.h:130) passes through ForceAndGetFunctionBody (TTSnapValues.cpp:77-97), which detects IsDeferredDeserializeFunction() and substitutes the genuine FunctionBody returned by DeferDeserializeFunctionInfo::Deserialize (FunctionBody.cpp:2225, allocated by ByteCodeSerializer::DeserializeFunction). The decoded CodeQL path (workspace tp.csv) confirms every flow is mediated by these sites; the DeferDeserializeFunctionInfo object itself never reaches the FunctionBody-typed cast, and direct casts are additionally guarded by AssertOrFailFast(IsFunctionBody()) in FunctionBody.h:1433.",
+      "evidence": [
+        {
+          "artifact": "tp.csv",
+          "claim": "The CodeQL path graph for this candidate routes the DeferDeserializeFunctionInfo allocation (FunctionBody.cpp:1607) into the FunctionBody-typed ValueToKey cast exclusively through ForceAndGetFunctionBody call sites (TTSnapValues.cpp:84, TTRuntimeInfoTracker.cpp:440/460, TTActionEvents.cpp:979, GlobalObject.cpp:644/668, JavascriptFunction.cpp:248/272, Jsrt.cpp:3627); the full decoded path is preserved in the workspace.",
+          "kind": "codeql",
+          "line": 1,
+          "path": "lib/Runtime/Debug/TTSnapValues.cpp"
+        },
+        {
+          "claim": "ForceAndGetFunctionBody checks pfi->IsDeferredDeserializeFunction() and returns deferDeserializeInfo->Deserialize(), i.e. the value passed onward to FunctionBody-keyed containers is the deserialized body, not the DeferDeserializeFunctionInfo object itself.",
+          "kind": "source",
+          "line": 81,
+          "path": "sources/ChakraCore-codeql-2024/lib/Runtime/Debug/TTSnapValues.cpp"
+        },
+        {
+          "claim": "DeferDeserializeFunctionInfo::Deserialize returns `body` obtained from ByteCodeSerializer::DeserializeFunction, a separately allocated FunctionBody; it never returns `this`.",
+          "kind": "source",
+          "line": 2225,
+          "path": "sources/ChakraCore-codeql-2024/lib/Runtime/Base/FunctionBody.cpp"
+        },
+        {
+          "claim": "FunctionProxy::GetFunctionBody performs the (FunctionBody*)this cast only after AssertOrFailFast(IsFunctionBody()), so a DeferDeserializeFunctionInfo cannot be cast to FunctionBody through that accessor.",
+          "kind": "source",
+          "line": 1433,
+          "path": "sources/ChakraCore-codeql-2024/lib/Runtime/Base/FunctionBody.h"
+        }
+      ]
+    }
+  ],
+  "finished": true,
+  "candidate_label": "blocked",
+  "summary": "chakracore-0079: no bug. The single incompatible route (DeferDeserializeFunctionInfo::New at FunctionBody.cpp:1607 flowing to static_cast<FunctionBody>(value) in ValueToKey::ToKey, DictionaryEntry.h:130) is blocked: every CodeQL path passes through TTD::JsSupport::ForceAndGetFunctionBody, which detects IsDeferredDeserializeFunction() and substitutes the real FunctionBody returned by DeferDeserializeFunctionInfo::Deserialize (a separate allocation by ByteCodeSerializer::DeserializeFunction); direct FunctionProxy casts are guarded by AssertOrFailFast(IsFunctionBody()). The DeferDeserializeFunctionInfo object itself is never cast to FunctionBody — a dataflow conflation of `this` with the deserialized return value. Artifacts: workspaces/chakracore-0079/{tp.csv,tn.csv,tp.bqrs,tn.bqrs,TracePath.ql,TraceNodes.ql}."
+}

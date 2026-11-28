@@ -1,0 +1,55 @@
+{
+  "version": 1,
+  "candidate_id": "scummvm-0056",
+  "sink": {
+    "path": "engines/hpl1/engine/impl/MeshLoaderColladaLoader.cpp",
+    "line": 656,
+    "target_type": "TiXmlElement"
+  },
+  "routes": [
+    {
+      "id": "scummvm-0056-route-0001",
+      "allocated_type": "TiXmlText",
+      "source_path": "engines/hpl1/engine/impl/tinyXML/tinyxml.cpp",
+      "source_line": 1074,
+      "path_evidence": "results/scummvm/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "The sink's InsertEndChild call (expanded from the CreateXMLChild macro at MeshLoaderColladaLoader.cpp:656) receives a temporary TiXmlElement constructed at the same line. InsertEndChild returns addThis.Clone() (tinyxml.cpp:151), a virtual dispatch whose receiver's dynamic type is provably TiXmlElement, so it resolves to TiXmlElement::Clone (tinyxml.cpp:654), which allocates a TiXmlElement. TiXmlText::Clone (tinyxml.cpp:1074, the incompatible allocation) can only execute when the Clone receiver's dynamic type is TiXmlText, which is impossible for this call site. The TiXmlText allocation instead flows to the separate CreateXMLTextChild macro (line 287), whose cast is to TiXmlText — a correctly typed pairing. The demonstrated invariant (dynamic type of the InsertEndChild argument at line 656 is TiXmlElement) prevents the incompatible allocation and cast from occurring together.",
+      "evidence": [
+        {
+          "kind": "source",
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/hpl1/engine/impl/MeshLoaderColladaLoader.cpp",
+          "line": 286,
+          "claim": "CreateXMLChild macro at the sink expands to static_cast<TiXmlElement *>(parent->InsertEndChild(TiXmlElement(name))), so the node passed to InsertEndChild at line 656 is a temporary TiXmlElement"
+        },
+        {
+          "kind": "source",
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/hpl1/engine/impl/MeshLoaderColladaLoader.cpp",
+          "line": 656,
+          "claim": "Sink line 656 invokes CreateXMLChild(pVertexVecElem, \"UV\"), i.e. the TiXmlElement-flavored macro, not CreateXMLTextChild"
+        },
+        {
+          "kind": "source",
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/hpl1/engine/impl/tinyXML/tinyxml.cpp",
+          "line": 151,
+          "claim": "InsertEndChild returns addThis.Clone(), a virtual dispatch on the addThis reference; the returned allocation's dynamic type equals the dynamic type of the node passed to InsertEndChild"
+        },
+        {
+          "kind": "source",
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/hpl1/engine/impl/tinyXML/tinyxml.cpp",
+          "line": 1074,
+          "claim": "The incompatible allocation is inside TiXmlText::Clone (returns new TiXmlText(\"\")); it only runs when the Clone receiver's dynamic type is TiXmlText"
+        },
+        {
+          "kind": "source",
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/hpl1/engine/impl/tinyXML/tinyxml.cpp",
+          "line": 654,
+          "claim": "TiXmlElement::Clone allocates a TiXmlElement, which is the allocation actually returned by InsertEndChild when the receiver is a TiXmlElement, so the static_cast<TiXmlElement *> at the sink is well typed"
+        }
+      ]
+    }
+  ],
+  "finished": true,
+  "candidate_label": "blocked",
+  "summary": "Single incompatible route blocked by a demonstrated type invariant: the sink at MeshLoaderColladaLoader.cpp:656 (CreateXMLChild macro, line 286) passes a temporary TiXmlElement to InsertEndChild, whose virtual Clone() dispatch (tinyxml.cpp:151) must resolve to TiXmlElement::Clone (tinyxml.cpp:654) and allocate a TiXmlElement, matching the static_cast<TiXmlElement*> target. The incompatible TiXmlText allocation (tinyxml.cpp:1074, TiXmlText::Clone) only executes for TiXmlText receivers and belongs to the separate CreateXMLTextChild macro (line 287), whose cast is to TiXmlText — correctly typed. CodeQL merged the two macro call sites sharing the InsertEndChild callee. No dynamic confirmation needed; the blocking invariant is static and complete."
+}

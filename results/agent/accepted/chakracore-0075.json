@@ -1,0 +1,61 @@
+{
+  "version": 1,
+  "candidate_id": "chakracore-0075",
+  "sink": {
+    "path": "lib/Backend/Sym.inl",
+    "line": 33,
+    "target_type": "StackSym"
+  },
+  "routes": [
+    {
+      "id": "chakracore-0075-route-0001",
+      "allocated_type": "PropertySym",
+      "source_path": "lib/Backend/Sym.cpp",
+      "source_line": 968,
+      "path_evidence": "results/chakracore/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Every CodeQL trace from the PropertySym allocation (Sym.cpp:968) to the sink Sym::AsStackSym (Sym.inl:33) is intercepted by an immediately preceding runtime IsStackSym() guard that short-circuits before the cast: GlobOptBlockData::FindValue (GlobOptBlockData.cpp:1290), GlobOpt::SetSymStore (GlobOpt.cpp:4650), and StackSym::GetVarEquivStackSym_NoCreate (Sym.cpp:921-925). IsStackSym tests m_kind, which PropertySym::New sets to SymKindProperty (Sym.cpp:972), so the guard is sound and the incompatible allocation and cast cannot co-occur along this route.",
+      "evidence": [
+        {
+          "claim": "The incompatible allocation creates a PropertySym and sets m_kind = SymKindProperty at line 972.",
+          "kind": "source",
+          "line": 972,
+          "path": "sources/ChakraCore-codeql-2024/lib/Backend/Sym.cpp"
+        },
+        {
+          "claim": "Sink Sym::AsStackSym at line 33 is only reached via reinterpret_cast after AssertMsg(this->IsStackSym()); in the CodeQL traces for this candidate it is entered from FindValue, SetSymStore, and GetVarEquivStackSym_NoCreate.",
+          "kind": "source",
+          "line": 31,
+          "path": "sources/ChakraCore-codeql-2024/lib/Backend/Sym.inl"
+        },
+        {
+          "claim": "First CodeQL trace reaches AsStackSym via GlobOptBlockData::FindValue, where line 1290 guards the call with 'if (sym->IsStackSym() && sym->AsStackSym()->IsTypeSpec())', so a PropertySym never reaches the cast at line 1292.",
+          "kind": "source",
+          "line": 1290,
+          "path": "sources/ChakraCore-codeql-2024/lib/Backend/GlobOptBlockData.cpp"
+        },
+        {
+          "claim": "Second trace reaches AsStackSym via GlobOpt::SetSymStore, where line 4650 guards with 'if (sym->IsStackSym())' before 'StackSym *stackSym = sym->AsStackSym();' at line 4652.",
+          "kind": "source",
+          "line": 4650,
+          "path": "sources/ChakraCore-codeql-2024/lib/Backend/GlobOpt.cpp"
+        },
+        {
+          "claim": "Third trace reaches AsStackSym through StackSym::GetVarEquivStackSym_NoCreate, where lines 921-923 return nullptr unless sym->IsStackSym(), so the AsStackSym call at line 925 only executes for genuine StackSyms.",
+          "kind": "source",
+          "line": 921,
+          "path": "sources/ChakraCore-codeql-2024/lib/Backend/Sym.cpp"
+        },
+        {
+          "claim": "RegOpnd operands, the other place OptSrc calls sym->AsStackSym() unguarded (GlobOpt.cpp:3509), are constructed exclusively from StackSyms, e.g. IR::RegOpnd::New(symStore->AsStackSym(), ...) at line 1047, so a PropertySym cannot flow there either; that path also belongs to a different candidate sink (Sym.inl:65/69 AsPropertySym).",
+          "kind": "source",
+          "line": 1047,
+          "path": "sources/ChakraCore-codeql-2024/lib/Backend/GlobOpt.cpp"
+        }
+      ]
+    }
+  ],
+  "finished": true,
+  "candidate_label": "blocked",
+  "summary": "Single incompatible route (PropertySym allocation at Sym.cpp:968 reaching Sym::AsStackSym at Sym.inl:33) is blocked: every CodeQL trace passes through a sound runtime IsStackSym() (m_kind) guard immediately before the cast. No feasible or confirmed routes."
+}

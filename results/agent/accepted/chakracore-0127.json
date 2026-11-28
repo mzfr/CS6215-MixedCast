@@ -1,0 +1,193 @@
+{
+  "version": 1,
+  "candidate_id": "chakracore-0127",
+  "sink": {
+    "path": "lib/Parser/ptree.cpp",
+    "line": 226,
+    "target_type": "ParseNodeWhile"
+  },
+  "routes": [
+    {
+      "id": "chakracore-0127-route-0001",
+      "allocated_type": "ParseNodeUni",
+      "source_path": "lib/Parser/Parse.cpp",
+      "source_line": 891,
+      "path_evidence": "results/chakracore/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Static opcode-to-class coupling (OpCodeTrait) plus nop-guarded call sites mean a ParseNodeUni allocation can never carry knopWhile/knopDoWhile at the cast.",
+      "evidence": [
+        {
+          "kind": "source",
+          "path": "sources/ChakraCore-codeql-2024/lib/Parser/ptree.h",
+          "line": 1094,
+          "claim": "OpCodeTrait<nop>::ParseNodeType maps each opcode to its PTNODE kind class, so knopWhile instantiations allocate ParseNodeWhile, never ParseNodeUni"
+        },
+        {
+          "kind": "source",
+          "path": "sources/ChakraCore-codeql-2024/lib/Parser/Parse.cpp",
+          "line": 890,
+          "claim": "CreateUniNode enforces DebugOnly VerifyNodeSize(nop, sizeof(ParseNodeUni)); all call sites pass only Uni-kind nops (knopObject, knopComputedName, knopEllipsis, unary ops, knopIncPost/knopDecPost, knopThrow, or the nop of an existing ParseNodeUni at Parse.cpp:12690)"
+        },
+        {
+          "kind": "source",
+          "path": "sources/ChakraCore-codeql-2024/lib/Parser/pnodewalk.h",
+          "line": 471,
+          "claim": "Every AsParseNodeWhile call site (all 15 in the tree) is guarded by a switch case or branch testing nop == knopWhile/knopDoWhile, so a Uni-kind node can never reach the cast"
+        },
+        {
+          "kind": "source",
+          "path": "sources/ChakraCore-codeql-2024/lib/Parser/Parse.cpp",
+          "line": 1125,
+          "claim": "The only nop mutation in the parser sets knopModule to knopProg; no code path ever assigns knopWhile or knopDoWhile to an existing node"
+        }
+      ]
+    },
+    {
+      "id": "chakracore-0127-route-0002",
+      "allocated_type": "ParseNodeBin",
+      "source_path": "lib/Parser/Parse.cpp",
+      "source_line": 900,
+      "path_evidence": "results/chakracore/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Binary-kind nops only at all CreateBinNode callers and every AsParseNodeWhile site is nop-guarded; no mutation to knopWhile exists (Parse.cpp:1125 is the sole nop assignment and sets knopProg).",
+      "evidence": [
+        {
+          "kind": "source",
+          "path": "sources/ChakraCore-codeql-2024/lib/Parser/Parse.cpp",
+          "line": 899,
+          "claim": "CreateBinNode enforces DebugOnly VerifyNodeSize(nop, sizeof(ParseNodeBin)); its callers pass only Bin-kind nops (binary operators, knopDot/knopIndex handled separately, assignment ops)"
+        },
+        {
+          "kind": "source",
+          "path": "sources/ChakraCore-codeql-2024/lib/Runtime/ByteCode/ByteCodeGenerator.cpp",
+          "line": 369,
+          "claim": "AsParseNodeWhile is reached only in case knopDoWhile: case knopWhile: of the Visit switch, so a Bin-kind node with a binary-op nop cannot reach the cast"
+        }
+      ]
+    },
+    {
+      "id": "chakracore-0127-route-0003",
+      "allocated_type": "ParseNodeTri",
+      "source_path": "lib/Parser/Parse.cpp",
+      "source_line": 997,
+      "path_evidence": "results/chakracore/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Tri-kind nops only at CreateTriNode callers and nop-guarded cast sites.",
+      "evidence": [
+        {
+          "kind": "source",
+          "path": "sources/ChakraCore-codeql-2024/lib/Parser/Parse.cpp",
+          "line": 996,
+          "claim": "CreateTriNode enforces DebugOnly VerifyNodeSize(nop, sizeof(ParseNodeTri)); its callers pass only the ternary/conditional Tri-kind nop"
+        },
+        {
+          "kind": "source",
+          "path": "sources/ChakraCore-codeql-2024/lib/Parser/pnodewalk.h",
+          "line": 475,
+          "claim": "All AsParseNodeWhile call sites are guarded by nop == knopWhile/knopDoWhile dispatch; a Tri-kind node cannot reach the cast"
+        }
+      ]
+    },
+    {
+      "id": "chakracore-0127-route-0004",
+      "allocated_type": "ParseNodeName",
+      "source_path": "lib/Parser/Parse.cpp",
+      "source_line": 1068,
+      "path_evidence": "results/chakracore/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "ParseNodeName's opcode is fixed by its constructor and all cast sites are nop-guarded.",
+      "evidence": [
+        {
+          "kind": "source",
+          "path": "sources/ChakraCore-codeql-2024/lib/Parser/Parse.cpp",
+          "line": 1068,
+          "claim": "CreateNameNode takes no nop parameter; ParseNodeName's constructor fixes its nop to a Name-kind opcode, so it can never be knopWhile/knopDoWhile"
+        },
+        {
+          "kind": "source",
+          "path": "sources/ChakraCore-codeql-2024/lib/Runtime/ByteCode/ByteCodeEmitter.cpp",
+          "line": 12074,
+          "claim": "The emitter reaches AsParseNodeWhile only in case knopWhile: of the emit switch, excluding Name-kind nodes"
+        }
+      ]
+    },
+    {
+      "id": "chakracore-0127-route-0005",
+      "allocated_type": "ParseNodeCall",
+      "source_path": "lib/Parser/Parse.cpp",
+      "source_line": 1175,
+      "path_evidence": "results/chakracore/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Call-kind nops only at CreateCallNode callers and nop-guarded cast sites.",
+      "evidence": [
+        {
+          "kind": "source",
+          "path": "sources/ChakraCore-codeql-2024/lib/Parser/Parse.cpp",
+          "line": 1174,
+          "claim": "CreateCallNode enforces DebugOnly VerifyNodeSize(nop, sizeof(ParseNodeCall)); its callers pass only Call-kind nops (knopCall, knopNew, knopSpreadCall, etc.)"
+        },
+        {
+          "kind": "source",
+          "path": "sources/ChakraCore-codeql-2024/lib/Runtime/Language/AsmJsByteCodeGenerator.cpp",
+          "line": 564,
+          "claim": "This asm.js emitter call to AsParseNodeWhile is inside case knopWhile: of a nop switch, excluding Call-kind nodes"
+        }
+      ]
+    },
+    {
+      "id": "chakracore-0127-route-0006",
+      "allocated_type": "ParseNodeModule",
+      "source_path": "lib/Parser/Parse.h",
+      "source_line": 371,
+      "path_evidence": "results/chakracore/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "ParseNodeModule is allocated only with knopModule and immediately relabeled knopProg; it can never carry knopWhile at the nop-guarded cast.",
+      "evidence": [
+        {
+          "kind": "source",
+          "path": "sources/ChakraCore-codeql-2024/lib/Parser/Parse.h",
+          "line": 371,
+          "claim": "StaticCreateNodeT<nop> allocates exactly OpCodeTrait<nop>::ParseNodeType, so an instantiation for knopModule allocates ParseNodeModule with nop knopModule, not knopWhile"
+        },
+        {
+          "kind": "source",
+          "path": "sources/ChakraCore-codeql-2024/lib/Parser/Parse.cpp",
+          "line": 1118,
+          "claim": "The only ParseNodeModule instantiation is CreateNodeForOpT<knopModule>() at Parse.cpp:1118, and the node is immediately relabeled pnodeProg->nop = knopProg at line 1125; the comment at lines 1120-1124 states knopModule is used only for sizing"
+        },
+        {
+          "kind": "source",
+          "path": "sources/ChakraCore-codeql-2024/lib/Parser/Parse.cpp",
+          "line": 1125,
+          "claim": "The only nop mutation in the parser assigns knopProg, never knopWhile/knopDoWhile"
+        }
+      ]
+    },
+    {
+      "id": "chakracore-0127-route-0007",
+      "allocated_type": "ParseNodeProg",
+      "source_path": "lib/Parser/Parse.h",
+      "source_line": 371,
+      "path_evidence": "results/chakracore/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "ParseNodeProg is allocated only with knopProg; no mutation to knopWhile exists, and all AsParseNodeWhile sites are nop-guarded.",
+      "evidence": [
+        {
+          "kind": "source",
+          "path": "sources/ChakraCore-codeql-2024/lib/Parser/Parse.h",
+          "line": 371,
+          "claim": "StaticCreateNodeT<nop> allocates exactly OpCodeTrait<nop>::ParseNodeType, so an instantiation for knopProg allocates ParseNodeProg with nop knopProg"
+        },
+        {
+          "kind": "source",
+          "path": "sources/ChakraCore-codeql-2024/lib/Parser/Parse.cpp",
+          "line": 1129,
+          "claim": "The only ParseNodeProg creation is CreateNodeForOpT<knopProg>() for non-module sources; its nop remains knopProg for the node's lifetime and no code assigns knopWhile/knopDoWhile to any node"
+        }
+      ]
+    }
+  ],
+  "finished": true,
+  "candidate_label": "blocked",
+  "summary": "All 7 incompatible allocation-to-cast routes into ParseNode::AsParseNodeWhile (ptree.cpp:226) are blocked. Static invariant: OpCodeTrait (ptree.h:1092-1099 over ptlist.h) maps knopWhile/knopDoWhile exclusively to ParseNodeWhile, and while nodes are only created via CreateNodeForOpT<knopWhile> (Parse.cpp:10729). Each incompatible factory allocates only its own kind's opcodes (fixed nop arguments or constructor-fixed nop, plus DebugOnly VerifyNodeSize at Parse.cpp:890/899/996/1174), the only nop mutation in the parser sets knopProg (Parse.cpp:1125), and every one of the 15 AsParseNodeWhile call sites is guarded by a knopWhile/knopDoWhile switch case or branch (e.g. ByteCodeGenerator.cpp:369-374, ByteCodeEmitter.cpp:12074, pnodewalk.h:471-475, AsmJsModule.cpp:460-462). A Uni/Bin/Tri/Name/Call/Module/Prog node can therefore never carry knopWhile/knopDoWhile at the cast. Notes saved in the workspace at analysis-notes.md."
+}

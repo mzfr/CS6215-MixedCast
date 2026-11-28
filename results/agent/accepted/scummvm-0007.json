@@ -1,0 +1,55 @@
+{
+  "version": 1,
+  "candidate_id": "scummvm-0007",
+  "sink": {
+    "path": "engines/grim/gfx_opengl_shaders.cpp",
+    "line": 1634,
+    "target_type": "BitmapFont"
+  },
+  "routes": [
+    {
+      "id": "scummvm-0007-route-0001",
+      "allocated_type": "FontTTF",
+      "source_path": "engines/grim/pool.h",
+      "source_line": 320,
+      "path_evidence": "results/scummvm/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "The route allocates FontTTF via Pool<FontTTF>::restoreObjects (pool.h:320). GfxOpenGLS::destroyFont performs the static_cast to BitmapFont only inside `if (font->is8Bit())` (gfx_opengl_shaders.cpp:1633). FontTTF::is8Bit() is a virtual override returning false (font.h:147), and the only call path delivering a FontTTF to destroyFont is FontTTF::restoreState (font.cpp:333). The guard therefore demonstrably prevents the FontTTF allocation from ever reaching the cast; the incompatible route cannot execute.",
+      "evidence": [
+        {
+          "claim": "The incompatible allocation is FontTTF inside PoolObject<T>::Pool::restoreObjects; new T() allocates only the pool's static type FontTTF.",
+          "kind": "source",
+          "line": 320,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/grim/pool.h"
+        },
+        {
+          "claim": "The cast to BitmapFont is only reached inside the branch guarded by font->is8Bit().",
+          "kind": "source",
+          "line": 1633,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/grim/gfx_opengl_shaders.cpp"
+        },
+        {
+          "claim": "FontTTF::is8Bit() is overridden to return false, so a FontTTF fails the guard and never reaches the static_cast.",
+          "kind": "source",
+          "line": 147,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/grim/font.h"
+        },
+        {
+          "claim": "FontTTF::restoreState calls g_driver->destroyFont(this) with a FontTTF whose is8Bit() is false, so the incompatible cast is unreachable for this allocation.",
+          "kind": "source",
+          "line": 333,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/grim/font.cpp"
+        },
+        {
+          "claim": "BitmapFont destructor calls g_driver->destroyFont(this) with a BitmapFont, matching the compatible allocation source.",
+          "kind": "source",
+          "line": 104,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/grim/font.cpp"
+        }
+      ]
+    }
+  ],
+  "finished": true,
+  "candidate_label": "blocked",
+  "summary": "Single incompatible route (FontTTF allocated in Pool<FontTTF>::restoreObjects, pool.h:320) is blocked: GfxOpenGLS::destroyFont casts to BitmapFont only when font->is8Bit() is true (gfx_opengl_shaders.cpp:1633), and FontTTF::is8Bit() returns false (font.h:147). The only FontTTF→destroyFont call path is FontTTF::restoreState (font.cpp:333), which always fails the guard. No runtime confirmation is needed since the cast is statically unreachable for this allocation."
+}

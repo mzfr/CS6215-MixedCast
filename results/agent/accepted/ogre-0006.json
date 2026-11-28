@@ -1,0 +1,119 @@
+{
+  "version": 1,
+  "candidate_id": "ogre-0006",
+  "sink": {
+    "path": "OgreMain/src/OgreAnimationTrack.cpp",
+    "line": 338,
+    "target_type": "NumericKeyFrame"
+  },
+  "routes": [
+    {
+      "id": "ogre-0006-route-0001",
+      "allocated_type": "TransformKeyFrame",
+      "source_path": "OgreMain/src/OgreAnimationTrack.cpp",
+      "source_line": 649,
+      "path_evidence": "results/ogre/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "TransformKeyFrame is allocated only inside NodeAnimationTrack::createKeyFrameImpl (OgreAnimationTrack.cpp:649). The sink static_cast at line 338 is inside the non-virtual member NumericAnimationTrack::createNumericKeyFrame, so its receiver has dynamic type NumericAnimationTrack; the pure-virtual createKeyFrameImpl dispatch therefore resolves to NumericAnimationTrack::createKeyFrameImpl, which returns NumericKeyFrame (line 233). The track's mKeyFrames list cannot be polluted cross-type because populateClone is only used by same-class _clone methods and KeyFrame::_clone preserves type. Allocation and cast are mutually exclusive by class design.",
+      "evidence": [
+        {
+          "claim": "AnimationTrack::createKeyFrameImpl is pure virtual, overridden only in the concrete track classes",
+          "kind": "source",
+          "line": 247,
+          "path": "build/docker-analysis/replacement2/sources/ogre/OgreMain/include/OgreAnimationTrack.h"
+        },
+        {
+          "claim": "createNumericKeyFrame is a non-virtual member of NumericAnimationTrack, so the sink at line 338 executes only with a NumericAnimationTrack this pointer",
+          "kind": "source",
+          "line": 336,
+          "path": "build/docker-analysis/replacement2/sources/ogre/OgreMain/src/OgreAnimationTrack.cpp"
+        },
+        {
+          "claim": "NumericAnimationTrack::createKeyFrameImpl returns OGRE_NEW NumericKeyFrame, so the dispatched call in createKeyFrame yields a NumericKeyFrame",
+          "kind": "source",
+          "line": 233,
+          "path": "build/docker-analysis/replacement2/sources/ogre/OgreMain/src/OgreAnimationTrack.cpp"
+        },
+        {
+          "claim": "populateClone, the only other writer of mKeyFrames, is called only from same-class _clone methods (NumericAnimationTrack::_clone at line 346-350), so cross-type keyframes cannot enter a numeric track",
+          "kind": "source",
+          "line": 213,
+          "path": "build/docker-analysis/replacement2/sources/ogre/OgreMain/src/OgreAnimationTrack.cpp"
+        }
+      ]
+    },
+    {
+      "id": "ogre-0006-route-0002",
+      "allocated_type": "VertexMorphKeyFrame",
+      "source_path": "OgreMain/src/OgreAnimationTrack.cpp",
+      "source_line": 965,
+      "path_evidence": "results/ogre/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "VertexMorphKeyFrame is allocated only inside VertexAnimationTrack::createKeyFrameImpl (OgreAnimationTrack.cpp:965). The sink cast at line 338 is in non-virtual NumericAnimationTrack::createNumericKeyFrame, whose receiver is a NumericAnimationTrack; createKeyFrameImpl dispatches to the numeric override returning NumericKeyFrame (line 233). VertexAnimationTrack's override can never execute for that receiver, and populateClone-only other insertion into mKeyFrames is same-class-only. Allocation and cast are mutually exclusive.",
+      "evidence": [
+        {
+          "claim": "AnimationTrack::createKeyFrameImpl is pure virtual, overridden only in the concrete track classes",
+          "kind": "source",
+          "line": 247,
+          "path": "build/docker-analysis/replacement2/sources/ogre/OgreMain/include/OgreAnimationTrack.h"
+        },
+        {
+          "claim": "createNumericKeyFrame is a non-virtual member of NumericAnimationTrack, so the sink at line 338 executes only with a NumericAnimationTrack this pointer",
+          "kind": "source",
+          "line": 336,
+          "path": "build/docker-analysis/replacement2/sources/ogre/OgreMain/src/OgreAnimationTrack.cpp"
+        },
+        {
+          "claim": "NumericAnimationTrack::createKeyFrameImpl returns OGRE_NEW NumericKeyFrame",
+          "kind": "source",
+          "line": 233,
+          "path": "build/docker-analysis/replacement2/sources/ogre/OgreMain/src/OgreAnimationTrack.cpp"
+        },
+        {
+          "claim": "VertexMorphKeyFrame and VertexPoseKeyFrame are allocated only in VertexAnimationTrack::createKeyFrameImpl, a different class's override that cannot dispatch with a NumericAnimationTrack receiver",
+          "kind": "source",
+          "line": 959,
+          "path": "build/docker-analysis/replacement2/sources/ogre/OgreMain/src/OgreAnimationTrack.cpp"
+        }
+      ]
+    },
+    {
+      "id": "ogre-0006-route-0003",
+      "allocated_type": "VertexPoseKeyFrame",
+      "source_path": "OgreMain/src/OgreAnimationTrack.cpp",
+      "source_line": 967,
+      "path_evidence": "results/ogre/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "VertexPoseKeyFrame is allocated only inside VertexAnimationTrack::createKeyFrameImpl (OgreAnimationTrack.cpp:967, VAT_POSE branch). The sink cast at line 338 is in non-virtual NumericAnimationTrack::createNumericKeyFrame, so its receiver is a NumericAnimationTrack and the createKeyFrameImpl virtual dispatch resolves to the numeric override returning NumericKeyFrame (line 233). The only other writer of a track's mKeyFrames, populateClone (line 213), is used exclusively by same-class _clone methods, so a pose keyframe can never appear on a numeric track. Allocation and cast are mutually exclusive.",
+      "evidence": [
+        {
+          "claim": "AnimationTrack::createKeyFrameImpl is pure virtual, overridden only in the concrete track classes",
+          "kind": "source",
+          "line": 247,
+          "path": "build/docker-analysis/replacement2/sources/ogre/OgreMain/include/OgreAnimationTrack.h"
+        },
+        {
+          "claim": "createNumericKeyFrame is a non-virtual member of NumericAnimationTrack, so the sink at line 338 executes only with a NumericAnimationTrack this pointer",
+          "kind": "source",
+          "line": 336,
+          "path": "build/docker-analysis/replacement2/sources/ogre/OgreMain/src/OgreAnimationTrack.cpp"
+        },
+        {
+          "claim": "NumericAnimationTrack::createKeyFrameImpl returns OGRE_NEW NumericKeyFrame",
+          "kind": "source",
+          "line": 233,
+          "path": "build/docker-analysis/replacement2/sources/ogre/OgreMain/src/OgreAnimationTrack.cpp"
+        },
+        {
+          "claim": "VertexMorphKeyFrame and VertexPoseKeyFrame are allocated only in VertexAnimationTrack::createKeyFrameImpl, which cannot dispatch with a NumericAnimationTrack receiver",
+          "kind": "source",
+          "line": 967,
+          "path": "build/docker-analysis/replacement2/sources/ogre/OgreMain/src/OgreAnimationTrack.cpp"
+        }
+      ]
+    }
+  ],
+  "finished": true,
+  "candidate_label": "blocked",
+  "summary": "All three incompatible routes blocked. The sink static_cast<NumericKeyFrame*>(createKeyFrame(timePos)) at OgreAnimationTrack.cpp:338 lives in the non-virtual member NumericAnimationTrack::createNumericKeyFrame, so it only ever executes with a NumericAnimationTrack receiver. AnimationTrack::createKeyFrame obtains its keyframe solely via the pure-virtual createKeyFrameImpl (OgreAnimationTrack.h:247), and each concrete track class overrides it to allocate exactly its own keyframe type: NumericAnimationTrack at line 233 (NumericKeyFrame), NodeAnimationTrack at 649 (TransformKeyFrame), VertexAnimationTrack at 959-968 (VertexMorphKeyFrame/VertexPoseKeyFrame). The incompatible allocations therefore occur in other classes' overrides and can never dispatch for the numeric receiver. Cross-type pollution of a numeric track's mKeyFrames is also impossible: the only other insertion point is AnimationTrack::populateClone (line 213-220), called exclusively from same-class _clone methods (e.g. NumericAnimationTrack::_clone at 346-350), and KeyFrame::_clone preserves the keyframe type. The CodeQL mixed path is an artifact of the shared base-class createKeyFrame hop, not an executable type confusion."
+}

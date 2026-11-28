@@ -1,0 +1,1379 @@
+{
+  "version": 1,
+  "candidate_id": "scummvm-0239",
+  "sink": {
+    "path": "engines/tinsel/tinlib.cpp",
+    "line": 3279,
+    "target_type": "CoroContextTag"
+  },
+  "routes": [
+    {
+      "id": "scummvm-0239-route-0001",
+      "allocated_type": "CoroContextTag",
+      "source_path": "engines/tinsel/actors.cpp",
+      "source_line": 1592,
+      "path_evidence": "results/scummvm/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "The incompatible allocation 'new CoroContextTag()' at actors.cpp:1592 belongs to a different coroutine function than the sink cast at tinlib.cpp:3279 (CORO_END_CONTEXT of Talk). A context pointer can only reach a coroutine's coroParam reference via (a) a scheduler PROCESS::state slot paired with a fixed coroAddr for that exact function, or (b) a parent's _subctx slot, which is zeroed immediately before each CORO_INVOKE and written only by the invoked child's own CORO_BEGIN_CODE (common/coroutines.h:149). On first entry the slot is null, so the downcast at tinlib.cpp:3279 operates on nullptr; on any resume it holds Talk's own context (the compatible allocation at tinlib.cpp:3281). Contexts allocated by other functions can therefore never be bound to Talk's coroParam, blocking the route by demonstrated invariant.",
+      "evidence": [
+        {
+          "claim": "CORO_END_CONTEXT expands to a downcast of coroParam (a Common::CoroBaseContext*) to the local CoroContextTag class defined by CORO_BEGIN_CONTEXT in the same function; each function's CoroContextTag is a distinct local class derived from Common::CoroBaseContext.",
+          "kind": "source",
+          "line": 141,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.h"
+        },
+        {
+          "claim": "The only writer of a coroutine context slot is CORO_BEGIN_CODE's 'coroParam = x = new CoroContextTag()', which allocates the same function's own local CoroContextTag type; no other code assigns a context into a slot bound to a different function.",
+          "kind": "source",
+          "line": 149,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.h"
+        },
+        {
+          "claim": "PROCESS stores 'state' (CoroContext) together with a fixed 'coroAddr' entry point, and the scheduler re-dispatches via 'pProc->coroAddr(pProc->state, pProc->param)' (common/coroutines.cpp line 228), so a process's state slot is only ever read by the one function registered for that process.",
+          "kind": "source",
+          "line": 304,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.h"
+        },
+        {
+          "claim": "CORO_INVOKE_ARGS zeroes coroParam->_subctx immediately before each sub-coroutine invocation, so a sub-context reference slot only ever holds a context allocated by the currently invoked child function, never a sibling function's context.",
+          "kind": "source",
+          "line": 219,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.h"
+        }
+      ]
+    },
+    {
+      "id": "scummvm-0239-route-0002",
+      "allocated_type": "CoroContextTag",
+      "source_path": "engines/tinsel/actors.cpp",
+      "source_line": 1630,
+      "path_evidence": "results/scummvm/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "The allocation 'new CoroContextTag()' at actors.cpp:1630 belongs to a different coroutine function than the sink cast at tinlib.cpp:3279 (CORO_END_CONTEXT of Talk). Contexts only reach a coroutine's coroParam reference through a scheduler PROCESS::state slot fixed to that exact function (common/coroutines.h:304-305, common/coroutines.cpp:228) or through a parent's _subctx slot, which is zeroed right before each CORO_INVOKE (common/coroutines.h:219) and written only by the invoked child's own CORO_BEGIN_CODE (common/coroutines.h:149). On first entry the slot is null; on resume it holds Talk's own context (tinlib.cpp:3281, the compatible allocation). A cross-function context can never be bound to Talk's coroParam, blocking this route by demonstrated invariant.",
+      "evidence": [
+        {
+          "claim": "CORO_END_CONTEXT expands to a downcast of coroParam (a Common::CoroBaseContext*) to the local CoroContextTag class defined by CORO_BEGIN_CONTEXT in the same function; each function's CoroContextTag is a distinct local class derived from Common::CoroBaseContext.",
+          "kind": "source",
+          "line": 141,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.h"
+        },
+        {
+          "claim": "The only writer of a coroutine context slot is CORO_BEGIN_CODE's 'coroParam = x = new CoroContextTag()', which allocates the same function's own local CoroContextTag type.",
+          "kind": "source",
+          "line": 149,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.h"
+        },
+        {
+          "claim": "PROCESS stores 'state' (CoroContext) together with a fixed 'coroAddr' entry point, and the scheduler re-dispatches via 'pProc->coroAddr(pProc->state, pProc->param)' (common/coroutines.cpp line 228), so a process's state slot is only ever read by the one function registered for that process.",
+          "kind": "source",
+          "line": 304,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.h"
+        },
+        {
+          "claim": "CORO_INVOKE_ARGS zeroes coroParam->_subctx immediately before each sub-coroutine invocation, so a sub-context reference slot only ever holds a context allocated by the currently invoked child function.",
+          "kind": "source",
+          "line": 219,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.h"
+        }
+      ]
+    },
+    {
+      "id": "scummvm-0239-route-0003",
+      "allocated_type": "CoroContextTag",
+      "source_path": "engines/tinsel/actors.cpp",
+      "source_line": 1659,
+      "path_evidence": "results/scummvm/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "The allocation 'new CoroContextTag()' at actors.cpp:1659 belongs to a different coroutine function than the sink cast at tinlib.cpp:3279 (CORO_END_CONTEXT of Talk). Contexts only reach a coroutine's coroParam reference through a scheduler PROCESS::state slot fixed to that exact function (common/coroutines.h:304-305, common/coroutines.cpp:228) or through a parent's _subctx slot, which is zeroed right before each CORO_INVOKE (common/coroutines.h:219) and written only by the invoked child's own CORO_BEGIN_CODE (common/coroutines.h:149). On first entry the slot is null; on resume it holds Talk's own context (tinlib.cpp:3281, the compatible allocation). A cross-function context can never be bound to Talk's coroParam, blocking this route by demonstrated invariant.",
+      "evidence": [
+        {
+          "claim": "CORO_END_CONTEXT expands to a downcast of coroParam (a Common::CoroBaseContext*) to the local CoroContextTag class defined by CORO_BEGIN_CONTEXT in the same function; each function's CoroContextTag is a distinct local class derived from Common::CoroBaseContext.",
+          "kind": "source",
+          "line": 141,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.h"
+        },
+        {
+          "claim": "The only writer of a coroutine context slot is CORO_BEGIN_CODE's 'coroParam = x = new CoroContextTag()', which allocates the same function's own local CoroContextTag type.",
+          "kind": "source",
+          "line": 149,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.h"
+        },
+        {
+          "claim": "PROCESS stores 'state' (CoroContext) together with a fixed 'coroAddr' entry point, and the scheduler re-dispatches via 'pProc->coroAddr(pProc->state, pProc->param)' (common/coroutines.cpp line 228), so a process's state slot is only ever read by the one function registered for that process.",
+          "kind": "source",
+          "line": 304,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.h"
+        },
+        {
+          "claim": "CORO_INVOKE_ARGS zeroes coroParam->_subctx immediately before each sub-coroutine invocation, so a sub-context reference slot only ever holds a context allocated by the currently invoked child function.",
+          "kind": "source",
+          "line": 219,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.h"
+        }
+      ]
+    },
+    {
+      "id": "scummvm-0239-route-0004",
+      "allocated_type": "CoroContextTag",
+      "source_path": "engines/tinsel/bg.cpp",
+      "source_line": 178,
+      "path_evidence": "results/scummvm/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "The allocation 'new CoroContextTag()' at bg.cpp:178 belongs to a different coroutine function than the sink cast at tinlib.cpp:3279 (CORO_END_CONTEXT of Talk). Contexts only reach a coroutine's coroParam reference through a scheduler PROCESS::state slot fixed to that exact function (common/coroutines.h:304-305, common/coroutines.cpp:228) or through a parent's _subctx slot, which is zeroed right before each CORO_INVOKE (common/coroutines.h:219) and written only by the invoked child's own CORO_BEGIN_CODE (common/coroutines.h:149). On first entry the slot is null; on resume it holds Talk's own context (tinlib.cpp:3281, the compatible allocation). A cross-function context can never be bound to Talk's coroParam, blocking this route by demonstrated invariant.",
+      "evidence": [
+        {
+          "claim": "CORO_END_CONTEXT expands to a downcast of coroParam (a Common::CoroBaseContext*) to the local CoroContextTag class defined by CORO_BEGIN_CONTEXT in the same function; each function's CoroContextTag is a distinct local class derived from Common::CoroBaseContext.",
+          "kind": "source",
+          "line": 141,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.h"
+        },
+        {
+          "claim": "The only writer of a coroutine context slot is CORO_BEGIN_CODE's 'coroParam = x = new CoroContextTag()', which allocates the same function's own local CoroContextTag type.",
+          "kind": "source",
+          "line": 149,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.h"
+        },
+        {
+          "claim": "PROCESS stores 'state' (CoroContext) together with a fixed 'coroAddr' entry point, and the scheduler re-dispatches via 'pProc->coroAddr(pProc->state, pProc->param)' (common/coroutines.cpp line 228), so a process's state slot is only ever read by the one function registered for that process.",
+          "kind": "source",
+          "line": 304,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.h"
+        },
+        {
+          "claim": "CORO_INVOKE_ARGS zeroes coroParam->_subctx immediately before each sub-coroutine invocation, so a sub-context reference slot only ever holds a context allocated by the currently invoked child function.",
+          "kind": "source",
+          "line": 219,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.h"
+        }
+      ]
+    },
+    {
+      "id": "scummvm-0239-route-0005",
+      "allocated_type": "CoroContextTag",
+      "source_path": "engines/tinsel/dialogs.cpp",
+      "source_line": 5892,
+      "path_evidence": "results/scummvm/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "The allocation 'new CoroContextTag()' at dialogs.cpp:5892 belongs to a different coroutine function than the sink cast at tinlib.cpp:3279 (CORO_END_CONTEXT of Talk). Contexts only reach a coroutine's coroParam reference through a scheduler PROCESS::state slot fixed to that exact function (common/coroutines.h:304-305, common/coroutines.cpp:228) or through a parent's _subctx slot, which is zeroed right before each CORO_INVOKE (common/coroutines.h:219) and written only by the invoked child's own CORO_BEGIN_CODE (common/coroutines.h:149). On first entry the slot is null; on resume it holds Talk's own context (tinlib.cpp:3281, the compatible allocation). A cross-function context can never be bound to Talk's coroParam, blocking this route by demonstrated invariant.",
+      "evidence": [
+        {
+          "claim": "CORO_END_CONTEXT expands to a downcast of coroParam (a Common::CoroBaseContext*) to the local CoroContextTag class defined by CORO_BEGIN_CONTEXT in the same function; each function's CoroContextTag is a distinct local class derived from Common::CoroBaseContext.",
+          "kind": "source",
+          "line": 141,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.h"
+        },
+        {
+          "claim": "The only writer of a coroutine context slot is CORO_BEGIN_CODE's 'coroParam = x = new CoroContextTag()', which allocates the same function's own local CoroContextTag type.",
+          "kind": "source",
+          "line": 149,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.h"
+        },
+        {
+          "claim": "PROCESS stores 'state' (CoroContext) together with a fixed 'coroAddr' entry point, and the scheduler re-dispatches via 'pProc->coroAddr(pProc->state, pProc->param)' (common/coroutines.cpp line 228), so a process's state slot is only ever read by the one function registered for that process.",
+          "kind": "source",
+          "line": 304,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.h"
+        },
+        {
+          "claim": "CORO_INVOKE_ARGS zeroes coroParam->_subctx immediately before each sub-coroutine invocation, so a sub-context reference slot only ever holds a context allocated by the currently invoked child function.",
+          "kind": "source",
+          "line": 219,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.h"
+        }
+      ]
+    },
+    {
+      "id": "scummvm-0239-route-0006",
+      "allocated_type": "CoroContextTag",
+      "source_path": "engines/tinsel/events.cpp",
+      "source_line": 664,
+      "path_evidence": "results/scummvm/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "The allocation 'new CoroContextTag()' at events.cpp:664 belongs to a different coroutine function than the sink cast at tinlib.cpp:3279 (CORO_END_CONTEXT of Talk). Contexts only reach a coroutine's coroParam reference through a scheduler PROCESS::state slot fixed to that exact function (common/coroutines.h:304-305, common/coroutines.cpp:228) or through a parent's _subctx slot, which is zeroed right before each CORO_INVOKE (common/coroutines.h:219) and written only by the invoked child's own CORO_BEGIN_CODE (common/coroutines.h:149). On first entry the slot is null; on resume it holds Talk's own context (tinlib.cpp:3281, the compatible allocation). A cross-function context can never be bound to Talk's coroParam, blocking this route by demonstrated invariant.",
+      "evidence": [
+        {
+          "claim": "CORO_END_CONTEXT expands to a downcast of coroParam (a Common::CoroBaseContext*) to the local CoroContextTag class defined by CORO_BEGIN_CONTEXT in the same function; each function's CoroContextTag is a distinct local class derived from Common::CoroBaseContext.",
+          "kind": "source",
+          "line": 141,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.h"
+        },
+        {
+          "claim": "The only writer of a coroutine context slot is CORO_BEGIN_CODE's 'coroParam = x = new CoroContextTag()', which allocates the same function's own local CoroContextTag type.",
+          "kind": "source",
+          "line": 149,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.h"
+        },
+        {
+          "claim": "PROCESS stores 'state' (CoroContext) together with a fixed 'coroAddr' entry point, and the scheduler re-dispatches via 'pProc->coroAddr(pProc->state, pProc->param)' (common/coroutines.cpp line 228), so a process's state slot is only ever read by the one function registered for that process.",
+          "kind": "source",
+          "line": 304,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.h"
+        },
+        {
+          "claim": "CORO_INVOKE_ARGS zeroes coroParam->_subctx immediately before each sub-coroutine invocation, so a sub-context reference slot only ever holds a context allocated by the currently invoked child function.",
+          "kind": "source",
+          "line": 219,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.h"
+        }
+      ]
+    },
+    {
+      "id": "scummvm-0239-route-0007",
+      "allocated_type": "CoroContextTag",
+      "source_path": "engines/tinsel/polygons.cpp",
+      "source_line": 2278,
+      "path_evidence": "results/scummvm/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "The allocation 'new CoroContextTag()' at polygons.cpp:2278 belongs to a different coroutine function than the sink cast at tinlib.cpp:3279 (CORO_END_CONTEXT of Talk). Contexts only reach a coroutine's coroParam reference through a scheduler PROCESS::state slot fixed to that exact function (common/coroutines.h:304-305, common/coroutines.cpp:228) or through a parent's _subctx slot, which is zeroed right before each CORO_INVOKE (common/coroutines.h:219) and written only by the invoked child's own CORO_BEGIN_CODE (common/coroutines.h:149). On first entry the slot is null; on resume it holds Talk's own context (tinlib.cpp:3281, the compatible allocation). A cross-function context can never be bound to Talk's coroParam, blocking this route by demonstrated invariant.",
+      "evidence": [
+        {
+          "claim": "CORO_END_CONTEXT expands to a downcast of coroParam (a Common::CoroBaseContext*) to the local CoroContextTag class defined by CORO_BEGIN_CONTEXT in the same function; each function's CoroContextTag is a distinct local class derived from Common::CoroBaseContext.",
+          "kind": "source",
+          "line": 141,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.h"
+        },
+        {
+          "claim": "The only writer of a coroutine context slot is CORO_BEGIN_CODE's 'coroParam = x = new CoroContextTag()', which allocates the same function's own local CoroContextTag type.",
+          "kind": "source",
+          "line": 149,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.h"
+        },
+        {
+          "claim": "PROCESS stores 'state' (CoroContext) together with a fixed 'coroAddr' entry point, and the scheduler re-dispatches via 'pProc->coroAddr(pProc->state, pProc->param)' (common/coroutines.cpp line 228), so a process's state slot is only ever read by the one function registered for that process.",
+          "kind": "source",
+          "line": 304,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.h"
+        },
+        {
+          "claim": "CORO_INVOKE_ARGS zeroes coroParam->_subctx immediately before each sub-coroutine invocation, so a sub-context reference slot only ever holds a context allocated by the currently invoked child function.",
+          "kind": "source",
+          "line": 219,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.h"
+        }
+      ]
+    },
+    {
+      "id": "scummvm-0239-route-0008",
+      "allocated_type": "CoroContextTag",
+      "source_path": "engines/tinsel/polygons.cpp",
+      "source_line": 2397,
+      "path_evidence": "results/scummvm/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "The allocation 'new CoroContextTag()' at polygons.cpp:2397 belongs to a different coroutine function than the sink cast at tinlib.cpp:3279 (CORO_END_CONTEXT of Talk). Contexts only reach a coroutine's coroParam reference through a scheduler PROCESS::state slot fixed to that exact function (common/coroutines.h:304-305, common/coroutines.cpp:228) or through a parent's _subctx slot, which is zeroed right before each CORO_INVOKE (common/coroutines.h:219) and written only by the invoked child's own CORO_BEGIN_CODE (common/coroutines.h:149). On first entry the slot is null; on resume it holds Talk's own context (tinlib.cpp:3281, the compatible allocation). A cross-function context can never be bound to Talk's coroParam, blocking this route by demonstrated invariant.",
+      "evidence": [
+        {
+          "claim": "CORO_END_CONTEXT expands to a downcast of coroParam (a Common::CoroBaseContext*) to the local CoroContextTag class defined by CORO_BEGIN_CONTEXT in the same function; each function's CoroContextTag is a distinct local class derived from Common::CoroBaseContext.",
+          "kind": "source",
+          "line": 141,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.h"
+        },
+        {
+          "claim": "The only writer of a coroutine context slot is CORO_BEGIN_CODE's 'coroParam = x = new CoroContextTag()', which allocates the same function's own local CoroContextTag type.",
+          "kind": "source",
+          "line": 149,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.h"
+        },
+        {
+          "claim": "PROCESS stores 'state' (CoroContext) together with a fixed 'coroAddr' entry point, and the scheduler re-dispatches via 'pProc->coroAddr(pProc->state, pProc->param)' (common/coroutines.cpp line 228), so a process's state slot is only ever read by the one function registered for that process.",
+          "kind": "source",
+          "line": 304,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.h"
+        },
+        {
+          "claim": "CORO_INVOKE_ARGS zeroes coroParam->_subctx immediately before each sub-coroutine invocation, so a sub-context reference slot only ever holds a context allocated by the currently invoked child function.",
+          "kind": "source",
+          "line": 219,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.h"
+        }
+      ]
+    },
+    {
+      "id": "scummvm-0239-route-0009",
+      "allocated_type": "CoroContextTag",
+      "source_path": "engines/tinsel/sched.cpp",
+      "source_line": 149,
+      "path_evidence": "results/scummvm/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "The allocation 'new CoroContextTag()' at sched.cpp:149 belongs to a different coroutine function than the sink cast at tinlib.cpp:3279 (CORO_END_CONTEXT of Talk). Contexts only reach a coroutine's coroParam reference through a scheduler PROCESS::state slot fixed to that exact function (common/coroutines.h:304-305, common/coroutines.cpp:228) or through a parent's _subctx slot, which is zeroed right before each CORO_INVOKE (common/coroutines.h:219) and written only by the invoked child's own CORO_BEGIN_CODE (common/coroutines.h:149). On first entry the slot is null; on resume it holds Talk's own context (tinlib.cpp:3281, the compatible allocation). A cross-function context can never be bound to Talk's coroParam, blocking this route by demonstrated invariant.",
+      "evidence": [
+        {
+          "claim": "CORO_END_CONTEXT expands to a downcast of coroParam (a Common::CoroBaseContext*) to the local CoroContextTag class defined by CORO_BEGIN_CONTEXT in the same function; each function's CoroContextTag is a distinct local class derived from Common::CoroBaseContext.",
+          "kind": "source",
+          "line": 141,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.h"
+        },
+        {
+          "claim": "The only writer of a coroutine context slot is CORO_BEGIN_CODE's 'coroParam = x = new CoroContextTag()', which allocates the same function's own local CoroContextTag type.",
+          "kind": "source",
+          "line": 149,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.h"
+        },
+        {
+          "claim": "PROCESS stores 'state' (CoroContext) together with a fixed 'coroAddr' entry point, and the scheduler re-dispatches via 'pProc->coroAddr(pProc->state, pProc->param)' (common/coroutines.cpp line 228), so a process's state slot is only ever read by the one function registered for that process.",
+          "kind": "source",
+          "line": 304,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.h"
+        },
+        {
+          "claim": "CORO_INVOKE_ARGS zeroes coroParam->_subctx immediately before each sub-coroutine invocation, so a sub-context reference slot only ever holds a context allocated by the currently invoked child function.",
+          "kind": "source",
+          "line": 219,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.h"
+        }
+      ]
+    },
+    {
+      "id": "scummvm-0239-route-0010",
+      "allocated_type": "CoroContextTag",
+      "source_path": "engines/tinsel/sched.cpp",
+      "source_line": 252,
+      "path_evidence": "results/scummvm/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "The allocation 'new CoroContextTag()' at sched.cpp:252 belongs to a different coroutine function than the sink cast at tinlib.cpp:3279 (CORO_END_CONTEXT of Talk). Contexts only reach a coroutine's coroParam reference through a scheduler PROCESS::state slot fixed to that exact function (common/coroutines.h:304-305, common/coroutines.cpp:228) or through a parent's _subctx slot, which is zeroed right before each CORO_INVOKE (common/coroutines.h:219) and written only by the invoked child's own CORO_BEGIN_CODE (common/coroutines.h:149). On first entry the slot is null; on resume it holds Talk's own context (tinlib.cpp:3281, the compatible allocation). A cross-function context can never be bound to Talk's coroParam, blocking this route by demonstrated invariant.",
+      "evidence": [
+        {
+          "claim": "CORO_END_CONTEXT expands to a downcast of coroParam (a Common::CoroBaseContext*) to the local CoroContextTag class defined by CORO_BEGIN_CONTEXT in the same function; each function's CoroContextTag is a distinct local class derived from Common::CoroBaseContext.",
+          "kind": "source",
+          "line": 141,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.h"
+        },
+        {
+          "claim": "The only writer of a coroutine context slot is CORO_BEGIN_CODE's 'coroParam = x = new CoroContextTag()', which allocates the same function's own local CoroContextTag type.",
+          "kind": "source",
+          "line": 149,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.h"
+        },
+        {
+          "claim": "PROCESS stores 'state' (CoroContext) together with a fixed 'coroAddr' entry point, and the scheduler re-dispatches via 'pProc->coroAddr(pProc->state, pProc->param)' (common/coroutines.cpp line 228), so a process's state slot is only ever read by the one function registered for that process.",
+          "kind": "source",
+          "line": 304,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.h"
+        },
+        {
+          "claim": "CORO_INVOKE_ARGS zeroes coroParam->_subctx immediately before each sub-coroutine invocation, so a sub-context reference slot only ever holds a context allocated by the currently invoked child function.",
+          "kind": "source",
+          "line": 219,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.h"
+        }
+      ]
+    },
+    {
+      "id": "scummvm-0239-route-0011",
+      "allocated_type": "CoroContextTag",
+      "source_path": "engines/tinsel/tinlib.cpp",
+      "source_line": 386,
+      "path_evidence": "results/scummvm/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "The allocation 'new CoroContextTag()' at tinlib.cpp:386 (KillSelf) belongs to a different coroutine function than the sink cast at tinlib.cpp:3279 (CORO_END_CONTEXT of Talk). Contexts only reach a coroutine's coroParam reference through a scheduler PROCESS::state slot fixed to that exact function (common/coroutines.h:304-305, common/coroutines.cpp:228) or through a parent's _subctx slot, which is zeroed right before each CORO_INVOKE (common/coroutines.h:219) and written only by the invoked child's own CORO_BEGIN_CODE (common/coroutines.h:149). On first entry the slot is null; on resume it holds Talk's own context (tinlib.cpp:3281, the compatible allocation). A cross-function context can never be bound to Talk's coroParam, blocking this route by demonstrated invariant.",
+      "evidence": [
+        {
+          "claim": "CORO_END_CONTEXT expands to a downcast of coroParam (a Common::CoroBaseContext*) to the local CoroContextTag class defined by CORO_BEGIN_CONTEXT in the same function; each function's CoroContextTag is a distinct local class derived from Common::CoroBaseContext.",
+          "kind": "source",
+          "line": 141,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.h"
+        },
+        {
+          "claim": "The only writer of a coroutine context slot is CORO_BEGIN_CODE's 'coroParam = x = new CoroContextTag()', which allocates the same function's own local CoroContextTag type.",
+          "kind": "source",
+          "line": 149,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.h"
+        },
+        {
+          "claim": "PROCESS stores 'state' (CoroContext) together with a fixed 'coroAddr' entry point, and the scheduler re-dispatches via 'pProc->coroAddr(pProc->state, pProc->param)' (common/coroutines.cpp line 228), so a process's state slot is only ever read by the one function registered for that process.",
+          "kind": "source",
+          "line": 304,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.h"
+        },
+        {
+          "claim": "CORO_INVOKE_ARGS zeroes coroParam->_subctx immediately before each sub-coroutine invocation, so a sub-context reference slot only ever holds a context allocated by the currently invoked child function.",
+          "kind": "source",
+          "line": 219,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.h"
+        }
+      ]
+    },
+    {
+      "id": "scummvm-0239-route-0012",
+      "allocated_type": "CoroContextTag",
+      "source_path": "engines/tinsel/tinlib.cpp",
+      "source_line": 499,
+      "path_evidence": "results/scummvm/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "The allocation 'new CoroContextTag()' at tinlib.cpp:499 (FinishWaiting) belongs to a different coroutine function than the sink cast at tinlib.cpp:3279 (CORO_END_CONTEXT of Talk). Contexts only reach a coroutine's coroParam reference through a scheduler PROCESS::state slot fixed to that exact function (common/coroutines.h:304-305, common/coroutines.cpp:228) or through a parent's _subctx slot, which is zeroed right before each CORO_INVOKE (common/coroutines.h:219) and written only by the invoked child's own CORO_BEGIN_CODE (common/coroutines.h:149). On first entry the slot is null; on resume it holds Talk's own context (tinlib.cpp:3281, the compatible allocation). A cross-function context can never be bound to Talk's coroParam, blocking this route by demonstrated invariant.",
+      "evidence": [
+        {
+          "claim": "CORO_END_CONTEXT expands to a downcast of coroParam (a Common::CoroBaseContext*) to the local CoroContextTag class defined by CORO_BEGIN_CONTEXT in the same function; each function's CoroContextTag is a distinct local class derived from Common::CoroBaseContext.",
+          "kind": "source",
+          "line": 141,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.h"
+        },
+        {
+          "claim": "The only writer of a coroutine context slot is CORO_BEGIN_CODE's 'coroParam = x = new CoroContextTag()', which allocates the same function's own local CoroContextTag type.",
+          "kind": "source",
+          "line": 149,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.h"
+        },
+        {
+          "claim": "PROCESS stores 'state' (CoroContext) together with a fixed 'coroAddr' entry point, and the scheduler re-dispatches via 'pProc->coroAddr(pProc->state, pProc->param)' (common/coroutines.cpp line 228), so a process's state slot is only ever read by the one function registered for that process.",
+          "kind": "source",
+          "line": 304,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.h"
+        },
+        {
+          "claim": "CORO_INVOKE_ARGS zeroes coroParam->_subctx immediately before each sub-coroutine invocation, so a sub-context reference slot only ever holds a context allocated by the currently invoked child function.",
+          "kind": "source",
+          "line": 219,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.h"
+        }
+      ]
+    },
+    {
+      "id": "scummvm-0239-route-0013",
+      "allocated_type": "CoroContextTag",
+      "source_path": "engines/tinsel/tinlib.cpp",
+      "source_line": 684,
+      "path_evidence": "results/scummvm/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "The allocation 'new CoroContextTag()' at tinlib.cpp:684 (CdDoChange) belongs to a different coroutine function than the sink cast at tinlib.cpp:3279 (CORO_END_CONTEXT of Talk). Contexts only reach a coroutine's coroParam reference through a scheduler PROCESS::state slot fixed to that exact function (common/coroutines.h:304-305, common/coroutines.cpp:228) or through a parent's _subctx slot, which is zeroed right before each CORO_INVOKE (common/coroutines.h:219) and written only by the invoked child's own CORO_BEGIN_CODE (common/coroutines.h:149). On first entry the slot is null; on resume it holds Talk's own context (tinlib.cpp:3281, the compatible allocation). A cross-function context can never be bound to Talk's coroParam, blocking this route by demonstrated invariant.",
+      "evidence": [
+        {
+          "claim": "CORO_END_CONTEXT expands to a downcast of coroParam (a Common::CoroBaseContext*) to the local CoroContextTag class defined by CORO_BEGIN_CONTEXT in the same function; each function's CoroContextTag is a distinct local class derived from Common::CoroBaseContext.",
+          "kind": "source",
+          "line": 141,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.h"
+        },
+        {
+          "claim": "The only writer of a coroutine context slot is CORO_BEGIN_CODE's 'coroParam = x = new CoroContextTag()', which allocates the same function's own local CoroContextTag type.",
+          "kind": "source",
+          "line": 149,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.h"
+        },
+        {
+          "claim": "PROCESS stores 'state' (CoroContext) together with a fixed 'coroAddr' entry point, and the scheduler re-dispatches via 'pProc->coroAddr(pProc->state, pProc->param)' (common/coroutines.cpp line 228), so a process's state slot is only ever read by the one function registered for that process.",
+          "kind": "source",
+          "line": 304,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.h"
+        },
+        {
+          "claim": "CORO_INVOKE_ARGS zeroes coroParam->_subctx immediately before each sub-coroutine invocation, so a sub-context reference slot only ever holds a context allocated by the currently invoked child function.",
+          "kind": "source",
+          "line": 219,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.h"
+        }
+      ]
+    },
+    {
+      "id": "scummvm-0239-route-0014",
+      "allocated_type": "CoroContextTag",
+      "source_path": "engines/tinsel/tinlib.cpp",
+      "source_line": 834,
+      "path_evidence": "results/scummvm/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "The allocation 'new CoroContextTag()' at tinlib.cpp:834 (Conversation) belongs to a different coroutine function than the sink cast at tinlib.cpp:3279 (CORO_END_CONTEXT of Talk). Contexts only reach a coroutine's coroParam reference through a scheduler PROCESS::state slot fixed to that exact function (common/coroutines.h:304-305, common/coroutines.cpp:228) or through a parent's _subctx slot, which is zeroed right before each CORO_INVOKE (common/coroutines.h:219) and written only by the invoked child's own CORO_BEGIN_CODE (common/coroutines.h:149). On first entry the slot is null; on resume it holds Talk's own context (tinlib.cpp:3281, the compatible allocation). A cross-function context can never be bound to Talk's coroParam, blocking this route by demonstrated invariant.",
+      "evidence": [
+        {
+          "claim": "CORO_END_CONTEXT expands to a downcast of coroParam (a Common::CoroBaseContext*) to the local CoroContextTag class defined by CORO_BEGIN_CONTEXT in the same function; each function's CoroContextTag is a distinct local class derived from Common::CoroBaseContext.",
+          "kind": "source",
+          "line": 141,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.h"
+        },
+        {
+          "claim": "The only writer of a coroutine context slot is CORO_BEGIN_CODE's 'coroParam = x = new CoroContextTag()', which allocates the same function's own local CoroContextTag type.",
+          "kind": "source",
+          "line": 149,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.h"
+        },
+        {
+          "claim": "PROCESS stores 'state' (CoroContext) together with a fixed 'coroAddr' entry point, and the scheduler re-dispatches via 'pProc->coroAddr(pProc->state, pProc->param)' (common/coroutines.cpp line 228), so a process's state slot is only ever read by the one function registered for that process.",
+          "kind": "source",
+          "line": 304,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.h"
+        },
+        {
+          "claim": "CORO_INVOKE_ARGS zeroes coroParam->_subctx immediately before each sub-coroutine invocation, so a sub-context reference slot only ever holds a context allocated by the currently invoked child function.",
+          "kind": "source",
+          "line": 219,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.h"
+        }
+      ]
+    },
+    {
+      "id": "scummvm-0239-route-0015",
+      "allocated_type": "CoroContextTag",
+      "source_path": "engines/tinsel/tinlib.cpp",
+      "source_line": 1184,
+      "path_evidence": "results/scummvm/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "The allocation 'new CoroContextTag()' at tinlib.cpp:1184 (FadeMidi) belongs to a different coroutine function than the sink cast at tinlib.cpp:3279 (CORO_END_CONTEXT of Talk). Contexts only reach a coroutine's coroParam reference through a scheduler PROCESS::state slot fixed to that exact function (common/coroutines.h:304-305, common/coroutines.cpp:228) or through a parent's _subctx slot, which is zeroed right before each CORO_INVOKE (common/coroutines.h:219) and written only by the invoked child's own CORO_BEGIN_CODE (common/coroutines.h:149). On first entry the slot is null; on resume it holds Talk's own context (tinlib.cpp:3281, the compatible allocation). A cross-function context can never be bound to Talk's coroParam, blocking this route by demonstrated invariant.",
+      "evidence": [
+        {
+          "claim": "CORO_END_CONTEXT expands to a downcast of coroParam (a Common::CoroBaseContext*) to the local CoroContextTag class defined by CORO_BEGIN_CONTEXT in the same function; each function's CoroContextTag is a distinct local class derived from Common::CoroBaseContext.",
+          "kind": "source",
+          "line": 141,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.h"
+        },
+        {
+          "claim": "The only writer of a coroutine context slot is CORO_BEGIN_CODE's 'coroParam = x = new CoroContextTag()', which allocates the same function's own local CoroContextTag type.",
+          "kind": "source",
+          "line": 149,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.h"
+        },
+        {
+          "claim": "PROCESS stores 'state' (CoroContext) together with a fixed 'coroAddr' entry point, and the scheduler re-dispatches via 'pProc->coroAddr(pProc->state, pProc->param)' (common/coroutines.cpp line 228), so a process's state slot is only ever read by the one function registered for that process.",
+          "kind": "source",
+          "line": 304,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.h"
+        },
+        {
+          "claim": "CORO_INVOKE_ARGS zeroes coroParam->_subctx immediately before each sub-coroutine invocation, so a sub-context reference slot only ever holds a context allocated by the currently invoked child function.",
+          "kind": "source",
+          "line": 219,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.h"
+        }
+      ]
+    },
+    {
+      "id": "scummvm-0239-route-0016",
+      "allocated_type": "CoroContextTag",
+      "source_path": "engines/tinsel/tinlib.cpp",
+      "source_line": 1462,
+      "path_evidence": "results/scummvm/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "The allocation 'new CoroContextTag()' at tinlib.cpp:1462 (NewScene) belongs to a different coroutine function than the sink cast at tinlib.cpp:3279 (CORO_END_CONTEXT of Talk). Contexts only reach a coroutine's coroParam reference through a scheduler PROCESS::state slot fixed to that exact function (common/coroutines.h:304-305, common/coroutines.cpp:228) or through a parent's _subctx slot, which is zeroed right before each CORO_INVOKE (common/coroutines.h:219) and written only by the invoked child's own CORO_BEGIN_CODE (common/coroutines.h:149). On first entry the slot is null; on resume it holds Talk's own context (tinlib.cpp:3281, the compatible allocation). A cross-function context can never be bound to Talk's coroParam, blocking this route by demonstrated invariant.",
+      "evidence": [
+        {
+          "claim": "CORO_END_CONTEXT expands to a downcast of coroParam (a Common::CoroBaseContext*) to the local CoroContextTag class defined by CORO_BEGIN_CONTEXT in the same function; each function's CoroContextTag is a distinct local class derived from Common::CoroBaseContext.",
+          "kind": "source",
+          "line": 141,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.h"
+        },
+        {
+          "claim": "The only writer of a coroutine context slot is CORO_BEGIN_CODE's 'coroParam = x = new CoroContextTag()', which allocates the same function's own local CoroContextTag type.",
+          "kind": "source",
+          "line": 149,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.h"
+        },
+        {
+          "claim": "PROCESS stores 'state' (CoroContext) together with a fixed 'coroAddr' entry point, and the scheduler re-dispatches via 'pProc->coroAddr(pProc->state, pProc->param)' (common/coroutines.cpp line 228), so a process's state slot is only ever read by the one function registered for that process.",
+          "kind": "source",
+          "line": 304,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.h"
+        },
+        {
+          "claim": "CORO_INVOKE_ARGS zeroes coroParam->_subctx immediately before each sub-coroutine invocation, so a sub-context reference slot only ever holds a context allocated by the currently invoked child function.",
+          "kind": "source",
+          "line": 219,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.h"
+        }
+      ]
+    },
+    {
+      "id": "scummvm-0239-route-0017",
+      "allocated_type": "CoroContextTag",
+      "source_path": "engines/tinsel/tinlib.cpp",
+      "source_line": 1549,
+      "path_evidence": "results/scummvm/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "The allocation 'new CoroContextTag()' at tinlib.cpp:1549 (CdPlay) belongs to a different coroutine function than the sink cast at tinlib.cpp:3279 (CORO_END_CONTEXT of Talk). Contexts only reach a coroutine's coroParam reference through a scheduler PROCESS::state slot fixed to that exact function (common/coroutines.h:304-305, common/coroutines.cpp:228) or through a parent's _subctx slot, which is zeroed right before each CORO_INVOKE (common/coroutines.h:219) and written only by the invoked child's own CORO_BEGIN_CODE (common/coroutines.h:149). On first entry the slot is null; on resume it holds Talk's own context (tinlib.cpp:3281, the compatible allocation). A cross-function context can never be bound to Talk's coroParam, blocking this route by demonstrated invariant.",
+      "evidence": [
+        {
+          "claim": "CORO_END_CONTEXT expands to a downcast of coroParam (a Common::CoroBaseContext*) to the local CoroContextTag class defined by CORO_BEGIN_CONTEXT in the same function; each function's CoroContextTag is a distinct local class derived from Common::CoroBaseContext.",
+          "kind": "source",
+          "line": 141,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.h"
+        },
+        {
+          "claim": "The only writer of a coroutine context slot is CORO_BEGIN_CODE's 'coroParam = x = new CoroContextTag()', which allocates the same function's own local CoroContextTag type.",
+          "kind": "source",
+          "line": 149,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.h"
+        },
+        {
+          "claim": "PROCESS stores 'state' (CoroContext) together with a fixed 'coroAddr' entry point, and the scheduler re-dispatches via 'pProc->coroAddr(pProc->state, pProc->param)' (common/coroutines.cpp line 228), so a process's state slot is only ever read by the one function registered for that process.",
+          "kind": "source",
+          "line": 304,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.h"
+        },
+        {
+          "claim": "CORO_INVOKE_ARGS zeroes coroParam->_subctx immediately before each sub-coroutine invocation, so a sub-context reference slot only ever holds a context allocated by the currently invoked child function.",
+          "kind": "source",
+          "line": 219,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.h"
+        }
+      ]
+    },
+    {
+      "id": "scummvm-0239-route-0018",
+      "allocated_type": "CoroContextTag",
+      "source_path": "engines/tinsel/tinlib.cpp",
+      "source_line": 1591,
+      "path_evidence": "results/scummvm/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "The allocation 'new CoroContextTag()' at tinlib.cpp:1591 (Play) belongs to a different coroutine function than the sink cast at tinlib.cpp:3279 (CORO_END_CONTEXT of Talk). Contexts only reach a coroutine's coroParam reference through a scheduler PROCESS::state slot fixed to that exact function (common/coroutines.h:304-305, common/coroutines.cpp:228) or through a parent's _subctx slot, which is zeroed right before each CORO_INVOKE (common/coroutines.h:219) and written only by the invoked child's own CORO_BEGIN_CODE (common/coroutines.h:149). On first entry the slot is null; on resume it holds Talk's own context (tinlib.cpp:3281, the compatible allocation). A cross-function context can never be bound to Talk's coroParam, blocking this route by demonstrated invariant.",
+      "evidence": [
+        {
+          "claim": "CORO_END_CONTEXT expands to a downcast of coroParam (a Common::CoroBaseContext*) to the local CoroContextTag class defined by CORO_BEGIN_CONTEXT in the same function; each function's CoroContextTag is a distinct local class derived from Common::CoroBaseContext.",
+          "kind": "source",
+          "line": 141,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.h"
+        },
+        {
+          "claim": "The only writer of a coroutine context slot is CORO_BEGIN_CODE's 'coroParam = x = new CoroContextTag()', which allocates the same function's own local CoroContextTag type.",
+          "kind": "source",
+          "line": 149,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.h"
+        },
+        {
+          "claim": "PROCESS stores 'state' (CoroContext) together with a fixed 'coroAddr' entry point, and the scheduler re-dispatches via 'pProc->coroAddr(pProc->state, pProc->param)' (common/coroutines.cpp line 228), so a process's state slot is only ever read by the one function registered for that process.",
+          "kind": "source",
+          "line": 304,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.h"
+        },
+        {
+          "claim": "CORO_INVOKE_ARGS zeroes coroParam->_subctx immediately before each sub-coroutine invocation, so a sub-context reference slot only ever holds a context allocated by the currently invoked child function.",
+          "kind": "source",
+          "line": 219,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.h"
+        }
+      ]
+    },
+    {
+      "id": "scummvm-0239-route-0019",
+      "allocated_type": "CoroContextTag",
+      "source_path": "engines/tinsel/tinlib.cpp",
+      "source_line": 1658,
+      "path_evidence": "results/scummvm/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "The allocation 'new CoroContextTag()' at tinlib.cpp:1658 (PlayMidi) belongs to a different coroutine function than the sink cast at tinlib.cpp:3279 (CORO_END_CONTEXT of Talk). Contexts only reach a coroutine's coroParam reference through a scheduler PROCESS::state slot fixed to that exact function (common/coroutines.h:304-305, common/coroutines.cpp:228) or through a parent's _subctx slot, which is zeroed right before each CORO_INVOKE (common/coroutines.h:219) and written only by the invoked child's own CORO_BEGIN_CODE (common/coroutines.h:149). On first entry the slot is null; on resume it holds Talk's own context (tinlib.cpp:3281, the compatible allocation). A cross-function context can never be bound to Talk's coroParam, blocking this route by demonstrated invariant.",
+      "evidence": [
+        {
+          "claim": "CORO_END_CONTEXT expands to a downcast of coroParam (a Common::CoroBaseContext*) to the local CoroContextTag class defined by CORO_BEGIN_CONTEXT in the same function; each function's CoroContextTag is a distinct local class derived from Common::CoroBaseContext.",
+          "kind": "source",
+          "line": 141,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.h"
+        },
+        {
+          "claim": "The only writer of a coroutine context slot is CORO_BEGIN_CODE's 'coroParam = x = new CoroContextTag()', which allocates the same function's own local CoroContextTag type.",
+          "kind": "source",
+          "line": 149,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.h"
+        },
+        {
+          "claim": "PROCESS stores 'state' (CoroContext) together with a fixed 'coroAddr' entry point, and the scheduler re-dispatches via 'pProc->coroAddr(pProc->state, pProc->param)' (common/coroutines.cpp line 228), so a process's state slot is only ever read by the one function registered for that process.",
+          "kind": "source",
+          "line": 304,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.h"
+        },
+        {
+          "claim": "CORO_INVOKE_ARGS zeroes coroParam->_subctx immediately before each sub-coroutine invocation, so a sub-context reference slot only ever holds a context allocated by the currently invoked child function.",
+          "kind": "source",
+          "line": 219,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.h"
+        }
+      ]
+    },
+    {
+      "id": "scummvm-0239-route-0020",
+      "allocated_type": "CoroContextTag",
+      "source_path": "engines/tinsel/tinlib.cpp",
+      "source_line": 1688,
+      "path_evidence": "results/scummvm/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "The allocation 'new CoroContextTag()' at tinlib.cpp:1688 (PlayMovie) belongs to a different coroutine function than the sink cast at tinlib.cpp:3279 (CORO_END_CONTEXT of Talk). Contexts only reach a coroutine's coroParam reference through a scheduler PROCESS::state slot fixed to that exact function (common/coroutines.h:304-305, common/coroutines.cpp:228) or through a parent's _subctx slot, which is zeroed right before each CORO_INVOKE (common/coroutines.h:219) and written only by the invoked child's own CORO_BEGIN_CODE (common/coroutines.h:149). On first entry the slot is null; on resume it holds Talk's own context (tinlib.cpp:3281, the compatible allocation). A cross-function context can never be bound to Talk's coroParam, blocking this route by demonstrated invariant.",
+      "evidence": [
+        {
+          "claim": "CORO_END_CONTEXT expands to a downcast of coroParam (a Common::CoroBaseContext*) to the local CoroContextTag class defined by CORO_BEGIN_CONTEXT in the same function; each function's CoroContextTag is a distinct local class derived from Common::CoroBaseContext.",
+          "kind": "source",
+          "line": 141,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.h"
+        },
+        {
+          "claim": "The only writer of a coroutine context slot is CORO_BEGIN_CODE's 'coroParam = x = new CoroContextTag()', which allocates the same function's own local CoroContextTag type.",
+          "kind": "source",
+          "line": 149,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.h"
+        },
+        {
+          "claim": "PROCESS stores 'state' (CoroContext) together with a fixed 'coroAddr' entry point, and the scheduler re-dispatches via 'pProc->coroAddr(pProc->state, pProc->param)' (common/coroutines.cpp line 228), so a process's state slot is only ever read by the one function registered for that process.",
+          "kind": "source",
+          "line": 304,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.h"
+        },
+        {
+          "claim": "CORO_INVOKE_ARGS zeroes coroParam->_subctx immediately before each sub-coroutine invocation, so a sub-context reference slot only ever holds a context allocated by the currently invoked child function.",
+          "kind": "source",
+          "line": 219,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.h"
+        }
+      ]
+    },
+    {
+      "id": "scummvm-0239-route-0021",
+      "allocated_type": "CoroContextTag",
+      "source_path": "engines/tinsel/tinlib.cpp",
+      "source_line": 1719,
+      "path_evidence": "results/scummvm/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "The allocation 'new CoroContextTag()' at tinlib.cpp:1719 (t3PlayMovie) belongs to a different coroutine function than the sink cast at tinlib.cpp:3279 (CORO_END_CONTEXT of Talk). Contexts only reach a coroutine's coroParam reference through a scheduler PROCESS::state slot fixed to that exact function (common/coroutines.h:304-305, common/coroutines.cpp:228) or through a parent's _subctx slot, which is zeroed right before each CORO_INVOKE (common/coroutines.h:219) and written only by the invoked child's own CORO_BEGIN_CODE (common/coroutines.h:149). On first entry the slot is null; on resume it holds Talk's own context (tinlib.cpp:3281, the compatible allocation). A cross-function context can never be bound to Talk's coroParam, blocking this route by demonstrated invariant.",
+      "evidence": [
+        {
+          "claim": "CORO_END_CONTEXT expands to a downcast of coroParam (a Common::CoroBaseContext*) to the local CoroContextTag class defined by CORO_BEGIN_CONTEXT in the same function; each function's CoroContextTag is a distinct local class derived from Common::CoroBaseContext.",
+          "kind": "source",
+          "line": 141,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.h"
+        },
+        {
+          "claim": "The only writer of a coroutine context slot is CORO_BEGIN_CODE's 'coroParam = x = new CoroContextTag()', which allocates the same function's own local CoroContextTag type.",
+          "kind": "source",
+          "line": 149,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.h"
+        },
+        {
+          "claim": "PROCESS stores 'state' (CoroContext) together with a fixed 'coroAddr' entry point, and the scheduler re-dispatches via 'pProc->coroAddr(pProc->state, pProc->param)' (common/coroutines.cpp line 228), so a process's state slot is only ever read by the one function registered for that process.",
+          "kind": "source",
+          "line": 304,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.h"
+        },
+        {
+          "claim": "CORO_INVOKE_ARGS zeroes coroParam->_subctx immediately before each sub-coroutine invocation, so a sub-context reference slot only ever holds a context allocated by the currently invoked child function.",
+          "kind": "source",
+          "line": 219,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.h"
+        }
+      ]
+    },
+    {
+      "id": "scummvm-0239-route-0022",
+      "allocated_type": "CoroContextTag",
+      "source_path": "engines/tinsel/tinlib.cpp",
+      "source_line": 1764,
+      "path_evidence": "results/scummvm/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "The allocation 'new CoroContextTag()' at tinlib.cpp:1764 (PlaySample) belongs to a different coroutine function than the sink cast at tinlib.cpp:3279 (CORO_END_CONTEXT of Talk). Contexts only reach a coroutine's coroParam reference through a scheduler PROCESS::state slot fixed to that exact function (common/coroutines.h:304-305, common/coroutines.cpp:228) or through a parent's _subctx slot, which is zeroed right before each CORO_INVOKE (common/coroutines.h:219) and written only by the invoked child's own CORO_BEGIN_CODE (common/coroutines.h:149). On first entry the slot is null; on resume it holds Talk's own context (tinlib.cpp:3281, the compatible allocation). A cross-function context can never be bound to Talk's coroParam, blocking this route by demonstrated invariant.",
+      "evidence": [
+        {
+          "claim": "CORO_END_CONTEXT expands to a downcast of coroParam (a Common::CoroBaseContext*) to the local CoroContextTag class defined by CORO_BEGIN_CONTEXT in the same function; each function's CoroContextTag is a distinct local class derived from Common::CoroBaseContext.",
+          "kind": "source",
+          "line": 141,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.h"
+        },
+        {
+          "claim": "The only writer of a coroutine context slot is CORO_BEGIN_CODE's 'coroParam = x = new CoroContextTag()', which allocates the same function's own local CoroContextTag type.",
+          "kind": "source",
+          "line": 149,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.h"
+        },
+        {
+          "claim": "PROCESS stores 'state' (CoroContext) together with a fixed 'coroAddr' entry point, and the scheduler re-dispatches via 'pProc->coroAddr(pProc->state, pProc->param)' (common/coroutines.cpp line 228), so a process's state slot is only ever read by the one function registered for that process.",
+          "kind": "source",
+          "line": 304,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.h"
+        },
+        {
+          "claim": "CORO_INVOKE_ARGS zeroes coroParam->_subctx immediately before each sub-coroutine invocation, so a sub-context reference slot only ever holds a context allocated by the currently invoked child function.",
+          "kind": "source",
+          "line": 219,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.h"
+        }
+      ]
+    },
+    {
+      "id": "scummvm-0239-route-0023",
+      "allocated_type": "CoroContextTag",
+      "source_path": "engines/tinsel/tinlib.cpp",
+      "source_line": 1807,
+      "path_evidence": "results/scummvm/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "The allocation 'new CoroContextTag()' at tinlib.cpp:1807 (PlaySpeech) belongs to a different coroutine function than the sink cast at tinlib.cpp:3279 (CORO_END_CONTEXT of Talk). Contexts only reach a coroutine's coroParam reference through a scheduler PROCESS::state slot fixed to that exact function (common/coroutines.h:304-305, common/coroutines.cpp:228) or through a parent's _subctx slot, which is zeroed right before each CORO_INVOKE (common/coroutines.h:219) and written only by the invoked child's own CORO_BEGIN_CODE (common/coroutines.h:149). On first entry the slot is null; on resume it holds Talk's own context (tinlib.cpp:3281, the compatible allocation). A cross-function context can never be bound to Talk's coroParam, blocking this route by demonstrated invariant.",
+      "evidence": [
+        {
+          "claim": "CORO_END_CONTEXT expands to a downcast of coroParam (a Common::CoroBaseContext*) to the local CoroContextTag class defined by CORO_BEGIN_CONTEXT in the same function; each function's CoroContextTag is a distinct local class derived from Common::CoroBaseContext.",
+          "kind": "source",
+          "line": 141,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.h"
+        },
+        {
+          "claim": "The only writer of a coroutine context slot is CORO_BEGIN_CODE's 'coroParam = x = new CoroContextTag()', which allocates the same function's own local CoroContextTag type.",
+          "kind": "source",
+          "line": 149,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.h"
+        },
+        {
+          "claim": "PROCESS stores 'state' (CoroContext) together with a fixed 'coroAddr' entry point, and the scheduler re-dispatches via 'pProc->coroAddr(pProc->state, pProc->param)' (common/coroutines.cpp line 228), so a process's state slot is only ever read by the one function registered for that process.",
+          "kind": "source",
+          "line": 304,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.h"
+        },
+        {
+          "claim": "CORO_INVOKE_ARGS zeroes coroParam->_subctx immediately before each sub-coroutine invocation, so a sub-context reference slot only ever holds a context allocated by the currently invoked child function.",
+          "kind": "source",
+          "line": 219,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.h"
+        }
+      ]
+    },
+    {
+      "id": "scummvm-0239-route-0024",
+      "allocated_type": "CoroContextTag",
+      "source_path": "engines/tinsel/tinlib.cpp",
+      "source_line": 1968,
+      "path_evidence": "results/scummvm/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "The allocation 'new CoroContextTag()' at tinlib.cpp:1968 (Talk, DW1 variant) belongs to a different coroutine function than the sink cast at tinlib.cpp:3279 (CORO_END_CONTEXT of the other Talk overload). Contexts only reach a coroutine's coroParam reference through a scheduler PROCESS::state slot fixed to that exact function (common/coroutines.h:304-305, common/coroutines.cpp:228) or through a parent's _subctx slot, which is zeroed right before each CORO_INVOKE (common/coroutines.h:219) and written only by the invoked child's own CORO_BEGIN_CODE (common/coroutines.h:149). On first entry the slot is null; on resume it holds that function's own context. A cross-function context can never be bound to the sink's coroParam, blocking this route by demonstrated invariant.",
+      "evidence": [
+        {
+          "claim": "CORO_END_CONTEXT expands to a downcast of coroParam (a Common::CoroBaseContext*) to the local CoroContextTag class defined by CORO_BEGIN_CONTEXT in the same function; each function's CoroContextTag is a distinct local class derived from Common::CoroBaseContext.",
+          "kind": "source",
+          "line": 141,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.h"
+        },
+        {
+          "claim": "The only writer of a coroutine context slot is CORO_BEGIN_CODE's 'coroParam = x = new CoroContextTag()', which allocates the same function's own local CoroContextTag type.",
+          "kind": "source",
+          "line": 149,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.h"
+        },
+        {
+          "claim": "PROCESS stores 'state' (CoroContext) together with a fixed 'coroAddr' entry point, and the scheduler re-dispatches via 'pProc->coroAddr(pProc->state, pProc->param)' (common/coroutines.cpp line 228), so a process's state slot is only ever read by the one function registered for that process.",
+          "kind": "source",
+          "line": 304,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.h"
+        },
+        {
+          "claim": "CORO_INVOKE_ARGS zeroes coroParam->_subctx immediately before each sub-coroutine invocation, so a sub-context reference slot only ever holds a context allocated by the currently invoked child function.",
+          "kind": "source",
+          "line": 219,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.h"
+        }
+      ]
+    },
+    {
+      "id": "scummvm-0239-route-0025",
+      "allocated_type": "CoroContextTag",
+      "source_path": "engines/tinsel/tinlib.cpp",
+      "source_line": 2123,
+      "path_evidence": "results/scummvm/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "The allocation 'new CoroContextTag()' at tinlib.cpp:2123 (PrintObj) belongs to a different coroutine function than the sink cast at tinlib.cpp:3279 (CORO_END_CONTEXT of Talk). Contexts only reach a coroutine's coroParam reference through a scheduler PROCESS::state slot fixed to that exact function (common/coroutines.h:304-305, common/coroutines.cpp:228) or through a parent's _subctx slot, which is zeroed right before each CORO_INVOKE (common/coroutines.h:219) and written only by the invoked child's own CORO_BEGIN_CODE (common/coroutines.h:149). On first entry the slot is null; on resume it holds Talk's own context (tinlib.cpp:3281, the compatible allocation). A cross-function context can never be bound to Talk's coroParam, blocking this route by demonstrated invariant.",
+      "evidence": [
+        {
+          "claim": "CORO_END_CONTEXT expands to a downcast of coroParam (a Common::CoroBaseContext*) to the local CoroContextTag class defined by CORO_BEGIN_CONTEXT in the same function; each function's CoroContextTag is a distinct local class derived from Common::CoroBaseContext.",
+          "kind": "source",
+          "line": 141,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.h"
+        },
+        {
+          "claim": "The only writer of a coroutine context slot is CORO_BEGIN_CODE's 'coroParam = x = new CoroContextTag()', which allocates the same function's own local CoroContextTag type.",
+          "kind": "source",
+          "line": 149,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.h"
+        },
+        {
+          "claim": "PROCESS stores 'state' (CoroContext) together with a fixed 'coroAddr' entry point, and the scheduler re-dispatches via 'pProc->coroAddr(pProc->state, pProc->param)' (common/coroutines.cpp line 228), so a process's state slot is only ever read by the one function registered for that process.",
+          "kind": "source",
+          "line": 304,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.h"
+        },
+        {
+          "claim": "CORO_INVOKE_ARGS zeroes coroParam->_subctx immediately before each sub-coroutine invocation, so a sub-context reference slot only ever holds a context allocated by the currently invoked child function.",
+          "kind": "source",
+          "line": 219,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.h"
+        }
+      ]
+    },
+    {
+      "id": "scummvm-0239-route-0026",
+      "allocated_type": "CoroContextTag",
+      "source_path": "engines/tinsel/tinlib.cpp",
+      "source_line": 2519,
+      "path_evidence": "results/scummvm/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "The allocation 'new CoroContextTag()' at tinlib.cpp:2519 (RestoreScene) belongs to a different coroutine function than the sink cast at tinlib.cpp:3279 (CORO_END_CONTEXT of Talk). Contexts only reach a coroutine's coroParam reference through a scheduler PROCESS::state slot fixed to that exact function (common/coroutines.h:304-305, common/coroutines.cpp:228) or through a parent's _subctx slot, which is zeroed right before each CORO_INVOKE (common/coroutines.h:219) and written only by the invoked child's own CORO_BEGIN_CODE (common/coroutines.h:149). On first entry the slot is null; on resume it holds Talk's own context (tinlib.cpp:3281, the compatible allocation). A cross-function context can never be bound to Talk's coroParam, blocking this route by demonstrated invariant.",
+      "evidence": [
+        {
+          "claim": "CORO_END_CONTEXT expands to a downcast of coroParam (a Common::CoroBaseContext*) to the local CoroContextTag class defined by CORO_BEGIN_CONTEXT in the same function; each function's CoroContextTag is a distinct local class derived from Common::CoroBaseContext.",
+          "kind": "source",
+          "line": 141,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.h"
+        },
+        {
+          "claim": "The only writer of a coroutine context slot is CORO_BEGIN_CODE's 'coroParam = x = new CoroContextTag()', which allocates the same function's own local CoroContextTag type.",
+          "kind": "source",
+          "line": 149,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.h"
+        },
+        {
+          "claim": "PROCESS stores 'state' (CoroContext) together with a fixed 'coroAddr' entry point, and the scheduler re-dispatches via 'pProc->coroAddr(pProc->state, pProc->param)' (common/coroutines.cpp line 228), so a process's state slot is only ever read by the one function registered for that process.",
+          "kind": "source",
+          "line": 304,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.h"
+        },
+        {
+          "claim": "CORO_INVOKE_ARGS zeroes coroParam->_subctx immediately before each sub-coroutine invocation, so a sub-context reference slot only ever holds a context allocated by the currently invoked child function.",
+          "kind": "source",
+          "line": 219,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.h"
+        }
+      ]
+    },
+    {
+      "id": "scummvm-0239-route-0027",
+      "allocated_type": "CoroContextTag",
+      "source_path": "engines/tinsel/tinlib.cpp",
+      "source_line": 2572,
+      "path_evidence": "results/scummvm/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "The allocation 'new CoroContextTag()' at tinlib.cpp:2572 (SaveScene) belongs to a different coroutine function than the sink cast at tinlib.cpp:3279 (CORO_END_CONTEXT of Talk). Contexts only reach a coroutine's coroParam reference through a scheduler PROCESS::state slot fixed to that exact function (common/coroutines.h:304-305, common/coroutines.cpp:228) or through a parent's _subctx slot, which is zeroed right before each CORO_INVOKE (common/coroutines.h:219) and written only by the invoked child's own CORO_BEGIN_CODE (common/coroutines.h:149). On first entry the slot is null; on resume it holds Talk's own context (tinlib.cpp:3281, the compatible allocation). A cross-function context can never be bound to Talk's coroParam, blocking this route by demonstrated invariant.",
+      "evidence": [
+        {
+          "claim": "CORO_END_CONTEXT expands to a downcast of coroParam (a Common::CoroBaseContext*) to the local CoroContextTag class defined by CORO_BEGIN_CONTEXT in the same function; each function's CoroContextTag is a distinct local class derived from Common::CoroBaseContext.",
+          "kind": "source",
+          "line": 141,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.h"
+        },
+        {
+          "claim": "The only writer of a coroutine context slot is CORO_BEGIN_CODE's 'coroParam = x = new CoroContextTag()', which allocates the same function's own local CoroContextTag type.",
+          "kind": "source",
+          "line": 149,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.h"
+        },
+        {
+          "claim": "PROCESS stores 'state' (CoroContext) together with a fixed 'coroAddr' entry point, and the scheduler re-dispatches via 'pProc->coroAddr(pProc->state, pProc->param)' (common/coroutines.cpp line 228), so a process's state slot is only ever read by the one function registered for that process.",
+          "kind": "source",
+          "line": 304,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.h"
+        },
+        {
+          "claim": "CORO_INVOKE_ARGS zeroes coroParam->_subctx immediately before each sub-coroutine invocation, so a sub-context reference slot only ever holds a context allocated by the currently invoked child function.",
+          "kind": "source",
+          "line": 219,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.h"
+        }
+      ]
+    },
+    {
+      "id": "scummvm-0239-route-0028",
+      "allocated_type": "CoroContextTag",
+      "source_path": "engines/tinsel/tinlib.cpp",
+      "source_line": 2613,
+      "path_evidence": "results/scummvm/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "The allocation 'new CoroContextTag()' at tinlib.cpp:2613 (ScrollScreen) belongs to a different coroutine function than the sink cast at tinlib.cpp:3279 (CORO_END_CONTEXT of Talk). Contexts only reach a coroutine's coroParam reference through a scheduler PROCESS::state slot fixed to that exact function (common/coroutines.h:304-305, common/coroutines.cpp:228) or through a parent's _subctx slot, which is zeroed right before each CORO_INVOKE (common/coroutines.h:219) and written only by the invoked child's own CORO_BEGIN_CODE (common/coroutines.h:149). On first entry the slot is null; on resume it holds Talk's own context (tinlib.cpp:3281, the compatible allocation). A cross-function context can never be bound to Talk's coroParam, blocking this route by demonstrated invariant.",
+      "evidence": [
+        {
+          "claim": "CORO_END_CONTEXT expands to a downcast of coroParam (a Common::CoroBaseContext*) to the local CoroContextTag class defined by CORO_BEGIN_CONTEXT in the same function; each function's CoroContextTag is a distinct local class derived from Common::CoroBaseContext.",
+          "kind": "source",
+          "line": 141,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.h"
+        },
+        {
+          "claim": "The only writer of a coroutine context slot is CORO_BEGIN_CODE's 'coroParam = x = new CoroContextTag()', which allocates the same function's own local CoroContextTag type.",
+          "kind": "source",
+          "line": 149,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.h"
+        },
+        {
+          "claim": "PROCESS stores 'state' (CoroContext) together with a fixed 'coroAddr' entry point, and the scheduler re-dispatches via 'pProc->coroAddr(pProc->state, pProc->param)' (common/coroutines.cpp line 228), so a process's state slot is only ever read by the one function registered for that process.",
+          "kind": "source",
+          "line": 304,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.h"
+        },
+        {
+          "claim": "CORO_INVOKE_ARGS zeroes coroParam->_subctx immediately before each sub-coroutine invocation, so a sub-context reference slot only ever holds a context allocated by the currently invoked child function.",
+          "kind": "source",
+          "line": 219,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.h"
+        }
+      ]
+    },
+    {
+      "id": "scummvm-0239-route-0029",
+      "allocated_type": "CoroContextTag",
+      "source_path": "engines/tinsel/tinlib.cpp",
+      "source_line": 2926,
+      "path_evidence": "results/scummvm/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "The allocation 'new CoroContextTag()' at tinlib.cpp:2926 (Stand) belongs to a different coroutine function than the sink cast at tinlib.cpp:3279 (CORO_END_CONTEXT of Talk). Contexts only reach a coroutine's coroParam reference through a scheduler PROCESS::state slot fixed to that exact function (common/coroutines.h:304-305, common/coroutines.cpp:228) or through a parent's _subctx slot, which is zeroed right before each CORO_INVOKE (common/coroutines.h:219) and written only by the invoked child's own CORO_BEGIN_CODE (common/coroutines.h:149). On first entry the slot is null; on resume it holds Talk's own context (tinlib.cpp:3281, the compatible allocation). A cross-function context can never be bound to Talk's coroParam, blocking this route by demonstrated invariant.",
+      "evidence": [
+        {
+          "claim": "CORO_END_CONTEXT expands to a downcast of coroParam (a Common::CoroBaseContext*) to the local CoroContextTag class defined by CORO_BEGIN_CONTEXT in the same function; each function's CoroContextTag is a distinct local class derived from Common::CoroBaseContext.",
+          "kind": "source",
+          "line": 141,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.h"
+        },
+        {
+          "claim": "The only writer of a coroutine context slot is CORO_BEGIN_CODE's 'coroParam = x = new CoroContextTag()', which allocates the same function's own local CoroContextTag type.",
+          "kind": "source",
+          "line": 149,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.h"
+        },
+        {
+          "claim": "PROCESS stores 'state' (CoroContext) together with a fixed 'coroAddr' entry point, and the scheduler re-dispatches via 'pProc->coroAddr(pProc->state, pProc->param)' (common/coroutines.cpp line 228), so a process's state slot is only ever read by the one function registered for that process.",
+          "kind": "source",
+          "line": 304,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.h"
+        },
+        {
+          "claim": "CORO_INVOKE_ARGS zeroes coroParam->_subctx immediately before each sub-coroutine invocation, so a sub-context reference slot only ever holds a context allocated by the currently invoked child function.",
+          "kind": "source",
+          "line": 219,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.h"
+        }
+      ]
+    },
+    {
+      "id": "scummvm-0239-route-0030",
+      "allocated_type": "CoroContextTag",
+      "source_path": "engines/tinsel/tinlib.cpp",
+      "source_line": 3138,
+      "path_evidence": "results/scummvm/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "The allocation 'new CoroContextTag()' at tinlib.cpp:3138 (Walk) belongs to a different coroutine function than the sink cast at tinlib.cpp:3279 (CORO_END_CONTEXT of Talk). Contexts only reach a coroutine's coroParam reference through a scheduler PROCESS::state slot fixed to that exact function (common/coroutines.h:304-305, common/coroutines.cpp:228) or through a parent's _subctx slot, which is zeroed right before each CORO_INVOKE (common/coroutines.h:219) and written only by the invoked child's own CORO_BEGIN_CODE (common/coroutines.h:149). On first entry the slot is null; on resume it holds Talk's own context (tinlib.cpp:3281, the compatible allocation). A cross-function context can never be bound to Talk's coroParam, blocking this route by demonstrated invariant.",
+      "evidence": [
+        {
+          "claim": "CORO_END_CONTEXT expands to a downcast of coroParam (a Common::CoroBaseContext*) to the local CoroContextTag class defined by CORO_BEGIN_CONTEXT in the same function; each function's CoroContextTag is a distinct local class derived from Common::CoroBaseContext.",
+          "kind": "source",
+          "line": 141,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.h"
+        },
+        {
+          "claim": "The only writer of a coroutine context slot is CORO_BEGIN_CODE's 'coroParam = x = new CoroContextTag()', which allocates the same function's own local CoroContextTag type.",
+          "kind": "source",
+          "line": 149,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.h"
+        },
+        {
+          "claim": "PROCESS stores 'state' (CoroContext) together with a fixed 'coroAddr' entry point, and the scheduler re-dispatches via 'pProc->coroAddr(pProc->state, pProc->param)' (common/coroutines.cpp line 228), so a process's state slot is only ever read by the one function registered for that process.",
+          "kind": "source",
+          "line": 304,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.h"
+        },
+        {
+          "claim": "CORO_INVOKE_ARGS zeroes coroParam->_subctx immediately before each sub-coroutine invocation, so a sub-context reference slot only ever holds a context allocated by the currently invoked child function.",
+          "kind": "source",
+          "line": 219,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.h"
+        }
+      ]
+    },
+    {
+      "id": "scummvm-0239-route-0031",
+      "allocated_type": "CoroContextTag",
+      "source_path": "engines/tinsel/tinlib.cpp",
+      "source_line": 3763,
+      "path_evidence": "results/scummvm/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "The allocation 'new CoroContextTag()' at tinlib.cpp:3763 (TryPlaySample) belongs to a different coroutine function than the sink cast at tinlib.cpp:3279 (CORO_END_CONTEXT of Talk). Contexts only reach a coroutine's coroParam reference through a scheduler PROCESS::state slot fixed to that exact function (common/coroutines.h:304-305, common/coroutines.cpp:228) or through a parent's _subctx slot, which is zeroed right before each CORO_INVOKE (common/coroutines.h:219) and written only by the invoked child's own CORO_BEGIN_CODE (common/coroutines.h:149). On first entry the slot is null; on resume it holds Talk's own context (tinlib.cpp:3281, the compatible allocation). A cross-function context can never be bound to Talk's coroParam, blocking this route by demonstrated invariant.",
+      "evidence": [
+        {
+          "claim": "CORO_END_CONTEXT expands to a downcast of coroParam (a Common::CoroBaseContext*) to the local CoroContextTag class defined by CORO_BEGIN_CONTEXT in the same function; each function's CoroContextTag is a distinct local class derived from Common::CoroBaseContext.",
+          "kind": "source",
+          "line": 141,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.h"
+        },
+        {
+          "claim": "The only writer of a coroutine context slot is CORO_BEGIN_CODE's 'coroParam = x = new CoroContextTag()', which allocates the same function's own local CoroContextTag type.",
+          "kind": "source",
+          "line": 149,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.h"
+        },
+        {
+          "claim": "PROCESS stores 'state' (CoroContext) together with a fixed 'coroAddr' entry point, and the scheduler re-dispatches via 'pProc->coroAddr(pProc->state, pProc->param)' (common/coroutines.cpp line 228), so a process's state slot is only ever read by the one function registered for that process.",
+          "kind": "source",
+          "line": 304,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.h"
+        },
+        {
+          "claim": "CORO_INVOKE_ARGS zeroes coroParam->_subctx immediately before each sub-coroutine invocation, so a sub-context reference slot only ever holds a context allocated by the currently invoked child function.",
+          "kind": "source",
+          "line": 219,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.h"
+        }
+      ]
+    },
+    {
+      "id": "scummvm-0239-route-0032",
+      "allocated_type": "CoroContextTag",
+      "source_path": "engines/tinsel/tinlib.cpp",
+      "source_line": 3795,
+      "path_evidence": "results/scummvm/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "The allocation 'new CoroContextTag()' at tinlib.cpp:3795 (WaitFrame) belongs to a different coroutine function than the sink cast at tinlib.cpp:3279 (CORO_END_CONTEXT of Talk). Contexts only reach a coroutine's coroParam reference through a scheduler PROCESS::state slot fixed to that exact function (common/coroutines.h:304-305, common/coroutines.cpp:228) or through a parent's _subctx slot, which is zeroed right before each CORO_INVOKE (common/coroutines.h:219) and written only by the invoked child's own CORO_BEGIN_CODE (common/coroutines.h:149). On first entry the slot is null; on resume it holds Talk's own context (tinlib.cpp:3281, the compatible allocation). A cross-function context can never be bound to Talk's coroParam, blocking this route by demonstrated invariant.",
+      "evidence": [
+        {
+          "claim": "CORO_END_CONTEXT expands to a downcast of coroParam (a Common::CoroBaseContext*) to the local CoroContextTag class defined by CORO_BEGIN_CONTEXT in the same function; each function's CoroContextTag is a distinct local class derived from Common::CoroBaseContext.",
+          "kind": "source",
+          "line": 141,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.h"
+        },
+        {
+          "claim": "The only writer of a coroutine context slot is CORO_BEGIN_CODE's 'coroParam = x = new CoroContextTag()', which allocates the same function's own local CoroContextTag type.",
+          "kind": "source",
+          "line": 149,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.h"
+        },
+        {
+          "claim": "PROCESS stores 'state' (CoroContext) together with a fixed 'coroAddr' entry point, and the scheduler re-dispatches via 'pProc->coroAddr(pProc->state, pProc->param)' (common/coroutines.cpp line 228), so a process's state slot is only ever read by the one function registered for that process.",
+          "kind": "source",
+          "line": 304,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.h"
+        },
+        {
+          "claim": "CORO_INVOKE_ARGS zeroes coroParam->_subctx immediately before each sub-coroutine invocation, so a sub-context reference slot only ever holds a context allocated by the currently invoked child function.",
+          "kind": "source",
+          "line": 219,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.h"
+        }
+      ]
+    },
+    {
+      "id": "scummvm-0239-route-0033",
+      "allocated_type": "CoroContextTag",
+      "source_path": "engines/tinsel/tinlib.cpp",
+      "source_line": 3817,
+      "path_evidence": "results/scummvm/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "The allocation 'new CoroContextTag()' at tinlib.cpp:3817 (WaitKey) belongs to a different coroutine function than the sink cast at tinlib.cpp:3279 (CORO_END_CONTEXT of Talk). Contexts only reach a coroutine's coroParam reference through a scheduler PROCESS::state slot fixed to that exact function (common/coroutines.h:304-305, common/coroutines.cpp:228) or through a parent's _subctx slot, which is zeroed right before each CORO_INVOKE (common/coroutines.h:219) and written only by the invoked child's own CORO_BEGIN_CODE (common/coroutines.h:149). On first entry the slot is null; on resume it holds Talk's own context (tinlib.cpp:3281, the compatible allocation). A cross-function context can never be bound to Talk's coroParam, blocking this route by demonstrated invariant.",
+      "evidence": [
+        {
+          "claim": "CORO_END_CONTEXT expands to a downcast of coroParam (a Common::CoroBaseContext*) to the local CoroContextTag class defined by CORO_BEGIN_CONTEXT in the same function; each function's CoroContextTag is a distinct local class derived from Common::CoroBaseContext.",
+          "kind": "source",
+          "line": 141,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.h"
+        },
+        {
+          "claim": "The only writer of a coroutine context slot is CORO_BEGIN_CODE's 'coroParam = x = new CoroContextTag()', which allocates the same function's own local CoroContextTag type.",
+          "kind": "source",
+          "line": 149,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.h"
+        },
+        {
+          "claim": "PROCESS stores 'state' (CoroContext) together with a fixed 'coroAddr' entry point, and the scheduler re-dispatches via 'pProc->coroAddr(pProc->state, pProc->param)' (common/coroutines.cpp line 228), so a process's state slot is only ever read by the one function registered for that process.",
+          "kind": "source",
+          "line": 304,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.h"
+        },
+        {
+          "claim": "CORO_INVOKE_ARGS zeroes coroParam->_subctx immediately before each sub-coroutine invocation, so a sub-context reference slot only ever holds a context allocated by the currently invoked child function.",
+          "kind": "source",
+          "line": 219,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.h"
+        }
+      ]
+    },
+    {
+      "id": "scummvm-0239-route-0034",
+      "allocated_type": "CoroContextTag",
+      "source_path": "engines/tinsel/tinlib.cpp",
+      "source_line": 3866,
+      "path_evidence": "results/scummvm/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "The allocation 'new CoroContextTag()' at tinlib.cpp:3866 (WaitScroll) belongs to a different coroutine function than the sink cast at tinlib.cpp:3279 (CORO_END_CONTEXT of Talk). Contexts only reach a coroutine's coroParam reference through a scheduler PROCESS::state slot fixed to that exact function (common/coroutines.h:304-305, common/coroutines.cpp:228) or through a parent's _subctx slot, which is zeroed right before each CORO_INVOKE (common/coroutines.h:219) and written only by the invoked child's own CORO_BEGIN_CODE (common/coroutines.h:149). On first entry the slot is null; on resume it holds Talk's own context (tinlib.cpp:3281, the compatible allocation). A cross-function context can never be bound to Talk's coroParam, blocking this route by demonstrated invariant.",
+      "evidence": [
+        {
+          "claim": "CORO_END_CONTEXT expands to a downcast of coroParam (a Common::CoroBaseContext*) to the local CoroContextTag class defined by CORO_BEGIN_CONTEXT in the same function; each function's CoroContextTag is a distinct local class derived from Common::CoroBaseContext.",
+          "kind": "source",
+          "line": 141,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.h"
+        },
+        {
+          "claim": "The only writer of a coroutine context slot is CORO_BEGIN_CODE's 'coroParam = x = new CoroContextTag()', which allocates the same function's own local CoroContextTag type.",
+          "kind": "source",
+          "line": 149,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.h"
+        },
+        {
+          "claim": "PROCESS stores 'state' (CoroContext) together with a fixed 'coroAddr' entry point, and the scheduler re-dispatches via 'pProc->coroAddr(pProc->state, pProc->param)' (common/coroutines.cpp line 228), so a process's state slot is only ever read by the one function registered for that process.",
+          "kind": "source",
+          "line": 304,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.h"
+        },
+        {
+          "claim": "CORO_INVOKE_ARGS zeroes coroParam->_subctx immediately before each sub-coroutine invocation, so a sub-context reference slot only ever holds a context allocated by the currently invoked child function.",
+          "kind": "source",
+          "line": 219,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.h"
+        }
+      ]
+    },
+    {
+      "id": "scummvm-0239-route-0035",
+      "allocated_type": "CoroContextTag",
+      "source_path": "engines/tinsel/tinlib.cpp",
+      "source_line": 3887,
+      "path_evidence": "results/scummvm/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "The allocation 'new CoroContextTag()' at tinlib.cpp:3887 (WaitTime) belongs to a different coroutine function than the sink cast at tinlib.cpp:3279 (CORO_END_CONTEXT of Talk). Contexts only reach a coroutine's coroParam reference through a scheduler PROCESS::state slot fixed to that exact function (common/coroutines.h:304-305, common/coroutines.cpp:228) or through a parent's _subctx slot, which is zeroed right before each CORO_INVOKE (common/coroutines.h:219) and written only by the invoked child's own CORO_BEGIN_CODE (common/coroutines.h:149). On first entry the slot is null; on resume it holds Talk's own context (tinlib.cpp:3281, the compatible allocation). A cross-function context can never be bound to Talk's coroParam, blocking this route by demonstrated invariant.",
+      "evidence": [
+        {
+          "claim": "CORO_END_CONTEXT expands to a downcast of coroParam (a Common::CoroBaseContext*) to the local CoroContextTag class defined by CORO_BEGIN_CONTEXT in the same function; each function's CoroContextTag is a distinct local class derived from Common::CoroBaseContext.",
+          "kind": "source",
+          "line": 141,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.h"
+        },
+        {
+          "claim": "The only writer of a coroutine context slot is CORO_BEGIN_CODE's 'coroParam = x = new CoroContextTag()', which allocates the same function's own local CoroContextTag type.",
+          "kind": "source",
+          "line": 149,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.h"
+        },
+        {
+          "claim": "PROCESS stores 'state' (CoroContext) together with a fixed 'coroAddr' entry point, and the scheduler re-dispatches via 'pProc->coroAddr(pProc->state, pProc->param)' (common/coroutines.cpp line 228), so a process's state slot is only ever read by the one function registered for that process.",
+          "kind": "source",
+          "line": 304,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.h"
+        },
+        {
+          "claim": "CORO_INVOKE_ARGS zeroes coroParam->_subctx immediately before each sub-coroutine invocation, so a sub-context reference slot only ever holds a context allocated by the currently invoked child function.",
+          "kind": "source",
+          "line": 219,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.h"
+        }
+      ]
+    },
+    {
+      "id": "scummvm-0239-route-0036",
+      "allocated_type": "CoroContextTag",
+      "source_path": "engines/tinsel/tinlib.cpp",
+      "source_line": 3922,
+      "path_evidence": "results/scummvm/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "The allocation 'new CoroContextTag()' at tinlib.cpp:3922 (WalkForward) belongs to a different coroutine function than the sink cast at tinlib.cpp:3279 (CORO_END_CONTEXT of Talk). Contexts only reach a coroutine's coroParam reference through a scheduler PROCESS::state slot fixed to that exact function (common/coroutines.h:304-305, common/coroutines.cpp:228) or through a parent's _subctx slot, which is zeroed right before each CORO_INVOKE (common/coroutines.h:219) and written only by the invoked child's own CORO_BEGIN_CODE (common/coroutines.h:149). On first entry the slot is null; on resume it holds Talk's own context (tinlib.cpp:3281, the compatible allocation). A cross-function context can never be bound to Talk's coroParam, blocking this route by demonstrated invariant.",
+      "evidence": [
+        {
+          "claim": "CORO_END_CONTEXT expands to a downcast of coroParam (a Common::CoroBaseContext*) to the local CoroContextTag class defined by CORO_BEGIN_CONTEXT in the same function; each function's CoroContextTag is a distinct local class derived from Common::CoroBaseContext.",
+          "kind": "source",
+          "line": 141,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.h"
+        },
+        {
+          "claim": "The only writer of a coroutine context slot is CORO_BEGIN_CODE's 'coroParam = x = new CoroContextTag()', which allocates the same function's own local CoroContextTag type.",
+          "kind": "source",
+          "line": 149,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.h"
+        },
+        {
+          "claim": "PROCESS stores 'state' (CoroContext) together with a fixed 'coroAddr' entry point, and the scheduler re-dispatches via 'pProc->coroAddr(pProc->state, pProc->param)' (common/coroutines.cpp line 228), so a process's state slot is only ever read by the one function registered for that process.",
+          "kind": "source",
+          "line": 304,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.h"
+        },
+        {
+          "claim": "CORO_INVOKE_ARGS zeroes coroParam->_subctx immediately before each sub-coroutine invocation, so a sub-context reference slot only ever holds a context allocated by the currently invoked child function.",
+          "kind": "source",
+          "line": 219,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.h"
+        }
+      ]
+    },
+    {
+      "id": "scummvm-0239-route-0037",
+      "allocated_type": "CoroContextTag",
+      "source_path": "engines/tinsel/tinlib.cpp",
+      "source_line": 4009,
+      "path_evidence": "results/scummvm/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "The allocation 'new CoroContextTag()' at tinlib.cpp:4009 (Walk2) belongs to a different coroutine function than the sink cast at tinlib.cpp:3279 (CORO_END_CONTEXT of Talk). Contexts only reach a coroutine's coroParam reference through a scheduler PROCESS::state slot fixed to that exact function (common/coroutines.h:304-305, common/coroutines.cpp:228) or through a parent's _subctx slot, which is zeroed right before each CORO_INVOKE (common/coroutines.h:219) and written only by the invoked child's own CORO_BEGIN_CODE (common/coroutines.h:149). On first entry the slot is null; on resume it holds Talk's own context (tinlib.cpp:3281, the compatible allocation). A cross-function context can never be bound to Talk's coroParam, blocking this route by demonstrated invariant.",
+      "evidence": [
+        {
+          "claim": "CORO_END_CONTEXT expands to a downcast of coroParam (a Common::CoroBaseContext*) to the local CoroContextTag class defined by CORO_BEGIN_CONTEXT in the same function; each function's CoroContextTag is a distinct local class derived from Common::CoroBaseContext.",
+          "kind": "source",
+          "line": 141,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.h"
+        },
+        {
+          "claim": "The only writer of a coroutine context slot is CORO_BEGIN_CODE's 'coroParam = x = new CoroContextTag()', which allocates the same function's own local CoroContextTag type.",
+          "kind": "source",
+          "line": 149,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.h"
+        },
+        {
+          "claim": "PROCESS stores 'state' (CoroContext) together with a fixed 'coroAddr' entry point, and the scheduler re-dispatches via 'pProc->coroAddr(pProc->state, pProc->param)' (common/coroutines.cpp line 228), so a process's state slot is only ever read by the one function registered for that process.",
+          "kind": "source",
+          "line": 304,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.h"
+        },
+        {
+          "claim": "CORO_INVOKE_ARGS zeroes coroParam->_subctx immediately before each sub-coroutine invocation, so a sub-context reference slot only ever holds a context allocated by the currently invoked child function.",
+          "kind": "source",
+          "line": 219,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.h"
+        }
+      ]
+    },
+    {
+      "id": "scummvm-0239-route-0038",
+      "allocated_type": "CoroContextTag",
+      "source_path": "engines/tinsel/tinlib.cpp",
+      "source_line": 4112,
+      "path_evidence": "results/scummvm/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "The allocation 'new CoroContextTag()' at tinlib.cpp:4112 (WalkPoly) belongs to a different coroutine function than the sink cast at tinlib.cpp:3279 (CORO_END_CONTEXT of Talk). Contexts only reach a coroutine's coroParam reference through a scheduler PROCESS::state slot fixed to that exact function (common/coroutines.h:304-305, common/coroutines.cpp:228) or through a parent's _subctx slot, which is zeroed right before each CORO_INVOKE (common/coroutines.h:219) and written only by the invoked child's own CORO_BEGIN_CODE (common/coroutines.h:149). On first entry the slot is null; on resume it holds Talk's own context (tinlib.cpp:3281, the compatible allocation). A cross-function context can never be bound to Talk's coroParam, blocking this route by demonstrated invariant.",
+      "evidence": [
+        {
+          "claim": "CORO_END_CONTEXT expands to a downcast of coroParam (a Common::CoroBaseContext*) to the local CoroContextTag class defined by CORO_BEGIN_CONTEXT in the same function; each function's CoroContextTag is a distinct local class derived from Common::CoroBaseContext.",
+          "kind": "source",
+          "line": 141,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.h"
+        },
+        {
+          "claim": "The only writer of a coroutine context slot is CORO_BEGIN_CODE's 'coroParam = x = new CoroContextTag()', which allocates the same function's own local CoroContextTag type.",
+          "kind": "source",
+          "line": 149,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.h"
+        },
+        {
+          "claim": "PROCESS stores 'state' (CoroContext) together with a fixed 'coroAddr' entry point, and the scheduler re-dispatches via 'pProc->coroAddr(pProc->state, pProc->param)' (common/coroutines.cpp line 228), so a process's state slot is only ever read by the one function registered for that process.",
+          "kind": "source",
+          "line": 304,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.h"
+        },
+        {
+          "claim": "CORO_INVOKE_ARGS zeroes coroParam->_subctx immediately before each sub-coroutine invocation, so a sub-context reference slot only ever holds a context allocated by the currently invoked child function.",
+          "kind": "source",
+          "line": 219,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.h"
+        }
+      ]
+    },
+    {
+      "id": "scummvm-0239-route-0039",
+      "allocated_type": "CoroContextTag",
+      "source_path": "engines/tinsel/tinlib.cpp",
+      "source_line": 4170,
+      "path_evidence": "results/scummvm/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "The allocation 'new CoroContextTag()' at tinlib.cpp:4170 (walk2 Polygons variant) belongs to a different coroutine function than the sink cast at tinlib.cpp:3279 (CORO_END_CONTEXT of Talk). Contexts only reach a coroutine's coroParam reference through a scheduler PROCESS::state slot fixed to that exact function (common/coroutines.h:304-305, common/coroutines.cpp:228) or through a parent's _subctx slot, which is zeroed right before each CORO_INVOKE (common/coroutines.h:219) and written only by the invoked child's own CORO_BEGIN_CODE (common/coroutines.h:149). On first entry the slot is null; on resume it holds Talk's own context (tinlib.cpp:3281, the compatible allocation). A cross-function context can never be bound to Talk's coroParam, blocking this route by demonstrated invariant.",
+      "evidence": [
+        {
+          "claim": "CORO_END_CONTEXT expands to a downcast of coroParam (a Common::CoroBaseContext*) to the local CoroContextTag class defined by CORO_BEGIN_CONTEXT in the same function; each function's CoroContextTag is a distinct local class derived from Common::CoroBaseContext.",
+          "kind": "source",
+          "line": 141,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.h"
+        },
+        {
+          "claim": "The only writer of a coroutine context slot is CORO_BEGIN_CODE's 'coroParam = x = new CoroContextTag()', which allocates the same function's own local CoroContextTag type.",
+          "kind": "source",
+          "line": 149,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.h"
+        },
+        {
+          "claim": "PROCESS stores 'state' (CoroContext) together with a fixed 'coroAddr' entry point, and the scheduler re-dispatches via 'pProc->coroAddr(pProc->state, pProc->param)' (common/coroutines.cpp line 228), so a process's state slot is only ever read by the one function registered for that process.",
+          "kind": "source",
+          "line": 304,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.h"
+        },
+        {
+          "claim": "CORO_INVOKE_ARGS zeroes coroParam->_subctx immediately before each sub-coroutine invocation, so a sub-context reference slot only ever holds a context allocated by the currently invoked child function.",
+          "kind": "source",
+          "line": 219,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.h"
+        }
+      ]
+    }
+  ],
+  "finished": true,
+  "candidate_label": "blocked",
+  "summary": "All 39 incompatible routes are blocked by the same demonstrated invariant of the ScummVM tinsel/common coroutine idiom. The sink at tinlib.cpp:3279 is the `(CoroContextTag *)coroParam` downcast inside CORO_END_CONTEXT (common/coroutines.h:141); each coroutine function defines its own local CoroContextTag class deriving from Common::CoroBaseContext. A context pointer can only reach a coroutine's coroParam reference via (a) a scheduler PROCESS::state slot bound to a fixed coroAddr (common/coroutines.h:304-305, common/coroutines.cpp:228) or (b) a parent's _subctx slot, which is zeroed immediately before each CORO_INVOKE (common/coroutines.h:219) and written only by the invoked child's own CORO_BEGIN_CODE `new CoroContextTag()` (common/coroutines.h:149). Hence on first entry the cast operates on nullptr, and on any resume it holds the sink function's own context — exactly the one compatible allocation at tinlib.cpp:3281. Allocations in the 39 other functions (their own CoroContextTag types) can never flow into the sink cast, so no type confusion is reachable. No runtime confirmation was attempted because the blocking invariant is structural in the macro design."
+}

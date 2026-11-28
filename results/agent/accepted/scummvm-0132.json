@@ -1,0 +1,710 @@
+{
+  "version": 1,
+  "candidate_id": "scummvm-0132",
+  "sink": {
+    "path": "engines/nancy/action/puzzle/meterpuzzle.cpp",
+    "line": 98,
+    "target_type": "TableData"
+  },
+  "routes": [
+    {
+      "id": "scummvm-0132-route-0001",
+      "allocated_type": "BuildPuzzleData",
+      "source_path": "engines/nancy/puzzledata.cpp",
+      "source_line": 767,
+      "path_evidence": "results/scummvm/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "The cast site calls getPuzzleData(TableData::getTag()). _puzzleData is keyed by tag and its only insert path stores makePuzzleData(tag) under that same tag; makePuzzleData('TABL') returns new TableData(). A BuildPuzzleData instance is created only when tag == BuildPuzzleData::getTag() ('BLDP' != 'TABL'), so it can never be stored under the TableData key nor returned at the cast.",
+      "evidence": [
+        {
+          "claim": "BuildPuzzleData is allocated in makePuzzleData only when tag equals BuildPuzzleData::getTag(), a distinct tag from TableData::getTag()",
+          "kind": "source",
+          "line": 765,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/puzzledata.cpp"
+        },
+        {
+          "claim": "makePuzzleData returns new TableData() only for the TableData::getTag() case, so the object stored under key TableData::getTag() is always a TableData",
+          "kind": "source",
+          "line": 803,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/puzzledata.cpp"
+        },
+        {
+          "claim": "Scene::getPuzzleData inserts into _puzzleData only via setVal(tag, makePuzzleData(tag)) with the same tag as key, so the entry keyed TableData::getTag() is always the TableData instance",
+          "kind": "source",
+          "line": 1832,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/state/scene.cpp"
+        }
+      ]
+    },
+    {
+      "id": "scummvm-0132-route-0002",
+      "allocated_type": "MirrorLightData",
+      "source_path": "engines/nancy/puzzledata.cpp",
+      "source_line": 769,
+      "path_evidence": "results/scummvm/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Cast site queries key TableData::getTag(); _puzzleData's only insert path stores makePuzzleData(tag) keyed by that tag, which yields TableData for 'TABL'. A MirrorLightData instance is created only for its own distinct tag, so it can never be stored under or returned for the TableData key.",
+      "evidence": [
+        {
+          "claim": "MirrorLightData is allocated in makePuzzleData only when tag equals MirrorLightData::getTag(), distinct from TableData::getTag()",
+          "kind": "source",
+          "line": 768,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/puzzledata.cpp"
+        },
+        {
+          "claim": "makePuzzleData returns new TableData() only for the TableData::getTag() case",
+          "kind": "source",
+          "line": 803,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/puzzledata.cpp"
+        },
+        {
+          "claim": "Scene::getPuzzleData inserts into _puzzleData only via setVal(tag, makePuzzleData(tag)) with the same tag as key",
+          "kind": "source",
+          "line": 1832,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/state/scene.cpp"
+        }
+      ]
+    },
+    {
+      "id": "scummvm-0132-route-0003",
+      "allocated_type": "DrivingData",
+      "source_path": "engines/nancy/puzzledata.cpp",
+      "source_line": 771,
+      "path_evidence": "results/scummvm/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Cast site queries key TableData::getTag(); _puzzleData's only insert path stores makePuzzleData(tag) keyed by that tag, which yields TableData for 'TABL'. A DrivingData instance is created only for its own distinct tag ('DRVG' != 'TABL'), so it can never be returned at the cast.",
+      "evidence": [
+        {
+          "claim": "DrivingData is allocated in makePuzzleData only when tag equals DrivingData::getTag(), distinct from TableData::getTag()",
+          "kind": "source",
+          "line": 770,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/puzzledata.cpp"
+        },
+        {
+          "claim": "makePuzzleData returns new TableData() only for the TableData::getTag() case",
+          "kind": "source",
+          "line": 803,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/puzzledata.cpp"
+        },
+        {
+          "claim": "Scene::getPuzzleData inserts into _puzzleData only via setVal(tag, makePuzzleData(tag)) with the same tag as key",
+          "kind": "source",
+          "line": 1832,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/state/scene.cpp"
+        }
+      ]
+    },
+    {
+      "id": "scummvm-0132-route-0004",
+      "allocated_type": "WordFindPuzzleData",
+      "source_path": "engines/nancy/puzzledata.cpp",
+      "source_line": 773,
+      "path_evidence": "results/scummvm/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Cast site queries key TableData::getTag(); the map is keyed by tag and the only insert stores makePuzzleData(tag), which yields TableData for 'TABL'. WordFindPuzzleData ('WFND') is created only for its own tag, so it can never be returned at the cast.",
+      "evidence": [
+        {
+          "claim": "WordFindPuzzleData is allocated in makePuzzleData only when tag equals WordFindPuzzleData::getTag(), distinct from TableData::getTag()",
+          "kind": "source",
+          "line": 772,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/puzzledata.cpp"
+        },
+        {
+          "claim": "makePuzzleData returns new TableData() only for the TableData::getTag() case",
+          "kind": "source",
+          "line": 803,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/puzzledata.cpp"
+        },
+        {
+          "claim": "Scene::getPuzzleData inserts into _puzzleData only via setVal(tag, makePuzzleData(tag)) with the same tag as key",
+          "kind": "source",
+          "line": 1832,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/state/scene.cpp"
+        }
+      ]
+    },
+    {
+      "id": "scummvm-0132-route-0005",
+      "allocated_type": "HangmanData",
+      "source_path": "engines/nancy/puzzledata.cpp",
+      "source_line": 775,
+      "path_evidence": "results/scummvm/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Cast site queries key TableData::getTag(); the map is keyed by tag and the only insert stores makePuzzleData(tag), which yields TableData for 'TABL'. HangmanData ('HANG') is created only for its own tag, so it can never be returned at the cast.",
+      "evidence": [
+        {
+          "claim": "HangmanData is allocated in makePuzzleData only when tag equals HangmanData::getTag(), distinct from TableData::getTag()",
+          "kind": "source",
+          "line": 774,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/puzzledata.cpp"
+        },
+        {
+          "claim": "makePuzzleData returns new TableData() only for the TableData::getTag() case",
+          "kind": "source",
+          "line": 803,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/puzzledata.cpp"
+        },
+        {
+          "claim": "Scene::getPuzzleData inserts into _puzzleData only via setVal(tag, makePuzzleData(tag)) with the same tag as key",
+          "kind": "source",
+          "line": 1832,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/state/scene.cpp"
+        }
+      ]
+    },
+    {
+      "id": "scummvm-0132-route-0006",
+      "allocated_type": "DecoderData",
+      "source_path": "engines/nancy/puzzledata.cpp",
+      "source_line": 777,
+      "path_evidence": "results/scummvm/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Cast site queries key TableData::getTag(); the map is keyed by tag and the only insert stores makePuzzleData(tag), which yields TableData for 'TABL'. DecoderData ('DCDR') is created only for its own tag, so it can never be returned at the cast.",
+      "evidence": [
+        {
+          "claim": "DecoderData is allocated in makePuzzleData only when tag equals DecoderData::getTag(), distinct from TableData::getTag()",
+          "kind": "source",
+          "line": 776,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/puzzledata.cpp"
+        },
+        {
+          "claim": "makePuzzleData returns new TableData() only for the TableData::getTag() case",
+          "kind": "source",
+          "line": 803,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/puzzledata.cpp"
+        },
+        {
+          "claim": "Scene::getPuzzleData inserts into _puzzleData only via setVal(tag, makePuzzleData(tag)) with the same tag as key",
+          "kind": "source",
+          "line": 1832,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/state/scene.cpp"
+        }
+      ]
+    },
+    {
+      "id": "scummvm-0132-route-0007",
+      "allocated_type": "SliderPuzzleData",
+      "source_path": "engines/nancy/puzzledata.cpp",
+      "source_line": 779,
+      "path_evidence": "results/scummvm/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Cast site queries key TableData::getTag(); the map is keyed by tag and the only insert stores makePuzzleData(tag), which yields TableData for 'TABL'. SliderPuzzleData ('SLID') is created only for its own tag, so it can never be returned at the cast.",
+      "evidence": [
+        {
+          "claim": "SliderPuzzleData is allocated in makePuzzleData only when tag equals SliderPuzzleData::getTag(), distinct from TableData::getTag()",
+          "kind": "source",
+          "line": 778,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/puzzledata.cpp"
+        },
+        {
+          "claim": "makePuzzleData returns new TableData() only for the TableData::getTag() case",
+          "kind": "source",
+          "line": 803,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/puzzledata.cpp"
+        },
+        {
+          "claim": "Scene::getPuzzleData inserts into _puzzleData only via setVal(tag, makePuzzleData(tag)) with the same tag as key",
+          "kind": "source",
+          "line": 1832,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/state/scene.cpp"
+        }
+      ]
+    },
+    {
+      "id": "scummvm-0132-route-0008",
+      "allocated_type": "RippedLetterPuzzleData",
+      "source_path": "engines/nancy/puzzledata.cpp",
+      "source_line": 781,
+      "path_evidence": "results/scummvm/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Cast site queries key TableData::getTag(); the map is keyed by tag and the only insert stores makePuzzleData(tag), which yields TableData for 'TABL'. RippedLetterPuzzleData ('RIPL') is created only for its own tag, so it can never be returned at the cast.",
+      "evidence": [
+        {
+          "claim": "RippedLetterPuzzleData is allocated in makePuzzleData only when tag equals RippedLetterPuzzleData::getTag(), distinct from TableData::getTag()",
+          "kind": "source",
+          "line": 780,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/puzzledata.cpp"
+        },
+        {
+          "claim": "makePuzzleData returns new TableData() only for the TableData::getTag() case",
+          "kind": "source",
+          "line": 803,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/puzzledata.cpp"
+        },
+        {
+          "claim": "Scene::getPuzzleData inserts into _puzzleData only via setVal(tag, makePuzzleData(tag)) with the same tag as key",
+          "kind": "source",
+          "line": 1832,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/state/scene.cpp"
+        }
+      ]
+    },
+    {
+      "id": "scummvm-0132-route-0009",
+      "allocated_type": "TowerPuzzleData",
+      "source_path": "engines/nancy/puzzledata.cpp",
+      "source_line": 783,
+      "path_evidence": "results/scummvm/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Cast site queries key TableData::getTag(); the map is keyed by tag and the only insert stores makePuzzleData(tag), which yields TableData for 'TABL'. TowerPuzzleData ('TOWR') is created only for its own tag, so it can never be returned at the cast.",
+      "evidence": [
+        {
+          "claim": "TowerPuzzleData is allocated in makePuzzleData only when tag equals TowerPuzzleData::getTag(), distinct from TableData::getTag()",
+          "kind": "source",
+          "line": 782,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/puzzledata.cpp"
+        },
+        {
+          "claim": "makePuzzleData returns new TableData() only for the TableData::getTag() case",
+          "kind": "source",
+          "line": 803,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/puzzledata.cpp"
+        },
+        {
+          "claim": "Scene::getPuzzleData inserts into _puzzleData only via setVal(tag, makePuzzleData(tag)) with the same tag as key",
+          "kind": "source",
+          "line": 1832,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/state/scene.cpp"
+        }
+      ]
+    },
+    {
+      "id": "scummvm-0132-route-0010",
+      "allocated_type": "RiddlePuzzleData",
+      "source_path": "engines/nancy/puzzledata.cpp",
+      "source_line": 785,
+      "path_evidence": "results/scummvm/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Cast site queries key TableData::getTag(); the map is keyed by tag and the only insert stores makePuzzleData(tag), which yields TableData for 'TABL'. RiddlePuzzleData ('RIDL') is created only for its own tag, so it can never be returned at the cast.",
+      "evidence": [
+        {
+          "claim": "RiddlePuzzleData is allocated in makePuzzleData only when tag equals RiddlePuzzleData::getTag(), distinct from TableData::getTag()",
+          "kind": "source",
+          "line": 784,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/puzzledata.cpp"
+        },
+        {
+          "claim": "makePuzzleData returns new TableData() only for the TableData::getTag() case",
+          "kind": "source",
+          "line": 803,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/puzzledata.cpp"
+        },
+        {
+          "claim": "Scene::getPuzzleData inserts into _puzzleData only via setVal(tag, makePuzzleData(tag)) with the same tag as key",
+          "kind": "source",
+          "line": 1832,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/state/scene.cpp"
+        }
+      ]
+    },
+    {
+      "id": "scummvm-0132-route-0011",
+      "allocated_type": "SoundEqualizerPuzzleData",
+      "source_path": "engines/nancy/puzzledata.cpp",
+      "source_line": 787,
+      "path_evidence": "results/scummvm/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Cast site queries key TableData::getTag(); the map is keyed by tag and the only insert stores makePuzzleData(tag), which yields TableData for 'TABL'. SoundEqualizerPuzzleData ('SEQL') is created only for its own tag, so it can never be returned at the cast.",
+      "evidence": [
+        {
+          "claim": "SoundEqualizerPuzzleData is allocated in makePuzzleData only when tag equals SoundEqualizerPuzzleData::getTag(), distinct from TableData::getTag()",
+          "kind": "source",
+          "line": 786,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/puzzledata.cpp"
+        },
+        {
+          "claim": "makePuzzleData returns new TableData() only for the TableData::getTag() case",
+          "kind": "source",
+          "line": 803,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/puzzledata.cpp"
+        },
+        {
+          "claim": "Scene::getPuzzleData inserts into _puzzleData only via setVal(tag, makePuzzleData(tag)) with the same tag as key",
+          "kind": "source",
+          "line": 1832,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/state/scene.cpp"
+        }
+      ]
+    },
+    {
+      "id": "scummvm-0132-route-0012",
+      "allocated_type": "AssemblyPuzzleData",
+      "source_path": "engines/nancy/puzzledata.cpp",
+      "source_line": 789,
+      "path_evidence": "results/scummvm/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Cast site queries key TableData::getTag(); the map is keyed by tag and the only insert stores makePuzzleData(tag), which yields TableData for 'TABL'. AssemblyPuzzleData ('ASMB') is created only for its own tag, so it can never be returned at the cast.",
+      "evidence": [
+        {
+          "claim": "AssemblyPuzzleData is allocated in makePuzzleData only when tag equals AssemblyPuzzleData::getTag(), distinct from TableData::getTag()",
+          "kind": "source",
+          "line": 788,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/puzzledata.cpp"
+        },
+        {
+          "claim": "makePuzzleData returns new TableData() only for the TableData::getTag() case",
+          "kind": "source",
+          "line": 803,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/puzzledata.cpp"
+        },
+        {
+          "claim": "Scene::getPuzzleData inserts into _puzzleData only via setVal(tag, makePuzzleData(tag)) with the same tag as key",
+          "kind": "source",
+          "line": 1832,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/state/scene.cpp"
+        }
+      ]
+    },
+    {
+      "id": "scummvm-0132-route-0013",
+      "allocated_type": "QuizPuzzleData",
+      "source_path": "engines/nancy/puzzledata.cpp",
+      "source_line": 791,
+      "path_evidence": "results/scummvm/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Cast site queries key TableData::getTag(); the map is keyed by tag and the only insert stores makePuzzleData(tag), which yields TableData for 'TABL'. QuizPuzzleData ('QUIZ') is created only for its own tag, so it can never be returned at the cast.",
+      "evidence": [
+        {
+          "claim": "QuizPuzzleData is allocated in makePuzzleData only when tag equals QuizPuzzleData::getTag(), distinct from TableData::getTag()",
+          "kind": "source",
+          "line": 790,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/puzzledata.cpp"
+        },
+        {
+          "claim": "makePuzzleData returns new TableData() only for the TableData::getTag() case",
+          "kind": "source",
+          "line": 803,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/puzzledata.cpp"
+        },
+        {
+          "claim": "Scene::getPuzzleData inserts into _puzzleData only via setVal(tag, makePuzzleData(tag)) with the same tag as key",
+          "kind": "source",
+          "line": 1832,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/state/scene.cpp"
+        }
+      ]
+    },
+    {
+      "id": "scummvm-0132-route-0014",
+      "allocated_type": "BeadPuzzleData",
+      "source_path": "engines/nancy/puzzledata.cpp",
+      "source_line": 793,
+      "path_evidence": "results/scummvm/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Cast site queries key TableData::getTag(); the map is keyed by tag and the only insert stores makePuzzleData(tag), which yields TableData for 'TABL'. BeadPuzzleData ('BEAD') is created only for its own tag, so it can never be returned at the cast.",
+      "evidence": [
+        {
+          "claim": "BeadPuzzleData is allocated in makePuzzleData only when tag equals BeadPuzzleData::getTag(), distinct from TableData::getTag()",
+          "kind": "source",
+          "line": 792,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/puzzledata.cpp"
+        },
+        {
+          "claim": "makePuzzleData returns new TableData() only for the TableData::getTag() case",
+          "kind": "source",
+          "line": 803,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/puzzledata.cpp"
+        },
+        {
+          "claim": "Scene::getPuzzleData inserts into _puzzleData only via setVal(tag, makePuzzleData(tag)) with the same tag as key",
+          "kind": "source",
+          "line": 1832,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/state/scene.cpp"
+        }
+      ]
+    },
+    {
+      "id": "scummvm-0132-route-0015",
+      "allocated_type": "SortPuzzleData",
+      "source_path": "engines/nancy/puzzledata.cpp",
+      "source_line": 795,
+      "path_evidence": "results/scummvm/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Cast site queries key TableData::getTag(); the map is keyed by tag and the only insert stores makePuzzleData(tag), which yields TableData for 'TABL'. SortPuzzleData ('SORT') is created only for its own tag, so it can never be returned at the cast.",
+      "evidence": [
+        {
+          "claim": "SortPuzzleData is allocated in makePuzzleData only when tag equals SortPuzzleData::getTag(), distinct from TableData::getTag()",
+          "kind": "source",
+          "line": 794,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/puzzledata.cpp"
+        },
+        {
+          "claim": "makePuzzleData returns new TableData() only for the TableData::getTag() case",
+          "kind": "source",
+          "line": 803,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/puzzledata.cpp"
+        },
+        {
+          "claim": "Scene::getPuzzleData inserts into _puzzleData only via setVal(tag, makePuzzleData(tag)) with the same tag as key",
+          "kind": "source",
+          "line": 1832,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/state/scene.cpp"
+        }
+      ]
+    },
+    {
+      "id": "scummvm-0132-route-0016",
+      "allocated_type": "MagnetMazePuzzleData",
+      "source_path": "engines/nancy/puzzledata.cpp",
+      "source_line": 797,
+      "path_evidence": "results/scummvm/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Cast site queries key TableData::getTag(); the map is keyed by tag and the only insert stores makePuzzleData(tag), which yields TableData for 'TABL'. MagnetMazePuzzleData ('MMAZ') is created only for its own tag, so it can never be returned at the cast.",
+      "evidence": [
+        {
+          "claim": "MagnetMazePuzzleData is allocated in makePuzzleData only when tag equals MagnetMazePuzzleData::getTag(), distinct from TableData::getTag()",
+          "kind": "source",
+          "line": 796,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/puzzledata.cpp"
+        },
+        {
+          "claim": "makePuzzleData returns new TableData() only for the TableData::getTag() case",
+          "kind": "source",
+          "line": 803,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/puzzledata.cpp"
+        },
+        {
+          "claim": "Scene::getPuzzleData inserts into _puzzleData only via setVal(tag, makePuzzleData(tag)) with the same tag as key",
+          "kind": "source",
+          "line": 1832,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/state/scene.cpp"
+        }
+      ]
+    },
+    {
+      "id": "scummvm-0132-route-0017",
+      "allocated_type": "GridMapPuzzleData",
+      "source_path": "engines/nancy/puzzledata.cpp",
+      "source_line": 799,
+      "path_evidence": "results/scummvm/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Cast site queries key TableData::getTag(); the map is keyed by tag and the only insert stores makePuzzleData(tag), which yields TableData for 'TABL'. GridMapPuzzleData ('GMAP') is created only for its own tag, so it can never be returned at the cast.",
+      "evidence": [
+        {
+          "claim": "GridMapPuzzleData is allocated in makePuzzleData only when tag equals GridMapPuzzleData::getTag(), distinct from TableData::getTag()",
+          "kind": "source",
+          "line": 798,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/puzzledata.cpp"
+        },
+        {
+          "claim": "makePuzzleData returns new TableData() only for the TableData::getTag() case",
+          "kind": "source",
+          "line": 803,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/puzzledata.cpp"
+        },
+        {
+          "claim": "Scene::getPuzzleData inserts into _puzzleData only via setVal(tag, makePuzzleData(tag)) with the same tag as key",
+          "kind": "source",
+          "line": 1832,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/state/scene.cpp"
+        }
+      ]
+    },
+    {
+      "id": "scummvm-0132-route-0018",
+      "allocated_type": "JournalData",
+      "source_path": "engines/nancy/puzzledata.cpp",
+      "source_line": 801,
+      "path_evidence": "results/scummvm/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Cast site queries key TableData::getTag(); the map is keyed by tag and the only insert stores makePuzzleData(tag), which yields TableData for 'TABL'. JournalData ('JOUR') is created only for its own tag, so it can never be returned at the cast.",
+      "evidence": [
+        {
+          "claim": "JournalData is allocated in makePuzzleData only when tag equals JournalData::getTag(), distinct from TableData::getTag()",
+          "kind": "source",
+          "line": 800,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/puzzledata.cpp"
+        },
+        {
+          "claim": "makePuzzleData returns new TableData() only for the TableData::getTag() case",
+          "kind": "source",
+          "line": 803,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/puzzledata.cpp"
+        },
+        {
+          "claim": "Scene::getPuzzleData inserts into _puzzleData only via setVal(tag, makePuzzleData(tag)) with the same tag as key",
+          "kind": "source",
+          "line": 1832,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/state/scene.cpp"
+        }
+      ]
+    },
+    {
+      "id": "scummvm-0132-route-0019",
+      "allocated_type": "CellPhoneData",
+      "source_path": "engines/nancy/puzzledata.cpp",
+      "source_line": 805,
+      "path_evidence": "results/scummvm/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Cast site queries key TableData::getTag(); the map is keyed by tag and the only insert stores makePuzzleData(tag), which yields TableData for 'TABL'. CellPhoneData ('CELL') is created only for its own tag, so it can never be returned at the cast.",
+      "evidence": [
+        {
+          "claim": "CellPhoneData is allocated in makePuzzleData only when tag equals CellPhoneData::getTag(), distinct from TableData::getTag()",
+          "kind": "source",
+          "line": 804,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/puzzledata.cpp"
+        },
+        {
+          "claim": "makePuzzleData returns new TableData() only for the TableData::getTag() case",
+          "kind": "source",
+          "line": 803,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/puzzledata.cpp"
+        },
+        {
+          "claim": "Scene::getPuzzleData inserts into _puzzleData only via setVal(tag, makePuzzleData(tag)) with the same tag as key",
+          "kind": "source",
+          "line": 1832,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/state/scene.cpp"
+        }
+      ]
+    },
+    {
+      "id": "scummvm-0132-route-0020",
+      "allocated_type": "CellPhonePictureData",
+      "source_path": "engines/nancy/puzzledata.cpp",
+      "source_line": 807,
+      "path_evidence": "results/scummvm/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Cast site queries key TableData::getTag(); the map is keyed by tag and the only insert stores makePuzzleData(tag), which yields TableData for 'TABL'. CellPhonePictureData ('CPIC') is created only for its own tag, so it can never be returned at the cast.",
+      "evidence": [
+        {
+          "claim": "CellPhonePictureData is allocated in makePuzzleData only when tag equals CellPhonePictureData::getTag(), distinct from TableData::getTag()",
+          "kind": "source",
+          "line": 806,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/puzzledata.cpp"
+        },
+        {
+          "claim": "makePuzzleData returns new TableData() only for the TableData::getTag() case",
+          "kind": "source",
+          "line": 803,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/puzzledata.cpp"
+        },
+        {
+          "claim": "Scene::getPuzzleData inserts into _puzzleData only via setVal(tag, makePuzzleData(tag)) with the same tag as key",
+          "kind": "source",
+          "line": 1832,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/state/scene.cpp"
+        }
+      ]
+    },
+    {
+      "id": "scummvm-0132-route-0021",
+      "allocated_type": "TimerData",
+      "source_path": "engines/nancy/puzzledata.cpp",
+      "source_line": 809,
+      "path_evidence": "results/scummvm/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Cast site queries key TableData::getTag(); the map is keyed by tag and the only insert stores makePuzzleData(tag), which yields TableData for 'TABL'. TimerData ('TMRS') is created only for its own tag, so it can never be returned at the cast.",
+      "evidence": [
+        {
+          "claim": "TimerData is allocated in makePuzzleData only when tag equals TimerData::getTag(), distinct from TableData::getTag()",
+          "kind": "source",
+          "line": 808,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/puzzledata.cpp"
+        },
+        {
+          "claim": "makePuzzleData returns new TableData() only for the TableData::getTag() case",
+          "kind": "source",
+          "line": 803,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/puzzledata.cpp"
+        },
+        {
+          "claim": "Scene::getPuzzleData inserts into _puzzleData only via setVal(tag, makePuzzleData(tag)) with the same tag as key",
+          "kind": "source",
+          "line": 1832,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/state/scene.cpp"
+        }
+      ]
+    },
+    {
+      "id": "scummvm-0132-route-0022",
+      "allocated_type": "UIResourceData",
+      "source_path": "engines/nancy/puzzledata.cpp",
+      "source_line": 811,
+      "path_evidence": "results/scummvm/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Cast site queries key TableData::getTag(); the map is keyed by tag and the only insert stores makePuzzleData(tag), which yields TableData for 'TABL'. UIResourceData ('URES') is created only for its own tag, so it can never be returned at the cast.",
+      "evidence": [
+        {
+          "claim": "UIResourceData is allocated in makePuzzleData only when tag equals UIResourceData::getTag(), distinct from TableData::getTag()",
+          "kind": "source",
+          "line": 810,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/puzzledata.cpp"
+        },
+        {
+          "claim": "makePuzzleData returns new TableData() only for the TableData::getTag() case",
+          "kind": "source",
+          "line": 803,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/puzzledata.cpp"
+        },
+        {
+          "claim": "Scene::getPuzzleData inserts into _puzzleData only via setVal(tag, makePuzzleData(tag)) with the same tag as key",
+          "kind": "source",
+          "line": 1832,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/state/scene.cpp"
+        }
+      ]
+    },
+    {
+      "id": "scummvm-0132-route-0023",
+      "allocated_type": "TaskbarData",
+      "source_path": "engines/nancy/puzzledata.cpp",
+      "source_line": 813,
+      "path_evidence": "results/scummvm/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Cast site queries key TableData::getTag(); the map is keyed by tag and the only insert stores makePuzzleData(tag), which yields TableData for 'TABL'. TaskbarData ('TSKB') is created only for its own tag, so it can never be returned at the cast.",
+      "evidence": [
+        {
+          "claim": "TaskbarData is allocated in makePuzzleData only when tag equals TaskbarData::getTag(), distinct from TableData::getTag()",
+          "kind": "source",
+          "line": 812,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/puzzledata.cpp"
+        },
+        {
+          "claim": "makePuzzleData returns new TableData() only for the TableData::getTag() case",
+          "kind": "source",
+          "line": 803,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/puzzledata.cpp"
+        },
+        {
+          "claim": "Scene::getPuzzleData inserts into _puzzleData only via setVal(tag, makePuzzleData(tag)) with the same tag as key",
+          "kind": "source",
+          "line": 1832,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/state/scene.cpp"
+        }
+      ]
+    },
+    {
+      "id": "scummvm-0132-route-0024",
+      "allocated_type": "PlayerCharacterData",
+      "source_path": "engines/nancy/puzzledata.cpp",
+      "source_line": 815,
+      "path_evidence": "results/scummvm/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Cast site queries key TableData::getTag(); the map is keyed by tag and the only insert stores makePuzzleData(tag), which yields TableData for 'TABL'. PlayerCharacterData ('PCHR') is created only for its own tag, so it can never be returned at the cast.",
+      "evidence": [
+        {
+          "claim": "PlayerCharacterData is allocated in makePuzzleData only when tag equals PlayerCharacterData::getTag(), distinct from TableData::getTag()",
+          "kind": "source",
+          "line": 814,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/puzzledata.cpp"
+        },
+        {
+          "claim": "makePuzzleData returns new TableData() only for the TableData::getTag() case",
+          "kind": "source",
+          "line": 803,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/puzzledata.cpp"
+        },
+        {
+          "claim": "Scene::getPuzzleData inserts into _puzzleData only via setVal(tag, makePuzzleData(tag)) with the same tag as key",
+          "kind": "source",
+          "line": 1832,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/state/scene.cpp"
+        }
+      ]
+    }
+  ],
+  "finished": true,
+  "candidate_label": "blocked",
+  "summary": "All 24 incompatible routes are blocked by a tag-keyed type invariant. The sink at engines/nancy/action/puzzle/meterpuzzle.cpp:98 casts the result of NancySceneState.getPuzzleData(TableData::getTag()) to TableData. Scene::getPuzzleData (state/scene.cpp:1824-1837) stores puzzle data in Common::HashMap<uint32, PuzzleData*> keyed by tag, and its only insert path is setVal(tag, makePuzzleData(tag)) at state/scene.cpp:1832, i.e. the object and the key use the same tag. makePuzzleData (puzzledata.cpp:764-818) dispatches on that same tag, returning new TableData() only in the TableData::getTag() case (puzzledata.cpp:803). Each incompatible allocated type is allocated only when tag equals its own distinct MKTAG constant (verified unique), never 'TABL', so such an instance can never be stored under the TableData key nor returned at the cast. The compatible TableData allocation at puzzledata.cpp:803 is exactly the one that satisfies the cast. No dynamic confirmation was needed since no incompatible execution exists at the source level."
+}

@@ -1,0 +1,917 @@
+{
+  "version": 1,
+  "candidate_id": "scummvm-0224",
+  "sink": {
+    "path": "engines/tinsel/tinlib.cpp",
+    "line": 1460,
+    "target_type": "CoroContextTag"
+  },
+  "routes": [
+    {
+      "id": "scummvm-0224-route-0001",
+      "allocated_type": "CoroContextTag",
+      "source_path": "engines/tinsel/actors.cpp",
+      "source_line": 1592,
+      "path_evidence": "results/scummvm/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "The CoroContextTag allocated by CORO_BEGIN_CODE in this function is only ever assigned to coroParam inside the same function (coroutines.h:149 is the sole assignment site). The scheduler starts each coroutine with pProc->state = nullptr (coroutines.cpp:529, invoked at :228), and NewScene's coroParam is subsequently only NewScene's own context (tinlib.cpp:1462) or nullContext. The foreign context allocated at actors.cpp:1592 can never reach the cast at tinlib.cpp:1460, so the incompatible allocation-to-cast pair cannot co-occur: blocked.",
+      "evidence": [
+        {
+          "claim": "Route allocation: CORO_BEGIN_CODE at actors.cpp:1592 allocates this function's own local CoroContextTag; the only assignment to coroParam is coroParam = x = new CoroContextTag() inside the same function (common/coroutines.h:149), so this object can only ever reach casts in this same function, never the cast at tinlib.cpp:1460 in NewScene.",
+          "kind": "source",
+          "line": 1592,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/tinsel/actors.cpp"
+        },
+        {
+          "claim": "CoroutineScheduler::createProcess sets pProc->state = nullptr, and the scheduler invokes the coroutine via pProc->coroAddr(pProc->state, ...) so a coroutine's first coroParam is null and thereafter holds only the context allocated by that same function.",
+          "kind": "source",
+          "line": 529,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.cpp"
+        },
+        {
+          "claim": "Callers pass Common::nullContext to NewScene (dialogs.cpp:1140), making the cast (CoroContextTag*)coroParam at tinlib.cpp:1460 evaluate to null; no foreign CoroContextTag can reach NewScene's coroParam.",
+          "kind": "source",
+          "line": 1140,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/tinsel/dialogs.cpp"
+        }
+      ]
+    },
+    {
+      "id": "scummvm-0224-route-0002",
+      "allocated_type": "CoroContextTag",
+      "source_path": "engines/tinsel/actors.cpp",
+      "source_line": 1630,
+      "path_evidence": "results/scummvm/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Same invariant as route 0001: coroutines.h:149 is the only site assigning coroParam, always with the invoking function's own CoroContextTag; the scheduler seeds coroParam with nullptr (coroutines.cpp:529/228). The context from actors.cpp:1630 can never become NewScene's coroParam, so the cast at tinlib.cpp:1460 cannot receive it: blocked.",
+      "evidence": [
+        {
+          "claim": "Route allocation: CORO_BEGIN_CODE at actors.cpp:1630 allocates this function's own local CoroContextTag; the only assignment to coroParam is coroParam = x = new CoroContextTag() inside the same function (common/coroutines.h:149), so this object can only ever reach casts in this same function, never the cast at tinlib.cpp:1460 in NewScene.",
+          "kind": "source",
+          "line": 1630,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/tinsel/actors.cpp"
+        },
+        {
+          "claim": "CoroutineScheduler::createProcess sets pProc->state = nullptr and the scheduler invokes the coroutine via pProc->coroAddr(pProc->state, ...), so a coroutine's first coroParam is null and thereafter holds only the context allocated by that same function.",
+          "kind": "source",
+          "line": 529,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.cpp"
+        }
+      ]
+    },
+    {
+      "id": "scummvm-0224-route-0003",
+      "allocated_type": "CoroContextTag",
+      "source_path": "engines/tinsel/actors.cpp",
+      "source_line": 1659,
+      "path_evidence": "results/scummvm/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Same invariant as route 0001: coroutines.h:149 is the only site assigning coroParam, always with the invoking function's own CoroContextTag; the scheduler seeds coroParam with nullptr. The context from actors.cpp:1659 can never become NewScene's coroParam: blocked.",
+      "evidence": [
+        {
+          "claim": "Route allocation: CORO_BEGIN_CODE at actors.cpp:1659 allocates this function's own local CoroContextTag; the only assignment to coroParam is coroParam = x = new CoroContextTag() inside the same function (common/coroutines.h:149), so this object can only ever reach casts in this same function, never the cast at tinlib.cpp:1460 in NewScene.",
+          "kind": "source",
+          "line": 1659,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/tinsel/actors.cpp"
+        },
+        {
+          "claim": "CoroutineScheduler::createProcess sets pProc->state = nullptr and the scheduler invokes the coroutine via pProc->coroAddr(pProc->state, ...), so a coroutine's first coroParam is null and thereafter holds only the context allocated by that same function.",
+          "kind": "source",
+          "line": 529,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.cpp"
+        }
+      ]
+    },
+    {
+      "id": "scummvm-0224-route-0004",
+      "allocated_type": "CoroContextTag",
+      "source_path": "engines/tinsel/bg.cpp",
+      "source_line": 178,
+      "path_evidence": "results/scummvm/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Same invariant as route 0001: coroutines.h:149 is the only site assigning coroParam, always with the invoking function's own CoroContextTag; the scheduler seeds coroParam with nullptr. The context from bg.cpp:178 can never become NewScene's coroParam: blocked.",
+      "evidence": [
+        {
+          "claim": "Route allocation: CORO_BEGIN_CODE at bg.cpp:178 allocates this function's own local CoroContextTag; the only assignment to coroParam is coroParam = x = new CoroContextTag() inside the same function (common/coroutines.h:149), so this object can only ever reach casts in this same function, never the cast at tinlib.cpp:1460 in NewScene.",
+          "kind": "source",
+          "line": 178,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/tinsel/bg.cpp"
+        },
+        {
+          "claim": "CoroutineScheduler::createProcess sets pProc->state = nullptr and the scheduler invokes the coroutine via pProc->coroAddr(pProc->state, ...), so a coroutine's first coroParam is null and thereafter holds only the context allocated by that same function.",
+          "kind": "source",
+          "line": 529,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.cpp"
+        }
+      ]
+    },
+    {
+      "id": "scummvm-0224-route-0005",
+      "allocated_type": "CoroContextTag",
+      "source_path": "engines/tinsel/dialogs.cpp",
+      "source_line": 5892,
+      "path_evidence": "results/scummvm/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Same invariant as route 0001: coroutines.h:149 is the only site assigning coroParam, always with the invoking function's own CoroContextTag; the scheduler seeds coroParam with nullptr. The context from dialogs.cpp:5892 can never become NewScene's coroParam: blocked.",
+      "evidence": [
+        {
+          "claim": "Route allocation: CORO_BEGIN_CODE at dialogs.cpp:5892 allocates this function's own local CoroContextTag; the only assignment to coroParam is coroParam = x = new CoroContextTag() inside the same function (common/coroutines.h:149), so this object can only ever reach casts in this same function, never the cast at tinlib.cpp:1460 in NewScene.",
+          "kind": "source",
+          "line": 5892,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/tinsel/dialogs.cpp"
+        },
+        {
+          "claim": "CoroutineScheduler::createProcess sets pProc->state = nullptr and the scheduler invokes the coroutine via pProc->coroAddr(pProc->state, ...), so a coroutine's first coroParam is null and thereafter holds only the context allocated by that same function.",
+          "kind": "source",
+          "line": 529,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.cpp"
+        }
+      ]
+    },
+    {
+      "id": "scummvm-0224-route-0006",
+      "allocated_type": "CoroContextTag",
+      "source_path": "engines/tinsel/events.cpp",
+      "source_line": 664,
+      "path_evidence": "results/scummvm/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Same invariant as route 0001: coroutines.h:149 is the only site assigning coroParam, always with the invoking function's own CoroContextTag; the scheduler seeds coroParam with nullptr. The context from events.cpp:664 can never become NewScene's coroParam: blocked.",
+      "evidence": [
+        {
+          "claim": "Route allocation: CORO_BEGIN_CODE at events.cpp:664 allocates this function's own local CoroContextTag; the only assignment to coroParam is coroParam = x = new CoroContextTag() inside the same function (common/coroutines.h:149), so this object can only ever reach casts in this same function, never the cast at tinlib.cpp:1460 in NewScene.",
+          "kind": "source",
+          "line": 664,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/tinsel/events.cpp"
+        },
+        {
+          "claim": "CoroutineScheduler::createProcess sets pProc->state = nullptr and the scheduler invokes the coroutine via pProc->coroAddr(pProc->state, ...), so a coroutine's first coroParam is null and thereafter holds only the context allocated by that same function.",
+          "kind": "source",
+          "line": 529,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.cpp"
+        }
+      ]
+    },
+    {
+      "id": "scummvm-0224-route-0007",
+      "allocated_type": "CoroContextTag",
+      "source_path": "engines/tinsel/polygons.cpp",
+      "source_line": 2278,
+      "path_evidence": "results/scummvm/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Same invariant as route 0001: coroutines.h:149 is the only site assigning coroParam, always with the invoking function's own CoroContextTag; the scheduler seeds coroParam with nullptr. The context from polygons.cpp:2278 can never become NewScene's coroParam: blocked.",
+      "evidence": [
+        {
+          "claim": "Route allocation: CORO_BEGIN_CODE at polygons.cpp:2278 allocates this function's own local CoroContextTag; the only assignment to coroParam is coroParam = x = new CoroContextTag() inside the same function (common/coroutines.h:149), so this object can only ever reach casts in this same function, never the cast at tinlib.cpp:1460 in NewScene.",
+          "kind": "source",
+          "line": 2278,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/tinsel/polygons.cpp"
+        },
+        {
+          "claim": "CoroutineScheduler::createProcess sets pProc->state = nullptr and the scheduler invokes the coroutine via pProc->coroAddr(pProc->state, ...), so a coroutine's first coroParam is null and thereafter holds only the context allocated by that same function.",
+          "kind": "source",
+          "line": 529,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.cpp"
+        }
+      ]
+    },
+    {
+      "id": "scummvm-0224-route-0008",
+      "allocated_type": "CoroContextTag",
+      "source_path": "engines/tinsel/polygons.cpp",
+      "source_line": 2397,
+      "path_evidence": "results/scummvm/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Same invariant as route 0001: coroutines.h:149 is the only site assigning coroParam, always with the invoking function's own CoroContextTag; the scheduler seeds coroParam with nullptr. The context from polygons.cpp:2397 can never become NewScene's coroParam: blocked.",
+      "evidence": [
+        {
+          "claim": "Route allocation: CORO_BEGIN_CODE at polygons.cpp:2397 allocates this function's own local CoroContextTag; the only assignment to coroParam is coroParam = x = new CoroContextTag() inside the same function (common/coroutines.h:149), so this object can only ever reach casts in this same function, never the cast at tinlib.cpp:1460 in NewScene.",
+          "kind": "source",
+          "line": 2397,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/tinsel/polygons.cpp"
+        },
+        {
+          "claim": "CoroutineScheduler::createProcess sets pProc->state = nullptr and the scheduler invokes the coroutine via pProc->coroAddr(pProc->state, ...), so a coroutine's first coroParam is null and thereafter holds only the context allocated by that same function.",
+          "kind": "source",
+          "line": 529,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.cpp"
+        }
+      ]
+    },
+    {
+      "id": "scummvm-0224-route-0009",
+      "allocated_type": "CoroContextTag",
+      "source_path": "engines/tinsel/sched.cpp",
+      "source_line": 149,
+      "path_evidence": "results/scummvm/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Same invariant as route 0001: coroutines.h:149 is the only site assigning coroParam, always with the invoking function's own CoroContextTag; the scheduler seeds coroParam with nullptr. The context from sched.cpp:149 can never become NewScene's coroParam: blocked.",
+      "evidence": [
+        {
+          "claim": "Route allocation: CORO_BEGIN_CODE at sched.cpp:149 allocates this function's own local CoroContextTag; the only assignment to coroParam is coroParam = x = new CoroContextTag() inside the same function (common/coroutines.h:149), so this object can only ever reach casts in this same function, never the cast at tinlib.cpp:1460 in NewScene.",
+          "kind": "source",
+          "line": 149,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/tinsel/sched.cpp"
+        },
+        {
+          "claim": "CoroutineScheduler::createProcess sets pProc->state = nullptr and the scheduler invokes the coroutine via pProc->coroAddr(pProc->state, ...), so a coroutine's first coroParam is null and thereafter holds only the context allocated by that same function.",
+          "kind": "source",
+          "line": 529,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.cpp"
+        }
+      ]
+    },
+    {
+      "id": "scummvm-0224-route-0010",
+      "allocated_type": "CoroContextTag",
+      "source_path": "engines/tinsel/sched.cpp",
+      "source_line": 252,
+      "path_evidence": "results/scummvm/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Same invariant as route 0001: coroutines.h:149 is the only site assigning coroParam, always with the invoking function's own CoroContextTag; the scheduler seeds coroParam with nullptr. The context from sched.cpp:252 can never become NewScene's coroParam: blocked.",
+      "evidence": [
+        {
+          "claim": "Route allocation: CORO_BEGIN_CODE at sched.cpp:252 allocates this function's own local CoroContextTag; the only assignment to coroParam is coroParam = x = new CoroContextTag() inside the same function (common/coroutines.h:149), so this object can only ever reach casts in this same function, never the cast at tinlib.cpp:1460 in NewScene.",
+          "kind": "source",
+          "line": 252,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/tinsel/sched.cpp"
+        },
+        {
+          "claim": "CoroutineScheduler::createProcess sets pProc->state = nullptr and the scheduler invokes the coroutine via pProc->coroAddr(pProc->state, ...), so a coroutine's first coroParam is null and thereafter holds only the context allocated by that same function.",
+          "kind": "source",
+          "line": 529,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.cpp"
+        }
+      ]
+    },
+    {
+      "id": "scummvm-0224-route-0011",
+      "allocated_type": "CoroContextTag",
+      "source_path": "engines/tinsel/tinlib.cpp",
+      "source_line": 386,
+      "path_evidence": "results/scummvm/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Same invariant as route 0001: coroutines.h:149 is the only site assigning coroParam, always with the invoking function's own CoroContextTag; the scheduler seeds coroParam with nullptr. The context from tinlib.cpp:386 can never become NewScene's coroParam: blocked.",
+      "evidence": [
+        {
+          "claim": "Route allocation: CORO_BEGIN_CODE at tinlib.cpp:386 (KillSelf) allocates this function's own local CoroContextTag; the only assignment to coroParam is coroParam = x = new CoroContextTag() inside the same function (common/coroutines.h:149), so this object can only ever reach casts in this same function, never the cast at tinlib.cpp:1460 in NewScene.",
+          "kind": "source",
+          "line": 386,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/tinsel/tinlib.cpp"
+        },
+        {
+          "claim": "CoroutineScheduler::createProcess sets pProc->state = nullptr and the scheduler invokes the coroutine via pProc->coroAddr(pProc->state, ...), so a coroutine's first coroParam is null and thereafter holds only the context allocated by that same function.",
+          "kind": "source",
+          "line": 529,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.cpp"
+        }
+      ]
+    },
+    {
+      "id": "scummvm-0224-route-0012",
+      "allocated_type": "CoroContextTag",
+      "source_path": "engines/tinsel/tinlib.cpp",
+      "source_line": 499,
+      "path_evidence": "results/scummvm/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Same invariant as route 0001: coroutines.h:149 is the only site assigning coroParam, always with the invoking function's own CoroContextTag; the scheduler seeds coroParam with nullptr. The context from tinlib.cpp:499 can never become NewScene's coroParam: blocked.",
+      "evidence": [
+        {
+          "claim": "Route allocation: CORO_BEGIN_CODE at tinlib.cpp:499 (FinishWaiting) allocates this function's own local CoroContextTag; the only assignment to coroParam is coroParam = x = new CoroContextTag() inside the same function (common/coroutines.h:149), so this object can only ever reach casts in this same function, never the cast at tinlib.cpp:1460 in NewScene.",
+          "kind": "source",
+          "line": 499,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/tinsel/tinlib.cpp"
+        },
+        {
+          "claim": "CoroutineScheduler::createProcess sets pProc->state = nullptr and the scheduler invokes the coroutine via pProc->coroAddr(pProc->state, ...), so a coroutine's first coroParam is null and thereafter holds only the context allocated by that same function.",
+          "kind": "source",
+          "line": 529,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.cpp"
+        }
+      ]
+    },
+    {
+      "id": "scummvm-0224-route-0013",
+      "allocated_type": "CoroContextTag",
+      "source_path": "engines/tinsel/tinlib.cpp",
+      "source_line": 684,
+      "path_evidence": "results/scummvm/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Same invariant as route 0001: coroutines.h:149 is the only site assigning coroParam, always with the invoking function's own CoroContextTag; the scheduler seeds coroParam with nullptr. The context from tinlib.cpp:684 can never become NewScene's coroParam: blocked.",
+      "evidence": [
+        {
+          "claim": "Route allocation: CORO_BEGIN_CODE at tinlib.cpp:684 (CdDoChange) allocates this function's own local CoroContextTag; the only assignment to coroParam is coroParam = x = new CoroContextTag() inside the same function (common/coroutines.h:149), so this object can only ever reach casts in this same function, never the cast at tinlib.cpp:1460 in NewScene.",
+          "kind": "source",
+          "line": 684,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/tinsel/tinlib.cpp"
+        },
+        {
+          "claim": "CoroutineScheduler::createProcess sets pProc->state = nullptr and the scheduler invokes the coroutine via pProc->coroAddr(pProc->state, ...), so a coroutine's first coroParam is null and thereafter holds only the context allocated by that same function.",
+          "kind": "source",
+          "line": 529,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.cpp"
+        }
+      ]
+    },
+    {
+      "id": "scummvm-0224-route-0014",
+      "allocated_type": "CoroContextTag",
+      "source_path": "engines/tinsel/tinlib.cpp",
+      "source_line": 834,
+      "path_evidence": "results/scummvm/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Same invariant as route 0001: coroutines.h:149 is the only site assigning coroParam, always with the invoking function's own CoroContextTag; the scheduler seeds coroParam with nullptr. The context from tinlib.cpp:834 can never become NewScene's coroParam: blocked.",
+      "evidence": [
+        {
+          "claim": "Route allocation: CORO_BEGIN_CODE at tinlib.cpp:834 (Conversation) allocates this function's own local CoroContextTag; the only assignment to coroParam is coroParam = x = new CoroContextTag() inside the same function (common/coroutines.h:149), so this object can only ever reach casts in this same function, never the cast at tinlib.cpp:1460 in NewScene.",
+          "kind": "source",
+          "line": 834,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/tinsel/tinlib.cpp"
+        },
+        {
+          "claim": "CoroutineScheduler::createProcess sets pProc->state = nullptr and the scheduler invokes the coroutine via pProc->coroAddr(pProc->state, ...), so a coroutine's first coroParam is null and thereafter holds only the context allocated by that same function.",
+          "kind": "source",
+          "line": 529,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.cpp"
+        }
+      ]
+    },
+    {
+      "id": "scummvm-0224-route-0015",
+      "allocated_type": "CoroContextTag",
+      "source_path": "engines/tinsel/tinlib.cpp",
+      "source_line": 1184,
+      "path_evidence": "results/scummvm/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Same invariant as route 0001: coroutines.h:149 is the only site assigning coroParam, always with the invoking function's own CoroContextTag; the scheduler seeds coroParam with nullptr. The context from tinlib.cpp:1184 can never become NewScene's coroParam: blocked.",
+      "evidence": [
+        {
+          "claim": "Route allocation: CORO_BEGIN_CODE at tinlib.cpp:1184 (FadeMidi) allocates this function's own local CoroContextTag; the only assignment to coroParam is coroParam = x = new CoroContextTag() inside the same function (common/coroutines.h:149), so this object can only ever reach casts in this same function, never the cast at tinlib.cpp:1460 in NewScene.",
+          "kind": "source",
+          "line": 1184,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/tinsel/tinlib.cpp"
+        },
+        {
+          "claim": "CoroutineScheduler::createProcess sets pProc->state = nullptr and the scheduler invokes the coroutine via pProc->coroAddr(pProc->state, ...), so a coroutine's first coroParam is null and thereafter holds only the context allocated by that same function.",
+          "kind": "source",
+          "line": 529,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.cpp"
+        }
+      ]
+    },
+    {
+      "id": "scummvm-0224-route-0016",
+      "allocated_type": "CoroContextTag",
+      "source_path": "engines/tinsel/tinlib.cpp",
+      "source_line": 1549,
+      "path_evidence": "results/scummvm/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Same invariant as route 0001: coroutines.h:149 is the only site assigning coroParam, always with the invoking function's own CoroContextTag; the scheduler seeds coroParam with nullptr. The context from tinlib.cpp:1549 can never become NewScene's coroParam: blocked.",
+      "evidence": [
+        {
+          "claim": "Route allocation: CORO_BEGIN_CODE at tinlib.cpp:1549 allocates this function's own local CoroContextTag; the only assignment to coroParam is coroParam = x = new CoroContextTag() inside the same function (common/coroutines.h:149), so this object can only ever reach casts in this same function, never the cast at tinlib.cpp:1460 in NewScene.",
+          "kind": "source",
+          "line": 1549,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/tinsel/tinlib.cpp"
+        },
+        {
+          "claim": "CoroutineScheduler::createProcess sets pProc->state = nullptr and the scheduler invokes the coroutine via pProc->coroAddr(pProc->state, ...), so a coroutine's first coroParam is null and thereafter holds only the context allocated by that same function.",
+          "kind": "source",
+          "line": 529,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.cpp"
+        }
+      ]
+    },
+    {
+      "id": "scummvm-0224-route-0017",
+      "allocated_type": "CoroContextTag",
+      "source_path": "engines/tinsel/tinlib.cpp",
+      "source_line": 1591,
+      "path_evidence": "results/scummvm/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Same invariant as route 0001: coroutines.h:149 is the only site assigning coroParam, always with the invoking function's own CoroContextTag; the scheduler seeds coroParam with nullptr. The context from tinlib.cpp:1591 can never become NewScene's coroParam: blocked.",
+      "evidence": [
+        {
+          "claim": "Route allocation: CORO_BEGIN_CODE at tinlib.cpp:1591 allocates this function's own local CoroContextTag; the only assignment to coroParam is coroParam = x = new CoroContextTag() inside the same function (common/coroutines.h:149), so this object can only ever reach casts in this same function, never the cast at tinlib.cpp:1460 in NewScene.",
+          "kind": "source",
+          "line": 1591,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/tinsel/tinlib.cpp"
+        },
+        {
+          "claim": "CoroutineScheduler::createProcess sets pProc->state = nullptr and the scheduler invokes the coroutine via pProc->coroAddr(pProc->state, ...), so a coroutine's first coroParam is null and thereafter holds only the context allocated by that same function.",
+          "kind": "source",
+          "line": 529,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.cpp"
+        }
+      ]
+    },
+    {
+      "id": "scummvm-0224-route-0018",
+      "allocated_type": "CoroContextTag",
+      "source_path": "engines/tinsel/tinlib.cpp",
+      "source_line": 1658,
+      "path_evidence": "results/scummvm/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Same invariant as route 0001: coroutines.h:149 is the only site assigning coroParam, always with the invoking function's own CoroContextTag; the scheduler seeds coroParam with nullptr. The context from tinlib.cpp:1658 can never become NewScene's coroParam: blocked.",
+      "evidence": [
+        {
+          "claim": "Route allocation: CORO_BEGIN_CODE at tinlib.cpp:1658 allocates this function's own local CoroContextTag; the only assignment to coroParam is coroParam = x = new CoroContextTag() inside the same function (common/coroutines.h:149), so this object can only ever reach casts in this same function, never the cast at tinlib.cpp:1460 in NewScene.",
+          "kind": "source",
+          "line": 1658,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/tinsel/tinlib.cpp"
+        },
+        {
+          "claim": "CoroutineScheduler::createProcess sets pProc->state = nullptr and the scheduler invokes the coroutine via pProc->coroAddr(pProc->state, ...), so a coroutine's first coroParam is null and thereafter holds only the context allocated by that same function.",
+          "kind": "source",
+          "line": 529,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.cpp"
+        }
+      ]
+    },
+    {
+      "id": "scummvm-0224-route-0019",
+      "allocated_type": "CoroContextTag",
+      "source_path": "engines/tinsel/tinlib.cpp",
+      "source_line": 1688,
+      "path_evidence": "results/scummvm/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Same invariant as route 0001: coroutines.h:149 is the only site assigning coroParam, always with the invoking function's own CoroContextTag; the scheduler seeds coroParam with nullptr. The context from tinlib.cpp:1688 can never become NewScene's coroParam: blocked.",
+      "evidence": [
+        {
+          "claim": "Route allocation: CORO_BEGIN_CODE at tinlib.cpp:1688 allocates this function's own local CoroContextTag; the only assignment to coroParam is coroParam = x = new CoroContextTag() inside the same function (common/coroutines.h:149), so this object can only ever reach casts in this same function, never the cast at tinlib.cpp:1460 in NewScene.",
+          "kind": "source",
+          "line": 1688,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/tinsel/tinlib.cpp"
+        },
+        {
+          "claim": "CoroutineScheduler::createProcess sets pProc->state = nullptr and the scheduler invokes the coroutine via pProc->coroAddr(pProc->state, ...), so a coroutine's first coroParam is null and thereafter holds only the context allocated by that same function.",
+          "kind": "source",
+          "line": 529,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.cpp"
+        }
+      ]
+    },
+    {
+      "id": "scummvm-0224-route-0020",
+      "allocated_type": "CoroContextTag",
+      "source_path": "engines/tinsel/tinlib.cpp",
+      "source_line": 1719,
+      "path_evidence": "results/scummvm/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Same invariant as route 0001: coroutines.h:149 is the only site assigning coroParam, always with the invoking function's own CoroContextTag; the scheduler seeds coroParam with nullptr. The context from tinlib.cpp:1719 can never become NewScene's coroParam: blocked.",
+      "evidence": [
+        {
+          "claim": "Route allocation: CORO_BEGIN_CODE at tinlib.cpp:1719 allocates this function's own local CoroContextTag; the only assignment to coroParam is coroParam = x = new CoroContextTag() inside the same function (common/coroutines.h:149), so this object can only ever reach casts in this same function, never the cast at tinlib.cpp:1460 in NewScene.",
+          "kind": "source",
+          "line": 1719,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/tinsel/tinlib.cpp"
+        },
+        {
+          "claim": "CoroutineScheduler::createProcess sets pProc->state = nullptr and the scheduler invokes the coroutine via pProc->coroAddr(pProc->state, ...), so a coroutine's first coroParam is null and thereafter holds only the context allocated by that same function.",
+          "kind": "source",
+          "line": 529,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.cpp"
+        }
+      ]
+    },
+    {
+      "id": "scummvm-0224-route-0021",
+      "allocated_type": "CoroContextTag",
+      "source_path": "engines/tinsel/tinlib.cpp",
+      "source_line": 1764,
+      "path_evidence": "results/scummvm/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Same invariant as route 0001: coroutines.h:149 is the only site assigning coroParam, always with the invoking function's own CoroContextTag; the scheduler seeds coroParam with nullptr. The context from tinlib.cpp:1764 can never become NewScene's coroParam: blocked.",
+      "evidence": [
+        {
+          "claim": "Route allocation: CORO_BEGIN_CODE at tinlib.cpp:1764 allocates this function's own local CoroContextTag; the only assignment to coroParam is coroParam = x = new CoroContextTag() inside the same function (common/coroutines.h:149), so this object can only ever reach casts in this same function, never the cast at tinlib.cpp:1460 in NewScene.",
+          "kind": "source",
+          "line": 1764,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/tinsel/tinlib.cpp"
+        },
+        {
+          "claim": "CoroutineScheduler::createProcess sets pProc->state = nullptr and the scheduler invokes the coroutine via pProc->coroAddr(pProc->state, ...), so a coroutine's first coroParam is null and thereafter holds only the context allocated by that same function.",
+          "kind": "source",
+          "line": 529,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.cpp"
+        }
+      ]
+    },
+    {
+      "id": "scummvm-0224-route-0022",
+      "allocated_type": "CoroContextTag",
+      "source_path": "engines/tinsel/tinlib.cpp",
+      "source_line": 1807,
+      "path_evidence": "results/scummvm/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Same invariant as route 0001: coroutines.h:149 is the only site assigning coroParam, always with the invoking function's own CoroContextTag; the scheduler seeds coroParam with nullptr. The context from tinlib.cpp:1807 can never become NewScene's coroParam: blocked.",
+      "evidence": [
+        {
+          "claim": "Route allocation: CORO_BEGIN_CODE at tinlib.cpp:1807 allocates this function's own local CoroContextTag; the only assignment to coroParam is coroParam = x = new CoroContextTag() inside the same function (common/coroutines.h:149), so this object can only ever reach casts in this same function, never the cast at tinlib.cpp:1460 in NewScene.",
+          "kind": "source",
+          "line": 1807,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/tinsel/tinlib.cpp"
+        },
+        {
+          "claim": "CoroutineScheduler::createProcess sets pProc->state = nullptr and the scheduler invokes the coroutine via pProc->coroAddr(pProc->state, ...), so a coroutine's first coroParam is null and thereafter holds only the context allocated by that same function.",
+          "kind": "source",
+          "line": 529,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.cpp"
+        }
+      ]
+    },
+    {
+      "id": "scummvm-0224-route-0023",
+      "allocated_type": "CoroContextTag",
+      "source_path": "engines/tinsel/tinlib.cpp",
+      "source_line": 1968,
+      "path_evidence": "results/scummvm/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Same invariant as route 0001: coroutines.h:149 is the only site assigning coroParam, always with the invoking function's own CoroContextTag; the scheduler seeds coroParam with nullptr. The context from tinlib.cpp:1968 can never become NewScene's coroParam: blocked.",
+      "evidence": [
+        {
+          "claim": "Route allocation: CORO_BEGIN_CODE at tinlib.cpp:1968 allocates this function's own local CoroContextTag; the only assignment to coroParam is coroParam = x = new CoroContextTag() inside the same function (common/coroutines.h:149), so this object can only ever reach casts in this same function, never the cast at tinlib.cpp:1460 in NewScene.",
+          "kind": "source",
+          "line": 1968,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/tinsel/tinlib.cpp"
+        },
+        {
+          "claim": "CoroutineScheduler::createProcess sets pProc->state = nullptr and the scheduler invokes the coroutine via pProc->coroAddr(pProc->state, ...), so a coroutine's first coroParam is null and thereafter holds only the context allocated by that same function.",
+          "kind": "source",
+          "line": 529,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.cpp"
+        }
+      ]
+    },
+    {
+      "id": "scummvm-0224-route-0024",
+      "allocated_type": "CoroContextTag",
+      "source_path": "engines/tinsel/tinlib.cpp",
+      "source_line": 2123,
+      "path_evidence": "results/scummvm/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Same invariant as route 0001: coroutines.h:149 is the only site assigning coroParam, always with the invoking function's own CoroContextTag; the scheduler seeds coroParam with nullptr. The context from tinlib.cpp:2123 can never become NewScene's coroParam: blocked.",
+      "evidence": [
+        {
+          "claim": "Route allocation: CORO_BEGIN_CODE at tinlib.cpp:2123 allocates this function's own local CoroContextTag; the only assignment to coroParam is coroParam = x = new CoroContextTag() inside the same function (common/coroutines.h:149), so this object can only ever reach casts in this same function, never the cast at tinlib.cpp:1460 in NewScene.",
+          "kind": "source",
+          "line": 2123,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/tinsel/tinlib.cpp"
+        },
+        {
+          "claim": "CoroutineScheduler::createProcess sets pProc->state = nullptr and the scheduler invokes the coroutine via pProc->coroAddr(pProc->state, ...), so a coroutine's first coroParam is null and thereafter holds only the context allocated by that same function.",
+          "kind": "source",
+          "line": 529,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.cpp"
+        }
+      ]
+    },
+    {
+      "id": "scummvm-0224-route-0025",
+      "allocated_type": "CoroContextTag",
+      "source_path": "engines/tinsel/tinlib.cpp",
+      "source_line": 2519,
+      "path_evidence": "results/scummvm/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Same invariant as route 0001: coroutines.h:149 is the only site assigning coroParam, always with the invoking function's own CoroContextTag; the scheduler seeds coroParam with nullptr. The context from tinlib.cpp:2519 can never become NewScene's coroParam: blocked.",
+      "evidence": [
+        {
+          "claim": "Route allocation: CORO_BEGIN_CODE at tinlib.cpp:2519 allocates this function's own local CoroContextTag; the only assignment to coroParam is coroParam = x = new CoroContextTag() inside the same function (common/coroutines.h:149), so this object can only ever reach casts in this same function, never the cast at tinlib.cpp:1460 in NewScene.",
+          "kind": "source",
+          "line": 2519,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/tinsel/tinlib.cpp"
+        },
+        {
+          "claim": "CoroutineScheduler::createProcess sets pProc->state = nullptr and the scheduler invokes the coroutine via pProc->coroAddr(pProc->state, ...), so a coroutine's first coroParam is null and thereafter holds only the context allocated by that same function.",
+          "kind": "source",
+          "line": 529,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.cpp"
+        }
+      ]
+    },
+    {
+      "id": "scummvm-0224-route-0026",
+      "allocated_type": "CoroContextTag",
+      "source_path": "engines/tinsel/tinlib.cpp",
+      "source_line": 2572,
+      "path_evidence": "results/scummvm/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Same invariant as route 0001: coroutines.h:149 is the only site assigning coroParam, always with the invoking function's own CoroContextTag; the scheduler seeds coroParam with nullptr. The context from tinlib.cpp:2572 can never become NewScene's coroParam: blocked.",
+      "evidence": [
+        {
+          "claim": "Route allocation: CORO_BEGIN_CODE at tinlib.cpp:2572 allocates this function's own local CoroContextTag; the only assignment to coroParam is coroParam = x = new CoroContextTag() inside the same function (common/coroutines.h:149), so this object can only ever reach casts in this same function, never the cast at tinlib.cpp:1460 in NewScene.",
+          "kind": "source",
+          "line": 2572,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/tinsel/tinlib.cpp"
+        },
+        {
+          "claim": "CoroutineScheduler::createProcess sets pProc->state = nullptr and the scheduler invokes the coroutine via pProc->coroAddr(pProc->state, ...), so a coroutine's first coroParam is null and thereafter holds only the context allocated by that same function.",
+          "kind": "source",
+          "line": 529,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.cpp"
+        }
+      ]
+    },
+    {
+      "id": "scummvm-0224-route-0027",
+      "allocated_type": "CoroContextTag",
+      "source_path": "engines/tinsel/tinlib.cpp",
+      "source_line": 2613,
+      "path_evidence": "results/scummvm/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Same invariant as route 0001: coroutines.h:149 is the only site assigning coroParam, always with the invoking function's own CoroContextTag; the scheduler seeds coroParam with nullptr. The context from tinlib.cpp:2613 can never become NewScene's coroParam: blocked.",
+      "evidence": [
+        {
+          "claim": "Route allocation: CORO_BEGIN_CODE at tinlib.cpp:2613 allocates this function's own local CoroContextTag; the only assignment to coroParam is coroParam = x = new CoroContextTag() inside the same function (common/coroutines.h:149), so this object can only ever reach casts in this same function, never the cast at tinlib.cpp:1460 in NewScene.",
+          "kind": "source",
+          "line": 2613,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/tinsel/tinlib.cpp"
+        },
+        {
+          "claim": "CoroutineScheduler::createProcess sets pProc->state = nullptr and the scheduler invokes the coroutine via pProc->coroAddr(pProc->state, ...), so a coroutine's first coroParam is null and thereafter holds only the context allocated by that same function.",
+          "kind": "source",
+          "line": 529,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.cpp"
+        }
+      ]
+    },
+    {
+      "id": "scummvm-0224-route-0028",
+      "allocated_type": "CoroContextTag",
+      "source_path": "engines/tinsel/tinlib.cpp",
+      "source_line": 2926,
+      "path_evidence": "results/scummvm/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Same invariant as route 0001: coroutines.h:149 is the only site assigning coroParam, always with the invoking function's own CoroContextTag; the scheduler seeds coroParam with nullptr. The context from tinlib.cpp:2926 can never become NewScene's coroParam: blocked.",
+      "evidence": [
+        {
+          "claim": "Route allocation: CORO_BEGIN_CODE at tinlib.cpp:2926 allocates this function's own local CoroContextTag; the only assignment to coroParam is coroParam = x = new CoroContextTag() inside the same function (common/coroutines.h:149), so this object can only ever reach casts in this same function, never the cast at tinlib.cpp:1460 in NewScene.",
+          "kind": "source",
+          "line": 2926,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/tinsel/tinlib.cpp"
+        },
+        {
+          "claim": "CoroutineScheduler::createProcess sets pProc->state = nullptr and the scheduler invokes the coroutine via pProc->coroAddr(pProc->state, ...), so a coroutine's first coroParam is null and thereafter holds only the context allocated by that same function.",
+          "kind": "source",
+          "line": 529,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.cpp"
+        }
+      ]
+    },
+    {
+      "id": "scummvm-0224-route-0029",
+      "allocated_type": "CoroContextTag",
+      "source_path": "engines/tinsel/tinlib.cpp",
+      "source_line": 3138,
+      "path_evidence": "results/scummvm/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Same invariant as route 0001: coroutines.h:149 is the only site assigning coroParam, always with the invoking function's own CoroContextTag; the scheduler seeds coroParam with nullptr. The context from tinlib.cpp:3138 can never become NewScene's coroParam: blocked.",
+      "evidence": [
+        {
+          "claim": "Route allocation: CORO_BEGIN_CODE at tinlib.cpp:3138 allocates this function's own local CoroContextTag; the only assignment to coroParam is coroParam = x = new CoroContextTag() inside the same function (common/coroutines.h:149), so this object can only ever reach casts in this same function, never the cast at tinlib.cpp:1460 in NewScene.",
+          "kind": "source",
+          "line": 3138,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/tinsel/tinlib.cpp"
+        },
+        {
+          "claim": "CoroutineScheduler::createProcess sets pProc->state = nullptr and the scheduler invokes the coroutine via pProc->coroAddr(pProc->state, ...), so a coroutine's first coroParam is null and thereafter holds only the context allocated by that same function.",
+          "kind": "source",
+          "line": 529,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.cpp"
+        }
+      ]
+    },
+    {
+      "id": "scummvm-0224-route-0030",
+      "allocated_type": "CoroContextTag",
+      "source_path": "engines/tinsel/tinlib.cpp",
+      "source_line": 3281,
+      "path_evidence": "results/scummvm/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Same invariant as route 0001: coroutines.h:149 is the only site assigning coroParam, always with the invoking function's own CoroContextTag; the scheduler seeds coroParam with nullptr. The context from tinlib.cpp:3281 can never become NewScene's coroParam: blocked.",
+      "evidence": [
+        {
+          "claim": "Route allocation: CORO_BEGIN_CODE at tinlib.cpp:3281 allocates this function's own local CoroContextTag; the only assignment to coroParam is coroParam = x = new CoroContextTag() inside the same function (common/coroutines.h:149), so this object can only ever reach casts in this same function, never the cast at tinlib.cpp:1460 in NewScene.",
+          "kind": "source",
+          "line": 3281,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/tinsel/tinlib.cpp"
+        },
+        {
+          "claim": "CoroutineScheduler::createProcess sets pProc->state = nullptr and the scheduler invokes the coroutine via pProc->coroAddr(pProc->state, ...), so a coroutine's first coroParam is null and thereafter holds only the context allocated by that same function.",
+          "kind": "source",
+          "line": 529,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.cpp"
+        }
+      ]
+    },
+    {
+      "id": "scummvm-0224-route-0031",
+      "allocated_type": "CoroContextTag",
+      "source_path": "engines/tinsel/tinlib.cpp",
+      "source_line": 3763,
+      "path_evidence": "results/scummvm/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Same invariant as route 0001: coroutines.h:149 is the only site assigning coroParam, always with the invoking function's own CoroContextTag; the scheduler seeds coroParam with nullptr. The context from tinlib.cpp:3763 can never become NewScene's coroParam: blocked.",
+      "evidence": [
+        {
+          "claim": "Route allocation: CORO_BEGIN_CODE at tinlib.cpp:3763 allocates this function's own local CoroContextTag; the only assignment to coroParam is coroParam = x = new CoroContextTag() inside the same function (common/coroutines.h:149), so this object can only ever reach casts in this same function, never the cast at tinlib.cpp:1460 in NewScene.",
+          "kind": "source",
+          "line": 3763,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/tinsel/tinlib.cpp"
+        },
+        {
+          "claim": "CoroutineScheduler::createProcess sets pProc->state = nullptr and the scheduler invokes the coroutine via pProc->coroAddr(pProc->state, ...), so a coroutine's first coroParam is null and thereafter holds only the context allocated by that same function.",
+          "kind": "source",
+          "line": 529,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.cpp"
+        }
+      ]
+    },
+    {
+      "id": "scummvm-0224-route-0032",
+      "allocated_type": "CoroContextTag",
+      "source_path": "engines/tinsel/tinlib.cpp",
+      "source_line": 3795,
+      "path_evidence": "results/scummvm/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Same invariant as route 0001: coroutines.h:149 is the only site assigning coroParam, always with the invoking function's own CoroContextTag; the scheduler seeds coroParam with nullptr. The context from tinlib.cpp:3795 can never become NewScene's coroParam: blocked.",
+      "evidence": [
+        {
+          "claim": "Route allocation: CORO_BEGIN_CODE at tinlib.cpp:3795 allocates this function's own local CoroContextTag; the only assignment to coroParam is coroParam = x = new CoroContextTag() inside the same function (common/coroutines.h:149), so this object can only ever reach casts in this same function, never the cast at tinlib.cpp:1460 in NewScene.",
+          "kind": "source",
+          "line": 3795,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/tinsel/tinlib.cpp"
+        },
+        {
+          "claim": "CoroutineScheduler::createProcess sets pProc->state = nullptr and the scheduler invokes the coroutine via pProc->coroAddr(pProc->state, ...), so a coroutine's first coroParam is null and thereafter holds only the context allocated by that same function.",
+          "kind": "source",
+          "line": 529,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.cpp"
+        }
+      ]
+    },
+    {
+      "id": "scummvm-0224-route-0033",
+      "allocated_type": "CoroContextTag",
+      "source_path": "engines/tinsel/tinlib.cpp",
+      "source_line": 3817,
+      "path_evidence": "results/scummvm/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Same invariant as route 0001: coroutines.h:149 is the only site assigning coroParam, always with the invoking function's own CoroContextTag; the scheduler seeds coroParam with nullptr. The context from tinlib.cpp:3817 can never become NewScene's coroParam: blocked.",
+      "evidence": [
+        {
+          "claim": "Route allocation: CORO_BEGIN_CODE at tinlib.cpp:3817 allocates this function's own local CoroContextTag; the only assignment to coroParam is coroParam = x = new CoroContextTag() inside the same function (common/coroutines.h:149), so this object can only ever reach casts in this same function, never the cast at tinlib.cpp:1460 in NewScene.",
+          "kind": "source",
+          "line": 3817,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/tinsel/tinlib.cpp"
+        },
+        {
+          "claim": "CoroutineScheduler::createProcess sets pProc->state = nullptr and the scheduler invokes the coroutine via pProc->coroAddr(pProc->state, ...), so a coroutine's first coroParam is null and thereafter holds only the context allocated by that same function.",
+          "kind": "source",
+          "line": 529,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.cpp"
+        }
+      ]
+    },
+    {
+      "id": "scummvm-0224-route-0034",
+      "allocated_type": "CoroContextTag",
+      "source_path": "engines/tinsel/tinlib.cpp",
+      "source_line": 3866,
+      "path_evidence": "results/scummvm/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Same invariant as route 0001: coroutines.h:149 is the only site assigning coroParam, always with the invoking function's own CoroContextTag; the scheduler seeds coroParam with nullptr. The context from tinlib.cpp:3866 can never become NewScene's coroParam: blocked.",
+      "evidence": [
+        {
+          "claim": "Route allocation: CORO_BEGIN_CODE at tinlib.cpp:3866 allocates this function's own local CoroContextTag; the only assignment to coroParam is coroParam = x = new CoroContextTag() inside the same function (common/coroutines.h:149), so this object can only ever reach casts in this same function, never the cast at tinlib.cpp:1460 in NewScene.",
+          "kind": "source",
+          "line": 3866,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/tinsel/tinlib.cpp"
+        },
+        {
+          "claim": "CoroutineScheduler::createProcess sets pProc->state = nullptr and the scheduler invokes the coroutine via pProc->coroAddr(pProc->state, ...), so a coroutine's first coroParam is null and thereafter holds only the context allocated by that same function.",
+          "kind": "source",
+          "line": 529,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.cpp"
+        }
+      ]
+    },
+    {
+      "id": "scummvm-0224-route-0035",
+      "allocated_type": "CoroContextTag",
+      "source_path": "engines/tinsel/tinlib.cpp",
+      "source_line": 3887,
+      "path_evidence": "results/scummvm/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Same invariant as route 0001: coroutines.h:149 is the only site assigning coroParam, always with the invoking function's own CoroContextTag; the scheduler seeds coroParam with nullptr. The context from tinlib.cpp:3887 can never become NewScene's coroParam: blocked.",
+      "evidence": [
+        {
+          "claim": "Route allocation: CORO_BEGIN_CODE at tinlib.cpp:3887 allocates this function's own local CoroContextTag; the only assignment to coroParam is coroParam = x = new CoroContextTag() inside the same function (common/coroutines.h:149), so this object can only ever reach casts in this same function, never the cast at tinlib.cpp:1460 in NewScene.",
+          "kind": "source",
+          "line": 3887,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/tinsel/tinlib.cpp"
+        },
+        {
+          "claim": "CoroutineScheduler::createProcess sets pProc->state = nullptr and the scheduler invokes the coroutine via pProc->coroAddr(pProc->state, ...), so a coroutine's first coroParam is null and thereafter holds only the context allocated by that same function.",
+          "kind": "source",
+          "line": 529,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.cpp"
+        }
+      ]
+    },
+    {
+      "id": "scummvm-0224-route-0036",
+      "allocated_type": "CoroContextTag",
+      "source_path": "engines/tinsel/tinlib.cpp",
+      "source_line": 3922,
+      "path_evidence": "results/scummvm/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Same invariant as route 0001: coroutines.h:149 is the only site assigning coroParam, always with the invoking function's own CoroContextTag; the scheduler seeds coroParam with nullptr. The context from tinlib.cpp:3922 can never become NewScene's coroParam: blocked.",
+      "evidence": [
+        {
+          "claim": "Route allocation: CORO_BEGIN_CODE at tinlib.cpp:3922 allocates this function's own local CoroContextTag; the only assignment to coroParam is coroParam = x = new CoroContextTag() inside the same function (common/coroutines.h:149), so this object can only ever reach casts in this same function, never the cast at tinlib.cpp:1460 in NewScene.",
+          "kind": "source",
+          "line": 3922,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/tinsel/tinlib.cpp"
+        },
+        {
+          "claim": "CoroutineScheduler::createProcess sets pProc->state = nullptr and the scheduler invokes the coroutine via pProc->coroAddr(pProc->state, ...), so a coroutine's first coroParam is null and thereafter holds only the context allocated by that same function.",
+          "kind": "source",
+          "line": 529,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.cpp"
+        }
+      ]
+    },
+    {
+      "id": "scummvm-0224-route-0037",
+      "allocated_type": "CoroContextTag",
+      "source_path": "engines/tinsel/tinlib.cpp",
+      "source_line": 4009,
+      "path_evidence": "results/scummvm/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Same invariant as route 0001: coroutines.h:149 is the only site assigning coroParam, always with the invoking function's own CoroContextTag; the scheduler seeds coroParam with nullptr. The context from tinlib.cpp:4009 can never become NewScene's coroParam: blocked.",
+      "evidence": [
+        {
+          "claim": "Route allocation: CORO_BEGIN_CODE at tinlib.cpp:4009 allocates this function's own local CoroContextTag; the only assignment to coroParam is coroParam = x = new CoroContextTag() inside the same function (common/coroutines.h:149), so this object can only ever reach casts in this same function, never the cast at tinlib.cpp:1460 in NewScene.",
+          "kind": "source",
+          "line": 4009,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/tinsel/tinlib.cpp"
+        },
+        {
+          "claim": "CoroutineScheduler::createProcess sets pProc->state = nullptr and the scheduler invokes the coroutine via pProc->coroAddr(pProc->state, ...), so a coroutine's first coroParam is null and thereafter holds only the context allocated by that same function.",
+          "kind": "source",
+          "line": 529,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.cpp"
+        }
+      ]
+    },
+    {
+      "id": "scummvm-0224-route-0038",
+      "allocated_type": "CoroContextTag",
+      "source_path": "engines/tinsel/tinlib.cpp",
+      "source_line": 4112,
+      "path_evidence": "results/scummvm/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Same invariant as route 0001: coroutines.h:149 is the only site assigning coroParam, always with the invoking function's own CoroContextTag; the scheduler seeds coroParam with nullptr. The context from tinlib.cpp:4112 can never become NewScene's coroParam: blocked.",
+      "evidence": [
+        {
+          "claim": "Route allocation: CORO_BEGIN_CODE at tinlib.cpp:4112 allocates this function's own local CoroContextTag; the only assignment to coroParam is coroParam = x = new CoroContextTag() inside the same function (common/coroutines.h:149), so this object can only ever reach casts in this same function, never the cast at tinlib.cpp:1460 in NewScene.",
+          "kind": "source",
+          "line": 4112,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/tinsel/tinlib.cpp"
+        },
+        {
+          "claim": "CoroutineScheduler::createProcess sets pProc->state = nullptr and the scheduler invokes the coroutine via pProc->coroAddr(pProc->state, ...), so a coroutine's first coroParam is null and thereafter holds only the context allocated by that same function.",
+          "kind": "source",
+          "line": 529,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.cpp"
+        }
+      ]
+    },
+    {
+      "id": "scummvm-0224-route-0039",
+      "allocated_type": "CoroContextTag",
+      "source_path": "engines/tinsel/tinlib.cpp",
+      "source_line": 4170,
+      "path_evidence": "results/scummvm/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Same invariant as route 0001: coroutines.h:149 is the only site assigning coroParam, always with the invoking function's own CoroContextTag; the scheduler seeds coroParam with nullptr. The context from tinlib.cpp:4170 can never become NewScene's coroParam: blocked.",
+      "evidence": [
+        {
+          "claim": "Route allocation: CORO_BEGIN_CODE at tinlib.cpp:4170 allocates this function's own local CoroContextTag; the only assignment to coroParam is coroParam = x = new CoroContextTag() inside the same function (common/coroutines.h:149), so this object can only ever reach casts in this same function, never the cast at tinlib.cpp:1460 in NewScene.",
+          "kind": "source",
+          "line": 4170,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/tinsel/tinlib.cpp"
+        },
+        {
+          "claim": "CoroutineScheduler::createProcess sets pProc->state = nullptr and the scheduler invokes the coroutine via pProc->coroAddr(pProc->state, ...), so a coroutine's first coroParam is null and thereafter holds only the context allocated by that same function.",
+          "kind": "source",
+          "line": 529,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.cpp"
+        }
+      ]
+    }
+  ],
+  "finished": true,
+  "candidate_label": "blocked",
+  "summary": "All 39 incompatible routes are instances of the ScummVM coroutine macro pattern. The sink cast `(CoroContextTag *)coroParam` (CORO_END_CONTEXT in NewScene, engines/tinsel/tinlib.cpp:1460) can only ever receive null (scheduler initializes pProc->state = nullptr at common/coroutines.cpp:529 and invokes via pProc->coroAddr(pProc->state, ...) at :228; direct callers pass Common::nullContext, e.g. dialogs.cpp:1140) or NewScene's own CoroContextTag allocated at tinlib.cpp:1462 (the compatible source). common/coroutines.h:149 (CORO_BEGIN_CODE) is the only assignment site of coroParam in the entire codebase, and it always stores the invoking function's own local CoroContextTag. Contexts allocated in actors.cpp, bg.cpp, sched.cpp, polygons.cpp, events.cpp, dialogs.cpp and the other tinlib.cpp coroutine functions are structurally distinct local types that can never flow into NewScene's coroParam, so no incompatible allocation-to-cast pair can co-occur."
+}

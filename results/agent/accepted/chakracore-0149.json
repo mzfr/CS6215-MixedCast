@@ -1,0 +1,206 @@
+{
+  "version": 1,
+  "candidate_id": "chakracore-0149",
+  "sink": {
+    "path": "lib/Runtime/Language/ValueType.cpp",
+    "line": 1368,
+    "target_type": "DynamicObject"
+  },
+  "routes": [
+    {
+      "id": "chakracore-0149-route-0001",
+      "allocated_type": "CompoundString",
+      "source_path": "lib/Runtime/Library/CompoundString.cpp",
+      "source_line": 547,
+      "path_evidence": "results/chakracore/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "The only FromObject call sites are ProfilingHelpers.cpp:86 (guarded by VarIs<RecyclableObject>) and FixedFieldInfo.cpp:20 (guarded by VarIs<JavascriptFunction>, which a CompoundString fails). A CompoundString carries the static string type (TypeIds_String); since TypeIdToBits[TypeIds_String] is nonzero, FromObject returns at line 1352 before the DynamicObject cast at 1368. Allocation and cast cannot co-occur.",
+      "evidence": [
+        {
+          "claim": "CompoundString's constructors initialize it with library->GetStringTypeStatic(), whose StaticType was created with TypeIds_String",
+          "kind": "source",
+          "line": 455,
+          "path": "sources/ChakraCore-codeql-2024/lib/Runtime/Library/CompoundString.cpp"
+        },
+        {
+          "claim": "TypeIdToBits[TypeIds_String] is set to ValueType::String.bits, a nonzero bits value",
+          "kind": "source",
+          "line": 1153,
+          "path": "sources/ChakraCore-codeql-2024/lib/Runtime/Language/ValueType.cpp"
+        },
+        {
+          "claim": "ValueType::FromObject returns early whenever TypeIdToBits[typeId] is nonzero, before the static_cast<DynamicObject*> at line 1368, so a CompoundString can never reach the cast",
+          "kind": "source",
+          "line": 1352,
+          "path": "sources/ChakraCore-codeql-2024/lib/Runtime/Language/ValueType.cpp"
+        }
+      ]
+    },
+    {
+      "id": "chakracore-0149-route-0002",
+      "allocated_type": "CompoundString",
+      "source_path": "lib/Runtime/Library/CompoundString.cpp",
+      "source_line": 554,
+      "path_evidence": "results/chakracore/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Same invariant as route 1: the CompoundString allocated at CompoundString.cpp:554 has the static string type (TypeIds_String) via GetStringTypeStatic. TypeIdToBits[TypeIds_String] is nonzero, so ValueType::FromObject returns at line 1352 before casting to DynamicObject at line 1368. The FixedFieldInfo caller additionally requires VarIs<JavascriptFunction>, which a string fails. Route blocked.",
+      "evidence": [
+        {
+          "claim": "CompoundString's second constructor (used by NewWithBlockSize at line 554) also initializes it with library->GetStringTypeStatic(), i.e. TypeIds_String",
+          "kind": "source",
+          "line": 466,
+          "path": "sources/ChakraCore-codeql-2024/lib/Runtime/Library/CompoundString.cpp"
+        },
+        {
+          "claim": "TypeIdToBits[TypeIds_String] is set to ValueType::String.bits, a nonzero bits value",
+          "kind": "source",
+          "line": 1153,
+          "path": "sources/ChakraCore-codeql-2024/lib/Runtime/Language/ValueType.cpp"
+        },
+        {
+          "claim": "ValueType::FromObject returns early whenever TypeIdToBits[typeId] is nonzero, before the static_cast<DynamicObject*> at line 1368",
+          "kind": "source",
+          "line": 1352,
+          "path": "sources/ChakraCore-codeql-2024/lib/Runtime/Language/ValueType.cpp"
+        }
+      ]
+    },
+    {
+      "id": "chakracore-0149-route-0003",
+      "allocated_type": "LiteralString",
+      "source_path": "lib/Runtime/Library/LiteralString.cpp",
+      "source_line": 36,
+      "path_evidence": "results/chakracore/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "LiteralString is always created with a static string type (TypeIds_String); JavascriptLibrary creates that type with StaticType::New(scriptContext, TypeIds_String, ...). TypeIdToBits[TypeIds_String] is nonzero, so FromObject returns at line 1352 before the DynamicObject cast at 1368; the FixedFieldInfo caller also requires VarIs<JavascriptFunction>. Route blocked.",
+      "evidence": [
+        {
+          "claim": "LiteralString::New constructs LiteralString with a StaticType* passed by its callers, all of which use GetStringTypeStatic(); e.g. JavascriptLibrary.cpp:14 passes GetStringTypeStatic() to LiteralString::New",
+          "kind": "source",
+          "line": 36,
+          "path": "sources/ChakraCore-codeql-2024/lib/Runtime/Library/LiteralString.cpp"
+        },
+        {
+          "claim": "The static string type was created with StaticType::New(scriptContext, TypeIds_String, ...)",
+          "kind": "source",
+          "line": 1370,
+          "path": "sources/ChakraCore-codeql-2024/lib/Runtime/Library/JavascriptLibrary.cpp"
+        },
+        {
+          "claim": "TypeIdToBits[TypeIds_String] is set to ValueType::String.bits, a nonzero bits value",
+          "kind": "source",
+          "line": 1153,
+          "path": "sources/ChakraCore-codeql-2024/lib/Runtime/Language/ValueType.cpp"
+        },
+        {
+          "claim": "ValueType::FromObject returns early whenever TypeIdToBits[typeId] is nonzero, before the static_cast<DynamicObject*> at line 1368",
+          "kind": "source",
+          "line": 1352,
+          "path": "sources/ChakraCore-codeql-2024/lib/Runtime/Language/ValueType.cpp"
+        }
+      ]
+    },
+    {
+      "id": "chakracore-0149-route-0004",
+      "allocated_type": "PropertyString",
+      "source_path": "lib/Runtime/Library/PropertyString.cpp",
+      "source_line": 20,
+      "path_evidence": "results/chakracore/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "PropertyString is created with the static string type (TypeIds_String). TypeIdToBits[TypeIds_String] is nonzero, so FromObject returns at line 1352 before the DynamicObject cast at 1368; the FixedFieldInfo caller also requires VarIs<JavascriptFunction>. Route blocked.",
+      "evidence": [
+        {
+          "claim": "PropertyString::New constructs PropertyString with GetStringTypeStatic(); JavascriptLibrary.cpp:7022 calls PropertyString::New(GetStringTypeStatic(), ...)",
+          "kind": "source",
+          "line": 20,
+          "path": "sources/ChakraCore-codeql-2024/lib/Runtime/Library/PropertyString.cpp"
+        },
+        {
+          "claim": "The static string type was created with StaticType::New(scriptContext, TypeIds_String, ...)",
+          "kind": "source",
+          "line": 1370,
+          "path": "sources/ChakraCore-codeql-2024/lib/Runtime/Library/JavascriptLibrary.cpp"
+        },
+        {
+          "claim": "TypeIdToBits[TypeIds_String] is set to ValueType::String.bits, a nonzero bits value",
+          "kind": "source",
+          "line": 1153,
+          "path": "sources/ChakraCore-codeql-2024/lib/Runtime/Language/ValueType.cpp"
+        },
+        {
+          "claim": "ValueType::FromObject returns early whenever TypeIdToBits[typeId] is nonzero, before the static_cast<DynamicObject*> at line 1368",
+          "kind": "source",
+          "line": 1352,
+          "path": "sources/ChakraCore-codeql-2024/lib/Runtime/Language/ValueType.cpp"
+        }
+      ]
+    },
+    {
+      "id": "chakracore-0149-route-0005",
+      "allocated_type": "SingleCharString",
+      "source_path": "lib/Runtime/Library/SingleCharString.cpp",
+      "source_line": 25,
+      "path_evidence": "results/chakracore/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "SingleCharString is created with the static string type (TypeIds_String). TypeIdToBits[TypeIds_String] is nonzero, so FromObject returns at line 1352 before the DynamicObject cast at 1368; the FixedFieldInfo caller also requires VarIs<JavascriptFunction>. Route blocked.",
+      "evidence": [
+        {
+          "claim": "SingleCharString::New constructs SingleCharString with scriptContext->GetLibrary()->GetStringTypeStatic()",
+          "kind": "source",
+          "line": 25,
+          "path": "sources/ChakraCore-codeql-2024/lib/Runtime/Library/SingleCharString.cpp"
+        },
+        {
+          "claim": "The static string type was created with StaticType::New(scriptContext, TypeIds_String, ...)",
+          "kind": "source",
+          "line": 1370,
+          "path": "sources/ChakraCore-codeql-2024/lib/Runtime/Library/JavascriptLibrary.cpp"
+        },
+        {
+          "claim": "TypeIdToBits[TypeIds_String] is set to ValueType::String.bits, a nonzero bits value",
+          "kind": "source",
+          "line": 1153,
+          "path": "sources/ChakraCore-codeql-2024/lib/Runtime/Language/ValueType.cpp"
+        },
+        {
+          "claim": "ValueType::FromObject returns early whenever TypeIdToBits[typeId] is nonzero, before the static_cast<DynamicObject*> at line 1368",
+          "kind": "source",
+          "line": 1352,
+          "path": "sources/ChakraCore-codeql-2024/lib/Runtime/Language/ValueType.cpp"
+        }
+      ]
+    },
+    {
+      "id": "chakracore-0149-route-0006",
+      "allocated_type": "ThrowErrorObject",
+      "source_path": "lib/Runtime/Library/ThrowErrorObject.cpp",
+      "source_line": 52,
+      "path_evidence": "results/chakracore/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "ThrowErrorObject is created with a StaticType of TypeIds_Undefined (JavascriptLibrary.cpp:723, used at 7128). TypeIdToBits[TypeIds_Undefined] is nonzero, so FromObject returns at line 1352 before the DynamicObject cast at 1368; the FixedFieldInfo caller also requires VarIs<JavascriptFunction>. Route blocked.",
+      "evidence": [
+        {
+          "claim": "JavascriptLibrary creates the ThrowErrorObject type as StaticType::New(scriptContext, TypeIds_Undefined, nullValue, ThrowErrorObject::DefaultEntryPoint) and uses it in CreateThrowErrorObject at line 7128",
+          "kind": "source",
+          "line": 723,
+          "path": "sources/ChakraCore-codeql-2024/lib/Runtime/Library/JavascriptLibrary.cpp"
+        },
+        {
+          "claim": "TypeIdToBits[TypeIds_Undefined] is set to ValueType::Undefined.bits, a nonzero bits value",
+          "kind": "source",
+          "line": 1150,
+          "path": "sources/ChakraCore-codeql-2024/lib/Runtime/Language/ValueType.cpp"
+        },
+        {
+          "claim": "ValueType::FromObject returns early whenever TypeIdToBits[typeId] is nonzero, before the static_cast<DynamicObject*> at line 1368",
+          "kind": "source",
+          "line": 1352,
+          "path": "sources/ChakraCore-codeql-2024/lib/Runtime/Language/ValueType.cpp"
+        }
+      ]
+    }
+  ],
+  "finished": true,
+  "candidate_label": "blocked",
+  "summary": "All 6 incompatible routes blocked by one invariant: ValueType::FromObject early-returns whenever TypeIdToBits[typeId] is nonzero (ValueType.cpp:1347-1359), before the DynamicObject cast at 1368. Every incompatible allocation carries a static TypeId with a nonzero TypeIdToBits entry: the string subclasses (CompoundString x2, LiteralString, PropertyString, SingleCharString) have TypeIds_String (TypeIdToBits[TypeIds_String] = String.bits, ValueType.cpp:1153), and ThrowErrorObject has TypeIds_Undefined (TypeIdToBits[TypeIds_Undefined] = Undefined.bits, ValueType.cpp:1150). The only other caller, FixedFieldInfo.cpp:20, is guarded by VarIs<JavascriptFunction>, which none of these types satisfies. Final label: blocked."
+}

@@ -1,0 +1,48 @@
+{
+  "version": 1,
+  "candidate_id": "ogre-0010",
+  "sink": {
+    "path": "OgreMain/src/OgreSceneNode.cpp",
+    "line": 68,
+    "target_type": "SceneNode"
+  },
+  "routes": [
+    {
+      "id": "ogre-0010-route-0001",
+      "allocated_type": "Bone",
+      "source_path": "OgreMain/src/OgreSkeleton.cpp",
+      "source_line": 143,
+      "path_evidence": "results/ogre/mixed-paths.bqrs",
+      "state": "confirmed_feasible",
+      "reason": "Runtime confirmed: prebuilt UBSan/vptr harness (artifacts/harness.cpp, artifacts/harness, artifacts/Ogre.log in the candidate workspace) drives Skeleton::createBone -> bone->addChild(sceneNode) -> SceneNode::setParent; UBSan reports 'downcast of address ... object is of type Ogre::Bone' at OgreSceneNode.cpp:68:38 and the run exits with status 1. Node::addChild is public and unguarded, so no invariant prevents the Bone parent.",
+      "evidence": [
+        {
+          "claim": "Skeleton::createBone allocates a Bone (subclass of Node but not SceneNode) via OGRE_NEW",
+          "kind": "source",
+          "line": 143,
+          "path": "build/docker-analysis/replacement2/sources/ogre/OgreMain/src/OgreSkeleton.cpp"
+        },
+        {
+          "claim": "SceneNode::setParent static_casts the incoming Node* parent to SceneNode* without any type check, then calls setInSceneGraph(sceneParent->isInSceneGraph())",
+          "kind": "source",
+          "line": 68,
+          "path": "build/docker-analysis/replacement2/sources/ogre/OgreMain/src/OgreSceneNode.cpp"
+        },
+        {
+          "claim": "Node::addChild(Node*) is public and unguarded, so a Bone can become the parent of a SceneNode",
+          "kind": "source",
+          "line": 453,
+          "path": "build/docker-analysis/replacement2/sources/ogre/OgreMain/include/OgreNode.h"
+        },
+        {
+          "artifact": "agent/runs/final-corrected-497-glm/workspaces/ogre-0010/artifacts/ubsan-run.txt",
+          "claim": "UBSan vptr check fires at OgreSceneNode.cpp:68:38: downcast of a Bone object to Ogre::SceneNode; harness exits with status 1",
+          "kind": "runtime"
+        }
+      ]
+    }
+  ],
+  "finished": true,
+  "candidate_label": "confirmed_bug",
+  "summary": "ogre-0010 confirmed. Sink: static_cast<SceneNode*>(parent) in SceneNode::setParent (OgreMain/src/OgreSceneNode.cpp:68). Route ogre-0010-route-0001 (Bone allocated at OgreMain/src/OgreSkeleton.cpp:143) reaches the cast through the public, unguarded Node::addChild(Node*) API, letting a Bone become the parent of a SceneNode. Runtime confirmation: UBSan/vptr harness in the candidate workspace reports 'object is of type Ogre::Bone' downcast error at OgreSceneNode.cpp:68:38 with exit status 1. Artifacts: agent/runs/final-corrected-497-glm/workspaces/ogre-0010/artifacts/{harness.cpp,harness,Ogre.log,ubsan-run.txt}."
+}

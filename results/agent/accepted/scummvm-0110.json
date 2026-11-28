@@ -1,0 +1,710 @@
+{
+  "version": 1,
+  "candidate_id": "scummvm-0110",
+  "sink": {
+    "path": "engines/nancy/action/puzzle/beadpuzzle.cpp",
+    "line": 37,
+    "target_type": "BeadPuzzleData"
+  },
+  "routes": [
+    {
+      "id": "scummvm-0110-route-0001",
+      "allocated_type": "BuildPuzzleData",
+      "source_path": "engines/nancy/puzzledata.cpp",
+      "source_line": 767,
+      "path_evidence": "results/scummvm/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "The sink at engines/nancy/action/puzzle/beadpuzzle.cpp:37 casts NancySceneState.getPuzzleData(BeadPuzzleData::getTag()), always using tag 'BEAD'. Scene::_puzzleData (HashMap<uint32,PuzzleData*>, scene.h:446) is written only at state/scene.cpp:1833 with the makePuzzleData(tag) result under that same tag; makePuzzleData (puzzledata.cpp:764-818) returns new BuildPuzzleData only for its distinct 4-char tag 'BLDP'. All 25 puzzle-data tags are distinct MKTAG constants (no collisions in puzzledata.h), and the map is cleared on scene change (scene.cpp:2621-2625). Therefore no entry under tag 'BEAD' can ever hold a BuildPuzzleData instance, and this incompatible allocation can never reach the cast.",
+      "evidence": [
+        {
+          "kind": "source",
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/puzzledata.cpp",
+          "line": 764,
+          "claim": "makePuzzleData allocates strictly by tag via a switch; BuildPuzzleData is returned only for tag MKTAG('B','L','D','P')"
+        },
+        {
+          "kind": "source",
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/puzzledata.h",
+          "line": 539,
+          "claim": "BuildPuzzleData::getTag() is MKTAG('B','L','D','P'), distinct from BeadPuzzleData's MKTAG('B','E','A','D') (puzzledata.h:126)"
+        },
+        {
+          "kind": "source",
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/state/scene.cpp",
+          "line": 1833,
+          "claim": "the only write into Scene::_puzzleData stores the makePuzzleData(tag) result under the same tag; no foreign subclass can ever be stored under tag 'BEAD'"
+        }
+      ]
+    },
+    {
+      "id": "scummvm-0110-route-0002",
+      "allocated_type": "MirrorLightData",
+      "source_path": "engines/nancy/puzzledata.cpp",
+      "source_line": 769,
+      "path_evidence": "results/scummvm/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Same invariant as all routes: the sink only queries tag 'BEAD'; _puzzleData is keyed by tag and written only from makePuzzleData(tag) results (scene.cpp:1833). MirrorLightData is allocated only for its distinct tag 'MIRL', never 'BEAD', so this allocation can never be stored under the tag the cast queries.",
+      "evidence": [
+        {
+          "kind": "source",
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/puzzledata.cpp",
+          "line": 764,
+          "claim": "makePuzzleData allocates strictly by tag via a switch; MirrorLightData is returned only for tag MKTAG('M','I','R','L')"
+        },
+        {
+          "kind": "source",
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/puzzledata.h",
+          "line": 526,
+          "claim": "MirrorLightData::getTag() is MKTAG('M','I','R','L'), distinct from BeadPuzzleData's MKTAG('B','E','A','D') (puzzledata.h:126)"
+        },
+        {
+          "kind": "source",
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/state/scene.cpp",
+          "line": 1833,
+          "claim": "the only write into Scene::_puzzleData stores the makePuzzleData(tag) result under the same tag; no foreign subclass can ever be stored under tag 'BEAD'"
+        }
+      ]
+    },
+    {
+      "id": "scummvm-0110-route-0003",
+      "allocated_type": "DrivingData",
+      "source_path": "engines/nancy/puzzledata.cpp",
+      "source_line": 771,
+      "path_evidence": "results/scummvm/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Same tag-keyed invariant: the sink only queries tag 'BEAD'; DrivingData is allocated only for its distinct tag 'DRVG' and can never be stored under 'BEAD' in Scene::_puzzleData (sole write at scene.cpp:1833 from makePuzzleData(tag)).",
+      "evidence": [
+        {
+          "kind": "source",
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/puzzledata.cpp",
+          "line": 764,
+          "claim": "makePuzzleData allocates strictly by tag via a switch; DrivingData is returned only for tag MKTAG('D','R','V','G')"
+        },
+        {
+          "kind": "source",
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/puzzledata.h",
+          "line": 506,
+          "claim": "DrivingData::getTag() is MKTAG('D','R','V','G'), distinct from BeadPuzzleData's MKTAG('B','E','A','D') (puzzledata.h:126)"
+        },
+        {
+          "kind": "source",
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/state/scene.cpp",
+          "line": 1833,
+          "claim": "the only write into Scene::_puzzleData stores the makePuzzleData(tag) result under the same tag; no foreign subclass can ever be stored under tag 'BEAD'"
+        }
+      ]
+    },
+    {
+      "id": "scummvm-0110-route-0004",
+      "allocated_type": "WordFindPuzzleData",
+      "source_path": "engines/nancy/puzzledata.cpp",
+      "source_line": 773,
+      "path_evidence": "results/scummvm/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Same tag-keyed invariant: the sink only queries tag 'BEAD'; WordFindPuzzleData is allocated only for its distinct tag 'WFND' and can never be stored under 'BEAD' in Scene::_puzzleData (sole write at scene.cpp:1833 from makePuzzleData(tag)).",
+      "evidence": [
+        {
+          "kind": "source",
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/puzzledata.cpp",
+          "line": 764,
+          "claim": "makePuzzleData allocates strictly by tag via a switch; WordFindPuzzleData is returned only for tag MKTAG('W','F','N','D')"
+        },
+        {
+          "kind": "source",
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/puzzledata.h",
+          "line": 463,
+          "claim": "WordFindPuzzleData::getTag() is MKTAG('W','F','N','D'), distinct from BeadPuzzleData's MKTAG('B','E','A','D') (puzzledata.h:126)"
+        },
+        {
+          "kind": "source",
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/state/scene.cpp",
+          "line": 1833,
+          "claim": "the only write into Scene::_puzzleData stores the makePuzzleData(tag) result under the same tag; no foreign subclass can ever be stored under tag 'BEAD'"
+        }
+      ]
+    },
+    {
+      "id": "scummvm-0110-route-0005",
+      "allocated_type": "HangmanData",
+      "source_path": "engines/nancy/puzzledata.cpp",
+      "source_line": 775,
+      "path_evidence": "results/scummvm/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Same tag-keyed invariant: the sink only queries tag 'BEAD'; HangmanData is allocated only for its distinct tag 'HANG' and can never be stored under 'BEAD' in Scene::_puzzleData (sole write at scene.cpp:1833 from makePuzzleData(tag)).",
+      "evidence": [
+        {
+          "kind": "source",
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/puzzledata.cpp",
+          "line": 764,
+          "claim": "makePuzzleData allocates strictly by tag via a switch; HangmanData is returned only for tag MKTAG('H','A','N','G')"
+        },
+        {
+          "kind": "source",
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/puzzledata.h",
+          "line": 477,
+          "claim": "HangmanData::getTag() is MKTAG('H','A','N','G'), distinct from BeadPuzzleData's MKTAG('B','E','A','D') (puzzledata.h:126)"
+        },
+        {
+          "kind": "source",
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/state/scene.cpp",
+          "line": 1833,
+          "claim": "the only write into Scene::_puzzleData stores the makePuzzleData(tag) result under the same tag; no foreign subclass can ever be stored under tag 'BEAD'"
+        }
+      ]
+    },
+    {
+      "id": "scummvm-0110-route-0006",
+      "allocated_type": "DecoderData",
+      "source_path": "engines/nancy/puzzledata.cpp",
+      "source_line": 777,
+      "path_evidence": "results/scummvm/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Same tag-keyed invariant: the sink only queries tag 'BEAD'; DecoderData is allocated only for its distinct tag 'DCDR' and can never be stored under 'BEAD' in Scene::_puzzleData (sole write at scene.cpp:1833 from makePuzzleData(tag)).",
+      "evidence": [
+        {
+          "kind": "source",
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/puzzledata.cpp",
+          "line": 764,
+          "claim": "makePuzzleData allocates strictly by tag via a switch; DecoderData is returned only for tag MKTAG('D','C','D','R')"
+        },
+        {
+          "kind": "source",
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/puzzledata.h",
+          "line": 490,
+          "claim": "DecoderData::getTag() is MKTAG('D','C','D','R'), distinct from BeadPuzzleData's MKTAG('B','E','A','D') (puzzledata.h:126)"
+        },
+        {
+          "kind": "source",
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/state/scene.cpp",
+          "line": 1833,
+          "claim": "the only write into Scene::_puzzleData stores the makePuzzleData(tag) result under the same tag; no foreign subclass can ever be stored under tag 'BEAD'"
+        }
+      ]
+    },
+    {
+      "id": "scummvm-0110-route-0007",
+      "allocated_type": "SliderPuzzleData",
+      "source_path": "engines/nancy/puzzledata.cpp",
+      "source_line": 779,
+      "path_evidence": "results/scummvm/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Same tag-keyed invariant: the sink only queries tag 'BEAD'; SliderPuzzleData is allocated only for its distinct tag 'SLID' and can never be stored under 'BEAD' in Scene::_puzzleData (sole write at scene.cpp:1833 from makePuzzleData(tag)).",
+      "evidence": [
+        {
+          "kind": "source",
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/puzzledata.cpp",
+          "line": 764,
+          "claim": "makePuzzleData allocates strictly by tag via a switch; SliderPuzzleData is returned only for tag MKTAG('S','L','I','D')"
+        },
+        {
+          "kind": "source",
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/puzzledata.h",
+          "line": 48,
+          "claim": "SliderPuzzleData::getTag() is MKTAG('S','L','I','D'), distinct from BeadPuzzleData's MKTAG('B','E','A','D') (puzzledata.h:126)"
+        },
+        {
+          "kind": "source",
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/state/scene.cpp",
+          "line": 1833,
+          "claim": "the only write into Scene::_puzzleData stores the makePuzzleData(tag) result under the same tag; no foreign subclass can ever be stored under tag 'BEAD'"
+        }
+      ]
+    },
+    {
+      "id": "scummvm-0110-route-0008",
+      "allocated_type": "RippedLetterPuzzleData",
+      "source_path": "engines/nancy/puzzledata.cpp",
+      "source_line": 781,
+      "path_evidence": "results/scummvm/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Same tag-keyed invariant: the sink only queries tag 'BEAD'; RippedLetterPuzzleData is allocated only for its distinct tag 'RIPL' and can never be stored under 'BEAD' in Scene::_puzzleData (sole write at scene.cpp:1833 from makePuzzleData(tag)).",
+      "evidence": [
+        {
+          "kind": "source",
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/puzzledata.cpp",
+          "line": 764,
+          "claim": "makePuzzleData allocates strictly by tag via a switch; RippedLetterPuzzleData is returned only for tag MKTAG('R','I','P','L')"
+        },
+        {
+          "kind": "source",
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/puzzledata.h",
+          "line": 59,
+          "claim": "RippedLetterPuzzleData::getTag() is MKTAG('R','I','P','L'), distinct from BeadPuzzleData's MKTAG('B','E','A','D') (puzzledata.h:126)"
+        },
+        {
+          "kind": "source",
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/state/scene.cpp",
+          "line": 1833,
+          "claim": "the only write into Scene::_puzzleData stores the makePuzzleData(tag) result under the same tag; no foreign subclass can ever be stored under tag 'BEAD'"
+        }
+      ]
+    },
+    {
+      "id": "scummvm-0110-route-0009",
+      "allocated_type": "TowerPuzzleData",
+      "source_path": "engines/nancy/puzzledata.cpp",
+      "source_line": 783,
+      "path_evidence": "results/scummvm/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Same tag-keyed invariant: the sink only queries tag 'BEAD'; TowerPuzzleData is allocated only for its distinct tag 'TOWR' and can never be stored under 'BEAD' in Scene::_puzzleData (sole write at scene.cpp:1833 from makePuzzleData(tag)).",
+      "evidence": [
+        {
+          "kind": "source",
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/puzzledata.cpp",
+          "line": 764,
+          "claim": "makePuzzleData allocates strictly by tag via a switch; TowerPuzzleData is returned only for tag MKTAG('T','O','W','R')"
+        },
+        {
+          "kind": "source",
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/puzzledata.h",
+          "line": 79,
+          "claim": "TowerPuzzleData::getTag() is MKTAG('T','O','W','R'), distinct from BeadPuzzleData's MKTAG('B','E','A','D') (puzzledata.h:126)"
+        },
+        {
+          "kind": "source",
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/state/scene.cpp",
+          "line": 1833,
+          "claim": "the only write into Scene::_puzzleData stores the makePuzzleData(tag) result under the same tag; no foreign subclass can ever be stored under tag 'BEAD'"
+        }
+      ]
+    },
+    {
+      "id": "scummvm-0110-route-0010",
+      "allocated_type": "RiddlePuzzleData",
+      "source_path": "engines/nancy/puzzledata.cpp",
+      "source_line": 785,
+      "path_evidence": "results/scummvm/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Same tag-keyed invariant: the sink only queries tag 'BEAD'; RiddlePuzzleData is allocated only for its distinct tag 'RIDL' and can never be stored under 'BEAD' in Scene::_puzzleData (sole write at scene.cpp:1833 from makePuzzleData(tag)).",
+      "evidence": [
+        {
+          "kind": "source",
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/puzzledata.cpp",
+          "line": 764,
+          "claim": "makePuzzleData allocates strictly by tag via a switch; RiddlePuzzleData is returned only for tag MKTAG('R','I','D','L')"
+        },
+        {
+          "kind": "source",
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/puzzledata.h",
+          "line": 90,
+          "claim": "RiddlePuzzleData::getTag() is MKTAG('R','I','D','L'), distinct from BeadPuzzleData's MKTAG('B','E','A','D') (puzzledata.h:126)"
+        },
+        {
+          "kind": "source",
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/state/scene.cpp",
+          "line": 1833,
+          "claim": "the only write into Scene::_puzzleData stores the makePuzzleData(tag) result under the same tag; no foreign subclass can ever be stored under tag 'BEAD'"
+        }
+      ]
+    },
+    {
+      "id": "scummvm-0110-route-0011",
+      "allocated_type": "SoundEqualizerPuzzleData",
+      "source_path": "engines/nancy/puzzledata.cpp",
+      "source_line": 787,
+      "path_evidence": "results/scummvm/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Same tag-keyed invariant: the sink only queries tag 'BEAD'; SoundEqualizerPuzzleData is allocated only for its distinct tag 'SEQL' and can never be stored under 'BEAD' in Scene::_puzzleData (sole write at scene.cpp:1833 from makePuzzleData(tag)).",
+      "evidence": [
+        {
+          "kind": "source",
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/puzzledata.cpp",
+          "line": 764,
+          "claim": "makePuzzleData allocates strictly by tag via a switch; SoundEqualizerPuzzleData is returned only for tag MKTAG('S','E','Q','L')"
+        },
+        {
+          "kind": "source",
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/puzzledata.h",
+          "line": 101,
+          "claim": "SoundEqualizerPuzzleData::getTag() is MKTAG('S','E','Q','L'), distinct from BeadPuzzleData's MKTAG('B','E','A','D') (puzzledata.h:126)"
+        },
+        {
+          "kind": "source",
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/state/scene.cpp",
+          "line": 1833,
+          "claim": "the only write into Scene::_puzzleData stores the makePuzzleData(tag) result under the same tag; no foreign subclass can ever be stored under tag 'BEAD'"
+        }
+      ]
+    },
+    {
+      "id": "scummvm-0110-route-0012",
+      "allocated_type": "AssemblyPuzzleData",
+      "source_path": "engines/nancy/puzzledata.cpp",
+      "source_line": 789,
+      "path_evidence": "results/scummvm/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Same tag-keyed invariant: the sink only queries tag 'BEAD'; AssemblyPuzzleData is allocated only for its distinct tag 'ASMB' and can never be stored under 'BEAD' in Scene::_puzzleData (sole write at scene.cpp:1833 from makePuzzleData(tag)).",
+      "evidence": [
+        {
+          "kind": "source",
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/puzzledata.cpp",
+          "line": 764,
+          "claim": "makePuzzleData allocates strictly by tag via a switch; AssemblyPuzzleData is returned only for tag MKTAG('A','S','M','B')"
+        },
+        {
+          "kind": "source",
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/puzzledata.h",
+          "line": 118,
+          "claim": "AssemblyPuzzleData::getTag() is MKTAG('A','S','M','B'), distinct from BeadPuzzleData's MKTAG('B','E','A','D') (puzzledata.h:126)"
+        },
+        {
+          "kind": "source",
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/state/scene.cpp",
+          "line": 1833,
+          "claim": "the only write into Scene::_puzzleData stores the makePuzzleData(tag) result under the same tag; no foreign subclass can ever be stored under tag 'BEAD'"
+        }
+      ]
+    },
+    {
+      "id": "scummvm-0110-route-0013",
+      "allocated_type": "QuizPuzzleData",
+      "source_path": "engines/nancy/puzzledata.cpp",
+      "source_line": 791,
+      "path_evidence": "results/scummvm/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Same tag-keyed invariant: the sink only queries tag 'BEAD'; QuizPuzzleData is allocated only for its distinct tag 'QUIZ' and can never be stored under 'BEAD' in Scene::_puzzleData (sole write at scene.cpp:1833 from makePuzzleData(tag)).",
+      "evidence": [
+        {
+          "kind": "source",
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/puzzledata.cpp",
+          "line": 764,
+          "claim": "makePuzzleData allocates strictly by tag via a switch; QuizPuzzleData is returned only for tag MKTAG('Q','U','I','Z')"
+        },
+        {
+          "kind": "source",
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/puzzledata.h",
+          "line": 176,
+          "claim": "QuizPuzzleData::getTag() is MKTAG('Q','U','I','Z'), distinct from BeadPuzzleData's MKTAG('B','E','A','D') (puzzledata.h:126)"
+        },
+        {
+          "kind": "source",
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/state/scene.cpp",
+          "line": 1833,
+          "claim": "the only write into Scene::_puzzleData stores the makePuzzleData(tag) result under the same tag; no foreign subclass can ever be stored under tag 'BEAD'"
+        }
+      ]
+    },
+    {
+      "id": "scummvm-0110-route-0014",
+      "allocated_type": "SortPuzzleData",
+      "source_path": "engines/nancy/puzzledata.cpp",
+      "source_line": 795,
+      "path_evidence": "results/scummvm/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Same tag-keyed invariant: the sink only queries tag 'BEAD'; SortPuzzleData is allocated only for its distinct tag 'SORT' and can never be stored under 'BEAD' in Scene::_puzzleData (sole write at scene.cpp:1833 from makePuzzleData(tag)).",
+      "evidence": [
+        {
+          "kind": "source",
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/puzzledata.cpp",
+          "line": 764,
+          "claim": "makePuzzleData allocates strictly by tag via a switch; SortPuzzleData is returned only for tag MKTAG('S','O','R','T')"
+        },
+        {
+          "kind": "source",
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/puzzledata.h",
+          "line": 139,
+          "claim": "SortPuzzleData::getTag() is MKTAG('S','O','R','T'), distinct from BeadPuzzleData's MKTAG('B','E','A','D') (puzzledata.h:126)"
+        },
+        {
+          "kind": "source",
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/state/scene.cpp",
+          "line": 1833,
+          "claim": "the only write into Scene::_puzzleData stores the makePuzzleData(tag) result under the same tag; no foreign subclass can ever be stored under tag 'BEAD'"
+        }
+      ]
+    },
+    {
+      "id": "scummvm-0110-route-0015",
+      "allocated_type": "MagnetMazePuzzleData",
+      "source_path": "engines/nancy/puzzledata.cpp",
+      "source_line": 797,
+      "path_evidence": "results/scummvm/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Same tag-keyed invariant: the sink only queries tag 'BEAD'; MagnetMazePuzzleData is allocated only for its distinct tag 'MMAZ' and can never be stored under 'BEAD' in Scene::_puzzleData (sole write at scene.cpp:1833 from makePuzzleData(tag)).",
+      "evidence": [
+        {
+          "kind": "source",
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/puzzledata.cpp",
+          "line": 764,
+          "claim": "makePuzzleData allocates strictly by tag via a switch; MagnetMazePuzzleData is returned only for tag MKTAG('M','M','A','Z')"
+        },
+        {
+          "kind": "source",
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/puzzledata.h",
+          "line": 153,
+          "claim": "MagnetMazePuzzleData::getTag() is MKTAG('M','M','A','Z'), distinct from BeadPuzzleData's MKTAG('B','E','A','D') (puzzledata.h:126)"
+        },
+        {
+          "kind": "source",
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/state/scene.cpp",
+          "line": 1833,
+          "claim": "the only write into Scene::_puzzleData stores the makePuzzleData(tag) result under the same tag; no foreign subclass can ever be stored under tag 'BEAD'"
+        }
+      ]
+    },
+    {
+      "id": "scummvm-0110-route-0016",
+      "allocated_type": "GridMapPuzzleData",
+      "source_path": "engines/nancy/puzzledata.cpp",
+      "source_line": 799,
+      "path_evidence": "results/scummvm/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Same tag-keyed invariant: the sink only queries tag 'BEAD'; GridMapPuzzleData is allocated only for its distinct tag 'GMAP' and can never be stored under 'BEAD' in Scene::_puzzleData (sole write at scene.cpp:1833 from makePuzzleData(tag)).",
+      "evidence": [
+        {
+          "kind": "source",
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/puzzledata.cpp",
+          "line": 764,
+          "claim": "makePuzzleData allocates strictly by tag via a switch; GridMapPuzzleData is returned only for tag MKTAG('G','M','A','P')"
+        },
+        {
+          "kind": "source",
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/puzzledata.h",
+          "line": 166,
+          "claim": "GridMapPuzzleData::getTag() is MKTAG('G','M','A','P'), distinct from BeadPuzzleData's MKTAG('B','E','A','D') (puzzledata.h:126)"
+        },
+        {
+          "kind": "source",
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/state/scene.cpp",
+          "line": 1833,
+          "claim": "the only write into Scene::_puzzleData stores the makePuzzleData(tag) result under the same tag; no foreign subclass can ever be stored under tag 'BEAD'"
+        }
+      ]
+    },
+    {
+      "id": "scummvm-0110-route-0017",
+      "allocated_type": "JournalData",
+      "source_path": "engines/nancy/puzzledata.cpp",
+      "source_line": 801,
+      "path_evidence": "results/scummvm/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Same tag-keyed invariant: the sink only queries tag 'BEAD'; JournalData is allocated only for its distinct tag 'JOUR' and can never be stored under 'BEAD' in Scene::_puzzleData (sole write at scene.cpp:1833 from makePuzzleData(tag)).",
+      "evidence": [
+        {
+          "kind": "source",
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/puzzledata.cpp",
+          "line": 764,
+          "claim": "makePuzzleData allocates strictly by tag via a switch; JournalData is returned only for tag MKTAG('J','O','U','R')"
+        },
+        {
+          "kind": "source",
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/puzzledata.h",
+          "line": 199,
+          "claim": "JournalData::getTag() is MKTAG('J','O','U','R'), distinct from BeadPuzzleData's MKTAG('B','E','A','D') (puzzledata.h:126)"
+        },
+        {
+          "kind": "source",
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/state/scene.cpp",
+          "line": 1833,
+          "claim": "the only write into Scene::_puzzleData stores the makePuzzleData(tag) result under the same tag; no foreign subclass can ever be stored under tag 'BEAD'"
+        }
+      ]
+    },
+    {
+      "id": "scummvm-0110-route-0018",
+      "allocated_type": "TableData",
+      "source_path": "engines/nancy/puzzledata.cpp",
+      "source_line": 803,
+      "path_evidence": "results/scummvm/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Same tag-keyed invariant: the sink only queries tag 'BEAD'; TableData is allocated only for its distinct tag 'TABL' and can never be stored under 'BEAD' in Scene::_puzzleData (sole write at scene.cpp:1833 from makePuzzleData(tag)).",
+      "evidence": [
+        {
+          "kind": "source",
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/puzzledata.cpp",
+          "line": 764,
+          "claim": "makePuzzleData allocates strictly by tag via a switch; TableData is returned only for tag MKTAG('T','A','B','L')"
+        },
+        {
+          "kind": "source",
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/puzzledata.h",
+          "line": 227,
+          "claim": "TableData::getTag() is MKTAG('T','A','B','L'), distinct from BeadPuzzleData's MKTAG('B','E','A','D') (puzzledata.h:126)"
+        },
+        {
+          "kind": "source",
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/state/scene.cpp",
+          "line": 1833,
+          "claim": "the only write into Scene::_puzzleData stores the makePuzzleData(tag) result under the same tag; no foreign subclass can ever be stored under tag 'BEAD'"
+        }
+      ]
+    },
+    {
+      "id": "scummvm-0110-route-0019",
+      "allocated_type": "CellPhoneData",
+      "source_path": "engines/nancy/puzzledata.cpp",
+      "source_line": 805,
+      "path_evidence": "results/scummvm/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Same tag-keyed invariant: the sink only queries tag 'BEAD'; CellPhoneData is allocated only for its distinct tag 'CELL' and can never be stored under 'BEAD' in Scene::_puzzleData (sole write at scene.cpp:1833 from makePuzzleData(tag)).",
+      "evidence": [
+        {
+          "kind": "source",
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/puzzledata.cpp",
+          "line": 764,
+          "claim": "makePuzzleData allocates strictly by tag via a switch; CellPhoneData is returned only for tag MKTAG('C','E','L','L')"
+        },
+        {
+          "kind": "source",
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/puzzledata.h",
+          "line": 262,
+          "claim": "CellPhoneData::getTag() is MKTAG('C','E','L','L'), distinct from BeadPuzzleData's MKTAG('B','E','A','D') (puzzledata.h:126)"
+        },
+        {
+          "kind": "source",
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/state/scene.cpp",
+          "line": 1833,
+          "claim": "the only write into Scene::_puzzleData stores the makePuzzleData(tag) result under the same tag; no foreign subclass can ever be stored under tag 'BEAD'"
+        }
+      ]
+    },
+    {
+      "id": "scummvm-0110-route-0020",
+      "allocated_type": "CellPhonePictureData",
+      "source_path": "engines/nancy/puzzledata.cpp",
+      "source_line": 807,
+      "path_evidence": "results/scummvm/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Same tag-keyed invariant: the sink only queries tag 'BEAD'; CellPhonePictureData is allocated only for its distinct tag 'CPIC' and can never be stored under 'BEAD' in Scene::_puzzleData (sole write at scene.cpp:1833 from makePuzzleData(tag)).",
+      "evidence": [
+        {
+          "kind": "source",
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/puzzledata.cpp",
+          "line": 764,
+          "claim": "makePuzzleData allocates strictly by tag via a switch; CellPhonePictureData is returned only for tag MKTAG('C','P','I','C')"
+        },
+        {
+          "kind": "source",
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/puzzledata.h",
+          "line": 313,
+          "claim": "CellPhonePictureData::getTag() is MKTAG('C','P','I','C'), distinct from BeadPuzzleData's MKTAG('B','E','A','D') (puzzledata.h:126)"
+        },
+        {
+          "kind": "source",
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/state/scene.cpp",
+          "line": 1833,
+          "claim": "the only write into Scene::_puzzleData stores the makePuzzleData(tag) result under the same tag; no foreign subclass can ever be stored under tag 'BEAD'"
+        }
+      ]
+    },
+    {
+      "id": "scummvm-0110-route-0021",
+      "allocated_type": "TimerData",
+      "source_path": "engines/nancy/puzzledata.cpp",
+      "source_line": 809,
+      "path_evidence": "results/scummvm/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Same tag-keyed invariant: the sink only queries tag 'BEAD'; TimerData is allocated only for its distinct tag 'TMRS' and can never be stored under 'BEAD' in Scene::_puzzleData (sole write at scene.cpp:1833 from makePuzzleData(tag)).",
+      "evidence": [
+        {
+          "kind": "source",
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/puzzledata.cpp",
+          "line": 764,
+          "claim": "makePuzzleData allocates strictly by tag via a switch; TimerData is returned only for tag MKTAG('T','M','R','S')"
+        },
+        {
+          "kind": "source",
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/puzzledata.h",
+          "line": 368,
+          "claim": "TimerData::getTag() is MKTAG('T','M','R','S'), distinct from BeadPuzzleData's MKTAG('B','E','A','D') (puzzledata.h:126)"
+        },
+        {
+          "kind": "source",
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/state/scene.cpp",
+          "line": 1833,
+          "claim": "the only write into Scene::_puzzleData stores the makePuzzleData(tag) result under the same tag; no foreign subclass can ever be stored under tag 'BEAD'"
+        }
+      ]
+    },
+    {
+      "id": "scummvm-0110-route-0022",
+      "allocated_type": "UIResourceData",
+      "source_path": "engines/nancy/puzzledata.cpp",
+      "source_line": 811,
+      "path_evidence": "results/scummvm/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Same tag-keyed invariant: the sink only queries tag 'BEAD'; UIResourceData is allocated only for its distinct tag 'URES' and can never be stored under 'BEAD' in Scene::_puzzleData (sole write at scene.cpp:1833 from makePuzzleData(tag)).",
+      "evidence": [
+        {
+          "kind": "source",
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/puzzledata.cpp",
+          "line": 764,
+          "claim": "makePuzzleData allocates strictly by tag via a switch; UIResourceData is returned only for tag MKTAG('U','R','E','S')"
+        },
+        {
+          "kind": "source",
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/puzzledata.h",
+          "line": 381,
+          "claim": "UIResourceData::getTag() is MKTAG('U','R','E','S'), distinct from BeadPuzzleData's MKTAG('B','E','A','D') (puzzledata.h:126)"
+        },
+        {
+          "kind": "source",
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/state/scene.cpp",
+          "line": 1833,
+          "claim": "the only write into Scene::_puzzleData stores the makePuzzleData(tag) result under the same tag; no foreign subclass can ever be stored under tag 'BEAD'"
+        }
+      ]
+    },
+    {
+      "id": "scummvm-0110-route-0023",
+      "allocated_type": "TaskbarData",
+      "source_path": "engines/nancy/puzzledata.cpp",
+      "source_line": 813,
+      "path_evidence": "results/scummvm/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Same tag-keyed invariant: the sink only queries tag 'BEAD'; TaskbarData is allocated only for its distinct tag 'TSKB' and can never be stored under 'BEAD' in Scene::_puzzleData (sole write at scene.cpp:1833 from makePuzzleData(tag)).",
+      "evidence": [
+        {
+          "kind": "source",
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/puzzledata.cpp",
+          "line": 764,
+          "claim": "makePuzzleData allocates strictly by tag via a switch; TaskbarData is returned only for tag MKTAG('T','S','K','B')"
+        },
+        {
+          "kind": "source",
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/puzzledata.h",
+          "line": 415,
+          "claim": "TaskbarData::getTag() is MKTAG('T','S','K','B'), distinct from BeadPuzzleData's MKTAG('B','E','A','D') (puzzledata.h:126)"
+        },
+        {
+          "kind": "source",
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/state/scene.cpp",
+          "line": 1833,
+          "claim": "the only write into Scene::_puzzleData stores the makePuzzleData(tag) result under the same tag; no foreign subclass can ever be stored under tag 'BEAD'"
+        }
+      ]
+    },
+    {
+      "id": "scummvm-0110-route-0024",
+      "allocated_type": "PlayerCharacterData",
+      "source_path": "engines/nancy/puzzledata.cpp",
+      "source_line": 815,
+      "path_evidence": "results/scummvm/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Same tag-keyed invariant: the sink only queries tag 'BEAD'; PlayerCharacterData is allocated only for its distinct tag 'PCHR' and can never be stored under 'BEAD' in Scene::_puzzleData (sole write at scene.cpp:1833 from makePuzzleData(tag)).",
+      "evidence": [
+        {
+          "kind": "source",
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/puzzledata.cpp",
+          "line": 764,
+          "claim": "makePuzzleData allocates strictly by tag via a switch; PlayerCharacterData is returned only for tag MKTAG('P','C','H','R')"
+        },
+        {
+          "kind": "source",
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/puzzledata.h",
+          "line": 442,
+          "claim": "PlayerCharacterData::getTag() is MKTAG('P','C','H','R'), distinct from BeadPuzzleData's MKTAG('B','E','A','D') (puzzledata.h:126)"
+        },
+        {
+          "kind": "source",
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/state/scene.cpp",
+          "line": 1833,
+          "claim": "the only write into Scene::_puzzleData stores the makePuzzleData(tag) result under the same tag; no foreign subclass can ever be stored under tag 'BEAD'"
+        }
+      ]
+    }
+  ],
+  "finished": true,
+  "candidate_label": "blocked",
+  "summary": "All 24 incompatible routes are blocked by the tag-keyed lazy factory invariant. The sink beadpuzzle.cpp:37 casts getPuzzleData(BeadPuzzleData::getTag()) — tag MKTAG('B','E','A','D'). Scene::_puzzleData (scene.h:446) is written only at scene.cpp:1833 with makePuzzleData(tag) under that same tag, and makePuzzleData (puzzledata.cpp:764-818) returns new BeadPuzzleData only for tag 'BEAD'; every other subclass (BuildPuzzleData, MirrorLightData, DrivingData, WordFindPuzzleData, HangmanData, DecoderData, SliderPuzzleData, RippedLetterPuzzleData, TowerPuzzleData, RiddlePuzzleData, SoundEqualizerPuzzleData, AssemblyPuzzleData, QuizPuzzleData, SortPuzzleData, MagnetMazePuzzleData, GridMapPuzzleData, JournalData, TableData, CellPhoneData, CellPhonePictureData, TimerData, UIResourceData, TaskbarData, PlayerCharacterData) has a distinct 4-char MKTAG with no collisions, so none can be stored under 'BEAD'. The map is cleared on scene change (scene.cpp:2621-2625), preventing cross-scene type reuse. No runtime confirmation was needed: the invariant is structural and holds for every incompatible allocation site."
+}

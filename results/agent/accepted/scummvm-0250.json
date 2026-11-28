@@ -1,0 +1,49 @@
+{
+  "version": 1,
+  "candidate_id": "scummvm-0250",
+  "sink": {
+    "path": "graphics/surface.cpp",
+    "line": 40,
+    "target_type": "Surface"
+  },
+  "routes": [
+    {
+      "id": "scummvm-0250-route-0001",
+      "allocated_type": "MacDialogWindow",
+      "source_path": "engines/scumm/macgui/macgui_impl.cpp",
+      "source_line": 753,
+      "path_evidence": "results/scummvm/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "The only data flow from the new MacDialogWindow allocation to the (Surface*)data cast at graphics/surface.cpp:40 goes through the window's by-value Graphics::Surface members (_surface/_innerSurface, initialized from getSubArea at macgui_dialogwindow.cpp:68). Every sink call site (Surface::drawLine/hLine/vLine/drawRoundRect at graphics/surface.cpp:73-107) passes Surface::this as the void* data, so data is always the address of a genuine Surface subobject, never the MacDialogWindow allocation itself. The cast is well-typed at runtime; the mixed-source flag is CodeQL attributing the member subobject's this to the enclosing MacDialogWindow allocation. No execution can make data point at the MacDialogWindow object as a whole.",
+      "evidence": [
+        {
+          "claim": "Surface::drawLine passes 'this' (a Graphics::Surface*) as the void* data argument reaching the SurfacePrimitives drawPoint cast",
+          "kind": "source",
+          "line": 73,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/graphics/surface.cpp"
+        },
+        {
+          "claim": "MacDialogWindow contains a by-value Graphics::Surface member _surface, and surface() returns its address",
+          "kind": "source",
+          "line": 695,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/scumm/macgui/macgui_impl.h"
+        },
+        {
+          "claim": "The window's _surface member is initialized from _from->getSubArea(bounds), so it is a real Surface object, not a MacDialogWindow reinterpretation",
+          "kind": "source",
+          "line": 68,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/scumm/macgui/macgui_dialogwindow.cpp"
+        },
+        {
+          "claim": "Callers such as window->innerSurface()->hLine(...) invoke Surface methods on member subobjects of the MacDialogWindow allocation; the void* data at the sink is always the address of a Surface subobject, never the MacDialogWindow object itself",
+          "kind": "source",
+          "line": 1269,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/scumm/macgui/macgui_impl.cpp"
+        }
+      ]
+    }
+  ],
+  "finished": true,
+  "candidate_label": "blocked",
+  "summary": "Single route blocked: the MacDialogWindow allocation only reaches the (Surface*)data cast in SurfacePrimitives::drawPoint via the window's by-value Graphics::Surface members (_surface/_innerSurface), and all sink entry points pass Surface::this as data, so the cast always operates on a genuine Surface subobject — a CodeQL member-subobject attribution false positive, not a type-confusion bug."
+}

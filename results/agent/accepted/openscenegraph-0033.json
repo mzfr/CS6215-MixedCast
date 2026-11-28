@@ -1,0 +1,126 @@
+{
+  "version": 1,
+  "candidate_id": "openscenegraph-0033",
+  "sink": {
+    "path": "src/osgPlugins/3ds/lib3ds/lib3ds_node.c",
+    "line": 613,
+    "target_type": "Lib3dsAmbientColorNode"
+  },
+  "routes": [
+    {
+      "id": "openscenegraph-0033-route-0001",
+      "allocated_type": "Lib3dsMeshInstanceNode",
+      "source_path": "src/osgPlugins/3ds/lib3ds/lib3ds_node.c",
+      "source_line": 42,
+      "path_evidence": "results/openscenegraph/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "node->type is assigned exactly once, in lib3ds_node_new at line 99, from the same `type` parameter that selects the calloc'd struct at line 42; hence every Lib3dsMeshInstanceNode has node->type == LIB3DS_NODE_MESH_INSTANCE. The sink cast at line 613 executes only under `case LIB3DS_NODE_AMBIENT_COLOR:` of `switch (node->type)`, and the tag is never modified after construction. Therefore a MeshInstanceNode allocation can never reach the incompatible cast.",
+      "evidence": [
+        {
+          "claim": "lib3ds_node_new sets node->type = type immediately after the type-specific calloc, so allocation type and type tag always agree; line 42 allocates Lib3dsMeshInstanceNode only when type == LIB3DS_NODE_MESH_INSTANCE",
+          "kind": "source",
+          "line": 99,
+          "path": "agent/runs/final-corrected-497-glm/workspaces/openscenegraph-0033/tmp/osg-src/src/osgPlugins/3ds/lib3ds/lib3ds_node.c"
+        },
+        {
+          "claim": "The CHK_COL_TRACK_TAG handler casts node to Lib3dsAmbientColorNode only inside case LIB3DS_NODE_AMBIENT_COLOR of switch(node->type)",
+          "kind": "source",
+          "line": 613,
+          "path": "agent/runs/final-corrected-497-glm/workspaces/openscenegraph-0033/tmp/osg-src/src/osgPlugins/3ds/lib3ds/lib3ds_node.c"
+        },
+        {
+          "claim": "grep across src/osgPlugins/3ds shows the sole write to node->type is at lib3ds_node.c:99 inside lib3ds_node_new; ReaderWriter3DS.cpp only reads node->type, so the tag is never mutated after construction",
+          "kind": "command",
+          "path": "$PROJECT_ROOT/agent/runs/final-corrected-497-glm/workspaces/openscenegraph-0033/tmp/osg-src/src/osgPlugins/3ds"
+        }
+      ]
+    },
+    {
+      "id": "openscenegraph-0033-route-0002",
+      "allocated_type": "Lib3dsCameraNode",
+      "source_path": "src/osgPlugins/3ds/lib3ds/lib3ds_node.c",
+      "source_line": 53,
+      "path_evidence": "results/openscenegraph/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Same invariant as the other routes: Lib3dsCameraNode is calloc'd at line 53 only for type == LIB3DS_NODE_CAMERA and node->type is set to that value at line 99 and never changed afterwards. The sink cast to Lib3dsAmbientColorNode at line 613 is guarded by `case LIB3DS_NODE_AMBIENT_COLOR:` of `switch (node->type)`, which a CameraNode can never satisfy.",
+      "evidence": [
+        {
+          "claim": "lib3ds_node_new sets node->type = type immediately after the type-specific calloc, so allocation type and type tag always agree; line 53 allocates Lib3dsCameraNode only when type == LIB3DS_NODE_CAMERA",
+          "kind": "source",
+          "line": 99,
+          "path": "agent/runs/final-corrected-497-glm/workspaces/openscenegraph-0033/tmp/osg-src/src/osgPlugins/3ds/lib3ds/lib3ds_node.c"
+        },
+        {
+          "claim": "The CHK_COL_TRACK_TAG handler casts node to Lib3dsAmbientColorNode only inside case LIB3DS_NODE_AMBIENT_COLOR of switch(node->type)",
+          "kind": "source",
+          "line": 613,
+          "path": "agent/runs/final-corrected-497-glm/workspaces/openscenegraph-0033/tmp/osg-src/src/osgPlugins/3ds/lib3ds/lib3ds_node.c"
+        },
+        {
+          "claim": "grep across src/osgPlugins/3ds shows the sole write to node->type is at lib3ds_node.c:99 inside lib3ds_node_new; ReaderWriter3DS.cpp only reads node->type, so the tag is never mutated after construction",
+          "kind": "command",
+          "path": "$PROJECT_ROOT/agent/runs/final-corrected-497-glm/workspaces/openscenegraph-0033/tmp/osg-src/src/osgPlugins/3ds"
+        }
+      ]
+    },
+    {
+      "id": "openscenegraph-0033-route-0003",
+      "allocated_type": "Lib3dsOmnilightNode",
+      "source_path": "src/osgPlugins/3ds/lib3ds/lib3ds_node.c",
+      "source_line": 69,
+      "path_evidence": "results/openscenegraph/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Same invariant: Lib3dsOmnilightNode is calloc'd at line 69 only for type == LIB3DS_NODE_OMNILIGHT and node->type is set to that value at line 99 and never mutated afterwards. The sink cast at line 613 executes only under `case LIB3DS_NODE_AMBIENT_COLOR:` of `switch (node->type)`, which an OmnilightNode can never satisfy.",
+      "evidence": [
+        {
+          "claim": "lib3ds_node_new sets node->type = type immediately after the type-specific calloc, so allocation type and type tag always agree; line 69 allocates Lib3dsOmnilightNode only when type == LIB3DS_NODE_OMNILIGHT",
+          "kind": "source",
+          "line": 99,
+          "path": "agent/runs/final-corrected-497-glm/workspaces/openscenegraph-0033/tmp/osg-src/src/osgPlugins/3ds/lib3ds/lib3ds_node.c"
+        },
+        {
+          "claim": "The CHK_COL_TRACK_TAG handler casts node to Lib3dsAmbientColorNode only inside case LIB3DS_NODE_AMBIENT_COLOR of switch(node->type)",
+          "kind": "source",
+          "line": 613,
+          "path": "agent/runs/final-corrected-497-glm/workspaces/openscenegraph-0033/tmp/osg-src/src/osgPlugins/3ds/lib3ds/lib3ds_node.c"
+        },
+        {
+          "claim": "grep across src/osgPlugins/3ds shows the sole write to node->type is at lib3ds_node.c:99 inside lib3ds_node_new; ReaderWriter3DS.cpp only reads node->type, so the tag is never mutated after construction",
+          "kind": "command",
+          "path": "$PROJECT_ROOT/agent/runs/final-corrected-497-glm/workspaces/openscenegraph-0033/tmp/osg-src/src/osgPlugins/3ds"
+        }
+      ]
+    },
+    {
+      "id": "openscenegraph-0033-route-0004",
+      "allocated_type": "Lib3dsSpotlightNode",
+      "source_path": "src/osgPlugins/3ds/lib3ds/lib3ds_node.c",
+      "source_line": 77,
+      "path_evidence": "results/openscenegraph/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Same invariant: Lib3dsSpotlightNode is calloc'd at line 77 only for type == LIB3DS_NODE_SPOTLIGHT and node->type is set to that value at line 99 and never mutated afterwards. The sink cast at line 613 executes only under `case LIB3DS_NODE_AMBIENT_COLOR:` of `switch (node->type)`, which a SpotlightNode can never satisfy.",
+      "evidence": [
+        {
+          "claim": "lib3ds_node_new sets node->type = type immediately after the type-specific calloc, so allocation type and type tag always agree; line 77 allocates Lib3dsSpotlightNode only when type == LIB3DS_NODE_SPOTLIGHT",
+          "kind": "source",
+          "line": 99,
+          "path": "agent/runs/final-corrected-497-glm/workspaces/openscenegraph-0033/tmp/osg-src/src/osgPlugins/3ds/lib3ds/lib3ds_node.c"
+        },
+        {
+          "claim": "The CHK_COL_TRACK_TAG handler casts node to Lib3dsAmbientColorNode only inside case LIB3DS_NODE_AMBIENT_COLOR of switch(node->type)",
+          "kind": "source",
+          "line": 613,
+          "path": "agent/runs/final-corrected-497-glm/workspaces/openscenegraph-0033/tmp/osg-src/src/osgPlugins/3ds/lib3ds/lib3ds_node.c"
+        },
+        {
+          "claim": "grep across src/osgPlugins/3ds shows the sole write to node->type is at lib3ds_node.c:99 inside lib3ds_node_new; ReaderWriter3DS.cpp only reads node->type, so the tag is never mutated after construction",
+          "kind": "command",
+          "path": "$PROJECT_ROOT/agent/runs/final-corrected-497-glm/workspaces/openscenegraph-0033/tmp/osg-src/src/osgPlugins/3ds"
+        }
+      ]
+    }
+  ],
+  "finished": true,
+  "candidate_label": "blocked",
+  "summary": "All four incompatible routes (MeshInstanceNode:42, CameraNode:53, OmnilightNode:69, SpotlightNode:77 -> cast at lib3ds_node.c:613) are blocked by the type-tag invariant: lib3ds_node_new sets node->type once at line 99 to the same enum value that selects the calloc'd struct, and no code in the 3ds plugin ever mutates node->type after construction. The sink casts to Lib3dsAmbientColorNode only under `case LIB3DS_NODE_AMBIENT_COLOR:` of `switch (node->type)`, which incompatible allocations can never satisfy."
+}

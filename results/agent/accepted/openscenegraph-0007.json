@@ -1,0 +1,61 @@
+{
+  "version": 1,
+  "candidate_id": "openscenegraph-0007",
+  "sink": {
+    "path": "src/osg/NodeVisitor.cpp",
+    "line": 127,
+    "target_type": "Group"
+  },
+  "routes": [
+    {
+      "id": "openscenegraph-0007-route-0001",
+      "allocated_type": "Geometry",
+      "source_path": "src/osgPlugins/obj/ReaderWriterOBJ.cpp",
+      "source_line": 539,
+      "path_evidence": "results/openscenegraph/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "The sink static_cast<Group&>(node) at src/osg/NodeVisitor.cpp:127 executes only when NodeVisitor::apply(ClipNode&) is entered. The only entry is ClipNode::accept via the META_Node macro, which passes *this with dynamic type ClipNode. In this OSG version ClipNode : public Group, so the cast is a well-defined upcast for every object that can reach it. The incompatible allocation type osg::Geometry derives from Drawable/Node and has no inheritance or cast relationship to ClipNode; the CodeQL mixed-source path from ReaderWriterOBJ.cpp:539 (new osg::Geometry, used only via geode->addDrawable and osgUtil) to this cast is an over-approximation of the polymorphic nv.apply(*this) dispatch and cannot occur at runtime. No code path passes a non-Group object into apply(ClipNode&), so the incompatible allocation and the cast cannot co-occur.",
+      "evidence": [
+        {
+          "claim": "The cast at the sink takes Group& from ClipNode&, and ClipNode publicly derives from Group, so any object reaching this cast via ClipNode::accept is a valid Group; the upcast itself is well-defined.",
+          "kind": "source",
+          "line": 23,
+          "path": "agent/runs/final-corrected-497-glm/workspaces/openscenegraph-0007/tmp/osg-src/include/osg/ClipNode"
+        },
+        {
+          "claim": "ClipNode copy-construction initializes the Group base directly, confirming Group is a real public base of every ClipNode instance.",
+          "kind": "source",
+          "line": 27,
+          "path": "agent/runs/final-corrected-497-glm/workspaces/openscenegraph-0007/tmp/osg-src/src/osg/ClipNode.cpp"
+        },
+        {
+          "claim": "The META_Node accept macro is the only NodeVisitor entry point: nv.apply(*this) is called with *this of the concrete node type, so apply(ClipNode&) can only be entered with a dynamic ClipNode, never with an osg::Geometry.",
+          "kind": "source",
+          "line": 66,
+          "path": "agent/runs/final-corrected-497-glm/workspaces/openscenegraph-0007/tmp/osg-src/include/osg/Node"
+        },
+        {
+          "claim": "The incompatible allocation type osg::Geometry derives from Drawable (and Node), not from ClipNode, so a Geometry can never be dispatched into NodeVisitor::apply(ClipNode&).",
+          "kind": "source",
+          "line": 30,
+          "path": "agent/runs/final-corrected-497-glm/workspaces/openscenegraph-0007/tmp/osg-src/include/osg/Geometry"
+        },
+        {
+          "claim": "The pinned sink matches the analyzed source: NodeVisitor::apply(ClipNode&) performs apply(static_cast<Group&>(node)) at line 127.",
+          "kind": "source",
+          "line": 125,
+          "path": "evaluation/confirmation/openscenegraph-0016/src/work/parallel/sources/openscenegraph/src/osg/NodeVisitor.cpp"
+        },
+        {
+          "claim": "The Geometry allocated in the OBJ plugin is only handed to geode->addDrawable(geometry) and osgUtil processing; it never flows into any NodeVisitor apply(ClipNode&) call site.",
+          "kind": "source",
+          "line": 829,
+          "path": "evaluation/confirmation/openscenegraph-0016/src/work/parallel/sources/openscenegraph/src/osgPlugins/obj/ReaderWriterOBJ.cpp"
+        }
+      ]
+    }
+  ],
+  "finished": true,
+  "candidate_label": "blocked",
+  "summary": "Single incompatible route (new osg::Geometry, ReaderWriterOBJ.cpp:539 -> static_cast<Group&>(node) at NodeVisitor.cpp:127) is blocked by a demonstrated structural invariant: apply(ClipNode&) is entered only from ClipNode::accept (META_Node macro) with dynamic type ClipNode, and ClipNode : public Group in this OSG version, so the cast is always a well-defined upcast. osg::Geometry derives from Drawable/Node and can never be dispatched into apply(ClipNode&); the CodeQL path over-approximates the polymorphic nv.apply(*this) dispatch. Evidence: include/osg/ClipNode:23, src/osg/ClipNode.cpp:27, include/osg/Node:66, include/osg/Geometry:30, ReaderWriterOBJ.cpp:829."
+}

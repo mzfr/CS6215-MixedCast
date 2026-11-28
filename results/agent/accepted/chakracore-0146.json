@@ -1,0 +1,84 @@
+{
+  "version": 1,
+  "candidate_id": "chakracore-0146",
+  "sink": {
+    "path": "lib/Runtime/Language/ProfilingHelpers.cpp",
+    "line": 647,
+    "target_type": "JavascriptNativeIntArray"
+  },
+  "routes": [
+    {
+      "id": "chakracore-0146-route-0001",
+      "allocated_type": "JavascriptNativeFloatArray",
+      "source_path": "lib/Runtime/Library/JavascriptArray.inl",
+      "source_line": 250,
+      "path_evidence": "results/chakracore/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "The sink cast at ProfilingHelpers.cpp:647 is directly preceded by the runtime guard VirtualTableInfo<JavascriptNativeIntArray>::HasVirtualTable(array) at line 645, which compares the object's vtable pointer (vtinfo.h:101) with the JavascriptNativeIntArray vtable address. A JavascriptNativeFloatArray cannot pass this check, so control diverts to the else branch at line 652 and the static_cast<JavascriptNativeIntArray*> never executes on an incompatible object. While an incompatible float array can genuinely reach `array` (JavascriptNativeIntArray::NewInstance -> FillFromArgs conversion at JavascriptArray.cpp:1416/1548), the vtable guard blocks the cast itself.",
+      "evidence": [
+        {
+          "claim": "The cast at line 647 is guarded by VirtualTableInfo<JavascriptNativeIntArray>::HasVirtualTable(array) immediately before it, executed only when the check is true.",
+          "kind": "source",
+          "line": 645,
+          "path": "sources/ChakraCore-codeql-2024/lib/Runtime/Language/ProfilingHelpers.cpp"
+        },
+        {
+          "claim": "HasVirtualTable(ptr) compares the object's runtime vtable pointer against the T-specific vtable address, so it is true only for objects of dynamic type T, not JavascriptNativeFloatArray.",
+          "kind": "source",
+          "line": 101,
+          "path": "sources/ChakraCore-codeql-2024/lib/Common/Common/vtinfo.h"
+        },
+        {
+          "claim": "JavascriptNativeIntArray::NewInstance returns FillFromArgs, which can convert and return a JavascriptNativeFloatArray, so an incompatible object can reach the sink variable `array` - but only through the guarded path.",
+          "kind": "source",
+          "line": 1416,
+          "path": "sources/ChakraCore-codeql-2024/lib/Runtime/Library/JavascriptArray.cpp"
+        },
+        {
+          "claim": "When the vtable check fails for a float array, control enters the else branch that calls SetIsNotNativeIntArray and separately checks for JavascriptNativeFloatArray, never reaching the static_cast at line 647.",
+          "kind": "source",
+          "line": 652,
+          "path": "sources/ChakraCore-codeql-2024/lib/Runtime/Language/ProfilingHelpers.cpp"
+        }
+      ]
+    },
+    {
+      "id": "chakracore-0146-route-0002",
+      "allocated_type": "JavascriptNativeFloatArray",
+      "source_path": "lib/Runtime/Library/JavascriptArray.inl",
+      "source_line": 272,
+      "path_evidence": "results/chakracore/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Same sink guard as the other route: a JavascriptNativeFloatArray allocated at JavascriptArray.inl:272 (templated New with AllocateLiteralHeadSegment) carries the float-array vtable and fails VirtualTableInfo<JavascriptNativeIntArray>::HasVirtualTable(array) at ProfilingHelpers.cpp:645. Control goes to the else branch at line 652, so the static_cast<JavascriptNativeIntArray*> at line 647 never executes on this incompatible object. No runtime confirmation is needed because the guard is a vtable-pointer equality check that fully determines the outcome.",
+      "evidence": [
+        {
+          "claim": "The cast at line 647 is guarded by VirtualTableInfo<JavascriptNativeIntArray>::HasVirtualTable(array) immediately before it, executed only when the check is true.",
+          "kind": "source",
+          "line": 645,
+          "path": "sources/ChakraCore-codeql-2024/lib/Runtime/Language/ProfilingHelpers.cpp"
+        },
+        {
+          "claim": "HasVirtualTable(ptr) compares the object's runtime vtable pointer against the T-specific vtable address, so it is true only for objects of dynamic type T, not JavascriptNativeFloatArray.",
+          "kind": "source",
+          "line": 101,
+          "path": "sources/ChakraCore-codeql-2024/lib/Common/Common/vtinfo.h"
+        },
+        {
+          "claim": "The second incompatible allocation is also in the className-templated JavascriptArray::New/NewLiteralArray family (JavascriptArray.inl:272); instantiated with JavascriptNativeFloatArray it produces an object whose vtable is the float-array vtable.",
+          "kind": "source",
+          "line": 272,
+          "path": "sources/ChakraCore-codeql-2024/lib/Runtime/Library/JavascriptArray.inl"
+        },
+        {
+          "claim": "When the vtable check fails for a float array, control enters the else branch that calls SetIsNotNativeIntArray and separately checks for JavascriptNativeFloatArray, never reaching the static_cast at line 647.",
+          "kind": "source",
+          "line": 652,
+          "path": "sources/ChakraCore-codeql-2024/lib/Runtime/Language/ProfilingHelpers.cpp"
+        }
+      ]
+    }
+  ],
+  "finished": true,
+  "candidate_label": "blocked",
+  "summary": "chakracore-0146: both incompatible routes (float-array allocations reaching `array` at ProfilingHelpers.cpp:647) are blocked by the runtime vtable guard at line 645."
+}

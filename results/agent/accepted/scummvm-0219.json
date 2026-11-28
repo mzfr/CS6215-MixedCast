@@ -1,0 +1,1613 @@
+{
+  "version": 1,
+  "candidate_id": "scummvm-0219",
+  "sink": {
+    "path": "engines/tinsel/tinlib.cpp",
+    "line": 384,
+    "target_type": "CoroContextTag"
+  },
+  "routes": [
+    {
+      "id": "scummvm-0219-route-0001",
+      "allocated_type": "CoroContextTag",
+      "source_path": "engines/tinsel/actors.cpp",
+      "source_line": 1592,
+      "path_evidence": "results/scummvm/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "The allocation is Actor::... local CoroContextTag at actors.cpp:1592, stored only into that function's own coroParam slot. CoroContext slots are bound 1:1 to their allocating function: the scheduler dispatches a fixed coroAddr with the same PROCESS::state (coroutines.cpp:228,526), and sub-calls allocate into coroParam->_subctx inside the callee itself (coroutines.h:149,188). KillSelf's CORO_END_CONTEXT cast (tinlib.cpp:384) reads only KillSelf's own slot, which KillSelf itself allocates at tinlib.cpp:386 (the compatible source). No execution can supply this foreign allocation to the cast.",
+      "evidence": [
+        {
+          "claim": "Sink cast at tinlib.cpp:384 is the CORO_END_CONTEXT macro, which casts the function's own coroParam slot to its local CoroContextTag",
+          "kind": "source",
+          "line": 141,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.h"
+        },
+        {
+          "claim": "The source allocation new CoroContextTag() in CORO_BEGIN_CODE is assigned to the same function's coroParam slot, never to another function's slot",
+          "kind": "source",
+          "line": 149,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.h"
+        },
+        {
+          "claim": "The scheduler always invokes pProc->coroAddr(pProc->state, ...), pairing a fixed entry point with its own state slot",
+          "kind": "source",
+          "line": 228,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.cpp"
+        },
+        {
+          "claim": "coroAddr is set only in createProcess and pProc->state is cleared to nullptr there, so a slot never carries a foreign context type",
+          "kind": "source",
+          "line": 526,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.cpp"
+        },
+        {
+          "claim": "CORO_INVOKE_ARGS passes coroParam->_subctx to the callee, which allocates its own context there in its own CORO_BEGIN_CODE",
+          "kind": "source",
+          "line": 188,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.h"
+        }
+      ]
+    },
+    {
+      "id": "scummvm-0219-route-0002",
+      "allocated_type": "CoroContextTag",
+      "source_path": "engines/tinsel/actors.cpp",
+      "source_line": 1630,
+      "path_evidence": "results/scummvm/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "The actors.cpp:1630 allocation is that function's local CoroContextTag, stored only into its own coroParam slot. Coroutine context slots are bound 1:1 to their allocating function: fixed coroAddr dispatched with the same PROCESS::state (coroutines.cpp:228,526), sub-contexts allocated by the callee itself (coroutines.h:149,188). KillSelf's cast at tinlib.cpp:384 reads only its own slot, allocated by its own CORO_BEGIN_CODE at tinlib.cpp:386 (the compatible source). The foreign allocation can never reach the cast.",
+      "evidence": [
+        {
+          "claim": "Sink cast at tinlib.cpp:384 is the CORO_END_CONTEXT macro, which casts the function's own coroParam slot to its local CoroContextTag",
+          "kind": "source",
+          "line": 141,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.h"
+        },
+        {
+          "claim": "The source allocation new CoroContextTag() in CORO_BEGIN_CODE is assigned to the same function's coroParam slot, never to another function's slot",
+          "kind": "source",
+          "line": 149,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.h"
+        },
+        {
+          "claim": "The scheduler always invokes pProc->coroAddr(pProc->state, ...), pairing a fixed entry point with its own state slot",
+          "kind": "source",
+          "line": 228,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.cpp"
+        },
+        {
+          "claim": "coroAddr is set only in createProcess and pProc->state is cleared to nullptr there, so a slot never carries a foreign context type",
+          "kind": "source",
+          "line": 526,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.cpp"
+        },
+        {
+          "claim": "CORO_INVOKE_ARGS passes coroParam->_subctx to the callee, which allocates its own context there in its own CORO_BEGIN_CODE",
+          "kind": "source",
+          "line": 188,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.h"
+        }
+      ]
+    },
+    {
+      "id": "scummvm-0219-route-0003",
+      "allocated_type": "CoroContextTag",
+      "source_path": "engines/tinsel/actors.cpp",
+      "source_line": 1659,
+      "path_evidence": "results/scummvm/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "The actors.cpp:1659 allocation is that function's local CoroContextTag, stored only into its own coroParam slot. Coroutine context slots are bound 1:1 to their allocating function: fixed coroAddr dispatched with the same PROCESS::state (coroutines.cpp:228,526), sub-contexts allocated by the callee itself (coroutines.h:149,188). KillSelf's cast at tinlib.cpp:384 reads only its own slot, allocated by its own CORO_BEGIN_CODE at tinlib.cpp:386 (the compatible source). The foreign allocation can never reach the cast.",
+      "evidence": [
+        {
+          "claim": "Sink cast at tinlib.cpp:384 is the CORO_END_CONTEXT macro, which casts the function's own coroParam slot to its local CoroContextTag",
+          "kind": "source",
+          "line": 141,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.h"
+        },
+        {
+          "claim": "The source allocation new CoroContextTag() in CORO_BEGIN_CODE is assigned to the same function's coroParam slot, never to another function's slot",
+          "kind": "source",
+          "line": 149,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.h"
+        },
+        {
+          "claim": "The scheduler always invokes pProc->coroAddr(pProc->state, ...), pairing a fixed entry point with its own state slot",
+          "kind": "source",
+          "line": 228,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.cpp"
+        },
+        {
+          "claim": "coroAddr is set only in createProcess and pProc->state is cleared to nullptr there, so a slot never carries a foreign context type",
+          "kind": "source",
+          "line": 526,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.cpp"
+        },
+        {
+          "claim": "CORO_INVOKE_ARGS passes coroParam->_subctx to the callee, which allocates its own context there in its own CORO_BEGIN_CODE",
+          "kind": "source",
+          "line": 188,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.h"
+        }
+      ]
+    },
+    {
+      "id": "scummvm-0219-route-0004",
+      "allocated_type": "CoroContextTag",
+      "source_path": "engines/tinsel/bg.cpp",
+      "source_line": 178,
+      "path_evidence": "results/scummvm/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "The bg.cpp:178 allocation is that function's local CoroContextTag, stored only into its own coroParam slot. Coroutine context slots are bound 1:1 to their allocating function: fixed coroAddr dispatched with the same PROCESS::state (coroutines.cpp:228,526), sub-contexts allocated by the callee itself (coroutines.h:149,188). KillSelf's cast at tinlib.cpp:384 reads only its own slot, allocated by its own CORO_BEGIN_CODE at tinlib.cpp:386 (the compatible source). The foreign allocation can never reach the cast.",
+      "evidence": [
+        {
+          "claim": "Sink cast at tinlib.cpp:384 is the CORO_END_CONTEXT macro, which casts the function's own coroParam slot to its local CoroContextTag",
+          "kind": "source",
+          "line": 141,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.h"
+        },
+        {
+          "claim": "The source allocation new CoroContextTag() in CORO_BEGIN_CODE is assigned to the same function's coroParam slot, never to another function's slot",
+          "kind": "source",
+          "line": 149,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.h"
+        },
+        {
+          "claim": "The scheduler always invokes pProc->coroAddr(pProc->state, ...), pairing a fixed entry point with its own state slot",
+          "kind": "source",
+          "line": 228,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.cpp"
+        },
+        {
+          "claim": "coroAddr is set only in createProcess and pProc->state is cleared to nullptr there, so a slot never carries a foreign context type",
+          "kind": "source",
+          "line": 526,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.cpp"
+        },
+        {
+          "claim": "CORO_INVOKE_ARGS passes coroParam->_subctx to the callee, which allocates its own context there in its own CORO_BEGIN_CODE",
+          "kind": "source",
+          "line": 188,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.h"
+        }
+      ]
+    },
+    {
+      "id": "scummvm-0219-route-0005",
+      "allocated_type": "CoroContextTag",
+      "source_path": "engines/tinsel/dialogs.cpp",
+      "source_line": 5892,
+      "path_evidence": "results/scummvm/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "The dialogs.cpp:5892 allocation is that function's local CoroContextTag, stored only into its own coroParam slot. Coroutine context slots are bound 1:1 to their allocating function: fixed coroAddr dispatched with the same PROCESS::state (coroutines.cpp:228,526), sub-contexts allocated by the callee itself (coroutines.h:149,188). KillSelf's cast at tinlib.cpp:384 reads only its own slot, allocated by its own CORO_BEGIN_CODE at tinlib.cpp:386 (the compatible source). The foreign allocation can never reach the cast.",
+      "evidence": [
+        {
+          "claim": "Sink cast at tinlib.cpp:384 is the CORO_END_CONTEXT macro, which casts the function's own coroParam slot to its local CoroContextTag",
+          "kind": "source",
+          "line": 141,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.h"
+        },
+        {
+          "claim": "The source allocation new CoroContextTag() in CORO_BEGIN_CODE is assigned to the same function's coroParam slot, never to another function's slot",
+          "kind": "source",
+          "line": 149,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.h"
+        },
+        {
+          "claim": "The scheduler always invokes pProc->coroAddr(pProc->state, ...), pairing a fixed entry point with its own state slot",
+          "kind": "source",
+          "line": 228,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.cpp"
+        },
+        {
+          "claim": "coroAddr is set only in createProcess and pProc->state is cleared to nullptr there, so a slot never carries a foreign context type",
+          "kind": "source",
+          "line": 526,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.cpp"
+        },
+        {
+          "claim": "CORO_INVOKE_ARGS passes coroParam->_subctx to the callee, which allocates its own context there in its own CORO_BEGIN_CODE",
+          "kind": "source",
+          "line": 188,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.h"
+        }
+      ]
+    },
+    {
+      "id": "scummvm-0219-route-0006",
+      "allocated_type": "CoroContextTag",
+      "source_path": "engines/tinsel/events.cpp",
+      "source_line": 664,
+      "path_evidence": "results/scummvm/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "The events.cpp:664 allocation is that function's local CoroContextTag, stored only into its own coroParam slot. Coroutine context slots are bound 1:1 to their allocating function: fixed coroAddr dispatched with the same PROCESS::state (coroutines.cpp:228,526), sub-contexts allocated by the callee itself (coroutines.h:149,188). KillSelf's cast at tinlib.cpp:384 reads only its own slot, allocated by its own CORO_BEGIN_CODE at tinlib.cpp:386 (the compatible source). The foreign allocation can never reach the cast.",
+      "evidence": [
+        {
+          "claim": "Sink cast at tinlib.cpp:384 is the CORO_END_CONTEXT macro, which casts the function's own coroParam slot to its local CoroContextTag",
+          "kind": "source",
+          "line": 141,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.h"
+        },
+        {
+          "claim": "The source allocation new CoroContextTag() in CORO_BEGIN_CODE is assigned to the same function's coroParam slot, never to another function's slot",
+          "kind": "source",
+          "line": 149,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.h"
+        },
+        {
+          "claim": "The scheduler always invokes pProc->coroAddr(pProc->state, ...), pairing a fixed entry point with its own state slot",
+          "kind": "source",
+          "line": 228,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.cpp"
+        },
+        {
+          "claim": "coroAddr is set only in createProcess and pProc->state is cleared to nullptr there, so a slot never carries a foreign context type",
+          "kind": "source",
+          "line": 526,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.cpp"
+        },
+        {
+          "claim": "CORO_INVOKE_ARGS passes coroParam->_subctx to the callee, which allocates its own context there in its own CORO_BEGIN_CODE",
+          "kind": "source",
+          "line": 188,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.h"
+        }
+      ]
+    },
+    {
+      "id": "scummvm-0219-route-0007",
+      "allocated_type": "CoroContextTag",
+      "source_path": "engines/tinsel/polygons.cpp",
+      "source_line": 2278,
+      "path_evidence": "results/scummvm/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "The polygons.cpp:2278 allocation is that function's local CoroContextTag, stored only into its own coroParam slot. Coroutine context slots are bound 1:1 to their allocating function: fixed coroAddr dispatched with the same PROCESS::state (coroutines.cpp:228,526), sub-contexts allocated by the callee itself (coroutines.h:149,188). KillSelf's cast at tinlib.cpp:384 reads only its own slot, allocated by its own CORO_BEGIN_CODE at tinlib.cpp:386 (the compatible source). The foreign allocation can never reach the cast.",
+      "evidence": [
+        {
+          "claim": "Sink cast at tinlib.cpp:384 is the CORO_END_CONTEXT macro, which casts the function's own coroParam slot to its local CoroContextTag",
+          "kind": "source",
+          "line": 141,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.h"
+        },
+        {
+          "claim": "The source allocation new CoroContextTag() in CORO_BEGIN_CODE is assigned to the same function's coroParam slot, never to another function's slot",
+          "kind": "source",
+          "line": 149,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.h"
+        },
+        {
+          "claim": "The scheduler always invokes pProc->coroAddr(pProc->state, ...), pairing a fixed entry point with its own state slot",
+          "kind": "source",
+          "line": 228,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.cpp"
+        },
+        {
+          "claim": "coroAddr is set only in createProcess and pProc->state is cleared to nullptr there, so a slot never carries a foreign context type",
+          "kind": "source",
+          "line": 526,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.cpp"
+        },
+        {
+          "claim": "CORO_INVOKE_ARGS passes coroParam->_subctx to the callee, which allocates its own context there in its own CORO_BEGIN_CODE",
+          "kind": "source",
+          "line": 188,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.h"
+        }
+      ]
+    },
+    {
+      "id": "scummvm-0219-route-0008",
+      "allocated_type": "CoroContextTag",
+      "source_path": "engines/tinsel/polygons.cpp",
+      "source_line": 2397,
+      "path_evidence": "results/scummvm/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "The polygons.cpp:2397 allocation is that function's local CoroContextTag, stored only into its own coroParam slot. Coroutine context slots are bound 1:1 to their allocating function: fixed coroAddr dispatched with the same PROCESS::state (coroutines.cpp:228,526), sub-contexts allocated by the callee itself (coroutines.h:149,188). KillSelf's cast at tinlib.cpp:384 reads only its own slot, allocated by its own CORO_BEGIN_CODE at tinlib.cpp:386 (the compatible source). The foreign allocation can never reach the cast.",
+      "evidence": [
+        {
+          "claim": "Sink cast at tinlib.cpp:384 is the CORO_END_CONTEXT macro, which casts the function's own coroParam slot to its local CoroContextTag",
+          "kind": "source",
+          "line": 141,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.h"
+        },
+        {
+          "claim": "The source allocation new CoroContextTag() in CORO_BEGIN_CODE is assigned to the same function's coroParam slot, never to another function's slot",
+          "kind": "source",
+          "line": 149,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.h"
+        },
+        {
+          "claim": "The scheduler always invokes pProc->coroAddr(pProc->state, ...), pairing a fixed entry point with its own state slot",
+          "kind": "source",
+          "line": 228,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.cpp"
+        },
+        {
+          "claim": "coroAddr is set only in createProcess and pProc->state is cleared to nullptr there, so a slot never carries a foreign context type",
+          "kind": "source",
+          "line": 526,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.cpp"
+        },
+        {
+          "claim": "CORO_INVOKE_ARGS passes coroParam->_subctx to the callee, which allocates its own context there in its own CORO_BEGIN_CODE",
+          "kind": "source",
+          "line": 188,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.h"
+        }
+      ]
+    },
+    {
+      "id": "scummvm-0219-route-0009",
+      "allocated_type": "CoroContextTag",
+      "source_path": "engines/tinsel/sched.cpp",
+      "source_line": 149,
+      "path_evidence": "results/scummvm/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "The sched.cpp:149 allocation is that function's local CoroContextTag, stored only into its own coroParam slot. Coroutine context slots are bound 1:1 to their allocating function: fixed coroAddr dispatched with the same PROCESS::state (coroutines.cpp:228,526), sub-contexts allocated by the callee itself (coroutines.h:149,188). KillSelf's cast at tinlib.cpp:384 reads only its own slot, allocated by its own CORO_BEGIN_CODE at tinlib.cpp:386 (the compatible source). The foreign allocation can never reach the cast.",
+      "evidence": [
+        {
+          "claim": "Sink cast at tinlib.cpp:384 is the CORO_END_CONTEXT macro, which casts the function's own coroParam slot to its local CoroContextTag",
+          "kind": "source",
+          "line": 141,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.h"
+        },
+        {
+          "claim": "The source allocation new CoroContextTag() in CORO_BEGIN_CODE is assigned to the same function's coroParam slot, never to another function's slot",
+          "kind": "source",
+          "line": 149,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.h"
+        },
+        {
+          "claim": "The scheduler always invokes pProc->coroAddr(pProc->state, ...), pairing a fixed entry point with its own state slot",
+          "kind": "source",
+          "line": 228,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.cpp"
+        },
+        {
+          "claim": "coroAddr is set only in createProcess and pProc->state is cleared to nullptr there, so a slot never carries a foreign context type",
+          "kind": "source",
+          "line": 526,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.cpp"
+        },
+        {
+          "claim": "CORO_INVOKE_ARGS passes coroParam->_subctx to the callee, which allocates its own context there in its own CORO_BEGIN_CODE",
+          "kind": "source",
+          "line": 188,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.h"
+        }
+      ]
+    },
+    {
+      "id": "scummvm-0219-route-0010",
+      "allocated_type": "CoroContextTag",
+      "source_path": "engines/tinsel/sched.cpp",
+      "source_line": 252,
+      "path_evidence": "results/scummvm/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "The sched.cpp:252 allocation is that function's local CoroContextTag, stored only into its own coroParam slot. Coroutine context slots are bound 1:1 to their allocating function: fixed coroAddr dispatched with the same PROCESS::state (coroutines.cpp:228,526), sub-contexts allocated by the callee itself (coroutines.h:149,188). KillSelf's cast at tinlib.cpp:384 reads only its own slot, allocated by its own CORO_BEGIN_CODE at tinlib.cpp:386 (the compatible source). The foreign allocation can never reach the cast.",
+      "evidence": [
+        {
+          "claim": "Sink cast at tinlib.cpp:384 is the CORO_END_CONTEXT macro, which casts the function's own coroParam slot to its local CoroContextTag",
+          "kind": "source",
+          "line": 141,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.h"
+        },
+        {
+          "claim": "The source allocation new CoroContextTag() in CORO_BEGIN_CODE is assigned to the same function's coroParam slot, never to another function's slot",
+          "kind": "source",
+          "line": 149,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.h"
+        },
+        {
+          "claim": "The scheduler always invokes pProc->coroAddr(pProc->state, ...), pairing a fixed entry point with its own state slot",
+          "kind": "source",
+          "line": 228,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.cpp"
+        },
+        {
+          "claim": "coroAddr is set only in createProcess and pProc->state is cleared to nullptr there, so a slot never carries a foreign context type",
+          "kind": "source",
+          "line": 526,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.cpp"
+        },
+        {
+          "claim": "CORO_INVOKE_ARGS passes coroParam->_subctx to the callee, which allocates its own context there in its own CORO_BEGIN_CODE",
+          "kind": "source",
+          "line": 188,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.h"
+        }
+      ]
+    },
+    {
+      "id": "scummvm-0219-route-0011",
+      "allocated_type": "CoroContextTag",
+      "source_path": "engines/tinsel/tinlib.cpp",
+      "source_line": 499,
+      "path_evidence": "results/scummvm/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "The tinlib.cpp:499 allocation is that function's local CoroContextTag, stored only into its own coroParam slot. Coroutine context slots are bound 1:1 to their allocating function: fixed coroAddr dispatched with the same PROCESS::state (coroutines.cpp:228,526), sub-contexts allocated by the callee itself (coroutines.h:149,188). KillSelf's cast at tinlib.cpp:384 reads only its own slot, allocated by its own CORO_BEGIN_CODE at tinlib.cpp:386 (the compatible source). The foreign allocation can never reach the cast.",
+      "evidence": [
+        {
+          "claim": "Sink cast at tinlib.cpp:384 is the CORO_END_CONTEXT macro, which casts the function's own coroParam slot to its local CoroContextTag",
+          "kind": "source",
+          "line": 141,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.h"
+        },
+        {
+          "claim": "The source allocation new CoroContextTag() in CORO_BEGIN_CODE is assigned to the same function's coroParam slot, never to another function's slot",
+          "kind": "source",
+          "line": 149,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.h"
+        },
+        {
+          "claim": "The scheduler always invokes pProc->coroAddr(pProc->state, ...), pairing a fixed entry point with its own state slot",
+          "kind": "source",
+          "line": 228,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.cpp"
+        },
+        {
+          "claim": "coroAddr is set only in createProcess and pProc->state is cleared to nullptr there, so a slot never carries a foreign context type",
+          "kind": "source",
+          "line": 526,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.cpp"
+        },
+        {
+          "claim": "CORO_INVOKE_ARGS passes coroParam->_subctx to the callee, which allocates its own context there in its own CORO_BEGIN_CODE",
+          "kind": "source",
+          "line": 188,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.h"
+        }
+      ]
+    },
+    {
+      "id": "scummvm-0219-route-0012",
+      "allocated_type": "CoroContextTag",
+      "source_path": "engines/tinsel/tinlib.cpp",
+      "source_line": 684,
+      "path_evidence": "results/scummvm/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "The tinlib.cpp:684 allocation is that function's local CoroContextTag, stored only into its own coroParam slot. Coroutine context slots are bound 1:1 to their allocating function: fixed coroAddr dispatched with the same PROCESS::state (coroutines.cpp:228,526), sub-contexts allocated by the callee itself (coroutines.h:149,188). KillSelf's cast at tinlib.cpp:384 reads only its own slot, allocated by its own CORO_BEGIN_CODE at tinlib.cpp:386 (the compatible source). The foreign allocation can never reach the cast.",
+      "evidence": [
+        {
+          "claim": "Sink cast at tinlib.cpp:384 is the CORO_END_CONTEXT macro, which casts the function's own coroParam slot to its local CoroContextTag",
+          "kind": "source",
+          "line": 141,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.h"
+        },
+        {
+          "claim": "The source allocation new CoroContextTag() in CORO_BEGIN_CODE is assigned to the same function's coroParam slot, never to another function's slot",
+          "kind": "source",
+          "line": 149,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.h"
+        },
+        {
+          "claim": "The scheduler always invokes pProc->coroAddr(pProc->state, ...), pairing a fixed entry point with its own state slot",
+          "kind": "source",
+          "line": 228,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.cpp"
+        },
+        {
+          "claim": "coroAddr is set only in createProcess and pProc->state is cleared to nullptr there, so a slot never carries a foreign context type",
+          "kind": "source",
+          "line": 526,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.cpp"
+        },
+        {
+          "claim": "CORO_INVOKE_ARGS passes coroParam->_subctx to the callee, which allocates its own context there in its own CORO_BEGIN_CODE",
+          "kind": "source",
+          "line": 188,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.h"
+        }
+      ]
+    },
+    {
+      "id": "scummvm-0219-route-0013",
+      "allocated_type": "CoroContextTag",
+      "source_path": "engines/tinsel/tinlib.cpp",
+      "source_line": 834,
+      "path_evidence": "results/scummvm/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "The tinlib.cpp:834 allocation is that function's local CoroContextTag, stored only into its own coroParam slot. Coroutine context slots are bound 1:1 to their allocating function: fixed coroAddr dispatched with the same PROCESS::state (coroutines.cpp:228,526), sub-contexts allocated by the callee itself (coroutines.h:149,188). KillSelf's cast at tinlib.cpp:384 reads only its own slot, allocated by its own CORO_BEGIN_CODE at tinlib.cpp:386 (the compatible source). The foreign allocation can never reach the cast.",
+      "evidence": [
+        {
+          "claim": "Sink cast at tinlib.cpp:384 is the CORO_END_CONTEXT macro, which casts the function's own coroParam slot to its local CoroContextTag",
+          "kind": "source",
+          "line": 141,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.h"
+        },
+        {
+          "claim": "The source allocation new CoroContextTag() in CORO_BEGIN_CODE is assigned to the same function's coroParam slot, never to another function's slot",
+          "kind": "source",
+          "line": 149,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.h"
+        },
+        {
+          "claim": "The scheduler always invokes pProc->coroAddr(pProc->state, ...), pairing a fixed entry point with its own state slot",
+          "kind": "source",
+          "line": 228,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.cpp"
+        },
+        {
+          "claim": "coroAddr is set only in createProcess and pProc->state is cleared to nullptr there, so a slot never carries a foreign context type",
+          "kind": "source",
+          "line": 526,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.cpp"
+        },
+        {
+          "claim": "CORO_INVOKE_ARGS passes coroParam->_subctx to the callee, which allocates its own context there in its own CORO_BEGIN_CODE",
+          "kind": "source",
+          "line": 188,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.h"
+        }
+      ]
+    },
+    {
+      "id": "scummvm-0219-route-0014",
+      "allocated_type": "CoroContextTag",
+      "source_path": "engines/tinsel/tinlib.cpp",
+      "source_line": 1184,
+      "path_evidence": "results/scummvm/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "The tinlib.cpp:1184 allocation is that function's local CoroContextTag, stored only into its own coroParam slot. Coroutine context slots are bound 1:1 to their allocating function: fixed coroAddr dispatched with the same PROCESS::state (coroutines.cpp:228,526), sub-contexts allocated by the callee itself (coroutines.h:149,188). KillSelf's cast at tinlib.cpp:384 reads only its own slot, allocated by its own CORO_BEGIN_CODE at tinlib.cpp:386 (the compatible source). The foreign allocation can never reach the cast.",
+      "evidence": [
+        {
+          "claim": "Sink cast at tinlib.cpp:384 is the CORO_END_CONTEXT macro, which casts the function's own coroParam slot to its local CoroContextTag",
+          "kind": "source",
+          "line": 141,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.h"
+        },
+        {
+          "claim": "The source allocation new CoroContextTag() in CORO_BEGIN_CODE is assigned to the same function's coroParam slot, never to another function's slot",
+          "kind": "source",
+          "line": 149,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.h"
+        },
+        {
+          "claim": "The scheduler always invokes pProc->coroAddr(pProc->state, ...), pairing a fixed entry point with its own state slot",
+          "kind": "source",
+          "line": 228,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.cpp"
+        },
+        {
+          "claim": "coroAddr is set only in createProcess and pProc->state is cleared to nullptr there, so a slot never carries a foreign context type",
+          "kind": "source",
+          "line": 526,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.cpp"
+        },
+        {
+          "claim": "CORO_INVOKE_ARGS passes coroParam->_subctx to the callee, which allocates its own context there in its own CORO_BEGIN_CODE",
+          "kind": "source",
+          "line": 188,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.h"
+        }
+      ]
+    },
+    {
+      "id": "scummvm-0219-route-0015",
+      "allocated_type": "CoroContextTag",
+      "source_path": "engines/tinsel/tinlib.cpp",
+      "source_line": 1462,
+      "path_evidence": "results/scummvm/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "The tinlib.cpp:1462 allocation is that function's local CoroContextTag, stored only into its own coroParam slot. Coroutine context slots are bound 1:1 to their allocating function: fixed coroAddr dispatched with the same PROCESS::state (coroutines.cpp:228,526), sub-contexts allocated by the callee itself (coroutines.h:149,188). KillSelf's cast at tinlib.cpp:384 reads only its own slot, allocated by its own CORO_BEGIN_CODE at tinlib.cpp:386 (the compatible source). The foreign allocation can never reach the cast.",
+      "evidence": [
+        {
+          "claim": "Sink cast at tinlib.cpp:384 is the CORO_END_CONTEXT macro, which casts the function's own coroParam slot to its local CoroContextTag",
+          "kind": "source",
+          "line": 141,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.h"
+        },
+        {
+          "claim": "The source allocation new CoroContextTag() in CORO_BEGIN_CODE is assigned to the same function's coroParam slot, never to another function's slot",
+          "kind": "source",
+          "line": 149,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.h"
+        },
+        {
+          "claim": "The scheduler always invokes pProc->coroAddr(pProc->state, ...), pairing a fixed entry point with its own state slot",
+          "kind": "source",
+          "line": 228,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.cpp"
+        },
+        {
+          "claim": "coroAddr is set only in createProcess and pProc->state is cleared to nullptr there, so a slot never carries a foreign context type",
+          "kind": "source",
+          "line": 526,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.cpp"
+        },
+        {
+          "claim": "CORO_INVOKE_ARGS passes coroParam->_subctx to the callee, which allocates its own context there in its own CORO_BEGIN_CODE",
+          "kind": "source",
+          "line": 188,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.h"
+        }
+      ]
+    },
+    {
+      "id": "scummvm-0219-route-0016",
+      "allocated_type": "CoroContextTag",
+      "source_path": "engines/tinsel/tinlib.cpp",
+      "source_line": 1549,
+      "path_evidence": "results/scummvm/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "The tinlib.cpp:1549 allocation is that function's local CoroContextTag, stored only into its own coroParam slot. Coroutine context slots are bound 1:1 to their allocating function: fixed coroAddr dispatched with the same PROCESS::state (coroutines.cpp:228,526), sub-contexts allocated by the callee itself (coroutines.h:149,188). KillSelf's cast at tinlib.cpp:384 reads only its own slot, allocated by its own CORO_BEGIN_CODE at tinlib.cpp:386 (the compatible source). The foreign allocation can never reach the cast.",
+      "evidence": [
+        {
+          "claim": "Sink cast at tinlib.cpp:384 is the CORO_END_CONTEXT macro, which casts the function's own coroParam slot to its local CoroContextTag",
+          "kind": "source",
+          "line": 141,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.h"
+        },
+        {
+          "claim": "The source allocation new CoroContextTag() in CORO_BEGIN_CODE is assigned to the same function's coroParam slot, never to another function's slot",
+          "kind": "source",
+          "line": 149,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.h"
+        },
+        {
+          "claim": "The scheduler always invokes pProc->coroAddr(pProc->state, ...), pairing a fixed entry point with its own state slot",
+          "kind": "source",
+          "line": 228,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.cpp"
+        },
+        {
+          "claim": "coroAddr is set only in createProcess and pProc->state is cleared to nullptr there, so a slot never carries a foreign context type",
+          "kind": "source",
+          "line": 526,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.cpp"
+        },
+        {
+          "claim": "CORO_INVOKE_ARGS passes coroParam->_subctx to the callee, which allocates its own context there in its own CORO_BEGIN_CODE",
+          "kind": "source",
+          "line": 188,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.h"
+        }
+      ]
+    },
+    {
+      "id": "scummvm-0219-route-0017",
+      "allocated_type": "CoroContextTag",
+      "source_path": "engines/tinsel/tinlib.cpp",
+      "source_line": 1591,
+      "path_evidence": "results/scummvm/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "The tinlib.cpp:1591 allocation is that function's local CoroContextTag, stored only into its own coroParam slot. Coroutine context slots are bound 1:1 to their allocating function: fixed coroAddr dispatched with the same PROCESS::state (coroutines.cpp:228,526), sub-contexts allocated by the callee itself (coroutines.h:149,188). KillSelf's cast at tinlib.cpp:384 reads only its own slot, allocated by its own CORO_BEGIN_CODE at tinlib.cpp:386 (the compatible source). The foreign allocation can never reach the cast.",
+      "evidence": [
+        {
+          "claim": "Sink cast at tinlib.cpp:384 is the CORO_END_CONTEXT macro, which casts the function's own coroParam slot to its local CoroContextTag",
+          "kind": "source",
+          "line": 141,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.h"
+        },
+        {
+          "claim": "The source allocation new CoroContextTag() in CORO_BEGIN_CODE is assigned to the same function's coroParam slot, never to another function's slot",
+          "kind": "source",
+          "line": 149,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.h"
+        },
+        {
+          "claim": "The scheduler always invokes pProc->coroAddr(pProc->state, ...), pairing a fixed entry point with its own state slot",
+          "kind": "source",
+          "line": 228,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.cpp"
+        },
+        {
+          "claim": "coroAddr is set only in createProcess and pProc->state is cleared to nullptr there, so a slot never carries a foreign context type",
+          "kind": "source",
+          "line": 526,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.cpp"
+        },
+        {
+          "claim": "CORO_INVOKE_ARGS passes coroParam->_subctx to the callee, which allocates its own context there in its own CORO_BEGIN_CODE",
+          "kind": "source",
+          "line": 188,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.h"
+        }
+      ]
+    },
+    {
+      "id": "scummvm-0219-route-0018",
+      "allocated_type": "CoroContextTag",
+      "source_path": "engines/tinsel/tinlib.cpp",
+      "source_line": 1658,
+      "path_evidence": "results/scummvm/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "The tinlib.cpp:1658 allocation is that function's local CoroContextTag, stored only into its own coroParam slot. Coroutine context slots are bound 1:1 to their allocating function: fixed coroAddr dispatched with the same PROCESS::state (coroutines.cpp:228,526), sub-contexts allocated by the callee itself (coroutines.h:149,188). KillSelf's cast at tinlib.cpp:384 reads only its own slot, allocated by its own CORO_BEGIN_CODE at tinlib.cpp:386 (the compatible source). The foreign allocation can never reach the cast.",
+      "evidence": [
+        {
+          "claim": "Sink cast at tinlib.cpp:384 is the CORO_END_CONTEXT macro, which casts the function's own coroParam slot to its local CoroContextTag",
+          "kind": "source",
+          "line": 141,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.h"
+        },
+        {
+          "claim": "The source allocation new CoroContextTag() in CORO_BEGIN_CODE is assigned to the same function's coroParam slot, never to another function's slot",
+          "kind": "source",
+          "line": 149,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.h"
+        },
+        {
+          "claim": "The scheduler always invokes pProc->coroAddr(pProc->state, ...), pairing a fixed entry point with its own state slot",
+          "kind": "source",
+          "line": 228,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.cpp"
+        },
+        {
+          "claim": "coroAddr is set only in createProcess and pProc->state is cleared to nullptr there, so a slot never carries a foreign context type",
+          "kind": "source",
+          "line": 526,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.cpp"
+        },
+        {
+          "claim": "CORO_INVOKE_ARGS passes coroParam->_subctx to the callee, which allocates its own context there in its own CORO_BEGIN_CODE",
+          "kind": "source",
+          "line": 188,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.h"
+        }
+      ]
+    },
+    {
+      "id": "scummvm-0219-route-0019",
+      "allocated_type": "CoroContextTag",
+      "source_path": "engines/tinsel/tinlib.cpp",
+      "source_line": 1688,
+      "path_evidence": "results/scummvm/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "The tinlib.cpp:1688 allocation is that function's local CoroContextTag, stored only into its own coroParam slot. Coroutine context slots are bound 1:1 to their allocating function: fixed coroAddr dispatched with the same PROCESS::state (coroutines.cpp:228,526), sub-contexts allocated by the callee itself (coroutines.h:149,188). KillSelf's cast at tinlib.cpp:384 reads only its own slot, allocated by its own CORO_BEGIN_CODE at tinlib.cpp:386 (the compatible source). The foreign allocation can never reach the cast.",
+      "evidence": [
+        {
+          "claim": "Sink cast at tinlib.cpp:384 is the CORO_END_CONTEXT macro, which casts the function's own coroParam slot to its local CoroContextTag",
+          "kind": "source",
+          "line": 141,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.h"
+        },
+        {
+          "claim": "The source allocation new CoroContextTag() in CORO_BEGIN_CODE is assigned to the same function's coroParam slot, never to another function's slot",
+          "kind": "source",
+          "line": 149,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.h"
+        },
+        {
+          "claim": "The scheduler always invokes pProc->coroAddr(pProc->state, ...), pairing a fixed entry point with its own state slot",
+          "kind": "source",
+          "line": 228,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.cpp"
+        },
+        {
+          "claim": "coroAddr is set only in createProcess and pProc->state is cleared to nullptr there, so a slot never carries a foreign context type",
+          "kind": "source",
+          "line": 526,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.cpp"
+        },
+        {
+          "claim": "CORO_INVOKE_ARGS passes coroParam->_subctx to the callee, which allocates its own context there in its own CORO_BEGIN_CODE",
+          "kind": "source",
+          "line": 188,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.h"
+        }
+      ]
+    },
+    {
+      "id": "scummvm-0219-route-0020",
+      "allocated_type": "CoroContextTag",
+      "source_path": "engines/tinsel/tinlib.cpp",
+      "source_line": 1719,
+      "path_evidence": "results/scummvm/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "The tinlib.cpp:1719 allocation is that function's local CoroContextTag, stored only into its own coroParam slot. Coroutine context slots are bound 1:1 to their allocating function: fixed coroAddr dispatched with the same PROCESS::state (coroutines.cpp:228,526), sub-contexts allocated by the callee itself (coroutines.h:149,188). KillSelf's cast at tinlib.cpp:384 reads only its own slot, allocated by its own CORO_BEGIN_CODE at tinlib.cpp:386 (the compatible source). The foreign allocation can never reach the cast.",
+      "evidence": [
+        {
+          "claim": "Sink cast at tinlib.cpp:384 is the CORO_END_CONTEXT macro, which casts the function's own coroParam slot to its local CoroContextTag",
+          "kind": "source",
+          "line": 141,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.h"
+        },
+        {
+          "claim": "The source allocation new CoroContextTag() in CORO_BEGIN_CODE is assigned to the same function's coroParam slot, never to another function's slot",
+          "kind": "source",
+          "line": 149,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.h"
+        },
+        {
+          "claim": "The scheduler always invokes pProc->coroAddr(pProc->state, ...), pairing a fixed entry point with its own state slot",
+          "kind": "source",
+          "line": 228,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.cpp"
+        },
+        {
+          "claim": "coroAddr is set only in createProcess and pProc->state is cleared to nullptr there, so a slot never carries a foreign context type",
+          "kind": "source",
+          "line": 526,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.cpp"
+        },
+        {
+          "claim": "CORO_INVOKE_ARGS passes coroParam->_subctx to the callee, which allocates its own context there in its own CORO_BEGIN_CODE",
+          "kind": "source",
+          "line": 188,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.h"
+        }
+      ]
+    },
+    {
+      "id": "scummvm-0219-route-0021",
+      "allocated_type": "CoroContextTag",
+      "source_path": "engines/tinsel/tinlib.cpp",
+      "source_line": 1764,
+      "path_evidence": "results/scummvm/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "The tinlib.cpp:1764 allocation is that function's local CoroContextTag, stored only into its own coroParam slot. Coroutine context slots are bound 1:1 to their allocating function: fixed coroAddr dispatched with the same PROCESS::state (coroutines.cpp:228,526), sub-contexts allocated by the callee itself (coroutines.h:149,188). KillSelf's cast at tinlib.cpp:384 reads only its own slot, allocated by its own CORO_BEGIN_CODE at tinlib.cpp:386 (the compatible source). The foreign allocation can never reach the cast.",
+      "evidence": [
+        {
+          "claim": "Sink cast at tinlib.cpp:384 is the CORO_END_CONTEXT macro, which casts the function's own coroParam slot to its local CoroContextTag",
+          "kind": "source",
+          "line": 141,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.h"
+        },
+        {
+          "claim": "The source allocation new CoroContextTag() in CORO_BEGIN_CODE is assigned to the same function's coroParam slot, never to another function's slot",
+          "kind": "source",
+          "line": 149,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.h"
+        },
+        {
+          "claim": "The scheduler always invokes pProc->coroAddr(pProc->state, ...), pairing a fixed entry point with its own state slot",
+          "kind": "source",
+          "line": 228,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.cpp"
+        },
+        {
+          "claim": "coroAddr is set only in createProcess and pProc->state is cleared to nullptr there, so a slot never carries a foreign context type",
+          "kind": "source",
+          "line": 526,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.cpp"
+        },
+        {
+          "claim": "CORO_INVOKE_ARGS passes coroParam->_subctx to the callee, which allocates its own context there in its own CORO_BEGIN_CODE",
+          "kind": "source",
+          "line": 188,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.h"
+        }
+      ]
+    },
+    {
+      "id": "scummvm-0219-route-0022",
+      "allocated_type": "CoroContextTag",
+      "source_path": "engines/tinsel/tinlib.cpp",
+      "source_line": 1807,
+      "path_evidence": "results/scummvm/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "The tinlib.cpp:1807 allocation is that function's local CoroContextTag, stored only into its own coroParam slot. Coroutine context slots are bound 1:1 to their allocating function: fixed coroAddr dispatched with the same PROCESS::state (coroutines.cpp:228,526), sub-contexts allocated by the callee itself (coroutines.h:149,188). KillSelf's cast at tinlib.cpp:384 reads only its own slot, allocated by its own CORO_BEGIN_CODE at tinlib.cpp:386 (the compatible source). The foreign allocation can never reach the cast.",
+      "evidence": [
+        {
+          "claim": "Sink cast at tinlib.cpp:384 is the CORO_END_CONTEXT macro, which casts the function's own coroParam slot to its local CoroContextTag",
+          "kind": "source",
+          "line": 141,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.h"
+        },
+        {
+          "claim": "The source allocation new CoroContextTag() in CORO_BEGIN_CODE is assigned to the same function's coroParam slot, never to another function's slot",
+          "kind": "source",
+          "line": 149,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.h"
+        },
+        {
+          "claim": "The scheduler always invokes pProc->coroAddr(pProc->state, ...), pairing a fixed entry point with its own state slot",
+          "kind": "source",
+          "line": 228,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.cpp"
+        },
+        {
+          "claim": "coroAddr is set only in createProcess and pProc->state is cleared to nullptr there, so a slot never carries a foreign context type",
+          "kind": "source",
+          "line": 526,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.cpp"
+        },
+        {
+          "claim": "CORO_INVOKE_ARGS passes coroParam->_subctx to the callee, which allocates its own context there in its own CORO_BEGIN_CODE",
+          "kind": "source",
+          "line": 188,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.h"
+        }
+      ]
+    },
+    {
+      "id": "scummvm-0219-route-0023",
+      "allocated_type": "CoroContextTag",
+      "source_path": "engines/tinsel/tinlib.cpp",
+      "source_line": 1968,
+      "path_evidence": "results/scummvm/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "The tinlib.cpp:1968 allocation is that function's local CoroContextTag, stored only into its own coroParam slot. Coroutine context slots are bound 1:1 to their allocating function: fixed coroAddr dispatched with the same PROCESS::state (coroutines.cpp:228,526), sub-contexts allocated by the callee itself (coroutines.h:149,188). KillSelf's cast at tinlib.cpp:384 reads only its own slot, allocated by its own CORO_BEGIN_CODE at tinlib.cpp:386 (the compatible source). The foreign allocation can never reach the cast.",
+      "evidence": [
+        {
+          "claim": "Sink cast at tinlib.cpp:384 is the CORO_END_CONTEXT macro, which casts the function's own coroParam slot to its local CoroContextTag",
+          "kind": "source",
+          "line": 141,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.h"
+        },
+        {
+          "claim": "The source allocation new CoroContextTag() in CORO_BEGIN_CODE is assigned to the same function's coroParam slot, never to another function's slot",
+          "kind": "source",
+          "line": 149,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.h"
+        },
+        {
+          "claim": "The scheduler always invokes pProc->coroAddr(pProc->state, ...), pairing a fixed entry point with its own state slot",
+          "kind": "source",
+          "line": 228,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.cpp"
+        },
+        {
+          "claim": "coroAddr is set only in createProcess and pProc->state is cleared to nullptr there, so a slot never carries a foreign context type",
+          "kind": "source",
+          "line": 526,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.cpp"
+        },
+        {
+          "claim": "CORO_INVOKE_ARGS passes coroParam->_subctx to the callee, which allocates its own context there in its own CORO_BEGIN_CODE",
+          "kind": "source",
+          "line": 188,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.h"
+        }
+      ]
+    },
+    {
+      "id": "scummvm-0219-route-0024",
+      "allocated_type": "CoroContextTag",
+      "source_path": "engines/tinsel/tinlib.cpp",
+      "source_line": 2123,
+      "path_evidence": "results/scummvm/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "The tinlib.cpp:2123 allocation is that function's local CoroContextTag, stored only into its own coroParam slot. Coroutine context slots are bound 1:1 to their allocating function: fixed coroAddr dispatched with the same PROCESS::state (coroutines.cpp:228,526), sub-contexts allocated by the callee itself (coroutines.h:149,188). KillSelf's cast at tinlib.cpp:384 reads only its own slot, allocated by its own CORO_BEGIN_CODE at tinlib.cpp:386 (the compatible source). The foreign allocation can never reach the cast.",
+      "evidence": [
+        {
+          "claim": "Sink cast at tinlib.cpp:384 is the CORO_END_CONTEXT macro, which casts the function's own coroParam slot to its local CoroContextTag",
+          "kind": "source",
+          "line": 141,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.h"
+        },
+        {
+          "claim": "The source allocation new CoroContextTag() in CORO_BEGIN_CODE is assigned to the same function's coroParam slot, never to another function's slot",
+          "kind": "source",
+          "line": 149,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.h"
+        },
+        {
+          "claim": "The scheduler always invokes pProc->coroAddr(pProc->state, ...), pairing a fixed entry point with its own state slot",
+          "kind": "source",
+          "line": 228,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.cpp"
+        },
+        {
+          "claim": "coroAddr is set only in createProcess and pProc->state is cleared to nullptr there, so a slot never carries a foreign context type",
+          "kind": "source",
+          "line": 526,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.cpp"
+        },
+        {
+          "claim": "CORO_INVOKE_ARGS passes coroParam->_subctx to the callee, which allocates its own context there in its own CORO_BEGIN_CODE",
+          "kind": "source",
+          "line": 188,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.h"
+        }
+      ]
+    },
+    {
+      "id": "scummvm-0219-route-0025",
+      "allocated_type": "CoroContextTag",
+      "source_path": "engines/tinsel/tinlib.cpp",
+      "source_line": 2519,
+      "path_evidence": "results/scummvm/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "The tinlib.cpp:2519 allocation is that function's local CoroContextTag, stored only into its own coroParam slot. Coroutine context slots are bound 1:1 to their allocating function: fixed coroAddr dispatched with the same PROCESS::state (coroutines.cpp:228,526), sub-contexts allocated by the callee itself (coroutines.h:149,188). KillSelf's cast at tinlib.cpp:384 reads only its own slot, allocated by its own CORO_BEGIN_CODE at tinlib.cpp:386 (the compatible source). The foreign allocation can never reach the cast.",
+      "evidence": [
+        {
+          "claim": "Sink cast at tinlib.cpp:384 is the CORO_END_CONTEXT macro, which casts the function's own coroParam slot to its local CoroContextTag",
+          "kind": "source",
+          "line": 141,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.h"
+        },
+        {
+          "claim": "The source allocation new CoroContextTag() in CORO_BEGIN_CODE is assigned to the same function's coroParam slot, never to another function's slot",
+          "kind": "source",
+          "line": 149,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.h"
+        },
+        {
+          "claim": "The scheduler always invokes pProc->coroAddr(pProc->state, ...), pairing a fixed entry point with its own state slot",
+          "kind": "source",
+          "line": 228,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.cpp"
+        },
+        {
+          "claim": "coroAddr is set only in createProcess and pProc->state is cleared to nullptr there, so a slot never carries a foreign context type",
+          "kind": "source",
+          "line": 526,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.cpp"
+        },
+        {
+          "claim": "CORO_INVOKE_ARGS passes coroParam->_subctx to the callee, which allocates its own context there in its own CORO_BEGIN_CODE",
+          "kind": "source",
+          "line": 188,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.h"
+        }
+      ]
+    },
+    {
+      "id": "scummvm-0219-route-0026",
+      "allocated_type": "CoroContextTag",
+      "source_path": "engines/tinsel/tinlib.cpp",
+      "source_line": 2572,
+      "path_evidence": "results/scummvm/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "The tinlib.cpp:2572 allocation is that function's local CoroContextTag, stored only into its own coroParam slot. Coroutine context slots are bound 1:1 to their allocating function: fixed coroAddr dispatched with the same PROCESS::state (coroutines.cpp:228,526), sub-contexts allocated by the callee itself (coroutines.h:149,188). KillSelf's cast at tinlib.cpp:384 reads only its own slot, allocated by its own CORO_BEGIN_CODE at tinlib.cpp:386 (the compatible source). The foreign allocation can never reach the cast.",
+      "evidence": [
+        {
+          "claim": "Sink cast at tinlib.cpp:384 is the CORO_END_CONTEXT macro, which casts the function's own coroParam slot to its local CoroContextTag",
+          "kind": "source",
+          "line": 141,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.h"
+        },
+        {
+          "claim": "The source allocation new CoroContextTag() in CORO_BEGIN_CODE is assigned to the same function's coroParam slot, never to another function's slot",
+          "kind": "source",
+          "line": 149,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.h"
+        },
+        {
+          "claim": "The scheduler always invokes pProc->coroAddr(pProc->state, ...), pairing a fixed entry point with its own state slot",
+          "kind": "source",
+          "line": 228,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.cpp"
+        },
+        {
+          "claim": "coroAddr is set only in createProcess and pProc->state is cleared to nullptr there, so a slot never carries a foreign context type",
+          "kind": "source",
+          "line": 526,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.cpp"
+        },
+        {
+          "claim": "CORO_INVOKE_ARGS passes coroParam->_subctx to the callee, which allocates its own context there in its own CORO_BEGIN_CODE",
+          "kind": "source",
+          "line": 188,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.h"
+        }
+      ]
+    },
+    {
+      "id": "scummvm-0219-route-0027",
+      "allocated_type": "CoroContextTag",
+      "source_path": "engines/tinsel/tinlib.cpp",
+      "source_line": 2613,
+      "path_evidence": "results/scummvm/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "The tinlib.cpp:2613 allocation is that function's local CoroContextTag, stored only into its own coroParam slot. Coroutine context slots are bound 1:1 to their allocating function: fixed coroAddr dispatched with the same PROCESS::state (coroutines.cpp:228,526), sub-contexts allocated by the callee itself (coroutines.h:149,188). KillSelf's cast at tinlib.cpp:384 reads only its own slot, allocated by its own CORO_BEGIN_CODE at tinlib.cpp:386 (the compatible source). The foreign allocation can never reach the cast.",
+      "evidence": [
+        {
+          "claim": "Sink cast at tinlib.cpp:384 is the CORO_END_CONTEXT macro, which casts the function's own coroParam slot to its local CoroContextTag",
+          "kind": "source",
+          "line": 141,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.h"
+        },
+        {
+          "claim": "The source allocation new CoroContextTag() in CORO_BEGIN_CODE is assigned to the same function's coroParam slot, never to another function's slot",
+          "kind": "source",
+          "line": 149,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.h"
+        },
+        {
+          "claim": "The scheduler always invokes pProc->coroAddr(pProc->state, ...), pairing a fixed entry point with its own state slot",
+          "kind": "source",
+          "line": 228,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.cpp"
+        },
+        {
+          "claim": "coroAddr is set only in createProcess and pProc->state is cleared to nullptr there, so a slot never carries a foreign context type",
+          "kind": "source",
+          "line": 526,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.cpp"
+        },
+        {
+          "claim": "CORO_INVOKE_ARGS passes coroParam->_subctx to the callee, which allocates its own context there in its own CORO_BEGIN_CODE",
+          "kind": "source",
+          "line": 188,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.h"
+        }
+      ]
+    },
+    {
+      "id": "scummvm-0219-route-0028",
+      "allocated_type": "CoroContextTag",
+      "source_path": "engines/tinsel/tinlib.cpp",
+      "source_line": 2926,
+      "path_evidence": "results/scummvm/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "The tinlib.cpp:2926 allocation is that function's local CoroContextTag, stored only into its own coroParam slot. Coroutine context slots are bound 1:1 to their allocating function: fixed coroAddr dispatched with the same PROCESS::state (coroutines.cpp:228,526), sub-contexts allocated by the callee itself (coroutines.h:149,188). KillSelf's cast at tinlib.cpp:384 reads only its own slot, allocated by its own CORO_BEGIN_CODE at tinlib.cpp:386 (the compatible source). The foreign allocation can never reach the cast.",
+      "evidence": [
+        {
+          "claim": "Sink cast at tinlib.cpp:384 is the CORO_END_CONTEXT macro, which casts the function's own coroParam slot to its local CoroContextTag",
+          "kind": "source",
+          "line": 141,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.h"
+        },
+        {
+          "claim": "The source allocation new CoroContextTag() in CORO_BEGIN_CODE is assigned to the same function's coroParam slot, never to another function's slot",
+          "kind": "source",
+          "line": 149,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.h"
+        },
+        {
+          "claim": "The scheduler always invokes pProc->coroAddr(pProc->state, ...), pairing a fixed entry point with its own state slot",
+          "kind": "source",
+          "line": 228,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.cpp"
+        },
+        {
+          "claim": "coroAddr is set only in createProcess and pProc->state is cleared to nullptr there, so a slot never carries a foreign context type",
+          "kind": "source",
+          "line": 526,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.cpp"
+        },
+        {
+          "claim": "CORO_INVOKE_ARGS passes coroParam->_subctx to the callee, which allocates its own context there in its own CORO_BEGIN_CODE",
+          "kind": "source",
+          "line": 188,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.h"
+        }
+      ]
+    },
+    {
+      "id": "scummvm-0219-route-0029",
+      "allocated_type": "CoroContextTag",
+      "source_path": "engines/tinsel/tinlib.cpp",
+      "source_line": 3138,
+      "path_evidence": "results/scummvm/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "The tinlib.cpp:3138 allocation is that function's local CoroContextTag, stored only into its own coroParam slot. Coroutine context slots are bound 1:1 to their allocating function: fixed coroAddr dispatched with the same PROCESS::state (coroutines.cpp:228,526), sub-contexts allocated by the callee itself (coroutines.h:149,188). KillSelf's cast at tinlib.cpp:384 reads only its own slot, allocated by its own CORO_BEGIN_CODE at tinlib.cpp:386 (the compatible source). The foreign allocation can never reach the cast.",
+      "evidence": [
+        {
+          "claim": "Sink cast at tinlib.cpp:384 is the CORO_END_CONTEXT macro, which casts the function's own coroParam slot to its local CoroContextTag",
+          "kind": "source",
+          "line": 141,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.h"
+        },
+        {
+          "claim": "The source allocation new CoroContextTag() in CORO_BEGIN_CODE is assigned to the same function's coroParam slot, never to another function's slot",
+          "kind": "source",
+          "line": 149,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.h"
+        },
+        {
+          "claim": "The scheduler always invokes pProc->coroAddr(pProc->state, ...), pairing a fixed entry point with its own state slot",
+          "kind": "source",
+          "line": 228,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.cpp"
+        },
+        {
+          "claim": "coroAddr is set only in createProcess and pProc->state is cleared to nullptr there, so a slot never carries a foreign context type",
+          "kind": "source",
+          "line": 526,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.cpp"
+        },
+        {
+          "claim": "CORO_INVOKE_ARGS passes coroParam->_subctx to the callee, which allocates its own context there in its own CORO_BEGIN_CODE",
+          "kind": "source",
+          "line": 188,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.h"
+        }
+      ]
+    },
+    {
+      "id": "scummvm-0219-route-0030",
+      "allocated_type": "CoroContextTag",
+      "source_path": "engines/tinsel/tinlib.cpp",
+      "source_line": 3281,
+      "path_evidence": "results/scummvm/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "The tinlib.cpp:3281 allocation is that function's local CoroContextTag, stored only into its own coroParam slot. Coroutine context slots are bound 1:1 to their allocating function: fixed coroAddr dispatched with the same PROCESS::state (coroutines.cpp:228,526), sub-contexts allocated by the callee itself (coroutines.h:149,188). KillSelf's cast at tinlib.cpp:384 reads only its own slot, allocated by its own CORO_BEGIN_CODE at tinlib.cpp:386 (the compatible source). The foreign allocation can never reach the cast.",
+      "evidence": [
+        {
+          "claim": "Sink cast at tinlib.cpp:384 is the CORO_END_CONTEXT macro, which casts the function's own coroParam slot to its local CoroContextTag",
+          "kind": "source",
+          "line": 141,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.h"
+        },
+        {
+          "claim": "The source allocation new CoroContextTag() in CORO_BEGIN_CODE is assigned to the same function's coroParam slot, never to another function's slot",
+          "kind": "source",
+          "line": 149,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.h"
+        },
+        {
+          "claim": "The scheduler always invokes pProc->coroAddr(pProc->state, ...), pairing a fixed entry point with its own state slot",
+          "kind": "source",
+          "line": 228,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.cpp"
+        },
+        {
+          "claim": "coroAddr is set only in createProcess and pProc->state is cleared to nullptr there, so a slot never carries a foreign context type",
+          "kind": "source",
+          "line": 526,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.cpp"
+        },
+        {
+          "claim": "CORO_INVOKE_ARGS passes coroParam->_subctx to the callee, which allocates its own context there in its own CORO_BEGIN_CODE",
+          "kind": "source",
+          "line": 188,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.h"
+        }
+      ]
+    },
+    {
+      "id": "scummvm-0219-route-0031",
+      "allocated_type": "CoroContextTag",
+      "source_path": "engines/tinsel/tinlib.cpp",
+      "source_line": 3763,
+      "path_evidence": "results/scummvm/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "The tinlib.cpp:3763 allocation is that function's local CoroContextTag, stored only into its own coroParam slot. Coroutine context slots are bound 1:1 to their allocating function: fixed coroAddr dispatched with the same PROCESS::state (coroutines.cpp:228,526), sub-contexts allocated by the callee itself (coroutines.h:149,188). KillSelf's cast at tinlib.cpp:384 reads only its own slot, allocated by its own CORO_BEGIN_CODE at tinlib.cpp:386 (the compatible source). The foreign allocation can never reach the cast.",
+      "evidence": [
+        {
+          "claim": "Sink cast at tinlib.cpp:384 is the CORO_END_CONTEXT macro, which casts the function's own coroParam slot to its local CoroContextTag",
+          "kind": "source",
+          "line": 141,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.h"
+        },
+        {
+          "claim": "The source allocation new CoroContextTag() in CORO_BEGIN_CODE is assigned to the same function's coroParam slot, never to another function's slot",
+          "kind": "source",
+          "line": 149,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.h"
+        },
+        {
+          "claim": "The scheduler always invokes pProc->coroAddr(pProc->state, ...), pairing a fixed entry point with its own state slot",
+          "kind": "source",
+          "line": 228,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.cpp"
+        },
+        {
+          "claim": "coroAddr is set only in createProcess and pProc->state is cleared to nullptr there, so a slot never carries a foreign context type",
+          "kind": "source",
+          "line": 526,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.cpp"
+        },
+        {
+          "claim": "CORO_INVOKE_ARGS passes coroParam->_subctx to the callee, which allocates its own context there in its own CORO_BEGIN_CODE",
+          "kind": "source",
+          "line": 188,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.h"
+        }
+      ]
+    },
+    {
+      "id": "scummvm-0219-route-0032",
+      "allocated_type": "CoroContextTag",
+      "source_path": "engines/tinsel/tinlib.cpp",
+      "source_line": 3795,
+      "path_evidence": "results/scummvm/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "The tinlib.cpp:3795 allocation is that function's local CoroContextTag, stored only into its own coroParam slot. Coroutine context slots are bound 1:1 to their allocating function: fixed coroAddr dispatched with the same PROCESS::state (coroutines.cpp:228,526), sub-contexts allocated by the callee itself (coroutines.h:149,188). KillSelf's cast at tinlib.cpp:384 reads only its own slot, allocated by its own CORO_BEGIN_CODE at tinlib.cpp:386 (the compatible source). The foreign allocation can never reach the cast.",
+      "evidence": [
+        {
+          "claim": "Sink cast at tinlib.cpp:384 is the CORO_END_CONTEXT macro, which casts the function's own coroParam slot to its local CoroContextTag",
+          "kind": "source",
+          "line": 141,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.h"
+        },
+        {
+          "claim": "The source allocation new CoroContextTag() in CORO_BEGIN_CODE is assigned to the same function's coroParam slot, never to another function's slot",
+          "kind": "source",
+          "line": 149,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.h"
+        },
+        {
+          "claim": "The scheduler always invokes pProc->coroAddr(pProc->state, ...), pairing a fixed entry point with its own state slot",
+          "kind": "source",
+          "line": 228,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.cpp"
+        },
+        {
+          "claim": "coroAddr is set only in createProcess and pProc->state is cleared to nullptr there, so a slot never carries a foreign context type",
+          "kind": "source",
+          "line": 526,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.cpp"
+        },
+        {
+          "claim": "CORO_INVOKE_ARGS passes coroParam->_subctx to the callee, which allocates its own context there in its own CORO_BEGIN_CODE",
+          "kind": "source",
+          "line": 188,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.h"
+        }
+      ]
+    },
+    {
+      "id": "scummvm-0219-route-0033",
+      "allocated_type": "CoroContextTag",
+      "source_path": "engines/tinsel/tinlib.cpp",
+      "source_line": 3817,
+      "path_evidence": "results/scummvm/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "The tinlib.cpp:3817 allocation is that function's local CoroContextTag, stored only into its own coroParam slot. Coroutine context slots are bound 1:1 to their allocating function: fixed coroAddr dispatched with the same PROCESS::state (coroutines.cpp:228,526), sub-contexts allocated by the callee itself (coroutines.h:149,188). KillSelf's cast at tinlib.cpp:384 reads only its own slot, allocated by its own CORO_BEGIN_CODE at tinlib.cpp:386 (the compatible source). The foreign allocation can never reach the cast.",
+      "evidence": [
+        {
+          "claim": "Sink cast at tinlib.cpp:384 is the CORO_END_CONTEXT macro, which casts the function's own coroParam slot to its local CoroContextTag",
+          "kind": "source",
+          "line": 141,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.h"
+        },
+        {
+          "claim": "The source allocation new CoroContextTag() in CORO_BEGIN_CODE is assigned to the same function's coroParam slot, never to another function's slot",
+          "kind": "source",
+          "line": 149,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.h"
+        },
+        {
+          "claim": "The scheduler always invokes pProc->coroAddr(pProc->state, ...), pairing a fixed entry point with its own state slot",
+          "kind": "source",
+          "line": 228,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.cpp"
+        },
+        {
+          "claim": "coroAddr is set only in createProcess and pProc->state is cleared to nullptr there, so a slot never carries a foreign context type",
+          "kind": "source",
+          "line": 526,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.cpp"
+        },
+        {
+          "claim": "CORO_INVOKE_ARGS passes coroParam->_subctx to the callee, which allocates its own context there in its own CORO_BEGIN_CODE",
+          "kind": "source",
+          "line": 188,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.h"
+        }
+      ]
+    },
+    {
+      "id": "scummvm-0219-route-0034",
+      "allocated_type": "CoroContextTag",
+      "source_path": "engines/tinsel/tinlib.cpp",
+      "source_line": 3866,
+      "path_evidence": "results/scummvm/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "The tinlib.cpp:3866 allocation is that function's local CoroContextTag, stored only into its own coroParam slot. Coroutine context slots are bound 1:1 to their allocating function: fixed coroAddr dispatched with the same PROCESS::state (coroutines.cpp:228,526), sub-contexts allocated by the callee itself (coroutines.h:149,188). KillSelf's cast at tinlib.cpp:384 reads only its own slot, allocated by its own CORO_BEGIN_CODE at tinlib.cpp:386 (the compatible source). The foreign allocation can never reach the cast.",
+      "evidence": [
+        {
+          "claim": "Sink cast at tinlib.cpp:384 is the CORO_END_CONTEXT macro, which casts the function's own coroParam slot to its local CoroContextTag",
+          "kind": "source",
+          "line": 141,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.h"
+        },
+        {
+          "claim": "The source allocation new CoroContextTag() in CORO_BEGIN_CODE is assigned to the same function's coroParam slot, never to another function's slot",
+          "kind": "source",
+          "line": 149,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.h"
+        },
+        {
+          "claim": "The scheduler always invokes pProc->coroAddr(pProc->state, ...), pairing a fixed entry point with its own state slot",
+          "kind": "source",
+          "line": 228,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.cpp"
+        },
+        {
+          "claim": "coroAddr is set only in createProcess and pProc->state is cleared to nullptr there, so a slot never carries a foreign context type",
+          "kind": "source",
+          "line": 526,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.cpp"
+        },
+        {
+          "claim": "CORO_INVOKE_ARGS passes coroParam->_subctx to the callee, which allocates its own context there in its own CORO_BEGIN_CODE",
+          "kind": "source",
+          "line": 188,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.h"
+        }
+      ]
+    },
+    {
+      "id": "scummvm-0219-route-0035",
+      "allocated_type": "CoroContextTag",
+      "source_path": "engines/tinsel/tinlib.cpp",
+      "source_line": 3887,
+      "path_evidence": "results/scummvm/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "The tinlib.cpp:3887 allocation is that function's local CoroContextTag, stored only into its own coroParam slot. Coroutine context slots are bound 1:1 to their allocating function: fixed coroAddr dispatched with the same PROCESS::state (coroutines.cpp:228,526), sub-contexts allocated by the callee itself (coroutines.h:149,188). KillSelf's cast at tinlib.cpp:384 reads only its own slot, allocated by its own CORO_BEGIN_CODE at tinlib.cpp:386 (the compatible source). The foreign allocation can never reach the cast.",
+      "evidence": [
+        {
+          "claim": "Sink cast at tinlib.cpp:384 is the CORO_END_CONTEXT macro, which casts the function's own coroParam slot to its local CoroContextTag",
+          "kind": "source",
+          "line": 141,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.h"
+        },
+        {
+          "claim": "The source allocation new CoroContextTag() in CORO_BEGIN_CODE is assigned to the same function's coroParam slot, never to another function's slot",
+          "kind": "source",
+          "line": 149,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.h"
+        },
+        {
+          "claim": "The scheduler always invokes pProc->coroAddr(pProc->state, ...), pairing a fixed entry point with its own state slot",
+          "kind": "source",
+          "line": 228,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.cpp"
+        },
+        {
+          "claim": "coroAddr is set only in createProcess and pProc->state is cleared to nullptr there, so a slot never carries a foreign context type",
+          "kind": "source",
+          "line": 526,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.cpp"
+        },
+        {
+          "claim": "CORO_INVOKE_ARGS passes coroParam->_subctx to the callee, which allocates its own context there in its own CORO_BEGIN_CODE",
+          "kind": "source",
+          "line": 188,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.h"
+        }
+      ]
+    },
+    {
+      "id": "scummvm-0219-route-0036",
+      "allocated_type": "CoroContextTag",
+      "source_path": "engines/tinsel/tinlib.cpp",
+      "source_line": 3922,
+      "path_evidence": "results/scummvm/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "The tinlib.cpp:3922 allocation is that function's local CoroContextTag, stored only into its own coroParam slot. Coroutine context slots are bound 1:1 to their allocating function: fixed coroAddr dispatched with the same PROCESS::state (coroutines.cpp:228,526), sub-contexts allocated by the callee itself (coroutines.h:149,188). KillSelf's cast at tinlib.cpp:384 reads only its own slot, allocated by its own CORO_BEGIN_CODE at tinlib.cpp:386 (the compatible source). The foreign allocation can never reach the cast.",
+      "evidence": [
+        {
+          "claim": "Sink cast at tinlib.cpp:384 is the CORO_END_CONTEXT macro, which casts the function's own coroParam slot to its local CoroContextTag",
+          "kind": "source",
+          "line": 141,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.h"
+        },
+        {
+          "claim": "The source allocation new CoroContextTag() in CORO_BEGIN_CODE is assigned to the same function's coroParam slot, never to another function's slot",
+          "kind": "source",
+          "line": 149,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.h"
+        },
+        {
+          "claim": "The scheduler always invokes pProc->coroAddr(pProc->state, ...), pairing a fixed entry point with its own state slot",
+          "kind": "source",
+          "line": 228,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.cpp"
+        },
+        {
+          "claim": "coroAddr is set only in createProcess and pProc->state is cleared to nullptr there, so a slot never carries a foreign context type",
+          "kind": "source",
+          "line": 526,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.cpp"
+        },
+        {
+          "claim": "CORO_INVOKE_ARGS passes coroParam->_subctx to the callee, which allocates its own context there in its own CORO_BEGIN_CODE",
+          "kind": "source",
+          "line": 188,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.h"
+        }
+      ]
+    },
+    {
+      "id": "scummvm-0219-route-0037",
+      "allocated_type": "CoroContextTag",
+      "source_path": "engines/tinsel/tinlib.cpp",
+      "source_line": 4009,
+      "path_evidence": "results/scummvm/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "The tinlib.cpp:4009 allocation is that function's local CoroContextTag, stored only into its own coroParam slot. Coroutine context slots are bound 1:1 to their allocating function: fixed coroAddr dispatched with the same PROCESS::state (coroutines.cpp:228,526), sub-contexts allocated by the callee itself (coroutines.h:149,188). KillSelf's cast at tinlib.cpp:384 reads only its own slot, allocated by its own CORO_BEGIN_CODE at tinlib.cpp:386 (the compatible source). The foreign allocation can never reach the cast.",
+      "evidence": [
+        {
+          "claim": "Sink cast at tinlib.cpp:384 is the CORO_END_CONTEXT macro, which casts the function's own coroParam slot to its local CoroContextTag",
+          "kind": "source",
+          "line": 141,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.h"
+        },
+        {
+          "claim": "The source allocation new CoroContextTag() in CORO_BEGIN_CODE is assigned to the same function's coroParam slot, never to another function's slot",
+          "kind": "source",
+          "line": 149,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.h"
+        },
+        {
+          "claim": "The scheduler always invokes pProc->coroAddr(pProc->state, ...), pairing a fixed entry point with its own state slot",
+          "kind": "source",
+          "line": 228,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.cpp"
+        },
+        {
+          "claim": "coroAddr is set only in createProcess and pProc->state is cleared to nullptr there, so a slot never carries a foreign context type",
+          "kind": "source",
+          "line": 526,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.cpp"
+        },
+        {
+          "claim": "CORO_INVOKE_ARGS passes coroParam->_subctx to the callee, which allocates its own context there in its own CORO_BEGIN_CODE",
+          "kind": "source",
+          "line": 188,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.h"
+        }
+      ]
+    },
+    {
+      "id": "scummvm-0219-route-0038",
+      "allocated_type": "CoroContextTag",
+      "source_path": "engines/tinsel/tinlib.cpp",
+      "source_line": 4112,
+      "path_evidence": "results/scummvm/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "The tinlib.cpp:4112 allocation is that function's local CoroContextTag, stored only into its own coroParam slot. Coroutine context slots are bound 1:1 to their allocating function: fixed coroAddr dispatched with the same PROCESS::state (coroutines.cpp:228,526), sub-contexts allocated by the callee itself (coroutines.h:149,188). KillSelf's cast at tinlib.cpp:384 reads only its own slot, allocated by its own CORO_BEGIN_CODE at tinlib.cpp:386 (the compatible source). The foreign allocation can never reach the cast.",
+      "evidence": [
+        {
+          "claim": "Sink cast at tinlib.cpp:384 is the CORO_END_CONTEXT macro, which casts the function's own coroParam slot to its local CoroContextTag",
+          "kind": "source",
+          "line": 141,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.h"
+        },
+        {
+          "claim": "The source allocation new CoroContextTag() in CORO_BEGIN_CODE is assigned to the same function's coroParam slot, never to another function's slot",
+          "kind": "source",
+          "line": 149,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.h"
+        },
+        {
+          "claim": "The scheduler always invokes pProc->coroAddr(pProc->state, ...), pairing a fixed entry point with its own state slot",
+          "kind": "source",
+          "line": 228,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.cpp"
+        },
+        {
+          "claim": "coroAddr is set only in createProcess and pProc->state is cleared to nullptr there, so a slot never carries a foreign context type",
+          "kind": "source",
+          "line": 526,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.cpp"
+        },
+        {
+          "claim": "CORO_INVOKE_ARGS passes coroParam->_subctx to the callee, which allocates its own context there in its own CORO_BEGIN_CODE",
+          "kind": "source",
+          "line": 188,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.h"
+        }
+      ]
+    },
+    {
+      "id": "scummvm-0219-route-0039",
+      "allocated_type": "CoroContextTag",
+      "source_path": "engines/tinsel/tinlib.cpp",
+      "source_line": 4170,
+      "path_evidence": "results/scummvm/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "The tinlib.cpp:4170 allocation is that function's local CoroContextTag, stored only into its own coroParam slot. Coroutine context slots are bound 1:1 to their allocating function: fixed coroAddr dispatched with the same PROCESS::state (coroutines.cpp:228,526), sub-contexts allocated by the callee itself (coroutines.h:149,188). KillSelf's cast at tinlib.cpp:384 reads only its own slot, allocated by its own CORO_BEGIN_CODE at tinlib.cpp:386 (the compatible source). The foreign allocation can never reach the cast.",
+      "evidence": [
+        {
+          "claim": "Sink cast at tinlib.cpp:384 is the CORO_END_CONTEXT macro, which casts the function's own coroParam slot to its local CoroContextTag",
+          "kind": "source",
+          "line": 141,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.h"
+        },
+        {
+          "claim": "The source allocation new CoroContextTag() in CORO_BEGIN_CODE is assigned to the same function's coroParam slot, never to another function's slot",
+          "kind": "source",
+          "line": 149,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.h"
+        },
+        {
+          "claim": "The scheduler always invokes pProc->coroAddr(pProc->state, ...), pairing a fixed entry point with its own state slot",
+          "kind": "source",
+          "line": 228,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.cpp"
+        },
+        {
+          "claim": "coroAddr is set only in createProcess and pProc->state is cleared to nullptr there, so a slot never carries a foreign context type",
+          "kind": "source",
+          "line": 526,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.cpp"
+        },
+        {
+          "claim": "CORO_INVOKE_ARGS passes coroParam->_subctx to the callee, which allocates its own context there in its own CORO_BEGIN_CODE",
+          "kind": "source",
+          "line": 188,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.h"
+        }
+      ]
+    }
+  ],
+  "finished": true,
+  "candidate_label": "blocked",
+  "summary": "Candidate scummvm-0219: sink is the CORO_END_CONTEXT cast (CoroContextTag *)coroParam in KillSelf (engines/tinsel/tinlib.cpp:384). All 39 incompatible sources are the `new CoroContextTag()` expansions of CORO_BEGIN_CODE in other coroutine functions, each a distinct local struct type. Every coroutine context slot (PROCESS::state or coroParam->_subctx) is allocated by and bound 1:1 to the function that owns it: the scheduler dispatches a fixed coroAddr with the same state slot (common/coroutines.cpp:228,526), state is cleared on create/kill (coroutines.cpp:538,572), and sub-calls allocate inside the callee itself (common/coroutines.h:149,188). KillSelf's cast reads only its own slot, allocated by its own CORO_BEGIN_CODE at tinlib.cpp:386 (the sole compatible source). No incompatible allocation can ever be cast at the sink; all routes blocked by demonstrated invariant."
+}

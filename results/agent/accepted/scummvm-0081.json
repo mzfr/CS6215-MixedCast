@@ -1,0 +1,130 @@
+{
+  "version": 1,
+  "candidate_id": "scummvm-0081",
+  "sink": {
+    "path": "engines/hpl1/engine/scene/SoundEntity.cpp",
+    "line": 570,
+    "target_type": "cSaveData_cSoundEntity"
+  },
+  "routes": [
+    {
+      "id": "scummvm-0081-route-0001",
+      "allocated_type": "cSaveData_cBillboard",
+      "source_path": "engines/hpl1/engine/graphics/BillBoard.cpp",
+      "source_line": 560,
+      "path_evidence": "results/scummvm/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "The only caller of a sound entity's SaveToSaveData is cWorld3D::AddSaveData (World3D.cpp:356-360), which obtains the iSaveData argument from the same object's virtual CreateSaveData(); cSoundEntity::CreateSaveData (SoundEntity.cpp:563-565) allocates the compatible cSaveData_cSoundEntity. The cSaveData_cBillboard allocation (BillBoard.cpp:560) feeds only cBillboard::SaveToSaveData (World3D.cpp:327-331), which casts to cSaveData_cBillboard. cSoundEntity has no subclasses that could override CreateSaveData, so a foreign SaveData object can never reach the SoundEntity.cpp:570 cast.",
+      "evidence": [
+        {
+          "claim": "The sound-entity save block calls iSaveData *pData = pEntity->CreateSaveData(); pEntity->SaveToSaveData(pData); on the same cSoundEntity object, so the argument to cSoundEntity::SaveToSaveData is always produced by cSoundEntity's own virtual CreateSaveData.",
+          "kind": "source",
+          "line": 356,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/hpl1/engine/scene/World3D.cpp"
+        },
+        {
+          "claim": "cSoundEntity::CreateSaveData returns hplNew(cSaveData_cSoundEntity,()), the compatible allocation; no code path passes a cBillboard-created SaveData here.",
+          "kind": "source",
+          "line": 564,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/hpl1/engine/scene/SoundEntity.cpp"
+        },
+        {
+          "claim": "The cSaveData_cBillboard allocation is used only as the argument to cBillboard::SaveToSaveData in cWorld3D::AddSaveData's billboard block (World3D.cpp:327-331), which casts to cSaveData_cBillboard, so it can never reach the cSoundEntity cast at SoundEntity.cpp:570.",
+          "kind": "source",
+          "line": 560,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/hpl1/engine/graphics/BillBoard.cpp"
+        }
+      ]
+    },
+    {
+      "id": "scummvm-0081-route-0002",
+      "allocated_type": "cSaveData_cParticleSystem3D",
+      "source_path": "engines/hpl1/engine/graphics/ParticleSystem3D.cpp",
+      "source_line": 322,
+      "path_evidence": "results/scummvm/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "The cSaveData_cParticleSystem3D allocation (ParticleSystem3D.cpp:322) is only passed to cParticleSystem3D::SaveToSaveData in the particle-system block of cWorld3D::AddSaveData (World3D.cpp:364-368). The only call to a sound entity's SaveToSaveData (World3D.cpp:356-360) passes the same cSoundEntity's own CreateSaveData() result, which is the compatible cSaveData_cSoundEntity (SoundEntity.cpp:564). The incompatible allocation and the sink cast cannot co-occur in one execution.",
+      "evidence": [
+        {
+          "claim": "cWorld3D::AddSaveData's sound-entity block calls iSaveData *pData = pEntity->CreateSaveData(); pEntity->SaveToSaveData(pData); on the same cSoundEntity, so the cast at SoundEntity.cpp:570 only ever sees cSoundEntity's own SaveData.",
+          "kind": "source",
+          "line": 356,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/hpl1/engine/scene/World3D.cpp"
+        },
+        {
+          "claim": "The cSaveData_cParticleSystem3D allocation feeds only cParticleSystem3D::SaveToSaveData in the particle-system block of cWorld3D::AddSaveData (World3D.cpp:364-368), which casts to cSaveData_cParticleSystem3D, never to cSaveData_cSoundEntity.",
+          "kind": "source",
+          "line": 322,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/hpl1/engine/graphics/ParticleSystem3D.cpp"
+        },
+        {
+          "claim": "cSoundEntity::CreateSaveData allocates the compatible cSaveData_cSoundEntity, and no other call site invokes SaveToSaveData on a cSoundEntity object.",
+          "kind": "source",
+          "line": 564,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/hpl1/engine/scene/SoundEntity.cpp"
+        }
+      ]
+    },
+    {
+      "id": "scummvm-0081-route-0003",
+      "allocated_type": "cSaveData_iPhysicsBody",
+      "source_path": "engines/hpl1/engine/physics/PhysicsBody.cpp",
+      "source_line": 458,
+      "path_evidence": "results/scummvm/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "The cSaveData_iPhysicsBody allocation (PhysicsBody.cpp:458) is only consumed by iPhysicsBody::SaveToSaveData via iPhysicsWorld::AddSaveData (PhysicsWorld.cpp:274-277), whose cast is to cSaveData_iPhysicsBody. The cSoundEntity cast at SoundEntity.cpp:570 is only reached from cWorld3D::AddSaveData's sound-entity block (World3D.cpp:356-360), where the argument is always the compatible cSaveData_cSoundEntity from the same object. Physics bodies and sound entities never exchange SaveData pointers.",
+      "evidence": [
+        {
+          "claim": "iPhysicsWorld::AddSaveData calls iSaveData *pData = pBody->CreateSaveData(); pBody->SaveToSaveData(pData); on the same iPhysicsBody, so iPhysicsBody::SaveToSaveData only receives cSaveData_iPhysicsBody.",
+          "kind": "source",
+          "line": 274,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/hpl1/engine/physics/PhysicsWorld.cpp"
+        },
+        {
+          "claim": "The cSaveData_iPhysicsBody allocation is created in iPhysicsBody::CreateSaveData and used only by iPhysicsBody::SaveToSaveData (PhysicsBody.cpp:463), which casts to cSaveData_iPhysicsBody, not cSaveData_cSoundEntity.",
+          "kind": "source",
+          "line": 458,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/hpl1/engine/physics/PhysicsBody.cpp"
+        },
+        {
+          "claim": "The only call to a sound entity's SaveToSaveData is in cWorld3D::AddSaveData's sound block, which passes the same cSoundEntity's own CreateSaveData() result.",
+          "kind": "source",
+          "line": 356,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/hpl1/engine/scene/World3D.cpp"
+        }
+      ]
+    },
+    {
+      "id": "scummvm-0081-route-0004",
+      "allocated_type": "cSaveData_cMeshEntity",
+      "source_path": "engines/hpl1/engine/scene/MeshEntity.cpp",
+      "source_line": 1468,
+      "path_evidence": "results/scummvm/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "The cSaveData_cMeshEntity allocation (MeshEntity.cpp:1468) is consumed only by cMeshEntity::SaveToSaveData (World3D.cpp:312-317), which casts to cSaveData_cMeshEntity. The embedded mvSubEntities/mvAnimStates SaveToSaveData calls (MeshEntity.cpp:1486,1495) pass pointers to members of that same cSaveData_cMeshEntity and cAnimationState::SaveToSaveData casts to cSaveData_cAnimationState, not cSaveData_cSoundEntity. The sink cast at SoundEntity.cpp:570 only ever receives cSoundEntity's own CreateSaveData() result (SoundEntity.cpp:564) from World3D.cpp:356-360.",
+      "evidence": [
+        {
+          "claim": "cWorld3D::AddSaveData's mesh-entity block calls iSaveData *pData = pEntity->CreateSaveData(); pEntity->SaveToSaveData(pData); on the same cMeshEntity, so the cSaveData_cMeshEntity allocation feeds only cMeshEntity::SaveToSaveData's cast to cSaveData_cMeshEntity.",
+          "kind": "source",
+          "line": 312,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/hpl1/engine/scene/World3D.cpp"
+        },
+        {
+          "claim": "cMeshEntity::SaveToSaveData casts its argument to cSaveData_cMeshEntity via kSaveData_SaveToBegin(cMeshEntity); sub-entity and animation-state SaveToSaveData calls in the same function pass &pData->mvSubEntities[i]/&pData->mvAnimStates[i], i.e. embedded structs of cSaveData_cMeshEntity, not cSoundEntity-typed data.",
+          "kind": "source",
+          "line": 1473,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/hpl1/engine/scene/MeshEntity.cpp"
+        },
+        {
+          "claim": "cSoundEntity::CreateSaveData allocates the compatible cSaveData_cSoundEntity, and the sound-entity block of cWorld3D::AddSaveData is the only caller of cSoundEntity::SaveToSaveData.",
+          "kind": "source",
+          "line": 564,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/hpl1/engine/scene/SoundEntity.cpp"
+        }
+      ]
+    }
+  ],
+  "finished": true,
+  "candidate_label": "blocked",
+  "summary": "Candidate scummvm-0081 (static_cast<cSaveData_cSoundEntity*> in cSoundEntity::SaveToSaveData at SoundEntity.cpp:570, via kSaveData_SaveToBegin(cSoundEntity)) has four incompatible routes (cSaveData_cBillboard, cSaveData_cParticleSystem3D, cSaveData_iPhysicsBody, cSaveData_cMeshEntity), all blocked by the same demonstrated invariant: the only call sites of SaveToSaveData in the hpl1 engine (cWorld3D::AddSaveData, World3D.cpp:312-372, and iPhysicsWorld::AddSaveData, PhysicsWorld.cpp:274-303) always pair each entity's SaveToSaveData with its own virtual CreateSaveData() result, so apSaveData at the sink is always the compatible cSaveData_cSoundEntity allocated by cSoundEntity::CreateSaveData (SoundEntity.cpp:564). cSoundEntity has no subclasses that could override CreateSaveData. No runtime confirmation is applicable since no incompatible execution exists."
+}

@@ -1,0 +1,559 @@
+{
+  "version": 1,
+  "candidate_id": "scummvm-0254",
+  "sink": {
+    "path": "video/video_decoder.cpp",
+    "line": 832,
+    "target_type": "AudioTrack"
+  },
+  "routes": [
+    {
+      "id": "scummvm-0254-route-0001",
+      "allocated_type": "CfoVideoTrack",
+      "source_path": "engines/chewy/video/cfo_decoder.cpp",
+      "source_line": 73,
+      "path_evidence": "results/scummvm/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "CfoVideoTrack is a VideoTrack subtype whose virtual getTrackType() always returns kTrackTypeVideo, so the AudioTrack cast guarded by getTrackType()==kTrackTypeAudio (video_decoder.cpp:824) can never execute for this allocation. The dynamic type invariant blocks the route.",
+      "evidence": [
+        {
+          "claim": "CfoVideoTrack derives from Video::FlicDecoder::FlicVideoTrack, which derives from VideoTrack (video/flic_decoder.h:62).",
+          "kind": "source",
+          "line": 46,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/chewy/video/cfo_decoder.h"
+        },
+        {
+          "claim": "VideoTrack::getTrackType() returns kTrackTypeVideo and is not overridden anywhere in the CfoVideoTrack/FlicVideoTrack chain.",
+          "kind": "source",
+          "line": 621,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/video/video_decoder.h"
+        },
+        {
+          "claim": "The ((AudioTrack *)track) casts at lines 826/832/835 execute only inside the branch guarded by track->getTrackType() == Track::kTrackTypeAudio at line 824.",
+          "kind": "source",
+          "line": 824,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/video/video_decoder.cpp"
+        }
+      ]
+    },
+    {
+      "id": "scummvm-0254-route-0002",
+      "allocated_type": "VQAVideoTrack",
+      "source_path": "engines/kyra/graphics/vqa.cpp",
+      "source_line": 162,
+      "path_evidence": "results/scummvm/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "VQAVideoTrack is a FixedRateVideoTrack/VideoTrack subtype; its getTrackType() always returns kTrackTypeVideo, so the AudioTrack cast guarded at video_decoder.cpp:824 can never execute for this allocation.",
+      "evidence": [
+        {
+          "claim": "VQAVideoTrack derives from FixedRateVideoTrack, which derives from VideoTrack (video/video_decoder.h:734).",
+          "kind": "source",
+          "line": 96,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/kyra/graphics/vqa.h"
+        },
+        {
+          "claim": "VideoTrack::getTrackType() returns kTrackTypeVideo; no override of getTrackType exists in engines/kyra/graphics/vqa.h.",
+          "kind": "source",
+          "line": 621,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/video/video_decoder.h"
+        },
+        {
+          "claim": "The ((AudioTrack *)track) casts at lines 826/832/835 execute only inside the branch guarded by track->getTrackType() == Track::kTrackTypeAudio at line 824.",
+          "kind": "source",
+          "line": 824,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/video/video_decoder.cpp"
+        }
+      ]
+    },
+    {
+      "id": "scummvm-0254-route-0003",
+      "allocated_type": "AVFVideoTrack",
+      "source_path": "engines/nancy/video.cpp",
+      "source_line": 106,
+      "path_evidence": "results/scummvm/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "AVFVideoTrack is a FixedRateVideoTrack/VideoTrack subtype; getTrackType() always returns kTrackTypeVideo, so the AudioTrack cast guarded at video_decoder.cpp:824 can never execute for this allocation.",
+      "evidence": [
+        {
+          "claim": "AVFVideoTrack derives from FixedRateVideoTrack, which derives from VideoTrack (video/video_decoder.h:734).",
+          "kind": "source",
+          "line": 56,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/video.h"
+        },
+        {
+          "claim": "VideoTrack::getTrackType() returns kTrackTypeVideo; no override exists in engines/nancy/video.h.",
+          "kind": "source",
+          "line": 621,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/video/video_decoder.h"
+        },
+        {
+          "claim": "The ((AudioTrack *)track) casts at lines 826/832/835 execute only inside the branch guarded by track->getTrackType() == Track::kTrackTypeAudio at line 824.",
+          "kind": "source",
+          "line": 824,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/video/video_decoder.cpp"
+        }
+      ]
+    },
+    {
+      "id": "scummvm-0254-route-0004",
+      "allocated_type": "FlicVideoTrack",
+      "source_path": "engines/petka/flc.cpp",
+      "source_line": 59,
+      "path_evidence": "results/scummvm/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Petka FlicVideoTrack is a VideoTrack subtype; getTrackType() always returns kTrackTypeVideo, so the AudioTrack cast guarded at video_decoder.cpp:824 can never execute for this allocation.",
+      "evidence": [
+        {
+          "claim": "Petka FlicVideoTrack derives from Video::FlicDecoder::FlicVideoTrack, which derives from VideoTrack (video/flic_decoder.h:62).",
+          "kind": "source",
+          "line": 42,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/petka/flc.h"
+        },
+        {
+          "claim": "VideoTrack::getTrackType() returns kTrackTypeVideo; no override exists in the petka FlicVideoTrack chain.",
+          "kind": "source",
+          "line": 621,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/video/video_decoder.h"
+        },
+        {
+          "claim": "The ((AudioTrack *)track) casts at lines 826/832/835 execute only inside the branch guarded by track->getTrackType() == Track::kTrackTypeAudio at line 824.",
+          "kind": "source",
+          "line": 824,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/video/video_decoder.cpp"
+        }
+      ]
+    },
+    {
+      "id": "scummvm-0254-route-0005",
+      "allocated_type": "CelVideoTrack",
+      "source_path": "engines/pink/cel_decoder.cpp",
+      "source_line": 53,
+      "path_evidence": "results/scummvm/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "CelVideoTrack is a VideoTrack subtype; getTrackType() always returns kTrackTypeVideo, so the AudioTrack cast guarded at video_decoder.cpp:824 can never execute for this allocation.",
+      "evidence": [
+        {
+          "claim": "CelVideoTrack derives from FlicVideoTrack, which derives from VideoTrack (video/flic_decoder.h:62).",
+          "kind": "source",
+          "line": 42,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/pink/cel_decoder.h"
+        },
+        {
+          "claim": "VideoTrack::getTrackType() returns kTrackTypeVideo; no override exists in engines/pink/cel_decoder.h.",
+          "kind": "source",
+          "line": 621,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/video/video_decoder.h"
+        },
+        {
+          "claim": "The ((AudioTrack *)track) casts at lines 826/832/835 execute only inside the branch guarded by track->getTrackType() == Track::kTrackTypeAudio at line 824.",
+          "kind": "source",
+          "line": 824,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/video/video_decoder.cpp"
+        }
+      ]
+    },
+    {
+      "id": "scummvm-0254-route-0006",
+      "allocated_type": "SEQVideoTrack",
+      "source_path": "engines/sci/video/seq_decoder.cpp",
+      "source_line": 53,
+      "path_evidence": "results/scummvm/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "SEQVideoTrack is a FixedRateVideoTrack/VideoTrack subtype; getTrackType() always returns kTrackTypeVideo, so the AudioTrack cast guarded at video_decoder.cpp:824 can never execute for this allocation.",
+      "evidence": [
+        {
+          "claim": "SEQVideoTrack derives from FixedRateVideoTrack, which derives from VideoTrack (video/video_decoder.h:734).",
+          "kind": "source",
+          "line": 50,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/sci/video/seq_decoder.h"
+        },
+        {
+          "claim": "VideoTrack::getTrackType() returns kTrackTypeVideo; no override exists in engines/sci/video/seq_decoder.h.",
+          "kind": "source",
+          "line": 621,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/video/video_decoder.h"
+        },
+        {
+          "claim": "The ((AudioTrack *)track) casts at lines 826/832/835 execute only inside the branch guarded by track->getTrackType() == Track::kTrackTypeAudio at line 824.",
+          "kind": "source",
+          "line": 824,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/video/video_decoder.cpp"
+        }
+      ]
+    },
+    {
+      "id": "scummvm-0254-route-0007",
+      "allocated_type": "TotVideoTrack",
+      "source_path": "engines/tot/decoder/TotFlicDecoder.cpp",
+      "source_line": 60,
+      "path_evidence": "results/scummvm/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "TotVideoTrack is a VideoTrack subtype; getTrackType() always returns kTrackTypeVideo, so the AudioTrack cast guarded at video_decoder.cpp:824 can never execute for this allocation.",
+      "evidence": [
+        {
+          "claim": "TotVideoTrack derives from Video::FlicDecoder::FlicVideoTrack, which derives from VideoTrack (video/flic_decoder.h:62).",
+          "kind": "source",
+          "line": 64,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/tot/decoder/TotFlicDecoder.cpp"
+        },
+        {
+          "claim": "VideoTrack::getTrackType() returns kTrackTypeVideo; no override exists in engines/tot/decoder/TotFlicDecoder.h.",
+          "kind": "source",
+          "line": 621,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/video/video_decoder.h"
+        },
+        {
+          "claim": "The ((AudioTrack *)track) casts at lines 826/832/835 execute only inside the branch guarded by track->getTrackType() == Track::kTrackTypeAudio at line 824.",
+          "kind": "source",
+          "line": 824,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/video/video_decoder.cpp"
+        }
+      ]
+    },
+    {
+      "id": "scummvm-0254-route-0008",
+      "allocated_type": "AmigaVideoTrack",
+      "source_path": "engines/trecision/video.cpp",
+      "source_line": 185,
+      "path_evidence": "results/scummvm/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "AmigaVideoTrack is a VideoTrack subtype; getTrackType() always returns kTrackTypeVideo, so the AudioTrack cast guarded at video_decoder.cpp:824 can never execute for this allocation.",
+      "evidence": [
+        {
+          "claim": "AmigaVideoTrack derives from VideoTrack.",
+          "kind": "source",
+          "line": 63,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/trecision/video.h"
+        },
+        {
+          "claim": "VideoTrack::getTrackType() returns kTrackTypeVideo; no override exists in engines/trecision/video.h.",
+          "kind": "source",
+          "line": 621,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/video/video_decoder.h"
+        },
+        {
+          "claim": "The ((AudioTrack *)track) casts at lines 826/832/835 execute only inside the branch guarded by track->getTrackType() == Track::kTrackTypeAudio at line 824.",
+          "kind": "source",
+          "line": 824,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/video/video_decoder.cpp"
+        }
+      ]
+    },
+    {
+      "id": "scummvm-0254-route-0009",
+      "allocated_type": "RLFVideoTrack",
+      "source_path": "engines/zvision/video/rlf_decoder.cpp",
+      "source_line": 43,
+      "path_evidence": "results/scummvm/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "RLFVideoTrack is a FixedRateVideoTrack/VideoTrack subtype; getTrackType() always returns kTrackTypeVideo, so the AudioTrack cast guarded at video_decoder.cpp:824 can never execute for this allocation.",
+      "evidence": [
+        {
+          "claim": "RLFVideoTrack derives from FixedRateVideoTrack, which derives from VideoTrack (video/video_decoder.h:734).",
+          "kind": "source",
+          "line": 39,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/zvision/video/rlf_decoder.h"
+        },
+        {
+          "claim": "VideoTrack::getTrackType() returns kTrackTypeVideo; no override exists in engines/zvision/video/rlf_decoder.h.",
+          "kind": "source",
+          "line": 621,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/video/video_decoder.h"
+        },
+        {
+          "claim": "The ((AudioTrack *)track) casts at lines 826/832/835 execute only inside the branch guarded by track->getTrackType() == Track::kTrackTypeAudio at line 824.",
+          "kind": "source",
+          "line": 824,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/video/video_decoder.cpp"
+        }
+      ]
+    },
+    {
+      "id": "scummvm-0254-route-0010",
+      "allocated_type": "AVIVideoTrack",
+      "source_path": "video/avi_decoder.cpp",
+      "source_line": 356,
+      "path_evidence": "results/scummvm/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "AVIVideoTrack is a FixedRateVideoTrack/VideoTrack subtype; getTrackType() always returns kTrackTypeVideo, so the AudioTrack cast guarded at video_decoder.cpp:824 can never execute for this allocation.",
+      "evidence": [
+        {
+          "claim": "AVIVideoTrack derives from FixedRateVideoTrack, which derives from VideoTrack (video/video_decoder.h:734).",
+          "kind": "source",
+          "line": 204,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/video/avi_decoder.h"
+        },
+        {
+          "claim": "VideoTrack::getTrackType() returns kTrackTypeVideo; no override exists in video/avi_decoder.h.",
+          "kind": "source",
+          "line": 621,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/video/video_decoder.h"
+        },
+        {
+          "claim": "The ((AudioTrack *)track) casts at lines 826/832/835 execute only inside the branch guarded by track->getTrackType() == Track::kTrackTypeAudio at line 824.",
+          "kind": "source",
+          "line": 824,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/video/video_decoder.cpp"
+        }
+      ]
+    },
+    {
+      "id": "scummvm-0254-route-0011",
+      "allocated_type": "BinkVideoTrack",
+      "source_path": "video/bink_decoder.cpp",
+      "source_line": 111,
+      "path_evidence": "results/scummvm/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "BinkVideoTrack is a FixedRateVideoTrack/VideoTrack subtype; getTrackType() always returns kTrackTypeVideo, so the AudioTrack cast guarded at video_decoder.cpp:824 can never execute for this allocation.",
+      "evidence": [
+        {
+          "claim": "BinkVideoTrack derives from FixedRateVideoTrack, which derives from VideoTrack (video/video_decoder.h:734).",
+          "kind": "source",
+          "line": 148,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/video/bink_decoder.h"
+        },
+        {
+          "claim": "VideoTrack::getTrackType() returns kTrackTypeVideo; no override exists in video/bink_decoder.h.",
+          "kind": "source",
+          "line": 621,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/video/video_decoder.h"
+        },
+        {
+          "claim": "The ((AudioTrack *)track) casts at lines 826/832/835 execute only inside the branch guarded by track->getTrackType() == Track::kTrackTypeAudio at line 824.",
+          "kind": "source",
+          "line": 824,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/video/video_decoder.cpp"
+        }
+      ]
+    },
+    {
+      "id": "scummvm-0254-route-0012",
+      "allocated_type": "DXAVideoTrack",
+      "source_path": "video/dxa_decoder.cpp",
+      "source_line": 55,
+      "path_evidence": "results/scummvm/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "DXAVideoTrack is a FixedRateVideoTrack/VideoTrack subtype; getTrackType() always returns kTrackTypeVideo, so the AudioTrack cast guarded at video_decoder.cpp:824 can never execute for this allocation.",
+      "evidence": [
+        {
+          "claim": "DXAVideoTrack derives from FixedRateVideoTrack, which derives from VideoTrack (video/video_decoder.h:734).",
+          "kind": "source",
+          "line": 58,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/video/dxa_decoder.h"
+        },
+        {
+          "claim": "VideoTrack::getTrackType() returns kTrackTypeVideo; no override exists in video/dxa_decoder.h.",
+          "kind": "source",
+          "line": 621,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/video/video_decoder.h"
+        },
+        {
+          "claim": "The ((AudioTrack *)track) casts at lines 826/832/835 execute only inside the branch guarded by track->getTrackType() == Track::kTrackTypeAudio at line 824.",
+          "kind": "source",
+          "line": 824,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/video/video_decoder.cpp"
+        }
+      ]
+    },
+    {
+      "id": "scummvm-0254-route-0013",
+      "allocated_type": "FlicVideoTrack",
+      "source_path": "video/flic_decoder.cpp",
+      "source_line": 62,
+      "path_evidence": "results/scummvm/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "FlicVideoTrack is a VideoTrack subtype; getTrackType() always returns kTrackTypeVideo, so the AudioTrack cast guarded at video_decoder.cpp:824 can never execute for this allocation.",
+      "evidence": [
+        {
+          "claim": "FlicVideoTrack derives from VideoTrack.",
+          "kind": "source",
+          "line": 62,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/video/flic_decoder.h"
+        },
+        {
+          "claim": "VideoTrack::getTrackType() returns kTrackTypeVideo; no override exists in video/flic_decoder.h.",
+          "kind": "source",
+          "line": 621,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/video/video_decoder.h"
+        },
+        {
+          "claim": "The ((AudioTrack *)track) casts at lines 826/832/835 execute only inside the branch guarded by track->getTrackType() == Track::kTrackTypeAudio at line 824.",
+          "kind": "source",
+          "line": 824,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/video/video_decoder.cpp"
+        }
+      ]
+    },
+    {
+      "id": "scummvm-0254-route-0014",
+      "allocated_type": "MPEGVideoTrack",
+      "source_path": "video/mpegps_decoder.cpp",
+      "source_line": 213,
+      "path_evidence": "results/scummvm/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "MPEGVideoTrack is a VideoTrack subtype; getTrackType() always returns kTrackTypeVideo, so the AudioTrack cast guarded at video_decoder.cpp:824 can never execute for this allocation.",
+      "evidence": [
+        {
+          "claim": "MPEGVideoTrack derives from VideoTrack (and MPEGStream).",
+          "kind": "source",
+          "line": 129,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/video/mpegps_decoder.h"
+        },
+        {
+          "claim": "VideoTrack::getTrackType() returns kTrackTypeVideo; no override exists in video/mpegps_decoder.h.",
+          "kind": "source",
+          "line": 621,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/video/video_decoder.h"
+        },
+        {
+          "claim": "The ((AudioTrack *)track) casts at lines 826/832/835 execute only inside the branch guarded by track->getTrackType() == Track::kTrackTypeAudio at line 824.",
+          "kind": "source",
+          "line": 824,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/video/video_decoder.cpp"
+        }
+      ]
+    },
+    {
+      "id": "scummvm-0254-route-0015",
+      "allocated_type": "MveVideoTrack",
+      "source_path": "video/mve_decoder.cpp",
+      "source_line": 379,
+      "path_evidence": "results/scummvm/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "MveVideoTrack is a FixedRateVideoTrack/VideoTrack subtype; getTrackType() always returns kTrackTypeVideo, so the AudioTrack cast guarded at video_decoder.cpp:824 can never execute for this allocation.",
+      "evidence": [
+        {
+          "claim": "MveVideoTrack derives from FixedRateVideoTrack, which derives from VideoTrack (video/video_decoder.h:734).",
+          "kind": "source",
+          "line": 100,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/video/mve_decoder.h"
+        },
+        {
+          "claim": "VideoTrack::getTrackType() returns kTrackTypeVideo; no override exists in video/mve_decoder.h.",
+          "kind": "source",
+          "line": 621,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/video/video_decoder.h"
+        },
+        {
+          "claim": "The ((AudioTrack *)track) casts at lines 826/832/835 execute only inside the branch guarded by track->getTrackType() == Track::kTrackTypeAudio at line 824.",
+          "kind": "source",
+          "line": 824,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/video/video_decoder.cpp"
+        }
+      ]
+    },
+    {
+      "id": "scummvm-0254-route-0016",
+      "allocated_type": "VideoTrackHandler",
+      "source_path": "video/qt_decoder.cpp",
+      "source_line": 247,
+      "path_evidence": "results/scummvm/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "VideoTrackHandler is a VideoTrack subtype; getTrackType() always returns kTrackTypeVideo, so the AudioTrack cast guarded at video_decoder.cpp:824 can never execute for this allocation.",
+      "evidence": [
+        {
+          "claim": "VideoTrackHandler derives from VideoTrack.",
+          "kind": "source",
+          "line": 329,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/video/qt_decoder.h"
+        },
+        {
+          "claim": "VideoTrack::getTrackType() returns kTrackTypeVideo; no override of getTrackType exists anywhere in video/qt_decoder.h.",
+          "kind": "source",
+          "line": 621,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/video/video_decoder.h"
+        },
+        {
+          "claim": "The ((AudioTrack *)track) casts at lines 826/832/835 execute only inside the branch guarded by track->getTrackType() == Track::kTrackTypeAudio at line 824.",
+          "kind": "source",
+          "line": 824,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/video/video_decoder.cpp"
+        }
+      ]
+    },
+    {
+      "id": "scummvm-0254-route-0017",
+      "allocated_type": "PanoTrackHandler",
+      "source_path": "video/qt_decoder.cpp",
+      "source_line": 253,
+      "path_evidence": "results/scummvm/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "PanoTrackHandler is a VideoTrack subtype via VideoTrackHandler; getTrackType() always returns kTrackTypeVideo, so the AudioTrack cast guarded at video_decoder.cpp:824 can never execute for this allocation.",
+      "evidence": [
+        {
+          "claim": "PanoTrackHandler derives from VideoTrackHandler, which derives from VideoTrack.",
+          "kind": "source",
+          "line": 36,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/video/qt_decoder.h"
+        },
+        {
+          "claim": "VideoTrack::getTrackType() returns kTrackTypeVideo; no override of getTrackType exists anywhere in video/qt_decoder.h, so PanoTrackHandler inherits kTrackTypeVideo.",
+          "kind": "source",
+          "line": 621,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/video/video_decoder.h"
+        },
+        {
+          "claim": "The ((AudioTrack *)track) casts at lines 826/832/835 execute only inside the branch guarded by track->getTrackType() == Track::kTrackTypeAudio at line 824.",
+          "kind": "source",
+          "line": 824,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/video/video_decoder.cpp"
+        }
+      ]
+    },
+    {
+      "id": "scummvm-0254-route-0018",
+      "allocated_type": "SmackerEmptyTrack",
+      "source_path": "video/smk_decoder.cpp",
+      "source_line": 406,
+      "path_evidence": "results/scummvm/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "SmackerEmptyTrack's getTrackType() always returns kTrackTypeNone (video/smk_decoder.h:207), never kTrackTypeAudio, so the AudioTrack cast guarded at video_decoder.cpp:824 can never execute for this allocation.",
+      "evidence": [
+        {
+          "claim": "SmackerEmptyTrack derives directly from Track and overrides getTrackType() to return kTrackTypeNone.",
+          "kind": "source",
+          "line": 206,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/video/smk_decoder.h"
+        },
+        {
+          "claim": "The ((AudioTrack *)track) casts at lines 826/832/835 execute only inside the branch guarded by track->getTrackType() == Track::kTrackTypeAudio at line 824.",
+          "kind": "source",
+          "line": 824,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/video/video_decoder.cpp"
+        }
+      ]
+    },
+    {
+      "id": "scummvm-0254-route-0019",
+      "allocated_type": "SmackerVideoTrack",
+      "source_path": "video/smk_decoder.cpp",
+      "source_line": 960,
+      "path_evidence": "results/scummvm/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "SmackerVideoTrack is a FixedRateVideoTrack/VideoTrack subtype; getTrackType() always returns kTrackTypeVideo, so the AudioTrack cast guarded at video_decoder.cpp:824 can never execute for this allocation.",
+      "evidence": [
+        {
+          "claim": "SmackerVideoTrack derives from FixedRateVideoTrack, which derives from VideoTrack (video/video_decoder.h:734).",
+          "kind": "source",
+          "line": 100,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/video/smk_decoder.h"
+        },
+        {
+          "claim": "VideoTrack::getTrackType() returns kTrackTypeVideo; SmackerVideoTrack only overrides getTrackType in the SmackerEmptyTrack sibling class, not SmackerVideoTrack.",
+          "kind": "source",
+          "line": 621,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/video/video_decoder.h"
+        },
+        {
+          "claim": "The ((AudioTrack *)track) casts at lines 826/832/835 execute only inside the branch guarded by track->getTrackType() == Track::kTrackTypeAudio at line 824.",
+          "kind": "source",
+          "line": 824,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/video/video_decoder.cpp"
+        }
+      ]
+    }
+  ],
+  "finished": true,
+  "candidate_label": "blocked",
+  "summary": "All 19 incompatible allocation-to-cast routes are blocked by the Track kind-tag invariant. The sink casts (AudioTrack*)track at video/video_decoder.cpp:826/832/835 only inside the branch guarded by track->getTrackType() == Track::kTrackTypeAudio (line 824). Every incompatible allocated type is either a VideoTrack subclass (CfoVideoTrack, VQAVideoTrack, AVFVideoTrack, FlicVideoTrack x2, CelVideoTrack, SEQVideoTrack, TotVideoTrack, AmigaVideoTrack, RLFVideoTrack, AVIVideoTrack, BinkVideoTrack, DXAVideoTrack, MPEGVideoTrack, MveVideoTrack, VideoTrackHandler, PanoTrackHandler, SmackerVideoTrack — FixedRateVideoTrack/FlicVideoTrack derive from VideoTrack at video/video_decoder.h:621/734, video/flic_decoder.h:62) whose getTrackType() always returns kTrackTypeVideo, or SmackerEmptyTrack, which returns kTrackTypeNone (video/smk_decoder.h:207). No subclass anywhere overrides getTrackType to a different value (verified by repo-wide grep), so the guarded cast can never execute for any of these allocations. Official CodeQL suppression via the compatible AudioTrack allocations (AIFFAudioTrack, BinkAudioTrack, etc.) is correct; the incompatible routes are infeasible."
+}

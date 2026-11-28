@@ -1,0 +1,152 @@
+{
+  "version": 1,
+  "candidate_id": "chakracore-0060",
+  "sink": {
+    "path": "lib/Backend/Opnd.inl",
+    "line": 131,
+    "target_type": "RegOpnd"
+  },
+  "routes": [
+    {
+      "id": "chakracore-0060-route-0001",
+      "allocated_type": "SymOpnd",
+      "source_path": "lib/Backend/Opnd.cpp",
+      "source_line": 678,
+      "path_evidence": "results/chakracore/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "The sink is the const Opnd::AsRegOpnd() overload (Opnd.inl:131). Its only const-binding call sites in the tree are Opnd::IsNotNumber() const (Opnd.cpp:63) and Opnd::IsNotInt() const (Opnd.cpp:89); all other callers (GetSrc1()/GetDst() return non-const Opnd*, Opnd.cpp:1190/1246/etc.) bind the non-const overload at line 123. Both const sites are immediately dominated by `if (this->IsRegOpnd())`, which is `GetKind() == OpndKindReg` (Opnd.inl:105). SymOpnd::New sets m_kind = OpndKindSym (Opnd.cpp:686) and m_kind is only ever copied verbatim by the Opnd copy ctor (Opnd.h:151), never reassigned to OpndKindReg. Therefore a SymOpnd-allocated object can never satisfy IsRegOpnd(), so the reinterpret_cast<const RegOpnd*>(this) at line 131 cannot execute with a SymOpnd. Route blocked by the kind-tag invariant.",
+      "evidence": [
+        {
+          "claim": "SymOpnd::New sets m_kind = OpndKindSym at allocation; SymOpnd derives from Opnd, not RegOpnd",
+          "kind": "source",
+          "line": 686,
+          "path": "sources/ChakraCore-codeql-2024/lib/Backend/Opnd.cpp"
+        },
+        {
+          "claim": "The const AsRegOpnd overload is called from Opnd::IsNotNumber() only inside `if (this->IsRegOpnd())`",
+          "kind": "source",
+          "line": 61,
+          "path": "sources/ChakraCore-codeql-2024/lib/Backend/Opnd.cpp"
+        },
+        {
+          "claim": "IsRegOpnd() is exactly GetKind() == OpndKindReg, so a SymOpnd-kind operand fails the guard and the reinterpret_cast at line 131 never executes",
+          "kind": "source",
+          "line": 105,
+          "path": "sources/ChakraCore-codeql-2024/lib/Backend/Opnd.inl"
+        }
+      ]
+    },
+    {
+      "id": "chakracore-0060-route-0002",
+      "allocated_type": "PropertySymOpnd",
+      "source_path": "lib/Backend/Opnd.cpp",
+      "source_line": 855,
+      "path_evidence": "results/chakracore/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Same kind-tag invariant as route-0001: PropertySymOpnd::New sets m_kind = OpndKindSym (Opnd.cpp:868); the only const-overload AsRegOpnd() call sites (Opnd.cpp:63, 89) are guarded by IsRegOpnd() == (GetKind() == OpndKindReg), which a PropertySymOpnd can never satisfy since m_kind is never reassigned (only copied verbatim by the copy ctor, Opnd.h:151). The cast at Opnd.inl:131 is unreachable for a PropertySymOpnd.",
+      "evidence": [
+        {
+          "claim": "PropertySymOpnd::New sets m_kind = OpndKindSym (inherited SymOpnd kind), distinct from OpndKindReg",
+          "kind": "source",
+          "line": 868,
+          "path": "sources/ChakraCore-codeql-2024/lib/Backend/Opnd.cpp"
+        },
+        {
+          "claim": "Opnd copy constructor copies m_kind verbatim and no code reassigns m_kind to OpndKindReg outside RegOpnd construction",
+          "kind": "source",
+          "line": 151,
+          "path": "sources/ChakraCore-codeql-2024/lib/Backend/Opnd.h"
+        }
+      ]
+    },
+    {
+      "id": "chakracore-0060-route-0003",
+      "allocated_type": "DiagHelperCallOpnd",
+      "source_path": "lib/Backend/Opnd.cpp",
+      "source_line": 2030,
+      "path_evidence": "results/chakracore/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "DiagHelperCallOpnd's Init() sets m_kind = OpndKindHelperCall (Opnd.cpp:1981). The kind tag is never reassigned (only copied verbatim by the copy ctor, Opnd.h:151), and the only const-overload AsRegOpnd() call sites (Opnd.cpp:63 IsNotNumber, Opnd.cpp:89 IsNotInt) are dominated by IsRegOpnd() which requires OpndKindReg. The reinterpret_cast at Opnd.inl:131 cannot execute on a DiagHelperCallOpnd. Route blocked.",
+      "evidence": [
+        {
+          "claim": "DiagHelperCallOpnd derives from HelperCallOpnd and Init() sets m_kind = OpndKindHelperCall, not OpndKindReg",
+          "kind": "source",
+          "line": 1981,
+          "path": "sources/ChakraCore-codeql-2024/lib/Backend/Opnd.cpp"
+        }
+      ]
+    },
+    {
+      "id": "chakracore-0060-route-0004",
+      "allocated_type": "AddrOpnd",
+      "source_path": "lib/Backend/Opnd.cpp",
+      "source_line": 2118,
+      "path_evidence": "results/chakracore/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "AddrOpnd::New sets m_kind = OpndKindAddr (Opnd.cpp:2108, also 2158); kind is never reassigned. The const AsRegOpnd() overload (sink Opnd.inl:131) is only invoked from Opnd::IsNotNumber()/IsNotInt() behind `if (this->IsRegOpnd())` (Opnd.cpp:61-63, 87-89), which an AddrOpnd cannot pass. Cast unreachable for AddrOpnd; route blocked.",
+      "evidence": [
+        {
+          "claim": "AddrOpnd::New sets m_kind = OpndKindAddr at both allocation sites",
+          "kind": "source",
+          "line": 2108,
+          "path": "sources/ChakraCore-codeql-2024/lib/Backend/Opnd.cpp"
+        },
+        {
+          "claim": "AddrOpnd is `sealed : public Opnd`, a sibling of RegOpnd, and the only const-binding AsRegOpnd call sites are guarded by IsRegOpnd()",
+          "kind": "source",
+          "line": 1516,
+          "path": "sources/ChakraCore-codeql-2024/lib/Backend/Opnd.h"
+        }
+      ]
+    },
+    {
+      "id": "chakracore-0060-route-0005",
+      "allocated_type": "ListOpnd",
+      "source_path": "lib/Backend/Opnd.cpp",
+      "source_line": 2344,
+      "path_evidence": "results/chakracore/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "ListOpnd sets m_kind = OpndKindList (Opnd.cpp:2363), never reassigned to OpndKindReg. The const-overload sink (Opnd.inl:131) is reached only from Opnd::IsNotNumber()/IsNotInt() (Opnd.cpp:63/89) behind IsRegOpnd(); ListOpnd's own internal AsRegOpnd() calls (Opnd.cpp:2369/2408/2423) are on ListOpndType (template param instantiated as RegOpnd) elements and bind the non-const overload. A ListOpnd cannot reach the const cast; route blocked.",
+      "evidence": [
+        {
+          "claim": "ListOpnd constructor path sets m_kind = OpndKindList",
+          "kind": "source",
+          "line": 2363,
+          "path": "sources/ChakraCore-codeql-2024/lib/Backend/Opnd.cpp"
+        },
+        {
+          "claim": "Within Opnd.cpp, internal AsRegOpnd uses on list items (lines 2369, 2408, 2423) operate on ListOpndType = RegOpnd template elements by construction, and the const sink is guarded by IsRegOpnd()",
+          "kind": "source",
+          "line": 2408,
+          "path": "sources/ChakraCore-codeql-2024/lib/Backend/Opnd.cpp"
+        }
+      ]
+    },
+    {
+      "id": "chakracore-0060-route-0006",
+      "allocated_type": "IndirOpnd",
+      "source_path": "lib/Backend/Opnd.cpp",
+      "source_line": 2451,
+      "path_evidence": "results/chakracore/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "IndirOpnd::New sets m_kind = OpndKindIndir (Opnd.cpp:2460/2505/2536), never reassigned. The const-overload sink (Opnd.inl:131) is only reachable via IsRegOpnd()-guarded calls in Opnd::IsNotNumber()/IsNotInt() (Opnd.cpp:63/89); an IndirOpnd-kind operand fails that guard. IndirOpnd's internal AsRegOpnd() calls are on RegOpnd base/index members and use the non-const overload. Cast unreachable for IndirOpnd; route blocked.",
+      "evidence": [
+        {
+          "claim": "IndirOpnd::New sets m_kind = OpndKindIndir at all three allocation sites",
+          "kind": "source",
+          "line": 2460,
+          "path": "sources/ChakraCore-codeql-2024/lib/Backend/Opnd.cpp"
+        },
+        {
+          "claim": "IndirOpnd derives from Opnd (sibling of RegOpnd); its internal AsRegOpnd uses (Opnd.cpp:2609-2610, 2629-2630, 2722, 2770) act on m_baseOpnd/m_indexOpnd which are RegOpnd by construction, and bind the non-const overload",
+          "kind": "source",
+          "line": 1663,
+          "path": "sources/ChakraCore-codeql-2024/lib/Backend/Opnd.h"
+        }
+      ]
+    }
+  ],
+  "finished": true,
+  "candidate_label": "blocked",
+  "summary": "All 6 incompatible routes (SymOpnd, PropertySymOpnd, DiagHelperCallOpnd, AddrOpnd, ListOpnd, IndirOpnd → Opnd::AsRegOpnd() const reinterpret_cast, Opnd.inl:131) are blocked by the kind-tag invariant. The const overload is only invoked from Opnd::IsNotNumber() (Opnd.cpp:63) and Opnd::IsNotInt() (Opnd.cpp:89), both immediately dominated by `if (this->IsRegOpnd())` == (GetKind() == OpndKindReg). Every incompatible allocator fixes m_kind to its own non-Reg kind at construction (Opnd.cpp:686, 868, 1981, 2108/2158, 2363, 2460/2505/2536) and m_kind is never reassigned (only copied verbatim by the Opnd copy ctor, Opnd.h:151), so none of these objects can pass the guard and the cast is unreachable for all six. All other AsRegOpnd() call sites (Instr::GetSrc1/GetDst return non-const Opnd*, plus RegOpnd-by-construction internals in ListOpnd/IndirOpnd) bind the non-const overload at Opnd.inl:123."
+}

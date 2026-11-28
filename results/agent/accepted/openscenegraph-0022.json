@@ -1,0 +1,55 @@
+{
+  "version": 1,
+  "candidate_id": "openscenegraph-0022",
+  "sink": {
+    "path": "src/osgPlugins/3ds/ReaderWriter3DS.cpp",
+    "line": 148,
+    "target_type": "Group"
+  },
+  "routes": [
+    {
+      "id": "openscenegraph-0022-route-0001",
+      "allocated_type": "Geometry",
+      "source_path": "src/osgPlugins/obj/ReaderWriterOBJ.cpp",
+      "source_line": 539,
+      "path_evidence": "results/openscenegraph/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "The visitor double-dispatch invariant structurally prevents the incompatible allocation from ever reaching the sink. PrintVisitor::apply(Transform&) (ReaderWriter3DS.cpp:148) can only be entered with an object statically bound as Transform&: either via META_Node-generated accept() (which always passes the object's own static type) or via NodeVisitor::apply(Camera/CameraView/MatrixTransform/PositionAttitudeTransform/AutoTransform&) which static_cast upward from Transform-derived types (NodeVisitor.cpp:140-167). A Geometry can never be bound as Transform& without an explicit invalid downcast, and none exists in the codebase. Additionally, PrintVisitor is file-local to the 3ds plugin and applied only to graphs built by ReaderWriter3DS::readNode (line 873); the Geometry allocated in ReaderWriterOBJ.cpp:539 lives in OBJ-plugin graphs with no data flow into this visitor. Even if a Geometry were traversed, PrintVisitor overrides neither apply(Geometry&) nor apply(Drawable&), so dispatch resolves to NodeVisitor::apply(Geometry&)->apply(Drawable&)->apply(Node&), never apply(Transform&). The CodeQL mixed path is an imprecision artifact of the virtual apply() overload set.",
+      "evidence": [
+        {
+          "claim": "PrintVisitor is a file-local class in ReaderWriter3DS.cpp and its only instantiation is inside ReaderWriter3DS::readNode, applied to the group graph constructed entirely by the 3ds reader; no data flow from the OBJ plugin's Geometry allocation into this visitor exists.",
+          "kind": "source",
+          "line": 873,
+          "path": "build/docker-analysis/parallel/sources/openscenegraph/src/osgPlugins/3ds/ReaderWriter3DS.cpp"
+        },
+        {
+          "claim": "Every NodeVisitor::apply overload that forwards to apply(Transform&) does so via static_cast from Transform-derived types (Camera, CameraView, MatrixTransform, PositionAttitudeTransform, AutoTransform), so the object bound to Transform& is always a Transform; no code path binds a Geometry as Transform&.",
+          "kind": "source",
+          "line": 140,
+          "path": "build/docker-analysis/parallel/sources/openscenegraph/src/osg/NodeVisitor.cpp"
+        },
+        {
+          "claim": "META_Node defines accept() as nv.apply(*this) with the class's own static type, so an osg::Geometry dispatched through virtual accept reaches Drawable::accept -> apply(Drawable&) -> apply(Node&), never PrintVisitor::apply(Transform&).",
+          "kind": "source",
+          "line": 66,
+          "path": "build/docker-analysis/parallel/sources/openscenegraph/include/osg/Node"
+        },
+        {
+          "claim": "PrintVisitor overrides neither apply(Geometry&) nor apply(Drawable&), so a traversed Geometry child of a Geode resolves to the base NodeVisitor chain apply(Geometry&)->apply(Drawable&)->apply(Node&) and can never reach apply(Transform&) at line 148.",
+          "kind": "source",
+          "line": 142,
+          "path": "build/docker-analysis/parallel/sources/openscenegraph/src/osgPlugins/3ds/ReaderWriter3DS.cpp"
+        },
+        {
+          "claim": "Transform derives publicly from Group, so the cast (Group&)node at line 148 is valid for every object that can legally be bound to Transform&.",
+          "kind": "source",
+          "line": 74,
+          "path": "build/docker-analysis/parallel/sources/openscenegraph/include/osg/Transform"
+        }
+      ]
+    }
+  ],
+  "finished": true,
+  "candidate_label": "blocked",
+  "summary": "Candidate openscenegraph-0022: sink cast (Group&)node in PrintVisitor::apply(Transform&) at src/osgPlugins/3ds/ReaderWriter3DS.cpp:148 with incompatible source allocation osg::Geometry at src/osgPlugins/obj/ReaderWriterOBJ.cpp:539. The single incompatible route is blocked by a structural visitor-dispatch invariant: PrintVisitor::apply(Transform&) can only be entered with an object statically bound as Transform& — via META_Node-generated accept() (which always passes the object's own static type) or via NodeVisitor::apply overloads for Camera/CameraView/MatrixTransform/PositionAttitudeTransform/AutoTransform, all of which static_cast upward from Transform-derived types (src/osg/NodeVisitor.cpp:140-167). A Geometry can never be bound as Transform& without an explicit invalid downcast, and none exists. PrintVisitor is file-local to the 3ds plugin and applied only to the graph built by ReaderWriter3DS::readNode (line 873); the OBJ-plugin Geometry has no data flow into this visitor. Even during traversal, PrintVisitor overrides neither apply(Geometry&) nor apply(Drawable&), so a Geometry child dispatches NodeVisitor::apply(Geometry&)->apply(Drawable&)->apply(Node&), never apply(Transform&). Additionally Transform derives publicly from Group (include/osg/Transform:74), so the cast is valid for every legally bound object. The CodeQL mixed path is an imprecision artifact of the virtual apply() overload set. Label: blocked."
+}

@@ -1,0 +1,106 @@
+{
+  "version": 1,
+  "candidate_id": "openscenegraph-0023",
+  "sink": {
+    "path": "src/osgPlugins/3ds/lib3ds/lib3ds_node.c",
+    "line": 114,
+    "target_type": "Lib3dsAmbientColorNode"
+  },
+  "routes": [
+    {
+      "id": "openscenegraph-0023-route-0001",
+      "allocated_type": "Lib3dsMeshInstanceNode",
+      "source_path": "src/osgPlugins/3ds/lib3ds/lib3ds_node.c",
+      "source_line": 42,
+      "path_evidence": "results/openscenegraph/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "The node passed to the sink cast is produced by lib3ds_node_new(LIB3DS_NODE_AMBIENT_COLOR) with a constant argument (lib3ds_node.c:112). Inside lib3ds_node_new the switch on 'type' selects exactly one case; the Lib3dsMeshInstanceNode calloc (line 42) is in case LIB3DS_NODE_MESH_INSTANCE, so the incompatible allocation and the AMBIENT_COLOR cast can never occur together on the same execution. No other path feeds the sink: lib3ds_file.c:531's variable-type result is not routed into lib3ds_node_new_ambient_color.",
+      "evidence": [
+        {
+          "claim": "The sink cast is inside lib3ds_node_new_ambient_color, whose only call to lib3ds_node_new passes the compile-time constant LIB3DS_NODE_AMBIENT_COLOR.",
+          "kind": "source",
+          "line": 112,
+          "path": "build/docker-analysis/parallel/sources/openscenegraph/src/osgPlugins/3ds/lib3ds/lib3ds_node.c"
+        },
+        {
+          "claim": "In lib3ds_node_new the switch dispatches on parameter 'type'; the Lib3dsMeshInstanceNode calloc at line 42 is inside case LIB3DS_NODE_MESH_INSTANCE, which is mutually exclusive with case LIB3DS_NODE_AMBIENT_COLOR.",
+          "kind": "source",
+          "line": 41,
+          "path": "build/docker-analysis/parallel/sources/openscenegraph/src/osgPlugins/3ds/lib3ds/lib3ds_node.c"
+        }
+      ]
+    },
+    {
+      "id": "openscenegraph-0023-route-0002",
+      "allocated_type": "Lib3dsCameraNode",
+      "source_path": "src/osgPlugins/3ds/lib3ds/lib3ds_node.c",
+      "source_line": 53,
+      "path_evidence": "results/openscenegraph/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Same constant-argument dispatch as route-0001: the sink cast is reached only from lib3ds_node_new_ambient_color which requests LIB3DS_NODE_AMBIENT_COLOR, so the CAMERA case (allocating Lib3dsCameraNode) can never supply the object cast at line 114.",
+      "evidence": [
+        {
+          "claim": "lib3ds_node_new_ambient_color calls lib3ds_node_new with the constant LIB3DS_NODE_AMBIENT_COLOR, so the returned node was allocated in the AMBIENT_COLOR case.",
+          "kind": "source",
+          "line": 112,
+          "path": "build/docker-analysis/parallel/sources/openscenegraph/src/osgPlugins/3ds/lib3ds/lib3ds_node.c"
+        },
+        {
+          "claim": "The Lib3dsCameraNode calloc at line 53 lies inside case LIB3DS_NODE_CAMERA of the switch on the 'type' parameter, which cannot execute when type == LIB3DS_NODE_AMBIENT_COLOR.",
+          "kind": "source",
+          "line": 52,
+          "path": "build/docker-analysis/parallel/sources/openscenegraph/src/osgPlugins/3ds/lib3ds/lib3ds_node.c"
+        }
+      ]
+    },
+    {
+      "id": "openscenegraph-0023-route-0003",
+      "allocated_type": "Lib3dsOmnilightNode",
+      "source_path": "src/osgPlugins/3ds/lib3ds/lib3ds_node.c",
+      "source_line": 69,
+      "path_evidence": "results/openscenegraph/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Constant-argument dispatch: lib3ds_node_new_ambient_color requests LIB3DS_NODE_AMBIENT_COLOR, so the OMNILIGHT case cannot produce the object that is cast to Lib3dsAmbientColorNode* at line 114.",
+      "evidence": [
+        {
+          "claim": "lib3ds_node_new_ambient_color is the sole caller reaching the sink cast and it invokes lib3ds_node_new with constant LIB3DS_NODE_AMBIENT_COLOR.",
+          "kind": "source",
+          "line": 112,
+          "path": "build/docker-analysis/parallel/sources/openscenegraph/src/osgPlugins/3ds/lib3ds/lib3ds_node.c"
+        },
+        {
+          "claim": "The Lib3dsOmnilightNode calloc at line 69 is inside case LIB3DS_NODE_OMNILIGHT of the switch on 'type', mutually exclusive with case LIB3DS_NODE_AMBIENT_COLOR.",
+          "kind": "source",
+          "line": 68,
+          "path": "build/docker-analysis/parallel/sources/openscenegraph/src/osgPlugins/3ds/lib3ds/lib3ds_node.c"
+        }
+      ]
+    },
+    {
+      "id": "openscenegraph-0023-route-0004",
+      "allocated_type": "Lib3dsSpotlightNode",
+      "source_path": "src/osgPlugins/3ds/lib3ds/lib3ds_node.c",
+      "source_line": 77,
+      "path_evidence": "results/openscenegraph/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Constant-argument dispatch: lib3ds_node_new_ambient_color requests LIB3DS_NODE_AMBIENT_COLOR, so the SPOTLIGHT case cannot produce the object cast at line 114. The cast is in fact compatible with the only allocation that can reach it (Lib3dsAmbientColorNode, line 34).",
+      "evidence": [
+        {
+          "claim": "The sink cast is reached only via lib3ds_node_new_ambient_color, which calls lib3ds_node_new with the constant LIB3DS_NODE_AMBIENT_COLOR (line 112).",
+          "kind": "source",
+          "line": 112,
+          "path": "build/docker-analysis/parallel/sources/openscenegraph/src/osgPlugins/3ds/lib3ds/lib3ds_node.c"
+        },
+        {
+          "claim": "The Lib3dsSpotlightNode calloc at line 77 is inside case LIB3DS_NODE_SPOTLIGHT of the switch on 'type', mutually exclusive with case LIB3DS_NODE_AMBIENT_COLOR which allocates Lib3dsAmbientColorNode at line 34.",
+          "kind": "source",
+          "line": 76,
+          "path": "build/docker-analysis/parallel/sources/openscenegraph/src/osgPlugins/3ds/lib3ds/lib3ds_node.c"
+        }
+      ]
+    }
+  ],
+  "finished": true,
+  "candidate_label": "blocked",
+  "summary": "Candidate is a false positive: the cast at lib3ds_node.c:114 always operates on a Lib3dsAmbientColorNode allocated at line 34, because lib3ds_node_new_ambient_color calls lib3ds_node_new with the constant LIB3DS_NODE_AMBIENT_COLOR. All four incompatible allocation routes (MeshInstance, Camera, Omnilight, Spotlight) are blocked by the mutually exclusive switch dispatch; no runtime confirmation was needed."
+}

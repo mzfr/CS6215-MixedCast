@@ -1,0 +1,1272 @@
+{
+  "version": 1,
+  "candidate_id": "chakracore-0093",
+  "sink": {
+    "path": "lib/Parser/RegexParser.cpp",
+    "line": 910,
+    "target_type": "ConcatNode"
+  },
+  "routes": [
+    {
+      "id": "chakracore-0093-route-0001",
+      "allocated_type": "MatchLiteralNode",
+      "source_path": "lib/Parser/RegexParser.cpp",
+      "source_line": 368,
+      "path_evidence": "results/chakracore/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Route: MatchLiteralNode allocated at RegexParser.cpp:368 (CreateSurrogatePairAtom). To reach the (ConcatNode*)node cast at line 910 the object must pass node->tag == Node::Concat (line 908). Node::tag is written only in constructors; only ConcatNode's constructor sets NodeTag::Concat (RegexCompileTime.h:420), and no code assigns Node::tag after construction (the only tag assignments are Program::tag, a different struct). No memcpy/union/placement-new can overwrite the tag, and arena allocations are not recycled mid-parse. Hence a MatchLiteralNode can never have tag == Concat and the incompatible allocation and cast cannot co-occur.",
+      "evidence": [
+        {
+          "claim": "Node::tag is the single tag field shared at the common Node base offset by every derived node type",
+          "kind": "source",
+          "line": 77,
+          "path": "sources/ChakraCore-codeql-2024/lib/Parser/RegexCompileTime.h"
+        },
+        {
+          "claim": "ConcatNode's constructor (Node(Concat) initializer) is the only code that ever writes NodeTag::Concat into a node's tag; no code assigns Node::tag after construction",
+          "kind": "source",
+          "line": 420,
+          "path": "sources/ChakraCore-codeql-2024/lib/Parser/RegexCompileTime.h"
+        },
+        {
+          "claim": "The (ConcatNode*)node cast at line 910 executes only inside the branch guarded by node->tag == Node::Concat, so any object reaching the cast has already proven its tag is Concat",
+          "kind": "source",
+          "line": 908,
+          "path": "sources/ChakraCore-codeql-2024/lib/Parser/RegexParser.cpp"
+        },
+        {
+          "artifact": "grep -n '\\->tag = ' RegexCompileTime.h RegexParser.cpp returns only Program::tag writes (RegexCompileTime.h:670,680), never Node::tag",
+          "claim": "No runtime mutation of Node::tag exists that could give a non-ConcatNode allocation a Concat tag; arena allocations are not recycled mid-parse",
+          "kind": "command"
+        }
+      ]
+    },
+    {
+      "id": "chakracore-0093-route-0002",
+      "allocated_type": "AltNode",
+      "source_path": "lib/Parser/RegexParser.cpp",
+      "source_line": 438,
+      "path_evidence": "results/chakracore/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Route: AltNode allocated at RegexParser.cpp:438 (surrogate-range alt list). The cast at RegexParser.cpp:910 is reachable only when node->tag == Node::Concat (line 908 guard). AltNode's constructor sets Node(Alt), only ConcatNode's constructor sets Node(Concat), and no code assigns Node::tag after construction. No memcpy/union/placement-new can overwrite the tag. Hence this AltNode can never pass the guard, so the incompatible allocation and the cast cannot co-occur.",
+      "evidence": [
+        {
+          "claim": "Node::tag is the single tag field shared at the common Node base offset by every derived node type",
+          "kind": "source",
+          "line": 77,
+          "path": "sources/ChakraCore-codeql-2024/lib/Parser/RegexCompileTime.h"
+        },
+        {
+          "claim": "ConcatNode's constructor (Node(Concat) initializer, RegexCompileTime.h:420) is the only code that ever writes NodeTag::Concat; AltNode's constructor passes Node(Alt) (RegexCompileTime.h:~453) and no code assigns Node::tag after construction",
+          "kind": "source",
+          "line": 453,
+          "path": "sources/ChakraCore-codeql-2024/lib/Parser/RegexCompileTime.h"
+        },
+        {
+          "claim": "The (ConcatNode*)node cast at line 910 executes only inside the branch guarded by node->tag == Node::Concat at line 908",
+          "kind": "source",
+          "line": 908,
+          "path": "sources/ChakraCore-codeql-2024/lib/Parser/RegexParser.cpp"
+        },
+        {
+          "artifact": "grep -n '\\->tag = ' RegexCompileTime.h RegexParser.cpp returns only Program::tag writes (RegexCompileTime.h:670,680), never Node::tag",
+          "claim": "No runtime mutation of Node::tag exists; arena allocations are not recycled mid-parse, so no non-ConcatNode object can carry tag == Concat",
+          "kind": "command"
+        }
+      ]
+    },
+    {
+      "id": "chakracore-0093-route-0003",
+      "allocated_type": "AltNode",
+      "source_path": "lib/Parser/RegexParser.cpp",
+      "source_line": 490,
+      "path_evidence": "results/chakracore/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Route: AltNode allocated at RegexParser.cpp:490 (surrogate-range alt list). The cast at RegexParser.cpp:910 is reachable only when node->tag == Node::Concat (line 908 guard); AltNode's constructor sets Node(Alt) and only ConcatNode's constructor sets Node(Concat), with no later tag assignment, memcpy, union, or allocator reuse that could change it. This AltNode can therefore never pass the guard, so the incompatible allocation and the cast cannot co-occur.",
+      "evidence": [
+        {
+          "claim": "Node::tag is the single tag field shared at the common Node base offset by every derived node type",
+          "kind": "source",
+          "line": 77,
+          "path": "sources/ChakraCore-codeql-2024/lib/Parser/RegexCompileTime.h"
+        },
+        {
+          "claim": "ConcatNode's constructor (Node(Concat), RegexCompileTime.h:420) is the only code that ever writes NodeTag::Concat; no code assigns Node::tag after construction",
+          "kind": "source",
+          "line": 420,
+          "path": "sources/ChakraCore-codeql-2024/lib/Parser/RegexCompileTime.h"
+        },
+        {
+          "claim": "The (ConcatNode*)node cast at line 910 executes only inside the branch guarded by node->tag == Node::Concat at line 908",
+          "kind": "source",
+          "line": 908,
+          "path": "sources/ChakraCore-codeql-2024/lib/Parser/RegexParser.cpp"
+        },
+        {
+          "artifact": "grep -n '\\->tag = ' RegexCompileTime.h RegexParser.cpp returns only Program::tag writes (RegexCompileTime.h:670,680), never Node::tag",
+          "claim": "No runtime mutation of Node::tag exists; arena allocations are not recycled mid-parse, so no non-ConcatNode object can carry tag == Concat",
+          "kind": "command"
+        }
+      ]
+    },
+    {
+      "id": "chakracore-0093-route-0004",
+      "allocated_type": "AltNode",
+      "source_path": "lib/Parser/RegexParser.cpp",
+      "source_line": 531,
+      "path_evidence": "results/chakracore/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Route: AltNode allocated at RegexParser.cpp:531 (full-range surrogate alt). The cast at RegexParser.cpp:910 is reachable only when node->tag == Node::Concat (line 908 guard); AltNode's constructor sets Node(Alt), only ConcatNode's constructor sets Node(Concat), and no later tag mutation, memcpy, union, or allocator reuse exists. This AltNode can never pass the guard, so the incompatible allocation and the cast cannot co-occur.",
+      "evidence": [
+        {
+          "claim": "Node::tag is the single tag field shared at the common Node base offset by every derived node type",
+          "kind": "source",
+          "line": 77,
+          "path": "sources/ChakraCore-codeql-2024/lib/Parser/RegexCompileTime.h"
+        },
+        {
+          "claim": "ConcatNode's constructor (Node(Concat), RegexCompileTime.h:420) is the only code that ever writes NodeTag::Concat; no code assigns Node::tag after construction",
+          "kind": "source",
+          "line": 420,
+          "path": "sources/ChakraCore-codeql-2024/lib/Parser/RegexCompileTime.h"
+        },
+        {
+          "claim": "The (ConcatNode*)node cast at line 910 executes only inside the branch guarded by node->tag == Node::Concat at line 908",
+          "kind": "source",
+          "line": 908,
+          "path": "sources/ChakraCore-codeql-2024/lib/Parser/RegexParser.cpp"
+        },
+        {
+          "artifact": "grep -n '\\->tag = ' RegexCompileTime.h RegexParser.cpp returns only Program::tag writes (RegexCompileTime.h:670,680), never Node::tag",
+          "claim": "No runtime mutation of Node::tag exists; arena allocations are not recycled mid-parse, so no non-ConcatNode object can carry tag == Concat",
+          "kind": "command"
+        }
+      ]
+    },
+    {
+      "id": "chakracore-0093-route-0005",
+      "allocated_type": "AltNode",
+      "source_path": "lib/Parser/RegexParser.cpp",
+      "source_line": 550,
+      "path_evidence": "results/chakracore/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Route: AltNode allocated at RegexParser.cpp:550 (AppendSurrogatePairAlternates alt list). The cast at RegexParser.cpp:910 is reachable only when node->tag == Node::Concat (line 908 guard); AltNode's constructor sets Node(Alt), only ConcatNode's constructor sets Node(Concat), and no later tag mutation, memcpy, union, or allocator reuse exists. This AltNode can never pass the guard, so the incompatible allocation and the cast cannot co-occur.",
+      "evidence": [
+        {
+          "claim": "Node::tag is the single tag field shared at the common Node base offset by every derived node type",
+          "kind": "source",
+          "line": 77,
+          "path": "sources/ChakraCore-codeql-2024/lib/Parser/RegexCompileTime.h"
+        },
+        {
+          "claim": "ConcatNode's constructor (Node(Concat), RegexCompileTime.h:420) is the only code that ever writes NodeTag::Concat; no code assigns Node::tag after construction",
+          "kind": "source",
+          "line": 420,
+          "path": "sources/ChakraCore-codeql-2024/lib/Parser/RegexCompileTime.h"
+        },
+        {
+          "claim": "The (ConcatNode*)node cast at line 910 executes only inside the branch guarded by node->tag == Node::Concat at line 908",
+          "kind": "source",
+          "line": 908,
+          "path": "sources/ChakraCore-codeql-2024/lib/Parser/RegexParser.cpp"
+        },
+        {
+          "artifact": "grep -n '\\->tag = ' RegexCompileTime.h RegexParser.cpp returns only Program::tag writes (RegexCompileTime.h:670,680), never Node::tag",
+          "claim": "No runtime mutation of Node::tag exists; arena allocations are not recycled mid-parse, so no non-ConcatNode object can carry tag == Concat",
+          "kind": "command"
+        }
+      ]
+    },
+    {
+      "id": "chakracore-0093-route-0006",
+      "allocated_type": "MatchSetNode",
+      "source_path": "lib/Parser/RegexParser.cpp",
+      "source_line": 648,
+      "path_evidence": "results/chakracore/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Route: MatchSetNode allocated at RegexParser.cpp:648. The cast at RegexParser.cpp:910 is reachable only when node->tag == Node::Concat (line 908 guard); MatchSetNode's constructor sets Node(MatchSet) (RegexCompileTime.h:406), only ConcatNode's constructor sets Node(Concat), and no later tag mutation, memcpy, union, or allocator reuse exists. This MatchSetNode can never pass the guard, so the incompatible allocation and the cast cannot co-occur.",
+      "evidence": [
+        {
+          "claim": "Node::tag is the single tag field shared at the common Node base offset by every derived node type",
+          "kind": "source",
+          "line": 77,
+          "path": "sources/ChakraCore-codeql-2024/lib/Parser/RegexCompileTime.h"
+        },
+        {
+          "claim": "ConcatNode's constructor (Node(Concat), RegexCompileTime.h:420) is the only code that ever writes NodeTag::Concat; MatchSetNode's constructor sets Node(MatchSet) and no code assigns Node::tag after construction",
+          "kind": "source",
+          "line": 406,
+          "path": "sources/ChakraCore-codeql-2024/lib/Parser/RegexCompileTime.h"
+        },
+        {
+          "claim": "The (ConcatNode*)node cast at line 910 executes only inside the branch guarded by node->tag == Node::Concat at line 908",
+          "kind": "source",
+          "line": 908,
+          "path": "sources/ChakraCore-codeql-2024/lib/Parser/RegexParser.cpp"
+        },
+        {
+          "artifact": "grep -n '\\->tag = ' RegexCompileTime.h RegexParser.cpp returns only Program::tag writes (RegexCompileTime.h:670,680), never Node::tag",
+          "claim": "No runtime mutation of Node::tag exists; arena allocations are not recycled mid-parse, so no non-ConcatNode object can carry tag == Concat",
+          "kind": "command"
+        }
+      ]
+    },
+    {
+      "id": "chakracore-0093-route-0007",
+      "allocated_type": "MatchSetNode",
+      "source_path": "lib/Parser/RegexParser.cpp",
+      "source_line": 663,
+      "path_evidence": "results/chakracore/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Route: MatchSetNode allocated at RegexParser.cpp:663. The cast at RegexParser.cpp:910 is reachable only when node->tag == Node::Concat (line 908 guard); MatchSetNode's constructor sets Node(MatchSet) (RegexCompileTime.h:406), only ConcatNode's constructor sets Node(Concat), and no later tag mutation, memcpy, union, or allocator reuse exists. This MatchSetNode can never pass the guard, so the incompatible allocation and the cast cannot co-occur.",
+      "evidence": [
+        {
+          "claim": "Node::tag is the single tag field shared at the common Node base offset by every derived node type",
+          "kind": "source",
+          "line": 77,
+          "path": "sources/ChakraCore-codeql-2024/lib/Parser/RegexCompileTime.h"
+        },
+        {
+          "claim": "ConcatNode's constructor (Node(Concat), RegexCompileTime.h:420) is the only code that ever writes NodeTag::Concat; MatchSetNode's constructor sets Node(MatchSet) and no code assigns Node::tag after construction",
+          "kind": "source",
+          "line": 406,
+          "path": "sources/ChakraCore-codeql-2024/lib/Parser/RegexCompileTime.h"
+        },
+        {
+          "claim": "The (ConcatNode*)node cast at line 910 executes only inside the branch guarded by node->tag == Node::Concat at line 908",
+          "kind": "source",
+          "line": 908,
+          "path": "sources/ChakraCore-codeql-2024/lib/Parser/RegexParser.cpp"
+        },
+        {
+          "artifact": "grep -n '\\->tag = ' RegexCompileTime.h RegexParser.cpp returns only Program::tag writes (RegexCompileTime.h:670,680), never Node::tag",
+          "claim": "No runtime mutation of Node::tag exists; arena allocations are not recycled mid-parse, so no non-ConcatNode object can carry tag == Concat",
+          "kind": "command"
+        }
+      ]
+    },
+    {
+      "id": "chakracore-0093-route-0008",
+      "allocated_type": "AltNode",
+      "source_path": "lib/Parser/RegexParser.cpp",
+      "source_line": 774,
+      "path_evidence": "results/chakracore/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Route: AltNode allocated at RegexParser.cpp:774. The cast at RegexParser.cpp:910 is reachable only when node->tag == Node::Concat (line 908 guard); AltNode's constructor sets Node(Alt), only ConcatNode's constructor sets Node(Concat), and no later tag mutation, memcpy, union, or allocator reuse exists. This AltNode can never pass the guard, so the incompatible allocation and the cast cannot co-occur.",
+      "evidence": [
+        {
+          "claim": "Node::tag is the single tag field shared at the common Node base offset by every derived node type",
+          "kind": "source",
+          "line": 77,
+          "path": "sources/ChakraCore-codeql-2024/lib/Parser/RegexCompileTime.h"
+        },
+        {
+          "claim": "ConcatNode's constructor (Node(Concat), RegexCompileTime.h:420) is the only code that ever writes NodeTag::Concat; no code assigns Node::tag after construction",
+          "kind": "source",
+          "line": 420,
+          "path": "sources/ChakraCore-codeql-2024/lib/Parser/RegexCompileTime.h"
+        },
+        {
+          "claim": "The (ConcatNode*)node cast at line 910 executes only inside the branch guarded by node->tag == Node::Concat at line 908",
+          "kind": "source",
+          "line": 908,
+          "path": "sources/ChakraCore-codeql-2024/lib/Parser/RegexParser.cpp"
+        },
+        {
+          "artifact": "grep -n '\\->tag = ' RegexCompileTime.h RegexParser.cpp returns only Program::tag writes (RegexCompileTime.h:670,680), never Node::tag",
+          "claim": "No runtime mutation of Node::tag exists; arena allocations are not recycled mid-parse, so no non-ConcatNode object can carry tag == Concat",
+          "kind": "command"
+        }
+      ]
+    },
+    {
+      "id": "chakracore-0093-route-0009",
+      "allocated_type": "AltNode",
+      "source_path": "lib/Parser/RegexParser.cpp",
+      "source_line": 787,
+      "path_evidence": "results/chakracore/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Route: AltNode allocated at RegexParser.cpp:787. The cast at RegexParser.cpp:910 is reachable only when node->tag == Node::Concat (line 908 guard); AltNode's constructor sets Node(Alt), only ConcatNode's constructor sets Node(Concat), and no later tag mutation, memcpy, union, or allocator reuse exists. This AltNode can never pass the guard, so the incompatible allocation and the cast cannot co-occur.",
+      "evidence": [
+        {
+          "claim": "Node::tag is the single tag field shared at the common Node base offset by every derived node type",
+          "kind": "source",
+          "line": 77,
+          "path": "sources/ChakraCore-codeql-2024/lib/Parser/RegexCompileTime.h"
+        },
+        {
+          "claim": "ConcatNode's constructor (Node(Concat), RegexCompileTime.h:420) is the only code that ever writes NodeTag::Concat; no code assigns Node::tag after construction",
+          "kind": "source",
+          "line": 420,
+          "path": "sources/ChakraCore-codeql-2024/lib/Parser/RegexCompileTime.h"
+        },
+        {
+          "claim": "The (ConcatNode*)node cast at line 910 executes only inside the branch guarded by node->tag == Node::Concat at line 908",
+          "kind": "source",
+          "line": 908,
+          "path": "sources/ChakraCore-codeql-2024/lib/Parser/RegexParser.cpp"
+        },
+        {
+          "artifact": "grep -n '\\->tag = ' RegexCompileTime.h RegexParser.cpp returns only Program::tag writes (RegexCompileTime.h:670,680), never Node::tag",
+          "claim": "No runtime mutation of Node::tag exists; arena allocations are not recycled mid-parse, so no non-ConcatNode object can carry tag == Concat",
+          "kind": "command"
+        }
+      ]
+    },
+    {
+      "id": "chakracore-0093-route-0010",
+      "allocated_type": "MatchCharNode",
+      "source_path": "lib/Parser/RegexParser.cpp",
+      "source_line": 869,
+      "path_evidence": "results/chakracore/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Route: MatchCharNode allocated at RegexParser.cpp:869 (deferred char node path). The cast at RegexParser.cpp:910 is reachable only when node->tag == Node::Concat (line 908 guard); MatchCharNode's constructor sets Node(MatchChar) (RegexCompileTime.h:375), only ConcatNode's constructor sets Node(Concat), and no later tag mutation, memcpy, union, or allocator reuse exists. This MatchCharNode can never pass the guard, so the incompatible allocation and the cast cannot co-occur.",
+      "evidence": [
+        {
+          "claim": "Node::tag is the single tag field shared at the common Node base offset by every derived node type",
+          "kind": "source",
+          "line": 77,
+          "path": "sources/ChakraCore-codeql-2024/lib/Parser/RegexCompileTime.h"
+        },
+        {
+          "claim": "ConcatNode's constructor (Node(Concat), RegexCompileTime.h:420) is the only code that ever writes NodeTag::Concat; MatchCharNode's constructor sets Node(MatchChar) and no code assigns Node::tag after construction",
+          "kind": "source",
+          "line": 375,
+          "path": "sources/ChakraCore-codeql-2024/lib/Parser/RegexCompileTime.h"
+        },
+        {
+          "claim": "The (ConcatNode*)node cast at line 910 executes only inside the branch guarded by node->tag == Node::Concat at line 908",
+          "kind": "source",
+          "line": 908,
+          "path": "sources/ChakraCore-codeql-2024/lib/Parser/RegexParser.cpp"
+        },
+        {
+          "artifact": "grep -n '\\->tag = ' RegexCompileTime.h RegexParser.cpp returns only Program::tag writes (RegexCompileTime.h:670,680), never Node::tag",
+          "claim": "No runtime mutation of Node::tag exists; arena allocations are not recycled mid-parse, so no non-ConcatNode object can carry tag == Concat",
+          "kind": "command"
+        }
+      ]
+    },
+    {
+      "id": "chakracore-0093-route-0011",
+      "allocated_type": "MatchLiteralNode",
+      "source_path": "lib/Parser/RegexParser.cpp",
+      "source_line": 876,
+      "path_evidence": "results/chakracore/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Route: MatchLiteralNode allocated at RegexParser.cpp:876 (FinalTerm literal node). The cast at RegexParser.cpp:910 is reachable only when node->tag == Node::Concat (line 908 guard); MatchLiteralNode's constructor sets Node(MatchLiteral) (RegexCompileTime.h:356), only ConcatNode's constructor sets Node(Concat), and no later tag mutation, memcpy, union, or allocator reuse exists. This MatchLiteralNode can never pass the guard, so the incompatible allocation and the cast cannot co-occur.",
+      "evidence": [
+        {
+          "claim": "Node::tag is the single tag field shared at the common Node base offset by every derived node type",
+          "kind": "source",
+          "line": 77,
+          "path": "sources/ChakraCore-codeql-2024/lib/Parser/RegexCompileTime.h"
+        },
+        {
+          "claim": "ConcatNode's constructor (Node(Concat), RegexCompileTime.h:420) is the only code that ever writes NodeTag::Concat; MatchLiteralNode's constructor sets Node(MatchLiteral) and no code assigns Node::tag after construction",
+          "kind": "source",
+          "line": 356,
+          "path": "sources/ChakraCore-codeql-2024/lib/Parser/RegexCompileTime.h"
+        },
+        {
+          "claim": "The (ConcatNode*)node cast at line 910 executes only inside the branch guarded by node->tag == Node::Concat at line 908",
+          "kind": "source",
+          "line": 908,
+          "path": "sources/ChakraCore-codeql-2024/lib/Parser/RegexParser.cpp"
+        },
+        {
+          "artifact": "grep -n '\\->tag = ' RegexCompileTime.h RegexParser.cpp returns only Program::tag writes (RegexCompileTime.h:670,680), never Node::tag",
+          "claim": "No runtime mutation of Node::tag exists; arena allocations are not recycled mid-parse, so no non-ConcatNode object can carry tag == Concat",
+          "kind": "command"
+        }
+      ]
+    },
+    {
+      "id": "chakracore-0093-route-0012",
+      "allocated_type": "SimpleNode",
+      "source_path": "lib/Parser/RegexParser.cpp",
+      "source_line": 894,
+      "path_evidence": "results/chakracore/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Route: SimpleNode allocated at RegexParser.cpp:894 (Empty alternative). The cast at RegexParser.cpp:910 is reachable only when node->tag == Node::Concat (line 908 guard); SimpleNode's constructor passes only Node::Empty/BOL/EOL (RegexCompileTime.h:322), only ConcatNode's constructor sets Node(Concat), and no later tag mutation, memcpy, union, or allocator reuse exists. This SimpleNode can never pass the guard, so the incompatible allocation and the cast cannot co-occur.",
+      "evidence": [
+        {
+          "claim": "Node::tag is the single tag field shared at the common Node base offset by every derived node type",
+          "kind": "source",
+          "line": 77,
+          "path": "sources/ChakraCore-codeql-2024/lib/Parser/RegexCompileTime.h"
+        },
+        {
+          "claim": "ConcatNode's constructor (Node(Concat), RegexCompileTime.h:420) is the only code that ever writes NodeTag::Concat; SimpleNode passes through Empty/BOL/EOL tags and no code assigns Node::tag after construction",
+          "kind": "source",
+          "line": 322,
+          "path": "sources/ChakraCore-codeql-2024/lib/Parser/RegexCompileTime.h"
+        },
+        {
+          "claim": "The (ConcatNode*)node cast at line 910 executes only inside the branch guarded by node->tag == Node::Concat at line 908",
+          "kind": "source",
+          "line": 908,
+          "path": "sources/ChakraCore-codeql-2024/lib/Parser/RegexParser.cpp"
+        },
+        {
+          "artifact": "grep -n '\\->tag = ' RegexCompileTime.h RegexParser.cpp returns only Program::tag writes (RegexCompileTime.h:670,680), never Node::tag",
+          "claim": "No runtime mutation of Node::tag exists; arena allocations are not recycled mid-parse, so no non-ConcatNode object can carry tag == Concat",
+          "kind": "command"
+        }
+      ]
+    },
+    {
+      "id": "chakracore-0093-route-0013",
+      "allocated_type": "SimpleNode",
+      "source_path": "lib/Parser/RegexParser.cpp",
+      "source_line": 1055,
+      "path_evidence": "results/chakracore/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Route: SimpleNode allocated at RegexParser.cpp:1055 (empty alternative in AlternativePass1 tail). The cast at RegexParser.cpp:910 is reachable only when node->tag == Node::Concat (line 908 guard); SimpleNode's constructor passes only Node::Empty/BOL/EOL, only ConcatNode's constructor sets Node(Concat), and no later tag mutation, memcpy, union, or allocator reuse exists. This SimpleNode can never pass the guard, so the incompatible allocation and the cast cannot co-occur.",
+      "evidence": [
+        {
+          "claim": "Node::tag is the single tag field shared at the common Node base offset by every derived node type",
+          "kind": "source",
+          "line": 77,
+          "path": "sources/ChakraCore-codeql-2024/lib/Parser/RegexCompileTime.h"
+        },
+        {
+          "claim": "ConcatNode's constructor (Node(Concat), RegexCompileTime.h:420) is the only code that ever writes NodeTag::Concat; SimpleNode passes through Empty/BOL/EOL tags and no code assigns Node::tag after construction",
+          "kind": "source",
+          "line": 322,
+          "path": "sources/ChakraCore-codeql-2024/lib/Parser/RegexCompileTime.h"
+        },
+        {
+          "claim": "The (ConcatNode*)node cast at line 910 executes only inside the branch guarded by node->tag == Node::Concat at line 908",
+          "kind": "source",
+          "line": 908,
+          "path": "sources/ChakraCore-codeql-2024/lib/Parser/RegexParser.cpp"
+        },
+        {
+          "artifact": "grep -n '\\->tag = ' RegexCompileTime.h RegexParser.cpp returns only Program::tag writes (RegexCompileTime.h:670,680), never Node::tag",
+          "claim": "No runtime mutation of Node::tag exists; arena allocations are not recycled mid-parse, so no non-ConcatNode object can carry tag == Concat",
+          "kind": "command"
+        }
+      ]
+    },
+    {
+      "id": "chakracore-0093-route-0014",
+      "allocated_type": "LoopNode",
+      "source_path": "lib/Parser/RegexParser.cpp",
+      "source_line": 1057,
+      "path_evidence": "results/chakracore/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Route: LoopNode allocated at RegexParser.cpp:1057. The cast at RegexParser.cpp:910 is reachable only when node->tag == Node::Concat (line 908 guard); LoopNode's constructor sets Node(Loop) (RegexCompileTime.h:538), only ConcatNode's constructor sets Node(Concat), and no later tag mutation, memcpy, union, or allocator reuse exists. This LoopNode can never pass the guard, so the incompatible allocation and the cast cannot co-occur.",
+      "evidence": [
+        {
+          "claim": "Node::tag is the single tag field shared at the common Node base offset by every derived node type",
+          "kind": "source",
+          "line": 77,
+          "path": "sources/ChakraCore-codeql-2024/lib/Parser/RegexCompileTime.h"
+        },
+        {
+          "claim": "ConcatNode's constructor (Node(Concat), RegexCompileTime.h:420) is the only code that ever writes NodeTag::Concat; LoopNode's constructor sets Node(Loop) and no code assigns Node::tag after construction",
+          "kind": "source",
+          "line": 538,
+          "path": "sources/ChakraCore-codeql-2024/lib/Parser/RegexCompileTime.h"
+        },
+        {
+          "claim": "The (ConcatNode*)node cast at line 910 executes only inside the branch guarded by node->tag == Node::Concat at line 908",
+          "kind": "source",
+          "line": 908,
+          "path": "sources/ChakraCore-codeql-2024/lib/Parser/RegexParser.cpp"
+        },
+        {
+          "artifact": "grep -n '\\->tag = ' RegexCompileTime.h RegexParser.cpp returns only Program::tag writes (RegexCompileTime.h:670,680), never Node::tag",
+          "claim": "No runtime mutation of Node::tag exists; arena allocations are not recycled mid-parse, so no non-ConcatNode object can carry tag == Concat",
+          "kind": "command"
+        }
+      ]
+    },
+    {
+      "id": "chakracore-0093-route-0015",
+      "allocated_type": "SimpleNode",
+      "source_path": "lib/Parser/RegexParser.cpp",
+      "source_line": 1327,
+      "path_evidence": "results/chakracore/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Route: SimpleNode allocated at RegexParser.cpp:1327 (TermPass1 end-of-alternative). The cast at RegexParser.cpp:910 is reachable only when node->tag == Node::Concat (line 908 guard); SimpleNode's constructor passes only Node::Empty/BOL/EOL, only ConcatNode's constructor sets Node(Concat), and no later tag mutation, memcpy, union, or allocator reuse exists. This SimpleNode can never pass the guard, so the incompatible allocation and the cast cannot co-occur.",
+      "evidence": [
+        {
+          "claim": "Node::tag is the single tag field shared at the common Node base offset by every derived node type",
+          "kind": "source",
+          "line": 77,
+          "path": "sources/ChakraCore-codeql-2024/lib/Parser/RegexCompileTime.h"
+        },
+        {
+          "claim": "ConcatNode's constructor (Node(Concat), RegexCompileTime.h:420) is the only code that ever writes NodeTag::Concat; SimpleNode passes through Empty/BOL/EOL tags and no code assigns Node::tag after construction",
+          "kind": "source",
+          "line": 322,
+          "path": "sources/ChakraCore-codeql-2024/lib/Parser/RegexCompileTime.h"
+        },
+        {
+          "claim": "The (ConcatNode*)node cast at line 910 executes only inside the branch guarded by node->tag == Node::Concat at line 908",
+          "kind": "source",
+          "line": 908,
+          "path": "sources/ChakraCore-codeql-2024/lib/Parser/RegexParser.cpp"
+        },
+        {
+          "artifact": "grep -n '\\->tag = ' RegexCompileTime.h RegexParser.cpp returns only Program::tag writes (RegexCompileTime.h:670,680), never Node::tag",
+          "claim": "No runtime mutation of Node::tag exists; arena allocations are not recycled mid-parse, so no non-ConcatNode object can carry tag == Concat",
+          "kind": "command"
+        }
+      ]
+    },
+    {
+      "id": "chakracore-0093-route-0016",
+      "allocated_type": "SimpleNode",
+      "source_path": "lib/Parser/RegexParser.cpp",
+      "source_line": 1330,
+      "path_evidence": "results/chakracore/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Route: SimpleNode allocated at RegexParser.cpp:1330 (TermPass1). The cast at RegexParser.cpp:910 is reachable only when node->tag == Node::Concat (line 908 guard); SimpleNode's constructor passes only Node::Empty/BOL/EOL, only ConcatNode's constructor sets Node(Concat), and no later tag mutation, memcpy, union, or allocator reuse exists. This SimpleNode can never pass the guard, so the incompatible allocation and the cast cannot co-occur.",
+      "evidence": [
+        {
+          "claim": "Node::tag is the single tag field shared at the common Node base offset by every derived node type",
+          "kind": "source",
+          "line": 77,
+          "path": "sources/ChakraCore-codeql-2024/lib/Parser/RegexCompileTime.h"
+        },
+        {
+          "claim": "ConcatNode's constructor (Node(Concat), RegexCompileTime.h:420) is the only code that ever writes NodeTag::Concat; SimpleNode passes through Empty/BOL/EOL tags and no code assigns Node::tag after construction",
+          "kind": "source",
+          "line": 322,
+          "path": "sources/ChakraCore-codeql-2024/lib/Parser/RegexCompileTime.h"
+        },
+        {
+          "claim": "The (ConcatNode*)node cast at line 910 executes only inside the branch guarded by node->tag == Node::Concat at line 908",
+          "kind": "source",
+          "line": 908,
+          "path": "sources/ChakraCore-codeql-2024/lib/Parser/RegexParser.cpp"
+        },
+        {
+          "artifact": "grep -n '\\->tag = ' RegexCompileTime.h RegexParser.cpp returns only Program::tag writes (RegexCompileTime.h:670,680), never Node::tag",
+          "claim": "No runtime mutation of Node::tag exists; arena allocations are not recycled mid-parse, so no non-ConcatNode object can carry tag == Concat",
+          "kind": "command"
+        }
+      ]
+    },
+    {
+      "id": "chakracore-0093-route-0017",
+      "allocated_type": "AssertionNode",
+      "source_path": "lib/Parser/RegexParser.cpp",
+      "source_line": 1354,
+      "path_evidence": "results/chakracore/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Route: AssertionNode allocated at RegexParser.cpp:1354 (lookahead). The cast at RegexParser.cpp:910 is reachable only when node->tag == Node::Concat (line 908 guard); AssertionNode's constructor sets Node(Assertion) (RegexCompileTime.h:566), only ConcatNode's constructor sets Node(Concat), and no later tag mutation, memcpy, union, or allocator reuse exists. This AssertionNode can never pass the guard, so the incompatible allocation and the cast cannot co-occur.",
+      "evidence": [
+        {
+          "claim": "Node::tag is the single tag field shared at the common Node base offset by every derived node type",
+          "kind": "source",
+          "line": 77,
+          "path": "sources/ChakraCore-codeql-2024/lib/Parser/RegexCompileTime.h"
+        },
+        {
+          "claim": "ConcatNode's constructor (Node(Concat), RegexCompileTime.h:420) is the only code that ever writes NodeTag::Concat; AssertionNode's constructor sets Node(Assertion) and no code assigns Node::tag after construction",
+          "kind": "source",
+          "line": 566,
+          "path": "sources/ChakraCore-codeql-2024/lib/Parser/RegexCompileTime.h"
+        },
+        {
+          "claim": "The (ConcatNode*)node cast at line 910 executes only inside the branch guarded by node->tag == Node::Concat at line 908",
+          "kind": "source",
+          "line": 908,
+          "path": "sources/ChakraCore-codeql-2024/lib/Parser/RegexParser.cpp"
+        },
+        {
+          "artifact": "grep -n '\\->tag = ' RegexCompileTime.h RegexParser.cpp returns only Program::tag writes (RegexCompileTime.h:670,680), never Node::tag",
+          "claim": "No runtime mutation of Node::tag exists; arena allocations are not recycled mid-parse, so no non-ConcatNode object can carry tag == Concat",
+          "kind": "command"
+        }
+      ]
+    },
+    {
+      "id": "chakracore-0093-route-0018",
+      "allocated_type": "AssertionNode",
+      "source_path": "lib/Parser/RegexParser.cpp",
+      "source_line": 1361,
+      "path_evidence": "results/chakracore/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Route: AssertionNode allocated at RegexParser.cpp:1361. The cast at RegexParser.cpp:910 is reachable only when node->tag == Node::Concat (line 908 guard); AssertionNode's constructor sets Node(Assertion) (RegexCompileTime.h:566), only ConcatNode's constructor sets Node(Concat), and no later tag mutation, memcpy, union, or allocator reuse exists. This AssertionNode can never pass the guard, so the incompatible allocation and the cast cannot co-occur.",
+      "evidence": [
+        {
+          "claim": "Node::tag is the single tag field shared at the common Node base offset by every derived node type",
+          "kind": "source",
+          "line": 77,
+          "path": "sources/ChakraCore-codeql-2024/lib/Parser/RegexCompileTime.h"
+        },
+        {
+          "claim": "ConcatNode's constructor (Node(Concat), RegexCompileTime.h:420) is the only code that ever writes NodeTag::Concat; AssertionNode's constructor sets Node(Assertion) and no code assigns Node::tag after construction",
+          "kind": "source",
+          "line": 566,
+          "path": "sources/ChakraCore-codeql-2024/lib/Parser/RegexCompileTime.h"
+        },
+        {
+          "claim": "The (ConcatNode*)node cast at line 910 executes only inside the branch guarded by node->tag == Node::Concat at line 908",
+          "kind": "source",
+          "line": 908,
+          "path": "sources/ChakraCore-codeql-2024/lib/Parser/RegexParser.cpp"
+        },
+        {
+          "artifact": "grep -n '\\->tag = ' RegexCompileTime.h RegexParser.cpp returns only Program::tag writes (RegexCompileTime.h:670,680), never Node::tag",
+          "claim": "No runtime mutation of Node::tag exists; arena allocations are not recycled mid-parse, so no non-ConcatNode object can carry tag == Concat",
+          "kind": "command"
+        }
+      ]
+    },
+    {
+      "id": "chakracore-0093-route-0019",
+      "allocated_type": "DefineGroupNode",
+      "source_path": "lib/Parser/RegexParser.cpp",
+      "source_line": 1376,
+      "path_evidence": "results/chakracore/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Route: DefineGroupNode allocated at RegexParser.cpp:1376. The cast at RegexParser.cpp:910 is reachable only when node->tag == Node::Concat (line 908 guard); DefineGroupNode's constructor sets Node(DefineGroup) (RegexCompileTime.h:483), only ConcatNode's constructor sets Node(Concat), and no later tag mutation, memcpy, union, or allocator reuse exists. This DefineGroupNode can never pass the guard, so the incompatible allocation and the cast cannot co-occur.",
+      "evidence": [
+        {
+          "claim": "Node::tag is the single tag field shared at the common Node base offset by every derived node type",
+          "kind": "source",
+          "line": 77,
+          "path": "sources/ChakraCore-codeql-2024/lib/Parser/RegexCompileTime.h"
+        },
+        {
+          "claim": "ConcatNode's constructor (Node(Concat), RegexCompileTime.h:420) is the only code that ever writes NodeTag::Concat; DefineGroupNode's constructor sets Node(DefineGroup) and no code assigns Node::tag after construction",
+          "kind": "source",
+          "line": 483,
+          "path": "sources/ChakraCore-codeql-2024/lib/Parser/RegexCompileTime.h"
+        },
+        {
+          "claim": "The (ConcatNode*)node cast at line 910 executes only inside the branch guarded by node->tag == Node::Concat at line 908",
+          "kind": "source",
+          "line": 908,
+          "path": "sources/ChakraCore-codeql-2024/lib/Parser/RegexParser.cpp"
+        },
+        {
+          "artifact": "grep -n '\\->tag = ' RegexCompileTime.h RegexParser.cpp returns only Program::tag writes (RegexCompileTime.h:670,680), never Node::tag",
+          "claim": "No runtime mutation of Node::tag exists; arena allocations are not recycled mid-parse, so no non-ConcatNode object can carry tag == Concat",
+          "kind": "command"
+        }
+      ]
+    },
+    {
+      "id": "chakracore-0093-route-0020",
+      "allocated_type": "DefineGroupNode",
+      "source_path": "lib/Parser/RegexParser.cpp",
+      "source_line": 1388,
+      "path_evidence": "results/chakracore/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Route: DefineGroupNode allocated at RegexParser.cpp:1388. The cast at RegexParser.cpp:910 is reachable only when node->tag == Node::Concat (line 908 guard); DefineGroupNode's constructor sets Node(DefineGroup) (RegexCompileTime.h:483), only ConcatNode's constructor sets Node(Concat), and no later tag mutation, memcpy, union, or allocator reuse exists. This DefineGroupNode can never pass the guard, so the incompatible allocation and the cast cannot co-occur.",
+      "evidence": [
+        {
+          "claim": "Node::tag is the single tag field shared at the common Node base offset by every derived node type",
+          "kind": "source",
+          "line": 77,
+          "path": "sources/ChakraCore-codeql-2024/lib/Parser/RegexCompileTime.h"
+        },
+        {
+          "claim": "ConcatNode's constructor (Node(Concat), RegexCompileTime.h:420) is the only code that ever writes NodeTag::Concat; DefineGroupNode's constructor sets Node(DefineGroup) and no code assigns Node::tag after construction",
+          "kind": "source",
+          "line": 483,
+          "path": "sources/ChakraCore-codeql-2024/lib/Parser/RegexCompileTime.h"
+        },
+        {
+          "claim": "The (ConcatNode*)node cast at line 910 executes only inside the branch guarded by node->tag == Node::Concat at line 908",
+          "kind": "source",
+          "line": 908,
+          "path": "sources/ChakraCore-codeql-2024/lib/Parser/RegexParser.cpp"
+        },
+        {
+          "artifact": "grep -n '\\->tag = ' RegexCompileTime.h RegexParser.cpp returns only Program::tag writes (RegexCompileTime.h:670,680), never Node::tag",
+          "claim": "No runtime mutation of Node::tag exists; arena allocations are not recycled mid-parse, so no non-ConcatNode object can carry tag == Concat",
+          "kind": "command"
+        }
+      ]
+    },
+    {
+      "id": "chakracore-0093-route-0021",
+      "allocated_type": "MatchCharNode",
+      "source_path": "lib/Parser/RegexParser.cpp",
+      "source_line": 1460,
+      "path_evidence": "results/chakracore/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Route: MatchCharNode allocated at RegexParser.cpp:1460 (single-char literal rewrite in TermPass1). The cast at RegexParser.cpp:910 is reachable only when node->tag == Node::Concat (line 908 guard); MatchCharNode's constructor sets Node(MatchChar) (RegexCompileTime.h:375), only ConcatNode's constructor sets Node(Concat), and no later tag mutation, memcpy, union, or allocator reuse exists. This MatchCharNode can never pass the guard, so the incompatible allocation and the cast cannot co-occur.",
+      "evidence": [
+        {
+          "claim": "Node::tag is the single tag field shared at the common Node base offset by every derived node type",
+          "kind": "source",
+          "line": 77,
+          "path": "sources/ChakraCore-codeql-2024/lib/Parser/RegexCompileTime.h"
+        },
+        {
+          "claim": "ConcatNode's constructor (Node(Concat), RegexCompileTime.h:420) is the only code that ever writes NodeTag::Concat; MatchCharNode's constructor sets Node(MatchChar) and no code assigns Node::tag after construction",
+          "kind": "source",
+          "line": 375,
+          "path": "sources/ChakraCore-codeql-2024/lib/Parser/RegexCompileTime.h"
+        },
+        {
+          "claim": "The (ConcatNode*)node cast at line 910 executes only inside the branch guarded by node->tag == Node::Concat at line 908",
+          "kind": "source",
+          "line": 908,
+          "path": "sources/ChakraCore-codeql-2024/lib/Parser/RegexParser.cpp"
+        },
+        {
+          "artifact": "grep -n '\\->tag = ' RegexCompileTime.h RegexParser.cpp returns only Program::tag writes (RegexCompileTime.h:670,680), never Node::tag",
+          "claim": "No runtime mutation of Node::tag exists; arena allocations are not recycled mid-parse, so no non-ConcatNode object can carry tag == Concat",
+          "kind": "command"
+        }
+      ]
+    },
+    {
+      "id": "chakracore-0093-route-0022",
+      "allocated_type": "MatchCharNode",
+      "source_path": "lib/Parser/RegexParser.cpp",
+      "source_line": 1471,
+      "path_evidence": "results/chakracore/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Route: MatchCharNode allocated at RegexParser.cpp:1471. The cast at RegexParser.cpp:910 is reachable only when node->tag == Node::Concat (line 908 guard); MatchCharNode's constructor sets Node(MatchChar) (RegexCompileTime.h:375), only ConcatNode's constructor sets Node(Concat), and no later tag mutation, memcpy, union, or allocator reuse exists. This MatchCharNode can never pass the guard, so the incompatible allocation and the cast cannot co-occur.",
+      "evidence": [
+        {
+          "claim": "Node::tag is the single tag field shared at the common Node base offset by every derived node type",
+          "kind": "source",
+          "line": 77,
+          "path": "sources/ChakraCore-codeql-2024/lib/Parser/RegexCompileTime.h"
+        },
+        {
+          "claim": "ConcatNode's constructor (Node(Concat), RegexCompileTime.h:420) is the only code that ever writes NodeTag::Concat; MatchCharNode's constructor sets Node(MatchChar) and no code assigns Node::tag after construction",
+          "kind": "source",
+          "line": 375,
+          "path": "sources/ChakraCore-codeql-2024/lib/Parser/RegexCompileTime.h"
+        },
+        {
+          "claim": "The (ConcatNode*)node cast at line 910 executes only inside the branch guarded by node->tag == Node::Concat at line 908",
+          "kind": "source",
+          "line": 908,
+          "path": "sources/ChakraCore-codeql-2024/lib/Parser/RegexParser.cpp"
+        },
+        {
+          "artifact": "grep -n '\\->tag = ' RegexCompileTime.h RegexParser.cpp returns only Program::tag writes (RegexCompileTime.h:670,680), never Node::tag",
+          "claim": "No runtime mutation of Node::tag exists; arena allocations are not recycled mid-parse, so no non-ConcatNode object can carry tag == Concat",
+          "kind": "command"
+        }
+      ]
+    },
+    {
+      "id": "chakracore-0093-route-0023",
+      "allocated_type": "MatchGroupNode",
+      "source_path": "lib/Parser/RegexParser.cpp",
+      "source_line": 1642,
+      "path_evidence": "results/chakracore/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Route: MatchGroupNode allocated at RegexParser.cpp:1642 (backreference). The cast at RegexParser.cpp:910 is reachable only when node->tag == Node::Concat (line 908 guard); MatchGroupNode's constructor sets Node(MatchGroup) (RegexCompileTime.h:499), only ConcatNode's constructor sets Node(Concat), and no later tag mutation, memcpy, union, or allocator reuse exists. This MatchGroupNode can never pass the guard, so the incompatible allocation and the cast cannot co-occur.",
+      "evidence": [
+        {
+          "claim": "Node::tag is the single tag field shared at the common Node base offset by every derived node type",
+          "kind": "source",
+          "line": 77,
+          "path": "sources/ChakraCore-codeql-2024/lib/Parser/RegexCompileTime.h"
+        },
+        {
+          "claim": "ConcatNode's constructor (Node(Concat), RegexCompileTime.h:420) is the only code that ever writes NodeTag::Concat; MatchGroupNode's constructor sets Node(MatchGroup) and no code assigns Node::tag after construction",
+          "kind": "source",
+          "line": 499,
+          "path": "sources/ChakraCore-codeql-2024/lib/Parser/RegexCompileTime.h"
+        },
+        {
+          "claim": "The (ConcatNode*)node cast at line 910 executes only inside the branch guarded by node->tag == Node::Concat at line 908",
+          "kind": "source",
+          "line": 908,
+          "path": "sources/ChakraCore-codeql-2024/lib/Parser/RegexParser.cpp"
+        },
+        {
+          "artifact": "grep -n '\\->tag = ' RegexCompileTime.h RegexParser.cpp returns only Program::tag writes (RegexCompileTime.h:670,680), never Node::tag",
+          "claim": "No runtime mutation of Node::tag exists; arena allocations are not recycled mid-parse, so no non-ConcatNode object can carry tag == Concat",
+          "kind": "command"
+        }
+      ]
+    },
+    {
+      "id": "chakracore-0093-route-0024",
+      "allocated_type": "WordBoundaryNode",
+      "source_path": "lib/Parser/RegexParser.cpp",
+      "source_line": 1690,
+      "path_evidence": "results/chakracore/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Route: WordBoundaryNode allocated at RegexParser.cpp:1690. The cast at RegexParser.cpp:910 is reachable only when node->tag == Node::Concat (line 908 guard); WordBoundaryNode's constructor sets Node(WordBoundary) (RegexCompileTime.h:337), only ConcatNode's constructor sets Node(Concat), and no later tag mutation, memcpy, union, or allocator reuse exists. This WordBoundaryNode can never pass the guard, so the incompatible allocation and the cast cannot co-occur.",
+      "evidence": [
+        {
+          "claim": "Node::tag is the single tag field shared at the common Node base offset by every derived node type",
+          "kind": "source",
+          "line": 77,
+          "path": "sources/ChakraCore-codeql-2024/lib/Parser/RegexCompileTime.h"
+        },
+        {
+          "claim": "ConcatNode's constructor (Node(Concat), RegexCompileTime.h:420) is the only code that ever writes NodeTag::Concat; WordBoundaryNode's constructor sets Node(WordBoundary) and no code assigns Node::tag after construction",
+          "kind": "source",
+          "line": 337,
+          "path": "sources/ChakraCore-codeql-2024/lib/Parser/RegexCompileTime.h"
+        },
+        {
+          "claim": "The (ConcatNode*)node cast at line 910 executes only inside the branch guarded by node->tag == Node::Concat at line 908",
+          "kind": "source",
+          "line": 908,
+          "path": "sources/ChakraCore-codeql-2024/lib/Parser/RegexParser.cpp"
+        },
+        {
+          "artifact": "grep -n '\\->tag = ' RegexCompileTime.h RegexParser.cpp returns only Program::tag writes (RegexCompileTime.h:670,680), never Node::tag",
+          "claim": "No runtime mutation of Node::tag exists; arena allocations are not recycled mid-parse, so no non-ConcatNode object can carry tag == Concat",
+          "kind": "command"
+        }
+      ]
+    },
+    {
+      "id": "chakracore-0093-route-0025",
+      "allocated_type": "WordBoundaryNode",
+      "source_path": "lib/Parser/RegexParser.cpp",
+      "source_line": 1693,
+      "path_evidence": "results/chakracore/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Route: WordBoundaryNode allocated at RegexParser.cpp:1693. The cast at RegexParser.cpp:910 is reachable only when node->tag == Node::Concat (line 908 guard); WordBoundaryNode's constructor sets Node(WordBoundary) (RegexCompileTime.h:337), only ConcatNode's constructor sets Node(Concat), and no later tag mutation, memcpy, union, or allocator reuse exists. This WordBoundaryNode can never pass the guard, so the incompatible allocation and the cast cannot co-occur.",
+      "evidence": [
+        {
+          "claim": "Node::tag is the single tag field shared at the common Node base offset by every derived node type",
+          "kind": "source",
+          "line": 77,
+          "path": "sources/ChakraCore-codeql-2024/lib/Parser/RegexCompileTime.h"
+        },
+        {
+          "claim": "ConcatNode's constructor (Node(Concat), RegexCompileTime.h:420) is the only code that ever writes NodeTag::Concat; WordBoundaryNode's constructor sets Node(WordBoundary) and no code assigns Node::tag after construction",
+          "kind": "source",
+          "line": 337,
+          "path": "sources/ChakraCore-codeql-2024/lib/Parser/RegexCompileTime.h"
+        },
+        {
+          "claim": "The (ConcatNode*)node cast at line 910 executes only inside the branch guarded by node->tag == Node::Concat at line 908",
+          "kind": "source",
+          "line": 908,
+          "path": "sources/ChakraCore-codeql-2024/lib/Parser/RegexParser.cpp"
+        },
+        {
+          "artifact": "grep -n '\\->tag = ' RegexCompileTime.h RegexParser.cpp returns only Program::tag writes (RegexCompileTime.h:670,680), never Node::tag",
+          "claim": "No runtime mutation of Node::tag exists; arena allocations are not recycled mid-parse, so no non-ConcatNode object can carry tag == Concat",
+          "kind": "command"
+        }
+      ]
+    },
+    {
+      "id": "chakracore-0093-route-0026",
+      "allocated_type": "MatchSetNode",
+      "source_path": "lib/Parser/RegexParser.cpp",
+      "source_line": 1712,
+      "path_evidence": "results/chakracore/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Route: MatchSetNode allocated at RegexParser.cpp:1712 (character class). The cast at RegexParser.cpp:910 is reachable only when node->tag == Node::Concat (line 908 guard); MatchSetNode's constructor sets Node(MatchSet) (RegexCompileTime.h:406), only ConcatNode's constructor sets Node(Concat), and no later tag mutation, memcpy, union, or allocator reuse exists. This MatchSetNode can never pass the guard, so the incompatible allocation and the cast cannot co-occur.",
+      "evidence": [
+        {
+          "claim": "Node::tag is the single tag field shared at the common Node base offset by every derived node type",
+          "kind": "source",
+          "line": 77,
+          "path": "sources/ChakraCore-codeql-2024/lib/Parser/RegexCompileTime.h"
+        },
+        {
+          "claim": "ConcatNode's constructor (Node(Concat), RegexCompileTime.h:420) is the only code that ever writes NodeTag::Concat; MatchSetNode's constructor sets Node(MatchSet) and no code assigns Node::tag after construction",
+          "kind": "source",
+          "line": 406,
+          "path": "sources/ChakraCore-codeql-2024/lib/Parser/RegexCompileTime.h"
+        },
+        {
+          "claim": "The (ConcatNode*)node cast at line 910 executes only inside the branch guarded by node->tag == Node::Concat at line 908",
+          "kind": "source",
+          "line": 908,
+          "path": "sources/ChakraCore-codeql-2024/lib/Parser/RegexParser.cpp"
+        },
+        {
+          "artifact": "grep -n '\\->tag = ' RegexCompileTime.h RegexParser.cpp returns only Program::tag writes (RegexCompileTime.h:670,680), never Node::tag",
+          "claim": "No runtime mutation of Node::tag exists; arena allocations are not recycled mid-parse, so no non-ConcatNode object can carry tag == Concat",
+          "kind": "command"
+        }
+      ]
+    },
+    {
+      "id": "chakracore-0093-route-0027",
+      "allocated_type": "MatchSetNode",
+      "source_path": "lib/Parser/RegexParser.cpp",
+      "source_line": 1724,
+      "path_evidence": "results/chakracore/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Route: MatchSetNode allocated at RegexParser.cpp:1724. The cast at RegexParser.cpp:910 is reachable only when node->tag == Node::Concat (line 908 guard); MatchSetNode's constructor sets Node(MatchSet) (RegexCompileTime.h:406), only ConcatNode's constructor sets Node(Concat), and no later tag mutation, memcpy, union, or allocator reuse exists. This MatchSetNode can never pass the guard, so the incompatible allocation and the cast cannot co-occur.",
+      "evidence": [
+        {
+          "claim": "Node::tag is the single tag field shared at the common Node base offset by every derived node type",
+          "kind": "source",
+          "line": 77,
+          "path": "sources/ChakraCore-codeql-2024/lib/Parser/RegexCompileTime.h"
+        },
+        {
+          "claim": "ConcatNode's constructor (Node(Concat), RegexCompileTime.h:420) is the only code that ever writes NodeTag::Concat; MatchSetNode's constructor sets Node(MatchSet) and no code assigns Node::tag after construction",
+          "kind": "source",
+          "line": 406,
+          "path": "sources/ChakraCore-codeql-2024/lib/Parser/RegexCompileTime.h"
+        },
+        {
+          "claim": "The (ConcatNode*)node cast at line 910 executes only inside the branch guarded by node->tag == Node::Concat at line 908",
+          "kind": "source",
+          "line": 908,
+          "path": "sources/ChakraCore-codeql-2024/lib/Parser/RegexParser.cpp"
+        },
+        {
+          "artifact": "grep -n '\\->tag = ' RegexCompileTime.h RegexParser.cpp returns only Program::tag writes (RegexCompileTime.h:670,680), never Node::tag",
+          "claim": "No runtime mutation of Node::tag exists; arena allocations are not recycled mid-parse, so no non-ConcatNode object can carry tag == Concat",
+          "kind": "command"
+        }
+      ]
+    },
+    {
+      "id": "chakracore-0093-route-0028",
+      "allocated_type": "MatchSetNode",
+      "source_path": "lib/Parser/RegexParser.cpp",
+      "source_line": 1736,
+      "path_evidence": "results/chakracore/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Route: MatchSetNode allocated at RegexParser.cpp:1736. The cast at RegexParser.cpp:910 is reachable only when node->tag == Node::Concat (line 908 guard); MatchSetNode's constructor sets Node(MatchSet) (RegexCompileTime.h:406), only ConcatNode's constructor sets Node(Concat), and no later tag mutation, memcpy, union, or allocator reuse exists. This MatchSetNode can never pass the guard, so the incompatible allocation and the cast cannot co-occur.",
+      "evidence": [
+        {
+          "claim": "Node::tag is the single tag field shared at the common Node base offset by every derived node type",
+          "kind": "source",
+          "line": 77,
+          "path": "sources/ChakraCore-codeql-2024/lib/Parser/RegexCompileTime.h"
+        },
+        {
+          "claim": "ConcatNode's constructor (Node(Concat), RegexCompileTime.h:420) is the only code that ever writes NodeTag::Concat; MatchSetNode's constructor sets Node(MatchSet) and no code assigns Node::tag after construction",
+          "kind": "source",
+          "line": 406,
+          "path": "sources/ChakraCore-codeql-2024/lib/Parser/RegexCompileTime.h"
+        },
+        {
+          "claim": "The (ConcatNode*)node cast at line 910 executes only inside the branch guarded by node->tag == Node::Concat at line 908",
+          "kind": "source",
+          "line": 908,
+          "path": "sources/ChakraCore-codeql-2024/lib/Parser/RegexParser.cpp"
+        },
+        {
+          "artifact": "grep -n '\\->tag = ' RegexCompileTime.h RegexParser.cpp returns only Program::tag writes (RegexCompileTime.h:670,680), never Node::tag",
+          "claim": "No runtime mutation of Node::tag exists; arena allocations are not recycled mid-parse, so no non-ConcatNode object can carry tag == Concat",
+          "kind": "command"
+        }
+      ]
+    },
+    {
+      "id": "chakracore-0093-route-0029",
+      "allocated_type": "MatchCharNode",
+      "source_path": "lib/Parser/RegexParser.cpp",
+      "source_line": 1859,
+      "path_evidence": "results/chakracore/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Route: MatchCharNode allocated at RegexParser.cpp:1859. The cast at RegexParser.cpp:910 is reachable only when node->tag == Node::Concat (line 908 guard); MatchCharNode's constructor sets Node(MatchChar) (RegexCompileTime.h:375), only ConcatNode's constructor sets Node(Concat), and no later tag mutation, memcpy, union, or allocator reuse exists. This MatchCharNode can never pass the guard, so the incompatible allocation and the cast cannot co-occur.",
+      "evidence": [
+        {
+          "claim": "Node::tag is the single tag field shared at the common Node base offset by every derived node type",
+          "kind": "source",
+          "line": 77,
+          "path": "sources/ChakraCore-codeql-2024/lib/Parser/RegexCompileTime.h"
+        },
+        {
+          "claim": "ConcatNode's constructor (Node(Concat), RegexCompileTime.h:420) is the only code that ever writes NodeTag::Concat; MatchCharNode's constructor sets Node(MatchChar) and no code assigns Node::tag after construction",
+          "kind": "source",
+          "line": 375,
+          "path": "sources/ChakraCore-codeql-2024/lib/Parser/RegexCompileTime.h"
+        },
+        {
+          "claim": "The (ConcatNode*)node cast at line 910 executes only inside the branch guarded by node->tag == Node::Concat at line 908",
+          "kind": "source",
+          "line": 908,
+          "path": "sources/ChakraCore-codeql-2024/lib/Parser/RegexParser.cpp"
+        },
+        {
+          "artifact": "grep -n '\\->tag = ' RegexCompileTime.h RegexParser.cpp returns only Program::tag writes (RegexCompileTime.h:670,680), never Node::tag",
+          "claim": "No runtime mutation of Node::tag exists; arena allocations are not recycled mid-parse, so no non-ConcatNode object can carry tag == Concat",
+          "kind": "command"
+        }
+      ]
+    },
+    {
+      "id": "chakracore-0093-route-0030",
+      "allocated_type": "AltNode",
+      "source_path": "lib/Parser/RegexParser.cpp",
+      "source_line": 1871,
+      "path_evidence": "results/chakracore/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Route: AltNode allocated at RegexParser.cpp:1871. The cast at RegexParser.cpp:910 is reachable only when node->tag == Node::Concat (line 908 guard); AltNode's constructor sets Node(Alt), only ConcatNode's constructor sets Node(Concat), and no later tag mutation, memcpy, union, or allocator reuse exists. This AltNode can never pass the guard, so the incompatible allocation and the cast cannot co-occur.",
+      "evidence": [
+        {
+          "claim": "Node::tag is the single tag field shared at the common Node base offset by every derived node type",
+          "kind": "source",
+          "line": 77,
+          "path": "sources/ChakraCore-codeql-2024/lib/Parser/RegexCompileTime.h"
+        },
+        {
+          "claim": "ConcatNode's constructor (Node(Concat), RegexCompileTime.h:420) is the only code that ever writes NodeTag::Concat; no code assigns Node::tag after construction",
+          "kind": "source",
+          "line": 420,
+          "path": "sources/ChakraCore-codeql-2024/lib/Parser/RegexCompileTime.h"
+        },
+        {
+          "claim": "The (ConcatNode*)node cast at line 910 executes only inside the branch guarded by node->tag == Node::Concat at line 908",
+          "kind": "source",
+          "line": 908,
+          "path": "sources/ChakraCore-codeql-2024/lib/Parser/RegexParser.cpp"
+        },
+        {
+          "artifact": "grep -n '\\->tag = ' RegexCompileTime.h RegexParser.cpp returns only Program::tag writes (RegexCompileTime.h:670,680), never Node::tag",
+          "claim": "No runtime mutation of Node::tag exists; arena allocations are not recycled mid-parse, so no non-ConcatNode object can carry tag == Concat",
+          "kind": "command"
+        }
+      ]
+    },
+    {
+      "id": "chakracore-0093-route-0031",
+      "allocated_type": "MatchSetNode",
+      "source_path": "lib/Parser/RegexParser.cpp",
+      "source_line": 2275,
+      "path_evidence": "results/chakracore/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Route: MatchSetNode allocated at RegexParser.cpp:2275 (\\d \\s etc. escapes). The cast at RegexParser.cpp:910 is reachable only when node->tag == Node::Concat (line 908 guard); MatchSetNode's constructor sets Node(MatchSet) (RegexCompileTime.h:406), only ConcatNode's constructor sets Node(Concat), and no later tag mutation, memcpy, union, or allocator reuse exists. This MatchSetNode can never pass the guard, so the incompatible allocation and the cast cannot co-occur.",
+      "evidence": [
+        {
+          "claim": "Node::tag is the single tag field shared at the common Node base offset by every derived node type",
+          "kind": "source",
+          "line": 77,
+          "path": "sources/ChakraCore-codeql-2024/lib/Parser/RegexCompileTime.h"
+        },
+        {
+          "claim": "ConcatNode's constructor (Node(Concat), RegexCompileTime.h:420) is the only code that ever writes NodeTag::Concat; MatchSetNode's constructor sets Node(MatchSet) and no code assigns Node::tag after construction",
+          "kind": "source",
+          "line": 406,
+          "path": "sources/ChakraCore-codeql-2024/lib/Parser/RegexCompileTime.h"
+        },
+        {
+          "claim": "The (ConcatNode*)node cast at line 910 executes only inside the branch guarded by node->tag == Node::Concat at line 908",
+          "kind": "source",
+          "line": 908,
+          "path": "sources/ChakraCore-codeql-2024/lib/Parser/RegexParser.cpp"
+        },
+        {
+          "artifact": "grep -n '\\->tag = ' RegexCompileTime.h RegexParser.cpp returns only Program::tag writes (RegexCompileTime.h:670,680), never Node::tag",
+          "claim": "No runtime mutation of Node::tag exists; arena allocations are not recycled mid-parse, so no non-ConcatNode object can carry tag == Concat",
+          "kind": "command"
+        }
+      ]
+    },
+    {
+      "id": "chakracore-0093-route-0032",
+      "allocated_type": "MatchSetNode",
+      "source_path": "lib/Parser/RegexParser.cpp",
+      "source_line": 2285,
+      "path_evidence": "results/chakracore/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Route: MatchSetNode allocated at RegexParser.cpp:2285. The cast at RegexParser.cpp:910 is reachable only when node->tag == Node::Concat (line 908 guard); MatchSetNode's constructor sets Node(MatchSet) (RegexCompileTime.h:406), only ConcatNode's constructor sets Node(Concat), and no later tag mutation, memcpy, union, or allocator reuse exists. This MatchSetNode can never pass the guard, so the incompatible allocation and the cast cannot co-occur.",
+      "evidence": [
+        {
+          "claim": "Node::tag is the single tag field shared at the common Node base offset by every derived node type",
+          "kind": "source",
+          "line": 77,
+          "path": "sources/ChakraCore-codeql-2024/lib/Parser/RegexCompileTime.h"
+        },
+        {
+          "claim": "ConcatNode's constructor (Node(Concat), RegexCompileTime.h:420) is the only code that ever writes NodeTag::Concat; MatchSetNode's constructor sets Node(MatchSet) and no code assigns Node::tag after construction",
+          "kind": "source",
+          "line": 406,
+          "path": "sources/ChakraCore-codeql-2024/lib/Parser/RegexCompileTime.h"
+        },
+        {
+          "claim": "The (ConcatNode*)node cast at line 910 executes only inside the branch guarded by node->tag == Node::Concat at line 908",
+          "kind": "source",
+          "line": 908,
+          "path": "sources/ChakraCore-codeql-2024/lib/Parser/RegexParser.cpp"
+        },
+        {
+          "artifact": "grep -n '\\->tag = ' RegexCompileTime.h RegexParser.cpp returns only Program::tag writes (RegexCompileTime.h:670,680), never Node::tag",
+          "claim": "No runtime mutation of Node::tag exists; arena allocations are not recycled mid-parse, so no non-ConcatNode object can carry tag == Concat",
+          "kind": "command"
+        }
+      ]
+    },
+    {
+      "id": "chakracore-0093-route-0033",
+      "allocated_type": "MatchCharNode",
+      "source_path": "lib/Parser/RegexParser.cpp",
+      "source_line": 2302,
+      "path_evidence": "results/chakracore/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Route: MatchCharNode allocated at RegexParser.cpp:2302. The cast at RegexParser.cpp:910 is reachable only when node->tag == Node::Concat (line 908 guard); MatchCharNode's constructor sets Node(MatchChar) (RegexCompileTime.h:375), only ConcatNode's constructor sets Node(Concat), and no later tag mutation, memcpy, union, or allocator reuse exists. This MatchCharNode can never pass the guard, so the incompatible allocation and the cast cannot co-occur.",
+      "evidence": [
+        {
+          "claim": "Node::tag is the single tag field shared at the common Node base offset by every derived node type",
+          "kind": "source",
+          "line": 77,
+          "path": "sources/ChakraCore-codeql-2024/lib/Parser/RegexCompileTime.h"
+        },
+        {
+          "claim": "ConcatNode's constructor (Node(Concat), RegexCompileTime.h:420) is the only code that ever writes NodeTag::Concat; MatchCharNode's constructor sets Node(MatchChar) and no code assigns Node::tag after construction",
+          "kind": "source",
+          "line": 375,
+          "path": "sources/ChakraCore-codeql-2024/lib/Parser/RegexCompileTime.h"
+        },
+        {
+          "claim": "The (ConcatNode*)node cast at line 910 executes only inside the branch guarded by node->tag == Node::Concat at line 908",
+          "kind": "source",
+          "line": 908,
+          "path": "sources/ChakraCore-codeql-2024/lib/Parser/RegexParser.cpp"
+        },
+        {
+          "artifact": "grep -n '\\->tag = ' RegexCompileTime.h RegexParser.cpp returns only Program::tag writes (RegexCompileTime.h:670,680), never Node::tag",
+          "claim": "No runtime mutation of Node::tag exists; arena allocations are not recycled mid-parse, so no non-ConcatNode object can carry tag == Concat",
+          "kind": "command"
+        }
+      ]
+    },
+    {
+      "id": "chakracore-0093-route-0034",
+      "allocated_type": "MatchSetNode",
+      "source_path": "lib/Parser/RegexParser.cpp",
+      "source_line": 2364,
+      "path_evidence": "results/chakracore/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Route: MatchSetNode allocated at RegexParser.cpp:2364 (dot / char class). The cast at RegexParser.cpp:910 is reachable only when node->tag == Node::Concat (line 908 guard); MatchSetNode's constructor sets Node(MatchSet) (RegexCompileTime.h:406), only ConcatNode's constructor sets Node(Concat), and no later tag mutation, memcpy, union, or allocator reuse exists. This MatchSetNode can never pass the guard, so the incompatible allocation and the cast cannot co-occur.",
+      "evidence": [
+        {
+          "claim": "Node::tag is the single tag field shared at the common Node base offset by every derived node type",
+          "kind": "source",
+          "line": 77,
+          "path": "sources/ChakraCore-codeql-2024/lib/Parser/RegexCompileTime.h"
+        },
+        {
+          "claim": "ConcatNode's constructor (Node(Concat), RegexCompileTime.h:420) is the only code that ever writes NodeTag::Concat; MatchSetNode's constructor sets Node(MatchSet) and no code assigns Node::tag after construction",
+          "kind": "source",
+          "line": 406,
+          "path": "sources/ChakraCore-codeql-2024/lib/Parser/RegexCompileTime.h"
+        },
+        {
+          "claim": "The (ConcatNode*)node cast at line 910 executes only inside the branch guarded by node->tag == Node::Concat at line 908",
+          "kind": "source",
+          "line": 908,
+          "path": "sources/ChakraCore-codeql-2024/lib/Parser/RegexParser.cpp"
+        },
+        {
+          "artifact": "grep -n '\\->tag = ' RegexCompileTime.h RegexParser.cpp returns only Program::tag writes (RegexCompileTime.h:670,680), never Node::tag",
+          "claim": "No runtime mutation of Node::tag exists; arena allocations are not recycled mid-parse, so no non-ConcatNode object can carry tag == Concat",
+          "kind": "command"
+        }
+      ]
+    },
+    {
+      "id": "chakracore-0093-route-0035",
+      "allocated_type": "AltNode",
+      "source_path": "lib/Parser/RegexParser.cpp",
+      "source_line": 2389,
+      "path_evidence": "results/chakracore/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Route: AltNode allocated at RegexParser.cpp:2389. The cast at RegexParser.cpp:910 is reachable only when node->tag == Node::Concat (line 908 guard); AltNode's constructor sets Node(Alt), only ConcatNode's constructor sets Node(Concat), and no later tag mutation, memcpy, union, or allocator reuse exists. This AltNode can never pass the guard, so the incompatible allocation and the cast cannot co-occur.",
+      "evidence": [
+        {
+          "claim": "Node::tag is the single tag field shared at the common Node base offset by every derived node type",
+          "kind": "source",
+          "line": 77,
+          "path": "sources/ChakraCore-codeql-2024/lib/Parser/RegexCompileTime.h"
+        },
+        {
+          "claim": "ConcatNode's constructor (Node(Concat), RegexCompileTime.h:420) is the only code that ever writes NodeTag::Concat; no code assigns Node::tag after construction",
+          "kind": "source",
+          "line": 420,
+          "path": "sources/ChakraCore-codeql-2024/lib/Parser/RegexCompileTime.h"
+        },
+        {
+          "claim": "The (ConcatNode*)node cast at line 910 executes only inside the branch guarded by node->tag == Node::Concat at line 908",
+          "kind": "source",
+          "line": 908,
+          "path": "sources/ChakraCore-codeql-2024/lib/Parser/RegexParser.cpp"
+        },
+        {
+          "artifact": "grep -n '\\->tag = ' RegexCompileTime.h RegexParser.cpp returns only Program::tag writes (RegexCompileTime.h:670,680), never Node::tag",
+          "claim": "No runtime mutation of Node::tag exists; arena allocations are not recycled mid-parse, so no non-ConcatNode object can carry tag == Concat",
+          "kind": "command"
+        }
+      ]
+    },
+    {
+      "id": "chakracore-0093-route-0036",
+      "allocated_type": "AltNode",
+      "source_path": "lib/Parser/RegexParser.cpp",
+      "source_line": 3145,
+      "path_evidence": "results/chakracore/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Route: AltNode allocated at RegexParser.cpp:3145. The cast at RegexParser.cpp:910 is reachable only when node->tag == Node::Concat (line 908 guard); AltNode's constructor sets Node(Alt), only ConcatNode's constructor sets Node(Concat), and no later tag mutation, memcpy, union, or allocator reuse exists. This AltNode can never pass the guard, so the incompatible allocation and the cast cannot co-occur.",
+      "evidence": [
+        {
+          "claim": "Node::tag is the single tag field shared at the common Node base offset by every derived node type",
+          "kind": "source",
+          "line": 77,
+          "path": "sources/ChakraCore-codeql-2024/lib/Parser/RegexCompileTime.h"
+        },
+        {
+          "claim": "ConcatNode's constructor (Node(Concat), RegexCompileTime.h:420) is the only code that ever writes NodeTag::Concat; no code assigns Node::tag after construction",
+          "kind": "source",
+          "line": 420,
+          "path": "sources/ChakraCore-codeql-2024/lib/Parser/RegexCompileTime.h"
+        },
+        {
+          "claim": "The (ConcatNode*)node cast at line 910 executes only inside the branch guarded by node->tag == Node::Concat at line 908",
+          "kind": "source",
+          "line": 908,
+          "path": "sources/ChakraCore-codeql-2024/lib/Parser/RegexParser.cpp"
+        },
+        {
+          "artifact": "grep -n '\\->tag = ' RegexCompileTime.h RegexParser.cpp returns only Program::tag writes (RegexCompileTime.h:670,680), never Node::tag",
+          "claim": "No runtime mutation of Node::tag exists; arena allocations are not recycled mid-parse, so no non-ConcatNode object can carry tag == Concat",
+          "kind": "command"
+        }
+      ]
+    },
+    {
+      "id": "chakracore-0093-route-0037",
+      "allocated_type": "MatchSetNode",
+      "source_path": "lib/Parser/RegexParser.cpp",
+      "source_line": 3150,
+      "path_evidence": "results/chakracore/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Route: MatchSetNode allocated at RegexParser.cpp:3150. The cast at RegexParser.cpp:910 is reachable only when node->tag == Node::Concat (line 908 guard); MatchSetNode's constructor sets Node(MatchSet) (RegexCompileTime.h:406), only ConcatNode's constructor sets Node(Concat), and no later tag mutation, memcpy, union, or allocator reuse exists. This MatchSetNode can never pass the guard, so the incompatible allocation and the cast cannot co-occur.",
+      "evidence": [
+        {
+          "claim": "Node::tag is the single tag field shared at the common Node base offset by every derived node type",
+          "kind": "source",
+          "line": 77,
+          "path": "sources/ChakraCore-codeql-2024/lib/Parser/RegexCompileTime.h"
+        },
+        {
+          "claim": "ConcatNode's constructor (Node(Concat), RegexCompileTime.h:420) is the only code that ever writes NodeTag::Concat; MatchSetNode's constructor sets Node(MatchSet) and no code assigns Node::tag after construction",
+          "kind": "source",
+          "line": 406,
+          "path": "sources/ChakraCore-codeql-2024/lib/Parser/RegexCompileTime.h"
+        },
+        {
+          "claim": "The (ConcatNode*)node cast at line 910 executes only inside the branch guarded by node->tag == Node::Concat at line 908",
+          "kind": "source",
+          "line": 908,
+          "path": "sources/ChakraCore-codeql-2024/lib/Parser/RegexParser.cpp"
+        },
+        {
+          "artifact": "grep -n '\\->tag = ' RegexCompileTime.h RegexParser.cpp returns only Program::tag writes (RegexCompileTime.h:670,680), never Node::tag",
+          "claim": "No runtime mutation of Node::tag exists; arena allocations are not recycled mid-parse, so no non-ConcatNode object can carry tag == Concat",
+          "kind": "command"
+        }
+      ]
+    }
+  ],
+  "finished": true,
+  "candidate_label": "blocked",
+  "summary": "chakracore-0093 — final label: blocked (CodeQL false positive). Sink: lib/Parser/RegexParser.cpp:910, `last = (ConcatNode*)node` in AlternativePass1. Decisive invariant: the cast executes only inside `if (node->tag == Node::Concat)` (RegexParser.cpp:908); Node::tag (RegexCompileTime.h:77) is written exclusively in node constructors — only ConcatNode's constructor sets NodeTag::Concat (RegexCompileTime.h:420) — and no code ever assigns Node::tag after construction (only Program::tag is reassigned, a different struct). No memcpy, union, placement-new, or mid-parse arena recycling can give a non-ConcatNode allocation a Concat tag. All 37 incompatible allocation routes (AltNode ×9, MatchSetNode ×9, MatchCharNode ×5, SimpleNode ×4, MatchLiteralNode ×2, AssertionNode ×2, DefineGroupNode ×2, WordBoundaryNode ×2, LoopNode, MatchGroupNode) are therefore blocked: each incompatible object can never pass the tag guard, so the invalid downcast is unreachable. No dynamic confirmation was needed since the blocker is a static type-level dispatch invariant; no routes were feasible."
+}

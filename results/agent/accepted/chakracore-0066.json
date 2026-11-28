@@ -1,0 +1,276 @@
+{
+  "version": 1,
+  "candidate_id": "chakracore-0066",
+  "sink": {
+    "path": "lib/Backend/Opnd.inl",
+    "line": 400,
+    "target_type": "AddrOpnd"
+  },
+  "routes": [
+    {
+      "id": "chakracore-0066-route-0001",
+      "allocated_type": "SymOpnd",
+      "source_path": "lib/Backend/Opnd.cpp",
+      "source_line": 678,
+      "path_evidence": "results/chakracore/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Sink AsAddrOpnd is reached only after a runtime kind check; SymOpnd objects are tagged OpndKindSym at their only allocation site (Opnd.cpp:686), so they can never pass IsAddrOpnd()/IsImmediateOpnd() and reach the reinterpret_cast.",
+      "evidence": [
+        {
+          "kind": "source",
+          "path": "sources/ChakraCore-codeql-2024/lib/Backend/Opnd.inl",
+          "line": 384,
+          "claim": "IsAddrOpnd() returns GetKind() == OpndKindAddr, so any SymOpnd (m_kind == OpndKindSym) fails the kind test guarding AsAddrOpnd"
+        },
+        {
+          "kind": "source",
+          "path": "sources/ChakraCore-codeql-2024/lib/Backend/Opnd.cpp",
+          "line": 686,
+          "claim": "SymOpnd::New sets symOpnd->m_kind = OpndKindSym at allocation, so a SymOpnd allocated at line 678 can never satisfy IsAddrOpnd"
+        },
+        {
+          "kind": "source",
+          "path": "sources/ChakraCore-codeql-2024/lib/Backend/LowerMDShared.cpp",
+          "line": 3426,
+          "claim": "The only un-isAddrOpnd-guarded AsAddrOpnd site in the CodeQL flows (GenerateFastMul) is entered only when opndSrc2->IsImmediateOpnd(), which is false for OpndKindSym objects"
+        }
+      ]
+    },
+    {
+      "id": "chakracore-0066-route-0002",
+      "allocated_type": "PropertySymOpnd",
+      "source_path": "lib/Backend/Opnd.cpp",
+      "source_line": 855,
+      "path_evidence": "results/chakracore/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "PropertySymOpnd carries m_kind == OpndKindSym (set at Opnd.cpp:868); every AsAddrOpnd call site guards on IsAddrOpnd()/GetKind() or IsImmediateOpnd(), all of which are false for OpndKindSym, so the incompatible cast cannot execute on this object.",
+      "evidence": [
+        {
+          "kind": "source",
+          "path": "sources/ChakraCore-codeql-2024/lib/Backend/Opnd.inl",
+          "line": 384,
+          "claim": "IsAddrOpnd() is a GetKind()==OpndKindAddr check; PropertySymOpnd inherits m_kind == OpndKindSym from SymOpnd"
+        },
+        {
+          "kind": "source",
+          "path": "sources/ChakraCore-codeql-2024/lib/Backend/Opnd.cpp",
+          "line": 868,
+          "claim": "PropertySymOpnd::New sets newOpnd->m_kind = OpndKindSym, so a PropertySymOpnd allocated at line 855 can never satisfy IsAddrOpnd"
+        },
+        {
+          "kind": "source",
+          "path": "sources/ChakraCore-codeql-2024/lib/Backend/LowerMDShared.cpp",
+          "line": 3426,
+          "claim": "The only AsAddrOpnd site whose guard admits non-Addr kinds (IsImmediateOpnd) excludes OpndKindSym objects"
+        }
+      ]
+    },
+    {
+      "id": "chakracore-0066-route-0003",
+      "allocated_type": "RegOpnd",
+      "source_path": "lib/Backend/Opnd.cpp",
+      "source_line": 1148,
+      "path_evidence": "results/chakracore/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "RegOpnd::New at 1148 sets m_kind = OpndKindReg; each of the four CodeQL path termini for the Opnd.inl:400 sink (LowerMDShared.cpp:2161, Lower.cpp:14702, Lower.cpp:15829, LowerMDShared.cpp:3430) is guarded by a runtime kind check (case OpndKindAddr, IsAddrOpnd(), IsAddrOpnd() short-circuit, IsImmediateOpnd()) that a RegOpnd cannot pass.",
+      "evidence": [
+        {
+          "claim": "RegOpnd::Initialize sets m_kind = OpndKindReg, so RegOpnd::New (line 1148) allocates an object that fails IsAddrOpnd()",
+          "kind": "source",
+          "line": 1100,
+          "path": "sources/ChakraCore-codeql-2024/lib/Backend/Opnd.cpp"
+        },
+        {
+          "claim": "LoadFloatFromNonReg guards its AsAddrOpnd use with if (opndSrc->IsAddrOpnd()), so a RegOpnd reaching it never casts",
+          "kind": "source",
+          "line": 14700,
+          "path": "sources/ChakraCore-codeql-2024/lib/Backend/Lower.cpp"
+        },
+        {
+          "claim": "InsertCompareBranch casts compareSrc1 with AsAddrOpnd only inside compareSrc1->IsAddrOpnd() && short-circuit",
+          "kind": "source",
+          "line": 15828,
+          "path": "sources/ChakraCore-codeql-2024/lib/Backend/Lower.cpp"
+        },
+        {
+          "claim": "Legalization's AsAddrOpnd use at line 2161 is inside case IR::OpndKindAddr of a GetKind switch, so only AddrOpnd-kind objects reach it",
+          "kind": "source",
+          "line": 2145,
+          "path": "sources/ChakraCore-codeql-2024/lib/Backend/LowerMDShared.cpp"
+        }
+      ]
+    },
+    {
+      "id": "chakracore-0066-route-0004",
+      "allocated_type": "RegOpnd",
+      "source_path": "lib/Backend/Opnd.cpp",
+      "source_line": 1162,
+      "path_evidence": "results/chakracore/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "All four CodeQL flow groups for this sink start at RegOpnd::CopyInternal (Opnd.cpp:1162) and terminate at LowerMDShared.cpp:2161, Lower.cpp:14702, Lower.cpp:15829 and LowerMDShared.cpp:3430; every one of these AsAddrOpnd uses is preceded by a runtime kind check (GetKind switch case OpndKindAddr, IsAddrOpnd(), IsAddrOpnd() short-circuit, IsImmediateOpnd()) that an OpndKindReg object cannot pass, and Copy/Use preserve the kind tag.",
+      "evidence": [
+        {
+          "claim": "RegOpnd::CopyInternal (line 1159) allocates via JitAnew at line 1162 on objects asserting m_kind == OpndKindReg (line 1161), so the copy keeps OpndKindReg and fails IsAddrOpnd()",
+          "kind": "source",
+          "line": 1162,
+          "path": "sources/ChakraCore-codeql-2024/lib/Backend/Opnd.cpp"
+        },
+        {
+          "claim": "LoadFloatFromNonReg guards its AsAddrOpnd use with if (opndSrc->IsAddrOpnd())",
+          "kind": "source",
+          "line": 14700,
+          "path": "sources/ChakraCore-codeql-2024/lib/Backend/Lower.cpp"
+        },
+        {
+          "claim": "InsertCompareBranch casts compareSrc1 with AsAddrOpnd only inside compareSrc1->IsAddrOpnd() && short-circuit",
+          "kind": "source",
+          "line": 15828,
+          "path": "sources/ChakraCore-codeql-2024/lib/Backend/Lower.cpp"
+        },
+        {
+          "claim": "The AsAddrOpnd use at line 2161 is inside case IR::OpndKindAddr of a GetKind switch; its receiver addrOpnd->Copy() dispatches through Opnd::Copy on m_kind so the returned copy is an AddrOpnd, not the RegOpnd::CopyInternal allocation",
+          "kind": "source",
+          "line": 2138,
+          "path": "sources/ChakraCore-codeql-2024/lib/Backend/LowerMDShared.cpp"
+        },
+        {
+          "claim": "In GenerateFastMul the AsAddrOpnd cast at line 3430 executes only when opndSrc2->IsImmediateOpnd(), which is false for OpndKindReg",
+          "kind": "source",
+          "line": 3426,
+          "path": "sources/ChakraCore-codeql-2024/lib/Backend/LowerMDShared.cpp"
+        }
+      ]
+    },
+    {
+      "id": "chakracore-0066-route-0005",
+      "allocated_type": "ArrayRegOpnd",
+      "source_path": "lib/Backend/Opnd.cpp",
+      "source_line": 1403,
+      "path_evidence": "results/chakracore/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "ArrayRegOpnd objects are OpndKindReg-tagged (RegOpnd::Initialize, Opnd.cpp:1100); every AsAddrOpnd call site reachable from the sink's CodeQL paths is guarded by a kind check (IsAddrOpnd, GetKind switch, or IsImmediateOpnd) that excludes OpndKindReg, so the incompatible cast cannot execute.",
+      "evidence": [
+        {
+          "claim": "ArrayRegOpnd derives from RegOpnd and inherits m_kind = OpndKindReg set by RegOpnd::Initialize, so ArrayRegOpnd::New (line 1403) allocates an object that fails IsAddrOpnd()",
+          "kind": "source",
+          "line": 1403,
+          "path": "sources/ChakraCore-codeql-2024/lib/Backend/Opnd.cpp"
+        },
+        {
+          "claim": "IsAddrOpnd() is a GetKind()==OpndKindAddr comparison, false for OpndKindReg objects including ArrayRegOpnd",
+          "kind": "source",
+          "line": 384,
+          "path": "sources/ChakraCore-codeql-2024/lib/Backend/Opnd.inl"
+        },
+        {
+          "claim": "GenerateFastMul's unguarded-style AsAddrOpnd cast at line 3430 runs only under opndSrc2->IsImmediateOpnd(), which is false for OpndKindReg",
+          "kind": "source",
+          "line": 3426,
+          "path": "sources/ChakraCore-codeql-2024/lib/Backend/LowerMDShared.cpp"
+        }
+      ]
+    },
+    {
+      "id": "chakracore-0066-route-0006",
+      "allocated_type": "DiagHelperCallOpnd",
+      "source_path": "lib/Backend/Opnd.cpp",
+      "source_line": 2030,
+      "path_evidence": "results/chakracore/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "DiagHelperCallOpnd passes IsImmediateOpnd() (OpndKindHelperCall), but it is allocated only by Lowerer::CreateHelperCallOpnd (Lower.cpp:24932) during lowering of call instructions and is consumed only as a CallInstr source; it never occurs as a Mul_A source operand feeding GenerateFastMul, the sole AsAddrOpnd site whose guard admits OpndKindHelperCall, and CodeQL's frozen paths contain no flow from this allocation to the sink.",
+      "evidence": [
+        {
+          "claim": "DiagHelperCallOpnd::New allocates at line 2030 via JitAnew with m_kind == OpndKindHelperCall set by HelperCallOpnd::Init",
+          "kind": "source",
+          "line": 2030,
+          "path": "sources/ChakraCore-codeql-2024/lib/Backend/Opnd.cpp"
+        },
+        {
+          "claim": "The only creation site of DiagHelperCallOpnd is Lowerer::CreateHelperCallOpnd, which builds it solely for lowering-generated helper call instructions in JIT debug mode",
+          "kind": "source",
+          "line": 24932,
+          "path": "sources/ChakraCore-codeql-2024/lib/Backend/Lower.cpp"
+        },
+        {
+          "claim": "GenerateFastMul, the only AsAddrOpnd site whose guard (IsImmediateOpnd) admits OpndKindHelperCall, operates on instrMul->GetSrc2() of a Mul_A instruction from the pre-lowering IR; DiagHelperCallOpnd is created and consumed only inside the lowerer for CallInstr sources and never appears as a Mul_A source at that stage",
+          "kind": "source",
+          "line": 3426,
+          "path": "sources/ChakraCore-codeql-2024/lib/Backend/LowerMDShared.cpp"
+        },
+        {
+          "claim": "The frozen mixed.sarif sink result for Opnd.inl:400 contains no flow originating from DiagHelperCallOpnd::New (Opnd.cpp:2030); its only flows start at RegOpnd::CopyInternal",
+          "kind": "codeql",
+          "line": 400,
+          "path": "lib/Backend/Opnd.inl"
+        }
+      ]
+    },
+    {
+      "id": "chakracore-0066-route-0007",
+      "allocated_type": "IndirOpnd",
+      "source_path": "lib/Backend/Opnd.cpp",
+      "source_line": 2451,
+      "path_evidence": "results/chakracore/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "IndirOpnd objects are tagged OpndKindIndir at their allocation sites (Opnd.cpp:2460/2505/2536); all AsAddrOpnd call sites reachable for the Opnd.inl:400 sink are guarded by runtime kind checks (GetKind switch, IsAddrOpnd(), IsImmediateOpnd()) that OpndKindIndir cannot pass, so the incompatible cast cannot execute on this allocation.",
+      "evidence": [
+        {
+          "claim": "IndirOpnd::New sets indirOpnd->m_kind = OpndKindIndir at allocation (line 2451), so the object fails IsAddrOpnd()",
+          "kind": "source",
+          "line": 2460,
+          "path": "sources/ChakraCore-codeql-2024/lib/Backend/Opnd.cpp"
+        },
+        {
+          "claim": "IsAddrOpnd() is a GetKind()==OpndKindAddr comparison, false for OpndKindIndir",
+          "kind": "source",
+          "line": 384,
+          "path": "sources/ChakraCore-codeql-2024/lib/Backend/Opnd.inl"
+        },
+        {
+          "claim": "GenerateFastMul's AsAddrOpnd cast at line 3430 executes only when opndSrc2->IsImmediateOpnd(), which is false for OpndKindIndir memory operands",
+          "kind": "source",
+          "line": 3426,
+          "path": "sources/ChakraCore-codeql-2024/lib/Backend/LowerMDShared.cpp"
+        },
+        {
+          "claim": "The other sink call sites (LowerMDShared.cpp:2161, Lower.cpp:14702, Lower.cpp:15829) are guarded by case OpndKindAddr, IsAddrOpnd() and IsAddrOpnd() short-circuit respectively",
+          "kind": "source",
+          "line": 2145,
+          "path": "sources/ChakraCore-codeql-2024/lib/Backend/LowerMDShared.cpp"
+        }
+      ]
+    },
+    {
+      "id": "chakracore-0066-route-0008",
+      "allocated_type": "IndirOpnd",
+      "source_path": "lib/Backend/Opnd.cpp",
+      "source_line": 2525,
+      "path_evidence": "results/chakracore/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Same invariant as the other IndirOpnd route: the allocation is tagged OpndKindIndir (Opnd.cpp:2536), and every AsAddrOpnd call site for this sink is guarded by a runtime kind check (GetKind switch case OpndKindAddr, IsAddrOpnd(), or IsImmediateOpnd()) that an IndirOpnd cannot pass.",
+      "evidence": [
+        {
+          "claim": "IndirOpnd::New sets indirOpnd->m_kind = OpndKindIndir at allocation (line 2525), so the object fails IsAddrOpnd()",
+          "kind": "source",
+          "line": 2536,
+          "path": "sources/ChakraCore-codeql-2024/lib/Backend/Opnd.cpp"
+        },
+        {
+          "claim": "IsAddrOpnd() is a GetKind()==OpndKindAddr comparison, false for OpndKindIndir",
+          "kind": "source",
+          "line": 384,
+          "path": "sources/ChakraCore-codeql-2024/lib/Backend/Opnd.inl"
+        },
+        {
+          "claim": "GenerateFastMul's AsAddrOpnd cast at line 3430 executes only when opndSrc2->IsImmediateOpnd(), which is false for OpndKindIndir memory operands",
+          "kind": "source",
+          "line": 3426,
+          "path": "sources/ChakraCore-codeql-2024/lib/Backend/LowerMDShared.cpp"
+        }
+      ]
+    }
+  ],
+  "finished": true,
+  "candidate_label": "blocked",
+  "summary": "Candidate chakracore-0066 (sink Opnd::AsAddrOpnd, lib/Backend/Opnd.inl:400) is not a real type-confusion bug. All 8 incompatible allocation routes (SymOpnd:678, PropertySymOpnd:855, RegOpnd:1148/1162, ArrayRegOpnd:1403, DiagHelperCallOpnd:2030, IndirOpnd:2451/2525) are blocked by ChakraCore's operand kind-tag invariant: each factory sets m_kind to its own OpndKind (Opnd.cpp:686/868/1100/2030/2460/2536), IsAddrOpnd() is a GetKind()==OpndKindAddr check (Opnd.inl:384), and every AsAddrOpnd call site on the frozen CodeQL paths (LowerMDShared.cpp:2161 inside case OpndKindAddr; Lower.cpp:14702 under IsAddrOpnd(); Lower.cpp:15829 under IsAddrOpnd() short-circuit; LowerMDShared.cpp:3430 under IsImmediateOpnd()) is protected by a runtime kind check that non-AddrOpnd kinds cannot pass. The CodeQL paths are artifacts of Copy/Use return-value merging across kind-dispatch branches in Opnd::Copy. The only guard admitting a non-Addr kind (IsImmediateOpnd at LowerMDShared.cpp:3426) excludes all eight routed allocation types' kinds except OpndKindHelperCall, and DiagHelperCallOpnd objects are created only by Lowerer::CreateHelperCallOpnd (Lower.cpp:24932) for lowering-time call operands, never as Mul_A sources. No runtime confirmation was attempted because source-level analysis demonstrates the blocking invariant for every route; no feasible route remained."
+}

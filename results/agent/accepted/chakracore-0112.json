@@ -1,0 +1,410 @@
+{
+  "version": 1,
+  "candidate_id": "chakracore-0112",
+  "sink": {
+    "path": "lib/Parser/ptree.cpp",
+    "line": 134,
+    "target_type": "ParseNodeClass"
+  },
+  "routes": [
+    {
+      "id": "chakracore-0112-route-0001",
+      "allocated_type": "ParseNodeBlock",
+      "source_path": "lib/Parser/Parse.cpp",
+      "source_line": 1011,
+      "path_evidence": "results/chakracore/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "A ParseNodeBlock is always constructed with nop == knopBlock (ptree.cpp:507), and AsParseNodeClass is only invoked at call sites guarded by nop == knopClassDecl (switch cases or explicit tests). The only allocation that can produce a node with nop == knopClassDecl is StaticCreateNodeT<knopClassDecl>, which by OpCodeTrait (ptlist.h:128 -> ptree.h:1096) allocates ParseNodeClass itself. The incompatible allocation and the cast therefore cannot occur together.",
+      "evidence": [
+        {
+          "claim": "ParseNodeBlock constructor hardcodes nop knopBlock, so a ParseNodeBlock never carries knopClassDecl",
+          "kind": "source",
+          "line": 507,
+          "path": "sources/ChakraCore-codeql-2024/lib/Parser/ptree.cpp"
+        },
+        {
+          "claim": "OpCodeTrait<knopClassDecl>::ParseNodeType is ParseNodeClass (PTNODE line knopClassDecl -> Class), so StaticCreateNodeT<knopClassDecl> allocates ParseNodeClass, not ParseNodeBlock",
+          "kind": "source",
+          "line": 128,
+          "path": "sources/ChakraCore-codeql-2024/lib/Parser/ptlist.h"
+        },
+        {
+          "claim": "Every AsParseNodeClass call site is guarded, e.g. Parse.cpp:3191 tests pnode->nop == knopClassDecl immediately before AsParseNodeClass at 3193; other sites are switch cases on knopClassDecl (ByteCodeGenerator.cpp:304, ByteCodeEmitter.cpp:8705/8755/11956, Parse.cpp:5001/9366/14404, pnodewalk.h:534)",
+          "kind": "source",
+          "line": 3191,
+          "path": "sources/ChakraCore-codeql-2024/lib/Parser/Parse.cpp"
+        }
+      ]
+    },
+    {
+      "id": "chakracore-0112-route-0002",
+      "allocated_type": "ParseNodeVar",
+      "source_path": "lib/Parser/Parse.cpp",
+      "source_line": 1031,
+      "path_evidence": "results/chakracore/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "ParseNodeVar allocations (Parse.cpp:1031 and 12803) carry only var/let/const/temp nops, never knopClassDecl; the cast target nop maps exclusively to ParseNodeClass allocations, and every AsParseNodeClass call site is guarded by nop == knopClassDecl. The incompatible flow cannot complete.",
+      "evidence": [
+        {
+          "claim": "CreateDeclNode asserts nop is knopVarDecl/knopLetDecl/knopConstDecl and passes that nop to the ParseNodeVar constructor; no call site passes knopClassDecl",
+          "kind": "source",
+          "line": 1030,
+          "path": "sources/ChakraCore-codeql-2024/lib/Parser/Parse.cpp"
+        },
+        {
+          "claim": "The knopClassDecl opcode maps to ParseNodeClass via PTNODE, so StaticCreateNodeT<knopClassDecl> never allocates ParseNodeVar",
+          "kind": "source",
+          "line": 128,
+          "path": "sources/ChakraCore-codeql-2024/lib/Parser/ptlist.h"
+        },
+        {
+          "claim": "All AsParseNodeClass call sites are nop==knopClassDecl guarded (e.g. ByteCodeGenerator.cpp case knopClassDecl at line 304; ByteCodeEmitter.cpp:8755 tests parentNode->nop == knopClassDecl)",
+          "kind": "source",
+          "line": 8755,
+          "path": "sources/ChakraCore-codeql-2024/lib/Runtime/ByteCode/ByteCodeEmitter.cpp"
+        }
+      ]
+    },
+    {
+      "id": "chakracore-0112-route-0003",
+      "allocated_type": "ParseNodeCall",
+      "source_path": "lib/Parser/Parse.cpp",
+      "source_line": 1175,
+      "path_evidence": "results/chakracore/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "A ParseNodeCall allocated at Parse.cpp:1175 always carries a call/new nop; no caller passes knopClassDecl to CreateCallNode, and nodes with nop == knopClassDecl are only ever ParseNodeClass allocations. Since all AsParseNodeClass call sites require nop == knopClassDecl, this route cannot execute.",
+      "evidence": [
+        {
+          "claim": "CreateCallNode callers pass only knopCall or knopNew (Parse.cpp:2753, 3600, 3983, 7159, 8424) or copy pnode->nop inside case knopCall of CopyPnode (Parse.cpp:12793), so a ParseNodeCall is never created with knopClassDecl",
+          "kind": "source",
+          "line": 12793,
+          "path": "sources/ChakraCore-codeql-2024/lib/Parser/Parse.cpp"
+        },
+        {
+          "claim": "knopClassDecl maps to ParseNodeClass in the PTNODE table, so StaticCreateNodeT<knopClassDecl> allocates ParseNodeClass, never ParseNodeCall at Parse.h:371",
+          "kind": "source",
+          "line": 128,
+          "path": "sources/ChakraCore-codeql-2024/lib/Parser/ptlist.h"
+        },
+        {
+          "claim": "ByteCodeGenerator::Visit calls AsParseNodeClass only inside case knopClassDecl (line 304), one of the nop-guarded call sites guarding all uses",
+          "kind": "source",
+          "line": 304,
+          "path": "sources/ChakraCore-codeql-2024/lib/Runtime/ByteCode/ByteCodeGenerator.cpp"
+        }
+      ]
+    },
+    {
+      "id": "chakracore-0112-route-0004",
+      "allocated_type": "ParseNodeVar",
+      "source_path": "lib/Parser/Parse.cpp",
+      "source_line": 12803,
+      "path_evidence": "results/chakracore/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "The copied ParseNodeVar at Parse.cpp:12803 is created with knopVarDecl, and no code path assigns knopClassDecl to a ParseNodeVar; AsParseNodeClass is unreachable for any node whose nop is not knopClassDecl. Route is blocked.",
+      "evidence": [
+        {
+          "claim": "In CopyPnode, case knopVarDecl allocates ParseNodeVar with the literal nop knopVarDecl (line 12803), not knopClassDecl",
+          "kind": "source",
+          "line": 12803,
+          "path": "sources/ChakraCore-codeql-2024/lib/Parser/Parse.cpp"
+        },
+        {
+          "claim": "PTNODE maps knopClassDecl to ParseNodeClass, so no StaticCreateNodeT instantiation for knopClassDecl allocates ParseNodeVar",
+          "kind": "source",
+          "line": 128,
+          "path": "sources/ChakraCore-codeql-2024/lib/Parser/ptlist.h"
+        },
+        {
+          "claim": "Parse.cpp:3191 guards the AsParseNodeClass call at 3193 with pnode->nop == knopClassDecl; all other call sites are knopClassDecl switch cases or explicit nop tests",
+          "kind": "source",
+          "line": 3191,
+          "path": "sources/ChakraCore-codeql-2024/lib/Parser/Parse.cpp"
+        }
+      ]
+    },
+    {
+      "id": "chakracore-0112-route-0005",
+      "allocated_type": "ParseNodeArrLit",
+      "source_path": "lib/Parser/Parse.h",
+      "source_line": 371,
+      "path_evidence": "results/chakracore/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "For a StaticCreateNodeT instantiation to allocate ParseNodeArrLit, its nop is the ArrLit opcode; but AsParseNodeClass is only reachable when nop == knopClassDecl, and the trait maps knopClassDecl uniquely to ParseNodeClass. No node allocated as ParseNodeArrLit can both carry knopClassDecl and reach the cast. Blocked.",
+      "evidence": [
+        {
+          "claim": "StaticCreateNodeT allocates typename OpCodeTrait<nop>::ParseNodeType, so the allocated type for a given nop is fixed by the trait",
+          "kind": "source",
+          "line": 371,
+          "path": "sources/ChakraCore-codeql-2024/lib/Parser/Parse.h"
+        },
+        {
+          "claim": "The PTNODE macro defines OpCodeTrait<nop>::ParseNodeType as ParseNode##nk, so the allocation type is a bijection with the nop",
+          "kind": "source",
+          "line": 1096,
+          "path": "sources/ChakraCore-codeql-2024/lib/Parser/ptree.h"
+        },
+        {
+          "claim": "PTNODE maps knopClassDecl to kind Class (ParseNodeClass), so any instantiation of StaticCreateNodeT that allocates ParseNodeArrLit has a nop different from knopClassDecl",
+          "kind": "source",
+          "line": 128,
+          "path": "sources/ChakraCore-codeql-2024/lib/Parser/ptlist.h"
+        },
+        {
+          "claim": "All AsParseNodeClass call sites require nop == knopClassDecl (e.g. pnodewalk.h case knopClassDecl at 534 calls AsParseNodeClass at 535)",
+          "kind": "source",
+          "line": 534,
+          "path": "sources/ChakraCore-codeql-2024/lib/Parser/pnodewalk.h"
+        }
+      ]
+    },
+    {
+      "id": "chakracore-0112-route-0006",
+      "allocated_type": "ParseNodeFnc",
+      "source_path": "lib/Parser/Parse.h",
+      "source_line": 371,
+      "path_evidence": "results/chakracore/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "A ParseNodeFnc from StaticCreateNodeT carries the FncDecl opcode, never knopClassDecl; the class-decl nop exclusively yields ParseNodeClass allocations. Every AsParseNodeClass call site is nop-guarded, so the cast cannot be applied to a ParseNodeFnc. Blocked.",
+      "evidence": [
+        {
+          "claim": "StaticCreateNodeT allocates typename OpCodeTrait<nop>::ParseNodeType, fixing the allocation type from the nop template argument",
+          "kind": "source",
+          "line": 371,
+          "path": "sources/ChakraCore-codeql-2024/lib/Parser/Parse.h"
+        },
+        {
+          "claim": "The PTNODE macro defines OpCodeTrait<nop>::ParseNodeType as ParseNode##nk, making the allocation type a bijection with the nop",
+          "kind": "source",
+          "line": 1096,
+          "path": "sources/ChakraCore-codeql-2024/lib/Parser/ptree.h"
+        },
+        {
+          "claim": "PTNODE maps knopClassDecl to kind Class (ParseNodeClass); an instantiation allocating ParseNodeFnc therefore has a nop other than knopClassDecl",
+          "kind": "source",
+          "line": 128,
+          "path": "sources/ChakraCore-codeql-2024/lib/Parser/ptlist.h"
+        },
+        {
+          "claim": "ByteCodeEmitter.cpp calls AsParseNodeClass only under parentNode->nop == knopClassDecl (line 8755) or exprNode->nop == knopClassDecl (line 8705), guarding all uses of the cast",
+          "kind": "source",
+          "line": 8755,
+          "path": "sources/ChakraCore-codeql-2024/lib/Runtime/ByteCode/ByteCodeEmitter.cpp"
+        }
+      ]
+    },
+    {
+      "id": "chakracore-0112-route-0007",
+      "allocated_type": "ParseNodeFor",
+      "source_path": "lib/Parser/Parse.h",
+      "source_line": 371,
+      "path_evidence": "results/chakracore/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "A ParseNodeFor from StaticCreateNodeT carries the for-loop opcode, never knopClassDecl; the class-decl nop exclusively yields ParseNodeClass. All AsParseNodeClass call sites require nop == knopClassDecl. Blocked.",
+      "evidence": [
+        {
+          "claim": "StaticCreateNodeT allocates typename OpCodeTrait<nop>::ParseNodeType, fixing the allocation type from the nop template argument",
+          "kind": "source",
+          "line": 371,
+          "path": "sources/ChakraCore-codeql-2024/lib/Parser/Parse.h"
+        },
+        {
+          "claim": "The PTNODE macro defines OpCodeTrait<nop>::ParseNodeType as ParseNode##nk, making the allocation type a bijection with the nop",
+          "kind": "source",
+          "line": 1096,
+          "path": "sources/ChakraCore-codeql-2024/lib/Parser/ptree.h"
+        },
+        {
+          "claim": "PTNODE maps knopClassDecl to kind Class (ParseNodeClass); an instantiation allocating ParseNodeFor has a nop other than knopClassDecl",
+          "kind": "source",
+          "line": 128,
+          "path": "sources/ChakraCore-codeql-2024/lib/Parser/ptlist.h"
+        },
+        {
+          "claim": "Parse.cpp:14404 dispatches AsParseNodeClass under case knopClassDecl only (calls at 14406-14417), one of the nop-guarded call sites",
+          "kind": "source",
+          "line": 14404,
+          "path": "sources/ChakraCore-codeql-2024/lib/Parser/Parse.cpp"
+        }
+      ]
+    },
+    {
+      "id": "chakracore-0112-route-0008",
+      "allocated_type": "ParseNodeForInOrForOf",
+      "source_path": "lib/Parser/Parse.h",
+      "source_line": 371,
+      "path_evidence": "results/chakracore/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "A ParseNodeForInOrForOf from StaticCreateNodeT carries a for-in/for-of opcode, never knopClassDecl; the class-decl nop exclusively yields ParseNodeClass. All AsParseNodeClass call sites are nop-guarded. Blocked.",
+      "evidence": [
+        {
+          "claim": "StaticCreateNodeT allocates typename OpCodeTrait<nop>::ParseNodeType, fixing the allocation type from the nop template argument",
+          "kind": "source",
+          "line": 371,
+          "path": "sources/ChakraCore-codeql-2024/lib/Parser/Parse.h"
+        },
+        {
+          "claim": "The PTNODE macro defines OpCodeTrait<nop>::ParseNodeType as ParseNode##nk, making the allocation type a bijection with the nop",
+          "kind": "source",
+          "line": 1096,
+          "path": "sources/ChakraCore-codeql-2024/lib/Parser/ptree.h"
+        },
+        {
+          "claim": "PTNODE maps knopClassDecl to kind Class (ParseNodeClass); an instantiation allocating ParseNodeForInOrForOf has a nop other than knopClassDecl",
+          "kind": "source",
+          "line": 128,
+          "path": "sources/ChakraCore-codeql-2024/lib/Parser/ptlist.h"
+        },
+        {
+          "claim": "ByteCodeEmitter.cpp:11956 calls AsParseNodeClass only inside case knopClassDecl (line 11955), guarding this use by nop",
+          "kind": "source",
+          "line": 11955,
+          "path": "sources/ChakraCore-codeql-2024/lib/Runtime/ByteCode/ByteCodeEmitter.cpp"
+        }
+      ]
+    },
+    {
+      "id": "chakracore-0112-route-0009",
+      "allocated_type": "ParseNodeModule",
+      "source_path": "lib/Parser/Parse.h",
+      "source_line": 371,
+      "path_evidence": "results/chakracore/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "A ParseNodeModule from StaticCreateNodeT carries knopModule, never knopClassDecl; the class-decl nop exclusively yields ParseNodeClass. All AsParseNodeClass call sites are nop-guarded. Blocked.",
+      "evidence": [
+        {
+          "claim": "StaticCreateNodeT allocates typename OpCodeTrait<nop>::ParseNodeType, fixing the allocation type from the nop template argument",
+          "kind": "source",
+          "line": 371,
+          "path": "sources/ChakraCore-codeql-2024/lib/Parser/Parse.h"
+        },
+        {
+          "claim": "The PTNODE macro defines OpCodeTrait<nop>::ParseNodeType as ParseNode##nk, making the allocation type a bijection with the nop",
+          "kind": "source",
+          "line": 1096,
+          "path": "sources/ChakraCore-codeql-2024/lib/Parser/ptree.h"
+        },
+        {
+          "claim": "PTNODE maps knopClassDecl to kind Class (ParseNodeClass); the only CreateNodeForOpT<knopModule> use (Parse.cpp:1118) allocates ParseNodeModule with knopModule, a different nop",
+          "kind": "source",
+          "line": 128,
+          "path": "sources/ChakraCore-codeql-2024/lib/Parser/ptlist.h"
+        },
+        {
+          "claim": "Parse.cpp:3191 guards the AsParseNodeClass call at 3193 with pnode->nop == knopClassDecl; all other call sites are knopClassDecl cases or tests",
+          "kind": "source",
+          "line": 3191,
+          "path": "sources/ChakraCore-codeql-2024/lib/Parser/Parse.cpp"
+        }
+      ]
+    },
+    {
+      "id": "chakracore-0112-route-0010",
+      "allocated_type": "ParseNodeObjLit",
+      "source_path": "lib/Parser/Parse.h",
+      "source_line": 371,
+      "path_evidence": "results/chakracore/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "A ParseNodeObjLit from StaticCreateNodeT carries the object-literal opcode, never knopClassDecl; the class-decl nop exclusively yields ParseNodeClass. All AsParseNodeClass call sites require nop == knopClassDecl. Blocked.",
+      "evidence": [
+        {
+          "claim": "StaticCreateNodeT allocates typename OpCodeTrait<nop>::ParseNodeType, fixing the allocation type from the nop template argument",
+          "kind": "source",
+          "line": 371,
+          "path": "sources/ChakraCore-codeql-2024/lib/Parser/Parse.h"
+        },
+        {
+          "claim": "The PTNODE macro defines OpCodeTrait<nop>::ParseNodeType as ParseNode##nk, making the allocation type a bijection with the nop",
+          "kind": "source",
+          "line": 1096,
+          "path": "sources/ChakraCore-codeql-2024/lib/Parser/ptree.h"
+        },
+        {
+          "claim": "PTNODE maps knopClassDecl to kind Class (ParseNodeClass); an instantiation allocating ParseNodeObjLit has a nop other than knopClassDecl",
+          "kind": "source",
+          "line": 128,
+          "path": "sources/ChakraCore-codeql-2024/lib/Parser/ptlist.h"
+        },
+        {
+          "claim": "pnodewalk.h:534 dispatches AsParseNodeClass only under case knopClassDecl, one of the nop-guarded call sites covering all uses of the cast",
+          "kind": "source",
+          "line": 534,
+          "path": "sources/ChakraCore-codeql-2024/lib/Parser/pnodewalk.h"
+        }
+      ]
+    },
+    {
+      "id": "chakracore-0112-route-0011",
+      "allocated_type": "ParseNodeProg",
+      "source_path": "lib/Parser/Parse.h",
+      "source_line": 371,
+      "path_evidence": "results/chakracore/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "A ParseNodeProg from StaticCreateNodeT carries the program/module opcode, never knopClassDecl; the class-decl nop exclusively yields ParseNodeClass allocations. All AsParseNodeClass call sites are nop-guarded. Blocked.",
+      "evidence": [
+        {
+          "claim": "StaticCreateNodeT allocates typename OpCodeTrait<nop>::ParseNodeType, fixing the allocation type from the nop template argument",
+          "kind": "source",
+          "line": 371,
+          "path": "sources/ChakraCore-codeql-2024/lib/Parser/Parse.h"
+        },
+        {
+          "claim": "The PTNODE macro defines OpCodeTrait<nop>::ParseNodeType as ParseNode##nk, making the allocation type a bijection with the nop",
+          "kind": "source",
+          "line": 1096,
+          "path": "sources/ChakraCore-codeql-2024/lib/Parser/ptree.h"
+        },
+        {
+          "claim": "PTNODE maps knopClassDecl to kind Class (ParseNodeClass); Parse.cpp:1112 creates the program node via CreateNodeForOpT<knopModule>/prog nops, never knopClassDecl for a ParseNodeProg-typed allocation other than class",
+          "kind": "source",
+          "line": 128,
+          "path": "sources/ChakraCore-codeql-2024/lib/Parser/ptlist.h"
+        },
+        {
+          "claim": "ByteCodeGenerator.cpp:304 case knopClassDecl is the sole dispatch reaching AsParseNodeClass at 305; every call site of the cast is nop-guarded",
+          "kind": "source",
+          "line": 304,
+          "path": "sources/ChakraCore-codeql-2024/lib/Runtime/ByteCode/ByteCodeGenerator.cpp"
+        }
+      ]
+    },
+    {
+      "id": "chakracore-0112-route-0012",
+      "allocated_type": "ParseNodeWith",
+      "source_path": "lib/Parser/Parse.h",
+      "source_line": 371,
+      "path_evidence": "results/chakracore/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "A ParseNodeWith from StaticCreateNodeT carries the with-statement opcode, never knopClassDecl; the class-decl nop exclusively yields ParseNodeClass. All AsParseNodeClass call sites are nop-guarded. Blocked.",
+      "evidence": [
+        {
+          "claim": "StaticCreateNodeT allocates typename OpCodeTrait<nop>::ParseNodeType, fixing the allocation type from the nop template argument",
+          "kind": "source",
+          "line": 371,
+          "path": "sources/ChakraCore-codeql-2024/lib/Parser/Parse.h"
+        },
+        {
+          "claim": "The PTNODE macro defines OpCodeTrait<nop>::ParseNodeType as ParseNode##nk, making the allocation type a bijection with the nop",
+          "kind": "source",
+          "line": 1096,
+          "path": "sources/ChakraCore-codeql-2024/lib/Parser/ptree.h"
+        },
+        {
+          "claim": "PTNODE maps knopClassDecl to kind Class (ParseNodeClass); an instantiation allocating ParseNodeWith has a nop other than knopClassDecl",
+          "kind": "source",
+          "line": 128,
+          "path": "sources/ChakraCore-codeql-2024/lib/Parser/ptlist.h"
+        },
+        {
+          "claim": "Parse.cpp:9366 guards the AsParseNodeClass calls at 9368-9372 with pnode2->nop == knopClassDecl; all other call sites are knopClassDecl cases or tests",
+          "kind": "source",
+          "line": 9366,
+          "path": "sources/ChakraCore-codeql-2024/lib/Parser/Parse.cpp"
+        }
+      ]
+    }
+  ],
+  "finished": true,
+  "candidate_label": "blocked",
+  "summary": "All 12 incompatible routes are blocked by the same demonstrated invariant: ParseNode subclasses carry the nop fixed at allocation (ptree.cpp:9, type-specific constructors), OpCodeTrait/PTNODE map knopClassDecl uniquely to ParseNodeClass (ptlist.h:128, ptree.h:1096), so only ParseNodeClass allocations ever have nop == knopClassDecl, and every call site of ParseNode::AsParseNodeClass (Parse.cpp:3191/5001/9366/14404, ByteCodeGenerator.cpp:304, ByteCodeEmitter.cpp:8705/8755/11955, pnodewalk.h:534) is guarded by nop == knopClassDecl. The incompatible allocation-to-cast executions cannot occur; no runtime confirmation needed."
+}

@@ -1,0 +1,719 @@
+{
+  "version": 1,
+  "candidate_id": "ogre-0001",
+  "sink": {
+    "path": "Components/RTShaderSystem/src/OgreShaderExGBuffer.cpp",
+    "line": 237,
+    "target_type": "GBuffer"
+  },
+  "routes": [
+    {
+      "id": "ogre-0001-route-0001",
+      "allocated_type": "ClusteredLightCulling",
+      "source_path": "Components/RTShaderSystem/src/OgreShaderClusteredLightCulling.h",
+      "source_line": 55,
+      "path_evidence": "results/ogre/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "The only path from this allocation to the static_cast<GBuffer*> at OgreShaderExGBuffer.cpp:237 is SubRenderStateFactory::createOrRetrieveInstance (OgreShaderSubRenderState.cpp:65-77). It either returns a cached SRS found by comparing srs->getType() == \"GBuffer\" (only GBuffer carries that unique type string and duplicate factory registration throws), or calls GBufferFactory::createInstanceImpl which returns OGRE_NEW GBuffer. ClusteredLightCulling is allocated only in its own factory registered under \"SGX_FroxelClustered\". The incompatible allocation and the cast cannot occur together.",
+      "evidence": [
+        {
+          "claim": "createOrRetrieveInstance returns either translator->getGeneratedSubRenderState(getType()) or this factory's createInstance()",
+          "kind": "source",
+          "line": 65,
+          "path": "build/docker-analysis/replacement2/sources/ogre/Components/RTShaderSystem/src/OgreShaderSubRenderState.cpp"
+        },
+        {
+          "claim": "RenderState::getSubRenderState matches by srs->getType() == type, so a cached hit for \"GBuffer\" is an object whose getType() is SRS_GBUFFER",
+          "kind": "source",
+          "line": 117,
+          "path": "build/docker-analysis/replacement2/sources/ogre/Components/RTShaderSystem/src/OgreShaderRenderState.cpp"
+        },
+        {
+          "claim": "Only GBuffer::getType() returns SRS_GBUFFER (\"GBuffer\"), the constant defined at line 39; no other class shares it",
+          "kind": "source",
+          "line": 42,
+          "path": "build/docker-analysis/replacement2/sources/ogre/Components/RTShaderSystem/src/OgreShaderExGBuffer.cpp"
+        },
+        {
+          "claim": "ShaderGenerator::addSubRenderStateFactory throws on duplicate factory type registration, so exactly one factory (GBufferFactory) serves the \"GBuffer\" type",
+          "kind": "source",
+          "line": 396,
+          "path": "build/docker-analysis/replacement2/sources/ogre/Components/RTShaderSystem/src/OgreShaderGenerator.cpp"
+        },
+        {
+          "claim": "GBufferFactory::createInstanceImpl returns OGRE_NEW GBuffer, so the freshly-created branch can only yield a GBuffer",
+          "kind": "source",
+          "line": 252,
+          "path": "build/docker-analysis/replacement2/sources/ogre/Components/RTShaderSystem/src/OgreShaderExGBuffer.cpp"
+        },
+        {
+          "claim": "ClusteredLightCullingFactory is registered under the distinct type \"SGX_FroxelClustered\" (SRS_CLUSTERED_LIGHT_CULLING, line 8), so its createInstanceImpl allocation cannot be returned for the \"GBuffer\" type",
+          "kind": "source",
+          "line": 98,
+          "path": "build/docker-analysis/replacement2/sources/ogre/Components/RTShaderSystem/src/OgreShaderClusteredLightCulling.cpp"
+        }
+      ]
+    },
+    {
+      "id": "ogre-0001-route-0002",
+      "allocated_type": "CookTorranceLighting",
+      "source_path": "Components/RTShaderSystem/src/OgreShaderCookTorranceLighting.cpp",
+      "source_line": 327,
+      "path_evidence": "results/ogre/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Same dispatch invariant as route-0001: createOrRetrieveInstance returns either a cached SRS matched by getType() == \"GBuffer\" (unique to GBuffer instances) or a fresh OGRE_NEW GBuffer from GBufferFactory::createInstanceImpl. CookTorranceLighting is allocated only in CookTorranceLightingFactory registered under \"CookTorranceLighting\". The incompatible allocation and the cast cannot occur together.",
+      "evidence": [
+        {
+          "claim": "createOrRetrieveInstance returns either translator->getGeneratedSubRenderState(getType()) or this factory's createInstance()",
+          "kind": "source",
+          "line": 65,
+          "path": "build/docker-analysis/replacement2/sources/ogre/Components/RTShaderSystem/src/OgreShaderSubRenderState.cpp"
+        },
+        {
+          "claim": "RenderState::getSubRenderState matches by srs->getType() == type, so a cached hit for \"GBuffer\" is an object whose getType() is SRS_GBUFFER",
+          "kind": "source",
+          "line": 117,
+          "path": "build/docker-analysis/replacement2/sources/ogre/Components/RTShaderSystem/src/OgreShaderRenderState.cpp"
+        },
+        {
+          "claim": "Only GBuffer::getType() returns SRS_GBUFFER (\"GBuffer\"), the constant defined at line 39; no other class shares it",
+          "kind": "source",
+          "line": 42,
+          "path": "build/docker-analysis/replacement2/sources/ogre/Components/RTShaderSystem/src/OgreShaderExGBuffer.cpp"
+        },
+        {
+          "claim": "ShaderGenerator::addSubRenderStateFactory throws on duplicate factory type registration, so exactly one factory (GBufferFactory) serves the \"GBuffer\" type",
+          "kind": "source",
+          "line": 396,
+          "path": "build/docker-analysis/replacement2/sources/ogre/Components/RTShaderSystem/src/OgreShaderGenerator.cpp"
+        },
+        {
+          "claim": "GBufferFactory::createInstanceImpl returns OGRE_NEW GBuffer, so the freshly-created branch can only yield a GBuffer",
+          "kind": "source",
+          "line": 252,
+          "path": "build/docker-analysis/replacement2/sources/ogre/Components/RTShaderSystem/src/OgreShaderExGBuffer.cpp"
+        },
+        {
+          "claim": "CookTorranceLightingFactory is registered under the distinct type SRS_COOK_TORRANCE_LIGHTING (\"CookTorranceLighting\", line 16), so its createInstanceImpl allocation cannot be returned for the \"GBuffer\" type",
+          "kind": "source",
+          "line": 249,
+          "path": "build/docker-analysis/replacement2/sources/ogre/Components/RTShaderSystem/src/OgreShaderCookTorranceLighting.cpp"
+        }
+      ]
+    },
+    {
+      "id": "ogre-0001-route-0003",
+      "allocated_type": "HardwareSkinning",
+      "source_path": "Components/RTShaderSystem/src/OgreShaderExHardwareSkinning.cpp",
+      "source_line": 332,
+      "path_evidence": "results/ogre/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Same dispatch invariant: createOrRetrieveInstance returns either a cached SRS matched by getType() == \"GBuffer\" (unique to GBuffer instances) or a fresh OGRE_NEW GBuffer from GBufferFactory::createInstanceImpl. HardwareSkinning is allocated only in HardwareSkinningFactory registered under SRS_HARDWARE_SKINNING. The incompatible allocation and the cast cannot occur together.",
+      "evidence": [
+        {
+          "claim": "createOrRetrieveInstance returns either translator->getGeneratedSubRenderState(getType()) or this factory's createInstance()",
+          "kind": "source",
+          "line": 65,
+          "path": "build/docker-analysis/replacement2/sources/ogre/Components/RTShaderSystem/src/OgreShaderSubRenderState.cpp"
+        },
+        {
+          "claim": "RenderState::getSubRenderState matches by srs->getType() == type, so a cached hit for \"GBuffer\" is an object whose getType() is SRS_GBUFFER",
+          "kind": "source",
+          "line": 117,
+          "path": "build/docker-analysis/replacement2/sources/ogre/Components/RTShaderSystem/src/OgreShaderRenderState.cpp"
+        },
+        {
+          "claim": "Only GBuffer::getType() returns SRS_GBUFFER (\"GBuffer\"), the constant defined at line 39; no other class shares it",
+          "kind": "source",
+          "line": 42,
+          "path": "build/docker-analysis/replacement2/sources/ogre/Components/RTShaderSystem/src/OgreShaderExGBuffer.cpp"
+        },
+        {
+          "claim": "ShaderGenerator::addSubRenderStateFactory throws on duplicate factory type registration, so exactly one factory (GBufferFactory) serves the \"GBuffer\" type",
+          "kind": "source",
+          "line": 396,
+          "path": "build/docker-analysis/replacement2/sources/ogre/Components/RTShaderSystem/src/OgreShaderGenerator.cpp"
+        },
+        {
+          "claim": "GBufferFactory::createInstanceImpl returns OGRE_NEW GBuffer, so the freshly-created branch can only yield a GBuffer",
+          "kind": "source",
+          "line": 252,
+          "path": "build/docker-analysis/replacement2/sources/ogre/Components/RTShaderSystem/src/OgreShaderExGBuffer.cpp"
+        },
+        {
+          "claim": "HardwareSkinningFactory::getType() returns SRS_HARDWARE_SKINNING, a distinct type string, so its createInstanceImpl allocation cannot be returned for the \"GBuffer\" type",
+          "kind": "source",
+          "line": 259,
+          "path": "build/docker-analysis/replacement2/sources/ogre/Components/RTShaderSystem/src/OgreShaderExHardwareSkinning.cpp"
+        }
+      ]
+    },
+    {
+      "id": "ogre-0001-route-0004",
+      "allocated_type": "IntegratedPSSM3",
+      "source_path": "Components/RTShaderSystem/src/OgreShaderExIntegratedPSSM3.cpp",
+      "source_line": 450,
+      "path_evidence": "results/ogre/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Same dispatch invariant: createOrRetrieveInstance returns either a cached SRS matched by getType() == \"GBuffer\" (unique to GBuffer instances) or a fresh OGRE_NEW GBuffer from GBufferFactory::createInstanceImpl. IntegratedPSSM3 is allocated only in IntegratedPSSM3Factory registered under \"SGX_IntegratedPSSM3\". The incompatible allocation and the cast cannot occur together.",
+      "evidence": [
+        {
+          "claim": "createOrRetrieveInstance returns either translator->getGeneratedSubRenderState(getType()) or this factory's createInstance()",
+          "kind": "source",
+          "line": 65,
+          "path": "build/docker-analysis/replacement2/sources/ogre/Components/RTShaderSystem/src/OgreShaderSubRenderState.cpp"
+        },
+        {
+          "claim": "RenderState::getSubRenderState matches by srs->getType() == type, so a cached hit for \"GBuffer\" is an object whose getType() is SRS_GBUFFER",
+          "kind": "source",
+          "line": 117,
+          "path": "build/docker-analysis/replacement2/sources/ogre/Components/RTShaderSystem/src/OgreShaderRenderState.cpp"
+        },
+        {
+          "claim": "Only GBuffer::getType() returns SRS_GBUFFER (\"GBuffer\"), the constant defined at line 39; no other class shares it",
+          "kind": "source",
+          "line": 42,
+          "path": "build/docker-analysis/replacement2/sources/ogre/Components/RTShaderSystem/src/OgreShaderExGBuffer.cpp"
+        },
+        {
+          "claim": "ShaderGenerator::addSubRenderStateFactory throws on duplicate factory type registration, so exactly one factory (GBufferFactory) serves the \"GBuffer\" type",
+          "kind": "source",
+          "line": 396,
+          "path": "build/docker-analysis/replacement2/sources/ogre/Components/RTShaderSystem/src/OgreShaderGenerator.cpp"
+        },
+        {
+          "claim": "GBufferFactory::createInstanceImpl returns OGRE_NEW GBuffer, so the freshly-created branch can only yield a GBuffer",
+          "kind": "source",
+          "line": 252,
+          "path": "build/docker-analysis/replacement2/sources/ogre/Components/RTShaderSystem/src/OgreShaderExGBuffer.cpp"
+        },
+        {
+          "claim": "IntegratedPSSM3 is registered under type \"SGX_IntegratedPSSM3\" (SRS_INTEGRATED_PSSM3, line 40), a distinct string, so its allocation cannot be returned for the \"GBuffer\" type",
+          "kind": "source",
+          "line": 40,
+          "path": "build/docker-analysis/replacement2/sources/ogre/Components/RTShaderSystem/src/OgreShaderExIntegratedPSSM3.cpp"
+        }
+      ]
+    },
+    {
+      "id": "ogre-0001-route-0005",
+      "allocated_type": "LayeredBlending",
+      "source_path": "Components/RTShaderSystem/src/OgreShaderExLayeredBlending.cpp",
+      "source_line": 529,
+      "path_evidence": "results/ogre/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Same dispatch invariant: createOrRetrieveInstance returns either a cached SRS matched by getType() == \"GBuffer\" (unique to GBuffer instances) or a fresh OGRE_NEW GBuffer from GBufferFactory::createInstanceImpl. LayeredBlending is allocated only in LayeredBlendingFactory registered under SRS_LAYERED_BLENDING. The incompatible allocation and the cast cannot occur together.",
+      "evidence": [
+        {
+          "claim": "createOrRetrieveInstance returns either translator->getGeneratedSubRenderState(getType()) or this factory's createInstance()",
+          "kind": "source",
+          "line": 65,
+          "path": "build/docker-analysis/replacement2/sources/ogre/Components/RTShaderSystem/src/OgreShaderSubRenderState.cpp"
+        },
+        {
+          "claim": "RenderState::getSubRenderState matches by srs->getType() == type, so a cached hit for \"GBuffer\" is an object whose getType() is SRS_GBUFFER",
+          "kind": "source",
+          "line": 117,
+          "path": "build/docker-analysis/replacement2/sources/ogre/Components/RTShaderSystem/src/OgreShaderRenderState.cpp"
+        },
+        {
+          "claim": "Only GBuffer::getType() returns SRS_GBUFFER (\"GBuffer\"), the constant defined at line 39; no other class shares it",
+          "kind": "source",
+          "line": 42,
+          "path": "build/docker-analysis/replacement2/sources/ogre/Components/RTShaderSystem/src/OgreShaderExGBuffer.cpp"
+        },
+        {
+          "claim": "ShaderGenerator::addSubRenderStateFactory throws on duplicate factory type registration, so exactly one factory (GBufferFactory) serves the \"GBuffer\" type",
+          "kind": "source",
+          "line": 396,
+          "path": "build/docker-analysis/replacement2/sources/ogre/Components/RTShaderSystem/src/OgreShaderGenerator.cpp"
+        },
+        {
+          "claim": "GBufferFactory::createInstanceImpl returns OGRE_NEW GBuffer, so the freshly-created branch can only yield a GBuffer",
+          "kind": "source",
+          "line": 252,
+          "path": "build/docker-analysis/replacement2/sources/ogre/Components/RTShaderSystem/src/OgreShaderExGBuffer.cpp"
+        },
+        {
+          "claim": "LayeredBlendingFactory::getType() returns SRS_LAYERED_BLENDING, a distinct type string, so its createInstanceImpl allocation cannot be returned for the \"GBuffer\" type",
+          "kind": "source",
+          "line": 418,
+          "path": "build/docker-analysis/replacement2/sources/ogre/Components/RTShaderSystem/src/OgreShaderExLayeredBlending.cpp"
+        }
+      ]
+    },
+    {
+      "id": "ogre-0001-route-0006",
+      "allocated_type": "NormalMapLighting",
+      "source_path": "Components/RTShaderSystem/src/OgreShaderExNormalMapLighting.cpp",
+      "source_line": 344,
+      "path_evidence": "results/ogre/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Same dispatch invariant: createOrRetrieveInstance returns either a cached SRS matched by getType() == \"GBuffer\" (unique to GBuffer instances) or a fresh OGRE_NEW GBuffer from GBufferFactory::createInstanceImpl. NormalMapLighting is allocated only in NormalMapLightingFactory registered under SRS_NORMALMAP. The incompatible allocation and the cast cannot occur together.",
+      "evidence": [
+        {
+          "claim": "createOrRetrieveInstance returns either translator->getGeneratedSubRenderState(getType()) or this factory's createInstance()",
+          "kind": "source",
+          "line": 65,
+          "path": "build/docker-analysis/replacement2/sources/ogre/Components/RTShaderSystem/src/OgreShaderSubRenderState.cpp"
+        },
+        {
+          "claim": "RenderState::getSubRenderState matches by srs->getType() == type, so a cached hit for \"GBuffer\" is an object whose getType() is SRS_GBUFFER",
+          "kind": "source",
+          "line": 117,
+          "path": "build/docker-analysis/replacement2/sources/ogre/Components/RTShaderSystem/src/OgreShaderRenderState.cpp"
+        },
+        {
+          "claim": "Only GBuffer::getType() returns SRS_GBUFFER (\"GBuffer\"), the constant defined at line 39; no other class shares it",
+          "kind": "source",
+          "line": 42,
+          "path": "build/docker-analysis/replacement2/sources/ogre/Components/RTShaderSystem/src/OgreShaderExGBuffer.cpp"
+        },
+        {
+          "claim": "ShaderGenerator::addSubRenderStateFactory throws on duplicate factory type registration, so exactly one factory (GBufferFactory) serves the \"GBuffer\" type",
+          "kind": "source",
+          "line": 396,
+          "path": "build/docker-analysis/replacement2/sources/ogre/Components/RTShaderSystem/src/OgreShaderGenerator.cpp"
+        },
+        {
+          "claim": "GBufferFactory::createInstanceImpl returns OGRE_NEW GBuffer, so the freshly-created branch can only yield a GBuffer",
+          "kind": "source",
+          "line": 252,
+          "path": "build/docker-analysis/replacement2/sources/ogre/Components/RTShaderSystem/src/OgreShaderExGBuffer.cpp"
+        },
+        {
+          "claim": "NormalMapLightingFactory is registered under the distinct type SRS_NORMALMAP, so its createInstanceImpl allocation cannot be returned for the \"GBuffer\" type",
+          "kind": "source",
+          "line": 207,
+          "path": "build/docker-analysis/replacement2/sources/ogre/Components/RTShaderSystem/src/OgreShaderExNormalMapLighting.cpp"
+        }
+      ]
+    },
+    {
+      "id": "ogre-0001-route-0007",
+      "allocated_type": "PerPixelLighting",
+      "source_path": "Components/RTShaderSystem/src/OgreShaderExPerPixelLighting.cpp",
+      "source_line": 333,
+      "path_evidence": "results/ogre/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Same dispatch invariant: createOrRetrieveInstance returns either a cached SRS matched by getType() == \"GBuffer\" (unique to GBuffer instances) or a fresh OGRE_NEW GBuffer from GBufferFactory::createInstanceImpl. PerPixelLighting is allocated only in PerPixelLightingFactory registered under SRS_PER_PIXEL_LIGHTING. The incompatible allocation and the cast cannot occur together.",
+      "evidence": [
+        {
+          "claim": "createOrRetrieveInstance returns either translator->getGeneratedSubRenderState(getType()) or this factory's createInstance()",
+          "kind": "source",
+          "line": 65,
+          "path": "build/docker-analysis/replacement2/sources/ogre/Components/RTShaderSystem/src/OgreShaderSubRenderState.cpp"
+        },
+        {
+          "claim": "RenderState::getSubRenderState matches by srs->getType() == type, so a cached hit for \"GBuffer\" is an object whose getType() is SRS_GBUFFER",
+          "kind": "source",
+          "line": 117,
+          "path": "build/docker-analysis/replacement2/sources/ogre/Components/RTShaderSystem/src/OgreShaderRenderState.cpp"
+        },
+        {
+          "claim": "Only GBuffer::getType() returns SRS_GBUFFER (\"GBuffer\"), the constant defined at line 39; no other class shares it",
+          "kind": "source",
+          "line": 42,
+          "path": "build/docker-analysis/replacement2/sources/ogre/Components/RTShaderSystem/src/OgreShaderExGBuffer.cpp"
+        },
+        {
+          "claim": "ShaderGenerator::addSubRenderStateFactory throws on duplicate factory type registration, so exactly one factory (GBufferFactory) serves the \"GBuffer\" type",
+          "kind": "source",
+          "line": 396,
+          "path": "build/docker-analysis/replacement2/sources/ogre/Components/RTShaderSystem/src/OgreShaderGenerator.cpp"
+        },
+        {
+          "claim": "GBufferFactory::createInstanceImpl returns OGRE_NEW GBuffer, so the freshly-created branch can only yield a GBuffer",
+          "kind": "source",
+          "line": 252,
+          "path": "build/docker-analysis/replacement2/sources/ogre/Components/RTShaderSystem/src/OgreShaderExGBuffer.cpp"
+        },
+        {
+          "claim": "PerPixelLightingFactory::getType() returns SRS_PER_PIXEL_LIGHTING, a distinct type string, so its createInstanceImpl allocation cannot be returned for the \"GBuffer\" type",
+          "kind": "source",
+          "line": 296,
+          "path": "build/docker-analysis/replacement2/sources/ogre/Components/RTShaderSystem/src/OgreShaderExPerPixelLighting.cpp"
+        }
+      ]
+    },
+    {
+      "id": "ogre-0001-route-0008",
+      "allocated_type": "TriplanarTexturing",
+      "source_path": "Components/RTShaderSystem/src/OgreShaderExTriplanarTexturing.cpp",
+      "source_line": 245,
+      "path_evidence": "results/ogre/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Same dispatch invariant: createOrRetrieveInstance returns either a cached SRS matched by getType() == \"GBuffer\" (unique to GBuffer instances) or a fresh OGRE_NEW GBuffer from GBufferFactory::createInstanceImpl. TriplanarTexturing is allocated only in TriplanarTexturingFactory registered under \"SGX_TriplanarTexturing\". The incompatible allocation and the cast cannot occur together.",
+      "evidence": [
+        {
+          "claim": "createOrRetrieveInstance returns either translator->getGeneratedSubRenderState(getType()) or this factory's createInstance()",
+          "kind": "source",
+          "line": 65,
+          "path": "build/docker-analysis/replacement2/sources/ogre/Components/RTShaderSystem/src/OgreShaderSubRenderState.cpp"
+        },
+        {
+          "claim": "RenderState::getSubRenderState matches by srs->getType() == type, so a cached hit for \"GBuffer\" is an object whose getType() is SRS_GBUFFER",
+          "kind": "source",
+          "line": 117,
+          "path": "build/docker-analysis/replacement2/sources/ogre/Components/RTShaderSystem/src/OgreShaderRenderState.cpp"
+        },
+        {
+          "claim": "Only GBuffer::getType() returns SRS_GBUFFER (\"GBuffer\"), the constant defined at line 39; no other class shares it",
+          "kind": "source",
+          "line": 42,
+          "path": "build/docker-analysis/replacement2/sources/ogre/Components/RTShaderSystem/src/OgreShaderExGBuffer.cpp"
+        },
+        {
+          "claim": "ShaderGenerator::addSubRenderStateFactory throws on duplicate factory type registration, so exactly one factory (GBufferFactory) serves the \"GBuffer\" type",
+          "kind": "source",
+          "line": 396,
+          "path": "build/docker-analysis/replacement2/sources/ogre/Components/RTShaderSystem/src/OgreShaderGenerator.cpp"
+        },
+        {
+          "claim": "GBufferFactory::createInstanceImpl returns OGRE_NEW GBuffer, so the freshly-created branch can only yield a GBuffer",
+          "kind": "source",
+          "line": 252,
+          "path": "build/docker-analysis/replacement2/sources/ogre/Components/RTShaderSystem/src/OgreShaderExGBuffer.cpp"
+        },
+        {
+          "claim": "TriplanarTexturingFactory::getType() returns SRS_TRIPLANAR_TEXTURING (\"SGX_TriplanarTexturing\", line 36), a distinct type string, so its createInstanceImpl allocation cannot be returned for the \"GBuffer\" type",
+          "kind": "source",
+          "line": 204,
+          "path": "build/docker-analysis/replacement2/sources/ogre/Components/RTShaderSystem/src/OgreShaderExTriplanarTexturing.cpp"
+        }
+      ]
+    },
+    {
+      "id": "ogre-0001-route-0009",
+      "allocated_type": "WBOIT",
+      "source_path": "Components/RTShaderSystem/src/OgreShaderExWBOIT.cpp",
+      "source_line": 103,
+      "path_evidence": "results/ogre/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Same dispatch invariant: createOrRetrieveInstance returns either a cached SRS matched by getType() == \"GBuffer\" (unique to GBuffer instances) or a fresh OGRE_NEW GBuffer from GBufferFactory::createInstanceImpl. WBOIT is allocated only in WBOITFactory registered under \"WBOIT\". The incompatible allocation and the cast cannot occur together.",
+      "evidence": [
+        {
+          "claim": "createOrRetrieveInstance returns either translator->getGeneratedSubRenderState(getType()) or this factory's createInstance()",
+          "kind": "source",
+          "line": 65,
+          "path": "build/docker-analysis/replacement2/sources/ogre/Components/RTShaderSystem/src/OgreShaderSubRenderState.cpp"
+        },
+        {
+          "claim": "RenderState::getSubRenderState matches by srs->getType() == type, so a cached hit for \"GBuffer\" is an object whose getType() is SRS_GBUFFER",
+          "kind": "source",
+          "line": 117,
+          "path": "build/docker-analysis/replacement2/sources/ogre/Components/RTShaderSystem/src/OgreShaderRenderState.cpp"
+        },
+        {
+          "claim": "Only GBuffer::getType() returns SRS_GBUFFER (\"GBuffer\"), the constant defined at line 39; no other class shares it",
+          "kind": "source",
+          "line": 42,
+          "path": "build/docker-analysis/replacement2/sources/ogre/Components/RTShaderSystem/src/OgreShaderExGBuffer.cpp"
+        },
+        {
+          "claim": "ShaderGenerator::addSubRenderStateFactory throws on duplicate factory type registration, so exactly one factory (GBufferFactory) serves the \"GBuffer\" type",
+          "kind": "source",
+          "line": 396,
+          "path": "build/docker-analysis/replacement2/sources/ogre/Components/RTShaderSystem/src/OgreShaderGenerator.cpp"
+        },
+        {
+          "claim": "GBufferFactory::createInstanceImpl returns OGRE_NEW GBuffer, so the freshly-created branch can only yield a GBuffer",
+          "kind": "source",
+          "line": 252,
+          "path": "build/docker-analysis/replacement2/sources/ogre/Components/RTShaderSystem/src/OgreShaderExGBuffer.cpp"
+        },
+        {
+          "claim": "WBOITFactory is registered under the distinct type SRS_WBOIT (\"WBOIT\", line 17), so its createInstanceImpl allocation cannot be returned for the \"GBuffer\" type",
+          "kind": "source",
+          "line": 76,
+          "path": "build/docker-analysis/replacement2/sources/ogre/Components/RTShaderSystem/src/OgreShaderExWBOIT.cpp"
+        }
+      ]
+    },
+    {
+      "id": "ogre-0001-route-0010",
+      "allocated_type": "FFPColour",
+      "source_path": "Components/RTShaderSystem/src/OgreShaderFFPColour.cpp",
+      "source_line": 224,
+      "path_evidence": "results/ogre/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Same dispatch invariant: createOrRetrieveInstance returns either a cached SRS matched by getType() == \"GBuffer\" (unique to GBuffer instances) or a fresh OGRE_NEW GBuffer from GBufferFactory::createInstanceImpl. FFPColour is allocated only in FFPColourFactory registered under SRS_VERTEX_COLOUR. The incompatible allocation and the cast cannot occur together.",
+      "evidence": [
+        {
+          "claim": "createOrRetrieveInstance returns either translator->getGeneratedSubRenderState(getType()) or this factory's createInstance()",
+          "kind": "source",
+          "line": 65,
+          "path": "build/docker-analysis/replacement2/sources/ogre/Components/RTShaderSystem/src/OgreShaderSubRenderState.cpp"
+        },
+        {
+          "claim": "RenderState::getSubRenderState matches by srs->getType() == type, so a cached hit for \"GBuffer\" is an object whose getType() is SRS_GBUFFER",
+          "kind": "source",
+          "line": 117,
+          "path": "build/docker-analysis/replacement2/sources/ogre/Components/RTShaderSystem/src/OgreShaderRenderState.cpp"
+        },
+        {
+          "claim": "Only GBuffer::getType() returns SRS_GBUFFER (\"GBuffer\"), the constant defined at line 39; no other class shares it",
+          "kind": "source",
+          "line": 42,
+          "path": "build/docker-analysis/replacement2/sources/ogre/Components/RTShaderSystem/src/OgreShaderExGBuffer.cpp"
+        },
+        {
+          "claim": "ShaderGenerator::addSubRenderStateFactory throws on duplicate factory type registration, so exactly one factory (GBufferFactory) serves the \"GBuffer\" type",
+          "kind": "source",
+          "line": 396,
+          "path": "build/docker-analysis/replacement2/sources/ogre/Components/RTShaderSystem/src/OgreShaderGenerator.cpp"
+        },
+        {
+          "claim": "GBufferFactory::createInstanceImpl returns OGRE_NEW GBuffer, so the freshly-created branch can only yield a GBuffer",
+          "kind": "source",
+          "line": 252,
+          "path": "build/docker-analysis/replacement2/sources/ogre/Components/RTShaderSystem/src/OgreShaderExGBuffer.cpp"
+        },
+        {
+          "claim": "FFPColourFactory::getType() returns SRS_VERTEX_COLOUR, a distinct type string, so its createInstanceImpl allocation cannot be returned for the \"GBuffer\" type",
+          "kind": "source",
+          "line": 197,
+          "path": "build/docker-analysis/replacement2/sources/ogre/Components/RTShaderSystem/src/OgreShaderFFPColour.cpp"
+        }
+      ]
+    },
+    {
+      "id": "ogre-0001-route-0011",
+      "allocated_type": "FFPFog",
+      "source_path": "Components/RTShaderSystem/src/OgreShaderFFPFog.cpp",
+      "source_line": 255,
+      "path_evidence": "results/ogre/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Same dispatch invariant: createOrRetrieveInstance returns either a cached SRS matched by getType() == \"GBuffer\" (unique to GBuffer instances) or a fresh OGRE_NEW GBuffer from GBufferFactory::createInstanceImpl. FFPFog is allocated only in FFPFogFactory registered under SRS_FOG. The incompatible allocation and the cast cannot occur together.",
+      "evidence": [
+        {
+          "claim": "createOrRetrieveInstance returns either translator->getGeneratedSubRenderState(getType()) or this factory's createInstance()",
+          "kind": "source",
+          "line": 65,
+          "path": "build/docker-analysis/replacement2/sources/ogre/Components/RTShaderSystem/src/OgreShaderSubRenderState.cpp"
+        },
+        {
+          "claim": "RenderState::getSubRenderState matches by srs->getType() == type, so a cached hit for \"GBuffer\" is an object whose getType() is SRS_GBUFFER",
+          "kind": "source",
+          "line": 117,
+          "path": "build/docker-analysis/replacement2/sources/ogre/Components/RTShaderSystem/src/OgreShaderRenderState.cpp"
+        },
+        {
+          "claim": "Only GBuffer::getType() returns SRS_GBUFFER (\"GBuffer\"), the constant defined at line 39; no other class shares it",
+          "kind": "source",
+          "line": 42,
+          "path": "build/docker-analysis/replacement2/sources/ogre/Components/RTShaderSystem/src/OgreShaderExGBuffer.cpp"
+        },
+        {
+          "claim": "ShaderGenerator::addSubRenderStateFactory throws on duplicate factory type registration, so exactly one factory (GBufferFactory) serves the \"GBuffer\" type",
+          "kind": "source",
+          "line": 396,
+          "path": "build/docker-analysis/replacement2/sources/ogre/Components/RTShaderSystem/src/OgreShaderGenerator.cpp"
+        },
+        {
+          "claim": "GBufferFactory::createInstanceImpl returns OGRE_NEW GBuffer, so the freshly-created branch can only yield a GBuffer",
+          "kind": "source",
+          "line": 252,
+          "path": "build/docker-analysis/replacement2/sources/ogre/Components/RTShaderSystem/src/OgreShaderExGBuffer.cpp"
+        },
+        {
+          "claim": "FFPFogFactory::getType() returns SRS_FOG, a distinct type string, so its createInstanceImpl allocation cannot be returned for the \"GBuffer\" type",
+          "kind": "source",
+          "line": 202,
+          "path": "build/docker-analysis/replacement2/sources/ogre/Components/RTShaderSystem/src/OgreShaderFFPFog.cpp"
+        }
+      ]
+    },
+    {
+      "id": "ogre-0001-route-0012",
+      "allocated_type": "FFPLighting",
+      "source_path": "Components/RTShaderSystem/src/OgreShaderFFPLighting.cpp",
+      "source_line": 404,
+      "path_evidence": "results/ogre/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Same dispatch invariant: createOrRetrieveInstance returns either a cached SRS matched by getType() == \"GBuffer\" (unique to GBuffer instances) or a fresh OGRE_NEW GBuffer from GBufferFactory::createInstanceImpl. FFPLighting is allocated only in FFPLightingFactory registered under SRS_PER_VERTEX_LIGHTING. The incompatible allocation and the cast cannot occur together.",
+      "evidence": [
+        {
+          "claim": "createOrRetrieveInstance returns either translator->getGeneratedSubRenderState(getType()) or this factory's createInstance()",
+          "kind": "source",
+          "line": 65,
+          "path": "build/docker-analysis/replacement2/sources/ogre/Components/RTShaderSystem/src/OgreShaderSubRenderState.cpp"
+        },
+        {
+          "claim": "RenderState::getSubRenderState matches by srs->getType() == type, so a cached hit for \"GBuffer\" is an object whose getType() is SRS_GBUFFER",
+          "kind": "source",
+          "line": 117,
+          "path": "build/docker-analysis/replacement2/sources/ogre/Components/RTShaderSystem/src/OgreShaderRenderState.cpp"
+        },
+        {
+          "claim": "Only GBuffer::getType() returns SRS_GBUFFER (\"GBuffer\"), the constant defined at line 39; no other class shares it",
+          "kind": "source",
+          "line": 42,
+          "path": "build/docker-analysis/replacement2/sources/ogre/Components/RTShaderSystem/src/OgreShaderExGBuffer.cpp"
+        },
+        {
+          "claim": "ShaderGenerator::addSubRenderStateFactory throws on duplicate factory type registration, so exactly one factory (GBufferFactory) serves the \"GBuffer\" type",
+          "kind": "source",
+          "line": 396,
+          "path": "build/docker-analysis/replacement2/sources/ogre/Components/RTShaderSystem/src/OgreShaderGenerator.cpp"
+        },
+        {
+          "claim": "GBufferFactory::createInstanceImpl returns OGRE_NEW GBuffer, so the freshly-created branch can only yield a GBuffer",
+          "kind": "source",
+          "line": 252,
+          "path": "build/docker-analysis/replacement2/sources/ogre/Components/RTShaderSystem/src/OgreShaderExGBuffer.cpp"
+        },
+        {
+          "claim": "FFPLightingFactory::getType() returns SRS_PER_VERTEX_LIGHTING, a distinct type string, so its createInstanceImpl allocation cannot be returned for the \"GBuffer\" type",
+          "kind": "source",
+          "line": 371,
+          "path": "build/docker-analysis/replacement2/sources/ogre/Components/RTShaderSystem/src/OgreShaderFFPLighting.cpp"
+        }
+      ]
+    },
+    {
+      "id": "ogre-0001-route-0013",
+      "allocated_type": "FFPTexturing",
+      "source_path": "Components/RTShaderSystem/src/OgreShaderFFPTexturing.cpp",
+      "source_line": 738,
+      "path_evidence": "results/ogre/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Same dispatch invariant: createOrRetrieveInstance returns either a cached SRS matched by getType() == \"GBuffer\" (unique to GBuffer instances) or a fresh OGRE_NEW GBuffer from GBufferFactory::createInstanceImpl. FFPTexturing is allocated only in FFPTexturingFactory registered under SRS_TEXTURING. The incompatible allocation and the cast cannot occur together.",
+      "evidence": [
+        {
+          "claim": "createOrRetrieveInstance returns either translator->getGeneratedSubRenderState(getType()) or this factory's createInstance()",
+          "kind": "source",
+          "line": 65,
+          "path": "build/docker-analysis/replacement2/sources/ogre/Components/RTShaderSystem/src/OgreShaderSubRenderState.cpp"
+        },
+        {
+          "claim": "RenderState::getSubRenderState matches by srs->getType() == type, so a cached hit for \"GBuffer\" is an object whose getType() is SRS_GBUFFER",
+          "kind": "source",
+          "line": 117,
+          "path": "build/docker-analysis/replacement2/sources/ogre/Components/RTShaderSystem/src/OgreShaderRenderState.cpp"
+        },
+        {
+          "claim": "Only GBuffer::getType() returns SRS_GBUFFER (\"GBuffer\"), the constant defined at line 39; no other class shares it",
+          "kind": "source",
+          "line": 42,
+          "path": "build/docker-analysis/replacement2/sources/ogre/Components/RTShaderSystem/src/OgreShaderExGBuffer.cpp"
+        },
+        {
+          "claim": "ShaderGenerator::addSubRenderStateFactory throws on duplicate factory type registration, so exactly one factory (GBufferFactory) serves the \"GBuffer\" type",
+          "kind": "source",
+          "line": 396,
+          "path": "build/docker-analysis/replacement2/sources/ogre/Components/RTShaderSystem/src/OgreShaderGenerator.cpp"
+        },
+        {
+          "claim": "GBufferFactory::createInstanceImpl returns OGRE_NEW GBuffer, so the freshly-created branch can only yield a GBuffer",
+          "kind": "source",
+          "line": 252,
+          "path": "build/docker-analysis/replacement2/sources/ogre/Components/RTShaderSystem/src/OgreShaderExGBuffer.cpp"
+        },
+        {
+          "claim": "FFPTexturingFactory::getType() returns SRS_TEXTURING, a distinct type string, so its createInstanceImpl allocation cannot be returned for the \"GBuffer\" type",
+          "kind": "source",
+          "line": 678,
+          "path": "build/docker-analysis/replacement2/sources/ogre/Components/RTShaderSystem/src/OgreShaderFFPTexturing.cpp"
+        }
+      ]
+    },
+    {
+      "id": "ogre-0001-route-0014",
+      "allocated_type": "FFPTransform",
+      "source_path": "Components/RTShaderSystem/src/OgreShaderFFPTransform.cpp",
+      "source_line": 186,
+      "path_evidence": "results/ogre/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Same dispatch invariant: createOrRetrieveInstance returns either a cached SRS matched by getType() == \"GBuffer\" (unique to GBuffer instances) or a fresh OGRE_NEW GBuffer from GBufferFactory::createInstanceImpl. FFPTransform is allocated only in FFPTransformFactory registered under SRS_TRANSFORM. The incompatible allocation and the cast cannot occur together.",
+      "evidence": [
+        {
+          "claim": "createOrRetrieveInstance returns either translator->getGeneratedSubRenderState(getType()) or this factory's createInstance()",
+          "kind": "source",
+          "line": 65,
+          "path": "build/docker-analysis/replacement2/sources/ogre/Components/RTShaderSystem/src/OgreShaderSubRenderState.cpp"
+        },
+        {
+          "claim": "RenderState::getSubRenderState matches by srs->getType() == type, so a cached hit for \"GBuffer\" is an object whose getType() is SRS_GBUFFER",
+          "kind": "source",
+          "line": 117,
+          "path": "build/docker-analysis/replacement2/sources/ogre/Components/RTShaderSystem/src/OgreShaderRenderState.cpp"
+        },
+        {
+          "claim": "Only GBuffer::getType() returns SRS_GBUFFER (\"GBuffer\"), the constant defined at line 39; no other class shares it",
+          "kind": "source",
+          "line": 42,
+          "path": "build/docker-analysis/replacement2/sources/ogre/Components/RTShaderSystem/src/OgreShaderExGBuffer.cpp"
+        },
+        {
+          "claim": "ShaderGenerator::addSubRenderStateFactory throws on duplicate factory type registration, so exactly one factory (GBufferFactory) serves the \"GBuffer\" type",
+          "kind": "source",
+          "line": 396,
+          "path": "build/docker-analysis/replacement2/sources/ogre/Components/RTShaderSystem/src/OgreShaderGenerator.cpp"
+        },
+        {
+          "claim": "GBufferFactory::createInstanceImpl returns OGRE_NEW GBuffer, so the freshly-created branch can only yield a GBuffer",
+          "kind": "source",
+          "line": 252,
+          "path": "build/docker-analysis/replacement2/sources/ogre/Components/RTShaderSystem/src/OgreShaderExGBuffer.cpp"
+        },
+        {
+          "claim": "FFPTransformFactory::getType() returns SRS_TRANSFORM, a distinct type string, so its createInstanceImpl allocation cannot be returned for the \"GBuffer\" type",
+          "kind": "source",
+          "line": 145,
+          "path": "build/docker-analysis/replacement2/sources/ogre/Components/RTShaderSystem/src/OgreShaderFFPTransform.cpp"
+        }
+      ]
+    },
+    {
+      "id": "ogre-0001-route-0015",
+      "allocated_type": "ImageBasedLighting",
+      "source_path": "Components/RTShaderSystem/src/OgreShaderImageBasedLighting.cpp",
+      "source_line": 177,
+      "path_evidence": "results/ogre/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Same dispatch invariant: createOrRetrieveInstance returns either a cached SRS matched by getType() == \"GBuffer\" (unique to GBuffer instances) or a fresh OGRE_NEW GBuffer from GBufferFactory::createInstanceImpl. ImageBasedLighting is allocated only in ImageBasedLightingFactory registered under SRS_IMAGE_BASED_LIGHTING. The incompatible allocation and the cast cannot occur together.",
+      "evidence": [
+        {
+          "claim": "createOrRetrieveInstance returns either translator->getGeneratedSubRenderState(getType()) or this factory's createInstance()",
+          "kind": "source",
+          "line": 65,
+          "path": "build/docker-analysis/replacement2/sources/ogre/Components/RTShaderSystem/src/OgreShaderSubRenderState.cpp"
+        },
+        {
+          "claim": "RenderState::getSubRenderState matches by srs->getType() == type, so a cached hit for \"GBuffer\" is an object whose getType() is SRS_GBUFFER",
+          "kind": "source",
+          "line": 117,
+          "path": "build/docker-analysis/replacement2/sources/ogre/Components/RTShaderSystem/src/OgreShaderRenderState.cpp"
+        },
+        {
+          "claim": "Only GBuffer::getType() returns SRS_GBUFFER (\"GBuffer\"), the constant defined at line 39; no other class shares it",
+          "kind": "source",
+          "line": 42,
+          "path": "build/docker-analysis/replacement2/sources/ogre/Components/RTShaderSystem/src/OgreShaderExGBuffer.cpp"
+        },
+        {
+          "claim": "ShaderGenerator::addSubRenderStateFactory throws on duplicate factory type registration, so exactly one factory (GBufferFactory) serves the \"GBuffer\" type",
+          "kind": "source",
+          "line": 396,
+          "path": "build/docker-analysis/replacement2/sources/ogre/Components/RTShaderSystem/src/OgreShaderGenerator.cpp"
+        },
+        {
+          "claim": "GBufferFactory::createInstanceImpl returns OGRE_NEW GBuffer, so the freshly-created branch can only yield a GBuffer",
+          "kind": "source",
+          "line": 252,
+          "path": "build/docker-analysis/replacement2/sources/ogre/Components/RTShaderSystem/src/OgreShaderExGBuffer.cpp"
+        },
+        {
+          "claim": "ImageBasedLightingFactory is registered under the distinct type SRS_IMAGE_BASED_LIGHTING, so its createInstanceImpl allocation cannot be returned for the \"GBuffer\" type",
+          "kind": "source",
+          "line": 133,
+          "path": "build/docker-analysis/replacement2/sources/ogre/Components/RTShaderSystem/src/OgreShaderImageBasedLighting.cpp"
+        }
+      ]
+    }
+  ],
+  "finished": true,
+  "candidate_label": "blocked",
+  "summary": "All 15 incompatible routes blocked by the same demonstrated invariant: the static_cast<GBuffer*> at OgreShaderExGBuffer.cpp:237 is only reachable through SubRenderStateFactory::createOrRetrieveInstance, which returns either a cached SubRenderState matched by getType() == \"GBuffer\" (a string carried only by GBuffer instances, with duplicate factory registration rejected) or a fresh OGRE_NEW GBuffer from GBufferFactory::createInstanceImpl. No incompatible allocation can flow to the cast."
+}

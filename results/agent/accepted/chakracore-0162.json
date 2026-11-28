@@ -1,0 +1,1532 @@
+{
+  "version": 1,
+  "candidate_id": "chakracore-0162",
+  "sink": {
+    "path": "lib/Runtime/Library/JavascriptString.inl",
+    "line": 30,
+    "target_type": "CompoundString"
+  },
+  "routes": [
+    {
+      "id": "chakracore-0162-route-0001",
+      "allocated_type": "JavascriptArrayBuffer",
+      "source_path": "lib/Runtime/Library/ArrayBuffer.cpp",
+      "source_line": 803,
+      "path_evidence": "results/chakracore/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Sink cast `((StringType*)this)->StringType::CopyVirtual(...)` sits in the template JavascriptString::Copy<StringType> (JavascriptString.inl:30). Repo-wide grep shows the template has exactly two call sites: ConcatStringBase::GetSzImpl (ConcatString.inl:38, instantiated only from the sealed GetSz overrides of ConcatStringBuilder/ConcatStringMulti/ConcatStringN/ConcatStringWrapping on their own matching objects, see ConcatString.cpp:365,543 and ConcatString.inl:89,126) and CompoundString::GetFromAndCopy (CompoundString.cpp:1041, on a CompoundString). The downcast therefore always matches the dynamic type of the receiver; a JavascriptArrayBuffer allocation can never be `this` at the cast.",
+      "evidence": [
+        {
+          "claim": "The template JavascriptString::Copy<StringType> containing the sink cast is called only from ConcatStringBase::GetSzImpl<ConcatStringType>, a non-virtual member invoked on `this` whose dynamic type equals ConcatStringType, so the cast never executes with a mismatched receiver type.",
+          "kind": "source",
+          "line": 38,
+          "path": "sources/ChakraCore-codeql-2024/lib/Runtime/Library/ConcatString.inl"
+        },
+        {
+          "claim": "JavascriptArrayBuffer::Create allocates a JavascriptArrayBuffer for typed-array buffers; a JavascriptArrayBuffer is never the receiver of JavascriptString::Copy<StringType>, so it cannot reach the cast.",
+          "kind": "source",
+          "line": 803,
+          "path": "sources/ChakraCore-codeql-2024/lib/Runtime/Library/ArrayBuffer.cpp"
+        }
+      ]
+    },
+    {
+      "id": "chakracore-0162-route-0002",
+      "allocated_type": "CompoundString",
+      "source_path": "lib/Runtime/Library/CompoundString.cpp",
+      "source_line": 547,
+      "path_evidence": "results/chakracore/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "The sink cast is in the template JavascriptString::Copy<StringType>. Its only call sites pass StringType equal to the dynamic type of the receiver: GetSzImpl is called from the sealed GetSz overrides of ConcatStringBuilder (ConcatString.cpp:365), ConcatStringMulti (543), ConcatStringN (ConcatString.inl:89) and ConcatStringWrapping (126), and Copy<CompoundString> is called on a CompoundString. A CompoundString allocated at 547 can therefore never be `this` at an instantiation of the cast with a different StringType.",
+      "evidence": [
+        {
+          "claim": "The template JavascriptString::Copy<StringType> containing the sink cast is called only from ConcatStringBase::GetSzImpl<ConcatStringType> (ConcatString.inl:38) and CompoundString::GetFromAndCopy (CompoundString.cpp:1041), both invoked on a receiver whose dynamic type equals StringType, so the downcast never executes with a mismatched type.",
+          "kind": "source",
+          "line": 38,
+          "path": "sources/ChakraCore-codeql-2024/lib/Runtime/Library/ConcatString.inl"
+        },
+        {
+          "claim": "CompoundString::NewWithBufferCharCapacity allocates a CompoundString via RecyclerNew; a CompoundString allocated here only ever reaches Copy<CompoundString> with matching dynamic type (CompoundString.cpp:1041), never the ConcatStringBuilder/ConcatStringMulti instantiations of the sink.",
+          "kind": "source",
+          "line": 547,
+          "path": "sources/ChakraCore-codeql-2024/lib/Runtime/Library/CompoundString.cpp"
+        }
+      ]
+    },
+    {
+      "id": "chakracore-0162-route-0003",
+      "allocated_type": "CompoundString",
+      "source_path": "lib/Runtime/Library/CompoundString.cpp",
+      "source_line": 554,
+      "path_evidence": "results/chakracore/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Same static-dispatch invariant: the sink template is only invoked with StringType equal to the receiver's dynamic type; this CompoundString allocation can only feed the matching Copy<CompoundString> instantiation, not the ConcatStringBuilder/ConcatStringMulti instantiations flagged by the route.",
+      "evidence": [
+        {
+          "claim": "The template JavascriptString::Copy<StringType> containing the sink cast is called only from ConcatStringBase::GetSzImpl<ConcatStringType> (ConcatString.inl:38) and CompoundString::GetFromAndCopy (CompoundString.cpp:1041), both invoked on a receiver whose dynamic type equals StringType.",
+          "kind": "source",
+          "line": 38,
+          "path": "sources/ChakraCore-codeql-2024/lib/Runtime/Library/ConcatString.inl"
+        },
+        {
+          "claim": "CompoundString::NewWithBlockSize allocates a CompoundString via RecyclerNew; such an object only reaches Copy<CompoundString> on itself, so it can never be the receiver of the sink cast instantiated with a ConcatString type.",
+          "kind": "source",
+          "line": 554,
+          "path": "sources/ChakraCore-codeql-2024/lib/Runtime/Library/CompoundString.cpp"
+        }
+      ]
+    },
+    {
+      "id": "chakracore-0162-route-0004",
+      "allocated_type": "CompoundString",
+      "source_path": "lib/Runtime/Library/CompoundString.cpp",
+      "source_line": 581,
+      "path_evidence": "results/chakracore/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Same static-dispatch invariant: the sink template is only invoked with StringType equal to the receiver's dynamic type; this CompoundString allocation can only feed the matching Copy<CompoundString> instantiation.",
+      "evidence": [
+        {
+          "claim": "The template JavascriptString::Copy<StringType> containing the sink cast is called only from ConcatStringBase::GetSzImpl<ConcatStringType> (ConcatString.inl:38) and CompoundString::GetFromAndCopy (CompoundString.cpp:1041), both invoked on a receiver whose dynamic type equals StringType.",
+          "kind": "source",
+          "line": 38,
+          "path": "sources/ChakraCore-codeql-2024/lib/Runtime/Library/ConcatString.inl"
+        },
+        {
+          "claim": "CompoundString::New allocates a CompoundString via RecyclerNew at line 581; such an object only reaches Copy<CompoundString> on itself, never the sink cast instantiated with a ConcatString type.",
+          "kind": "source",
+          "line": 581,
+          "path": "sources/ChakraCore-codeql-2024/lib/Runtime/Library/CompoundString.cpp"
+        }
+      ]
+    },
+    {
+      "id": "chakracore-0162-route-0005",
+      "allocated_type": "ConcatString",
+      "source_path": "lib/Runtime/Library/ConcatString.cpp",
+      "source_line": 321,
+      "path_evidence": "results/chakracore/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Sink template Copy<StringType> is statically dispatched only with the receiver's exact dynamic type (ConcatString.inl:38 from the sealed per-type GetSz overrides; CompoundString.cpp:1041). A ConcatString allocated here cannot be the receiver of an instantiation with a different StringType.",
+      "evidence": [
+        {
+          "claim": "The template JavascriptString::Copy<StringType> containing the sink cast is called only from ConcatStringBase::GetSzImpl<ConcatStringType> (ConcatString.inl:38) and CompoundString::GetFromAndCopy (CompoundString.cpp:1041), both invoked on a receiver whose dynamic type equals StringType.",
+          "kind": "source",
+          "line": 38,
+          "path": "sources/ChakraCore-codeql-2024/lib/Runtime/Library/ConcatString.inl"
+        },
+        {
+          "claim": "ConcatString.cpp:321 allocates a ConcatString via RecyclerNew in ConcatStringBase::New; a ConcatString (base-subobject slice type used for ConcatStringN slots) only reaches Copy with its own most-derived type from the sealed GetSz overrides, never a mismatched StringType instantiation.",
+          "kind": "source",
+          "line": 321,
+          "path": "sources/ChakraCore-codeql-2024/lib/Runtime/Library/ConcatString.cpp"
+        }
+      ]
+    },
+    {
+      "id": "chakracore-0162-route-0006",
+      "allocated_type": "ConcatStringMulti",
+      "source_path": "lib/Runtime/Library/ConcatString.cpp",
+      "source_line": 529,
+      "path_evidence": "results/chakracore/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "The ConcatStringMulti allocation flows only to its own matching GetSzImpl<ConcatStringMulti> instantiation of the sink cast; other StringType instantiations are statically unreachable for this object.",
+      "evidence": [
+        {
+          "claim": "The template JavascriptString::Copy<StringType> containing the sink cast is called only from ConcatStringBase::GetSzImpl<ConcatStringType> (ConcatString.inl:38) and CompoundString::GetFromAndCopy (CompoundString.cpp:1041), both invoked on a receiver whose dynamic type equals StringType.",
+          "kind": "source",
+          "line": 38,
+          "path": "sources/ChakraCore-codeql-2024/lib/Runtime/Library/ConcatString.inl"
+        },
+        {
+          "claim": "ConcatStringMulti objects reach Copy only through ConcatStringMulti::GetSz, which calls GetSzImpl<ConcatStringMulti> on itself (ConcatString.cpp:543), so the cast executes with StringType == ConcatStringMulti == dynamic type.",
+          "kind": "source",
+          "line": 529,
+          "path": "sources/ChakraCore-codeql-2024/lib/Runtime/Library/ConcatString.cpp"
+        }
+      ]
+    },
+    {
+      "id": "chakracore-0162-route-0007",
+      "allocated_type": "JavascriptArray",
+      "source_path": "lib/Runtime/Library/JavascriptArray.cpp",
+      "source_line": 12111,
+      "path_evidence": "results/chakracore/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "The sink template is statically dispatched only with the receiver's exact dynamic string type. JavascriptArray allocations from DeepCopyInstance are ArrayObject instances that never execute JavascriptString::Copy<StringType>, so the cast with this receiver is impossible.",
+      "evidence": [
+        {
+          "claim": "The template JavascriptString::Copy<StringType> containing the sink cast is called only from ConcatStringBase::GetSzImpl<ConcatStringType> (ConcatString.inl:38) and CompoundString::GetFromAndCopy (CompoundString.cpp:1041), both invoked on a receiver whose dynamic type equals StringType.",
+          "kind": "source",
+          "line": 38,
+          "path": "sources/ChakraCore-codeql-2024/lib/Runtime/Library/ConcatString.inl"
+        },
+        {
+          "claim": "JavascriptArray.cpp:12111 is inside JavascriptArray::DeepCopyInstance, a template factory that allocates array objects (T = JavascriptArray/JavascriptNativeFloatArray/JavascriptNativeIntArray); array objects are never receivers of JavascriptString::Copy<StringType>, so they cannot reach the cast.",
+          "kind": "source",
+          "line": 12111,
+          "path": "sources/ChakraCore-codeql-2024/lib/Runtime/Library/JavascriptArray.cpp"
+        }
+      ]
+    },
+    {
+      "id": "chakracore-0162-route-0008",
+      "allocated_type": "JavascriptNativeFloatArray",
+      "source_path": "lib/Runtime/Library/JavascriptArray.cpp",
+      "source_line": 12111,
+      "path_evidence": "results/chakracore/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Same static-dispatch invariant: the sink cast executes only when the receiver's dynamic type equals StringType. A JavascriptNativeFloatArray allocated by DeepCopyInstance cannot be the receiver of the string Copy cast.",
+      "evidence": [
+        {
+          "claim": "The template JavascriptString::Copy<StringType> containing the sink cast is called only from ConcatStringBase::GetSzImpl<ConcatStringType> (ConcatString.inl:38) and CompoundString::GetFromAndCopy (CompoundString.cpp:1041), both invoked on a receiver whose dynamic type equals StringType.",
+          "kind": "source",
+          "line": 38,
+          "path": "sources/ChakraCore-codeql-2024/lib/Runtime/Library/ConcatString.inl"
+        },
+        {
+          "claim": "JavascriptArray.cpp:12111 is inside JavascriptArray::DeepCopyInstance, which allocates T (here JavascriptNativeFloatArray) array objects that are never receivers of JavascriptString::Copy<StringType>.",
+          "kind": "source",
+          "line": 12111,
+          "path": "sources/ChakraCore-codeql-2024/lib/Runtime/Library/JavascriptArray.cpp"
+        }
+      ]
+    },
+    {
+      "id": "chakracore-0162-route-0009",
+      "allocated_type": "JavascriptNativeIntArray",
+      "source_path": "lib/Runtime/Library/JavascriptArray.cpp",
+      "source_line": 12111,
+      "path_evidence": "results/chakracore/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Same static-dispatch invariant: the sink cast executes only when the receiver's dynamic type equals StringType. A JavascriptNativeIntArray allocated by DeepCopyInstance cannot be the receiver of the string Copy cast.",
+      "evidence": [
+        {
+          "claim": "The template JavascriptString::Copy<StringType> containing the sink cast is called only from ConcatStringBase::GetSzImpl<ConcatStringType> (ConcatString.inl:38) and CompoundString::GetFromAndCopy (CompoundString.cpp:1041), both invoked on a receiver whose dynamic type equals StringType.",
+          "kind": "source",
+          "line": 38,
+          "path": "sources/ChakraCore-codeql-2024/lib/Runtime/Library/ConcatString.inl"
+        },
+        {
+          "claim": "JavascriptArray.cpp:12111 is inside JavascriptArray::DeepCopyInstance, which allocates T (here JavascriptNativeIntArray) array objects that are never receivers of JavascriptString::Copy<StringType>.",
+          "kind": "source",
+          "line": 12111,
+          "path": "sources/ChakraCore-codeql-2024/lib/Runtime/Library/JavascriptArray.cpp"
+        }
+      ]
+    },
+    {
+      "id": "chakracore-0162-route-0010",
+      "allocated_type": "JavascriptArray",
+      "source_path": "lib/Runtime/Library/JavascriptArray.cpp",
+      "source_line": 12174,
+      "path_evidence": "results/chakracore/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Same static-dispatch invariant: array objects allocated by the boxing path at 12174 never execute the string Copy template, so the cast with a JavascriptArray receiver is impossible.",
+      "evidence": [
+        {
+          "claim": "The template JavascriptString::Copy<StringType> containing the sink cast is called only from ConcatStringBase::GetSzImpl<ConcatStringType> (ConcatString.inl:38) and CompoundString::GetFromAndCopy (CompoundString.cpp:1041), both invoked on a receiver whose dynamic type equals StringType.",
+          "kind": "source",
+          "line": 38,
+          "path": "sources/ChakraCore-codeql-2024/lib/Runtime/Library/ConcatString.inl"
+        },
+        {
+          "claim": "JavascriptArray.cpp:12174 is inside the BoxInstanceIfNeeded/box template in JavascriptArray.cpp that allocates T (JavascriptArray) array instances for boxing; array instances are never receivers of JavascriptString::Copy<StringType>.",
+          "kind": "source",
+          "line": 12174,
+          "path": "sources/ChakraCore-codeql-2024/lib/Runtime/Library/JavascriptArray.cpp"
+        }
+      ]
+    },
+    {
+      "id": "chakracore-0162-route-0011",
+      "allocated_type": "JavascriptNativeFloatArray",
+      "source_path": "lib/Runtime/Library/JavascriptArray.cpp",
+      "source_line": 12174,
+      "path_evidence": "results/chakracore/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Same static-dispatch invariant: the sink cast cannot execute with a JavascriptNativeFloatArray receiver.",
+      "evidence": [
+        {
+          "claim": "The template JavascriptString::Copy<StringType> containing the sink cast is called only from ConcatStringBase::GetSzImpl<ConcatStringType> (ConcatString.inl:38) and CompoundString::GetFromAndCopy (CompoundString.cpp:1041), both invoked on a receiver whose dynamic type equals StringType.",
+          "kind": "source",
+          "line": 38,
+          "path": "sources/ChakraCore-codeql-2024/lib/Runtime/Library/ConcatString.inl"
+        },
+        {
+          "claim": "JavascriptArray.cpp:12174 allocates T = JavascriptNativeFloatArray in the boxing path; native float arrays are never receivers of JavascriptString::Copy<StringType>.",
+          "kind": "source",
+          "line": 12174,
+          "path": "sources/ChakraCore-codeql-2024/lib/Runtime/Library/JavascriptArray.cpp"
+        }
+      ]
+    },
+    {
+      "id": "chakracore-0162-route-0012",
+      "allocated_type": "JavascriptNativeIntArray",
+      "source_path": "lib/Runtime/Library/JavascriptArray.cpp",
+      "source_line": 12174,
+      "path_evidence": "results/chakracore/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Same static-dispatch invariant: the sink cast cannot execute with a JavascriptNativeIntArray receiver.",
+      "evidence": [
+        {
+          "claim": "The template JavascriptString::Copy<StringType> containing the sink cast is called only from ConcatStringBase::GetSzImpl<ConcatStringType> (ConcatString.inl:38) and CompoundString::GetFromAndCopy (CompoundString.cpp:1041), both invoked on a receiver whose dynamic type equals StringType.",
+          "kind": "source",
+          "line": 38,
+          "path": "sources/ChakraCore-codeql-2024/lib/Runtime/Library/ConcatString.inl"
+        },
+        {
+          "claim": "JavascriptArray.cpp:12174 allocates T = JavascriptNativeIntArray in the boxing path; native int arrays are never receivers of JavascriptString::Copy<StringType>.",
+          "kind": "source",
+          "line": 12174,
+          "path": "sources/ChakraCore-codeql-2024/lib/Runtime/Library/JavascriptArray.cpp"
+        }
+      ]
+    },
+    {
+      "id": "chakracore-0162-route-0013",
+      "allocated_type": "JavascriptArray",
+      "source_path": "lib/Runtime/Library/JavascriptArray.cpp",
+      "source_line": 12181,
+      "path_evidence": "results/chakracore/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Same static-dispatch invariant: the boxing-path JavascriptArray allocation cannot be the receiver of the string Copy cast.",
+      "evidence": [
+        {
+          "claim": "The template JavascriptString::Copy<StringType> containing the sink cast is called only from ConcatStringBase::GetSzImpl<ConcatStringType> (ConcatString.inl:38) and CompoundString::GetFromAndCopy (CompoundString.cpp:1041), both invoked on a receiver whose dynamic type equals StringType.",
+          "kind": "source",
+          "line": 38,
+          "path": "sources/ChakraCore-codeql-2024/lib/Runtime/Library/ConcatString.inl"
+        },
+        {
+          "claim": "JavascriptArray.cpp:12181 is inside the boxing template that allocates T (here JavascriptArray) via RecyclerNewPlusZ/RecyclerNew; these array objects are never receivers of JavascriptString::Copy<StringType>.",
+          "kind": "source",
+          "line": 12181,
+          "path": "sources/ChakraCore-codeql-2024/lib/Runtime/Library/JavascriptArray.cpp"
+        }
+      ]
+    },
+    {
+      "id": "chakracore-0162-route-0014",
+      "allocated_type": "JavascriptNativeFloatArray",
+      "source_path": "lib/Runtime/Library/JavascriptArray.cpp",
+      "source_line": 12181,
+      "path_evidence": "results/chakracore/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Same static-dispatch invariant: the sink cast cannot execute with a JavascriptNativeFloatArray receiver.",
+      "evidence": [
+        {
+          "claim": "The template JavascriptString::Copy<StringType> containing the sink cast is called only from ConcatStringBase::GetSzImpl<ConcatStringType> (ConcatString.inl:38) and CompoundString::GetFromAndCopy (CompoundString.cpp:1041), both invoked on a receiver whose dynamic type equals StringType.",
+          "kind": "source",
+          "line": 38,
+          "path": "sources/ChakraCore-codeql-2024/lib/Runtime/Library/ConcatString.inl"
+        },
+        {
+          "claim": "JavascriptArray.cpp:12181 allocates T = JavascriptNativeFloatArray in the boxing path; such objects are never receivers of JavascriptString::Copy<StringType>.",
+          "kind": "source",
+          "line": 12181,
+          "path": "sources/ChakraCore-codeql-2024/lib/Runtime/Library/JavascriptArray.cpp"
+        }
+      ]
+    },
+    {
+      "id": "chakracore-0162-route-0015",
+      "allocated_type": "JavascriptNativeIntArray",
+      "source_path": "lib/Runtime/Library/JavascriptArray.cpp",
+      "source_line": 12181,
+      "path_evidence": "results/chakracore/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Same static-dispatch invariant: the sink cast cannot execute with a JavascriptNativeIntArray receiver.",
+      "evidence": [
+        {
+          "claim": "The template JavascriptString::Copy<StringType> containing the sink cast is called only from ConcatStringBase::GetSzImpl<ConcatStringType> (ConcatString.inl:38) and CompoundString::GetFromAndCopy (CompoundString.cpp:1041), both invoked on a receiver whose dynamic type equals StringType.",
+          "kind": "source",
+          "line": 38,
+          "path": "sources/ChakraCore-codeql-2024/lib/Runtime/Library/ConcatString.inl"
+        },
+        {
+          "claim": "JavascriptArray.cpp:12181 allocates T = JavascriptNativeIntArray in the boxing path; such objects are never receivers of JavascriptString::Copy<StringType>.",
+          "kind": "source",
+          "line": 12181,
+          "path": "sources/ChakraCore-codeql-2024/lib/Runtime/Library/JavascriptArray.cpp"
+        }
+      ]
+    },
+    {
+      "id": "chakracore-0162-route-0016",
+      "allocated_type": "JavascriptArray",
+      "source_path": "lib/Runtime/Library/JavascriptArray.cpp",
+      "source_line": 12185,
+      "path_evidence": "results/chakracore/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Same static-dispatch invariant: the boxing-path JavascriptArray allocation cannot be the receiver of the string Copy cast.",
+      "evidence": [
+        {
+          "claim": "The template JavascriptString::Copy<StringType> containing the sink cast is called only from ConcatStringBase::GetSzImpl<ConcatStringType> (ConcatString.inl:38) and CompoundString::GetFromAndCopy (CompoundString.cpp:1041), both invoked on a receiver whose dynamic type equals StringType.",
+          "kind": "source",
+          "line": 38,
+          "path": "sources/ChakraCore-codeql-2024/lib/Runtime/Library/ConcatString.inl"
+        },
+        {
+          "claim": "JavascriptArray.cpp:12185 is the RecyclerNew inside the boxing template allocating T (here JavascriptArray); these array objects are never receivers of JavascriptString::Copy<StringType>.",
+          "kind": "source",
+          "line": 12185,
+          "path": "sources/ChakraCore-codeql-2024/lib/Runtime/Library/JavascriptArray.cpp"
+        }
+      ]
+    },
+    {
+      "id": "chakracore-0162-route-0017",
+      "allocated_type": "JavascriptNativeFloatArray",
+      "source_path": "lib/Runtime/Library/JavascriptArray.cpp",
+      "source_line": 12185,
+      "path_evidence": "results/chakracore/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Same static-dispatch invariant: the sink cast cannot execute with a JavascriptNativeFloatArray receiver.",
+      "evidence": [
+        {
+          "claim": "The template JavascriptString::Copy<StringType> containing the sink cast is called only from ConcatStringBase::GetSzImpl<ConcatStringType> (ConcatString.inl:38) and CompoundString::GetFromAndCopy (CompoundString.cpp:1041), both invoked on a receiver whose dynamic type equals StringType.",
+          "kind": "source",
+          "line": 38,
+          "path": "sources/ChakraCore-codeql-2024/lib/Runtime/Library/ConcatString.inl"
+        },
+        {
+          "claim": "JavascriptArray.cpp:12185 allocates T = JavascriptNativeFloatArray in the boxing path; such objects are never receivers of JavascriptString::Copy<StringType>.",
+          "kind": "source",
+          "line": 12185,
+          "path": "sources/ChakraCore-codeql-2024/lib/Runtime/Library/JavascriptArray.cpp"
+        }
+      ]
+    },
+    {
+      "id": "chakracore-0162-route-0018",
+      "allocated_type": "JavascriptNativeIntArray",
+      "source_path": "lib/Runtime/Library/JavascriptArray.cpp",
+      "source_line": 12185,
+      "path_evidence": "results/chakracore/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Same static-dispatch invariant: the sink cast cannot execute with a JavascriptNativeIntArray receiver.",
+      "evidence": [
+        {
+          "claim": "The template JavascriptString::Copy<StringType> containing the sink cast is called only from ConcatStringBase::GetSzImpl<ConcatStringType> (ConcatString.inl:38) and CompoundString::GetFromAndCopy (CompoundString.cpp:1041), both invoked on a receiver whose dynamic type equals StringType.",
+          "kind": "source",
+          "line": 38,
+          "path": "sources/ChakraCore-codeql-2024/lib/Runtime/Library/ConcatString.inl"
+        },
+        {
+          "claim": "JavascriptArray.cpp:12185 allocates T = JavascriptNativeIntArray in the boxing path; such objects are never receivers of JavascriptString::Copy<StringType>.",
+          "kind": "source",
+          "line": 12185,
+          "path": "sources/ChakraCore-codeql-2024/lib/Runtime/Library/JavascriptArray.cpp"
+        }
+      ]
+    },
+    {
+      "id": "chakracore-0162-route-0019",
+      "allocated_type": "JavascriptArray",
+      "source_path": "lib/Runtime/Library/JavascriptArray.inl",
+      "source_line": 184,
+      "path_evidence": "results/chakracore/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Same static-dispatch invariant: array objects allocated by the JavascriptArray.inl factory cannot be the receiver of the string Copy cast.",
+      "evidence": [
+        {
+          "claim": "The template JavascriptString::Copy<StringType> containing the sink cast is called only from ConcatStringBase::GetSzImpl<ConcatStringType> (ConcatString.inl:38) and CompoundString::GetFromAndCopy (CompoundString.cpp:1041), both invoked on a receiver whose dynamic type equals StringType.",
+          "kind": "source",
+          "line": 38,
+          "path": "sources/ChakraCore-codeql-2024/lib/Runtime/Library/ConcatString.inl"
+        },
+        {
+          "claim": "JavascriptArray.inl:184 is inside a JavascriptArray template factory (New/BoxInstanceIfNeeded family) allocating T = JavascriptArray; array objects are never receivers of JavascriptString::Copy<StringType>.",
+          "kind": "source",
+          "line": 184,
+          "path": "sources/ChakraCore-codeql-2024/lib/Runtime/Library/JavascriptArray.inl"
+        }
+      ]
+    },
+    {
+      "id": "chakracore-0162-route-0020",
+      "allocated_type": "JavascriptArray",
+      "source_path": "lib/Runtime/Library/JavascriptArray.inl",
+      "source_line": 197,
+      "path_evidence": "results/chakracore/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Same static-dispatch invariant: the array-literal JavascriptArray allocation cannot be the receiver of the string Copy cast.",
+      "evidence": [
+        {
+          "claim": "The template JavascriptString::Copy<StringType> containing the sink cast is called only from ConcatStringBase::GetSzImpl<ConcatStringType> (ConcatString.inl:38) and CompoundString::GetFromAndCopy (CompoundString.cpp:1041), both invoked on a receiver whose dynamic type equals StringType.",
+          "kind": "source",
+          "line": 38,
+          "path": "sources/ChakraCore-codeql-2024/lib/Runtime/Library/ConcatString.inl"
+        },
+        {
+          "claim": "JavascriptArray.inl:197 is inside the array-literal creation template allocating T = JavascriptArray via RecyclerNewPlusZ; array objects are never receivers of JavascriptString::Copy<StringType>.",
+          "kind": "source",
+          "line": 197,
+          "path": "sources/ChakraCore-codeql-2024/lib/Runtime/Library/JavascriptArray.inl"
+        }
+      ]
+    },
+    {
+      "id": "chakracore-0162-route-0021",
+      "allocated_type": "JavascriptNativeFloatArray",
+      "source_path": "lib/Runtime/Library/JavascriptArray.inl",
+      "source_line": 197,
+      "path_evidence": "results/chakracore/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Same static-dispatch invariant: the sink cast cannot execute with a JavascriptNativeFloatArray receiver.",
+      "evidence": [
+        {
+          "claim": "The template JavascriptString::Copy<StringType> containing the sink cast is called only from ConcatStringBase::GetSzImpl<ConcatStringType> (ConcatString.inl:38) and CompoundString::GetFromAndCopy (CompoundString.cpp:1041), both invoked on a receiver whose dynamic type equals StringType.",
+          "kind": "source",
+          "line": 38,
+          "path": "sources/ChakraCore-codeql-2024/lib/Runtime/Library/ConcatString.inl"
+        },
+        {
+          "claim": "JavascriptArray.inl:197 allocates T = JavascriptNativeFloatArray for array literals; such objects are never receivers of JavascriptString::Copy<StringType>.",
+          "kind": "source",
+          "line": 197,
+          "path": "sources/ChakraCore-codeql-2024/lib/Runtime/Library/JavascriptArray.inl"
+        }
+      ]
+    },
+    {
+      "id": "chakracore-0162-route-0022",
+      "allocated_type": "JavascriptNativeIntArray",
+      "source_path": "lib/Runtime/Library/JavascriptArray.inl",
+      "source_line": 197,
+      "path_evidence": "results/chakracore/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Same static-dispatch invariant: the sink cast cannot execute with a JavascriptNativeIntArray receiver.",
+      "evidence": [
+        {
+          "claim": "The template JavascriptString::Copy<StringType> containing the sink cast is called only from ConcatStringBase::GetSzImpl<ConcatStringType> (ConcatString.inl:38) and CompoundString::GetFromAndCopy (CompoundString.cpp:1041), both invoked on a receiver whose dynamic type equals StringType.",
+          "kind": "source",
+          "line": 38,
+          "path": "sources/ChakraCore-codeql-2024/lib/Runtime/Library/ConcatString.inl"
+        },
+        {
+          "claim": "JavascriptArray.inl:197 allocates T = JavascriptNativeIntArray for array literals; such objects are never receivers of JavascriptString::Copy<StringType>.",
+          "kind": "source",
+          "line": 197,
+          "path": "sources/ChakraCore-codeql-2024/lib/Runtime/Library/JavascriptArray.inl"
+        }
+      ]
+    },
+    {
+      "id": "chakracore-0162-route-0023",
+      "allocated_type": "JavascriptArray",
+      "source_path": "lib/Runtime/Library/JavascriptArray.inl",
+      "source_line": 206,
+      "path_evidence": "results/chakracore/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Same static-dispatch invariant: the array-literal JavascriptArray allocation cannot be the receiver of the string Copy cast.",
+      "evidence": [
+        {
+          "claim": "The template JavascriptString::Copy<StringType> containing the sink cast is called only from ConcatStringBase::GetSzImpl<ConcatStringType> (ConcatString.inl:38) and CompoundString::GetFromAndCopy (CompoundString.cpp:1041), both invoked on a receiver whose dynamic type equals StringType.",
+          "kind": "source",
+          "line": 38,
+          "path": "sources/ChakraCore-codeql-2024/lib/Runtime/Library/ConcatString.inl"
+        },
+        {
+          "claim": "JavascriptArray.inl:206 is inside the array-literal creation template allocating T = JavascriptArray via RecyclerNewPlusZ; array objects are never receivers of JavascriptString::Copy<StringType>.",
+          "kind": "source",
+          "line": 206,
+          "path": "sources/ChakraCore-codeql-2024/lib/Runtime/Library/JavascriptArray.inl"
+        }
+      ]
+    },
+    {
+      "id": "chakracore-0162-route-0024",
+      "allocated_type": "JavascriptNativeFloatArray",
+      "source_path": "lib/Runtime/Library/JavascriptArray.inl",
+      "source_line": 206,
+      "path_evidence": "results/chakracore/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Same static-dispatch invariant: the sink cast cannot execute with a JavascriptNativeFloatArray receiver.",
+      "evidence": [
+        {
+          "claim": "The template JavascriptString::Copy<StringType> containing the sink cast is called only from ConcatStringBase::GetSzImpl<ConcatStringType> (ConcatString.inl:38) and CompoundString::GetFromAndCopy (CompoundString.cpp:1041), both invoked on a receiver whose dynamic type equals StringType.",
+          "kind": "source",
+          "line": 38,
+          "path": "sources/ChakraCore-codeql-2024/lib/Runtime/Library/ConcatString.inl"
+        },
+        {
+          "claim": "JavascriptArray.inl:206 allocates T = JavascriptNativeFloatArray for array literals; such objects are never receivers of JavascriptString::Copy<StringType>.",
+          "kind": "source",
+          "line": 206,
+          "path": "sources/ChakraCore-codeql-2024/lib/Runtime/Library/JavascriptArray.inl"
+        }
+      ]
+    },
+    {
+      "id": "chakracore-0162-route-0025",
+      "allocated_type": "JavascriptNativeIntArray",
+      "source_path": "lib/Runtime/Library/JavascriptArray.inl",
+      "source_line": 206,
+      "path_evidence": "results/chakracore/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Same static-dispatch invariant: the sink cast cannot execute with a JavascriptNativeIntArray receiver.",
+      "evidence": [
+        {
+          "claim": "The template JavascriptString::Copy<StringType> containing the sink cast is called only from ConcatStringBase::GetSzImpl<ConcatStringType> (ConcatString.inl:38) and CompoundString::GetFromAndCopy (CompoundString.cpp:1041), both invoked on a receiver whose dynamic type equals StringType.",
+          "kind": "source",
+          "line": 38,
+          "path": "sources/ChakraCore-codeql-2024/lib/Runtime/Library/ConcatString.inl"
+        },
+        {
+          "claim": "JavascriptArray.inl:206 allocates T = JavascriptNativeIntArray for array literals; such objects are never receivers of JavascriptString::Copy<StringType>.",
+          "kind": "source",
+          "line": 206,
+          "path": "sources/ChakraCore-codeql-2024/lib/Runtime/Library/JavascriptArray.inl"
+        }
+      ]
+    },
+    {
+      "id": "chakracore-0162-route-0026",
+      "allocated_type": "JavascriptArray",
+      "source_path": "lib/Runtime/Library/JavascriptArray.inl",
+      "source_line": 250,
+      "path_evidence": "results/chakracore/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Same static-dispatch invariant: the JavascriptArray::New allocation cannot be the receiver of the string Copy cast.",
+      "evidence": [
+        {
+          "claim": "The template JavascriptString::Copy<StringType> containing the sink cast is called only from ConcatStringBase::GetSzImpl<ConcatStringType> (ConcatString.inl:38) and CompoundString::GetFromAndCopy (CompoundString.cpp:1041), both invoked on a receiver whose dynamic type equals StringType.",
+          "kind": "source",
+          "line": 38,
+          "path": "sources/ChakraCore-codeql-2024/lib/Runtime/Library/ConcatString.inl"
+        },
+        {
+          "claim": "JavascriptArray.inl:250 is inside JavascriptArray::New (template over className/inlineSlots) allocating T = JavascriptArray via RecyclerNew; array objects are never receivers of JavascriptString::Copy<StringType>.",
+          "kind": "source",
+          "line": 250,
+          "path": "sources/ChakraCore-codeql-2024/lib/Runtime/Library/JavascriptArray.inl"
+        }
+      ]
+    },
+    {
+      "id": "chakracore-0162-route-0027",
+      "allocated_type": "JavascriptArray",
+      "source_path": "lib/Runtime/Library/JavascriptArray.inl",
+      "source_line": 272,
+      "path_evidence": "results/chakracore/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Same static-dispatch invariant: the JavascriptArray allocation at 272 cannot be the receiver of the string Copy cast.",
+      "evidence": [
+        {
+          "claim": "The template JavascriptString::Copy<StringType> containing the sink cast is called only from ConcatStringBase::GetSzImpl<ConcatStringType> (ConcatString.inl:38) and CompoundString::GetFromAndCopy (CompoundString.cpp:1041), both invoked on a receiver whose dynamic type equals StringType.",
+          "kind": "source",
+          "line": 38,
+          "path": "sources/ChakraCore-codeql-2024/lib/Runtime/Library/ConcatString.inl"
+        },
+        {
+          "claim": "JavascriptArray.inl:272 is inside the JavascriptArray::New template allocating className = JavascriptArray via RecyclerNewPlusZ for array literals; array objects are never receivers of JavascriptString::Copy<StringType>.",
+          "kind": "source",
+          "line": 272,
+          "path": "sources/ChakraCore-codeql-2024/lib/Runtime/Library/JavascriptArray.inl"
+        }
+      ]
+    },
+    {
+      "id": "chakracore-0162-route-0028",
+      "allocated_type": "JavascriptBigInt",
+      "source_path": "lib/Runtime/Library/JavascriptBigInt.cpp",
+      "source_line": 21,
+      "path_evidence": "results/chakracore/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Same static-dispatch invariant: the JavascriptBigInt allocation cannot be the receiver of the string Copy cast.",
+      "evidence": [
+        {
+          "claim": "The template JavascriptString::Copy<StringType> containing the sink cast is called only from ConcatStringBase::GetSzImpl<ConcatStringType> (ConcatString.inl:38) and CompoundString::GetFromAndCopy (CompoundString.cpp:1041), both invoked on a receiver whose dynamic type equals StringType.",
+          "kind": "source",
+          "line": 38,
+          "path": "sources/ChakraCore-codeql-2024/lib/Runtime/Library/ConcatString.inl"
+        },
+        {
+          "claim": "JavascriptBigInt::New allocates a JavascriptBigInt via RecyclerNew; BigInt objects are never receivers of JavascriptString::Copy<StringType>.",
+          "kind": "source",
+          "line": 21,
+          "path": "sources/ChakraCore-codeql-2024/lib/Runtime/Library/JavascriptBigInt.cpp"
+        }
+      ]
+    },
+    {
+      "id": "chakracore-0162-route-0029",
+      "allocated_type": "RuntimeFunction",
+      "source_path": "lib/Runtime/Library/JavascriptLibrary.cpp",
+      "source_line": 4952,
+      "path_evidence": "results/chakracore/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Same static-dispatch invariant: the RuntimeFunction allocation cannot be the receiver of the string Copy cast.",
+      "evidence": [
+        {
+          "claim": "The template JavascriptString::Copy<StringType> containing the sink cast is called only from ConcatStringBase::GetSzImpl<ConcatStringType> (ConcatString.inl:38) and CompoundString::GetFromAndCopy (CompoundString.cpp:1041), both invoked on a receiver whose dynamic type equals StringType.",
+          "kind": "source",
+          "line": 38,
+          "path": "sources/ChakraCore-codeql-2024/lib/Runtime/Library/ConcatString.inl"
+        },
+        {
+          "claim": "JavascriptLibrary.cpp:4952 allocates a RuntimeFunction via RecyclerNew in the library construction path; function objects are never receivers of JavascriptString::Copy<StringType>.",
+          "kind": "source",
+          "line": 4952,
+          "path": "sources/ChakraCore-codeql-2024/lib/Runtime/Library/JavascriptLibrary.cpp"
+        }
+      ]
+    },
+    {
+      "id": "chakracore-0162-route-0030",
+      "allocated_type": "HeapArgumentsObject",
+      "source_path": "lib/Runtime/Library/JavascriptLibrary.cpp",
+      "source_line": 5916,
+      "path_evidence": "results/chakracore/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Same static-dispatch invariant: the HeapArgumentsObject allocation cannot be the receiver of the string Copy cast.",
+      "evidence": [
+        {
+          "claim": "The template JavascriptString::Copy<StringType> containing the sink cast is called only from ConcatStringBase::GetSzImpl<ConcatStringType> (ConcatString.inl:38) and CompoundString::GetFromAndCopy (CompoundString.cpp:1041), both invoked on a receiver whose dynamic type equals StringType.",
+          "kind": "source",
+          "line": 38,
+          "path": "sources/ChakraCore-codeql-2024/lib/Runtime/Library/ConcatString.inl"
+        },
+        {
+          "claim": "JavascriptLibrary.cpp:5916 allocates a HeapArgumentsObject via RecyclerNew in the library construction path; arguments objects are never receivers of JavascriptString::Copy<StringType>.",
+          "kind": "source",
+          "line": 5916,
+          "path": "sources/ChakraCore-codeql-2024/lib/Runtime/Library/JavascriptLibrary.cpp"
+        }
+      ]
+    },
+    {
+      "id": "chakracore-0162-route-0031",
+      "allocated_type": "DataView",
+      "source_path": "lib/Runtime/Library/JavascriptLibrary.cpp",
+      "source_line": 6124,
+      "path_evidence": "results/chakracore/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Same static-dispatch invariant: the DataView allocation cannot be the receiver of the string Copy cast.",
+      "evidence": [
+        {
+          "claim": "The template JavascriptString::Copy<StringType> containing the sink cast is called only from ConcatStringBase::GetSzImpl<ConcatStringType> (ConcatString.inl:38) and CompoundString::GetFromAndCopy (CompoundString.cpp:1041), both invoked on a receiver whose dynamic type equals StringType.",
+          "kind": "source",
+          "line": 38,
+          "path": "sources/ChakraCore-codeql-2024/lib/Runtime/Library/ConcatString.inl"
+        },
+        {
+          "claim": "JavascriptLibrary.cpp:6124 allocates a DataView via RecyclerNew in the library construction path; DataView objects are never receivers of JavascriptString::Copy<StringType>.",
+          "kind": "source",
+          "line": 6124,
+          "path": "sources/ChakraCore-codeql-2024/lib/Runtime/Library/JavascriptLibrary.cpp"
+        }
+      ]
+    },
+    {
+      "id": "chakracore-0162-route-0032",
+      "allocated_type": "JavascriptDate",
+      "source_path": "lib/Runtime/Library/JavascriptLibrary.cpp",
+      "source_line": 6145,
+      "path_evidence": "results/chakracore/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Same static-dispatch invariant: the JavascriptDate allocation cannot be the receiver of the string Copy cast.",
+      "evidence": [
+        {
+          "claim": "The template JavascriptString::Copy<StringType> containing the sink cast is called only from ConcatStringBase::GetSzImpl<ConcatStringType> (ConcatString.inl:38) and CompoundString::GetFromAndCopy (CompoundString.cpp:1041), both invoked on a receiver whose dynamic type equals StringType.",
+          "kind": "source",
+          "line": 38,
+          "path": "sources/ChakraCore-codeql-2024/lib/Runtime/Library/ConcatString.inl"
+        },
+        {
+          "claim": "JavascriptLibrary.cpp:6145 allocates a JavascriptDate via RecyclerNew in the library construction path; date objects are never receivers of JavascriptString::Copy<StringType>.",
+          "kind": "source",
+          "line": 6145,
+          "path": "sources/ChakraCore-codeql-2024/lib/Runtime/Library/JavascriptLibrary.cpp"
+        }
+      ]
+    },
+    {
+      "id": "chakracore-0162-route-0033",
+      "allocated_type": "JavascriptMap",
+      "source_path": "lib/Runtime/Library/JavascriptLibrary.cpp",
+      "source_line": 6158,
+      "path_evidence": "results/chakracore/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Same static-dispatch invariant: the JavascriptMap allocation cannot be the receiver of the string Copy cast.",
+      "evidence": [
+        {
+          "claim": "The template JavascriptString::Copy<StringType> containing the sink cast is called only from ConcatStringBase::GetSzImpl<ConcatStringType> (ConcatString.inl:38) and CompoundString::GetFromAndCopy (CompoundString.cpp:1041), both invoked on a receiver whose dynamic type equals StringType.",
+          "kind": "source",
+          "line": 38,
+          "path": "sources/ChakraCore-codeql-2024/lib/Runtime/Library/ConcatString.inl"
+        },
+        {
+          "claim": "JavascriptLibrary.cpp:6158 allocates a JavascriptMap via RecyclerNew in the library construction path; map objects are never receivers of JavascriptString::Copy<StringType>.",
+          "kind": "source",
+          "line": 6158,
+          "path": "sources/ChakraCore-codeql-2024/lib/Runtime/Library/JavascriptLibrary.cpp"
+        }
+      ]
+    },
+    {
+      "id": "chakracore-0162-route-0034",
+      "allocated_type": "JavascriptSet",
+      "source_path": "lib/Runtime/Library/JavascriptLibrary.cpp",
+      "source_line": 6164,
+      "path_evidence": "results/chakracore/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Same static-dispatch invariant: the JavascriptSet allocation cannot be the receiver of the string Copy cast.",
+      "evidence": [
+        {
+          "claim": "The template JavascriptString::Copy<StringType> containing the sink cast is called only from ConcatStringBase::GetSzImpl<ConcatStringType> (ConcatString.inl:38) and CompoundString::GetFromAndCopy (CompoundString.cpp:1041), both invoked on a receiver whose dynamic type equals StringType.",
+          "kind": "source",
+          "line": 38,
+          "path": "sources/ChakraCore-codeql-2024/lib/Runtime/Library/ConcatString.inl"
+        },
+        {
+          "claim": "JavascriptLibrary.cpp:6164 allocates a JavascriptSet via RecyclerNew in the library construction path; set objects are never receivers of JavascriptString::Copy<StringType>.",
+          "kind": "source",
+          "line": 6164,
+          "path": "sources/ChakraCore-codeql-2024/lib/Runtime/Library/JavascriptLibrary.cpp"
+        }
+      ]
+    },
+    {
+      "id": "chakracore-0162-route-0035",
+      "allocated_type": "JavascriptPromise",
+      "source_path": "lib/Runtime/Library/JavascriptLibrary.cpp",
+      "source_line": 6182,
+      "path_evidence": "results/chakracore/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Same static-dispatch invariant: the JavascriptPromise allocation cannot be the receiver of the string Copy cast.",
+      "evidence": [
+        {
+          "claim": "The template JavascriptString::Copy<StringType> containing the sink cast is called only from ConcatStringBase::GetSzImpl<ConcatStringType> (ConcatString.inl:38) and CompoundString::GetFromAndCopy (CompoundString.cpp:1041), both invoked on a receiver whose dynamic type equals StringType.",
+          "kind": "source",
+          "line": 38,
+          "path": "sources/ChakraCore-codeql-2024/lib/Runtime/Library/ConcatString.inl"
+        },
+        {
+          "claim": "JavascriptLibrary.cpp:6182 allocates a JavascriptPromise via RecyclerNew in the library construction path; promise objects are never receivers of JavascriptString::Copy<StringType>.",
+          "kind": "source",
+          "line": 6182,
+          "path": "sources/ChakraCore-codeql-2024/lib/Runtime/Library/JavascriptLibrary.cpp"
+        }
+      ]
+    },
+    {
+      "id": "chakracore-0162-route-0036",
+      "allocated_type": "JavascriptError",
+      "source_path": "lib/Runtime/Library/JavascriptLibrary.cpp",
+      "source_line": 6239,
+      "path_evidence": "results/chakracore/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Same static-dispatch invariant: the JavascriptError allocation cannot be the receiver of the string Copy cast.",
+      "evidence": [
+        {
+          "claim": "The template JavascriptString::Copy<StringType> containing the sink cast is called only from ConcatStringBase::GetSzImpl<ConcatStringType> (ConcatString.inl:38) and CompoundString::GetFromAndCopy (CompoundString.cpp:1041), both invoked on a receiver whose dynamic type equals StringType.",
+          "kind": "source",
+          "line": 38,
+          "path": "sources/ChakraCore-codeql-2024/lib/Runtime/Library/ConcatString.inl"
+        },
+        {
+          "claim": "JavascriptLibrary.cpp:6239 allocates a JavascriptError via RecyclerNew in the library construction path; error objects are never receivers of JavascriptString::Copy<StringType>.",
+          "kind": "source",
+          "line": 6239,
+          "path": "sources/ChakraCore-codeql-2024/lib/Runtime/Library/JavascriptLibrary.cpp"
+        }
+      ]
+    },
+    {
+      "id": "chakracore-0162-route-0037",
+      "allocated_type": "JavascriptError",
+      "source_path": "lib/Runtime/Library/JavascriptLibrary.cpp",
+      "source_line": 6328,
+      "path_evidence": "results/chakracore/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Same static-dispatch invariant: the JavascriptError allocation at 6328 cannot be the receiver of the string Copy cast.",
+      "evidence": [
+        {
+          "claim": "The template JavascriptString::Copy<StringType> containing the sink cast is called only from ConcatStringBase::GetSzImpl<ConcatStringType> (ConcatString.inl:38) and CompoundString::GetFromAndCopy (CompoundString.cpp:1041), both invoked on a receiver whose dynamic type equals StringType.",
+          "kind": "source",
+          "line": 38,
+          "path": "sources/ChakraCore-codeql-2024/lib/Runtime/Library/ConcatString.inl"
+        },
+        {
+          "claim": "JavascriptLibrary.cpp:6328 allocates a JavascriptError subclass via RecyclerNew in the library construction path; error objects are never receivers of JavascriptString::Copy<StringType>.",
+          "kind": "source",
+          "line": 6328,
+          "path": "sources/ChakraCore-codeql-2024/lib/Runtime/Library/JavascriptLibrary.cpp"
+        }
+      ]
+    },
+    {
+      "id": "chakracore-0162-route-0038",
+      "allocated_type": "JavascriptError",
+      "source_path": "lib/Runtime/Library/JavascriptLibrary.cpp",
+      "source_line": 6329,
+      "path_evidence": "results/chakracore/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Same static-dispatch invariant: the JavascriptError allocation at 6329 cannot be the receiver of the string Copy cast.",
+      "evidence": [
+        {
+          "claim": "The template JavascriptString::Copy<StringType> containing the sink cast is called only from ConcatStringBase::GetSzImpl<ConcatStringType> (ConcatString.inl:38) and CompoundString::GetFromAndCopy (CompoundString.cpp:1041), both invoked on a receiver whose dynamic type equals StringType.",
+          "kind": "source",
+          "line": 38,
+          "path": "sources/ChakraCore-codeql-2024/lib/Runtime/Library/ConcatString.inl"
+        },
+        {
+          "claim": "JavascriptLibrary.cpp:6329 allocates a JavascriptError subclass via RecyclerNew in the library construction path; error objects are never receivers of JavascriptString::Copy<StringType>.",
+          "kind": "source",
+          "line": 6329,
+          "path": "sources/ChakraCore-codeql-2024/lib/Runtime/Library/JavascriptLibrary.cpp"
+        }
+      ]
+    },
+    {
+      "id": "chakracore-0162-route-0039",
+      "allocated_type": "JavascriptError",
+      "source_path": "lib/Runtime/Library/JavascriptLibrary.cpp",
+      "source_line": 6330,
+      "path_evidence": "results/chakracore/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Same static-dispatch invariant: the JavascriptError allocation at 6330 cannot be the receiver of the string Copy cast.",
+      "evidence": [
+        {
+          "claim": "The template JavascriptString::Copy<StringType> containing the sink cast is called only from ConcatStringBase::GetSzImpl<ConcatStringType> (ConcatString.inl:38) and CompoundString::GetFromAndCopy (CompoundString.cpp:1041), both invoked on a receiver whose dynamic type equals StringType.",
+          "kind": "source",
+          "line": 38,
+          "path": "sources/ChakraCore-codeql-2024/lib/Runtime/Library/ConcatString.inl"
+        },
+        {
+          "claim": "JavascriptLibrary.cpp:6330 allocates a JavascriptError subclass via RecyclerNew in the library construction path; error objects are never receivers of JavascriptString::Copy<StringType>.",
+          "kind": "source",
+          "line": 6330,
+          "path": "sources/ChakraCore-codeql-2024/lib/Runtime/Library/JavascriptLibrary.cpp"
+        }
+      ]
+    },
+    {
+      "id": "chakracore-0162-route-0040",
+      "allocated_type": "JavascriptError",
+      "source_path": "lib/Runtime/Library/JavascriptLibrary.cpp",
+      "source_line": 6331,
+      "path_evidence": "results/chakracore/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Same static-dispatch invariant: the JavascriptError allocation at 6331 cannot be the receiver of the string Copy cast.",
+      "evidence": [
+        {
+          "claim": "The template JavascriptString::Copy<StringType> containing the sink cast is called only from ConcatStringBase::GetSzImpl<ConcatStringType> (ConcatString.inl:38) and CompoundString::GetFromAndCopy (CompoundString.cpp:1041), both invoked on a receiver whose dynamic type equals StringType.",
+          "kind": "source",
+          "line": 38,
+          "path": "sources/ChakraCore-codeql-2024/lib/Runtime/Library/ConcatString.inl"
+        },
+        {
+          "claim": "JavascriptLibrary.cpp:6331 allocates a JavascriptError subclass via RecyclerNew in the library construction path; error objects are never receivers of JavascriptString::Copy<StringType>.",
+          "kind": "source",
+          "line": 6331,
+          "path": "sources/ChakraCore-codeql-2024/lib/Runtime/Library/JavascriptLibrary.cpp"
+        }
+      ]
+    },
+    {
+      "id": "chakracore-0162-route-0041",
+      "allocated_type": "JavascriptError",
+      "source_path": "lib/Runtime/Library/JavascriptLibrary.cpp",
+      "source_line": 6332,
+      "path_evidence": "results/chakracore/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Same static-dispatch invariant: the JavascriptError allocation at 6332 cannot be the receiver of the string Copy cast.",
+      "evidence": [
+        {
+          "claim": "The template JavascriptString::Copy<StringType> containing the sink cast is called only from ConcatStringBase::GetSzImpl<ConcatStringType> (ConcatString.inl:38) and CompoundString::GetFromAndCopy (CompoundString.cpp:1041), both invoked on a receiver whose dynamic type equals StringType.",
+          "kind": "source",
+          "line": 38,
+          "path": "sources/ChakraCore-codeql-2024/lib/Runtime/Library/ConcatString.inl"
+        },
+        {
+          "claim": "JavascriptLibrary.cpp:6332 allocates a JavascriptError subclass via RecyclerNew in the library construction path; error objects are never receivers of JavascriptString::Copy<StringType>.",
+          "kind": "source",
+          "line": 6332,
+          "path": "sources/ChakraCore-codeql-2024/lib/Runtime/Library/JavascriptLibrary.cpp"
+        }
+      ]
+    },
+    {
+      "id": "chakracore-0162-route-0042",
+      "allocated_type": "JavascriptError",
+      "source_path": "lib/Runtime/Library/JavascriptLibrary.cpp",
+      "source_line": 6333,
+      "path_evidence": "results/chakracore/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Same static-dispatch invariant: the JavascriptError allocation at 6333 cannot be the receiver of the string Copy cast.",
+      "evidence": [
+        {
+          "claim": "The template JavascriptString::Copy<StringType> containing the sink cast is called only from ConcatStringBase::GetSzImpl<ConcatStringType> (ConcatString.inl:38) and CompoundString::GetFromAndCopy (CompoundString.cpp:1041), both invoked on a receiver whose dynamic type equals StringType.",
+          "kind": "source",
+          "line": 38,
+          "path": "sources/ChakraCore-codeql-2024/lib/Runtime/Library/ConcatString.inl"
+        },
+        {
+          "claim": "JavascriptLibrary.cpp:6333 allocates a JavascriptError subclass via RecyclerNew in the library construction path; error objects are never receivers of JavascriptString::Copy<StringType>.",
+          "kind": "source",
+          "line": 6333,
+          "path": "sources/ChakraCore-codeql-2024/lib/Runtime/Library/JavascriptLibrary.cpp"
+        }
+      ]
+    },
+    {
+      "id": "chakracore-0162-route-0043",
+      "allocated_type": "JavascriptError",
+      "source_path": "lib/Runtime/Library/JavascriptLibrary.cpp",
+      "source_line": 6334,
+      "path_evidence": "results/chakracore/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Same static-dispatch invariant: the JavascriptError allocation at 6334 cannot be the receiver of the string Copy cast.",
+      "evidence": [
+        {
+          "claim": "The template JavascriptString::Copy<StringType> containing the sink cast is called only from ConcatStringBase::GetSzImpl<ConcatStringType> (ConcatString.inl:38) and CompoundString::GetFromAndCopy (CompoundString.cpp:1041), both invoked on a receiver whose dynamic type equals StringType.",
+          "kind": "source",
+          "line": 38,
+          "path": "sources/ChakraCore-codeql-2024/lib/Runtime/Library/ConcatString.inl"
+        },
+        {
+          "claim": "JavascriptLibrary.cpp:6334 allocates a JavascriptError subclass via RecyclerNew in the library construction path; error objects are never receivers of JavascriptString::Copy<StringType>.",
+          "kind": "source",
+          "line": 6334,
+          "path": "sources/ChakraCore-codeql-2024/lib/Runtime/Library/JavascriptLibrary.cpp"
+        }
+      ]
+    },
+    {
+      "id": "chakracore-0162-route-0044",
+      "allocated_type": "JavascriptError",
+      "source_path": "lib/Runtime/Library/JavascriptLibrary.cpp",
+      "source_line": 6335,
+      "path_evidence": "results/chakracore/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Same static-dispatch invariant: the JavascriptError allocation at 6335 cannot be the receiver of the string Copy cast.",
+      "evidence": [
+        {
+          "claim": "The template JavascriptString::Copy<StringType> containing the sink cast is called only from ConcatStringBase::GetSzImpl<ConcatStringType> (ConcatString.inl:38) and CompoundString::GetFromAndCopy (CompoundString.cpp:1041), both invoked on a receiver whose dynamic type equals StringType.",
+          "kind": "source",
+          "line": 38,
+          "path": "sources/ChakraCore-codeql-2024/lib/Runtime/Library/ConcatString.inl"
+        },
+        {
+          "claim": "JavascriptLibrary.cpp:6335 allocates a JavascriptError subclass via RecyclerNew in the library construction path; error objects are never receivers of JavascriptString::Copy<StringType>.",
+          "kind": "source",
+          "line": 6335,
+          "path": "sources/ChakraCore-codeql-2024/lib/Runtime/Library/JavascriptLibrary.cpp"
+        }
+      ]
+    },
+    {
+      "id": "chakracore-0162-route-0045",
+      "allocated_type": "JavascriptError",
+      "source_path": "lib/Runtime/Library/JavascriptLibrary.cpp",
+      "source_line": 6336,
+      "path_evidence": "results/chakracore/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Same static-dispatch invariant: the JavascriptError allocation at 6336 cannot be the receiver of the string Copy cast.",
+      "evidence": [
+        {
+          "claim": "The template JavascriptString::Copy<StringType> containing the sink cast is called only from ConcatStringBase::GetSzImpl<ConcatStringType> (ConcatString.inl:38) and CompoundString::GetFromAndCopy (CompoundString.cpp:1041), both invoked on a receiver whose dynamic type equals StringType.",
+          "kind": "source",
+          "line": 38,
+          "path": "sources/ChakraCore-codeql-2024/lib/Runtime/Library/ConcatString.inl"
+        },
+        {
+          "claim": "JavascriptLibrary.cpp:6336 allocates a JavascriptError subclass via RecyclerNew in the library construction path; error objects are never receivers of JavascriptString::Copy<StringType>.",
+          "kind": "source",
+          "line": 6336,
+          "path": "sources/ChakraCore-codeql-2024/lib/Runtime/Library/JavascriptLibrary.cpp"
+        }
+      ]
+    },
+    {
+      "id": "chakracore-0162-route-0046",
+      "allocated_type": "JavascriptError",
+      "source_path": "lib/Runtime/Library/JavascriptLibrary.cpp",
+      "source_line": 6337,
+      "path_evidence": "results/chakracore/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Same static-dispatch invariant: the JavascriptError allocation at 6337 cannot be the receiver of the string Copy cast.",
+      "evidence": [
+        {
+          "claim": "The template JavascriptString::Copy<StringType> containing the sink cast is called only from ConcatStringBase::GetSzImpl<ConcatStringType> (ConcatString.inl:38) and CompoundString::GetFromAndCopy (CompoundString.cpp:1041), both invoked on a receiver whose dynamic type equals StringType.",
+          "kind": "source",
+          "line": 38,
+          "path": "sources/ChakraCore-codeql-2024/lib/Runtime/Library/ConcatString.inl"
+        },
+        {
+          "claim": "JavascriptLibrary.cpp:6337 allocates a JavascriptError subclass via RecyclerNew in the library construction path; error objects are never receivers of JavascriptString::Copy<StringType>.",
+          "kind": "source",
+          "line": 6337,
+          "path": "sources/ChakraCore-codeql-2024/lib/Runtime/Library/JavascriptLibrary.cpp"
+        }
+      ]
+    },
+    {
+      "id": "chakracore-0162-route-0047",
+      "allocated_type": "ScriptFunction",
+      "source_path": "lib/Runtime/Library/JavascriptLibrary.cpp",
+      "source_line": 6386,
+      "path_evidence": "results/chakracore/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Same static-dispatch invariant: the ScriptFunction allocation cannot be the receiver of the string Copy cast.",
+      "evidence": [
+        {
+          "claim": "The template JavascriptString::Copy<StringType> containing the sink cast is called only from ConcatStringBase::GetSzImpl<ConcatStringType> (ConcatString.inl:38) and CompoundString::GetFromAndCopy (CompoundString.cpp:1041), both invoked on a receiver whose dynamic type equals StringType.",
+          "kind": "source",
+          "line": 38,
+          "path": "sources/ChakraCore-codeql-2024/lib/Runtime/Library/ConcatString.inl"
+        },
+        {
+          "claim": "JavascriptLibrary.cpp:6386 allocates a ScriptFunction via RecyclerNew in the library construction path; function objects are never receivers of JavascriptString::Copy<StringType>.",
+          "kind": "source",
+          "line": 6386,
+          "path": "sources/ChakraCore-codeql-2024/lib/Runtime/Library/JavascriptLibrary.cpp"
+        }
+      ]
+    },
+    {
+      "id": "chakracore-0162-route-0048",
+      "allocated_type": "JavascriptExternalFunction",
+      "source_path": "lib/Runtime/Library/JavascriptLibrary.cpp",
+      "source_line": 6702,
+      "path_evidence": "results/chakracore/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Same static-dispatch invariant: the JavascriptExternalFunction allocation cannot be the receiver of the string Copy cast.",
+      "evidence": [
+        {
+          "claim": "The template JavascriptString::Copy<StringType> containing the sink cast is called only from ConcatStringBase::GetSzImpl<ConcatStringType> (ConcatString.inl:38) and CompoundString::GetFromAndCopy (CompoundString.cpp:1041), both invoked on a receiver whose dynamic type equals StringType.",
+          "kind": "source",
+          "line": 38,
+          "path": "sources/ChakraCore-codeql-2024/lib/Runtime/Library/ConcatString.inl"
+        },
+        {
+          "claim": "JavascriptLibrary.cpp:6702 allocates a JavascriptExternalFunction via RecyclerNew; external function objects are never receivers of JavascriptString::Copy<StringType>.",
+          "kind": "source",
+          "line": 6702,
+          "path": "sources/ChakraCore-codeql-2024/lib/Runtime/Library/JavascriptLibrary.cpp"
+        }
+      ]
+    },
+    {
+      "id": "chakracore-0162-route-0049",
+      "allocated_type": "ActivationObject",
+      "source_path": "lib/Runtime/Library/JavascriptLibrary.cpp",
+      "source_line": 6990,
+      "path_evidence": "results/chakracore/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Same static-dispatch invariant: the ActivationObject allocation cannot be the receiver of the string Copy cast.",
+      "evidence": [
+        {
+          "claim": "The template JavascriptString::Copy<StringType> containing the sink cast is called only from ConcatStringBase::GetSzImpl<ConcatStringType> (ConcatString.inl:38) and CompoundString::GetFromAndCopy (CompoundString.cpp:1041), both invoked on a receiver whose dynamic type equals StringType.",
+          "kind": "source",
+          "line": 38,
+          "path": "sources/ChakraCore-codeql-2024/lib/Runtime/Library/ConcatString.inl"
+        },
+        {
+          "claim": "JavascriptLibrary.cpp:6990 allocates an ActivationObject via RecyclerNew in the library construction path; activation objects are never receivers of JavascriptString::Copy<StringType>.",
+          "kind": "source",
+          "line": 6990,
+          "path": "sources/ChakraCore-codeql-2024/lib/Runtime/Library/JavascriptLibrary.cpp"
+        }
+      ]
+    },
+    {
+      "id": "chakracore-0162-route-0050",
+      "allocated_type": "JavascriptBooleanObject",
+      "source_path": "lib/Runtime/Library/JavascriptLibrary.cpp",
+      "source_line": 7034,
+      "path_evidence": "results/chakracore/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Same static-dispatch invariant: the JavascriptBooleanObject allocation cannot be the receiver of the string Copy cast.",
+      "evidence": [
+        {
+          "claim": "The template JavascriptString::Copy<StringType> containing the sink cast is called only from ConcatStringBase::GetSzImpl<ConcatStringType> (ConcatString.inl:38) and CompoundString::GetFromAndCopy (CompoundString.cpp:1041), both invoked on a receiver whose dynamic type equals StringType.",
+          "kind": "source",
+          "line": 38,
+          "path": "sources/ChakraCore-codeql-2024/lib/Runtime/Library/ConcatString.inl"
+        },
+        {
+          "claim": "JavascriptLibrary.cpp:7034 allocates a JavascriptBooleanObject via RecyclerNew in the library construction path; boolean objects are never receivers of JavascriptString::Copy<StringType>.",
+          "kind": "source",
+          "line": 7034,
+          "path": "sources/ChakraCore-codeql-2024/lib/Runtime/Library/JavascriptLibrary.cpp"
+        }
+      ]
+    },
+    {
+      "id": "chakracore-0162-route-0051",
+      "allocated_type": "JavascriptNumberObject",
+      "source_path": "lib/Runtime/Library/JavascriptLibrary.cpp",
+      "source_line": 7046,
+      "path_evidence": "results/chakracore/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Same static-dispatch invariant: the JavascriptNumberObject allocation cannot be the receiver of the string Copy cast.",
+      "evidence": [
+        {
+          "claim": "The template JavascriptString::Copy<StringType> containing the sink cast is called only from ConcatStringBase::GetSzImpl<ConcatStringType> (ConcatString.inl:38) and CompoundString::GetFromAndCopy (CompoundString.cpp:1041), both invoked on a receiver whose dynamic type equals StringType.",
+          "kind": "source",
+          "line": 38,
+          "path": "sources/ChakraCore-codeql-2024/lib/Runtime/Library/ConcatString.inl"
+        },
+        {
+          "claim": "JavascriptLibrary.cpp:7046 allocates a JavascriptNumberObject via RecyclerNew in the library construction path; number objects are never receivers of JavascriptString::Copy<StringType>.",
+          "kind": "source",
+          "line": 7046,
+          "path": "sources/ChakraCore-codeql-2024/lib/Runtime/Library/JavascriptLibrary.cpp"
+        }
+      ]
+    },
+    {
+      "id": "chakracore-0162-route-0052",
+      "allocated_type": "JavascriptStringObject",
+      "source_path": "lib/Runtime/Library/JavascriptLibrary.cpp",
+      "source_line": 7063,
+      "path_evidence": "results/chakracore/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Same static-dispatch invariant: the JavascriptStringObject allocation cannot be the receiver of the string Copy cast.",
+      "evidence": [
+        {
+          "claim": "The template JavascriptString::Copy<StringType> containing the sink cast is called only from ConcatStringBase::GetSzImpl<ConcatStringType> (ConcatString.inl:38) and CompoundString::GetFromAndCopy (CompoundString.cpp:1041), both invoked on a receiver whose dynamic type equals StringType.",
+          "kind": "source",
+          "line": 38,
+          "path": "sources/ChakraCore-codeql-2024/lib/Runtime/Library/ConcatString.inl"
+        },
+        {
+          "claim": "JavascriptLibrary.cpp:7063 allocates a JavascriptStringObject via RecyclerNew in the library construction path; a JavascriptStringObject wraps a string but is itself a DynamicObject, never the receiver of JavascriptString::Copy<StringType>.",
+          "kind": "source",
+          "line": 7063,
+          "path": "sources/ChakraCore-codeql-2024/lib/Runtime/Library/JavascriptLibrary.cpp"
+        }
+      ]
+    },
+    {
+      "id": "chakracore-0162-route-0053",
+      "allocated_type": "JavascriptRegExp",
+      "source_path": "lib/Runtime/Library/JavascriptLibrary.cpp",
+      "source_line": 7070,
+      "path_evidence": "results/chakracore/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Same static-dispatch invariant: the JavascriptRegExp allocation cannot be the receiver of the string Copy cast.",
+      "evidence": [
+        {
+          "claim": "The template JavascriptString::Copy<StringType> containing the sink cast is called only from ConcatStringBase::GetSzImpl<ConcatStringType> (ConcatString.inl:38) and CompoundString::GetFromAndCopy (CompoundString.cpp:1041), both invoked on a receiver whose dynamic type equals StringType.",
+          "kind": "source",
+          "line": 38,
+          "path": "sources/ChakraCore-codeql-2024/lib/Runtime/Library/ConcatString.inl"
+        },
+        {
+          "claim": "JavascriptLibrary.cpp:7070 allocates a JavascriptRegExp via RecyclerNew in the library construction path; regexp objects are never receivers of JavascriptString::Copy<StringType>.",
+          "kind": "source",
+          "line": 7070,
+          "path": "sources/ChakraCore-codeql-2024/lib/Runtime/Library/JavascriptLibrary.cpp"
+        }
+      ]
+    },
+    {
+      "id": "chakracore-0162-route-0054",
+      "allocated_type": "JavascriptListIterator",
+      "source_path": "lib/Runtime/Library/JavascriptLibrary.cpp",
+      "source_line": 7119,
+      "path_evidence": "results/chakracore/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Same static-dispatch invariant: the JavascriptListIterator allocation cannot be the receiver of the string Copy cast.",
+      "evidence": [
+        {
+          "claim": "The template JavascriptString::Copy<StringType> containing the sink cast is called only from ConcatStringBase::GetSzImpl<ConcatStringType> (ConcatString.inl:38) and CompoundString::GetFromAndCopy (CompoundString.cpp:1041), both invoked on a receiver whose dynamic type equals StringType.",
+          "kind": "source",
+          "line": 38,
+          "path": "sources/ChakraCore-codeql-2024/lib/Runtime/Library/ConcatString.inl"
+        },
+        {
+          "claim": "JavascriptLibrary.cpp:7119 allocates a JavascriptListIterator via RecyclerNew in the library construction path; iterator objects are never receivers of JavascriptString::Copy<StringType>.",
+          "kind": "source",
+          "line": 7119,
+          "path": "sources/ChakraCore-codeql-2024/lib/Runtime/Library/JavascriptLibrary.cpp"
+        }
+      ]
+    },
+    {
+      "id": "chakracore-0162-route-0055",
+      "allocated_type": "JavascriptProxy",
+      "source_path": "lib/Runtime/Library/JavascriptProxy.cpp",
+      "source_line": 102,
+      "path_evidence": "results/chakracore/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Same static-dispatch invariant: the JavascriptProxy allocation cannot be the receiver of the string Copy cast.",
+      "evidence": [
+        {
+          "claim": "The template JavascriptString::Copy<StringType> containing the sink cast is called only from ConcatStringBase::GetSzImpl<ConcatStringType> (ConcatString.inl:38) and CompoundString::GetFromAndCopy (CompoundString.cpp:1041), both invoked on a receiver whose dynamic type equals StringType.",
+          "kind": "source",
+          "line": 38,
+          "path": "sources/ChakraCore-codeql-2024/lib/Runtime/Library/ConcatString.inl"
+        },
+        {
+          "claim": "JavascriptProxy.cpp:102 allocates a JavascriptProxy via RecyclerNew; proxy objects are never receivers of JavascriptString::Copy<StringType>.",
+          "kind": "source",
+          "line": 102,
+          "path": "sources/ChakraCore-codeql-2024/lib/Runtime/Library/JavascriptProxy.cpp"
+        }
+      ]
+    },
+    {
+      "id": "chakracore-0162-route-0056",
+      "allocated_type": "RuntimeFunction",
+      "source_path": "lib/Runtime/Library/JavascriptProxy.cpp",
+      "source_line": 130,
+      "path_evidence": "results/chakracore/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Same static-dispatch invariant: the RuntimeFunction allocation in JavascriptProxy cannot be the receiver of the string Copy cast.",
+      "evidence": [
+        {
+          "claim": "The template JavascriptString::Copy<StringType> containing the sink cast is called only from ConcatStringBase::GetSzImpl<ConcatStringType> (ConcatString.inl:38) and CompoundString::GetFromAndCopy (CompoundString.cpp:1041), both invoked on a receiver whose dynamic type equals StringType.",
+          "kind": "source",
+          "line": 38,
+          "path": "sources/ChakraCore-codeql-2024/lib/Runtime/Library/ConcatString.inl"
+        },
+        {
+          "claim": "JavascriptProxy.cpp:130 allocates a RuntimeFunction for the proxy call/construct trap wrappers via RecyclerNew; function objects are never receivers of JavascriptString::Copy<StringType>.",
+          "kind": "source",
+          "line": 130,
+          "path": "sources/ChakraCore-codeql-2024/lib/Runtime/Library/JavascriptProxy.cpp"
+        }
+      ]
+    },
+    {
+      "id": "chakracore-0162-route-0057",
+      "allocated_type": "PropertyString",
+      "source_path": "lib/Runtime/Library/PropertyString.cpp",
+      "source_line": 20,
+      "path_evidence": "results/chakracore/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "The sink template Copy<StringType> is only instantiated for CompoundString/ConcatString receivers; a PropertyString is finalized (GetString returns its buffer) and never executes the cast branch as a receiver, nor can it be `this` in a Copy<CompoundString>/Copy<ConcatString*> instantiation.",
+      "evidence": [
+        {
+          "claim": "The template JavascriptString::Copy<StringType> containing the sink cast is called only from ConcatStringBase::GetSzImpl<ConcatStringType> (ConcatString.inl:38) and CompoundString::GetFromAndCopy (CompoundString.cpp:1041), both invoked on a receiver whose dynamic type equals StringType.",
+          "kind": "source",
+          "line": 38,
+          "path": "sources/ChakraCore-codeql-2024/lib/Runtime/Library/ConcatString.inl"
+        },
+        {
+          "claim": "PropertyString.cpp:20 allocates a PropertyString via RecyclerNew in PropertyString::New; a PropertyString is a finalized LiteralString whose content is copied via CopyHelper on the IsFinalized path (JavascriptString.inl:21-25), never via the non-finalized StringType::CopyVirtual branch with a different StringType.",
+          "kind": "source",
+          "line": 20,
+          "path": "sources/ChakraCore-codeql-2024/lib/Runtime/Library/PropertyString.cpp"
+        }
+      ]
+    },
+    {
+      "id": "chakracore-0162-route-0058",
+      "allocated_type": "JavascriptSharedArrayBuffer",
+      "source_path": "lib/Runtime/Library/SharedArrayBuffer.cpp",
+      "source_line": 429,
+      "path_evidence": "results/chakracore/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Same static-dispatch invariant: the JavascriptSharedArrayBuffer allocation cannot be the receiver of the string Copy cast.",
+      "evidence": [
+        {
+          "claim": "The template JavascriptString::Copy<StringType> containing the sink cast is called only from ConcatStringBase::GetSzImpl<ConcatStringType> (ConcatString.inl:38) and CompoundString::GetFromAndCopy (CompoundString.cpp:1041), both invoked on a receiver whose dynamic type equals StringType.",
+          "kind": "source",
+          "line": 38,
+          "path": "sources/ChakraCore-codeql-2024/lib/Runtime/Library/ConcatString.inl"
+        },
+        {
+          "claim": "SharedArrayBuffer.cpp:429 allocates a JavascriptSharedArrayBuffer via RecyclerNewFinalized; shared array buffers are never receivers of JavascriptString::Copy<StringType>.",
+          "kind": "source",
+          "line": 429,
+          "path": "sources/ChakraCore-codeql-2024/lib/Runtime/Library/SharedArrayBuffer.cpp"
+        }
+      ]
+    },
+    {
+      "id": "chakracore-0162-route-0059",
+      "allocated_type": "WebAssemblySharedArrayBuffer",
+      "source_path": "lib/Runtime/Library/SharedArrayBuffer.cpp",
+      "source_line": 543,
+      "path_evidence": "results/chakracore/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Same static-dispatch invariant: the WebAssemblySharedArrayBuffer allocation cannot be the receiver of the string Copy cast.",
+      "evidence": [
+        {
+          "claim": "The template JavascriptString::Copy<StringType> containing the sink cast is called only from ConcatStringBase::GetSzImpl<ConcatStringType> (ConcatString.inl:38) and CompoundString::GetFromAndCopy (CompoundString.cpp:1041), both invoked on a receiver whose dynamic type equals StringType.",
+          "kind": "source",
+          "line": 38,
+          "path": "sources/ChakraCore-codeql-2024/lib/Runtime/Library/ConcatString.inl"
+        },
+        {
+          "claim": "SharedArrayBuffer.cpp:543 allocates a WebAssemblySharedArrayBuffer via RecyclerNewFinalized; wasm shared array buffers are never receivers of JavascriptString::Copy<StringType>.",
+          "kind": "source",
+          "line": 543,
+          "path": "sources/ChakraCore-codeql-2024/lib/Runtime/Library/SharedArrayBuffer.cpp"
+        }
+      ]
+    },
+    {
+      "id": "chakracore-0162-route-0060",
+      "allocated_type": "SingleCharString",
+      "source_path": "lib/Runtime/Library/SingleCharString.cpp",
+      "source_line": 25,
+      "path_evidence": "results/chakracore/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "The sink template is only instantiated with matching dynamic types; SingleCharString never reaches the cast branch as a mismatched receiver.",
+      "evidence": [
+        {
+          "claim": "The template JavascriptString::Copy<StringType> containing the sink cast is called only from ConcatStringBase::GetSzImpl<ConcatStringType> (ConcatString.inl:38) and CompoundString::GetFromAndCopy (CompoundString.cpp:1041), both invoked on a receiver whose dynamic type equals StringType.",
+          "kind": "source",
+          "line": 38,
+          "path": "sources/ChakraCore-codeql-2024/lib/Runtime/Library/ConcatString.inl"
+        },
+        {
+          "claim": "SingleCharString.cpp:25 allocates a SingleCharString via RecyclerNew in SingleCharString::New; a SingleCharString is a finalized string copied via CopyHelper (JavascriptString.inl:21-25) and is never the receiver of a Copy<CompoundString>/Copy<ConcatString*> instantiation.",
+          "kind": "source",
+          "line": 25,
+          "path": "sources/ChakraCore-codeql-2024/lib/Runtime/Library/SingleCharString.cpp"
+        }
+      ]
+    },
+    {
+      "id": "chakracore-0162-route-0061",
+      "allocated_type": "SubString",
+      "source_path": "lib/Runtime/Library/SubString.cpp",
+      "source_line": 48,
+      "path_evidence": "results/chakracore/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "The sink template is only instantiated with matching dynamic types; SubString never reaches the cast branch as a mismatched receiver.",
+      "evidence": [
+        {
+          "claim": "The template JavascriptString::Copy<StringType> containing the sink cast is called only from ConcatStringBase::GetSzImpl<ConcatStringType> (ConcatString.inl:38) and CompoundString::GetFromAndCopy (CompoundString.cpp:1041), both invoked on a receiver whose dynamic type equals StringType.",
+          "kind": "source",
+          "line": 38,
+          "path": "sources/ChakraCore-codeql-2024/lib/Runtime/Library/ConcatString.inl"
+        },
+        {
+          "claim": "SubString.cpp:48 allocates a SubString via RecyclerNew in SubString::New; a SubString is a finalized string copied via CopyHelper (JavascriptString.inl:21-25) and is never the receiver of a Copy<CompoundString>/Copy<ConcatString*> instantiation.",
+          "kind": "source",
+          "line": 48,
+          "path": "sources/ChakraCore-codeql-2024/lib/Runtime/Library/SubString.cpp"
+        }
+      ]
+    },
+    {
+      "id": "chakracore-0162-route-0062",
+      "allocated_type": "WebAssemblyInstance",
+      "source_path": "lib/Runtime/Library/WebAssemblyInstance.cpp",
+      "source_line": 114,
+      "path_evidence": "results/chakracore/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Same static-dispatch invariant: the WebAssemblyInstance allocation cannot be the receiver of the string Copy cast.",
+      "evidence": [
+        {
+          "claim": "The template JavascriptString::Copy<StringType> containing the sink cast is called only from ConcatStringBase::GetSzImpl<ConcatStringType> (ConcatString.inl:38) and CompoundString::GetFromAndCopy (CompoundString.cpp:1041), both invoked on a receiver whose dynamic type equals StringType.",
+          "kind": "source",
+          "line": 38,
+          "path": "sources/ChakraCore-codeql-2024/lib/Runtime/Library/ConcatString.inl"
+        },
+        {
+          "claim": "WebAssemblyInstance.cpp:114 allocates a WebAssemblyInstance via RecyclerNew; wasm instance objects are never receivers of JavascriptString::Copy<StringType>.",
+          "kind": "source",
+          "line": 114,
+          "path": "sources/ChakraCore-codeql-2024/lib/Runtime/Library/WebAssemblyInstance.cpp"
+        }
+      ]
+    },
+    {
+      "id": "chakracore-0162-route-0063",
+      "allocated_type": "DynamicObject",
+      "source_path": "lib/Runtime/Types/DynamicObject.cpp",
+      "source_line": 1037,
+      "path_evidence": "results/chakracore/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Same static-dispatch invariant: the DynamicObject allocation at 1037 cannot be the receiver of the string Copy cast.",
+      "evidence": [
+        {
+          "claim": "The template JavascriptString::Copy<StringType> containing the sink cast is called only from ConcatStringBase::GetSzImpl<ConcatStringType> (ConcatString.inl:38) and CompoundString::GetFromAndCopy (CompoundString.cpp:1041), both invoked on a receiver whose dynamic type equals StringType.",
+          "kind": "source",
+          "line": 38,
+          "path": "sources/ChakraCore-codeql-2024/lib/Runtime/Library/ConcatString.inl"
+        },
+        {
+          "claim": "DynamicObject.cpp:1037 allocates a DynamicObject (boxed instance) via RecyclerNew in the boxing path; DynamicObjects are never receivers of JavascriptString::Copy<StringType>.",
+          "kind": "source",
+          "line": 1037,
+          "path": "sources/ChakraCore-codeql-2024/lib/Runtime/Types/DynamicObject.cpp"
+        }
+      ]
+    },
+    {
+      "id": "chakracore-0162-route-0064",
+      "allocated_type": "DynamicObject",
+      "source_path": "lib/Runtime/Types/DynamicObject.cpp",
+      "source_line": 1041,
+      "path_evidence": "results/chakracore/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Same static-dispatch invariant: the DynamicObject allocation at 1041 cannot be the receiver of the string Copy cast.",
+      "evidence": [
+        {
+          "claim": "The template JavascriptString::Copy<StringType> containing the sink cast is called only from ConcatStringBase::GetSzImpl<ConcatStringType> (ConcatString.inl:38) and CompoundString::GetFromAndCopy (CompoundString.cpp:1041), both invoked on a receiver whose dynamic type equals StringType.",
+          "kind": "source",
+          "line": 38,
+          "path": "sources/ChakraCore-codeql-2024/lib/Runtime/Library/ConcatString.inl"
+        },
+        {
+          "claim": "DynamicObject.cpp:1041 allocates a DynamicObject (boxed instance) via RecyclerNewPlusZ in the boxing path; DynamicObjects are never receivers of JavascriptString::Copy<StringType>.",
+          "kind": "source",
+          "line": 1041,
+          "path": "sources/ChakraCore-codeql-2024/lib/Runtime/Types/DynamicObject.cpp"
+        }
+      ]
+    },
+    {
+      "id": "chakracore-0162-route-0065",
+      "allocated_type": "DynamicObject",
+      "source_path": "lib/Runtime/Types/DynamicObject.inl",
+      "source_line": 28,
+      "path_evidence": "results/chakracore/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Same static-dispatch invariant: the DynamicObject.inl:28 boxing allocation cannot be the receiver of the string Copy cast.",
+      "evidence": [
+        {
+          "claim": "The template JavascriptString::Copy<StringType> containing the sink cast is called only from ConcatStringBase::GetSzImpl<ConcatStringType> (ConcatString.inl:38) and CompoundString::GetFromAndCopy (CompoundString.cpp:1041), both invoked on a receiver whose dynamic type equals StringType.",
+          "kind": "source",
+          "line": 38,
+          "path": "sources/ChakraCore-codeql-2024/lib/Runtime/Library/ConcatString.inl"
+        },
+        {
+          "claim": "DynamicObject.inl:28 is the BoxInstanceIfNeeded template allocating T = DynamicObject subclass instances via RecyclerNewPlusZ; these objects are never receivers of JavascriptString::Copy<StringType>.",
+          "kind": "source",
+          "line": 28,
+          "path": "sources/ChakraCore-codeql-2024/lib/Runtime/Types/DynamicObject.inl"
+        }
+      ]
+    },
+    {
+      "id": "chakracore-0162-route-0066",
+      "allocated_type": "DynamicObject",
+      "source_path": "lib/Runtime/Types/DynamicObject.inl",
+      "source_line": 38,
+      "path_evidence": "results/chakracore/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Same static-dispatch invariant: the DynamicObject.inl:38 boxing allocation cannot be the receiver of the string Copy cast.",
+      "evidence": [
+        {
+          "claim": "The template JavascriptString::Copy<StringType> containing the sink cast is called only from ConcatStringBase::GetSzImpl<ConcatStringType> (ConcatString.inl:38) and CompoundString::GetFromAndCopy (CompoundString.cpp:1041), both invoked on a receiver whose dynamic type equals StringType.",
+          "kind": "source",
+          "line": 38,
+          "path": "sources/ChakraCore-codeql-2024/lib/Runtime/Library/ConcatString.inl"
+        },
+        {
+          "claim": "DynamicObject.inl:38 is the BoxInstanceIfNeeded template allocating T = DynamicObject subclass instances via RecyclerNew; these objects are never receivers of JavascriptString::Copy<StringType>.",
+          "kind": "source",
+          "line": 38,
+          "path": "sources/ChakraCore-codeql-2024/lib/Runtime/Types/DynamicObject.inl"
+        }
+      ]
+    }
+  ],
+  "finished": true,
+  "candidate_label": "blocked",
+  "summary": "All 66 incompatible routes blocked by the same static-dispatch invariant: the sink cast in template JavascriptString::Copy<StringType> executes only when the receiver's dynamic type equals StringType."
+}

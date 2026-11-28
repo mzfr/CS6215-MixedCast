@@ -1,0 +1,118 @@
+{
+  "version": 1,
+  "candidate_id": "chakracore-0064",
+  "sink": {
+    "path": "lib/Backend/Opnd.inl",
+    "line": 300,
+    "target_type": "Float32ConstOpnd"
+  },
+  "routes": [
+    {
+      "id": "chakracore-0064-route-0001",
+      "allocated_type": "PropertySymOpnd",
+      "source_path": "lib/Backend/Opnd.cpp",
+      "source_line": 855,
+      "path_evidence": "results/chakracore/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "A PropertySymOpnd is created with m_kind = OpndKindSym (Opnd.cpp:868) and m_kind is never mutated after construction (writes occur only in the Opnd default/copy ctors, Opnd.h:137/151, and in per-subclass New/Initialize factories). AsFloat32ConstOpnd's reinterpret_cast is guarded by IsFloat32ConstOpnd() == (m_kind == OpndKindFloat32Const) at every call site (Lower.cpp:967 guarded by the LdC_F8_R8 else-branch, Lower.cpp:14729, IRViewer.cpp:37, Opnd.cpp:1871). A PropertySymOpnd can therefore never pass the kind check, so the incompatible allocation and the cast cannot occur together.",
+      "evidence": [
+        {
+          "claim": "PropertySymOpnd::New sets m_kind = OpndKindSym at allocation",
+          "kind": "source",
+          "line": 868,
+          "path": "sources/ChakraCore-codeql-2024/lib/Backend/Opnd.cpp"
+        },
+        {
+          "claim": "IsFloat32ConstOpnd() returns true only when m_kind == OpndKindFloat32Const and this check guards the reinterpret_cast in AsFloat32ConstOpnd",
+          "kind": "source",
+          "line": 283,
+          "path": "sources/ChakraCore-codeql-2024/lib/Backend/Opnd.inl"
+        },
+        {
+          "claim": "The only assignment of OpndKindFloat32Const is in Float32ConstOpnd::New; a grep of all m_kind writes shows no post-construction mutation of m_kind for any Opnd subclass",
+          "kind": "source",
+          "line": 1835,
+          "path": "sources/ChakraCore-codeql-2024/lib/Backend/Opnd.cpp"
+        }
+      ]
+    },
+    {
+      "id": "chakracore-0064-route-0002",
+      "allocated_type": "ArrayRegOpnd",
+      "source_path": "lib/Backend/Opnd.cpp",
+      "source_line": 1403,
+      "path_evidence": "results/chakracore/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "An ArrayRegOpnd is a RegOpnd subclass: both constructors call RegOpnd ctors that set m_kind = OpndKindReg (Opnd.cpp:1100) or copy an existing RegOpnd's kind. m_kind is never mutated after construction anywhere in lib/Backend (writes are confined to Opnd.h:137/151 and the New/Initialize factories). IsFloat32ConstOpnd() requires m_kind == OpndKindFloat32Const and guards the cast in AsFloat32ConstOpnd at all four call sites (Lower.cpp:963-967, Lower.cpp:14727-14729, IRViewer.cpp:37-39, Opnd.cpp:1871-1874). So an ArrayRegOpnd can never reach the cast.",
+      "evidence": [
+        {
+          "claim": "ArrayRegOpnd constructors delegate to RegOpnd ctors, which call RegOpnd::Initialize setting m_kind = OpndKindReg",
+          "kind": "source",
+          "line": 1100,
+          "path": "sources/ChakraCore-codeql-2024/lib/Backend/Opnd.cpp"
+        },
+        {
+          "claim": "ArrayRegOpnd::CopyInternal allocates via JitAnew with base RegOpnd copy construction (m_kind copied as OpndKindReg) and never assigns OpndKindFloat32Const",
+          "kind": "source",
+          "line": 1403,
+          "path": "sources/ChakraCore-codeql-2024/lib/Backend/Opnd.cpp"
+        }
+      ]
+    },
+    {
+      "id": "chakracore-0064-route-0003",
+      "allocated_type": "IntConstOpnd",
+      "source_path": "lib/Backend/Opnd.cpp",
+      "source_line": 1437,
+      "path_evidence": "results/chakracore/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "IntConstOpnd is created with m_kind = OpndKindIntConst (Opnd.cpp:1440), which is a different enum value from OpndKindFloat32Const, and m_kind is never reassigned after construction anywhere in lib/Backend. Every call site of AsFloat32ConstOpnd (Opnd.inl:300) is dominated by IsFloat32ConstOpnd() == (m_kind == OpndKindFloat32Const): Opnd.cpp:1871-1874 (Float32ConstOpnd::IsEqualInternal), Lower.cpp:14727-14729, Lower.cpp:963-967 (LdC_F8_R8 else-branch), and IRViewer.cpp:37-39. An IntConstOpnd can therefore never satisfy the guard, blocking this route.",
+      "evidence": [
+        {
+          "claim": "IntConstOpnd::New sets m_kind = OpndKindIntConst at allocation",
+          "kind": "source",
+          "line": 1440,
+          "path": "sources/ChakraCore-codeql-2024/lib/Backend/Opnd.cpp"
+        },
+        {
+          "claim": "Lower.cpp reaches AsFloat32ConstOpnd at 14729 only inside an else-if chain where opndSrc->IsFloat32ConstOpnd() was tested true; the IntConstOpnd branch is separate and calls AsIntConstOpnd instead",
+          "kind": "source",
+          "line": 14724,
+          "path": "sources/ChakraCore-codeql-2024/lib/Backend/Lower.cpp"
+        }
+      ]
+    },
+    {
+      "id": "chakracore-0064-route-0004",
+      "allocated_type": "DiagHelperCallOpnd",
+      "source_path": "lib/Backend/Opnd.cpp",
+      "source_line": 2030,
+      "path_evidence": "results/chakracore/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "A DiagHelperCallOpnd is allocated with m_kind = OpndKindHelperCall via HelperCallOpnd::Init (Opnd.cpp:1981, called from Opnd.cpp:2031); this differs from OpndKindFloat32Const (Opnd.h enum lines 28-34) and m_kind is never mutated post-construction anywhere in lib/Backend. All four AsFloat32ConstOpnd call sites (Opnd.cpp:1874, Lower.cpp:967, Lower.cpp:14729, IRViewer.cpp:39) are guarded by IsFloat32ConstOpnd(), which tests m_kind == OpndKindFloat32Const. A DiagHelperCallOpnd can never pass that guard, so the cast is unreachable for this allocation.",
+      "evidence": [
+        {
+          "claim": "DiagHelperCallOpnd::New calls HelperCallOpnd::Init, which sets m_kind = OpndKindHelperCall; only isDiagHelperCallOpnd flag differs",
+          "kind": "source",
+          "line": 1981,
+          "path": "sources/ChakraCore-codeql-2024/lib/Backend/Opnd.cpp"
+        },
+        {
+          "claim": "OpndKindHelperCall and OpndKindFloat32Const are distinct values of the OpndKind enum",
+          "kind": "source",
+          "line": 28,
+          "path": "sources/ChakraCore-codeql-2024/lib/Backend/Opnd.h"
+        },
+        {
+          "claim": "IRViewer.cpp reaches AsFloat32ConstOpnd only after checking opnd->IsFloat32ConstOpnd() is true (or IsFloatConstOpnd first)",
+          "kind": "source",
+          "line": 37,
+          "path": "sources/ChakraCore-codeql-2024/lib/Backend/IRViewer.cpp"
+        }
+      ]
+    }
+  ],
+  "finished": true,
+  "candidate_label": "blocked",
+  "summary": "All 4 incompatible routes (PropertySymOpnd, ArrayRegOpnd, IntConstOpnd, DiagHelperCallOpnd allocations flowing to the reinterpret_cast in Opnd::AsFloat32ConstOpnd, Opnd.inl:300) are blocked by the OpndKind tag invariant: each incompatible subclass is assigned a distinct non-Float32Const m_kind in its New/Initialize factory (Opnd.cpp:868, 1100, 1440, 1981), m_kind is never mutated after construction (only Opnd ctors and factories write it), and all four call sites of AsFloat32ConstOpnd (Opnd.cpp:1874, Lower.cpp:967, Lower.cpp:14729, IRViewer.cpp:39) are guarded by IsFloat32ConstOpnd() == (m_kind == OpndKindFloat32Const). No runtime confirmation needed since the guard is statically unsatisfiable for these allocations."
+}

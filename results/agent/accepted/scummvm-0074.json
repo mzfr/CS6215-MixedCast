@@ -1,0 +1,50 @@
+{
+  "version": 1,
+  "candidate_id": "scummvm-0074",
+  "sink": {
+    "path": "engines/hpl1/engine/impl/MeshLoaderMSH.cpp",
+    "line": 250,
+    "target_type": "TiXmlElement"
+  },
+  "routes": [
+    {
+      "id": "scummvm-0074-route-0001",
+      "allocated_type": "TiXmlText",
+      "source_path": "engines/hpl1/engine/impl/tinyXML/tinyxml.cpp",
+      "source_line": 1074,
+      "path_evidence": "results/scummvm/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "The incompatible TiXmlText::Clone allocation cannot flow to the sink's returned pointer: InsertEndChild returns addThis.Clone() where addThis is the stack TiXmlElement XmlIdx, so virtual dispatch deterministically selects TiXmlElement::Clone (the compatible TiXmlElement allocation). LinkEndChild returns that node unchanged, and the only null path (Clone returning 0) is unreachable because operator new throws rather than returning null. A vptr/UBSan harness built from the real tinyXML sources and replicating the sink code ran clean, with the cast target verified as a dynamic TiXmlElement (node type 1).",
+      "evidence": [
+        {
+          "claim": "The value passed to InsertEndChild at the sink is XmlIdx, a stack-allocated TiXmlElement (MeshLoaderMSH.cpp:249), so the virtual Clone() call inside InsertEndChild dispatches on the concrete type TiXmlElement.",
+          "kind": "source",
+          "line": 250,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/hpl1/engine/impl/MeshLoaderMSH.cpp"
+        },
+        {
+          "claim": "TiXmlNode::InsertEndChild computes the returned node as addThis.Clone(); with addThis of dynamic type TiXmlElement, the only reachable override is TiXmlElement::Clone (tinyxml.cpp:655), so the TiXmlText::Clone allocation (tinyxml.cpp:1074) cannot be the returned pointer.",
+          "kind": "source",
+          "line": 150,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/hpl1/engine/impl/tinyXML/tinyxml.cpp"
+        },
+        {
+          "claim": "LinkEndChild returns the same TiXmlElement node unchanged (its Type() is ELEMENT, never DOCUMENT, so the delete-and-return-0 path at line 119 is unreachable), and InsertEndChild returns 0 only if Clone returns 0, which is impossible because operator new throws rather than returning null.",
+          "kind": "source",
+          "line": 143,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/hpl1/engine/impl/tinyXML/tinyxml.cpp"
+        },
+        {
+          "artifact": "agent/runs/final-corrected-497-glm/workspaces/scummvm-0074/tmp/harness/vptr-run.log",
+          "claim": "Compiled the real tinyXML sources with -fsanitize=undefined,vptr and ran a harness (workspaces/scummvm-0074/tmp/harness/main.cpp, built by tmp/harness/build-and-run.sh) replicating MeshLoaderMSH.cpp:249-251 (stack TiXmlElement inserted via InsertEndChild then static_cast<TiXmlElement*> and SetAttribute); it exited 0, printed 'OK: node type=1 value=Indices' (type 1 = ELEMENT), and produced no vptr or UBSan diagnostics, confirming the cast target is a valid TiXmlElement.",
+          "kind": "runtime",
+          "line": 1,
+          "path": "engines/hpl1/engine/impl/tinyXML/tinyxml.cpp"
+        }
+      ]
+    }
+  ],
+  "finished": true,
+  "candidate_label": "blocked",
+  "summary": "Single incompatible route (TiXmlText::Clone, tinyxml.cpp:1074) is blocked: the sink at MeshLoaderMSH.cpp:250 passes a stack TiXmlElement (XmlIdx) to InsertEndChild, which returns addThis.Clone(); virtual dispatch deterministically selects TiXmlElement::Clone, so a TiXmlText allocation can never be the cast's operand, and LinkEndChild returns that node unchanged with no reachable null path. Runtime confirmation: a UBSan/vptr harness built from the real tinyXML sources replicating lines 249-251 exited 0 with node type 1 (ELEMENT) and no diagnostics."
+}

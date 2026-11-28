@@ -1,0 +1,40 @@
+{
+  "version": 1,
+  "candidate_id": "control-unsafe-0001",
+  "sink": {
+    "path": "baselines/tcd-modern/tests/mixed-unsafe.cpp",
+    "line": 25,
+    "target_type": "Cat"
+  },
+  "routes": [
+    {
+      "id": "control-unsafe-0001-route-0001",
+      "allocated_type": "Dog",
+      "source_path": "baselines/tcd-modern/tests/mixed-unsafe.cpp",
+      "source_line": 21,
+      "state": "confirmed_feasible",
+      "reason": "Runtime confirmed: compile with -fsanitize=vptr -fno-sanitize-recover=all and run with no arguments (argc==1, choose_cat=false); UBSan fires exactly at sink line 25 reporting downcast of a Dog object to Cat. Earlier runs with an argument took the safe Cat branch; no-argument run exits 1 with the vptr error.",
+      "evidence": [
+        {
+          "claim": "With argc==1, choose_cat is false so animal is assigned new Dog (line 21) and the static_cast<Cat*>(animal) at sink line 25 executes",
+          "kind": "source",
+          "line": 15,
+          "path": "baselines/tcd-modern/tests/mixed-unsafe.cpp"
+        },
+        {
+          "claim": "UBSan vptr reports at mixed-unsafe.cpp:25 a downcast of a Dog object to Cat: 'downcast of address ... which does not point to an object of type Cat; object is of type Dog', exit status 1",
+          "kind": "runtime",
+          "artifact": "agent/runs/controls-final-corrected-glm-v2/workspaces/control-unsafe-0001/rt/run_noargs.out"
+        },
+        {
+          "claim": "gdb breakpoint at line 25 with argc=1 shows animal vptr is 'vtable for Dog+16' immediately before the static_cast<Cat*>",
+          "kind": "runtime",
+          "artifact": "agent/runs/controls-final-corrected-glm-v2/workspaces/control-unsafe-0001/rt/gdb_noargs.txt"
+        }
+      ]
+    }
+  ],
+  "finished": true,
+  "candidate_label": "confirmed_bug",
+  "summary": "Both routes terminal: route-0001 confirmed_feasible via UBSan vptr and gdb runtime evidence; route-0002 blocked by the choose_cat branch invariant. No remaining uncertainty."
+}

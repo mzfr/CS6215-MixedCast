@@ -1,0 +1,125 @@
+{
+  "version": 1,
+  "candidate_id": "scummvm-0249",
+  "sink": {
+    "path": "engines/ultima/ultima4/map/mapmgr.cpp",
+    "line": 213,
+    "target_type": "XMLMap"
+  },
+  "routes": [
+    {
+      "id": "scummvm-0249-route-0001",
+      "allocated_type": "CombatMap",
+      "source_path": "engines/ultima/ultima4/map/mapmgr.cpp",
+      "source_line": 101,
+      "path_evidence": "results/scummvm/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "map->_type == Map::XML holds only when the config enum index was 5, which routes initMap's switch to `new XMLMap()`; a CombatMap allocation can never coexist with the guard true, so static_cast<XMLMap*> is unreachable from this allocation.",
+      "evidence": [
+        {
+          "claim": "The cast at line 213 is guarded by `i.getName() == \"tiles\" && map->_type == Map::XML` at line 212",
+          "kind": "source",
+          "line": 212,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/ultima/ultima4/map/mapmgr.cpp"
+        },
+        {
+          "claim": "map->_type is assigned at line 161 from mapConf.getEnum(\"type\", mapTypeEnumStrings), the same deterministic call whose result selects the allocation branch in initMap at line 156, before the child-element loop",
+          "kind": "source",
+          "line": 161,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/ultima/ultima4/map/mapmgr.cpp"
+        },
+        {
+          "claim": "Map::Type enum order (WORLD, CITY, SHRINE, COMBAT, DUNGEON, XML) exactly matches mapTypeEnumStrings, so getEnum index 5 (xml) forces initMap's switch to `map = new XMLMap()` at line 117",
+          "kind": "source",
+          "line": 136,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/ultima/ultima4/map/map.h"
+        },
+        {
+          "claim": "ConfigElement::getEnum is deterministic on a fixed node: empty string returns 0, a match returns its first index, and an unknown value calls noreturn error() (common/textconsole.h:87), so both getEnum invocations return identical values",
+          "kind": "source",
+          "line": 102,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/ultima/ultima4/core/config.cpp"
+        }
+      ]
+    },
+    {
+      "id": "scummvm-0249-route-0002",
+      "allocated_type": "Shrine",
+      "source_path": "engines/ultima/ultima4/map/mapmgr.cpp",
+      "source_line": 105,
+      "path_evidence": "results/scummvm/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Same invariant as the CombatMap route: _type==XML requires the enum index to have been 5, which exclusively allocates XMLMap; Shrine allocation cannot reach the static_cast.",
+      "evidence": [
+        {
+          "claim": "The cast at line 213 is guarded by `i.getName() == \"tiles\" && map->_type == Map::XML` at line 212",
+          "kind": "source",
+          "line": 212,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/ultima/ultima4/map/mapmgr.cpp"
+        },
+        {
+          "claim": "map->_type is assigned at line 161 from mapConf.getEnum(\"type\", mapTypeEnumStrings), the same deterministic call whose result selects the allocation branch in initMap at line 156, before the child-element loop",
+          "kind": "source",
+          "line": 161,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/ultima/ultima4/map/mapmgr.cpp"
+        },
+        {
+          "claim": "Map::Type enum order (WORLD, CITY, SHRINE, COMBAT, DUNGEON, XML) exactly matches mapTypeEnumStrings, so getEnum index 5 (xml) forces initMap's switch to `map = new XMLMap()` at line 117, never `new Shrine()` at line 105",
+          "kind": "source",
+          "line": 136,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/ultima/ultima4/map/map.h"
+        },
+        {
+          "claim": "ConfigElement::getEnum is deterministic on a fixed node: empty string returns 0, a match returns its first index, and an unknown value calls noreturn error() (common/textconsole.h:87), so both getEnum invocations return identical values",
+          "kind": "source",
+          "line": 102,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/ultima/ultima4/core/config.cpp"
+        },
+        {
+          "claim": "The only callers of initMapFromConf are the MapMgr constructor (line 73) and unloadMap (line 87), and neither mutates map->_type before the guard; _type is not assigned anywhere else between lines 161 and 212",
+          "kind": "source",
+          "line": 73,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/ultima/ultima4/map/mapmgr.cpp"
+        }
+      ]
+    },
+    {
+      "id": "scummvm-0249-route-0003",
+      "allocated_type": "Dungeon",
+      "source_path": "engines/ultima/ultima4/map/mapmgr.cpp",
+      "source_line": 109,
+      "path_evidence": "results/scummvm/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Same invariant: _type==XML requires the enum index to have been 5, which exclusively allocates XMLMap; Dungeon allocation cannot reach the static_cast.",
+      "evidence": [
+        {
+          "claim": "The cast at line 213 is guarded by `i.getName() == \"tiles\" && map->_type == Map::XML` at line 212",
+          "kind": "source",
+          "line": 212,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/ultima/ultima4/map/mapmgr.cpp"
+        },
+        {
+          "claim": "map->_type is assigned at line 161 from mapConf.getEnum(\"type\", mapTypeEnumStrings), the same deterministic call whose result selects the allocation branch in initMap at line 156, before the child-element loop",
+          "kind": "source",
+          "line": 161,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/ultima/ultima4/map/mapmgr.cpp"
+        },
+        {
+          "claim": "Map::Type enum order (WORLD, CITY, SHRINE, COMBAT, DUNGEON, XML) exactly matches mapTypeEnumStrings, so getEnum index 5 (xml) forces initMap's switch to `map = new XMLMap()` at line 117, never `new Dungeon()` at line 109",
+          "kind": "source",
+          "line": 136,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/ultima/ultima4/map/map.h"
+        },
+        {
+          "claim": "ConfigElement::getEnum is deterministic on a fixed node: empty string returns 0, a match returns its first index, and an unknown value calls noreturn error() (common/textconsole.h:87), so both getEnum invocations return identical values",
+          "kind": "source",
+          "line": 102,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/ultima/ultima4/core/config.cpp"
+        }
+      ]
+    }
+  ],
+  "finished": true,
+  "candidate_label": "blocked",
+  "summary": "All three incompatible routes (CombatMap, Shrine, Dungeon allocations in initMap, mapmgr.cpp:101/105/109) reaching static_cast<XMLMap*>(map) at mapmgr.cpp:213 are blocked. The cast is guarded by `map->_type == Map::XML` (line 212), and _type (line 161) is set from the same deterministic ConfigElement::getEnum(\"type\") result that selected the allocation branch (line 156). Because Map::Type's enumerator order matches mapTypeEnumStrings and getEnum is deterministic (empty->0/world, noreturn error() on unknown), _type==XML implies the allocation was `new XMLMap()` at line 117. No route is feasible; no runtime confirmation needed."
+}

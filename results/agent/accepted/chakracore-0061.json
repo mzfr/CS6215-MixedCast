@@ -1,0 +1,61 @@
+{
+  "version": 1,
+  "candidate_id": "chakracore-0061",
+  "sink": {
+    "path": "lib/Backend/Opnd.inl",
+    "line": 158,
+    "target_type": "RegBVOpnd"
+  },
+  "routes": [
+    {
+      "id": "chakracore-0061-route-0001",
+      "allocated_type": "IntConstOpnd",
+      "source_path": "lib/Backend/Opnd.cpp",
+      "source_line": 1437,
+      "path_evidence": "results/chakracore/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "The single incompatible route (IntConstOpnd allocated at Opnd.cpp:1437 flowing to the RegBVOpnd cast in Opnd.inl:158) is blocked by a demonstrated kind invariant. Every caller of AsRegBVOpnd() either (a) explicitly checks IsRegBVOpnd() first — RegBVOpnd::IsEqualInternal (Opnd.cpp:1695-1698) returns false before the cast, and Opnd::DumpOpndKind (Opnd.cpp:3377-3379) only reaches the cast inside 'case OpndKindRegBV:' of a kind switch — or (b) is confined to PUSH/POP instruction operands that are constructed as RegBVOpnd directly (LowerMD.cpp:854/868/1385/1399/1414/1423/1634/1643/1676, LinearScanMD.cpp:265) and never replaced by an IntConstOpnd. Since IntConstOpnd::New sets m_kind=OpndKindIntConst (Opnd.cpp:1440), it can never satisfy OpndKindRegBV at any call site.",
+      "evidence": [
+        {
+          "claim": "AsRegBVOpnd() casts this to RegBVOpnd after only an AssertMsg(IsRegBVOpnd()) check; IsRegBVOpnd() is GetKind()==OpndKindRegBV (Opnd.inl:141).",
+          "kind": "source",
+          "line": 158,
+          "path": "sources/ChakraCore-codeql-2024/lib/Backend/Opnd.inl"
+        },
+        {
+          "claim": "IntConstOpnd::New sets m_kind = OpndKindIntConst, so an IntConstOpnd is never OpndKindRegBV.",
+          "kind": "source",
+          "line": 1440,
+          "path": "sources/ChakraCore-codeql-2024/lib/Backend/Opnd.cpp"
+        },
+        {
+          "claim": "RegBVOpnd::IsEqualInternal guards the cast: 'if (!opnd->IsRegBVOpnd() ...) return false;' precedes opnd->AsRegBVOpnd(), so an IntConstOpnd argument returns false before the cast.",
+          "kind": "source",
+          "line": 1695,
+          "path": "sources/ChakraCore-codeql-2024/lib/Backend/Opnd.cpp"
+        },
+        {
+          "claim": "Opnd::DumpOpndKind calls AsRegBVOpnd() only inside 'case OpndKindRegBV:' of a switch on GetKind(), so an IntConstOpnd dispatches to case OpndKindIntConst instead.",
+          "kind": "source",
+          "line": 3377,
+          "path": "sources/ChakraCore-codeql-2024/lib/Backend/Opnd.cpp"
+        },
+        {
+          "claim": "EncoderMD GetSrc1/GetDst AsRegBVOpnd() calls are reachable only for Js::OpCode::PUSH/POP; all PUSH/POP operands reaching the encoder are constructed as RegBVOpnd, e.g. LowerMD.cpp:1385 instrPush->SetSrc1(IR::RegBVOpnd::New(paramRegs,...)), 1399, 1414, and LowerMD.cpp:1643 instrPop->SetDst(IR::RegBVOpnd::New(usedRegs,...)).",
+          "kind": "source",
+          "line": 137,
+          "path": "sources/ChakraCore-codeql-2024/lib/Backend/arm/EncoderMD.cpp"
+        },
+        {
+          "claim": "No code path sets an IntConstOpnd as a PUSH/POP src or dst: grep for PUSH/POP creation in LowerMD.cpp/LinearScanMD.cpp shows only IndirOpnd and RegBVOpnd operands; LinearScanMD.cpp:265 creates the only other RegBVOpnd::New use.",
+          "kind": "source",
+          "line": 265,
+          "path": "sources/ChakraCore-codeql-2024/lib/Backend/arm/LinearScanMD.cpp"
+        }
+      ]
+    }
+  ],
+  "finished": true,
+  "candidate_label": "blocked",
+  "summary": "The single incompatible route (IntConstOpnd @ Opnd.cpp:1437 → cast to RegBVOpnd @ Opnd.inl:158) is blocked: every AsRegBVOpnd() caller is kind-guarded or structurally restricted to RegBVOpnd PUSH/POP operands, and IntConstOpnd's m_kind is OpndKindIntConst."
+}

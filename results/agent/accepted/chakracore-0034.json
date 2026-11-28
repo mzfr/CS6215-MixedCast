@@ -1,0 +1,362 @@
+{
+  "version": 1,
+  "candidate_id": "chakracore-0034",
+  "sink": {
+    "path": "lib/Backend/Opnd.cpp",
+    "line": 341,
+    "target_type": "ListOpnd"
+  },
+  "routes": [
+    {
+      "id": "chakracore-0034-route-0001",
+      "allocated_type": "SymOpnd",
+      "source_path": "lib/Backend/Opnd.cpp",
+      "source_line": 678,
+      "path_evidence": "results/chakracore/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Blocked: SymOpnd::New (alloc at 678) fixes m_kind to OpndKindSym at line 686 before the object escapes; the sink cast requires m_kind==OpndKindList, which only the ListOpnd constructor ever assigns.",
+      "evidence": [
+        {
+          "claim": "The sink cast at line 341 executes only under `case OpndKindList:` of a switch on this->m_kind (line 306), so it requires m_kind==OpndKindList.",
+          "kind": "source",
+          "line": 306,
+          "path": "sources/ChakraCore-codeql-2024/lib/Backend/Opnd.cpp"
+        },
+        {
+          "claim": "SymOpnd::New sets symOpnd->m_kind = OpndKindSym immediately after the JitAnew allocation at line 678, before the object can reach IsEqual.",
+          "kind": "source",
+          "line": 686,
+          "path": "sources/ChakraCore-codeql-2024/lib/Backend/Opnd.cpp"
+        },
+        {
+          "claim": "A grep of every `m_kind =` assignment in lib/Backend shows OpndKindList is assigned only in the ListOpnd constructor (line 2363); no other opnd's m_kind is ever changed after construction.",
+          "kind": "source",
+          "line": 2363,
+          "path": "sources/ChakraCore-codeql-2024/lib/Backend/Opnd.cpp"
+        }
+      ]
+    },
+    {
+      "id": "chakracore-0034-route-0002",
+      "allocated_type": "PropertySymOpnd",
+      "source_path": "lib/Backend/Opnd.cpp",
+      "source_line": 855,
+      "path_evidence": "results/chakracore/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Blocked: PropertySymOpnd::New (alloc at 855) sets m_kind=OpndKindSym at line 868 before the object escapes; sink cast requires m_kind==OpndKindList, only ever assigned in ListOpnd's constructor.",
+      "evidence": [
+        {
+          "claim": "The sink cast at line 341 executes only under `case OpndKindList:` of a switch on this->m_kind (line 306).",
+          "kind": "source",
+          "line": 306,
+          "path": "sources/ChakraCore-codeql-2024/lib/Backend/Opnd.cpp"
+        },
+        {
+          "claim": "PropertySymOpnd::New sets newOpnd->m_kind = OpndKindSym immediately after the JitAnew allocation at line 855.",
+          "kind": "source",
+          "line": 868,
+          "path": "sources/ChakraCore-codeql-2024/lib/Backend/Opnd.cpp"
+        },
+        {
+          "claim": "OpndKindList is assigned only in the ListOpnd constructor (line 2363); no other opnd's m_kind is ever changed after construction.",
+          "kind": "source",
+          "line": 2363,
+          "path": "sources/ChakraCore-codeql-2024/lib/Backend/Opnd.cpp"
+        }
+      ]
+    },
+    {
+      "id": "chakracore-0034-route-0003",
+      "allocated_type": "RegOpnd",
+      "source_path": "lib/Backend/Opnd.cpp",
+      "source_line": 1148,
+      "path_evidence": "results/chakracore/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Blocked: RegOpnd allocation (line 1148) is constructed via RegOpnd ctor -> Initialize which sets m_kind=OpndKindReg (line 1100); sink cast requires m_kind==OpndKindList.",
+      "evidence": [
+        {
+          "claim": "The sink cast at line 341 executes only under `case OpndKindList:` of a switch on this->m_kind (line 306).",
+          "kind": "source",
+          "line": 306,
+          "path": "sources/ChakraCore-codeql-2024/lib/Backend/Opnd.cpp"
+        },
+        {
+          "claim": "RegOpnd::New (alloc at line 1148) constructs RegOpnd whose constructor calls Initialize, which sets m_kind = OpndKindReg.",
+          "kind": "source",
+          "line": 1100,
+          "path": "sources/ChakraCore-codeql-2024/lib/Backend/Opnd.cpp"
+        },
+        {
+          "claim": "OpndKindList is assigned only in the ListOpnd constructor (line 2363); no other opnd's m_kind is ever changed after construction.",
+          "kind": "source",
+          "line": 2363,
+          "path": "sources/ChakraCore-codeql-2024/lib/Backend/Opnd.cpp"
+        }
+      ]
+    },
+    {
+      "id": "chakracore-0034-route-0004",
+      "allocated_type": "RegOpnd",
+      "source_path": "lib/Backend/Opnd.cpp",
+      "source_line": 1162,
+      "path_evidence": "results/chakracore/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Blocked: RegOpnd::CopyInternal allocation (line 1162) yields m_kind=OpndKindReg via RegOpnd::Initialize (line 1100); sink cast requires m_kind==OpndKindList.",
+      "evidence": [
+        {
+          "claim": "The sink cast at line 341 executes only under `case OpndKindList:` of a switch on this->m_kind (line 306).",
+          "kind": "source",
+          "line": 306,
+          "path": "sources/ChakraCore-codeql-2024/lib/Backend/Opnd.cpp"
+        },
+        {
+          "claim": "RegOpnd::CopyInternal (alloc at line 1162) uses the RegOpnd copy constructor which calls Initialize, setting m_kind = OpndKindReg.",
+          "kind": "source",
+          "line": 1100,
+          "path": "sources/ChakraCore-codeql-2024/lib/Backend/Opnd.cpp"
+        },
+        {
+          "claim": "OpndKindList is assigned only in the ListOpnd constructor (line 2363); no other opnd's m_kind is ever changed after construction.",
+          "kind": "source",
+          "line": 2363,
+          "path": "sources/ChakraCore-codeql-2024/lib/Backend/Opnd.cpp"
+        }
+      ]
+    },
+    {
+      "id": "chakracore-0034-route-0005",
+      "allocated_type": "ArrayRegOpnd",
+      "source_path": "lib/Backend/Opnd.cpp",
+      "source_line": 1403,
+      "path_evidence": "results/chakracore/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Blocked: ArrayRegOpnd allocation (line 1403) is a RegOpnd subclass whose ctors (line 1262+) set m_kind=OpndKindReg via Initialize (line 1100); sink cast requires m_kind==OpndKindList.",
+      "evidence": [
+        {
+          "claim": "The sink cast at line 341 executes only under `case OpndKindList:` of a switch on this->m_kind (line 306).",
+          "kind": "source",
+          "line": 306,
+          "path": "sources/ChakraCore-codeql-2024/lib/Backend/Opnd.cpp"
+        },
+        {
+          "claim": "ArrayRegOpnd allocated at line 1403 derives from RegOpnd and both ArrayRegOpnd constructors initialize the RegOpnd base (lines 1076/1081), which calls Initialize setting m_kind = OpndKindReg.",
+          "kind": "source",
+          "line": 1262,
+          "path": "sources/ChakraCore-codeql-2024/lib/Backend/Opnd.cpp"
+        },
+        {
+          "claim": "OpndKindList is assigned only in the ListOpnd constructor (line 2363); no other opnd's m_kind is ever changed after construction.",
+          "kind": "source",
+          "line": 2363,
+          "path": "sources/ChakraCore-codeql-2024/lib/Backend/Opnd.cpp"
+        }
+      ]
+    },
+    {
+      "id": "chakracore-0034-route-0006",
+      "allocated_type": "RegBVOpnd",
+      "source_path": "lib/Backend/Opnd.cpp",
+      "source_line": 1653,
+      "path_evidence": "results/chakracore/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Blocked: RegBVOpnd::New (alloc at 1653) sets m_kind=OpndKindRegBV at line 1658; sink cast requires m_kind==OpndKindList.",
+      "evidence": [
+        {
+          "claim": "The sink cast at line 341 executes only under `case OpndKindList:` of a switch on this->m_kind (line 306).",
+          "kind": "source",
+          "line": 306,
+          "path": "sources/ChakraCore-codeql-2024/lib/Backend/Opnd.cpp"
+        },
+        {
+          "claim": "RegBVOpnd::New (alloc at line 1653) sets regBVOpnd->m_kind = OpndKindRegBV at line 1658.",
+          "kind": "source",
+          "line": 1658,
+          "path": "sources/ChakraCore-codeql-2024/lib/Backend/Opnd.cpp"
+        },
+        {
+          "claim": "OpndKindList is assigned only in the ListOpnd constructor (line 2363); no other opnd's m_kind is ever changed after construction.",
+          "kind": "source",
+          "line": 2363,
+          "path": "sources/ChakraCore-codeql-2024/lib/Backend/Opnd.cpp"
+        }
+      ]
+    },
+    {
+      "id": "chakracore-0034-route-0007",
+      "allocated_type": "FloatConstOpnd",
+      "source_path": "lib/Backend/Opnd.cpp",
+      "source_line": 1722,
+      "path_evidence": "results/chakracore/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Blocked: FloatConstOpnd::New (alloc at 1722) sets m_kind=OpndKindFloatConst at line 1730; sink cast requires m_kind==OpndKindList.",
+      "evidence": [
+        {
+          "claim": "The sink cast at line 341 executes only under `case OpndKindList:` of a switch on this->m_kind (line 306).",
+          "kind": "source",
+          "line": 306,
+          "path": "sources/ChakraCore-codeql-2024/lib/Backend/Opnd.cpp"
+        },
+        {
+          "claim": "FloatConstOpnd::New (alloc at line 1722) sets floatConstOpnd->m_kind = OpndKindFloatConst at line 1730.",
+          "kind": "source",
+          "line": 1730,
+          "path": "sources/ChakraCore-codeql-2024/lib/Backend/Opnd.cpp"
+        },
+        {
+          "claim": "OpndKindList is assigned only in the ListOpnd constructor (line 2363); no other opnd's m_kind is ever changed after construction.",
+          "kind": "source",
+          "line": 2363,
+          "path": "sources/ChakraCore-codeql-2024/lib/Backend/Opnd.cpp"
+        }
+      ]
+    },
+    {
+      "id": "chakracore-0034-route-0008",
+      "allocated_type": "DiagHelperCallOpnd",
+      "source_path": "lib/Backend/Opnd.cpp",
+      "source_line": 2030,
+      "path_evidence": "results/chakracore/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Blocked: DiagHelperCallOpnd::New (alloc at 2030) initializes m_kind=OpndKindHelperCall via HelperCallOpnd::Init (line 1981); sink cast requires m_kind==OpndKindList.",
+      "evidence": [
+        {
+          "claim": "The sink cast at line 341 executes only under `case OpndKindList:` of a switch on this->m_kind (line 306).",
+          "kind": "source",
+          "line": 306,
+          "path": "sources/ChakraCore-codeql-2024/lib/Backend/Opnd.cpp"
+        },
+        {
+          "claim": "DiagHelperCallOpnd::New (alloc at line 2030) calls helperCallOpnd->Init(fnHelper), and HelperCallOpnd::Init sets this->m_kind = OpndKindHelperCall at line 1981.",
+          "kind": "source",
+          "line": 1981,
+          "path": "sources/ChakraCore-codeql-2024/lib/Backend/Opnd.cpp"
+        },
+        {
+          "claim": "OpndKindList is assigned only in the ListOpnd constructor (line 2363); no other opnd's m_kind is ever changed after construction.",
+          "kind": "source",
+          "line": 2363,
+          "path": "sources/ChakraCore-codeql-2024/lib/Backend/Opnd.cpp"
+        }
+      ]
+    },
+    {
+      "id": "chakracore-0034-route-0009",
+      "allocated_type": "IndirOpnd",
+      "source_path": "lib/Backend/Opnd.cpp",
+      "source_line": 2451,
+      "path_evidence": "results/chakracore/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Blocked: IndirOpnd::New (alloc at 2451) sets m_kind=OpndKindIndir at line 2460; sink cast requires m_kind==OpndKindList.",
+      "evidence": [
+        {
+          "claim": "The sink cast at line 341 executes only under `case OpndKindList:` of a switch on this->m_kind (line 306).",
+          "kind": "source",
+          "line": 306,
+          "path": "sources/ChakraCore-codeql-2024/lib/Backend/Opnd.cpp"
+        },
+        {
+          "claim": "IndirOpnd::New (alloc at line 2451) sets indirOpnd->m_kind = OpndKindIndir at line 2460.",
+          "kind": "source",
+          "line": 2460,
+          "path": "sources/ChakraCore-codeql-2024/lib/Backend/Opnd.cpp"
+        },
+        {
+          "claim": "OpndKindList is assigned only in the ListOpnd constructor (line 2363); no other opnd's m_kind is ever changed after construction.",
+          "kind": "source",
+          "line": 2363,
+          "path": "sources/ChakraCore-codeql-2024/lib/Backend/Opnd.cpp"
+        }
+      ]
+    },
+    {
+      "id": "chakracore-0034-route-0010",
+      "allocated_type": "IndirOpnd",
+      "source_path": "lib/Backend/Opnd.cpp",
+      "source_line": 2525,
+      "path_evidence": "results/chakracore/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Blocked: IndirOpnd::New overload (alloc at 2525) sets m_kind=OpndKindIndir at line 2536; sink cast requires m_kind==OpndKindList.",
+      "evidence": [
+        {
+          "claim": "The sink cast at line 341 executes only under `case OpndKindList:` of a switch on this->m_kind (line 306).",
+          "kind": "source",
+          "line": 306,
+          "path": "sources/ChakraCore-codeql-2024/lib/Backend/Opnd.cpp"
+        },
+        {
+          "claim": "The IndirOpnd::New overload at line 2525 sets indirOpnd->m_kind = OpndKindIndir at line 2536.",
+          "kind": "source",
+          "line": 2536,
+          "path": "sources/ChakraCore-codeql-2024/lib/Backend/Opnd.cpp"
+        },
+        {
+          "claim": "OpndKindList is assigned only in the ListOpnd constructor (line 2363); no other opnd's m_kind is ever changed after construction.",
+          "kind": "source",
+          "line": 2363,
+          "path": "sources/ChakraCore-codeql-2024/lib/Backend/Opnd.cpp"
+        }
+      ]
+    },
+    {
+      "id": "chakracore-0034-route-0011",
+      "allocated_type": "MemRefOpnd",
+      "source_path": "lib/Backend/Opnd.cpp",
+      "source_line": 2864,
+      "path_evidence": "results/chakracore/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Blocked: MemRefOpnd::New (alloc at 2864) sets m_kind=OpndKindMemRef at line 2868; sink cast requires m_kind==OpndKindList.",
+      "evidence": [
+        {
+          "claim": "The sink cast at line 341 executes only under `case OpndKindList:` of a switch on this->m_kind (line 306).",
+          "kind": "source",
+          "line": 306,
+          "path": "sources/ChakraCore-codeql-2024/lib/Backend/Opnd.cpp"
+        },
+        {
+          "claim": "MemRefOpnd::New (alloc at line 2864) sets memRefOpnd->m_kind = OpndKindMemRef at line 2868.",
+          "kind": "source",
+          "line": 2868,
+          "path": "sources/ChakraCore-codeql-2024/lib/Backend/Opnd.cpp"
+        },
+        {
+          "claim": "OpndKindList is assigned only in the ListOpnd constructor (line 2363); no other opnd's m_kind is ever changed after construction.",
+          "kind": "source",
+          "line": 2363,
+          "path": "sources/ChakraCore-codeql-2024/lib/Backend/Opnd.cpp"
+        }
+      ]
+    },
+    {
+      "id": "chakracore-0034-route-0012",
+      "allocated_type": "LabelOpnd",
+      "source_path": "lib/Backend/Opnd.cpp",
+      "source_line": 2956,
+      "path_evidence": "results/chakracore/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Blocked: LabelOpnd::New (alloc at 2956) sets m_kind=OpndKindLabel at line 2964; sink cast requires m_kind==OpndKindList.",
+      "evidence": [
+        {
+          "claim": "The sink cast at line 341 executes only under `case OpndKindList:` of a switch on this->m_kind (line 306).",
+          "kind": "source",
+          "line": 306,
+          "path": "sources/ChakraCore-codeql-2024/lib/Backend/Opnd.cpp"
+        },
+        {
+          "claim": "LabelOpnd::New (alloc at line 2956) sets labelOpnd->m_kind = OpndKindLabel at line 2964.",
+          "kind": "source",
+          "line": 2964,
+          "path": "sources/ChakraCore-codeql-2024/lib/Backend/Opnd.cpp"
+        },
+        {
+          "claim": "OpndKindList is assigned only in the ListOpnd constructor (line 2363); no other opnd's m_kind is ever changed after construction.",
+          "kind": "source",
+          "line": 2363,
+          "path": "sources/ChakraCore-codeql-2024/lib/Backend/Opnd.cpp"
+        }
+      ]
+    }
+  ],
+  "finished": true,
+  "candidate_label": "blocked",
+  "summary": "All 12 incompatible allocation-to-cast routes are blocked by a demonstrated kind-tag invariant. The sink (IR::Opnd::IsEqual, lib/Backend/Opnd.cpp:341) casts `this` to ListOpnd only under `case OpndKindList:` of a switch on this->m_kind (line 306). Every incompatible allocation site (SymOpnd:678, PropertySymOpnd:855, RegOpnd:1148/1162, ArrayRegOpnd:1403, RegBVOpnd:1653, FloatConstOpnd:1722, DiagHelperCallOpnd:2030, IndirOpnd:2451/2525, MemRefOpnd:2864, LabelOpnd:2956) fixes m_kind to its own non-List kind at construction, and an exhaustive grep of `m_kind =` assignments in lib/Backend shows OpndKindList is assigned only in the ListOpnd constructor (Opnd.cpp:2363) with no post-construction mutation. Thus an object allocated at any incompatible site can never satisfy the guard protecting the cast. Dynamic confirmation not required; static invariant is complete."
+}

@@ -1,0 +1,539 @@
+{
+  "version": 1,
+  "candidate_id": "ogre-0005",
+  "sink": {
+    "path": "Components/RTShaderSystem/src/OgreShaderImageBasedLighting.cpp",
+    "line": 147,
+    "target_type": "ImageBasedLighting"
+  },
+  "routes": [
+    {
+      "id": "ogre-0005-route-0001",
+      "allocated_type": "ClusteredLightCulling",
+      "source_path": "Components/RTShaderSystem/src/OgreShaderClusteredLightCulling.h",
+      "source_line": 55,
+      "path_evidence": "results/ogre/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Route 1 requires ClusteredLightCullingFactory::createInstanceImpl's OGRE_NEW ClusteredLightCulling to flow into ImageBasedLightingFactory::createInstance's static_cast. createOrRetrieveInstance is dispatched on the ImageBasedLightingFactory receiver (no subclass exists), so createInstance() can only invoke ImageBasedLightingFactory::createInstanceImpl; the reuse path returns only SRS instances whose virtual getType() equals \\\"ImageBasedLighting\\\", a string returned uniquely by ImageBasedLighting::getType(). The ClusteredLightCulling allocation can therefore never reach this cast.",
+      "evidence": [
+        {
+          "claim": "SubRenderStateFactory::createOrRetrieveInstance returns either translator->getGeneratedSubRenderState(getType()) or createInstance(), which invokes this factory's own virtual createInstanceImpl on the same receiver",
+          "kind": "source",
+          "line": 67,
+          "path": "agent/runs/final-corrected-497-glm/workspaces/ogre-0005/ogre-src/Components/RTShaderSystem/src/OgreShaderSubRenderState.cpp"
+        },
+        {
+          "claim": "RenderState::getSubRenderState matches stored instances solely by virtual getType() string equality",
+          "kind": "source",
+          "line": 117,
+          "path": "agent/runs/final-corrected-497-glm/workspaces/ogre-0005/ogre-src/Components/RTShaderSystem/src/OgreShaderRenderState.cpp"
+        },
+        {
+          "claim": "Only ImageBasedLighting::getType() returns SRS_IMAGE_BASED_LIGHTING (\"ImageBasedLighting\"); grep over the whole tree shows no other override returns that string and all getType() implementations return fixed compile-time constants",
+          "kind": "source",
+          "line": 20,
+          "path": "agent/runs/final-corrected-497-glm/workspaces/ogre-0005/ogre-src/Components/RTShaderSystem/src/OgreShaderImageBasedLighting.cpp"
+        },
+        {
+          "claim": "grep -rn ImageBasedLightingFactory over all headers and sources yields only its definition and its registration in OgreShaderGenerator.cpp:268; no class derives from ImageBasedLightingFactory, so the virtual createInstanceImpl dispatch in the sink call can only allocate ImageBasedLighting",
+          "kind": "command",
+          "line": 268,
+          "path": "$PROJECT_ROOT/agent/runs/final-corrected-497-glm/workspaces/ogre-0005/ogre-src/Components/RTShaderSystem/src/OgreShaderGenerator.cpp"
+        }
+      ]
+    },
+    {
+      "id": "ogre-0005-route-0002",
+      "allocated_type": "CookTorranceLighting",
+      "source_path": "Components/RTShaderSystem/src/OgreShaderCookTorranceLighting.cpp",
+      "source_line": 327,
+      "path_evidence": "results/ogre/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Route 2 requires CookTorranceLightingFactory::createInstanceImpl's OGRE_NEW CookTorranceLighting to flow into the sink cast. createOrRetrieveInstance is dispatched on the ImageBasedLightingFactory receiver (no subclass exists), so createInstance() can only invoke ImageBasedLightingFactory::createInstanceImpl; the reuse path returns only SRS instances whose virtual getType() equals \\\"ImageBasedLighting\\\", a string returned uniquely by ImageBasedLighting::getType(). The CookTorranceLighting allocation can never reach this cast.",
+      "evidence": [
+        {
+          "claim": "SubRenderStateFactory::createOrRetrieveInstance returns either translator->getGeneratedSubRenderState(getType()) or createInstance(), which invokes this factory's own virtual createInstanceImpl on the same receiver",
+          "kind": "source",
+          "line": 67,
+          "path": "agent/runs/final-corrected-497-glm/workspaces/ogre-0005/ogre-src/Components/RTShaderSystem/src/OgreShaderSubRenderState.cpp"
+        },
+        {
+          "claim": "RenderState::getSubRenderState matches stored instances solely by virtual getType() string equality",
+          "kind": "source",
+          "line": 117,
+          "path": "agent/runs/final-corrected-497-glm/workspaces/ogre-0005/ogre-src/Components/RTShaderSystem/src/OgreShaderRenderState.cpp"
+        },
+        {
+          "claim": "Only ImageBasedLighting::getType() returns SRS_IMAGE_BASED_LIGHTING (\"ImageBasedLighting\"); no other override returns that string and all getType() implementations return fixed compile-time constants",
+          "kind": "source",
+          "line": 20,
+          "path": "agent/runs/final-corrected-497-glm/workspaces/ogre-0005/ogre-src/Components/RTShaderSystem/src/OgreShaderImageBasedLighting.cpp"
+        },
+        {
+          "claim": "grep -rn ImageBasedLightingFactory over all headers and sources yields only its definition and its registration in OgreShaderGenerator.cpp:268; no class derives from ImageBasedLightingFactory, so the virtual createInstanceImpl dispatch in the sink call can only allocate ImageBasedLighting",
+          "kind": "command",
+          "line": 268,
+          "path": "$PROJECT_ROOT/agent/runs/final-corrected-497-glm/workspaces/ogre-0005/ogre-src/Components/RTShaderSystem/src/OgreShaderGenerator.cpp"
+        }
+      ]
+    },
+    {
+      "id": "ogre-0005-route-0003",
+      "allocated_type": "GBuffer",
+      "source_path": "Components/RTShaderSystem/src/OgreShaderExGBuffer.cpp",
+      "source_line": 252,
+      "path_evidence": "results/ogre/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Route 3 requires GBufferFactory::createInstanceImpl's OGRE_NEW GBuffer to flow into the sink cast. createOrRetrieveInstance is dispatched on the ImageBasedLightingFactory receiver (no subclass exists), so createInstance() can only invoke ImageBasedLightingFactory::createInstanceImpl; the reuse path returns only SRS instances whose virtual getType() equals \\\"ImageBasedLighting\\\", uniquely returned by ImageBasedLighting::getType(). The GBuffer allocation can never reach this cast.",
+      "evidence": [
+        {
+          "claim": "SubRenderStateFactory::createOrRetrieveInstance returns either translator->getGeneratedSubRenderState(getType()) or createInstance(), which invokes this factory's own virtual createInstanceImpl on the same receiver",
+          "kind": "source",
+          "line": 67,
+          "path": "agent/runs/final-corrected-497-glm/workspaces/ogre-0005/ogre-src/Components/RTShaderSystem/src/OgreShaderSubRenderState.cpp"
+        },
+        {
+          "claim": "RenderState::getSubRenderState matches stored instances solely by virtual getType() string equality",
+          "kind": "source",
+          "line": 117,
+          "path": "agent/runs/final-corrected-497-glm/workspaces/ogre-0005/ogre-src/Components/RTShaderSystem/src/OgreShaderRenderState.cpp"
+        },
+        {
+          "claim": "Only ImageBasedLighting::getType() returns SRS_IMAGE_BASED_LIGHTING (\"ImageBasedLighting\"); no other override returns that string and all getType() implementations return fixed compile-time constants",
+          "kind": "source",
+          "line": 20,
+          "path": "agent/runs/final-corrected-497-glm/workspaces/ogre-0005/ogre-src/Components/RTShaderSystem/src/OgreShaderImageBasedLighting.cpp"
+        },
+        {
+          "claim": "grep -rn ImageBasedLightingFactory over all headers and sources yields only its definition and its registration in OgreShaderGenerator.cpp:268; no class derives from ImageBasedLightingFactory, so the virtual createInstanceImpl dispatch in the sink call can only allocate ImageBasedLighting",
+          "kind": "command",
+          "line": 268,
+          "path": "$PROJECT_ROOT/agent/runs/final-corrected-497-glm/workspaces/ogre-0005/ogre-src/Components/RTShaderSystem/src/OgreShaderGenerator.cpp"
+        }
+      ]
+    },
+    {
+      "id": "ogre-0005-route-0004",
+      "allocated_type": "HardwareSkinning",
+      "source_path": "Components/RTShaderSystem/src/OgreShaderExHardwareSkinning.cpp",
+      "source_line": 332,
+      "path_evidence": "results/ogre/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Route 4 requires HardwareSkinningFactory::createInstanceImpl's OGRE_NEW HardwareSkinning to flow into the sink cast. createOrRetrieveInstance is dispatched on the ImageBasedLightingFactory receiver (no subclass exists), so createInstance() can only invoke ImageBasedLightingFactory::createInstanceImpl; the reuse path returns only SRS instances whose virtual getType() equals \\\"ImageBasedLighting\\\", uniquely returned by ImageBasedLighting::getType(). The HardwareSkinning allocation can never reach this cast.",
+      "evidence": [
+        {
+          "claim": "SubRenderStateFactory::createOrRetrieveInstance returns either translator->getGeneratedSubRenderState(getType()) or createInstance(), which invokes this factory's own virtual createInstanceImpl on the same receiver",
+          "kind": "source",
+          "line": 67,
+          "path": "agent/runs/final-corrected-497-glm/workspaces/ogre-0005/ogre-src/Components/RTShaderSystem/src/OgreShaderSubRenderState.cpp"
+        },
+        {
+          "claim": "RenderState::getSubRenderState matches stored instances solely by virtual getType() string equality",
+          "kind": "source",
+          "line": 117,
+          "path": "agent/runs/final-corrected-497-glm/workspaces/ogre-0005/ogre-src/Components/RTShaderSystem/src/OgreShaderRenderState.cpp"
+        },
+        {
+          "claim": "Only ImageBasedLighting::getType() returns SRS_IMAGE_BASED_LIGHTING (\"ImageBasedLighting\"); no other override returns that string and all getType() implementations return fixed compile-time constants",
+          "kind": "source",
+          "line": 20,
+          "path": "agent/runs/final-corrected-497-glm/workspaces/ogre-0005/ogre-src/Components/RTShaderSystem/src/OgreShaderImageBasedLighting.cpp"
+        },
+        {
+          "claim": "grep -rn ImageBasedLightingFactory over all headers and sources yields only its definition and its registration in OgreShaderGenerator.cpp:268; no class derives from ImageBasedLightingFactory, so the virtual createInstanceImpl dispatch in the sink call can only allocate ImageBasedLighting",
+          "kind": "command",
+          "line": 268,
+          "path": "$PROJECT_ROOT/agent/runs/final-corrected-497-glm/workspaces/ogre-0005/ogre-src/Components/RTShaderSystem/src/OgreShaderGenerator.cpp"
+        }
+      ]
+    },
+    {
+      "id": "ogre-0005-route-0005",
+      "allocated_type": "IntegratedPSSM3",
+      "source_path": "Components/RTShaderSystem/src/OgreShaderExIntegratedPSSM3.cpp",
+      "source_line": 450,
+      "path_evidence": "results/ogre/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Route 5 requires IntegratedPSSM3Factory::createInstanceImpl's OGRE_NEW IntegratedPSSM3 to flow into the sink cast. createOrRetrieveInstance is dispatched on the ImageBasedLightingFactory receiver (no subclass exists), so createInstance() can only invoke ImageBasedLightingFactory::createInstanceImpl; the reuse path returns only SRS instances whose virtual getType() equals \\\"ImageBasedLighting\\\", uniquely returned by ImageBasedLighting::getType(). The IntegratedPSSM3 allocation can never reach this cast.",
+      "evidence": [
+        {
+          "claim": "SubRenderStateFactory::createOrRetrieveInstance returns either translator->getGeneratedSubRenderState(getType()) or createInstance(), which invokes this factory's own virtual createInstanceImpl on the same receiver",
+          "kind": "source",
+          "line": 67,
+          "path": "agent/runs/final-corrected-497-glm/workspaces/ogre-0005/ogre-src/Components/RTShaderSystem/src/OgreShaderSubRenderState.cpp"
+        },
+        {
+          "claim": "RenderState::getSubRenderState matches stored instances solely by virtual getType() string equality",
+          "kind": "source",
+          "line": 117,
+          "path": "agent/runs/final-corrected-497-glm/workspaces/ogre-0005/ogre-src/Components/RTShaderSystem/src/OgreShaderRenderState.cpp"
+        },
+        {
+          "claim": "Only ImageBasedLighting::getType() returns SRS_IMAGE_BASED_LIGHTING (\"ImageBasedLighting\"); no other override returns that string and all getType() implementations return fixed compile-time constants",
+          "kind": "source",
+          "line": 20,
+          "path": "agent/runs/final-corrected-497-glm/workspaces/ogre-0005/ogre-src/Components/RTShaderSystem/src/OgreShaderImageBasedLighting.cpp"
+        },
+        {
+          "claim": "grep -rn ImageBasedLightingFactory over all headers and sources yields only its definition and its registration in OgreShaderGenerator.cpp:268; no class derives from ImageBasedLightingFactory, so the virtual createInstanceImpl dispatch in the sink call can only allocate ImageBasedLighting",
+          "kind": "command",
+          "line": 268,
+          "path": "$PROJECT_ROOT/agent/runs/final-corrected-497-glm/workspaces/ogre-0005/ogre-src/Components/RTShaderSystem/src/OgreShaderGenerator.cpp"
+        }
+      ]
+    },
+    {
+      "id": "ogre-0005-route-0006",
+      "allocated_type": "LayeredBlending",
+      "source_path": "Components/RTShaderSystem/src/OgreShaderExLayeredBlending.cpp",
+      "source_line": 529,
+      "path_evidence": "results/ogre/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Route 6 requires LayeredBlendingFactory::createInstanceImpl's OGRE_NEW LayeredBlending to flow into the sink cast. createOrRetrieveInstance is dispatched on the ImageBasedLightingFactory receiver (no subclass exists), so createInstance() can only invoke ImageBasedLightingFactory::createInstanceImpl; the reuse path returns only SRS instances whose virtual getType() equals \\\"ImageBasedLighting\\\", uniquely returned by ImageBasedLighting::getType(). The LayeredBlending allocation can never reach this cast.",
+      "evidence": [
+        {
+          "claim": "SubRenderStateFactory::createOrRetrieveInstance returns either translator->getGeneratedSubRenderState(getType()) or createInstance(), which invokes this factory's own virtual createInstanceImpl on the same receiver",
+          "kind": "source",
+          "line": 67,
+          "path": "agent/runs/final-corrected-497-glm/workspaces/ogre-0005/ogre-src/Components/RTShaderSystem/src/OgreShaderSubRenderState.cpp"
+        },
+        {
+          "claim": "RenderState::getSubRenderState matches stored instances solely by virtual getType() string equality",
+          "kind": "source",
+          "line": 117,
+          "path": "agent/runs/final-corrected-497-glm/workspaces/ogre-0005/ogre-src/Components/RTShaderSystem/src/OgreShaderRenderState.cpp"
+        },
+        {
+          "claim": "Only ImageBasedLighting::getType() returns SRS_IMAGE_BASED_LIGHTING (\"ImageBasedLighting\"); no other override returns that string and all getType() implementations return fixed compile-time constants",
+          "kind": "source",
+          "line": 20,
+          "path": "agent/runs/final-corrected-497-glm/workspaces/ogre-0005/ogre-src/Components/RTShaderSystem/src/OgreShaderImageBasedLighting.cpp"
+        },
+        {
+          "claim": "grep -rn ImageBasedLightingFactory over all headers and sources yields only its definition and its registration in OgreShaderGenerator.cpp:268; no class derives from ImageBasedLightingFactory, so the virtual createInstanceImpl dispatch in the sink call can only allocate ImageBasedLighting",
+          "kind": "command",
+          "line": 268,
+          "path": "$PROJECT_ROOT/agent/runs/final-corrected-497-glm/workspaces/ogre-0005/ogre-src/Components/RTShaderSystem/src/OgreShaderGenerator.cpp"
+        }
+      ]
+    },
+    {
+      "id": "ogre-0005-route-0007",
+      "allocated_type": "NormalMapLighting",
+      "source_path": "Components/RTShaderSystem/src/OgreShaderExNormalMapLighting.cpp",
+      "source_line": 344,
+      "path_evidence": "results/ogre/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Route 7 requires NormalMapLightingFactory::createInstanceImpl's OGRE_NEW NormalMapLighting to flow into the sink cast. createOrRetrieveInstance is dispatched on the ImageBasedLightingFactory receiver (no subclass exists), so createInstance() can only invoke ImageBasedLightingFactory::createInstanceImpl; the reuse path returns only SRS instances whose virtual getType() equals \\\"ImageBasedLighting\\\", uniquely returned by ImageBasedLighting::getType(). The NormalMapLighting allocation can never reach this cast.",
+      "evidence": [
+        {
+          "claim": "SubRenderStateFactory::createOrRetrieveInstance returns either translator->getGeneratedSubRenderState(getType()) or createInstance(), which invokes this factory's own virtual createInstanceImpl on the same receiver",
+          "kind": "source",
+          "line": 67,
+          "path": "agent/runs/final-corrected-497-glm/workspaces/ogre-0005/ogre-src/Components/RTShaderSystem/src/OgreShaderSubRenderState.cpp"
+        },
+        {
+          "claim": "RenderState::getSubRenderState matches stored instances solely by virtual getType() string equality",
+          "kind": "source",
+          "line": 117,
+          "path": "agent/runs/final-corrected-497-glm/workspaces/ogre-0005/ogre-src/Components/RTShaderSystem/src/OgreShaderRenderState.cpp"
+        },
+        {
+          "claim": "Only ImageBasedLighting::getType() returns SRS_IMAGE_BASED_LIGHTING (\"ImageBasedLighting\"); no other override returns that string and all getType() implementations return fixed compile-time constants",
+          "kind": "source",
+          "line": 20,
+          "path": "agent/runs/final-corrected-497-glm/workspaces/ogre-0005/ogre-src/Components/RTShaderSystem/src/OgreShaderImageBasedLighting.cpp"
+        },
+        {
+          "claim": "grep -rn ImageBasedLightingFactory over all headers and sources yields only its definition and its registration in OgreShaderGenerator.cpp:268; no class derives from ImageBasedLightingFactory, so the virtual createInstanceImpl dispatch in the sink call can only allocate ImageBasedLighting",
+          "kind": "command",
+          "line": 268,
+          "path": "$PROJECT_ROOT/agent/runs/final-corrected-497-glm/workspaces/ogre-0005/ogre-src/Components/RTShaderSystem/src/OgreShaderGenerator.cpp"
+        }
+      ]
+    },
+    {
+      "id": "ogre-0005-route-0008",
+      "allocated_type": "PerPixelLighting",
+      "source_path": "Components/RTShaderSystem/src/OgreShaderExPerPixelLighting.cpp",
+      "source_line": 333,
+      "path_evidence": "results/ogre/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Route 8 requires PerPixelLightingFactory::createInstanceImpl's OGRE_NEW PerPixelLighting to flow into the sink cast. createOrRetrieveInstance is dispatched on the ImageBasedLightingFactory receiver (no subclass exists), so createInstance() can only invoke ImageBasedLightingFactory::createInstanceImpl; the reuse path returns only SRS instances whose virtual getType() equals \\\"ImageBasedLighting\\\", uniquely returned by ImageBasedLighting::getType(). The PerPixelLighting allocation can never reach this cast.",
+      "evidence": [
+        {
+          "claim": "SubRenderStateFactory::createOrRetrieveInstance returns either translator->getGeneratedSubRenderState(getType()) or createInstance(), which invokes this factory's own virtual createInstanceImpl on the same receiver",
+          "kind": "source",
+          "line": 67,
+          "path": "agent/runs/final-corrected-497-glm/workspaces/ogre-0005/ogre-src/Components/RTShaderSystem/src/OgreShaderSubRenderState.cpp"
+        },
+        {
+          "claim": "RenderState::getSubRenderState matches stored instances solely by virtual getType() string equality",
+          "kind": "source",
+          "line": 117,
+          "path": "agent/runs/final-corrected-497-glm/workspaces/ogre-0005/ogre-src/Components/RTShaderSystem/src/OgreShaderRenderState.cpp"
+        },
+        {
+          "claim": "Only ImageBasedLighting::getType() returns SRS_IMAGE_BASED_LIGHTING (\"ImageBasedLighting\"); no other override returns that string and all getType() implementations return fixed compile-time constants",
+          "kind": "source",
+          "line": 20,
+          "path": "agent/runs/final-corrected-497-glm/workspaces/ogre-0005/ogre-src/Components/RTShaderSystem/src/OgreShaderImageBasedLighting.cpp"
+        },
+        {
+          "claim": "grep -rn ImageBasedLightingFactory over all headers and sources yields only its definition and its registration in OgreShaderGenerator.cpp:268; no class derives from ImageBasedLightingFactory, so the virtual createInstanceImpl dispatch in the sink call can only allocate ImageBasedLighting",
+          "kind": "command",
+          "line": 268,
+          "path": "$PROJECT_ROOT/agent/runs/final-corrected-497-glm/workspaces/ogre-0005/ogre-src/Components/RTShaderSystem/src/OgreShaderGenerator.cpp"
+        }
+      ]
+    },
+    {
+      "id": "ogre-0005-route-0009",
+      "allocated_type": "TriplanarTexturing",
+      "source_path": "Components/RTShaderSystem/src/OgreShaderExTriplanarTexturing.cpp",
+      "source_line": 245,
+      "path_evidence": "results/ogre/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Route 9 requires TriplanarTexturingFactory::createInstanceImpl's OGRE_NEW TriplanarTexturing to flow into the sink cast. createOrRetrieveInstance is dispatched on the ImageBasedLightingFactory receiver (no subclass exists), so createInstance() can only invoke ImageBasedLightingFactory::createInstanceImpl; the reuse path returns only SRS instances whose virtual getType() equals \\\"ImageBasedLighting\\\", uniquely returned by ImageBasedLighting::getType(). The TriplanarTexturing allocation can never reach this cast.",
+      "evidence": [
+        {
+          "claim": "SubRenderStateFactory::createOrRetrieveInstance returns either translator->getGeneratedSubRenderState(getType()) or createInstance(), which invokes this factory's own virtual createInstanceImpl on the same receiver",
+          "kind": "source",
+          "line": 67,
+          "path": "agent/runs/final-corrected-497-glm/workspaces/ogre-0005/ogre-src/Components/RTShaderSystem/src/OgreShaderSubRenderState.cpp"
+        },
+        {
+          "claim": "RenderState::getSubRenderState matches stored instances solely by virtual getType() string equality",
+          "kind": "source",
+          "line": 117,
+          "path": "agent/runs/final-corrected-497-glm/workspaces/ogre-0005/ogre-src/Components/RTShaderSystem/src/OgreShaderRenderState.cpp"
+        },
+        {
+          "claim": "Only ImageBasedLighting::getType() returns SRS_IMAGE_BASED_LIGHTING (\"ImageBasedLighting\"); no other override returns that string and all getType() implementations return fixed compile-time constants",
+          "kind": "source",
+          "line": 20,
+          "path": "agent/runs/final-corrected-497-glm/workspaces/ogre-0005/ogre-src/Components/RTShaderSystem/src/OgreShaderImageBasedLighting.cpp"
+        },
+        {
+          "claim": "grep -rn ImageBasedLightingFactory over all headers and sources yields only its definition and its registration in OgreShaderGenerator.cpp:268; no class derives from ImageBasedLightingFactory, so the virtual createInstanceImpl dispatch in the sink call can only allocate ImageBasedLighting",
+          "kind": "command",
+          "line": 268,
+          "path": "$PROJECT_ROOT/agent/runs/final-corrected-497-glm/workspaces/ogre-0005/ogre-src/Components/RTShaderSystem/src/OgreShaderGenerator.cpp"
+        }
+      ]
+    },
+    {
+      "id": "ogre-0005-route-0010",
+      "allocated_type": "WBOIT",
+      "source_path": "Components/RTShaderSystem/src/OgreShaderExWBOIT.cpp",
+      "source_line": 103,
+      "path_evidence": "results/ogre/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Route 10 requires WBOITFactory::createInstanceImpl's OGRE_NEW WBOIT to flow into the sink cast. createOrRetrieveInstance is dispatched on the ImageBasedLightingFactory receiver (no subclass exists), so createInstance() can only invoke ImageBasedLightingFactory::createInstanceImpl; the reuse path returns only SRS instances whose virtual getType() equals \\\"ImageBasedLighting\\\", uniquely returned by ImageBasedLighting::getType(). The WBOIT allocation can never reach this cast.",
+      "evidence": [
+        {
+          "claim": "SubRenderStateFactory::createOrRetrieveInstance returns either translator->getGeneratedSubRenderState(getType()) or createInstance(), which invokes this factory's own virtual createInstanceImpl on the same receiver",
+          "kind": "source",
+          "line": 67,
+          "path": "agent/runs/final-corrected-497-glm/workspaces/ogre-0005/ogre-src/Components/RTShaderSystem/src/OgreShaderSubRenderState.cpp"
+        },
+        {
+          "claim": "RenderState::getSubRenderState matches stored instances solely by virtual getType() string equality",
+          "kind": "source",
+          "line": 117,
+          "path": "agent/runs/final-corrected-497-glm/workspaces/ogre-0005/ogre-src/Components/RTShaderSystem/src/OgreShaderRenderState.cpp"
+        },
+        {
+          "claim": "Only ImageBasedLighting::getType() returns SRS_IMAGE_BASED_LIGHTING (\"ImageBasedLighting\"); no other override returns that string and all getType() implementations return fixed compile-time constants",
+          "kind": "source",
+          "line": 20,
+          "path": "agent/runs/final-corrected-497-glm/workspaces/ogre-0005/ogre-src/Components/RTShaderSystem/src/OgreShaderImageBasedLighting.cpp"
+        },
+        {
+          "claim": "grep -rn ImageBasedLightingFactory over all headers and sources yields only its definition and its registration in OgreShaderGenerator.cpp:268; no class derives from ImageBasedLightingFactory, so the virtual createInstanceImpl dispatch in the sink call can only allocate ImageBasedLighting",
+          "kind": "command",
+          "line": 268,
+          "path": "$PROJECT_ROOT/agent/runs/final-corrected-497-glm/workspaces/ogre-0005/ogre-src/Components/RTShaderSystem/src/OgreShaderGenerator.cpp"
+        }
+      ]
+    },
+    {
+      "id": "ogre-0005-route-0011",
+      "allocated_type": "FFPColour",
+      "source_path": "Components/RTShaderSystem/src/OgreShaderFFPColour.cpp",
+      "source_line": 224,
+      "path_evidence": "results/ogre/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Route 11 requires FFPColourFactory::createInstanceImpl's OGRE_NEW FFPColour to flow into the sink cast. createOrRetrieveInstance is dispatched on the ImageBasedLightingFactory receiver (no subclass exists), so createInstance() can only invoke ImageBasedLightingFactory::createInstanceImpl; the reuse path returns only SRS instances whose virtual getType() equals \\\"ImageBasedLighting\\\", uniquely returned by ImageBasedLighting::getType(). The FFPColour allocation can never reach this cast.",
+      "evidence": [
+        {
+          "claim": "SubRenderStateFactory::createOrRetrieveInstance returns either translator->getGeneratedSubRenderState(getType()) or createInstance(), which invokes this factory's own virtual createInstanceImpl on the same receiver",
+          "kind": "source",
+          "line": 67,
+          "path": "agent/runs/final-corrected-497-glm/workspaces/ogre-0005/ogre-src/Components/RTShaderSystem/src/OgreShaderSubRenderState.cpp"
+        },
+        {
+          "claim": "RenderState::getSubRenderState matches stored instances solely by virtual getType() string equality",
+          "kind": "source",
+          "line": 117,
+          "path": "agent/runs/final-corrected-497-glm/workspaces/ogre-0005/ogre-src/Components/RTShaderSystem/src/OgreShaderRenderState.cpp"
+        },
+        {
+          "claim": "Only ImageBasedLighting::getType() returns SRS_IMAGE_BASED_LIGHTING (\"ImageBasedLighting\"); no other override returns that string and all getType() implementations return fixed compile-time constants",
+          "kind": "source",
+          "line": 20,
+          "path": "agent/runs/final-corrected-497-glm/workspaces/ogre-0005/ogre-src/Components/RTShaderSystem/src/OgreShaderImageBasedLighting.cpp"
+        },
+        {
+          "claim": "grep -rn ImageBasedLightingFactory over all headers and sources yields only its definition and its registration in OgreShaderGenerator.cpp:268; no class derives from ImageBasedLightingFactory, so the virtual createInstanceImpl dispatch in the sink call can only allocate ImageBasedLighting",
+          "kind": "command",
+          "line": 268,
+          "path": "$PROJECT_ROOT/agent/runs/final-corrected-497-glm/workspaces/ogre-0005/ogre-src/Components/RTShaderSystem/src/OgreShaderGenerator.cpp"
+        }
+      ]
+    },
+    {
+      "id": "ogre-0005-route-0012",
+      "allocated_type": "FFPFog",
+      "source_path": "Components/RTShaderSystem/src/OgreShaderFFPFog.cpp",
+      "source_line": 255,
+      "path_evidence": "results/ogre/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Route 12 requires FFPFogFactory::createInstanceImpl's OGRE_NEW FFPFog to flow into the sink cast. createOrRetrieveInstance is dispatched on the ImageBasedLightingFactory receiver (no subclass exists), so createInstance() can only invoke ImageBasedLightingFactory::createInstanceImpl; the reuse path returns only SRS instances whose virtual getType() equals \\\"ImageBasedLighting\\\", uniquely returned by ImageBasedLighting::getType(). The FFPFog allocation can never reach this cast.",
+      "evidence": [
+        {
+          "claim": "SubRenderStateFactory::createOrRetrieveInstance returns either translator->getGeneratedSubRenderState(getType()) or createInstance(), which invokes this factory's own virtual createInstanceImpl on the same receiver",
+          "kind": "source",
+          "line": 67,
+          "path": "agent/runs/final-corrected-497-glm/workspaces/ogre-0005/ogre-src/Components/RTShaderSystem/src/OgreShaderSubRenderState.cpp"
+        },
+        {
+          "claim": "RenderState::getSubRenderState matches stored instances solely by virtual getType() string equality",
+          "kind": "source",
+          "line": 117,
+          "path": "agent/runs/final-corrected-497-glm/workspaces/ogre-0005/ogre-src/Components/RTShaderSystem/src/OgreShaderRenderState.cpp"
+        },
+        {
+          "claim": "Only ImageBasedLighting::getType() returns SRS_IMAGE_BASED_LIGHTING (\"ImageBasedLighting\"); no other override returns that string and all getType() implementations return fixed compile-time constants",
+          "kind": "source",
+          "line": 20,
+          "path": "agent/runs/final-corrected-497-glm/workspaces/ogre-0005/ogre-src/Components/RTShaderSystem/src/OgreShaderImageBasedLighting.cpp"
+        },
+        {
+          "claim": "grep -rn ImageBasedLightingFactory over all headers and sources yields only its definition and its registration in OgreShaderGenerator.cpp:268; no class derives from ImageBasedLightingFactory, so the virtual createInstanceImpl dispatch in the sink call can only allocate ImageBasedLighting",
+          "kind": "command",
+          "line": 268,
+          "path": "$PROJECT_ROOT/agent/runs/final-corrected-497-glm/workspaces/ogre-0005/ogre-src/Components/RTShaderSystem/src/OgreShaderGenerator.cpp"
+        }
+      ]
+    },
+    {
+      "id": "ogre-0005-route-0013",
+      "allocated_type": "FFPLighting",
+      "source_path": "Components/RTShaderSystem/src/OgreShaderFFPLighting.cpp",
+      "source_line": 404,
+      "path_evidence": "results/ogre/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Route 13 requires FFPLightingFactory::createInstanceImpl's OGRE_NEW FFPLighting to flow into the sink cast. createOrRetrieveInstance is dispatched on the ImageBasedLightingFactory receiver (no subclass exists), so createInstance() can only invoke ImageBasedLightingFactory::createInstanceImpl; the reuse path returns only SRS instances whose virtual getType() equals \\\"ImageBasedLighting\\\", uniquely returned by ImageBasedLighting::getType(). The FFPLighting allocation can never reach this cast.",
+      "evidence": [
+        {
+          "claim": "SubRenderStateFactory::createOrRetrieveInstance returns either translator->getGeneratedSubRenderState(getType()) or createInstance(), which invokes this factory's own virtual createInstanceImpl on the same receiver",
+          "kind": "source",
+          "line": 67,
+          "path": "agent/runs/final-corrected-497-glm/workspaces/ogre-0005/ogre-src/Components/RTShaderSystem/src/OgreShaderSubRenderState.cpp"
+        },
+        {
+          "claim": "RenderState::getSubRenderState matches stored instances solely by virtual getType() string equality",
+          "kind": "source",
+          "line": 117,
+          "path": "agent/runs/final-corrected-497-glm/workspaces/ogre-0005/ogre-src/Components/RTShaderSystem/src/OgreShaderRenderState.cpp"
+        },
+        {
+          "claim": "Only ImageBasedLighting::getType() returns SRS_IMAGE_BASED_LIGHTING (\"ImageBasedLighting\"); no other override returns that string and all getType() implementations return fixed compile-time constants",
+          "kind": "source",
+          "line": 20,
+          "path": "agent/runs/final-corrected-497-glm/workspaces/ogre-0005/ogre-src/Components/RTShaderSystem/src/OgreShaderImageBasedLighting.cpp"
+        },
+        {
+          "claim": "grep -rn ImageBasedLightingFactory over all headers and sources yields only its definition and its registration in OgreShaderGenerator.cpp:268; no class derives from ImageBasedLightingFactory, so the virtual createInstanceImpl dispatch in the sink call can only allocate ImageBasedLighting",
+          "kind": "command",
+          "line": 268,
+          "path": "$PROJECT_ROOT/agent/runs/final-corrected-497-glm/workspaces/ogre-0005/ogre-src/Components/RTShaderSystem/src/OgreShaderGenerator.cpp"
+        }
+      ]
+    },
+    {
+      "id": "ogre-0005-route-0014",
+      "allocated_type": "FFPTexturing",
+      "source_path": "Components/RTShaderSystem/src/OgreShaderFFPTexturing.cpp",
+      "source_line": 738,
+      "path_evidence": "results/ogre/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Route 14 requires FFPTexturingFactory::createInstanceImpl's OGRE_NEW FFPTexturing to flow into the sink cast. createOrRetrieveInstance is dispatched on the ImageBasedLightingFactory receiver (no subclass exists), so createInstance() can only invoke ImageBasedLightingFactory::createInstanceImpl; the reuse path returns only SRS instances whose virtual getType() equals \\\"ImageBasedLighting\\\", uniquely returned by ImageBasedLighting::getType(). The FFPTexturing allocation can never reach this cast.",
+      "evidence": [
+        {
+          "claim": "SubRenderStateFactory::createOrRetrieveInstance returns either translator->getGeneratedSubRenderState(getType()) or createInstance(), which invokes this factory's own virtual createInstanceImpl on the same receiver",
+          "kind": "source",
+          "line": 67,
+          "path": "agent/runs/final-corrected-497-glm/workspaces/ogre-0005/ogre-src/Components/RTShaderSystem/src/OgreShaderSubRenderState.cpp"
+        },
+        {
+          "claim": "RenderState::getSubRenderState matches stored instances solely by virtual getType() string equality",
+          "kind": "source",
+          "line": 117,
+          "path": "agent/runs/final-corrected-497-glm/workspaces/ogre-0005/ogre-src/Components/RTShaderSystem/src/OgreShaderRenderState.cpp"
+        },
+        {
+          "claim": "Only ImageBasedLighting::getType() returns SRS_IMAGE_BASED_LIGHTING (\"ImageBasedLighting\"); no other override returns that string and all getType() implementations return fixed compile-time constants",
+          "kind": "source",
+          "line": 20,
+          "path": "agent/runs/final-corrected-497-glm/workspaces/ogre-0005/ogre-src/Components/RTShaderSystem/src/OgreShaderImageBasedLighting.cpp"
+        },
+        {
+          "claim": "grep -rn ImageBasedLightingFactory over all headers and sources yields only its definition and its registration in OgreShaderGenerator.cpp:268; no class derives from ImageBasedLightingFactory, so the virtual createInstanceImpl dispatch in the sink call can only allocate ImageBasedLighting",
+          "kind": "command",
+          "line": 268,
+          "path": "$PROJECT_ROOT/agent/runs/final-corrected-497-glm/workspaces/ogre-0005/ogre-src/Components/RTShaderSystem/src/OgreShaderGenerator.cpp"
+        }
+      ]
+    },
+    {
+      "id": "ogre-0005-route-0015",
+      "allocated_type": "FFPTransform",
+      "source_path": "Components/RTShaderSystem/src/OgreShaderFFPTransform.cpp",
+      "source_line": 186,
+      "path_evidence": "results/ogre/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Route 15 requires FFPTransformFactory::createInstanceImpl's OGRE_NEW FFPTransform to flow into the sink cast. createOrRetrieveInstance is dispatched on the ImageBasedLightingFactory receiver (no subclass exists), so createInstance() can only invoke ImageBasedLightingFactory::createInstanceImpl; the reuse path returns only SRS instances whose virtual getType() equals \\\"ImageBasedLighting\\\", uniquely returned by ImageBasedLighting::getType(). The FFPTransform allocation can never reach this cast.",
+      "evidence": [
+        {
+          "claim": "SubRenderStateFactory::createOrRetrieveInstance returns either translator->getGeneratedSubRenderState(getType()) or createInstance(), which invokes this factory's own virtual createInstanceImpl on the same receiver",
+          "kind": "source",
+          "line": 67,
+          "path": "agent/runs/final-corrected-497-glm/workspaces/ogre-0005/ogre-src/Components/RTShaderSystem/src/OgreShaderSubRenderState.cpp"
+        },
+        {
+          "claim": "RenderState::getSubRenderState matches stored instances solely by virtual getType() string equality",
+          "kind": "source",
+          "line": 117,
+          "path": "agent/runs/final-corrected-497-glm/workspaces/ogre-0005/ogre-src/Components/RTShaderSystem/src/OgreShaderRenderState.cpp"
+        },
+        {
+          "claim": "Only ImageBasedLighting::getType() returns SRS_IMAGE_BASED_LIGHTING (\"ImageBasedLighting\"); no other override returns that string and all getType() implementations return fixed compile-time constants",
+          "kind": "source",
+          "line": 20,
+          "path": "agent/runs/final-corrected-497-glm/workspaces/ogre-0005/ogre-src/Components/RTShaderSystem/src/OgreShaderImageBasedLighting.cpp"
+        },
+        {
+          "claim": "grep -rn ImageBasedLightingFactory over all headers and sources yields only its definition and its registration in OgreShaderGenerator.cpp:268; no class derives from ImageBasedLightingFactory, so the virtual createInstanceImpl dispatch in the sink call can only allocate ImageBasedLighting",
+          "kind": "command",
+          "line": 268,
+          "path": "$PROJECT_ROOT/agent/runs/final-corrected-497-glm/workspaces/ogre-0005/ogre-src/Components/RTShaderSystem/src/OgreShaderGenerator.cpp"
+        }
+      ]
+    }
+  ],
+  "finished": true,
+  "candidate_label": "blocked",
+  "summary": "All 15 incompatible routes are blocked by the same closed-system invariant in Ogre's RTShaderSystem: ImageBasedLightingFactory::createInstance (OgreShaderImageBasedLighting.cpp:147) calls the non-overridden base SubRenderStateFactory::createOrRetrieveInstance on its own receiver, whose createInstance() invokes this factory's virtual createInstanceImpl (only ImageBasedLightingFactory::createInstanceImpl exists for this receiver, since no class derives from ImageBasedLightingFactory), and the reuse path returns only SubRenderState instances whose virtual getType() equals \\\"ImageBasedLighting\\\" — a string returned uniquely by ImageBasedLighting::getType(), with every getType() override in the tree returning a fixed compile-time constant. Therefore no allocation of ClusteredLightCulling, CookTorranceLighting, GBuffer, HardwareSkinning, IntegratedPSSM3, LayeredBlending, NormalMapLighting, PerPixelLighting, TriplanarTexturing, WBOIT, FFPColour, FFPFog, FFPLighting, FFPTexturing, or FFPTransform can ever reach this static_cast. The CodeQL finding stems from the shared base-class virtual call being modeled as potentially resolving to any createInstanceImpl override."
+}

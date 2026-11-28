@@ -1,0 +1,329 @@
+{
+  "version": 1,
+  "candidate_id": "chakracore-0055",
+  "sink": {
+    "path": "lib/Backend/Opnd.cpp",
+    "line": 427,
+    "target_type": "SymOpnd"
+  },
+  "routes": [
+    {
+      "id": "chakracore-0055-route-0001",
+      "allocated_type": "RegOpnd",
+      "source_path": "lib/Backend/Opnd.cpp",
+      "source_line": 1148,
+      "path_evidence": "results/chakracore/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Sink cast is guarded by GetKind()==OpndKindSym; RegOpnd::New sets m_kind=OpndKindReg (Opnd.cpp:1100), a distinct enum value, so a RegOpnd allocation can never reach the SymOpnd cast at Opnd.cpp:427.",
+      "evidence": [
+        {
+          "claim": "Opnd::GetKind() returns this->m_kind",
+          "kind": "source",
+          "line": 145,
+          "path": "sources/ChakraCore-codeql-2024/lib/Backend/Opnd.cpp"
+        },
+        {
+          "claim": "GetStackSym casts to SymOpnd only inside case OpndKindSym of a switch on GetKind()",
+          "kind": "source",
+          "line": 426,
+          "path": "sources/ChakraCore-codeql-2024/lib/Backend/Opnd.cpp"
+        },
+        {
+          "claim": "RegOpnd::Initialize, called from RegOpnd::New (route allocation at line 1148), sets m_kind = OpndKindReg",
+          "kind": "source",
+          "line": 1100,
+          "path": "sources/ChakraCore-codeql-2024/lib/Backend/Opnd.cpp"
+        },
+        {
+          "claim": "enum OpndKind defines OpndKindSym and OpndKindReg as distinct values",
+          "kind": "source",
+          "line": 37,
+          "path": "sources/ChakraCore-codeql-2024/lib/Backend/Opnd.h"
+        }
+      ]
+    },
+    {
+      "id": "chakracore-0055-route-0002",
+      "allocated_type": "RegOpnd",
+      "source_path": "lib/Backend/Opnd.cpp",
+      "source_line": 1162,
+      "path_evidence": "results/chakracore/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Copy-allocated RegOpnd at line 1162 inherits m_kind from its source RegOpnd (Opnd.h:151), which was initialized to OpndKindReg (Opnd.cpp:1100); the sink cast only fires for OpndKindSym.",
+      "evidence": [
+        {
+          "claim": "Opnd::GetKind() returns this->m_kind",
+          "kind": "source",
+          "line": 145,
+          "path": "sources/ChakraCore-codeql-2024/lib/Backend/Opnd.cpp"
+        },
+        {
+          "claim": "GetStackSym casts to SymOpnd only inside case OpndKindSym of a switch on GetKind()",
+          "kind": "source",
+          "line": 426,
+          "path": "sources/ChakraCore-codeql-2024/lib/Backend/Opnd.cpp"
+        },
+        {
+          "claim": "RegOpnd::Initialize sets m_kind = OpndKindReg; RegOpnd::CopyInternal (route allocation at line 1162) constructs the new RegOpnd via the copy path, and the Opnd copy constructor preserves oldOpnd.m_kind (Opnd.h:151)",
+          "kind": "source",
+          "line": 1100,
+          "path": "sources/ChakraCore-codeql-2024/lib/Backend/Opnd.cpp"
+        },
+        {
+          "claim": "enum OpndKind defines OpndKindSym and OpndKindReg as distinct values",
+          "kind": "source",
+          "line": 37,
+          "path": "sources/ChakraCore-codeql-2024/lib/Backend/Opnd.h"
+        }
+      ]
+    },
+    {
+      "id": "chakracore-0055-route-0003",
+      "allocated_type": "ArrayRegOpnd",
+      "source_path": "lib/Backend/Opnd.cpp",
+      "source_line": 1403,
+      "path_evidence": "results/chakracore/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "ArrayRegOpnd derives from RegOpnd (Opnd.h:1428) and its copy constructor preserves m_kind=OpndKindReg from the source RegOpnd; the sink cast only fires for OpndKindSym.",
+      "evidence": [
+        {
+          "claim": "Opnd::GetKind() returns this->m_kind",
+          "kind": "source",
+          "line": 145,
+          "path": "sources/ChakraCore-codeql-2024/lib/Backend/Opnd.cpp"
+        },
+        {
+          "claim": "GetStackSym casts to SymOpnd only inside case OpndKindSym of a switch on GetKind()",
+          "kind": "source",
+          "line": 426,
+          "path": "sources/ChakraCore-codeql-2024/lib/Backend/Opnd.cpp"
+        },
+        {
+          "claim": "ArrayRegOpnd is sealed and derives from RegOpnd; the route allocation at line 1403 uses the ArrayRegOpnd(const RegOpnd&, ...) constructor whose Opnd base copy constructor preserves oldOpnd.m_kind (Opnd.h:151)",
+          "kind": "source",
+          "line": 1428,
+          "path": "sources/ChakraCore-codeql-2024/lib/Backend/Opnd.h"
+        },
+        {
+          "claim": "RegOpnd::Initialize sets m_kind = OpndKindReg, so the copied base carries OpndKindReg",
+          "kind": "source",
+          "line": 1100,
+          "path": "sources/ChakraCore-codeql-2024/lib/Backend/Opnd.cpp"
+        }
+      ]
+    },
+    {
+      "id": "chakracore-0055-route-0004",
+      "allocated_type": "DiagHelperCallOpnd",
+      "source_path": "lib/Backend/Opnd.cpp",
+      "source_line": 2030,
+      "path_evidence": "results/chakracore/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "DiagHelperCallOpnd::New at line 2030 calls Init(fnHelper), which sets m_kind = OpndKindHelperCall (Opnd.cpp:1981); the sink cast only fires for OpndKindSym.",
+      "evidence": [
+        {
+          "claim": "Opnd::GetKind() returns this->m_kind",
+          "kind": "source",
+          "line": 145,
+          "path": "sources/ChakraCore-codeql-2024/lib/Backend/Opnd.cpp"
+        },
+        {
+          "claim": "GetStackSym casts to SymOpnd only inside case OpndKindSym of a switch on GetKind()",
+          "kind": "source",
+          "line": 426,
+          "path": "sources/ChakraCore-codeql-2024/lib/Backend/Opnd.cpp"
+        },
+        {
+          "claim": "HelperCallOpnd::Init sets this->m_kind = OpndKindHelperCall; DiagHelperCallOpnd::New (route allocation at line 2030) calls Init(fnHelper) immediately after JitAnew",
+          "kind": "source",
+          "line": 1981,
+          "path": "sources/ChakraCore-codeql-2024/lib/Backend/Opnd.cpp"
+        },
+        {
+          "claim": "enum OpndKind defines OpndKindSym and OpndKindHelperCall as distinct values",
+          "kind": "source",
+          "line": 37,
+          "path": "sources/ChakraCore-codeql-2024/lib/Backend/Opnd.h"
+        }
+      ]
+    },
+    {
+      "id": "chakracore-0055-route-0005",
+      "allocated_type": "AddrOpnd",
+      "source_path": "lib/Backend/Opnd.cpp",
+      "source_line": 2072,
+      "path_evidence": "results/chakracore/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "The AddrOpnd::New(intptr_t,...) overload at route line 2072 sets m_kind = OpndKindAddr (Opnd.cpp:2108); the sink cast only fires for OpndKindSym.",
+      "evidence": [
+        {
+          "claim": "Opnd::GetKind() returns this->m_kind",
+          "kind": "source",
+          "line": 145,
+          "path": "sources/ChakraCore-codeql-2024/lib/Backend/Opnd.cpp"
+        },
+        {
+          "claim": "GetStackSym casts to SymOpnd only inside case OpndKindSym of a switch on GetKind()",
+          "kind": "source",
+          "line": 426,
+          "path": "sources/ChakraCore-codeql-2024/lib/Backend/Opnd.cpp"
+        },
+        {
+          "claim": "AddrOpnd::New(intptr_t, ...) — the route allocation at line 2072 — sets addrOpnd->m_kind = OpndKindAddr before returning",
+          "kind": "source",
+          "line": 2108,
+          "path": "sources/ChakraCore-codeql-2024/lib/Backend/Opnd.cpp"
+        },
+        {
+          "claim": "enum OpndKind defines OpndKindSym and OpndKindAddr as distinct values",
+          "kind": "source",
+          "line": 37,
+          "path": "sources/ChakraCore-codeql-2024/lib/Backend/Opnd.h"
+        }
+      ]
+    },
+    {
+      "id": "chakracore-0055-route-0006",
+      "allocated_type": "AddrOpnd",
+      "source_path": "lib/Backend/Opnd.cpp",
+      "source_line": 2118,
+      "path_evidence": "results/chakracore/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "The AddrOpnd::New(Js::Var,...) overload at route line 2118 sets m_kind = OpndKindAddr (Opnd.cpp:2158); the sink cast only fires for OpndKindSym.",
+      "evidence": [
+        {
+          "claim": "Opnd::GetKind() returns this->m_kind",
+          "kind": "source",
+          "line": 145,
+          "path": "sources/ChakraCore-codeql-2024/lib/Backend/Opnd.cpp"
+        },
+        {
+          "claim": "GetStackSym casts to SymOpnd only inside case OpndKindSym of a switch on GetKind()",
+          "kind": "source",
+          "line": 426,
+          "path": "sources/ChakraCore-codeql-2024/lib/Backend/Opnd.cpp"
+        },
+        {
+          "claim": "AddrOpnd::New(Js::Var, ...) — the route allocation at line 2118 — sets addrOpnd->m_kind = OpndKindAddr before returning",
+          "kind": "source",
+          "line": 2158,
+          "path": "sources/ChakraCore-codeql-2024/lib/Backend/Opnd.cpp"
+        },
+        {
+          "claim": "enum OpndKind defines OpndKindSym and OpndKindAddr as distinct values",
+          "kind": "source",
+          "line": 37,
+          "path": "sources/ChakraCore-codeql-2024/lib/Backend/Opnd.h"
+        }
+      ]
+    },
+    {
+      "id": "chakracore-0055-route-0007",
+      "allocated_type": "ListOpnd",
+      "source_path": "lib/Backend/Opnd.cpp",
+      "source_line": 2344,
+      "path_evidence": "results/chakracore/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "ListOpnd::New at route line 2344 constructs a ListOpnd whose constructor sets m_kind = OpndKindList (Opnd.cpp:2363); the sink cast only fires for OpndKindSym.",
+      "evidence": [
+        {
+          "claim": "Opnd::GetKind() returns this->m_kind",
+          "kind": "source",
+          "line": 145,
+          "path": "sources/ChakraCore-codeql-2024/lib/Backend/Opnd.cpp"
+        },
+        {
+          "claim": "GetStackSym casts to SymOpnd only inside case OpndKindSym of a switch on GetKind()",
+          "kind": "source",
+          "line": 426,
+          "path": "sources/ChakraCore-codeql-2024/lib/Backend/Opnd.cpp"
+        },
+        {
+          "claim": "ListOpnd::New (route allocation at line 2344) constructs ListOpnd whose constructor body sets m_kind = OpndKindList",
+          "kind": "source",
+          "line": 2363,
+          "path": "sources/ChakraCore-codeql-2024/lib/Backend/Opnd.cpp"
+        },
+        {
+          "claim": "enum OpndKind defines OpndKindSym and OpndKindList as distinct values",
+          "kind": "source",
+          "line": 37,
+          "path": "sources/ChakraCore-codeql-2024/lib/Backend/Opnd.h"
+        }
+      ]
+    },
+    {
+      "id": "chakracore-0055-route-0008",
+      "allocated_type": "IndirOpnd",
+      "source_path": "lib/Backend/Opnd.cpp",
+      "source_line": 2451,
+      "path_evidence": "results/chakracore/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "IndirOpnd::New (base+index overload) at route line 2451 sets m_kind = OpndKindIndir (Opnd.cpp:2460); the sink cast only fires for OpndKindSym.",
+      "evidence": [
+        {
+          "claim": "Opnd::GetKind() returns this->m_kind",
+          "kind": "source",
+          "line": 145,
+          "path": "sources/ChakraCore-codeql-2024/lib/Backend/Opnd.cpp"
+        },
+        {
+          "claim": "GetStackSym casts to SymOpnd only inside case OpndKindSym of a switch on GetKind()",
+          "kind": "source",
+          "line": 426,
+          "path": "sources/ChakraCore-codeql-2024/lib/Backend/Opnd.cpp"
+        },
+        {
+          "claim": "IndirOpnd::New(RegOpnd*, RegOpnd*, ...) — the route allocation at line 2451 — sets indirOpnd->m_kind = OpndKindIndir before returning",
+          "kind": "source",
+          "line": 2460,
+          "path": "sources/ChakraCore-codeql-2024/lib/Backend/Opnd.cpp"
+        },
+        {
+          "claim": "enum OpndKind defines OpndKindSym and OpndKindIndir as distinct values",
+          "kind": "source",
+          "line": 37,
+          "path": "sources/ChakraCore-codeql-2024/lib/Backend/Opnd.h"
+        }
+      ]
+    },
+    {
+      "id": "chakracore-0055-route-0009",
+      "allocated_type": "IndirOpnd",
+      "source_path": "lib/Backend/Opnd.cpp",
+      "source_line": 2525,
+      "path_evidence": "results/chakracore/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "IndirOpnd::New (base+offset overload) at route line 2525 sets m_kind = OpndKindIndir (Opnd.cpp:2536); the sink cast only fires for OpndKindSym.",
+      "evidence": [
+        {
+          "claim": "Opnd::GetKind() returns this->m_kind",
+          "kind": "source",
+          "line": 145,
+          "path": "sources/ChakraCore-codeql-2024/lib/Backend/Opnd.cpp"
+        },
+        {
+          "claim": "GetStackSym casts to SymOpnd only inside case OpndKindSym of a switch on GetKind()",
+          "kind": "source",
+          "line": 426,
+          "path": "sources/ChakraCore-codeql-2024/lib/Backend/Opnd.cpp"
+        },
+        {
+          "claim": "IndirOpnd::New(RegOpnd*, int32, ...) — the route allocation at line 2525 — sets indirOpnd->m_kind = OpndKindIndir before returning",
+          "kind": "source",
+          "line": 2536,
+          "path": "sources/ChakraCore-codeql-2024/lib/Backend/Opnd.cpp"
+        },
+        {
+          "claim": "enum OpndKind defines OpndKindSym and OpndKindIndir as distinct values",
+          "kind": "source",
+          "line": 37,
+          "path": "sources/ChakraCore-codeql-2024/lib/Backend/Opnd.h"
+        }
+      ]
+    }
+  ],
+  "finished": true,
+  "candidate_label": "blocked",
+  "summary": "Sink Opnd::GetStackSym (lib/Backend/Opnd.cpp:427) casts this to SymOpnd only under case OpndKindSym of a switch on GetKind(), which returns the m_kind field (Opnd.cpp:144-145). All 9 incompatible allocation routes (RegOpnd x2, ArrayRegOpnd, DiagHelperCallOpnd, AddrOpnd x2, ListOpnd, IndirOpnd x2) are factories that set m_kind to a kind other than OpndKindSym (OpndKindReg:1100, OpndKindHelperCall:1981, OpndKindAddr:2108/2158, OpndKindList:2363, OpndKindIndir:2460/2536), and m_kind is only reassigned at these factory sites or preserved by the copy constructor (Opnd.h:151). Therefore no incompatible allocation can reach the SymOpnd cast; the candidate is a false positive."
+}

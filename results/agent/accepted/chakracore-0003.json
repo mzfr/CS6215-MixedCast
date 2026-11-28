@@ -1,0 +1,136 @@
+{
+  "version": 1,
+  "candidate_id": "chakracore-0003",
+  "sink": {
+    "path": "lib/Backend/IR.inl",
+    "line": 167,
+    "target_type": "MultiBranchInstr"
+  },
+  "routes": [
+    {
+      "id": "chakracore-0003-route-0001",
+      "allocated_type": "JitProfilingInstr",
+      "source_path": "lib/Backend/IR.cpp",
+      "source_line": 823,
+      "path_evidence": "results/chakracore/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "A JitProfilingInstr allocated at IR.cpp:823 is always initialized via Instr::Init with IRKind InstrKindProfiled (IR.cpp:824), and m_kind is only ever written inside Instr::Init (IR.cpp:15), so it can never have kind InstrKindBranch. The sink AsMultiBrInstr (IR.inl:167) is only reachable on receivers that are BranchInstr-typed and pass IsBranchInstr()/IsMultiBranch() checks at all call sites (e.g. FlowGraph.cpp:1510 IsBranchInstr, IR.cpp:1760 IsMultiBranch, Peeps.cpp:631 via PeepBranch entered only from InstrKindBranch switch/guarded sites). Since m_kind is immutable after Init and this object's kind is InstrKindProfiled, it can never be the `this` of AsMultiBrInstr. The CodeQL path relies on the unchecked reinterpret_cast in AsBranchInstr plus generic Instr* flows, which cannot reach the sink for this allocation kind. Blocked by the demonstrated IRKind invariant.",
+      "evidence": [
+        {
+          "claim": "JitProfilingInstr copy is initialized with InstrKindProfiled, not InstrKindBranch, so its m_kind never identifies a branch instruction",
+          "kind": "source",
+          "line": 824,
+          "path": "sources/ChakraCore-codeql-2024/lib/Backend/IR.cpp"
+        },
+        {
+          "claim": "The only assignment to Instr::m_kind is in Instr::Init; no code path changes m_kind after construction",
+          "kind": "source",
+          "line": 15,
+          "path": "sources/ChakraCore-codeql-2024/lib/Backend/IR.cpp"
+        },
+        {
+          "claim": "Instr::IsBranchInstr() tests GetKind() == InstrKindBranch, and every call site of AsMultiBrInstr obtains its receiver through an IsBranchInstr()/opcode==MultiBr guard (e.g. FlowGraph.cpp:1510) or through IsMultiBranch() on an already-typed BranchInstr (e.g. IR.cpp:1760)",
+          "kind": "source",
+          "line": 79,
+          "path": "sources/ChakraCore-codeql-2024/lib/Backend/IR.inl"
+        },
+        {
+          "claim": "AsMultiBrInstr static-casts this to MultiBranchInstr only after IsMultiBranch() passes, and it is a member of BranchInstr, so the receiver must be a branch-kind instruction",
+          "kind": "source",
+          "line": 165,
+          "path": "sources/ChakraCore-codeql-2024/lib/Backend/IR.inl"
+        }
+      ]
+    },
+    {
+      "id": "chakracore-0003-route-0002",
+      "allocated_type": "ProfiledInstr",
+      "source_path": "lib/Backend/IR.cpp",
+      "source_line": 889,
+      "path_evidence": "results/chakracore/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "ProfiledInstr allocated at IR.cpp:889 is Init'ed with InstrKindProfiled (IR.cpp:890). m_kind is written only in Instr::Init (IR.cpp:15), so the object can never present kind InstrKindBranch. All AsMultiBrInstr call sites obtain the receiver via IsBranchInstr()-guarded AsBranchInstr() or via IsMultiBranch() on an existing BranchInstr (FlowGraph.cpp:1510/2250, IR.cpp:1760, Peeps.cpp:631 through PeepBranch entered only on InstrKindBranch cases). A ProfiledInstr therefore cannot be the `this` of AsMultiBrInstr; the kind invariant blocks the route.",
+      "evidence": [
+        {
+          "claim": "ProfiledInstr copy is initialized with InstrKindProfiled, never InstrKindBranch",
+          "kind": "source",
+          "line": 890,
+          "path": "sources/ChakraCore-codeql-2024/lib/Backend/IR.cpp"
+        },
+        {
+          "claim": "Instr::m_kind is assigned only in Instr::Init, so the IRKind fixed at allocation/Init is immutable",
+          "kind": "source",
+          "line": 15,
+          "path": "sources/ChakraCore-codeql-2024/lib/Backend/IR.cpp"
+        },
+        {
+          "claim": "Instr::IsBranchInstr() requires GetKind() == InstrKindBranch; a ProfiledInstr fails this check and cannot be converted to a BranchInstr receiver through any guarded path",
+          "kind": "source",
+          "line": 79,
+          "path": "sources/ChakraCore-codeql-2024/lib/Backend/IR.inl"
+        }
+      ]
+    },
+    {
+      "id": "chakracore-0003-route-0003",
+      "allocated_type": "ByteCodeUsesInstr",
+      "source_path": "lib/Backend/IR.cpp",
+      "source_line": 900,
+      "path_evidence": "results/chakracore/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "ByteCodeUsesInstr allocated at IR.cpp:900 is Init'ed with InstrKindByteCodeUses (IR.cpp:901) and Lower.cpp:3048 confirms the kind is treated as invariant (AssertOrFailFast(instr->m_kind == IR::InstrKindByteCodeUses)). Since m_kind is only written in Instr::Init (IR.cpp:15) and every AsMultiBrInstr receiver is gated by IsBranchInstr()/IsMultiBranch() on a branch-kind instruction (IR.inl:79, IR.inl:165), a ByteCodeUsesInstr can never reach the sink cast. Blocked by the IRKind invariant.",
+      "evidence": [
+        {
+          "claim": "ByteCodeUsesInstr::New initializes the object with InstrKindByteCodeUses, not InstrKindBranch",
+          "kind": "source",
+          "line": 901,
+          "path": "sources/ChakraCore-codeql-2024/lib/Backend/IR.cpp"
+        },
+        {
+          "claim": "Lowerer asserts and relies on instr->m_kind == IR::InstrKindByteCodeUses for ByteCodeUsesInstr; the kind is never changed elsewhere since m_kind is only written in Instr::Init",
+          "kind": "source",
+          "line": 3048,
+          "path": "sources/ChakraCore-codeql-2024/lib/Backend/Lower.cpp"
+        },
+        {
+          "claim": "Instr::m_kind is assigned only in Instr::Init (IR.cpp:15) and IsBranchInstr() requires kind InstrKindBranch (IR.inl:79), so a ByteCodeUsesInstr can never be the BranchInstr receiver of AsMultiBrInstr",
+          "kind": "source",
+          "line": 15,
+          "path": "sources/ChakraCore-codeql-2024/lib/Backend/IR.cpp"
+        }
+      ]
+    },
+    {
+      "id": "chakracore-0003-route-0004",
+      "allocated_type": "PragmaInstr",
+      "source_path": "lib/Backend/IR.cpp",
+      "source_line": 2064,
+      "path_evidence": "results/chakracore/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "PragmaInstr allocated at IR.cpp:2064 is Init'ed with InstrKindPragma (IR.cpp:2065). The IRKind is fixed at Init (IR.cpp:15 is the only write to m_kind) and every path to AsMultiBrInstr (IR.inl:167) requires the receiver to already be a branch-kind BranchInstr passing IsBranchInstr()/IsMultiBranch() checks (FlowGraph.cpp:1510, IR.cpp:1760, Peeps.cpp:631, Lower.cpp:10251, Encoder.cpp:146-149). A PragmaInstr can never be that receiver, so the incompatible cast cannot execute. Blocked by the demonstrated IRKind invariant.",
+      "evidence": [
+        {
+          "claim": "PragmaInstr::New initializes the object with InstrKindPragma, not InstrKindBranch",
+          "kind": "source",
+          "line": 2065,
+          "path": "sources/ChakraCore-codeql-2024/lib/Backend/IR.cpp"
+        },
+        {
+          "claim": "Instr::m_kind is assigned only in Instr::Init, so an InstrKindPragma object can never acquire kind InstrKindBranch",
+          "kind": "source",
+          "line": 15,
+          "path": "sources/ChakraCore-codeql-2024/lib/Backend/IR.cpp"
+        },
+        {
+          "claim": "AsMultiBrInstr is only invoked on BranchInstr receivers validated by IsBranchInstr() (kind == InstrKindBranch, IR.inl:79) or IsMultiBranch() (IR.inl:165); e.g. FlowGraph.cpp:1510 guards with IsBranchInstr and Peeps.cpp:631 is reached only through PeepBranch entered on InstrKindBranch switch cases",
+          "kind": "source",
+          "line": 165,
+          "path": "sources/ChakraCore-codeql-2024/lib/Backend/IR.inl"
+        }
+      ]
+    }
+  ],
+  "finished": true,
+  "candidate_label": "blocked",
+  "summary": "All four incompatible allocation routes (JitProfilingInstr IR.cpp:823, ProfiledInstr IR.cpp:889, ByteCodeUsesInstr IR.cpp:900, PragmaInstr IR.cpp:2064) are blocked by the IRKind invariant. Each allocation is initialized via Instr::Init with a non-branch IRKind (InstrKindProfiled / InstrKindJitProfiling / InstrKindByteCodeUses / InstrKindPragma), and m_kind is written only inside Instr::Init (IR.cpp:15), so these objects can never present kind InstrKindBranch. The sink static_cast<MultiBranchInstr*>(this) in BranchInstr::AsMultiBrInstr (IR.inl:167) is only reachable on receivers that are BranchInstr-typed and pass IsBranchInstr() (IR.inl:79) or IsMultiBranch() (IR.inl:165) checks at all call sites (FlowGraph.cpp:1510/2250/2371, IR.cpp:1760/4637, Peeps.cpp:631/912 via guarded PeepBranch entries, Lower.cpp:10251/2186, Encoder.cpp:146-149, IRBuilder.cpp:978, LinearScan.cpp:3752, arm64/LowerMD.cpp:6840). No runtime confirmation was attempted since the source-level invariant is complete and every route is blocked; no memory corruption is possible from these allocations through this sink."
+}

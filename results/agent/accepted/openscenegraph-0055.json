@@ -1,0 +1,43 @@
+{
+  "version": 1,
+  "candidate_id": "openscenegraph-0055",
+  "sink": {
+    "path": "src/osgPlugins/pov/POVWriterNodeVisitor.cpp",
+    "line": 900,
+    "target_type": "Group"
+  },
+  "routes": [
+    {
+      "id": "openscenegraph-0055-route-0001",
+      "allocated_type": "Geometry",
+      "source_path": "src/osgPlugins/obj/ReaderWriterOBJ.cpp",
+      "source_line": 539,
+      "path_evidence": "results/openscenegraph/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "The sink casts Transform& to Group&, and osg::Transform publicly derives from osg::Group (include/osg/Transform:74), so the cast is type-correct for every object that can legally reach apply(Transform&). POVWriterNodeVisitor declares only apply(Node&), apply(Geode&) and apply(Transform&); osg::Node::accept dispatches on the node's runtime type, so an osg::Geometry (a Drawable) is dispatched to apply(Drawable&)/apply(Node&), never apply(Transform&). Grep of POVWriterNodeVisitor.cpp shows no downcast of a Node/Drawable to Transform anywhere; the only Transform& cast is line 900 on a parameter already statically typed Transform&. Hence the incompatible allocation (osg::Geometry at src/osgPlugins/obj/ReaderWriterOBJ.cpp:539) cannot occur together with this cast: visitor dispatch guarantees only Transform instances enter apply(Transform&).",
+      "evidence": [
+        {
+          "claim": "osg::Transform derives publicly from osg::Group, so any real Transform can safely be cast to Group&",
+          "kind": "source",
+          "line": 74,
+          "path": "build/docker-analysis/parallel/sources/openscenegraph/include/osg/Transform"
+        },
+        {
+          "claim": "POVWriterNodeVisitor declares only apply(Node&), apply(Geode&) and apply(Transform&) overloads; the Group& cast at line 900 only receives objects dispatched to apply(Transform&)",
+          "kind": "source",
+          "line": 61,
+          "path": "build/docker-analysis/parallel/sources/openscenegraph/src/osgPlugins/pov/POVWriterNodeVisitor.h"
+        },
+        {
+          "claim": "The only Transform& reference used in the file is the parameter of apply(Transform&) (line 892, cast at line 900); there is no static_cast or reinterpret_cast of a Node/Drawable to Transform in POVWriterNodeVisitor.cpp, so an osg::Geometry can only be dispatched to apply(Drawable&)/apply(Node&), never to apply(Transform&)",
+          "kind": "source",
+          "line": 892,
+          "path": "build/docker-analysis/parallel/sources/openscenegraph/src/osgPlugins/pov/POVWriterNodeVisitor.cpp"
+        }
+      ]
+    }
+  ],
+  "finished": true,
+  "candidate_label": "blocked",
+  "summary": "Single incompatible route (osg::Geometry allocated at src/osgPlugins/obj/ReaderWriterOBJ.cpp:539 flowing to the (Group&)node cast at src/osgPlugins/pov/POVWriterNodeVisitor.cpp:900) is blocked. The sink is inside POVWriterNodeVisitor::apply(Transform&), which only ever receives objects dispatched there by osg::Node::accept/NodeVisitor dispatch — i.e., actual Transform instances. osg::Transform publicly derives from osg::Group (include/osg/Transform:74), so the Transform&->Group& cast is type-correct for every legal caller. POVWriterNodeVisitor declares only apply(Node&), apply(Geode&) and apply(Transform&); a Geometry is a Drawable and dispatches to apply(Drawable&)/apply(Node&), never apply(Transform&), and there is no downcast of a Node/Drawable to Transform anywhere in POVWriterNodeVisitor.cpp. The CodeQL mixed-source path is a spurious flow through visitor dispatch, not an executable type confusion. No runtime confirmation attempted since the source-level invariant fully blocks the route."
+}

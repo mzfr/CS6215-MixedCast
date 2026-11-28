@@ -1,0 +1,49 @@
+{
+  "version": 1,
+  "candidate_id": "openscenegraph-0015",
+  "sink": {
+    "path": "src/osg/NodeVisitor.cpp",
+    "line": 172,
+    "target_type": "Group"
+  },
+  "routes": [
+    {
+      "id": "openscenegraph-0015-route-0001",
+      "allocated_type": "Geometry",
+      "source_path": "src/osgPlugins/obj/ReaderWriterOBJ.cpp",
+      "source_line": 539,
+      "path_evidence": "results/openscenegraph/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "The cast at NodeVisitor.cpp:172 executes only inside NodeVisitor::apply(Switch&), reached exclusively through Switch::accept (META_Node macro, include/osg/Node:66). Virtual dispatch guarantees the object there is a real Switch: the allocation at src/osgPlugins/obj/ReaderWriterOBJ.cpp:539 is an osg::Geometry, whose META_Node(osg, Drawable) accept override (include/osg/Drawable:97) dispatches to apply(Drawable&), never apply(Switch&). Therefore the incompatible allocation and the incompatible cast can never occur together on any execution path.",
+      "evidence": [
+        {
+          "claim": "NodeVisitor::apply(Switch&) at line 172 is entered only via Switch::accept (META_Node macro), which statically binds nv.apply(*this) to a real Switch object",
+          "kind": "source",
+          "line": 66,
+          "path": "build/docker-analysis/parallel/sources/openscenegraph/include/osg/Node"
+        },
+        {
+          "claim": "The incompatible allocation is an osg::Geometry, which derives from Drawable and uses META_Node(osg, Drawable), so virtual dispatch of accept() on a Geometry always calls apply(Drawable&), never apply(Switch&)",
+          "kind": "source",
+          "line": 97,
+          "path": "build/docker-analysis/parallel/sources/openscenegraph/include/osg/Drawable"
+        },
+        {
+          "claim": "Drawable inherits from Node, but its accept override is the META_Node-defined one dispatching to apply(Drawable&); no code path calls NodeVisitor::apply(Switch&) with a non-Switch object",
+          "kind": "source",
+          "line": 88,
+          "path": "build/docker-analysis/parallel/sources/openscenegraph/include/osg/Drawable"
+        },
+        {
+          "claim": "Casts of Switch& outside NodeVisitor.cpp are applied to references already obtained from real Switch objects; no call site passes a Geometry",
+          "kind": "source",
+          "line": 28,
+          "path": "build/docker-analysis/parallel/sources/openscenegraph/src/osgWrappers/deprecated-dotosg/osg/Switch.cpp"
+        }
+      ]
+    }
+  ],
+  "finished": true,
+  "candidate_label": "blocked",
+  "summary": "Single incompatible route blocked: osg::Geometry (ReaderWriterOBJ.cpp:539) can never reach NodeVisitor::apply(Switch&)'s static_cast<Group&> (NodeVisitor.cpp:172) because virtual dispatch sends Geometry's accept() to Drawable::accept -> apply(Drawable&), while apply(Switch&) is entered only via Switch::accept on genuine Switch objects. No feasible or unconfirmed routes remain."
+}

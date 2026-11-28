@@ -1,0 +1,1847 @@
+{
+  "version": 1,
+  "candidate_id": "scummvm-0213",
+  "sink": {
+    "path": "engines/tinsel/dialogs.cpp",
+    "line": 5890,
+    "target_type": "CoroContextTag"
+  },
+  "routes": [
+    {
+      "id": "scummvm-0213-route-0001",
+      "allocated_type": "CoroContextTag",
+      "source_path": "engines/tinsel/actors.cpp",
+      "source_line": 1592,
+      "path_evidence": "results/scummvm/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Blocked by a demonstrated scheduler/sub-context invariant. Every invocation path re-initializes the coroutine parameter before the enclosing function's cast at dialogs.cpp:5890 (CORO_END_CONTEXT, common/coroutines.h:141) executes: (a) direct coroutine calls use CORO_INVOKE_ARGS which zeroes coroParam->_subctx (coroutines.h:219), so the callee's CORO_BEGIN_CODE re-allocates the callee's own local CoroContextTag (coroutines.h:150); (b) scheduler-created processes start with state=nullptr (coroutines.cpp:529) and are always resumed with their own previously self-allocated state (coroutines.cpp:228); (c) direct calls pass Common::nullContext, a variable that is always nullptr (coroutines.cpp:33) or holds the same function's own context between yield and resume. A CoroContextTag allocated at actors.cpp:1592 (a distinct function-scope type) therefore can never be the coroParam cast at the dialogs.cpp:5890 sink.",
+      "evidence": [
+        {
+          "claim": "CORO_END_CONTEXT expands to a downcast *x = (CoroContextTag *)coroParam where coroParam is CoroContext = CoroBaseContext*",
+          "kind": "source",
+          "line": 141,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.h"
+        },
+        {
+          "claim": "CORO_BEGIN_CODE allocates the enclosing function's own local CoroContextTag into coroParam only when the context x is null",
+          "kind": "source",
+          "line": 150,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.h"
+        },
+        {
+          "claim": "CORO_INVOKE_ARGS sets coroParam->_subctx = 0 before every coroutine-to-coroutine call, so the callee's cast always sees null first and re-allocates its own type",
+          "kind": "source",
+          "line": 219,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.h"
+        },
+        {
+          "claim": "Common::nullContext is initialized to nullptr and never assigned any other value anywhere in common/ or engines/",
+          "kind": "source",
+          "line": 33,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.cpp"
+        },
+        {
+          "claim": "createProcess clears pProc->state to nullptr, so a scheduler-resumed process allocates its own context on first invocation; schedule() resumes with pProc->coroAddr(pProc->state, ...) i.e. the callee's own state",
+          "kind": "source",
+          "line": 529,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.cpp"
+        },
+        {
+          "claim": "The allocation at this route is the CORO_BEGIN_CODE of a different coroutine function whose local CoroContextTag is a distinct type from the sink's dialogs.cpp CoroContextTag",
+          "kind": "source",
+          "line": 1592,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/tinsel/actors.cpp"
+        }
+      ]
+    },
+    {
+      "id": "scummvm-0213-route-0002",
+      "allocated_type": "CoroContextTag",
+      "source_path": "engines/tinsel/actors.cpp",
+      "source_line": 1630,
+      "path_evidence": "results/scummvm/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Same macro pattern as route 0001, blocked by the demonstrated scheduler/sub-context invariant: every invocation path (CORO_INVOKE_ARGS zeroing _subctx at coroutines.h:219, scheduler processes starting with state=nullptr at coroutines.cpp:529 and resumed with their own state, or the always-null Common::nullContext at coroutines.cpp:33) re-initializes coroParam before the dialogs.cpp:5890 CORO_END_CONTEXT cast executes, so the callee's cast only ever receives its own locally allocated CoroContextTag, never this foreign allocation.",
+      "evidence": [
+        {
+          "claim": "CORO_END_CONTEXT expands to a downcast *x = (CoroContextTag *)coroParam where coroParam is CoroContext = CoroBaseContext*",
+          "kind": "source",
+          "line": 141,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.h"
+        },
+        {
+          "claim": "CORO_BEGIN_CODE allocates the enclosing function's own local CoroContextTag into coroParam only when the context x is null",
+          "kind": "source",
+          "line": 150,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.h"
+        },
+        {
+          "claim": "CORO_INVOKE_ARGS sets coroParam->_subctx = 0 before every coroutine-to-coroutine call, so the callee's cast always sees null first and re-allocates its own type",
+          "kind": "source",
+          "line": 219,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.h"
+        },
+        {
+          "claim": "Common::nullContext is initialized to nullptr and never assigned any other value anywhere in common/ or engines/",
+          "kind": "source",
+          "line": 33,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.cpp"
+        },
+        {
+          "claim": "createProcess clears pProc->state to nullptr and schedule() resumes with pProc->coroAddr(pProc->state, ...), i.e. the callee's own self-allocated state",
+          "kind": "source",
+          "line": 529,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.cpp"
+        },
+        {
+          "claim": "The allocation at this route is the CORO_BEGIN_CODE of a different coroutine function whose local CoroContextTag is a distinct type from the sink's dialogs.cpp CoroContextTag",
+          "kind": "source",
+          "line": 1630,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/tinsel/actors.cpp"
+        }
+      ]
+    },
+    {
+      "id": "scummvm-0213-route-0003",
+      "allocated_type": "CoroContextTag",
+      "source_path": "engines/tinsel/actors.cpp",
+      "source_line": 1659,
+      "path_evidence": "results/scummvm/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Same macro pattern as route 0001, blocked by the demonstrated scheduler/sub-context invariant: every invocation path (CORO_INVOKE_ARGS zeroing _subctx at coroutines.h:219, scheduler processes starting with state=nullptr at coroutines.cpp:529 and resumed with their own state, or the always-null Common::nullContext at coroutines.cpp:33) re-initializes coroParam before the dialogs.cpp:5890 CORO_END_CONTEXT cast executes, so the callee's cast only ever receives its own locally allocated CoroContextTag, never this foreign allocation.",
+      "evidence": [
+        {
+          "claim": "CORO_END_CONTEXT expands to a downcast *x = (CoroContextTag *)coroParam where coroParam is CoroContext = CoroBaseContext*",
+          "kind": "source",
+          "line": 141,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.h"
+        },
+        {
+          "claim": "CORO_BEGIN_CODE allocates the enclosing function's own local CoroContextTag into coroParam only when the context x is null",
+          "kind": "source",
+          "line": 150,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.h"
+        },
+        {
+          "claim": "CORO_INVOKE_ARGS sets coroParam->_subctx = 0 before every coroutine-to-coroutine call, so the callee's cast always sees null first and re-allocates its own type",
+          "kind": "source",
+          "line": 219,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.h"
+        },
+        {
+          "claim": "Common::nullContext is initialized to nullptr and never assigned any other value anywhere in common/ or engines/",
+          "kind": "source",
+          "line": 33,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.cpp"
+        },
+        {
+          "claim": "createProcess clears pProc->state to nullptr and schedule() resumes with pProc->coroAddr(pProc->state, ...), i.e. the callee's own self-allocated state",
+          "kind": "source",
+          "line": 529,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.cpp"
+        },
+        {
+          "claim": "The allocation at this route is the CORO_BEGIN_CODE of a different coroutine function whose local CoroContextTag is a distinct type from the sink's dialogs.cpp CoroContextTag",
+          "kind": "source",
+          "line": 1659,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/tinsel/actors.cpp"
+        }
+      ]
+    },
+    {
+      "id": "scummvm-0213-route-0004",
+      "allocated_type": "CoroContextTag",
+      "source_path": "engines/tinsel/bg.cpp",
+      "source_line": 178,
+      "path_evidence": "results/scummvm/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Same macro pattern as route 0001, blocked by the demonstrated scheduler/sub-context invariant: every invocation path (CORO_INVOKE_ARGS zeroing _subctx at coroutines.h:219, scheduler processes starting with state=nullptr at coroutines.cpp:529 and resumed with their own state, or the always-null Common::nullContext at coroutines.cpp:33) re-initializes coroParam before the dialogs.cpp:5890 CORO_END_CONTEXT cast executes, so the callee's cast only ever receives its own locally allocated CoroContextTag, never this foreign allocation from bg.cpp.",
+      "evidence": [
+        {
+          "claim": "CORO_END_CONTEXT expands to a downcast *x = (CoroContextTag *)coroParam where coroParam is CoroContext = CoroBaseContext*",
+          "kind": "source",
+          "line": 141,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.h"
+        },
+        {
+          "claim": "CORO_BEGIN_CODE allocates the enclosing function's own local CoroContextTag into coroParam only when the context x is null",
+          "kind": "source",
+          "line": 150,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.h"
+        },
+        {
+          "claim": "CORO_INVOKE_ARGS sets coroParam->_subctx = 0 before every coroutine-to-coroutine call, so the callee's cast always sees null first and re-allocates its own type",
+          "kind": "source",
+          "line": 219,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.h"
+        },
+        {
+          "claim": "Common::nullContext is initialized to nullptr and never assigned any other value anywhere in common/ or engines/",
+          "kind": "source",
+          "line": 33,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.cpp"
+        },
+        {
+          "claim": "createProcess clears pProc->state to nullptr and schedule() resumes with pProc->coroAddr(pProc->state, ...), i.e. the callee's own self-allocated state",
+          "kind": "source",
+          "line": 529,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.cpp"
+        },
+        {
+          "claim": "The allocation at this route is the CORO_BEGIN_CODE of a different coroutine function whose local CoroContextTag is a distinct type from the sink's dialogs.cpp CoroContextTag",
+          "kind": "source",
+          "line": 178,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/tinsel/bg.cpp"
+        }
+      ]
+    },
+    {
+      "id": "scummvm-0213-route-0005",
+      "allocated_type": "CoroContextTag",
+      "source_path": "engines/tinsel/events.cpp",
+      "source_line": 664,
+      "path_evidence": "results/scummvm/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Same macro pattern as route 0001, blocked by the demonstrated scheduler/sub-context invariant: every invocation path (CORO_INVOKE_ARGS zeroing _subctx at coroutines.h:219, scheduler processes starting with state=nullptr at coroutines.cpp:529 and resumed with their own state, or the always-null Common::nullContext at coroutines.cpp:33) re-initializes coroParam before the dialogs.cpp:5890 CORO_END_CONTEXT cast executes, so the callee's cast only ever receives its own locally allocated CoroContextTag, never this foreign allocation.",
+      "evidence": [
+        {
+          "claim": "CORO_END_CONTEXT expands to a downcast *x = (CoroContextTag *)coroParam where coroParam is CoroContext = CoroBaseContext*",
+          "kind": "source",
+          "line": 141,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.h"
+        },
+        {
+          "claim": "CORO_BEGIN_CODE allocates the enclosing function's own local CoroContextTag into coroParam only when the context x is null",
+          "kind": "source",
+          "line": 150,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.h"
+        },
+        {
+          "claim": "CORO_INVOKE_ARGS sets coroParam->_subctx = 0 before every coroutine-to-coroutine call, so the callee's cast always sees null first and re-allocates its own type",
+          "kind": "source",
+          "line": 219,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.h"
+        },
+        {
+          "claim": "Common::nullContext is initialized to nullptr and never assigned any other value anywhere in common/ or engines/",
+          "kind": "source",
+          "line": 33,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.cpp"
+        },
+        {
+          "claim": "createProcess clears pProc->state to nullptr and schedule() resumes with pProc->coroAddr(pProc->state, ...), i.e. the callee's own self-allocated state",
+          "kind": "source",
+          "line": 529,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.cpp"
+        },
+        {
+          "claim": "The allocation at this route is the CORO_BEGIN_CODE of PolygonEvent, a different coroutine function whose local CoroContextTag is a distinct type from the sink's dialogs.cpp CoroContextTag; PolygonEvent is invoked with Common::nullContext or fresh CORO_SUBCTX",
+          "kind": "source",
+          "line": 664,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/tinsel/events.cpp"
+        }
+      ]
+    },
+    {
+      "id": "scummvm-0213-route-0006",
+      "allocated_type": "CoroContextTag",
+      "source_path": "engines/tinsel/polygons.cpp",
+      "source_line": 2278,
+      "path_evidence": "results/scummvm/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Same macro pattern as route 0001, blocked by the demonstrated scheduler/sub-context invariant: every invocation path (CORO_INVOKE_ARGS zeroing _subctx at coroutines.h:219, scheduler processes starting with state=nullptr at coroutines.cpp:529 and resumed with their own state, or the always-null Common::nullContext at coroutines.cpp:33) re-initializes coroParam before the dialogs.cpp:5890 CORO_END_CONTEXT cast executes, so the callee's cast only ever receives its own locally allocated CoroContextTag, never this foreign allocation.",
+      "evidence": [
+        {
+          "claim": "CORO_END_CONTEXT expands to a downcast *x = (CoroContextTag *)coroParam where coroParam is CoroContext = CoroBaseContext*",
+          "kind": "source",
+          "line": 141,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.h"
+        },
+        {
+          "claim": "CORO_BEGIN_CODE allocates the enclosing function's own local CoroContextTag into coroParam only when the context x is null",
+          "kind": "source",
+          "line": 150,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.h"
+        },
+        {
+          "claim": "CORO_INVOKE_ARGS sets coroParam->_subctx = 0 before every coroutine-to-coroutine call, so the callee's cast always sees null first and re-allocates its own type",
+          "kind": "source",
+          "line": 219,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.h"
+        },
+        {
+          "claim": "Common::nullContext is initialized to nullptr and never assigned any other value anywhere in common/ or engines/",
+          "kind": "source",
+          "line": 33,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.cpp"
+        },
+        {
+          "claim": "createProcess clears pProc->state to nullptr and schedule() resumes with pProc->coroAddr(pProc->state, ...), i.e. the callee's own self-allocated state",
+          "kind": "source",
+          "line": 529,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.cpp"
+        },
+        {
+          "claim": "The allocation at this route is the CORO_BEGIN_CODE of EnableTag, a different coroutine function whose local CoroContextTag is a distinct type from the sink's dialogs.cpp CoroContextTag",
+          "kind": "source",
+          "line": 2278,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/tinsel/polygons.cpp"
+        }
+      ]
+    },
+    {
+      "id": "scummvm-0213-route-0007",
+      "allocated_type": "CoroContextTag",
+      "source_path": "engines/tinsel/polygons.cpp",
+      "source_line": 2397,
+      "path_evidence": "results/scummvm/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Same macro pattern as route 0001, blocked by the demonstrated scheduler/sub-context invariant: every invocation path (CORO_INVOKE_ARGS zeroing _subctx at coroutines.h:219, scheduler processes starting with state=nullptr at coroutines.cpp:529 and resumed with their own state, or the always-null Common::nullContext at coroutines.cpp:33) re-initializes coroParam before the dialogs.cpp:5890 CORO_END_CONTEXT cast executes, so the callee's cast only ever receives its own locally allocated CoroContextTag, never this foreign allocation.",
+      "evidence": [
+        {
+          "claim": "CORO_END_CONTEXT expands to a downcast *x = (CoroContextTag *)coroParam where coroParam is CoroContext = CoroBaseContext*",
+          "kind": "source",
+          "line": 141,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.h"
+        },
+        {
+          "claim": "CORO_BEGIN_CODE allocates the enclosing function's own local CoroContextTag into coroParam only when the context x is null",
+          "kind": "source",
+          "line": 150,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.h"
+        },
+        {
+          "claim": "CORO_INVOKE_ARGS sets coroParam->_subctx = 0 before every coroutine-to-coroutine call, so the callee's cast always sees null first and re-allocates its own type",
+          "kind": "source",
+          "line": 219,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.h"
+        },
+        {
+          "claim": "Common::nullContext is initialized to nullptr and never assigned any other value anywhere in common/ or engines/",
+          "kind": "source",
+          "line": 33,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.cpp"
+        },
+        {
+          "claim": "createProcess clears pProc->state to nullptr and schedule() resumes with pProc->coroAddr(pProc->state, ...), i.e. the callee's own self-allocated state",
+          "kind": "source",
+          "line": 529,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.cpp"
+        },
+        {
+          "claim": "The allocation at this route is the CORO_BEGIN_CODE of DisableTag, a different coroutine function whose local CoroContextTag is a distinct type from the sink's dialogs.cpp CoroContextTag",
+          "kind": "source",
+          "line": 2397,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/tinsel/polygons.cpp"
+        }
+      ]
+    },
+    {
+      "id": "scummvm-0213-route-0008",
+      "allocated_type": "CoroContextTag",
+      "source_path": "engines/tinsel/sched.cpp",
+      "source_line": 149,
+      "path_evidence": "results/scummvm/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Same macro pattern as route 0001, blocked by the demonstrated scheduler/sub-context invariant: every invocation path (CORO_INVOKE_ARGS zeroing _subctx at coroutines.h:219, scheduler processes starting with state=nullptr at coroutines.cpp:529 and resumed with their own state, or the always-null Common::nullContext at coroutines.cpp:33) re-initializes coroParam before the dialogs.cpp:5890 CORO_END_CONTEXT cast executes, so the callee's cast only ever receives its own locally allocated CoroContextTag, never this foreign allocation.",
+      "evidence": [
+        {
+          "claim": "CORO_END_CONTEXT expands to a downcast *x = (CoroContextTag *)coroParam where coroParam is CoroContext = CoroBaseContext*",
+          "kind": "source",
+          "line": 141,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.h"
+        },
+        {
+          "claim": "CORO_BEGIN_CODE allocates the enclosing function's own local CoroContextTag into coroParam only when the context x is null",
+          "kind": "source",
+          "line": 150,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.h"
+        },
+        {
+          "claim": "CORO_INVOKE_ARGS sets coroParam->_subctx = 0 before every coroutine-to-coroutine call, so the callee's cast always sees null first and re-allocates its own type",
+          "kind": "source",
+          "line": 219,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.h"
+        },
+        {
+          "claim": "Common::nullContext is initialized to nullptr and never assigned any other value anywhere in common/ or engines/",
+          "kind": "source",
+          "line": 33,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.cpp"
+        },
+        {
+          "claim": "createProcess clears pProc->state to nullptr and schedule() resumes with pProc->coroAddr(pProc->state, ...), i.e. the callee's own self-allocated state",
+          "kind": "source",
+          "line": 529,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.cpp"
+        },
+        {
+          "claim": "The allocation at this route is the CORO_BEGIN_CODE of a sched.cpp coroutine function whose local CoroContextTag is a distinct type from the sink's dialogs.cpp CoroContextTag",
+          "kind": "source",
+          "line": 149,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/tinsel/sched.cpp"
+        }
+      ]
+    },
+    {
+      "id": "scummvm-0213-route-0009",
+      "allocated_type": "CoroContextTag",
+      "source_path": "engines/tinsel/sched.cpp",
+      "source_line": 252,
+      "path_evidence": "results/scummvm/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Same macro pattern as route 0001, blocked by the demonstrated scheduler/sub-context invariant: every invocation path (CORO_INVOKE_ARGS zeroing _subctx at coroutines.h:219, scheduler processes starting with state=nullptr at coroutines.cpp:529 and resumed with their own state, or the always-null Common::nullContext at coroutines.cpp:33) re-initializes coroParam before the dialogs.cpp:5890 CORO_END_CONTEXT cast executes, so the callee's cast only ever receives its own locally allocated CoroContextTag, never this foreign allocation.",
+      "evidence": [
+        {
+          "claim": "CORO_END_CONTEXT expands to a downcast *x = (CoroContextTag *)coroParam where coroParam is CoroContext = CoroBaseContext*",
+          "kind": "source",
+          "line": 141,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.h"
+        },
+        {
+          "claim": "CORO_BEGIN_CODE allocates the enclosing function's own local CoroContextTag into coroParam only when the context x is null",
+          "kind": "source",
+          "line": 150,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.h"
+        },
+        {
+          "claim": "CORO_INVOKE_ARGS sets coroParam->_subctx = 0 before every coroutine-to-coroutine call, so the callee's cast always sees null first and re-allocates its own type",
+          "kind": "source",
+          "line": 219,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.h"
+        },
+        {
+          "claim": "Common::nullContext is initialized to nullptr and never assigned any other value anywhere in common/ or engines/",
+          "kind": "source",
+          "line": 33,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.cpp"
+        },
+        {
+          "claim": "createProcess clears pProc->state to nullptr and schedule() resumes with pProc->coroAddr(pProc->state, ...), i.e. the callee's own self-allocated state",
+          "kind": "source",
+          "line": 529,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.cpp"
+        },
+        {
+          "claim": "The allocation at this route is the CORO_BEGIN_CODE of a sched.cpp coroutine function whose local CoroContextTag is a distinct type from the sink's dialogs.cpp CoroContextTag",
+          "kind": "source",
+          "line": 252,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/tinsel/sched.cpp"
+        }
+      ]
+    },
+    {
+      "id": "scummvm-0213-route-0010",
+      "allocated_type": "CoroContextTag",
+      "source_path": "engines/tinsel/tinlib.cpp",
+      "source_line": 386,
+      "path_evidence": "results/scummvm/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Same macro pattern as route 0001, blocked by the demonstrated scheduler/sub-context invariant: every invocation path (CORO_INVOKE_ARGS zeroing _subctx at coroutines.h:219, scheduler processes starting with state=nullptr at coroutines.cpp:529 and resumed with their own state, or the always-null Common::nullContext at coroutines.cpp:33) re-initializes coroParam before the dialogs.cpp:5890 CORO_END_CONTEXT cast executes, so the callee's cast only ever receives its own locally allocated CoroContextTag, never this foreign allocation.",
+      "evidence": [
+        {
+          "claim": "CORO_END_CONTEXT expands to a downcast *x = (CoroContextTag *)coroParam where coroParam is CoroContext = CoroBaseContext*",
+          "kind": "source",
+          "line": 141,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.h"
+        },
+        {
+          "claim": "CORO_BEGIN_CODE allocates the enclosing function's own local CoroContextTag into coroParam only when the context x is null",
+          "kind": "source",
+          "line": 150,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.h"
+        },
+        {
+          "claim": "CORO_INVOKE_ARGS sets coroParam->_subctx = 0 before every coroutine-to-coroutine call, so the callee's cast always sees null first and re-allocates its own type",
+          "kind": "source",
+          "line": 219,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.h"
+        },
+        {
+          "claim": "Common::nullContext is initialized to nullptr and never assigned any other value anywhere in common/ or engines/",
+          "kind": "source",
+          "line": 33,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.cpp"
+        },
+        {
+          "claim": "createProcess clears pProc->state to nullptr and schedule() resumes with pProc->coroAddr(pProc->state, ...), i.e. the callee's own self-allocated state",
+          "kind": "source",
+          "line": 529,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.cpp"
+        },
+        {
+          "claim": "The allocation at this route is the CORO_BEGIN_CODE of KillSelf, a different coroutine function whose local CoroContextTag is a distinct type from the sink's dialogs.cpp CoroContextTag",
+          "kind": "source",
+          "line": 386,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/tinsel/tinlib.cpp"
+        }
+      ]
+    },
+    {
+      "id": "scummvm-0213-route-0011",
+      "allocated_type": "CoroContextTag",
+      "source_path": "engines/tinsel/tinlib.cpp",
+      "source_line": 499,
+      "path_evidence": "results/scummvm/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Same macro pattern as route 0001, blocked by the demonstrated scheduler/sub-context invariant: every invocation path (CORO_INVOKE_ARGS zeroing _subctx at coroutines.h:219, scheduler processes starting with state=nullptr at coroutines.cpp:529 and resumed with their own state, or the always-null Common::nullContext at coroutines.cpp:33) re-initializes coroParam before the dialogs.cpp:5890 CORO_END_CONTEXT cast executes, so the callee's cast only ever receives its own locally allocated CoroContextTag, never this foreign allocation.",
+      "evidence": [
+        {
+          "claim": "CORO_END_CONTEXT expands to a downcast *x = (CoroContextTag *)coroParam where coroParam is CoroContext = CoroBaseContext*",
+          "kind": "source",
+          "line": 141,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.h"
+        },
+        {
+          "claim": "CORO_BEGIN_CODE allocates the enclosing function's own local CoroContextTag into coroParam only when the context x is null",
+          "kind": "source",
+          "line": 150,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.h"
+        },
+        {
+          "claim": "CORO_INVOKE_ARGS sets coroParam->_subctx = 0 before every coroutine-to-coroutine call, so the callee's cast always sees null first and re-allocates its own type",
+          "kind": "source",
+          "line": 219,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.h"
+        },
+        {
+          "claim": "Common::nullContext is initialized to nullptr and never assigned any other value anywhere in common/ or engines/",
+          "kind": "source",
+          "line": 33,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.cpp"
+        },
+        {
+          "claim": "createProcess clears pProc->state to nullptr and schedule() resumes with pProc->coroAddr(pProc->state, ...), i.e. the callee's own self-allocated state",
+          "kind": "source",
+          "line": 529,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.cpp"
+        },
+        {
+          "claim": "The allocation at this route is the CORO_BEGIN_CODE of FinishWaiting, a different coroutine function whose local CoroContextTag is a distinct type from the sink's dialogs.cpp CoroContextTag",
+          "kind": "source",
+          "line": 499,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/tinsel/tinlib.cpp"
+        }
+      ]
+    },
+    {
+      "id": "scummvm-0213-route-0012",
+      "allocated_type": "CoroContextTag",
+      "source_path": "engines/tinsel/tinlib.cpp",
+      "source_line": 684,
+      "path_evidence": "results/scummvm/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Same macro pattern as route 0001, blocked by the demonstrated scheduler/sub-context invariant: every invocation path (CORO_INVOKE_ARGS zeroing _subctx at coroutines.h:219, scheduler processes starting with state=nullptr at coroutines.cpp:529 and resumed with their own state, or the always-null Common::nullContext at coroutines.cpp:33) re-initializes coroParam before the dialogs.cpp:5890 CORO_END_CONTEXT cast executes, so the callee's cast only ever receives its own locally allocated CoroContextTag, never this foreign allocation.",
+      "evidence": [
+        {
+          "claim": "CORO_END_CONTEXT expands to a downcast *x = (CoroContextTag *)coroParam where coroParam is CoroContext = CoroBaseContext*",
+          "kind": "source",
+          "line": 141,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.h"
+        },
+        {
+          "claim": "CORO_BEGIN_CODE allocates the enclosing function's own local CoroContextTag into coroParam only when the context x is null",
+          "kind": "source",
+          "line": 150,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.h"
+        },
+        {
+          "claim": "CORO_INVOKE_ARGS sets coroParam->_subctx = 0 before every coroutine-to-coroutine call, so the callee's cast always sees null first and re-allocates its own type",
+          "kind": "source",
+          "line": 219,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.h"
+        },
+        {
+          "claim": "Common::nullContext is initialized to nullptr and never assigned any other value anywhere in common/ or engines/",
+          "kind": "source",
+          "line": 33,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.cpp"
+        },
+        {
+          "claim": "createProcess clears pProc->state to nullptr and schedule() resumes with pProc->coroAddr(pProc->state, ...), i.e. the callee's own self-allocated state",
+          "kind": "source",
+          "line": 529,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.cpp"
+        },
+        {
+          "claim": "The allocation at this route is the CORO_BEGIN_CODE of CdDoChange, a different coroutine function whose local CoroContextTag is a distinct type from the sink's dialogs.cpp CoroContextTag",
+          "kind": "source",
+          "line": 684,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/tinsel/tinlib.cpp"
+        }
+      ]
+    },
+    {
+      "id": "scummvm-0213-route-0013",
+      "allocated_type": "CoroContextTag",
+      "source_path": "engines/tinsel/tinlib.cpp",
+      "source_line": 834,
+      "path_evidence": "results/scummvm/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Same macro pattern as route 0001, blocked by the demonstrated scheduler/sub-context invariant: every invocation path (CORO_INVOKE_ARGS zeroing _subctx at coroutines.h:219, scheduler processes starting with state=nullptr at coroutines.cpp:529 and resumed with their own state, or the always-null Common::nullContext at coroutines.cpp:33) re-initializes coroParam before the dialogs.cpp:5890 CORO_END_CONTEXT cast executes, so the callee's cast only ever receives its own locally allocated CoroContextTag, never this foreign allocation.",
+      "evidence": [
+        {
+          "claim": "CORO_END_CONTEXT expands to a downcast *x = (CoroContextTag *)coroParam where coroParam is CoroContext = CoroBaseContext*",
+          "kind": "source",
+          "line": 141,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.h"
+        },
+        {
+          "claim": "CORO_BEGIN_CODE allocates the enclosing function's own local CoroContextTag into coroParam only when the context x is null",
+          "kind": "source",
+          "line": 150,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.h"
+        },
+        {
+          "claim": "CORO_INVOKE_ARGS sets coroParam->_subctx = 0 before every coroutine-to-coroutine call, so the callee's cast always sees null first and re-allocates its own type",
+          "kind": "source",
+          "line": 219,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.h"
+        },
+        {
+          "claim": "Common::nullContext is initialized to nullptr and never assigned any other value anywhere in common/ or engines/",
+          "kind": "source",
+          "line": 33,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.cpp"
+        },
+        {
+          "claim": "createProcess clears pProc->state to nullptr and schedule() resumes with pProc->coroAddr(pProc->state, ...), i.e. the callee's own self-allocated state",
+          "kind": "source",
+          "line": 529,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.cpp"
+        },
+        {
+          "claim": "The allocation at this route is the CORO_BEGIN_CODE of Conversation, a different coroutine function whose local CoroContextTag is a distinct type from the sink's dialogs.cpp CoroContextTag",
+          "kind": "source",
+          "line": 834,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/tinsel/tinlib.cpp"
+        }
+      ]
+    },
+    {
+      "id": "scummvm-0213-route-0014",
+      "allocated_type": "CoroContextTag",
+      "source_path": "engines/tinsel/tinlib.cpp",
+      "source_line": 1184,
+      "path_evidence": "results/scummvm/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Same macro pattern as route 0001, blocked by the demonstrated scheduler/sub-context invariant: every invocation path (CORO_INVOKE_ARGS zeroing _subctx at coroutines.h:219, scheduler processes starting with state=nullptr at coroutines.cpp:529 and resumed with their own state, or the always-null Common::nullContext at coroutines.cpp:33) re-initializes coroParam before the dialogs.cpp:5890 CORO_END_CONTEXT cast executes, so the callee's cast only ever receives its own locally allocated CoroContextTag, never this foreign allocation.",
+      "evidence": [
+        {
+          "claim": "CORO_END_CONTEXT expands to a downcast *x = (CoroContextTag *)coroParam where coroParam is CoroContext = CoroBaseContext*",
+          "kind": "source",
+          "line": 141,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.h"
+        },
+        {
+          "claim": "CORO_BEGIN_CODE allocates the enclosing function's own local CoroContextTag into coroParam only when the context x is null",
+          "kind": "source",
+          "line": 150,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.h"
+        },
+        {
+          "claim": "CORO_INVOKE_ARGS sets coroParam->_subctx = 0 before every coroutine-to-coroutine call, so the callee's cast always sees null first and re-allocates its own type",
+          "kind": "source",
+          "line": 219,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.h"
+        },
+        {
+          "claim": "Common::nullContext is initialized to nullptr and never assigned any other value anywhere in common/ or engines/",
+          "kind": "source",
+          "line": 33,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.cpp"
+        },
+        {
+          "claim": "createProcess clears pProc->state to nullptr and schedule() resumes with pProc->coroAddr(pProc->state, ...), i.e. the callee's own self-allocated state",
+          "kind": "source",
+          "line": 529,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.cpp"
+        },
+        {
+          "claim": "The allocation at this route is the CORO_BEGIN_CODE of FadeMidi, a different coroutine function whose local CoroContextTag is a distinct type from the sink's dialogs.cpp CoroContextTag",
+          "kind": "source",
+          "line": 1184,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/tinsel/tinlib.cpp"
+        }
+      ]
+    },
+    {
+      "id": "scummvm-0213-route-0015",
+      "allocated_type": "CoroContextTag",
+      "source_path": "engines/tinsel/tinlib.cpp",
+      "source_line": 1462,
+      "path_evidence": "results/scummvm/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Same macro pattern as route 0001, blocked by the demonstrated scheduler/sub-context invariant: every invocation path (CORO_INVOKE_ARGS zeroing _subctx at coroutines.h:219, scheduler processes starting with state=nullptr at coroutines.cpp:529 and resumed with their own state, or the always-null Common::nullContext at coroutines.cpp:33) re-initializes coroParam before the dialogs.cpp:5890 CORO_END_CONTEXT cast executes, so the callee's cast only ever receives its own locally allocated CoroContextTag, never this foreign allocation.",
+      "evidence": [
+        {
+          "claim": "CORO_END_CONTEXT expands to a downcast *x = (CoroContextTag *)coroParam where coroParam is CoroContext = CoroBaseContext*",
+          "kind": "source",
+          "line": 141,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.h"
+        },
+        {
+          "claim": "CORO_BEGIN_CODE allocates the enclosing function's own local CoroContextTag into coroParam only when the context x is null",
+          "kind": "source",
+          "line": 150,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.h"
+        },
+        {
+          "claim": "CORO_INVOKE_ARGS sets coroParam->_subctx = 0 before every coroutine-to-coroutine call, so the callee's cast always sees null first and re-allocates its own type",
+          "kind": "source",
+          "line": 219,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.h"
+        },
+        {
+          "claim": "Common::nullContext is initialized to nullptr and never assigned any other value anywhere in common/ or engines/",
+          "kind": "source",
+          "line": 33,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.cpp"
+        },
+        {
+          "claim": "createProcess clears pProc->state to nullptr and schedule() resumes with pProc->coroAddr(pProc->state, ...), i.e. the callee's own self-allocated state",
+          "kind": "source",
+          "line": 529,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.cpp"
+        },
+        {
+          "claim": "The allocation at this route is the CORO_BEGIN_CODE of NewScene, a different coroutine function whose local CoroContextTag is a distinct type from the sink's dialogs.cpp CoroContextTag",
+          "kind": "source",
+          "line": 1462,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/tinsel/tinlib.cpp"
+        }
+      ]
+    },
+    {
+      "id": "scummvm-0213-route-0016",
+      "allocated_type": "CoroContextTag",
+      "source_path": "engines/tinsel/tinlib.cpp",
+      "source_line": 1549,
+      "path_evidence": "results/scummvm/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Same macro pattern as route 0001, blocked by the demonstrated scheduler/sub-context invariant: every invocation path (CORO_INVOKE_ARGS zeroing _subctx at coroutines.h:219, scheduler processes starting with state=nullptr at coroutines.cpp:529 and resumed with their own state, or the always-null Common::nullContext at coroutines.cpp:33) re-initializes coroParam before the dialogs.cpp:5890 CORO_END_CONTEXT cast executes, so the callee's cast only ever receives its own locally allocated CoroContextTag, never this foreign allocation.",
+      "evidence": [
+        {
+          "claim": "CORO_END_CONTEXT expands to a downcast *x = (CoroContextTag *)coroParam where coroParam is CoroContext = CoroBaseContext*",
+          "kind": "source",
+          "line": 141,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.h"
+        },
+        {
+          "claim": "CORO_BEGIN_CODE allocates the enclosing function's own local CoroContextTag into coroParam only when the context x is null",
+          "kind": "source",
+          "line": 150,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.h"
+        },
+        {
+          "claim": "CORO_INVOKE_ARGS sets coroParam->_subctx = 0 before every coroutine-to-coroutine call, so the callee's cast always sees null first and re-allocates its own type",
+          "kind": "source",
+          "line": 219,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.h"
+        },
+        {
+          "claim": "Common::nullContext is initialized to nullptr and never assigned any other value anywhere in common/ or engines/",
+          "kind": "source",
+          "line": 33,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.cpp"
+        },
+        {
+          "claim": "createProcess clears pProc->state to nullptr and schedule() resumes with pProc->coroAddr(pProc->state, ...), i.e. the callee's own self-allocated state",
+          "kind": "source",
+          "line": 529,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.cpp"
+        },
+        {
+          "claim": "The allocation at this route is the CORO_BEGIN_CODE of a CdPlay-related tinsel coroutine whose local CoroContextTag is a distinct type from the sink's dialogs.cpp CoroContextTag",
+          "kind": "source",
+          "line": 1549,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/tinsel/tinlib.cpp"
+        }
+      ]
+    },
+    {
+      "id": "scummvm-0213-route-0017",
+      "allocated_type": "CoroContextTag",
+      "source_path": "engines/tinsel/tinlib.cpp",
+      "source_line": 1591,
+      "path_evidence": "results/scummvm/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Same macro pattern as route 0001, blocked by the demonstrated scheduler/sub-context invariant: every invocation path (CORO_INVOKE_ARGS zeroing _subctx at coroutines.h:219, scheduler processes starting with state=nullptr at coroutines.cpp:529 and resumed with their own state, or the always-null Common::nullContext at coroutines.cpp:33) re-initializes coroParam before the dialogs.cpp:5890 CORO_END_CONTEXT cast executes, so the callee's cast only ever receives its own locally allocated CoroContextTag, never this foreign allocation.",
+      "evidence": [
+        {
+          "claim": "CORO_END_CONTEXT expands to a downcast *x = (CoroContextTag *)coroParam where coroParam is CoroContext = CoroBaseContext*",
+          "kind": "source",
+          "line": 141,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.h"
+        },
+        {
+          "claim": "CORO_BEGIN_CODE allocates the enclosing function's own local CoroContextTag into coroParam only when the context x is null",
+          "kind": "source",
+          "line": 150,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.h"
+        },
+        {
+          "claim": "CORO_INVOKE_ARGS sets coroParam->_subctx = 0 before every coroutine-to-coroutine call, so the callee's cast always sees null first and re-allocates its own type",
+          "kind": "source",
+          "line": 219,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.h"
+        },
+        {
+          "claim": "Common::nullContext is initialized to nullptr and never assigned any other value anywhere in common/ or engines/",
+          "kind": "source",
+          "line": 33,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.cpp"
+        },
+        {
+          "claim": "createProcess clears pProc->state to nullptr and schedule() resumes with pProc->coroAddr(pProc->state, ...), i.e. the callee's own self-allocated state",
+          "kind": "source",
+          "line": 529,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.cpp"
+        },
+        {
+          "claim": "The allocation at this route is the CORO_BEGIN_CODE of Play, a different coroutine function whose local CoroContextTag is a distinct type from the sink's dialogs.cpp CoroContextTag",
+          "kind": "source",
+          "line": 1591,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/tinsel/tinlib.cpp"
+        }
+      ]
+    },
+    {
+      "id": "scummvm-0213-route-0018",
+      "allocated_type": "CoroContextTag",
+      "source_path": "engines/tinsel/tinlib.cpp",
+      "source_line": 1658,
+      "path_evidence": "results/scummvm/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Same macro pattern as route 0001, blocked by the demonstrated scheduler/sub-context invariant: every invocation path (CORO_INVOKE_ARGS zeroing _subctx at coroutines.h:219, scheduler processes starting with state=nullptr at coroutines.cpp:529 and resumed with their own state, or the always-null Common::nullContext at coroutines.cpp:33) re-initializes coroParam before the dialogs.cpp:5890 CORO_END_CONTEXT cast executes, so the callee's cast only ever receives its own locally allocated CoroContextTag, never this foreign allocation.",
+      "evidence": [
+        {
+          "claim": "CORO_END_CONTEXT expands to a downcast *x = (CoroContextTag *)coroParam where coroParam is CoroContext = CoroBaseContext*",
+          "kind": "source",
+          "line": 141,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.h"
+        },
+        {
+          "claim": "CORO_BEGIN_CODE allocates the enclosing function's own local CoroContextTag into coroParam only when the context x is null",
+          "kind": "source",
+          "line": 150,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.h"
+        },
+        {
+          "claim": "CORO_INVOKE_ARGS sets coroParam->_subctx = 0 before every coroutine-to-coroutine call, so the callee's cast always sees null first and re-allocates its own type",
+          "kind": "source",
+          "line": 219,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.h"
+        },
+        {
+          "claim": "Common::nullContext is initialized to nullptr and never assigned any other value anywhere in common/ or engines/",
+          "kind": "source",
+          "line": 33,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.cpp"
+        },
+        {
+          "claim": "createProcess clears pProc->state to nullptr and schedule() resumes with pProc->coroAddr(pProc->state, ...), i.e. the callee's own self-allocated state",
+          "kind": "source",
+          "line": 529,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.cpp"
+        },
+        {
+          "claim": "The allocation at this route is the CORO_BEGIN_CODE of PlayMidi, a different coroutine function whose local CoroContextTag is a distinct type from the sink's dialogs.cpp CoroContextTag",
+          "kind": "source",
+          "line": 1658,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/tinsel/tinlib.cpp"
+        }
+      ]
+    },
+    {
+      "id": "scummvm-0213-route-0019",
+      "allocated_type": "CoroContextTag",
+      "source_path": "engines/tinsel/tinlib.cpp",
+      "source_line": 1688,
+      "path_evidence": "results/scummvm/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Same macro pattern as route 0001, blocked by the demonstrated scheduler/sub-context invariant: every invocation path (CORO_INVOKE_ARGS zeroing _subctx at coroutines.h:219, scheduler processes starting with state=nullptr at coroutines.cpp:529 and resumed with their own state, or the always-null Common::nullContext at coroutines.cpp:33) re-initializes coroParam before the dialogs.cpp:5890 CORO_END_CONTEXT cast executes, so the callee's cast only ever receives its own locally allocated CoroContextTag, never this foreign allocation.",
+      "evidence": [
+        {
+          "claim": "CORO_END_CONTEXT expands to a downcast *x = (CoroContextTag *)coroParam where coroParam is CoroContext = CoroBaseContext*",
+          "kind": "source",
+          "line": 141,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.h"
+        },
+        {
+          "claim": "CORO_BEGIN_CODE allocates the enclosing function's own local CoroContextTag into coroParam only when the context x is null",
+          "kind": "source",
+          "line": 150,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.h"
+        },
+        {
+          "claim": "CORO_INVOKE_ARGS sets coroParam->_subctx = 0 before every coroutine-to-coroutine call, so the callee's cast always sees null first and re-allocates its own type",
+          "kind": "source",
+          "line": 219,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.h"
+        },
+        {
+          "claim": "Common::nullContext is initialized to nullptr and never assigned any other value anywhere in common/ or engines/",
+          "kind": "source",
+          "line": 33,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.cpp"
+        },
+        {
+          "claim": "createProcess clears pProc->state to nullptr and schedule() resumes with pProc->coroAddr(pProc->state, ...), i.e. the callee's own self-allocated state",
+          "kind": "source",
+          "line": 529,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.cpp"
+        },
+        {
+          "claim": "The allocation at this route is the CORO_BEGIN_CODE of PlayMovie, a different coroutine function whose local CoroContextTag is a distinct type from the sink's dialogs.cpp CoroContextTag",
+          "kind": "source",
+          "line": 1688,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/tinsel/tinlib.cpp"
+        }
+      ]
+    },
+    {
+      "id": "scummvm-0213-route-0020",
+      "allocated_type": "CoroContextTag",
+      "source_path": "engines/tinsel/tinlib.cpp",
+      "source_line": 1719,
+      "path_evidence": "results/scummvm/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Same macro pattern as route 0001, blocked by the demonstrated scheduler/sub-context invariant: every invocation path (CORO_INVOKE_ARGS zeroing _subctx at coroutines.h:219, scheduler processes starting with state=nullptr at coroutines.cpp:529 and resumed with their own state, or the always-null Common::nullContext at coroutines.cpp:33) re-initializes coroParam before the dialogs.cpp:5890 CORO_END_CONTEXT cast executes, so the callee's cast only ever receives its own locally allocated CoroContextTag, never this foreign allocation.",
+      "evidence": [
+        {
+          "claim": "CORO_END_CONTEXT expands to a downcast *x = (CoroContextTag *)coroParam where coroParam is CoroContext = CoroBaseContext*",
+          "kind": "source",
+          "line": 141,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.h"
+        },
+        {
+          "claim": "CORO_BEGIN_CODE allocates the enclosing function's own local CoroContextTag into coroParam only when the context x is null",
+          "kind": "source",
+          "line": 150,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.h"
+        },
+        {
+          "claim": "CORO_INVOKE_ARGS sets coroParam->_subctx = 0 before every coroutine-to-coroutine call, so the callee's cast always sees null first and re-allocates its own type",
+          "kind": "source",
+          "line": 219,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.h"
+        },
+        {
+          "claim": "Common::nullContext is initialized to nullptr and never assigned any other value anywhere in common/ or engines/",
+          "kind": "source",
+          "line": 33,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.cpp"
+        },
+        {
+          "claim": "createProcess clears pProc->state to nullptr and schedule() resumes with pProc->coroAddr(pProc->state, ...), i.e. the callee's own self-allocated state",
+          "kind": "source",
+          "line": 529,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.cpp"
+        },
+        {
+          "claim": "The allocation at this route is the CORO_BEGIN_CODE of t3PlayMovie, a different coroutine function whose local CoroContextTag is a distinct type from the sink's dialogs.cpp CoroContextTag",
+          "kind": "source",
+          "line": 1719,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/tinsel/tinlib.cpp"
+        }
+      ]
+    },
+    {
+      "id": "scummvm-0213-route-0021",
+      "allocated_type": "CoroContextTag",
+      "source_path": "engines/tinsel/tinlib.cpp",
+      "source_line": 1764,
+      "path_evidence": "results/scummvm/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Same macro pattern as route 0001, blocked by the demonstrated scheduler/sub-context invariant: every invocation path (CORO_INVOKE_ARGS zeroing _subctx at coroutines.h:219, scheduler processes starting with state=nullptr at coroutines.cpp:529 and resumed with their own state, or the always-null Common::nullContext at coroutines.cpp:33) re-initializes coroParam before the dialogs.cpp:5890 CORO_END_CONTEXT cast executes, so the callee's cast only ever receives its own locally allocated CoroContextTag, never this foreign allocation.",
+      "evidence": [
+        {
+          "claim": "CORO_END_CONTEXT expands to a downcast *x = (CoroContextTag *)coroParam where coroParam is CoroContext = CoroBaseContext*",
+          "kind": "source",
+          "line": 141,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.h"
+        },
+        {
+          "claim": "CORO_BEGIN_CODE allocates the enclosing function's own local CoroContextTag into coroParam only when the context x is null",
+          "kind": "source",
+          "line": 150,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.h"
+        },
+        {
+          "claim": "CORO_INVOKE_ARGS sets coroParam->_subctx = 0 before every coroutine-to-coroutine call, so the callee's cast always sees null first and re-allocates its own type",
+          "kind": "source",
+          "line": 219,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.h"
+        },
+        {
+          "claim": "Common::nullContext is initialized to nullptr and never assigned any other value anywhere in common/ or engines/",
+          "kind": "source",
+          "line": 33,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.cpp"
+        },
+        {
+          "claim": "createProcess clears pProc->state to nullptr and schedule() resumes with pProc->coroAddr(pProc->state, ...), i.e. the callee's own self-allocated state",
+          "kind": "source",
+          "line": 529,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.cpp"
+        },
+        {
+          "claim": "The allocation at this route is the CORO_BEGIN_CODE of PlaySample, a different coroutine function whose local CoroContextTag is a distinct type from the sink's dialogs.cpp CoroContextTag",
+          "kind": "source",
+          "line": 1764,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/tinsel/tinlib.cpp"
+        }
+      ]
+    },
+    {
+      "id": "scummvm-0213-route-0022",
+      "allocated_type": "CoroContextTag",
+      "source_path": "engines/tinsel/tinlib.cpp",
+      "source_line": 1807,
+      "path_evidence": "results/scummvm/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Same macro pattern as route 0001, blocked by the demonstrated scheduler/sub-context invariant: every invocation path (CORO_INVOKE_ARGS zeroing _subctx at coroutines.h:219, scheduler processes starting with state=nullptr at coroutines.cpp:529 and resumed with their own state, or the always-null Common::nullContext at coroutines.cpp:33) re-initializes coroParam before the dialogs.cpp:5890 CORO_END_CONTEXT cast executes, so the callee's cast only ever receives its own locally allocated CoroContextTag, never this foreign allocation.",
+      "evidence": [
+        {
+          "claim": "CORO_END_CONTEXT expands to a downcast *x = (CoroContextTag *)coroParam where coroParam is CoroContext = CoroBaseContext*",
+          "kind": "source",
+          "line": 141,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.h"
+        },
+        {
+          "claim": "CORO_BEGIN_CODE allocates the enclosing function's own local CoroContextTag into coroParam only when the context x is null",
+          "kind": "source",
+          "line": 150,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.h"
+        },
+        {
+          "claim": "CORO_INVOKE_ARGS sets coroParam->_subctx = 0 before every coroutine-to-coroutine call, so the callee's cast always sees null first and re-allocates its own type",
+          "kind": "source",
+          "line": 219,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.h"
+        },
+        {
+          "claim": "Common::nullContext is initialized to nullptr and never assigned any other value anywhere in common/ or engines/",
+          "kind": "source",
+          "line": 33,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.cpp"
+        },
+        {
+          "claim": "createProcess clears pProc->state to nullptr and schedule() resumes with pProc->coroAddr(pProc->state, ...), i.e. the callee's own self-allocated state",
+          "kind": "source",
+          "line": 529,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.cpp"
+        },
+        {
+          "claim": "The allocation at this route is the CORO_BEGIN_CODE of a sample-playing tinsel coroutine whose local CoroContextTag is a distinct type from the sink's dialogs.cpp CoroContextTag",
+          "kind": "source",
+          "line": 1807,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/tinsel/tinlib.cpp"
+        }
+      ]
+    },
+    {
+      "id": "scummvm-0213-route-0023",
+      "allocated_type": "CoroContextTag",
+      "source_path": "engines/tinsel/tinlib.cpp",
+      "source_line": 1968,
+      "path_evidence": "results/scummvm/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Same macro pattern as route 0001, blocked by the demonstrated scheduler/sub-context invariant: every invocation path (CORO_INVOKE_ARGS zeroing _subctx at coroutines.h:219, scheduler processes starting with state=nullptr at coroutines.cpp:529 and resumed with their own state, or the always-null Common::nullContext at coroutines.cpp:33) re-initializes coroParam before the dialogs.cpp:5890 CORO_END_CONTEXT cast executes, so the callee's cast only ever receives its own locally allocated CoroContextTag, never this foreign allocation.",
+      "evidence": [
+        {
+          "claim": "CORO_END_CONTEXT expands to a downcast *x = (CoroContextTag *)coroParam where coroParam is CoroContext = CoroBaseContext*",
+          "kind": "source",
+          "line": 141,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.h"
+        },
+        {
+          "claim": "CORO_BEGIN_CODE allocates the enclosing function's own local CoroContextTag into coroParam only when the context x is null",
+          "kind": "source",
+          "line": 150,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.h"
+        },
+        {
+          "claim": "CORO_INVOKE_ARGS sets coroParam->_subctx = 0 before every coroutine-to-coroutine call, so the callee's cast always sees null first and re-allocates its own type",
+          "kind": "source",
+          "line": 219,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.h"
+        },
+        {
+          "claim": "Common::nullContext is initialized to nullptr and never assigned any other value anywhere in common/ or engines/",
+          "kind": "source",
+          "line": 33,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.cpp"
+        },
+        {
+          "claim": "createProcess clears pProc->state to nullptr and schedule() resumes with pProc->coroAddr(pProc->state, ...), i.e. the callee's own self-allocated state",
+          "kind": "source",
+          "line": 529,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.cpp"
+        },
+        {
+          "claim": "The allocation at this route is the CORO_BEGIN_CODE of a text-printing tinsel coroutine whose local CoroContextTag is a distinct type from the sink's dialogs.cpp CoroContextTag",
+          "kind": "source",
+          "line": 1968,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/tinsel/tinlib.cpp"
+        }
+      ]
+    },
+    {
+      "id": "scummvm-0213-route-0024",
+      "allocated_type": "CoroContextTag",
+      "source_path": "engines/tinsel/tinlib.cpp",
+      "source_line": 2123,
+      "path_evidence": "results/scummvm/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Same macro pattern as route 0001, blocked by the demonstrated scheduler/sub-context invariant: every invocation path (CORO_INVOKE_ARGS zeroing _subctx at coroutines.h:219, scheduler processes starting with state=nullptr at coroutines.cpp:529 and resumed with their own state, or the always-null Common::nullContext at coroutines.cpp:33) re-initializes coroParam before the dialogs.cpp:5890 CORO_END_CONTEXT cast executes, so the callee's cast only ever receives its own locally allocated CoroContextTag, never this foreign allocation.",
+      "evidence": [
+        {
+          "claim": "CORO_END_CONTEXT expands to a downcast *x = (CoroContextTag *)coroParam where coroParam is CoroContext = CoroBaseContext*",
+          "kind": "source",
+          "line": 141,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.h"
+        },
+        {
+          "claim": "CORO_BEGIN_CODE allocates the enclosing function's own local CoroContextTag into coroParam only when the context x is null",
+          "kind": "source",
+          "line": 150,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.h"
+        },
+        {
+          "claim": "CORO_INVOKE_ARGS sets coroParam->_subctx = 0 before every coroutine-to-coroutine call, so the callee's cast always sees null first and re-allocates its own type",
+          "kind": "source",
+          "line": 219,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.h"
+        },
+        {
+          "claim": "Common::nullContext is initialized to nullptr and never assigned any other value anywhere in common/ or engines/",
+          "kind": "source",
+          "line": 33,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.cpp"
+        },
+        {
+          "claim": "createProcess clears pProc->state to nullptr and schedule() resumes with pProc->coroAddr(pProc->state, ...), i.e. the callee's own self-allocated state",
+          "kind": "source",
+          "line": 529,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.cpp"
+        },
+        {
+          "claim": "The allocation at this route is the CORO_BEGIN_CODE of PrintObj, a different coroutine function whose local CoroContextTag is a distinct type from the sink's dialogs.cpp CoroContextTag",
+          "kind": "source",
+          "line": 2123,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/tinsel/tinlib.cpp"
+        }
+      ]
+    },
+    {
+      "id": "scummvm-0213-route-0025",
+      "allocated_type": "CoroContextTag",
+      "source_path": "engines/tinsel/tinlib.cpp",
+      "source_line": 2519,
+      "path_evidence": "results/scummvm/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Same macro pattern as route 0001, blocked by the demonstrated scheduler/sub-context invariant: every invocation path (CORO_INVOKE_ARGS zeroing _subctx at coroutines.h:219, scheduler processes starting with state=nullptr at coroutines.cpp:529 and resumed with their own state, or the always-null Common::nullContext at coroutines.cpp:33) re-initializes coroParam before the dialogs.cpp:5890 CORO_END_CONTEXT cast executes, so the callee's cast only ever receives its own locally allocated CoroContextTag, never this foreign allocation.",
+      "evidence": [
+        {
+          "claim": "CORO_END_CONTEXT expands to a downcast *x = (CoroContextTag *)coroParam where coroParam is CoroContext = CoroBaseContext*",
+          "kind": "source",
+          "line": 141,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.h"
+        },
+        {
+          "claim": "CORO_BEGIN_CODE allocates the enclosing function's own local CoroContextTag into coroParam only when the context x is null",
+          "kind": "source",
+          "line": 150,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.h"
+        },
+        {
+          "claim": "CORO_INVOKE_ARGS sets coroParam->_subctx = 0 before every coroutine-to-coroutine call, so the callee's cast always sees null first and re-allocates its own type",
+          "kind": "source",
+          "line": 219,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.h"
+        },
+        {
+          "claim": "Common::nullContext is initialized to nullptr and never assigned any other value anywhere in common/ or engines/",
+          "kind": "source",
+          "line": 33,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.cpp"
+        },
+        {
+          "claim": "createProcess clears pProc->state to nullptr and schedule() resumes with pProc->coroAddr(pProc->state, ...), i.e. the callee's own self-allocated state",
+          "kind": "source",
+          "line": 529,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.cpp"
+        },
+        {
+          "claim": "The allocation at this route is the CORO_BEGIN_CODE of RestoreScene, a different coroutine function whose local CoroContextTag is a distinct type from the sink's dialogs.cpp CoroContextTag",
+          "kind": "source",
+          "line": 2519,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/tinsel/tinlib.cpp"
+        }
+      ]
+    },
+    {
+      "id": "scummvm-0213-route-0026",
+      "allocated_type": "CoroContextTag",
+      "source_path": "engines/tinsel/tinlib.cpp",
+      "source_line": 2572,
+      "path_evidence": "results/scummvm/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Same macro pattern as route 0001, blocked by the demonstrated scheduler/sub-context invariant: every invocation path (CORO_INVOKE_ARGS zeroing _subctx at coroutines.h:219, scheduler processes starting with state=nullptr at coroutines.cpp:529 and resumed with their own state, or the always-null Common::nullContext at coroutines.cpp:33) re-initializes coroParam before the dialogs.cpp:5890 CORO_END_CONTEXT cast executes, so the callee's cast only ever receives its own locally allocated CoroContextTag, never this foreign allocation.",
+      "evidence": [
+        {
+          "claim": "CORO_END_CONTEXT expands to a downcast *x = (CoroContextTag *)coroParam where coroParam is CoroContext = CoroBaseContext*",
+          "kind": "source",
+          "line": 141,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.h"
+        },
+        {
+          "claim": "CORO_BEGIN_CODE allocates the enclosing function's own local CoroContextTag into coroParam only when the context x is null",
+          "kind": "source",
+          "line": 150,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.h"
+        },
+        {
+          "claim": "CORO_INVOKE_ARGS sets coroParam->_subctx = 0 before every coroutine-to-coroutine call, so the callee's cast always sees null first and re-allocates its own type",
+          "kind": "source",
+          "line": 219,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.h"
+        },
+        {
+          "claim": "Common::nullContext is initialized to nullptr and never assigned any other value anywhere in common/ or engines/",
+          "kind": "source",
+          "line": 33,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.cpp"
+        },
+        {
+          "claim": "createProcess clears pProc->state to nullptr and schedule() resumes with pProc->coroAddr(pProc->state, ...), i.e. the callee's own self-allocated state",
+          "kind": "source",
+          "line": 529,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.cpp"
+        },
+        {
+          "claim": "The allocation at this route is the CORO_BEGIN_CODE of SaveScene, a different coroutine function whose local CoroContextTag is a distinct type from the sink's dialogs.cpp CoroContextTag",
+          "kind": "source",
+          "line": 2572,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/tinsel/tinlib.cpp"
+        }
+      ]
+    },
+    {
+      "id": "scummvm-0213-route-0027",
+      "allocated_type": "CoroContextTag",
+      "source_path": "engines/tinsel/tinlib.cpp",
+      "source_line": 2613,
+      "path_evidence": "results/scummvm/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Same macro pattern as route 0001, blocked by the demonstrated scheduler/sub-context invariant: every invocation path (CORO_INVOKE_ARGS zeroing _subctx at coroutines.h:219, scheduler processes starting with state=nullptr at coroutines.cpp:529 and resumed with their own state, or the always-null Common::nullContext at coroutines.cpp:33) re-initializes coroParam before the dialogs.cpp:5890 CORO_END_CONTEXT cast executes, so the callee's cast only ever receives its own locally allocated CoroContextTag, never this foreign allocation.",
+      "evidence": [
+        {
+          "claim": "CORO_END_CONTEXT expands to a downcast *x = (CoroContextTag *)coroParam where coroParam is CoroContext = CoroBaseContext*",
+          "kind": "source",
+          "line": 141,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.h"
+        },
+        {
+          "claim": "CORO_BEGIN_CODE allocates the enclosing function's own local CoroContextTag into coroParam only when the context x is null",
+          "kind": "source",
+          "line": 150,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.h"
+        },
+        {
+          "claim": "CORO_INVOKE_ARGS sets coroParam->_subctx = 0 before every coroutine-to-coroutine call, so the callee's cast always sees null first and re-allocates its own type",
+          "kind": "source",
+          "line": 219,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.h"
+        },
+        {
+          "claim": "Common::nullContext is initialized to nullptr and never assigned any other value anywhere in common/ or engines/",
+          "kind": "source",
+          "line": 33,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.cpp"
+        },
+        {
+          "claim": "createProcess clears pProc->state to nullptr and schedule() resumes with pProc->coroAddr(pProc->state, ...), i.e. the callee's own self-allocated state",
+          "kind": "source",
+          "line": 529,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.cpp"
+        },
+        {
+          "claim": "The allocation at this route is the CORO_BEGIN_CODE of ScrollScreen, a different coroutine function whose local CoroContextTag is a distinct type from the sink's dialogs.cpp CoroContextTag",
+          "kind": "source",
+          "line": 2613,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/tinsel/tinlib.cpp"
+        }
+      ]
+    },
+    {
+      "id": "scummvm-0213-route-0028",
+      "allocated_type": "CoroContextTag",
+      "source_path": "engines/tinsel/tinlib.cpp",
+      "source_line": 2926,
+      "path_evidence": "results/scummvm/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Same macro pattern as route 0001, blocked by the demonstrated scheduler/sub-context invariant: every invocation path (CORO_INVOKE_ARGS zeroing _subctx at coroutines.h:219, scheduler processes starting with state=nullptr at coroutines.cpp:529 and resumed with their own state, or the always-null Common::nullContext at coroutines.cpp:33) re-initializes coroParam before the dialogs.cpp:5890 CORO_END_CONTEXT cast executes, so the callee's cast only ever receives its own locally allocated CoroContextTag, never this foreign allocation.",
+      "evidence": [
+        {
+          "claim": "CORO_END_CONTEXT expands to a downcast *x = (CoroContextTag *)coroParam where coroParam is CoroContext = CoroBaseContext*",
+          "kind": "source",
+          "line": 141,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.h"
+        },
+        {
+          "claim": "CORO_BEGIN_CODE allocates the enclosing function's own local CoroContextTag into coroParam only when the context x is null",
+          "kind": "source",
+          "line": 150,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.h"
+        },
+        {
+          "claim": "CORO_INVOKE_ARGS sets coroParam->_subctx = 0 before every coroutine-to-coroutine call, so the callee's cast always sees null first and re-allocates its own type",
+          "kind": "source",
+          "line": 219,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.h"
+        },
+        {
+          "claim": "Common::nullContext is initialized to nullptr and never assigned any other value anywhere in common/ or engines/",
+          "kind": "source",
+          "line": 33,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.cpp"
+        },
+        {
+          "claim": "createProcess clears pProc->state to nullptr and schedule() resumes with pProc->coroAddr(pProc->state, ...), i.e. the callee's own self-allocated state",
+          "kind": "source",
+          "line": 529,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.cpp"
+        },
+        {
+          "claim": "The allocation at this route is the CORO_BEGIN_CODE of Stand, a different coroutine function whose local CoroContextTag is a distinct type from the sink's dialogs.cpp CoroContextTag",
+          "kind": "source",
+          "line": 2926,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/tinsel/tinlib.cpp"
+        }
+      ]
+    },
+    {
+      "id": "scummvm-0213-route-0029",
+      "allocated_type": "CoroContextTag",
+      "source_path": "engines/tinsel/tinlib.cpp",
+      "source_line": 3138,
+      "path_evidence": "results/scummvm/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Same macro pattern as route 0001, blocked by the demonstrated scheduler/sub-context invariant: every invocation path (CORO_INVOKE_ARGS zeroing _subctx at coroutines.h:219, scheduler processes starting with state=nullptr at coroutines.cpp:529 and resumed with their own state, or the always-null Common::nullContext at coroutines.cpp:33) re-initializes coroParam before the dialogs.cpp:5890 CORO_END_CONTEXT cast executes, so the callee's cast only ever receives its own locally allocated CoroContextTag, never this foreign allocation.",
+      "evidence": [
+        {
+          "claim": "CORO_END_CONTEXT expands to a downcast *x = (CoroContextTag *)coroParam where coroParam is CoroContext = CoroBaseContext*",
+          "kind": "source",
+          "line": 141,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.h"
+        },
+        {
+          "claim": "CORO_BEGIN_CODE allocates the enclosing function's own local CoroContextTag into coroParam only when the context x is null",
+          "kind": "source",
+          "line": 150,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.h"
+        },
+        {
+          "claim": "CORO_INVOKE_ARGS sets coroParam->_subctx = 0 before every coroutine-to-coroutine call, so the callee's cast always sees null first and re-allocates its own type",
+          "kind": "source",
+          "line": 219,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.h"
+        },
+        {
+          "claim": "Common::nullContext is initialized to nullptr and never assigned any other value anywhere in common/ or engines/",
+          "kind": "source",
+          "line": 33,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.cpp"
+        },
+        {
+          "claim": "createProcess clears pProc->state to nullptr and schedule() resumes with pProc->coroAddr(pProc->state, ...), i.e. the callee's own self-allocated state",
+          "kind": "source",
+          "line": 529,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.cpp"
+        },
+        {
+          "claim": "The allocation at this route is the CORO_BEGIN_CODE of a walk-related tinsel coroutine whose local CoroContextTag is a distinct type from the sink's dialogs.cpp CoroContextTag",
+          "kind": "source",
+          "line": 3138,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/tinsel/tinlib.cpp"
+        }
+      ]
+    },
+    {
+      "id": "scummvm-0213-route-0030",
+      "allocated_type": "CoroContextTag",
+      "source_path": "engines/tinsel/tinlib.cpp",
+      "source_line": 3281,
+      "path_evidence": "results/scummvm/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Same macro pattern as route 0001, blocked by the demonstrated scheduler/sub-context invariant: every invocation path (CORO_INVOKE_ARGS zeroing _subctx at coroutines.h:219, scheduler processes starting with state=nullptr at coroutines.cpp:529 and resumed with their own state, or the always-null Common::nullContext at coroutines.cpp:33) re-initializes coroParam before the dialogs.cpp:5890 CORO_END_CONTEXT cast executes, so the callee's cast only ever receives its own locally allocated CoroContextTag, never this foreign allocation.",
+      "evidence": [
+        {
+          "claim": "CORO_END_CONTEXT expands to a downcast *x = (CoroContextTag *)coroParam where coroParam is CoroContext = CoroBaseContext*",
+          "kind": "source",
+          "line": 141,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.h"
+        },
+        {
+          "claim": "CORO_BEGIN_CODE allocates the enclosing function's own local CoroContextTag into coroParam only when the context x is null",
+          "kind": "source",
+          "line": 150,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.h"
+        },
+        {
+          "claim": "CORO_INVOKE_ARGS sets coroParam->_subctx = 0 before every coroutine-to-coroutine call, so the callee's cast always sees null first and re-allocates its own type",
+          "kind": "source",
+          "line": 219,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.h"
+        },
+        {
+          "claim": "Common::nullContext is initialized to nullptr and never assigned any other value anywhere in common/ or engines/",
+          "kind": "source",
+          "line": 33,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.cpp"
+        },
+        {
+          "claim": "createProcess clears pProc->state to nullptr and schedule() resumes with pProc->coroAddr(pProc->state, ...), i.e. the callee's own self-allocated state",
+          "kind": "source",
+          "line": 529,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.cpp"
+        },
+        {
+          "claim": "The allocation at this route is the CORO_BEGIN_CODE of a speech tinsel coroutine whose local CoroContextTag is a distinct type from the sink's dialogs.cpp CoroContextTag",
+          "kind": "source",
+          "line": 3281,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/tinsel/tinlib.cpp"
+        }
+      ]
+    },
+    {
+      "id": "scummvm-0213-route-0031",
+      "allocated_type": "CoroContextTag",
+      "source_path": "engines/tinsel/tinlib.cpp",
+      "source_line": 3763,
+      "path_evidence": "results/scummvm/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Same macro pattern as route 0001, blocked by the demonstrated scheduler/sub-context invariant: every invocation path (CORO_INVOKE_ARGS zeroing _subctx at coroutines.h:219, scheduler processes starting with state=nullptr at coroutines.cpp:529 and resumed with their own state, or the always-null Common::nullContext at coroutines.cpp:33) re-initializes coroParam before the dialogs.cpp:5890 CORO_END_CONTEXT cast executes, so the callee's cast only ever receives its own locally allocated CoroContextTag, never this foreign allocation.",
+      "evidence": [
+        {
+          "claim": "CORO_END_CONTEXT expands to a downcast *x = (CoroContextTag *)coroParam where coroParam is CoroContext = CoroBaseContext*",
+          "kind": "source",
+          "line": 141,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.h"
+        },
+        {
+          "claim": "CORO_BEGIN_CODE allocates the enclosing function's own local CoroContextTag into coroParam only when the context x is null",
+          "kind": "source",
+          "line": 150,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.h"
+        },
+        {
+          "claim": "CORO_INVOKE_ARGS sets coroParam->_subctx = 0 before every coroutine-to-coroutine call, so the callee's cast always sees null first and re-allocates its own type",
+          "kind": "source",
+          "line": 219,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.h"
+        },
+        {
+          "claim": "Common::nullContext is initialized to nullptr and never assigned any other value anywhere in common/ or engines/",
+          "kind": "source",
+          "line": 33,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.cpp"
+        },
+        {
+          "claim": "createProcess clears pProc->state to nullptr and schedule() resumes with pProc->coroAddr(pProc->state, ...), i.e. the callee's own self-allocated state",
+          "kind": "source",
+          "line": 529,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.cpp"
+        },
+        {
+          "claim": "The allocation at this route is the CORO_BEGIN_CODE of TryPlaySample, a different coroutine function whose local CoroContextTag is a distinct type from the sink's dialogs.cpp CoroContextTag",
+          "kind": "source",
+          "line": 3763,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/tinsel/tinlib.cpp"
+        }
+      ]
+    },
+    {
+      "id": "scummvm-0213-route-0032",
+      "allocated_type": "CoroContextTag",
+      "source_path": "engines/tinsel/tinlib.cpp",
+      "source_line": 3795,
+      "path_evidence": "results/scummvm/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Same macro pattern as route 0001, blocked by the demonstrated scheduler/sub-context invariant: every invocation path (CORO_INVOKE_ARGS zeroing _subctx at coroutines.h:219, scheduler processes starting with state=nullptr at coroutines.cpp:529 and resumed with their own state, or the always-null Common::nullContext at coroutines.cpp:33) re-initializes coroParam before the dialogs.cpp:5890 CORO_END_CONTEXT cast executes, so the callee's cast only ever receives its own locally allocated CoroContextTag, never this foreign allocation.",
+      "evidence": [
+        {
+          "claim": "CORO_END_CONTEXT expands to a downcast *x = (CoroContextTag *)coroParam where coroParam is CoroContext = CoroBaseContext*",
+          "kind": "source",
+          "line": 141,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.h"
+        },
+        {
+          "claim": "CORO_BEGIN_CODE allocates the enclosing function's own local CoroContextTag into coroParam only when the context x is null",
+          "kind": "source",
+          "line": 150,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.h"
+        },
+        {
+          "claim": "CORO_INVOKE_ARGS sets coroParam->_subctx = 0 before every coroutine-to-coroutine call, so the callee's cast always sees null first and re-allocates its own type",
+          "kind": "source",
+          "line": 219,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.h"
+        },
+        {
+          "claim": "Common::nullContext is initialized to nullptr and never assigned any other value anywhere in common/ or engines/",
+          "kind": "source",
+          "line": 33,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.cpp"
+        },
+        {
+          "claim": "createProcess clears pProc->state to nullptr and schedule() resumes with pProc->coroAddr(pProc->state, ...), i.e. the callee's own self-allocated state",
+          "kind": "source",
+          "line": 529,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.cpp"
+        },
+        {
+          "claim": "The allocation at this route is the CORO_BEGIN_CODE of WaitFrame, a different coroutine function whose local CoroContextTag is a distinct type from the sink's dialogs.cpp CoroContextTag",
+          "kind": "source",
+          "line": 3795,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/tinsel/tinlib.cpp"
+        }
+      ]
+    },
+    {
+      "id": "scummvm-0213-route-0033",
+      "allocated_type": "CoroContextTag",
+      "source_path": "engines/tinsel/tinlib.cpp",
+      "source_line": 3817,
+      "path_evidence": "results/scummvm/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Same macro pattern as route 0001, blocked by the demonstrated scheduler/sub-context invariant: every invocation path (CORO_INVOKE_ARGS zeroing _subctx at coroutines.h:219, scheduler processes starting with state=nullptr at coroutines.cpp:529 and resumed with their own state, or the always-null Common::nullContext at coroutines.cpp:33) re-initializes coroParam before the dialogs.cpp:5890 CORO_END_CONTEXT cast executes, so the callee's cast only ever receives its own locally allocated CoroContextTag, never this foreign allocation.",
+      "evidence": [
+        {
+          "claim": "CORO_END_CONTEXT expands to a downcast *x = (CoroContextTag *)coroParam where coroParam is CoroContext = CoroBaseContext*",
+          "kind": "source",
+          "line": 141,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.h"
+        },
+        {
+          "claim": "CORO_BEGIN_CODE allocates the enclosing function's own local CoroContextTag into coroParam only when the context x is null",
+          "kind": "source",
+          "line": 150,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.h"
+        },
+        {
+          "claim": "CORO_INVOKE_ARGS sets coroParam->_subctx = 0 before every coroutine-to-coroutine call, so the callee's cast always sees null first and re-allocates its own type",
+          "kind": "source",
+          "line": 219,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.h"
+        },
+        {
+          "claim": "Common::nullContext is initialized to nullptr and never assigned any other value anywhere in common/ or engines/",
+          "kind": "source",
+          "line": 33,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.cpp"
+        },
+        {
+          "claim": "createProcess clears pProc->state to nullptr and schedule() resumes with pProc->coroAddr(pProc->state, ...), i.e. the callee's own self-allocated state",
+          "kind": "source",
+          "line": 529,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.cpp"
+        },
+        {
+          "claim": "The allocation at this route is the CORO_BEGIN_CODE of WaitKey, a different coroutine function whose local CoroContextTag is a distinct type from the sink's dialogs.cpp CoroContextTag",
+          "kind": "source",
+          "line": 3817,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/tinsel/tinlib.cpp"
+        }
+      ]
+    },
+    {
+      "id": "scummvm-0213-route-0034",
+      "allocated_type": "CoroContextTag",
+      "source_path": "engines/tinsel/tinlib.cpp",
+      "source_line": 3866,
+      "path_evidence": "results/scummvm/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Same macro pattern as route 0001, blocked by the demonstrated scheduler/sub-context invariant: every invocation path (CORO_INVOKE_ARGS zeroing _subctx at coroutines.h:219, scheduler processes starting with state=nullptr at coroutines.cpp:529 and resumed with their own state, or the always-null Common::nullContext at coroutines.cpp:33) re-initializes coroParam before the dialogs.cpp:5890 CORO_END_CONTEXT cast executes, so the callee's cast only ever receives its own locally allocated CoroContextTag, never this foreign allocation.",
+      "evidence": [
+        {
+          "claim": "CORO_END_CONTEXT expands to a downcast *x = (CoroContextTag *)coroParam where coroParam is CoroContext = CoroBaseContext*",
+          "kind": "source",
+          "line": 141,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.h"
+        },
+        {
+          "claim": "CORO_BEGIN_CODE allocates the enclosing function's own local CoroContextTag into coroParam only when the context x is null",
+          "kind": "source",
+          "line": 150,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.h"
+        },
+        {
+          "claim": "CORO_INVOKE_ARGS sets coroParam->_subctx = 0 before every coroutine-to-coroutine call, so the callee's cast always sees null first and re-allocates its own type",
+          "kind": "source",
+          "line": 219,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.h"
+        },
+        {
+          "claim": "Common::nullContext is initialized to nullptr and never assigned any other value anywhere in common/ or engines/",
+          "kind": "source",
+          "line": 33,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.cpp"
+        },
+        {
+          "claim": "createProcess clears pProc->state to nullptr and schedule() resumes with pProc->coroAddr(pProc->state, ...), i.e. the callee's own self-allocated state",
+          "kind": "source",
+          "line": 529,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.cpp"
+        },
+        {
+          "claim": "The allocation at this route is the CORO_BEGIN_CODE of WaitScroll, a different coroutine function whose local CoroContextTag is a distinct type from the sink's dialogs.cpp CoroContextTag",
+          "kind": "source",
+          "line": 3866,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/tinsel/tinlib.cpp"
+        }
+      ]
+    },
+    {
+      "id": "scummvm-0213-route-0035",
+      "allocated_type": "CoroContextTag",
+      "source_path": "engines/tinsel/tinlib.cpp",
+      "source_line": 3887,
+      "path_evidence": "results/scummvm/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Same macro pattern as route 0001, blocked by the demonstrated scheduler/sub-context invariant: every invocation path (CORO_INVOKE_ARGS zeroing _subctx at coroutines.h:219, scheduler processes starting with state=nullptr at coroutines.cpp:529 and resumed with their own state, or the always-null Common::nullContext at coroutines.cpp:33) re-initializes coroParam before the dialogs.cpp:5890 CORO_END_CONTEXT cast executes, so the callee's cast only ever receives its own locally allocated CoroContextTag, never this foreign allocation.",
+      "evidence": [
+        {
+          "claim": "CORO_END_CONTEXT expands to a downcast *x = (CoroContextTag *)coroParam where coroParam is CoroContext = CoroBaseContext*",
+          "kind": "source",
+          "line": 141,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.h"
+        },
+        {
+          "claim": "CORO_BEGIN_CODE allocates the enclosing function's own local CoroContextTag into coroParam only when the context x is null",
+          "kind": "source",
+          "line": 150,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.h"
+        },
+        {
+          "claim": "CORO_INVOKE_ARGS sets coroParam->_subctx = 0 before every coroutine-to-coroutine call, so the callee's cast always sees null first and re-allocates its own type",
+          "kind": "source",
+          "line": 219,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.h"
+        },
+        {
+          "claim": "Common::nullContext is initialized to nullptr and never assigned any other value anywhere in common/ or engines/",
+          "kind": "source",
+          "line": 33,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.cpp"
+        },
+        {
+          "claim": "createProcess clears pProc->state to nullptr and schedule() resumes with pProc->coroAddr(pProc->state, ...), i.e. the callee's own self-allocated state",
+          "kind": "source",
+          "line": 529,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.cpp"
+        },
+        {
+          "claim": "The allocation at this route is the CORO_BEGIN_CODE of WaitTime, a different coroutine function whose local CoroContextTag is a distinct type from the sink's dialogs.cpp CoroContextTag",
+          "kind": "source",
+          "line": 3887,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/tinsel/tinlib.cpp"
+        }
+      ]
+    },
+    {
+      "id": "scummvm-0213-route-0036",
+      "allocated_type": "CoroContextTag",
+      "source_path": "engines/tinsel/tinlib.cpp",
+      "source_line": 3922,
+      "path_evidence": "results/scummvm/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Same macro pattern as route 0001, blocked by the demonstrated scheduler/sub-context invariant: every invocation path (CORO_INVOKE_ARGS zeroing _subctx at coroutines.h:219, scheduler processes starting with state=nullptr at coroutines.cpp:529 and resumed with their own state, or the always-null Common::nullContext at coroutines.cpp:33) re-initializes coroParam before the dialogs.cpp:5890 CORO_END_CONTEXT cast executes, so the callee's cast only ever receives its own locally allocated CoroContextTag, never this foreign allocation.",
+      "evidence": [
+        {
+          "claim": "CORO_END_CONTEXT expands to a downcast *x = (CoroContextTag *)coroParam where coroParam is CoroContext = CoroBaseContext*",
+          "kind": "source",
+          "line": 141,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.h"
+        },
+        {
+          "claim": "CORO_BEGIN_CODE allocates the enclosing function's own local CoroContextTag into coroParam only when the context x is null",
+          "kind": "source",
+          "line": 150,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.h"
+        },
+        {
+          "claim": "CORO_INVOKE_ARGS sets coroParam->_subctx = 0 before every coroutine-to-coroutine call, so the callee's cast always sees null first and re-allocates its own type",
+          "kind": "source",
+          "line": 219,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.h"
+        },
+        {
+          "claim": "Common::nullContext is initialized to nullptr and never assigned any other value anywhere in common/ or engines/",
+          "kind": "source",
+          "line": 33,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.cpp"
+        },
+        {
+          "claim": "createProcess clears pProc->state to nullptr and schedule() resumes with pProc->coroAddr(pProc->state, ...), i.e. the callee's own self-allocated state",
+          "kind": "source",
+          "line": 529,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.cpp"
+        },
+        {
+          "claim": "The allocation at this route is the CORO_BEGIN_CODE of a Walk tinsel coroutine whose local CoroContextTag is a distinct type from the sink's dialogs.cpp CoroContextTag",
+          "kind": "source",
+          "line": 3922,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/tinsel/tinlib.cpp"
+        }
+      ]
+    },
+    {
+      "id": "scummvm-0213-route-0037",
+      "allocated_type": "CoroContextTag",
+      "source_path": "engines/tinsel/tinlib.cpp",
+      "source_line": 4009,
+      "path_evidence": "results/scummvm/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Same macro pattern as route 0001, blocked by the demonstrated scheduler/sub-context invariant: every invocation path (CORO_INVOKE_ARGS zeroing _subctx at coroutines.h:219, scheduler processes starting with state=nullptr at coroutines.cpp:529 and resumed with their own state, or the always-null Common::nullContext at coroutines.cpp:33) re-initializes coroParam before the dialogs.cpp:5890 CORO_END_CONTEXT cast executes, so the callee's cast only ever receives its own locally allocated CoroContextTag, never this foreign allocation.",
+      "evidence": [
+        {
+          "claim": "CORO_END_CONTEXT expands to a downcast *x = (CoroContextTag *)coroParam where coroParam is CoroContext = CoroBaseContext*",
+          "kind": "source",
+          "line": 141,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.h"
+        },
+        {
+          "claim": "CORO_BEGIN_CODE allocates the enclosing function's own local CoroContextTag into coroParam only when the context x is null",
+          "kind": "source",
+          "line": 150,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.h"
+        },
+        {
+          "claim": "CORO_INVOKE_ARGS sets coroParam->_subctx = 0 before every coroutine-to-coroutine call, so the callee's cast always sees null first and re-allocates its own type",
+          "kind": "source",
+          "line": 219,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.h"
+        },
+        {
+          "claim": "Common::nullContext is initialized to nullptr and never assigned any other value anywhere in common/ or engines/",
+          "kind": "source",
+          "line": 33,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.cpp"
+        },
+        {
+          "claim": "createProcess clears pProc->state to nullptr and schedule() resumes with pProc->coroAddr(pProc->state, ...), i.e. the callee's own self-allocated state",
+          "kind": "source",
+          "line": 529,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.cpp"
+        },
+        {
+          "claim": "The allocation at this route is the CORO_BEGIN_CODE of a Walk tinsel coroutine whose local CoroContextTag is a distinct type from the sink's dialogs.cpp CoroContextTag",
+          "kind": "source",
+          "line": 4009,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/tinsel/tinlib.cpp"
+        }
+      ]
+    },
+    {
+      "id": "scummvm-0213-route-0038",
+      "allocated_type": "CoroContextTag",
+      "source_path": "engines/tinsel/tinlib.cpp",
+      "source_line": 4112,
+      "path_evidence": "results/scummvm/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Same macro pattern as route 0001, blocked by the demonstrated scheduler/sub-context invariant: every invocation path (CORO_INVOKE_ARGS zeroing _subctx at coroutines.h:219, scheduler processes starting with state=nullptr at coroutines.cpp:529 and resumed with their own state, or the always-null Common::nullContext at coroutines.cpp:33) re-initializes coroParam before the dialogs.cpp:5890 CORO_END_CONTEXT cast executes, so the callee's cast only ever receives its own locally allocated CoroContextTag, never this foreign allocation.",
+      "evidence": [
+        {
+          "claim": "CORO_END_CONTEXT expands to a downcast *x = (CoroContextTag *)coroParam where coroParam is CoroContext = CoroBaseContext*",
+          "kind": "source",
+          "line": 141,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.h"
+        },
+        {
+          "claim": "CORO_BEGIN_CODE allocates the enclosing function's own local CoroContextTag into coroParam only when the context x is null",
+          "kind": "source",
+          "line": 150,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.h"
+        },
+        {
+          "claim": "CORO_INVOKE_ARGS sets coroParam->_subctx = 0 before every coroutine-to-coroutine call, so the callee's cast always sees null first and re-allocates its own type",
+          "kind": "source",
+          "line": 219,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.h"
+        },
+        {
+          "claim": "Common::nullContext is initialized to nullptr and never assigned any other value anywhere in common/ or engines/",
+          "kind": "source",
+          "line": 33,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.cpp"
+        },
+        {
+          "claim": "createProcess clears pProc->state to nullptr and schedule() resumes with pProc->coroAddr(pProc->state, ...), i.e. the callee's own self-allocated state",
+          "kind": "source",
+          "line": 529,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.cpp"
+        },
+        {
+          "claim": "The allocation at this route is the CORO_BEGIN_CODE of a WalkPoly tinsel coroutine whose local CoroContextTag is a distinct type from the sink's dialogs.cpp CoroContextTag",
+          "kind": "source",
+          "line": 4112,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/tinsel/tinlib.cpp"
+        }
+      ]
+    },
+    {
+      "id": "scummvm-0213-route-0039",
+      "allocated_type": "CoroContextTag",
+      "source_path": "engines/tinsel/tinlib.cpp",
+      "source_line": 4170,
+      "path_evidence": "results/scummvm/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Same macro pattern as route 0001, blocked by the demonstrated scheduler/sub-context invariant: every invocation path (CORO_INVOKE_ARGS zeroing _subctx at coroutines.h:219, scheduler processes starting with state=nullptr at coroutines.cpp:529 and resumed with their own state, or the always-null Common::nullContext at coroutines.cpp:33) re-initializes coroParam before the dialogs.cpp:5890 CORO_END_CONTEXT cast executes, so the callee's cast only ever receives its own locally allocated CoroContextTag, never this foreign allocation.",
+      "evidence": [
+        {
+          "claim": "CORO_END_CONTEXT expands to a downcast *x = (CoroContextTag *)coroParam where coroParam is CoroContext = CoroBaseContext*",
+          "kind": "source",
+          "line": 141,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.h"
+        },
+        {
+          "claim": "CORO_BEGIN_CODE allocates the enclosing function's own local CoroContextTag into coroParam only when the context x is null",
+          "kind": "source",
+          "line": 150,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.h"
+        },
+        {
+          "claim": "CORO_INVOKE_ARGS sets coroParam->_subctx = 0 before every coroutine-to-coroutine call, so the callee's cast always sees null first and re-allocates its own type",
+          "kind": "source",
+          "line": 219,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.h"
+        },
+        {
+          "claim": "Common::nullContext is initialized to nullptr and never assigned any other value anywhere in common/ or engines/",
+          "kind": "source",
+          "line": 33,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.cpp"
+        },
+        {
+          "claim": "createProcess clears pProc->state to nullptr and schedule() resumes with pProc->coroAddr(pProc->state, ...), i.e. the callee's own self-allocated state",
+          "kind": "source",
+          "line": 529,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.cpp"
+        },
+        {
+          "claim": "The allocation at this route is the CORO_BEGIN_CODE of a WalkPoly tinsel coroutine whose local CoroContextTag is a distinct type from the sink's dialogs.cpp CoroContextTag",
+          "kind": "source",
+          "line": 4170,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/tinsel/tinlib.cpp"
+        }
+      ]
+    }
+  ],
+  "finished": true,
+  "candidate_label": "blocked",
+  "summary": "Candidate scummvm-0213 (tinsel CORO_END_CONTEXT downcast at engines/tinsel/dialogs.cpp:5890, `(CoroContextTag *)coroParam`) is not a real type-confusion bug. Each of the 39 \"incompatible\" allocations is the `new CoroContextTag()` inside a *different* coroutine function; those function-scope CoroContextTag types share only a name with the sink's local type. Every invocation path re-initializes coroParam before the sink's cast executes: (1) CORO_INVOKE_ARGS zeroes coroParam->_subctx before each coroutine-to-coroutine call (common/coroutines.h:219), so CORO_BEGIN_CODE re-allocates the callee's own type (coroutines.h:150); (2) CoroutineScheduler::createProcess starts each process with state=nullptr (common/coroutines.cpp:529) and schedule() resumes it with its own self-allocated state (coroutines.cpp:228); (3) direct calls pass Common::nullContext, which is always nullptr (coroutines.cpp:33) and is never assigned a foreign context. Hence the sink cast only ever receives an object of the sink function's own CoroContextTag type — CodeQL's original suppression was correct, and the expanded query's cross-function same-name allocation matches are false positives of the macro-based coroutine idiom."
+}

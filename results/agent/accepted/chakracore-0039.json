@@ -1,0 +1,194 @@
+{
+  "version": 1,
+  "candidate_id": "chakracore-0039",
+  "sink": {
+    "path": "lib/Backend/Opnd.cpp",
+    "line": 374,
+    "target_type": "FloatConstOpnd"
+  },
+  "routes": [
+    {
+      "id": "chakracore-0039-route-0001",
+      "allocated_type": "PropertySymOpnd",
+      "source_path": "lib/Backend/Opnd.cpp",
+      "source_line": 855,
+      "path_evidence": "results/chakracore/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Blocked by the kind-tag invariant: m_kind is assigned exactly once per concrete Opnd class at allocation. PropertySymOpnd::New assigns OpndKindSym (Opnd.cpp:868), while the sink's FloatConst case (Opnd.cpp:373-374) is reachable only when m_kind == OpndKindFloatConst, which is written only by FloatConstOpnd::New (Opnd.cpp:1730). m_kind is never reassigned after construction. Therefore the incompatible cast cannot execute for this allocation.",
+      "evidence": [
+        {
+          "claim": "PropertySymOpnd::New sets m_kind = OpndKindSym right after the JitAnew at line 855, so the object's kind is never OpndKindFloatConst",
+          "kind": "source",
+          "line": 868,
+          "path": "sources/ChakraCore-codeql-2024/lib/Backend/Opnd.cpp"
+        },
+        {
+          "claim": "Opnd::Copy dispatches on this->m_kind; the static_cast<FloatConstOpnd*> at line 374 executes only in case OpndKindFloatConst",
+          "kind": "source",
+          "line": 365,
+          "path": "sources/ChakraCore-codeql-2024/lib/Backend/Opnd.cpp"
+        },
+        {
+          "claim": "The only write of OpndKindFloatConst to an Opnd m_kind in lib/Backend is FloatConstOpnd::New; all other m_kind writes set different OpndKind values in their own class New()/constructor or belong to unrelated Sym/Instr classes",
+          "kind": "source",
+          "line": 1730,
+          "path": "sources/ChakraCore-codeql-2024/lib/Backend/Opnd.cpp"
+        },
+        {
+          "claim": "The Opnd copy constructor only copies oldOpnd.m_kind, so copies preserve rather than change kind",
+          "kind": "source",
+          "line": 151,
+          "path": "sources/ChakraCore-codeql-2024/lib/Backend/Opnd.h"
+        }
+      ]
+    },
+    {
+      "id": "chakracore-0039-route-0002",
+      "allocated_type": "ArrayRegOpnd",
+      "source_path": "lib/Backend/Opnd.cpp",
+      "source_line": 1341,
+      "path_evidence": "results/chakracore/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Blocked by the kind-tag invariant: the ArrayRegOpnd allocated at Opnd.cpp:1341 has m_kind = OpndKindReg (inherited from the RegOpnd constructor, Opnd.cpp:1100). The sink case OpndKindFloatConst (Opnd.cpp:373-374) is reachable only for m_kind == OpndKindFloatConst, written only by FloatConstOpnd::New (Opnd.cpp:1730). m_kind is never reassigned after construction, so the invalid cast cannot execute for this allocation.",
+      "evidence": [
+        {
+          "claim": "ArrayRegOpnd derives from RegOpnd; the RegOpnd constructor sets m_kind = OpndKindReg (Opnd.cpp:1100), so every ArrayRegOpnd carries OpndKindReg",
+          "kind": "source",
+          "line": 1100,
+          "path": "sources/ChakraCore-codeql-2024/lib/Backend/Opnd.cpp"
+        },
+        {
+          "claim": "Opnd::Copy dispatches on this->m_kind; the static_cast<FloatConstOpnd*> at line 374 executes only in case OpndKindFloatConst",
+          "kind": "source",
+          "line": 365,
+          "path": "sources/ChakraCore-codeql-2024/lib/Backend/Opnd.cpp"
+        },
+        {
+          "claim": "The only write of OpndKindFloatConst to an Opnd m_kind in lib/Backend is FloatConstOpnd::New; the ArrayRegOpnd copy constructors copy from ArrayRegOpnd objects (kind Reg) and m_kind is never reassigned after construction",
+          "kind": "source",
+          "line": 1730,
+          "path": "sources/ChakraCore-codeql-2024/lib/Backend/Opnd.cpp"
+        }
+      ]
+    },
+    {
+      "id": "chakracore-0039-route-0003",
+      "allocated_type": "ArrayRegOpnd",
+      "source_path": "lib/Backend/Opnd.cpp",
+      "source_line": 1403,
+      "path_evidence": "results/chakracore/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Blocked by the kind-tag invariant: the ArrayRegOpnd cloned at Opnd.cpp:1403 copies an existing ArrayRegOpnd whose m_kind is OpndKindReg (RegOpnd constructor, Opnd.cpp:1100). The sink case OpndKindFloatConst (Opnd.cpp:373-374) is reachable only for m_kind == OpndKindFloatConst, written only by FloatConstOpnd::New (Opnd.cpp:1730). m_kind is never reassigned after construction, so the invalid cast cannot execute for this allocation.",
+      "evidence": [
+        {
+          "claim": "ArrayRegOpnd derives from RegOpnd; the RegOpnd constructor sets m_kind = OpndKindReg (Opnd.cpp:1100), so every ArrayRegOpnd carries OpndKindReg",
+          "kind": "source",
+          "line": 1100,
+          "path": "sources/ChakraCore-codeql-2024/lib/Backend/Opnd.cpp"
+        },
+        {
+          "claim": "Opnd::Copy dispatches on this->m_kind; the static_cast<FloatConstOpnd*> at line 374 executes only in case OpndKindFloatConst",
+          "kind": "source",
+          "line": 365,
+          "path": "sources/ChakraCore-codeql-2024/lib/Backend/Opnd.cpp"
+        },
+        {
+          "claim": "The only write of OpndKindFloatConst to an Opnd m_kind in lib/Backend is FloatConstOpnd::New (Opnd.cpp:1730); the ArrayRegOpnd clone at line 1403 copies from *this, an ArrayRegOpnd with kind Reg",
+          "kind": "source",
+          "line": 1730,
+          "path": "sources/ChakraCore-codeql-2024/lib/Backend/Opnd.cpp"
+        }
+      ]
+    },
+    {
+      "id": "chakracore-0039-route-0004",
+      "allocated_type": "IntConstOpnd",
+      "source_path": "lib/Backend/Opnd.cpp",
+      "source_line": 1437,
+      "path_evidence": "results/chakracore/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Blocked by the kind-tag invariant: the IntConstOpnd allocated at Opnd.cpp:1437 receives m_kind = OpndKindIntConst (Opnd.cpp:1440). The sink case OpndKindFloatConst (Opnd.cpp:373-374) is reachable only for m_kind == OpndKindFloatConst, written only by FloatConstOpnd::New (Opnd.cpp:1730). m_kind is never reassigned after construction, so the invalid cast cannot execute for this allocation. Note the IntConstOpnd cast itself is handled by the separate OpndKindIntConst case at line 368.",
+      "evidence": [
+        {
+          "claim": "IntConstOpnd::New sets m_kind = OpndKindIntConst right after the JitAnew at line 1437",
+          "kind": "source",
+          "line": 1440,
+          "path": "sources/ChakraCore-codeql-2024/lib/Backend/Opnd.cpp"
+        },
+        {
+          "claim": "Opnd::Copy dispatches on this->m_kind; the static_cast<FloatConstOpnd*> at line 374 executes only in case OpndKindFloatConst, a distinct enum value from OpndKindIntConst",
+          "kind": "source",
+          "line": 365,
+          "path": "sources/ChakraCore-codeql-2024/lib/Backend/Opnd.cpp"
+        },
+        {
+          "claim": "The only write of OpndKindFloatConst to an Opnd m_kind in lib/Backend is FloatConstOpnd::New; m_kind is never reassigned after construction (the Opnd copy constructor only copies an existing kind)",
+          "kind": "source",
+          "line": 1730,
+          "path": "sources/ChakraCore-codeql-2024/lib/Backend/Opnd.cpp"
+        }
+      ]
+    },
+    {
+      "id": "chakracore-0039-route-0005",
+      "allocated_type": "DiagHelperCallOpnd",
+      "source_path": "lib/Backend/Opnd.cpp",
+      "source_line": 2030,
+      "path_evidence": "results/chakracore/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Blocked by the kind-tag invariant: the DiagHelperCallOpnd allocated at Opnd.cpp:2030 has m_kind = OpndKindHelperCall (HelperCallOpnd constructor, Opnd.cpp:1981). The sink case OpndKindFloatConst (Opnd.cpp:373-374) is reachable only for m_kind == OpndKindFloatConst, written only by FloatConstOpnd::New (Opnd.cpp:1730). m_kind is never reassigned after construction, so the invalid cast cannot execute for this allocation.",
+      "evidence": [
+        {
+          "claim": "DiagHelperCallOpnd derives from HelperCallOpnd, whose constructor sets m_kind = OpndKindHelperCall (Opnd.cpp:1981), so every DiagHelperCallOpnd carries OpndKindHelperCall",
+          "kind": "source",
+          "line": 1981,
+          "path": "sources/ChakraCore-codeql-2024/lib/Backend/Opnd.cpp"
+        },
+        {
+          "claim": "Opnd::Copy dispatches on this->m_kind; the static_cast<FloatConstOpnd*> at line 374 executes only in case OpndKindFloatConst; DiagHelperCallOpnd objects are handled by the OpndKindHelperCall case at lines 376-381, a different branch",
+          "kind": "source",
+          "line": 376,
+          "path": "sources/ChakraCore-codeql-2024/lib/Backend/Opnd.cpp"
+        },
+        {
+          "claim": "The only write of OpndKindFloatConst to an Opnd m_kind in lib/Backend is FloatConstOpnd::New; m_kind is never reassigned after construction",
+          "kind": "source",
+          "line": 1730,
+          "path": "sources/ChakraCore-codeql-2024/lib/Backend/Opnd.cpp"
+        }
+      ]
+    },
+    {
+      "id": "chakracore-0039-route-0006",
+      "allocated_type": "ListOpnd",
+      "source_path": "lib/Backend/Opnd.cpp",
+      "source_line": 2344,
+      "path_evidence": "results/chakracore/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Blocked by the kind-tag invariant: the ListOpnd allocated at Opnd.cpp:2344 receives m_kind = OpndKindList in its constructor (Opnd.cpp:2363). The sink case OpndKindFloatConst (Opnd.cpp:373-374) is reachable only for m_kind == OpndKindFloatConst, written only by FloatConstOpnd::New (Opnd.cpp:1730). m_kind is never reassigned after construction, so the invalid cast cannot execute for this allocation.",
+      "evidence": [
+        {
+          "claim": "ListOpnd's constructor sets m_kind = OpndKindList right after Opnd() base initialization, so every ListOpnd carries OpndKindList",
+          "kind": "source",
+          "line": 2363,
+          "path": "sources/ChakraCore-codeql-2024/lib/Backend/Opnd.cpp"
+        },
+        {
+          "claim": "Opnd::Copy dispatches on this->m_kind; the static_cast<FloatConstOpnd*> at line 374 executes only in case OpndKindFloatConst",
+          "kind": "source",
+          "line": 365,
+          "path": "sources/ChakraCore-codeql-2024/lib/Backend/Opnd.cpp"
+        },
+        {
+          "claim": "The only write of OpndKindFloatConst to an Opnd m_kind in lib/Backend is FloatConstOpnd::New; m_kind is never reassigned after construction (the Opnd copy constructor only copies an existing kind)",
+          "kind": "source",
+          "line": 1730,
+          "path": "sources/ChakraCore-codeql-2024/lib/Backend/Opnd.cpp"
+        }
+      ]
+    }
+  ],
+  "finished": true,
+  "candidate_label": "blocked",
+  "summary": "All 6 incompatible allocation-to-cast routes into the static_cast<FloatConstOpnd*>(this) at lib/Backend/Opnd.cpp:374 are blocked by one demonstrated invariant: Opnd::Copy dispatches on this->m_kind (Opnd.cpp:365), a tag assigned exactly once at allocation by each concrete class's New()/constructor (PropertySymOpnd -> OpndKindSym at Opnd.cpp:868; ArrayRegOpnd inherits OpndKindReg from the RegOpnd constructor at Opnd.cpp:1100; IntConstOpnd -> OpndKindIntConst at 1440; DiagHelperCallOpnd inherits OpndKindHelperCall at 1981; ListOpnd -> OpndKindList at 2363) and never reassigned afterwards. The only write of OpndKindFloatConst in the entire Backend is FloatConstOpnd::New (Opnd.cpp:1730); the Opnd copy constructor (Opnd.h:151) merely copies an existing kind. Hence a non-FloatConstOpnd allocation can never take the OpndKindFloatConst branch, and the invalid cast is unreachable. The compatible sources (Float32ConstOpnd, Simd128ConstOpnd, etc., which allocate sibling Float*-kind objects into the same flow) fully explain CodeQL's original suppression. No dynamic confirmation was needed because the blocking condition is a static tag invariant, not a path condition."
+}

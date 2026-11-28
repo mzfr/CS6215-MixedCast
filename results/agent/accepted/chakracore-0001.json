@@ -1,0 +1,160 @@
+{
+  "version": 1,
+  "candidate_id": "chakracore-0001",
+  "sink": {
+    "path": "lib/Backend/IR.inl",
+    "line": 96,
+    "target_type": "BranchInstr"
+  },
+  "routes": [
+    {
+      "id": "chakracore-0001-route-0001",
+      "allocated_type": "JitProfilingInstr",
+      "source_path": "lib/Backend/IR.cpp",
+      "source_line": 823,
+      "path_evidence": "results/chakracore/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Blocked by the IR kind-tag invariant: m_kind is written only by Instr::Init (IR.cpp:15) with the kind passed by each type's own New; every JitProfilingInstr allocation carries InstrKindJitProfiling or InstrKindProfiled, never InstrKindBranch, and all AsBranchInstr call sites dispatch on GetKind()/IsBranchInstr() (e.g. Instr::Free IR.cpp:334, Instr::Clone IR.cpp:643, Instr::Copy IR.cpp:472, Peeps.cpp:113), so a JitProfilingInstr can never be reinterpreted as BranchInstr.",
+      "evidence": [
+        {
+          "claim": "Instr::m_kind is assigned only in Instr::Init, which stores the kind argument passed by each instruction type's own New function, so an object's runtime kind tag is fixed at construction and never re-tagged.",
+          "kind": "source",
+          "line": 15,
+          "path": "sources/ChakraCore-codeql-2024/lib/Backend/IR.cpp"
+        },
+        {
+          "claim": "JitProfilingInstr::New calls Init with InstrKindJitProfiling; JitProfilingInstr::CopyJitProfiling (IR.cpp:824, the allocation on this route) inits InstrKindProfiled. No JitProfilingInstr construction site ever passes InstrKindBranch.",
+          "kind": "source",
+          "line": 776,
+          "path": "sources/ChakraCore-codeql-2024/lib/Backend/IR.cpp"
+        },
+        {
+          "claim": "The sink AsBranchInstr does reinterpret_cast<BranchInstr*>(this) after AssertMsg(IsBranchInstr()); IsBranchInstr() (IR.inl:80) tests GetKind() == InstrKindBranch, so the cast is only meaningful for kind-tagged branch instructions.",
+          "kind": "source",
+          "line": 96,
+          "path": "sources/ChakraCore-codeql-2024/lib/Backend/IR.inl"
+        },
+        {
+          "claim": "Instr::Free reaches AsBranchInstr only inside a switch on this->GetKind() in case InstrKindBranch (IR.cpp:335-338), so a JitProfilingInstr with kind Profiled/JitProfiling can never be cast there.",
+          "kind": "source",
+          "line": 334,
+          "path": "sources/ChakraCore-codeql-2024/lib/Backend/IR.cpp"
+        },
+        {
+          "claim": "Instr::Copy dispatches on GetKind() and reaches AsJitProfilingInstr/AsProfiledInstr for kind Profiled and JitProfiling objects; kind InstrKindBranch objects never take those branches, and AsBranchInstr callers (Instr::Clone IR.cpp:643-645) are likewise kind-switched, excluding this allocation from any AsBranchInstr cast.",
+          "kind": "source",
+          "line": 472,
+          "path": "sources/ChakraCore-codeql-2024/lib/Backend/IR.cpp"
+        }
+      ]
+    },
+    {
+      "id": "chakracore-0001-route-0002",
+      "allocated_type": "ProfiledInstr",
+      "source_path": "lib/Backend/IR.cpp",
+      "source_line": 889,
+      "path_evidence": "results/chakracore/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Blocked by the IR kind-tag invariant: every ProfiledInstr allocation (including CopyProfiledInstr at IR.cpp:889-890) is Init'ed with InstrKindProfiled, m_kind is never mutated after Init (only assignment is IR.cpp:15), and every AsBranchInstr call site dispatches on GetKind()/IsBranchInstr(), so a ProfiledInstr can never be reinterpreted as BranchInstr.",
+      "evidence": [
+        {
+          "claim": "Instr::m_kind is assigned only in Instr::Init, which stores the kind argument passed by each instruction type's own New function, so an object's runtime kind tag is fixed at construction and never re-tagged.",
+          "kind": "source",
+          "line": 15,
+          "path": "sources/ChakraCore-codeql-2024/lib/Backend/IR.cpp"
+        },
+        {
+          "claim": "ProfiledInstr::New calls Init with InstrKindProfiled; ProfiledInstr::CopyProfiledInstr (IR.cpp:890, the allocation on this route) also inits InstrKindProfiled. No ProfiledInstr construction site ever passes InstrKindBranch.",
+          "kind": "source",
+          "line": 851,
+          "path": "sources/ChakraCore-codeql-2024/lib/Backend/IR.cpp"
+        },
+        {
+          "claim": "IsBranchInstr() returns GetKind() == InstrKindBranch (IR.inl:80), and the sink AsBranchInstr is guarded by AssertMsg(this->IsBranchInstr()) before the reinterpret_cast, so the cast is only meaningful for kind-tagged branch instructions.",
+          "kind": "source",
+          "line": 80,
+          "path": "sources/ChakraCore-codeql-2024/lib/Backend/IR.inl"
+        },
+        {
+          "claim": "Instr::Copy dispatches on GetKind() and copies kind-Profiled objects via AsProfiledInstr()->CopyProfiledInstr(), while Instr::Clone reaches AsBranchInstr only in case InstrKindBranch of a GetKind() switch (IR.cpp:643-645); there is no path where a ProfiledInstr-kind object is cast by AsBranchInstr.",
+          "kind": "source",
+          "line": 479,
+          "path": "sources/ChakraCore-codeql-2024/lib/Backend/IR.cpp"
+        }
+      ]
+    },
+    {
+      "id": "chakracore-0001-route-0003",
+      "allocated_type": "LabelInstr",
+      "source_path": "lib/Backend/IR.cpp",
+      "source_line": 1582,
+      "path_evidence": "results/chakracore/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Blocked by the IR kind-tag invariant: every LabelInstr allocation is Init'ed with InstrKindLabel (IR.cpp:1583), m_kind is never mutated after construction (only assignment is IR.cpp:15), and all AsBranchInstr call sites dispatch on GetKind()/IsBranchInstr(), so a LabelInstr can never be reinterpreted as BranchInstr.",
+      "evidence": [
+        {
+          "claim": "Instr::m_kind is assigned only in Instr::Init, which stores the kind argument passed by each instruction type's own New function, so an object's runtime kind tag is fixed at construction and never re-tagged.",
+          "kind": "source",
+          "line": 15,
+          "path": "sources/ChakraCore-codeql-2024/lib/Backend/IR.cpp"
+        },
+        {
+          "claim": "LabelInstr::New (the allocation on this route) calls Init with InstrKindLabel (IR.cpp:1583), and no LabelInstr construction site ever passes InstrKindBranch.",
+          "kind": "source",
+          "line": 1582,
+          "path": "sources/ChakraCore-codeql-2024/lib/Backend/IR.cpp"
+        },
+        {
+          "claim": "IsBranchInstr() returns GetKind() == InstrKindBranch (IR.inl:80) while IsLabelInstr() (IR.inl:108) tests GetKind() == InstrKindLabel, so a LabelInstr by construction fails the branch-kind check that guards the sink cast.",
+          "kind": "source",
+          "line": 108,
+          "path": "sources/ChakraCore-codeql-2024/lib/Backend/IR.inl"
+        },
+        {
+          "claim": "Representative AsBranchInstr call sites in the peephole optimizer only cast inside IsBranchInstr() checks or GetKind() switches (Peeps.cpp:70-72 checks prevInstr->IsBranchInstr() before AsBranchInstr; Peeps.cpp:109-113 casts in case IR::InstrKindBranch of a kind switch), so kind-Label objects can never reach the reinterpret_cast.",
+          "kind": "source",
+          "line": 70,
+          "path": "sources/ChakraCore-codeql-2024/lib/Backend/Peeps.cpp"
+        }
+      ]
+    },
+    {
+      "id": "chakracore-0001-route-0004",
+      "allocated_type": "PragmaInstr",
+      "source_path": "lib/Backend/IR.cpp",
+      "source_line": 2064,
+      "path_evidence": "results/chakracore/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Blocked by the IR kind-tag invariant: every PragmaInstr allocation is Init'ed with InstrKindPragma (IR.cpp:2065), m_kind is never mutated after construction (only assignment is IR.cpp:15), and all AsBranchInstr call sites dispatch on GetKind()/IsBranchInstr(), so a PragmaInstr can never be reinterpreted as BranchInstr.",
+      "evidence": [
+        {
+          "claim": "Instr::m_kind is assigned only in Instr::Init, which stores the kind argument passed by each instruction type's own New function, so an object's runtime kind tag is fixed at construction and never re-tagged.",
+          "kind": "source",
+          "line": 15,
+          "path": "sources/ChakraCore-codeql-2024/lib/Backend/IR.cpp"
+        },
+        {
+          "claim": "PragmaInstr::New (the allocation on this route) calls Init with InstrKindPragma (IR.cpp:2065); no PragmaInstr construction site ever passes InstrKindBranch.",
+          "kind": "source",
+          "line": 2064,
+          "path": "sources/ChakraCore-codeql-2024/lib/Backend/IR.cpp"
+        },
+        {
+          "claim": "IsPragmaInstr() tests GetKind() == InstrKindPragma (IR.inl:179) and IsBranchInstr() tests GetKind() == InstrKindBranch (IR.inl:80), so a PragmaInstr by construction fails the branch-kind check guarding the sink cast.",
+          "kind": "source",
+          "line": 179,
+          "path": "sources/ChakraCore-codeql-2024/lib/Backend/IR.inl"
+        },
+        {
+          "claim": "Instr::Copy dispatches on GetKind() and copies kind-Pragma objects via AsPragmaInstr()->CopyPragma() (IR.cpp:484), while Instr::Clone reaches AsBranchInstr only in case InstrKindBranch of the same kind switch (IR.cpp:643-645); no kind-Pragma object can reach an AsBranchInstr cast.",
+          "kind": "source",
+          "line": 484,
+          "path": "sources/ChakraCore-codeql-2024/lib/Backend/IR.cpp"
+        }
+      ]
+    }
+  ],
+  "finished": true,
+  "candidate_label": "blocked",
+  "summary": "All 4 incompatible routes (JitProfilingInstr IR.cpp:823, ProfiledInstr IR.cpp:889, LabelInstr IR.cpp:1582, PragmaInstr IR.cpp:2064) are blocked by the IR kind-tag invariant: m_kind is written only by Instr::Init (IR.cpp:15) with the kind passed by each type's own New, so these objects permanently carry non-branch kinds, and every AsBranchInstr (IR.inl:96) call site casts only inside GetKind()/IsBranchInstr() dispatch."
+}

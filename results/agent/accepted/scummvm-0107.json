@@ -1,0 +1,710 @@
+{
+  "version": 1,
+  "candidate_id": "scummvm-0107",
+  "sink": {
+    "path": "engines/nancy/action/overlay.cpp",
+    "line": 584,
+    "target_type": "TableData"
+  },
+  "routes": [
+    {
+      "id": "scummvm-0107-route-0001",
+      "allocated_type": "BuildPuzzleData",
+      "source_path": "engines/nancy/puzzledata.cpp",
+      "source_line": 767,
+      "path_evidence": "results/scummvm/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "getPuzzleData(tag) creates and stores puzzle data exclusively via makePuzzleData(tag), which dispatches on the exact tag; for tag == TableData::getTag() ('TABL') the only allocation is new TableData() (line 803, the compatible route). BuildPuzzleData is only allocated for its own distinct fourCC tag 'BLDP', so the cast at overlay.cpp:584 can never receive a BuildPuzzleData object.",
+      "evidence": [
+        {
+          "claim": "makePuzzleData allocates the PuzzleData subclass based on a switch over the exact tag argument; BuildPuzzleData is only allocated for its own case",
+          "kind": "source",
+          "line": 764,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/puzzledata.cpp"
+        },
+        {
+          "claim": "The only allocation for case TableData::getTag() is new TableData(); each subclass tag is a distinct fourCC constant",
+          "kind": "source",
+          "line": 802,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/puzzledata.cpp"
+        },
+        {
+          "claim": "Scene::getPuzzleData(tag) lazily creates data via makePuzzleData(tag) and stores it under that same tag key, so lookups of TableData::getTag() can only return TableData",
+          "kind": "source",
+          "line": 1822,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/state/scene.cpp"
+        }
+      ]
+    },
+    {
+      "id": "scummvm-0107-route-0002",
+      "allocated_type": "MirrorLightData",
+      "source_path": "engines/nancy/puzzledata.cpp",
+      "source_line": 769,
+      "path_evidence": "results/scummvm/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "MirrorLightData is allocated only when makePuzzleData receives MirrorLightData::getTag() ('MIRL'), a distinct fourCC from TableData::getTag() ('TABL'). The map _puzzleData is keyed by tag and only populated via makePuzzleData(tag), so getPuzzleData(TableData::getTag()) can never return a MirrorLightData object.",
+      "evidence": [
+        {
+          "claim": "makePuzzleData allocates the PuzzleData subclass based on a switch over the exact tag argument; MirrorLightData is only allocated for its own case",
+          "kind": "source",
+          "line": 764,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/puzzledata.cpp"
+        },
+        {
+          "claim": "The only allocation for case TableData::getTag() is new TableData(); each subclass tag is a distinct fourCC constant (MirrorLightData uses 'MIRL')",
+          "kind": "source",
+          "line": 802,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/puzzledata.cpp"
+        },
+        {
+          "claim": "Scene::getPuzzleData(tag) lazily creates data via makePuzzleData(tag) and stores it under that same tag key, so lookups of TableData::getTag() can only return TableData",
+          "kind": "source",
+          "line": 1822,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/state/scene.cpp"
+        }
+      ]
+    },
+    {
+      "id": "scummvm-0107-route-0003",
+      "allocated_type": "DrivingData",
+      "source_path": "engines/nancy/puzzledata.cpp",
+      "source_line": 771,
+      "path_evidence": "results/scummvm/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "DrivingData is allocated only when makePuzzleData receives DrivingData::getTag() ('DRVG'), a distinct fourCC from TableData::getTag() ('TABL'). The map _puzzleData is keyed by tag and only populated via makePuzzleData(tag), so getPuzzleData(TableData::getTag()) can never return a DrivingData object.",
+      "evidence": [
+        {
+          "claim": "makePuzzleData allocates the PuzzleData subclass based on a switch over the exact tag argument; DrivingData is only allocated for its own case",
+          "kind": "source",
+          "line": 764,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/puzzledata.cpp"
+        },
+        {
+          "claim": "The only allocation for case TableData::getTag() is new TableData(); each subclass tag is a distinct fourCC constant (DrivingData uses 'DRVG')",
+          "kind": "source",
+          "line": 802,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/puzzledata.cpp"
+        },
+        {
+          "claim": "Scene::getPuzzleData(tag) lazily creates data via makePuzzleData(tag) and stores it under that same tag key, so lookups of TableData::getTag() can only return TableData",
+          "kind": "source",
+          "line": 1822,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/state/scene.cpp"
+        }
+      ]
+    },
+    {
+      "id": "scummvm-0107-route-0004",
+      "allocated_type": "WordFindPuzzleData",
+      "source_path": "engines/nancy/puzzledata.cpp",
+      "source_line": 773,
+      "path_evidence": "results/scummvm/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "WordFindPuzzleData is allocated only when makePuzzleData receives WordFindPuzzleData::getTag() ('WFND'), a distinct fourCC from TableData::getTag() ('TABL'). The map _puzzleData is keyed by tag and only populated via makePuzzleData(tag), so getPuzzleData(TableData::getTag()) can never return a WordFindPuzzleData object.",
+      "evidence": [
+        {
+          "claim": "makePuzzleData allocates the PuzzleData subclass based on a switch over the exact tag argument; WordFindPuzzleData is only allocated for its own case",
+          "kind": "source",
+          "line": 764,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/puzzledata.cpp"
+        },
+        {
+          "claim": "The only allocation for case TableData::getTag() is new TableData(); each subclass tag is a distinct fourCC constant (WordFindPuzzleData uses 'WFND')",
+          "kind": "source",
+          "line": 802,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/puzzledata.cpp"
+        },
+        {
+          "claim": "Scene::getPuzzleData(tag) lazily creates data via makePuzzleData(tag) and stores it under that same tag key, so lookups of TableData::getTag() can only return TableData",
+          "kind": "source",
+          "line": 1822,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/state/scene.cpp"
+        }
+      ]
+    },
+    {
+      "id": "scummvm-0107-route-0005",
+      "allocated_type": "HangmanData",
+      "source_path": "engines/nancy/puzzledata.cpp",
+      "source_line": 775,
+      "path_evidence": "results/scummvm/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "HangmanData is allocated only when makePuzzleData receives HangmanData::getTag() ('HANG'), a distinct fourCC from TableData::getTag() ('TABL'). The map _puzzleData is keyed by tag and only populated via makePuzzleData(tag), so getPuzzleData(TableData::getTag()) can never return a HangmanData object.",
+      "evidence": [
+        {
+          "claim": "makePuzzleData allocates the PuzzleData subclass based on a switch over the exact tag argument; HangmanData is only allocated for its own case",
+          "kind": "source",
+          "line": 764,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/puzzledata.cpp"
+        },
+        {
+          "claim": "The only allocation for case TableData::getTag() is new TableData(); each subclass tag is a distinct fourCC constant (HangmanData uses 'HANG')",
+          "kind": "source",
+          "line": 802,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/puzzledata.cpp"
+        },
+        {
+          "claim": "Scene::getPuzzleData(tag) lazily creates data via makePuzzleData(tag) and stores it under that same tag key, so lookups of TableData::getTag() can only return TableData",
+          "kind": "source",
+          "line": 1822,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/state/scene.cpp"
+        }
+      ]
+    },
+    {
+      "id": "scummvm-0107-route-0006",
+      "allocated_type": "DecoderData",
+      "source_path": "engines/nancy/puzzledata.cpp",
+      "source_line": 777,
+      "path_evidence": "results/scummvm/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "DecoderData is allocated only when makePuzzleData receives DecoderData::getTag() ('DCDR'), a distinct fourCC from TableData::getTag() ('TABL'). The map _puzzleData is keyed by tag and only populated via makePuzzleData(tag), so getPuzzleData(TableData::getTag()) can never return a DecoderData object.",
+      "evidence": [
+        {
+          "claim": "makePuzzleData allocates the PuzzleData subclass based on a switch over the exact tag argument; DecoderData is only allocated for its own case",
+          "kind": "source",
+          "line": 764,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/puzzledata.cpp"
+        },
+        {
+          "claim": "The only allocation for case TableData::getTag() is new TableData(); each subclass tag is a distinct fourCC constant (DecoderData uses 'DCDR')",
+          "kind": "source",
+          "line": 802,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/puzzledata.cpp"
+        },
+        {
+          "claim": "Scene::getPuzzleData(tag) lazily creates data via makePuzzleData(tag) and stores it under that same tag key, so lookups of TableData::getTag() can only return TableData",
+          "kind": "source",
+          "line": 1822,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/state/scene.cpp"
+        }
+      ]
+    },
+    {
+      "id": "scummvm-0107-route-0007",
+      "allocated_type": "SliderPuzzleData",
+      "source_path": "engines/nancy/puzzledata.cpp",
+      "source_line": 779,
+      "path_evidence": "results/scummvm/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "SliderPuzzleData is allocated only when makePuzzleData receives SliderPuzzleData::getTag() ('SLID'), a distinct fourCC from TableData::getTag() ('TABL'). The map _puzzleData is keyed by tag and only populated via makePuzzleData(tag), so getPuzzleData(TableData::getTag()) can never return a SliderPuzzleData object.",
+      "evidence": [
+        {
+          "claim": "makePuzzleData allocates the PuzzleData subclass based on a switch over the exact tag argument; SliderPuzzleData is only allocated for its own case",
+          "kind": "source",
+          "line": 764,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/puzzledata.cpp"
+        },
+        {
+          "claim": "The only allocation for case TableData::getTag() is new TableData(); each subclass tag is a distinct fourCC constant (SliderPuzzleData uses 'SLID')",
+          "kind": "source",
+          "line": 802,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/puzzledata.cpp"
+        },
+        {
+          "claim": "Scene::getPuzzleData(tag) lazily creates data via makePuzzleData(tag) and stores it under that same tag key, so lookups of TableData::getTag() can only return TableData",
+          "kind": "source",
+          "line": 1822,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/state/scene.cpp"
+        }
+      ]
+    },
+    {
+      "id": "scummvm-0107-route-0008",
+      "allocated_type": "RippedLetterPuzzleData",
+      "source_path": "engines/nancy/puzzledata.cpp",
+      "source_line": 781,
+      "path_evidence": "results/scummvm/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "RippedLetterPuzzleData is allocated only when makePuzzleData receives RippedLetterPuzzleData::getTag() ('RIPL'), a distinct fourCC from TableData::getTag() ('TABL'). The map _puzzleData is keyed by tag and only populated via makePuzzleData(tag), so getPuzzleData(TableData::getTag()) can never return a RippedLetterPuzzleData object.",
+      "evidence": [
+        {
+          "claim": "makePuzzleData allocates the PuzzleData subclass based on a switch over the exact tag argument; RippedLetterPuzzleData is only allocated for its own case",
+          "kind": "source",
+          "line": 764,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/puzzledata.cpp"
+        },
+        {
+          "claim": "The only allocation for case TableData::getTag() is new TableData(); each subclass tag is a distinct fourCC constant (RippedLetterPuzzleData uses 'RIPL')",
+          "kind": "source",
+          "line": 802,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/puzzledata.cpp"
+        },
+        {
+          "claim": "Scene::getPuzzleData(tag) lazily creates data via makePuzzleData(tag) and stores it under that same tag key, so lookups of TableData::getTag() can only return TableData",
+          "kind": "source",
+          "line": 1822,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/state/scene.cpp"
+        }
+      ]
+    },
+    {
+      "id": "scummvm-0107-route-0009",
+      "allocated_type": "TowerPuzzleData",
+      "source_path": "engines/nancy/puzzledata.cpp",
+      "source_line": 783,
+      "path_evidence": "results/scummvm/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "TowerPuzzleData is allocated only when makePuzzleData receives TowerPuzzleData::getTag() ('TOWR'), a distinct fourCC from TableData::getTag() ('TABL'). The map _puzzleData is keyed by tag and only populated via makePuzzleData(tag), so getPuzzleData(TableData::getTag()) can never return a TowerPuzzleData object.",
+      "evidence": [
+        {
+          "claim": "makePuzzleData allocates the PuzzleData subclass based on a switch over the exact tag argument; TowerPuzzleData is only allocated for its own case",
+          "kind": "source",
+          "line": 764,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/puzzledata.cpp"
+        },
+        {
+          "claim": "The only allocation for case TableData::getTag() is new TableData(); each subclass tag is a distinct fourCC constant (TowerPuzzleData uses 'TOWR')",
+          "kind": "source",
+          "line": 802,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/puzzledata.cpp"
+        },
+        {
+          "claim": "Scene::getPuzzleData(tag) lazily creates data via makePuzzleData(tag) and stores it under that same tag key, so lookups of TableData::getTag() can only return TableData",
+          "kind": "source",
+          "line": 1822,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/state/scene.cpp"
+        }
+      ]
+    },
+    {
+      "id": "scummvm-0107-route-0010",
+      "allocated_type": "RiddlePuzzleData",
+      "source_path": "engines/nancy/puzzledata.cpp",
+      "source_line": 785,
+      "path_evidence": "results/scummvm/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "RiddlePuzzleData is allocated only when makePuzzleData receives RiddlePuzzleData::getTag() ('RIDL'), a distinct fourCC from TableData::getTag() ('TABL'). The map _puzzleData is keyed by tag and only populated via makePuzzleData(tag), so getPuzzleData(TableData::getTag()) can never return a RiddlePuzzleData object.",
+      "evidence": [
+        {
+          "claim": "makePuzzleData allocates the PuzzleData subclass based on a switch over the exact tag argument; RiddlePuzzleData is only allocated for its own case",
+          "kind": "source",
+          "line": 764,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/puzzledata.cpp"
+        },
+        {
+          "claim": "The only allocation for case TableData::getTag() is new TableData(); each subclass tag is a distinct fourCC constant (RiddlePuzzleData uses 'RIDL')",
+          "kind": "source",
+          "line": 802,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/puzzledata.cpp"
+        },
+        {
+          "claim": "Scene::getPuzzleData(tag) lazily creates data via makePuzzleData(tag) and stores it under that same tag key, so lookups of TableData::getTag() can only return TableData",
+          "kind": "source",
+          "line": 1822,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/state/scene.cpp"
+        }
+      ]
+    },
+    {
+      "id": "scummvm-0107-route-0011",
+      "allocated_type": "SoundEqualizerPuzzleData",
+      "source_path": "engines/nancy/puzzledata.cpp",
+      "source_line": 787,
+      "path_evidence": "results/scummvm/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "SoundEqualizerPuzzleData is allocated only when makePuzzleData receives SoundEqualizerPuzzleData::getTag() ('SEQL'), a distinct fourCC from TableData::getTag() ('TABL'). The map _puzzleData is keyed by tag and only populated via makePuzzleData(tag), so getPuzzleData(TableData::getTag()) can never return a SoundEqualizerPuzzleData object.",
+      "evidence": [
+        {
+          "claim": "makePuzzleData allocates the PuzzleData subclass based on a switch over the exact tag argument; SoundEqualizerPuzzleData is only allocated for its own case",
+          "kind": "source",
+          "line": 764,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/puzzledata.cpp"
+        },
+        {
+          "claim": "The only allocation for case TableData::getTag() is new TableData(); each subclass tag is a distinct fourCC constant (SoundEqualizerPuzzleData uses 'SEQL')",
+          "kind": "source",
+          "line": 802,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/puzzledata.cpp"
+        },
+        {
+          "claim": "Scene::getPuzzleData(tag) lazily creates data via makePuzzleData(tag) and stores it under that same tag key, so lookups of TableData::getTag() can only return TableData",
+          "kind": "source",
+          "line": 1822,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/state/scene.cpp"
+        }
+      ]
+    },
+    {
+      "id": "scummvm-0107-route-0012",
+      "allocated_type": "AssemblyPuzzleData",
+      "source_path": "engines/nancy/puzzledata.cpp",
+      "source_line": 789,
+      "path_evidence": "results/scummvm/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "AssemblyPuzzleData is allocated only when makePuzzleData receives AssemblyPuzzleData::getTag() ('ASMB'), a distinct fourCC from TableData::getTag() ('TABL'). The map _puzzleData is keyed by tag and only populated via makePuzzleData(tag), so getPuzzleData(TableData::getTag()) can never return an AssemblyPuzzleData object.",
+      "evidence": [
+        {
+          "claim": "makePuzzleData allocates the PuzzleData subclass based on a switch over the exact tag argument; AssemblyPuzzleData is only allocated for its own case",
+          "kind": "source",
+          "line": 764,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/puzzledata.cpp"
+        },
+        {
+          "claim": "The only allocation for case TableData::getTag() is new TableData(); each subclass tag is a distinct fourCC constant (AssemblyPuzzleData uses 'ASMB')",
+          "kind": "source",
+          "line": 802,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/puzzledata.cpp"
+        },
+        {
+          "claim": "Scene::getPuzzleData(tag) lazily creates data via makePuzzleData(tag) and stores it under that same tag key, so lookups of TableData::getTag() can only return TableData",
+          "kind": "source",
+          "line": 1822,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/state/scene.cpp"
+        }
+      ]
+    },
+    {
+      "id": "scummvm-0107-route-0013",
+      "allocated_type": "QuizPuzzleData",
+      "source_path": "engines/nancy/puzzledata.cpp",
+      "source_line": 791,
+      "path_evidence": "results/scummvm/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "QuizPuzzleData is allocated only when makePuzzleData receives QuizPuzzleData::getTag() ('QUIZ'), a distinct fourCC from TableData::getTag() ('TABL'). The map _puzzleData is keyed by tag and only populated via makePuzzleData(tag), so getPuzzleData(TableData::getTag()) can never return a QuizPuzzleData object.",
+      "evidence": [
+        {
+          "claim": "makePuzzleData allocates the PuzzleData subclass based on a switch over the exact tag argument; QuizPuzzleData is only allocated for its own case",
+          "kind": "source",
+          "line": 764,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/puzzledata.cpp"
+        },
+        {
+          "claim": "The only allocation for case TableData::getTag() is new TableData(); each subclass tag is a distinct fourCC constant (QuizPuzzleData uses 'QUIZ')",
+          "kind": "source",
+          "line": 802,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/puzzledata.cpp"
+        },
+        {
+          "claim": "Scene::getPuzzleData(tag) lazily creates data via makePuzzleData(tag) and stores it under that same tag key, so lookups of TableData::getTag() can only return TableData",
+          "kind": "source",
+          "line": 1822,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/state/scene.cpp"
+        }
+      ]
+    },
+    {
+      "id": "scummvm-0107-route-0014",
+      "allocated_type": "BeadPuzzleData",
+      "source_path": "engines/nancy/puzzledata.cpp",
+      "source_line": 793,
+      "path_evidence": "results/scummvm/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "BeadPuzzleData is allocated only when makePuzzleData receives BeadPuzzleData::getTag() ('BEAD'), a distinct fourCC from TableData::getTag() ('TABL'). The map _puzzleData is keyed by tag and only populated via makePuzzleData(tag), so getPuzzleData(TableData::getTag()) can never return a BeadPuzzleData object.",
+      "evidence": [
+        {
+          "claim": "makePuzzleData allocates the PuzzleData subclass based on a switch over the exact tag argument; BeadPuzzleData is only allocated for its own case",
+          "kind": "source",
+          "line": 764,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/puzzledata.cpp"
+        },
+        {
+          "claim": "The only allocation for case TableData::getTag() is new TableData(); each subclass tag is a distinct fourCC constant (BeadPuzzleData uses 'BEAD')",
+          "kind": "source",
+          "line": 802,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/puzzledata.cpp"
+        },
+        {
+          "claim": "Scene::getPuzzleData(tag) lazily creates data via makePuzzleData(tag) and stores it under that same tag key, so lookups of TableData::getTag() can only return TableData",
+          "kind": "source",
+          "line": 1822,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/state/scene.cpp"
+        }
+      ]
+    },
+    {
+      "id": "scummvm-0107-route-0015",
+      "allocated_type": "SortPuzzleData",
+      "source_path": "engines/nancy/puzzledata.cpp",
+      "source_line": 795,
+      "path_evidence": "results/scummvm/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "SortPuzzleData is allocated only when makePuzzleData receives SortPuzzleData::getTag() ('SORT'), a distinct fourCC from TableData::getTag() ('TABL'). The map _puzzleData is keyed by tag and only populated via makePuzzleData(tag), so getPuzzleData(TableData::getTag()) can never return a SortPuzzleData object.",
+      "evidence": [
+        {
+          "claim": "makePuzzleData allocates the PuzzleData subclass based on a switch over the exact tag argument; SortPuzzleData is only allocated for its own case",
+          "kind": "source",
+          "line": 764,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/puzzledata.cpp"
+        },
+        {
+          "claim": "The only allocation for case TableData::getTag() is new TableData(); each subclass tag is a distinct fourCC constant (SortPuzzleData uses 'SORT')",
+          "kind": "source",
+          "line": 802,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/puzzledata.cpp"
+        },
+        {
+          "claim": "Scene::getPuzzleData(tag) lazily creates data via makePuzzleData(tag) and stores it under that same tag key, so lookups of TableData::getTag() can only return TableData",
+          "kind": "source",
+          "line": 1822,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/state/scene.cpp"
+        }
+      ]
+    },
+    {
+      "id": "scummvm-0107-route-0016",
+      "allocated_type": "MagnetMazePuzzleData",
+      "source_path": "engines/nancy/puzzledata.cpp",
+      "source_line": 797,
+      "path_evidence": "results/scummvm/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "MagnetMazePuzzleData is allocated only when makePuzzleData receives MagnetMazePuzzleData::getTag() ('MMAZ'), a distinct fourCC from TableData::getTag() ('TABL'). The map _puzzleData is keyed by tag and only populated via makePuzzleData(tag), so getPuzzleData(TableData::getTag()) can never return a MagnetMazePuzzleData object.",
+      "evidence": [
+        {
+          "claim": "makePuzzleData allocates the PuzzleData subclass based on a switch over the exact tag argument; MagnetMazePuzzleData is only allocated for its own case",
+          "kind": "source",
+          "line": 764,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/puzzledata.cpp"
+        },
+        {
+          "claim": "The only allocation for case TableData::getTag() is new TableData(); each subclass tag is a distinct fourCC constant (MagnetMazePuzzleData uses 'MMAZ')",
+          "kind": "source",
+          "line": 802,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/puzzledata.cpp"
+        },
+        {
+          "claim": "Scene::getPuzzleData(tag) lazily creates data via makePuzzleData(tag) and stores it under that same tag key, so lookups of TableData::getTag() can only return TableData",
+          "kind": "source",
+          "line": 1822,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/state/scene.cpp"
+        }
+      ]
+    },
+    {
+      "id": "scummvm-0107-route-0017",
+      "allocated_type": "GridMapPuzzleData",
+      "source_path": "engines/nancy/puzzledata.cpp",
+      "source_line": 799,
+      "path_evidence": "results/scummvm/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "GridMapPuzzleData is allocated only when makePuzzleData receives GridMapPuzzleData::getTag() ('GMAP'), a distinct fourCC from TableData::getTag() ('TABL'). The map _puzzleData is keyed by tag and only populated via makePuzzleData(tag), so getPuzzleData(TableData::getTag()) can never return a GridMapPuzzleData object.",
+      "evidence": [
+        {
+          "claim": "makePuzzleData allocates the PuzzleData subclass based on a switch over the exact tag argument; GridMapPuzzleData is only allocated for its own case",
+          "kind": "source",
+          "line": 764,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/puzzledata.cpp"
+        },
+        {
+          "claim": "The only allocation for case TableData::getTag() is new TableData(); each subclass tag is a distinct fourCC constant (GridMapPuzzleData uses 'GMAP')",
+          "kind": "source",
+          "line": 802,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/puzzledata.cpp"
+        },
+        {
+          "claim": "Scene::getPuzzleData(tag) lazily creates data via makePuzzleData(tag) and stores it under that same tag key, so lookups of TableData::getTag() can only return TableData",
+          "kind": "source",
+          "line": 1822,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/state/scene.cpp"
+        }
+      ]
+    },
+    {
+      "id": "scummvm-0107-route-0018",
+      "allocated_type": "JournalData",
+      "source_path": "engines/nancy/puzzledata.cpp",
+      "source_line": 801,
+      "path_evidence": "results/scummvm/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "JournalData is allocated only when makePuzzleData receives JournalData::getTag() ('JOUR'), a distinct fourCC from TableData::getTag() ('TABL'). The map _puzzleData is keyed by tag and only populated via makePuzzleData(tag), so getPuzzleData(TableData::getTag()) can never return a JournalData object.",
+      "evidence": [
+        {
+          "claim": "makePuzzleData allocates the PuzzleData subclass based on a switch over the exact tag argument; JournalData is only allocated for its own case",
+          "kind": "source",
+          "line": 764,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/puzzledata.cpp"
+        },
+        {
+          "claim": "The only allocation for case TableData::getTag() is new TableData(); each subclass tag is a distinct fourCC constant (JournalData uses 'JOUR')",
+          "kind": "source",
+          "line": 802,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/puzzledata.cpp"
+        },
+        {
+          "claim": "Scene::getPuzzleData(tag) lazily creates data via makePuzzleData(tag) and stores it under that same tag key, so lookups of TableData::getTag() can only return TableData",
+          "kind": "source",
+          "line": 1822,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/state/scene.cpp"
+        }
+      ]
+    },
+    {
+      "id": "scummvm-0107-route-0019",
+      "allocated_type": "CellPhoneData",
+      "source_path": "engines/nancy/puzzledata.cpp",
+      "source_line": 805,
+      "path_evidence": "results/scummvm/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "CellPhoneData is allocated only when makePuzzleData receives CellPhoneData::getTag() ('CELL'), a distinct fourCC from TableData::getTag() ('TABL'). The map _puzzleData is keyed by tag and only populated via makePuzzleData(tag), so getPuzzleData(TableData::getTag()) can never return a CellPhoneData object.",
+      "evidence": [
+        {
+          "claim": "makePuzzleData allocates the PuzzleData subclass based on a switch over the exact tag argument; CellPhoneData is only allocated for its own case",
+          "kind": "source",
+          "line": 764,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/puzzledata.cpp"
+        },
+        {
+          "claim": "The only allocation for case TableData::getTag() is new TableData(); each subclass tag is a distinct fourCC constant (CellPhoneData uses 'CELL')",
+          "kind": "source",
+          "line": 802,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/puzzledata.cpp"
+        },
+        {
+          "claim": "Scene::getPuzzleData(tag) lazily creates data via makePuzzleData(tag) and stores it under that same tag key, so lookups of TableData::getTag() can only return TableData",
+          "kind": "source",
+          "line": 1822,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/state/scene.cpp"
+        }
+      ]
+    },
+    {
+      "id": "scummvm-0107-route-0020",
+      "allocated_type": "CellPhonePictureData",
+      "source_path": "engines/nancy/puzzledata.cpp",
+      "source_line": 807,
+      "path_evidence": "results/scummvm/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "CellPhonePictureData is allocated only when makePuzzleData receives CellPhonePictureData::getTag() ('CPIC'), a distinct fourCC from TableData::getTag() ('TABL'). The map _puzzleData is keyed by tag and only populated via makePuzzleData(tag), so getPuzzleData(TableData::getTag()) can never return a CellPhonePictureData object.",
+      "evidence": [
+        {
+          "claim": "makePuzzleData allocates the PuzzleData subclass based on a switch over the exact tag argument; CellPhonePictureData is only allocated for its own case",
+          "kind": "source",
+          "line": 764,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/puzzledata.cpp"
+        },
+        {
+          "claim": "The only allocation for case TableData::getTag() is new TableData(); each subclass tag is a distinct fourCC constant (CellPhonePictureData uses 'CPIC')",
+          "kind": "source",
+          "line": 802,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/puzzledata.cpp"
+        },
+        {
+          "claim": "Scene::getPuzzleData(tag) lazily creates data via makePuzzleData(tag) and stores it under that same tag key, so lookups of TableData::getTag() can only return TableData",
+          "kind": "source",
+          "line": 1822,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/state/scene.cpp"
+        }
+      ]
+    },
+    {
+      "id": "scummvm-0107-route-0021",
+      "allocated_type": "TimerData",
+      "source_path": "engines/nancy/puzzledata.cpp",
+      "source_line": 809,
+      "path_evidence": "results/scummvm/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "TimerData is allocated only when makePuzzleData receives TimerData::getTag() ('TMRS'), a distinct fourCC from TableData::getTag() ('TABL'). The map _puzzleData is keyed by tag and only populated via makePuzzleData(tag), so getPuzzleData(TableData::getTag()) can never return a TimerData object.",
+      "evidence": [
+        {
+          "claim": "makePuzzleData allocates the PuzzleData subclass based on a switch over the exact tag argument; TimerData is only allocated for its own case",
+          "kind": "source",
+          "line": 764,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/puzzledata.cpp"
+        },
+        {
+          "claim": "The only allocation for case TableData::getTag() is new TableData(); each subclass tag is a distinct fourCC constant (TimerData uses 'TMRS')",
+          "kind": "source",
+          "line": 802,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/puzzledata.cpp"
+        },
+        {
+          "claim": "Scene::getPuzzleData(tag) lazily creates data via makePuzzleData(tag) and stores it under that same tag key, so lookups of TableData::getTag() can only return TableData",
+          "kind": "source",
+          "line": 1822,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/state/scene.cpp"
+        }
+      ]
+    },
+    {
+      "id": "scummvm-0107-route-0022",
+      "allocated_type": "UIResourceData",
+      "source_path": "engines/nancy/puzzledata.cpp",
+      "source_line": 811,
+      "path_evidence": "results/scummvm/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "UIResourceData is allocated only when makePuzzleData receives UIResourceData::getTag() ('URES'), a distinct fourCC from TableData::getTag() ('TABL'). The map _puzzleData is keyed by tag and only populated via makePuzzleData(tag), so getPuzzleData(TableData::getTag()) can never return a UIResourceData object.",
+      "evidence": [
+        {
+          "claim": "makePuzzleData allocates the PuzzleData subclass based on a switch over the exact tag argument; UIResourceData is only allocated for its own case",
+          "kind": "source",
+          "line": 764,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/puzzledata.cpp"
+        },
+        {
+          "claim": "The only allocation for case TableData::getTag() is new TableData(); each subclass tag is a distinct fourCC constant (UIResourceData uses 'URES')",
+          "kind": "source",
+          "line": 802,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/puzzledata.cpp"
+        },
+        {
+          "claim": "Scene::getPuzzleData(tag) lazily creates data via makePuzzleData(tag) and stores it under that same tag key, so lookups of TableData::getTag() can only return TableData",
+          "kind": "source",
+          "line": 1822,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/state/scene.cpp"
+        }
+      ]
+    },
+    {
+      "id": "scummvm-0107-route-0023",
+      "allocated_type": "TaskbarData",
+      "source_path": "engines/nancy/puzzledata.cpp",
+      "source_line": 813,
+      "path_evidence": "results/scummvm/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "TaskbarData is allocated only when makePuzzleData receives TaskbarData::getTag() ('TSKB'), a distinct fourCC from TableData::getTag() ('TABL'). The map _puzzleData is keyed by tag and only populated via makePuzzleData(tag), so getPuzzleData(TableData::getTag()) can never return a TaskbarData object.",
+      "evidence": [
+        {
+          "claim": "makePuzzleData allocates the PuzzleData subclass based on a switch over the exact tag argument; TaskbarData is only allocated for its own case",
+          "kind": "source",
+          "line": 764,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/puzzledata.cpp"
+        },
+        {
+          "claim": "The only allocation for case TableData::getTag() is new TableData(); each subclass tag is a distinct fourCC constant (TaskbarData uses 'TSKB')",
+          "kind": "source",
+          "line": 802,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/puzzledata.cpp"
+        },
+        {
+          "claim": "Scene::getPuzzleData(tag) lazily creates data via makePuzzleData(tag) and stores it under that same tag key, so lookups of TableData::getTag() can only return TableData",
+          "kind": "source",
+          "line": 1822,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/state/scene.cpp"
+        }
+      ]
+    },
+    {
+      "id": "scummvm-0107-route-0024",
+      "allocated_type": "PlayerCharacterData",
+      "source_path": "engines/nancy/puzzledata.cpp",
+      "source_line": 815,
+      "path_evidence": "results/scummvm/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "PlayerCharacterData is allocated only when makePuzzleData receives PlayerCharacterData::getTag() ('PCHR'), a distinct fourCC from TableData::getTag() ('TABL'). The map _puzzleData is keyed by tag and only populated via makePuzzleData(tag), so getPuzzleData(TableData::getTag()) can never return a PlayerCharacterData object.",
+      "evidence": [
+        {
+          "claim": "makePuzzleData allocates the PuzzleData subclass based on a switch over the exact tag argument; PlayerCharacterData is only allocated for its own case",
+          "kind": "source",
+          "line": 764,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/puzzledata.cpp"
+        },
+        {
+          "claim": "The only allocation for case TableData::getTag() is new TableData(); each subclass tag is a distinct fourCC constant (PlayerCharacterData uses 'PCHR')",
+          "kind": "source",
+          "line": 802,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/puzzledata.cpp"
+        },
+        {
+          "claim": "Scene::getPuzzleData(tag) lazily creates data via makePuzzleData(tag) and stores it under that same tag key, so lookups of TableData::getTag() can only return TableData",
+          "kind": "source",
+          "line": 1822,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/state/scene.cpp"
+        }
+      ]
+    }
+  ],
+  "finished": true,
+  "candidate_label": "blocked",
+  "summary": "The sink at engines/nancy/action/overlay.cpp:584 casts NancySceneState.getPuzzleData(TableData::getTag()) to TableData*. Scene::getPuzzleData(tag) (state/scene.cpp:1822) populates _puzzleData exclusively through makePuzzleData(tag) (puzzledata.cpp:764), whose switch allocates a subclass keyed by the exact tag argument; the only allocation for tag 'TABL' is new TableData() at line 803 (the compatible route). All 25 subclass tags are distinct fourCC constants (puzzledata.h), so no incompatible allocation can be stored under or returned for TableData::getTag(). All 24 incompatible routes are blocked by this demonstrated invariant; no dynamic confirmation was needed since the incompatible type can never reach the cast."
+}

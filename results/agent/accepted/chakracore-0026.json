@@ -1,0 +1,112 @@
+{
+  "version": 1,
+  "candidate_id": "chakracore-0026",
+  "sink": {
+    "path": "lib/Backend/Opnd.cpp",
+    "line": 317,
+    "target_type": "Float32ConstOpnd"
+  },
+  "routes": [
+    {
+      "id": "chakracore-0026-route-0001",
+      "allocated_type": "PropertySymOpnd",
+      "source_path": "lib/Backend/Opnd.cpp",
+      "source_line": 855,
+      "path_evidence": "results/chakracore/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "The cast at Opnd.cpp:317 is guarded by switch(this->m_kind) case OpndKindFloat32Const. PropertySymOpnd is constructed with m_kind = OpndKindSym (Opnd.cpp:868), and no code path ever reassigns m_kind after construction (only Float32ConstOpnd::New assigns OpndKindFloat32Const, Opnd.cpp:1835; the Opnd copy constructor preserves the original tag, Opnd.h:151). Therefore a PropertySymOpnd can only dispatch to the OpndKindSym case at line 328, and the incompatible allocation-to-cast execution is impossible.",
+      "evidence": [
+        {
+          "claim": "PropertySymOpnd::New sets m_kind = OpndKindSym, not OpndKindFloat32Const",
+          "kind": "source",
+          "line": 868,
+          "path": "sources/ChakraCore-codeql-2024/lib/Backend/Opnd.cpp"
+        },
+        {
+          "claim": "Opnd::IsEqual switches on this->m_kind; the static_cast<Float32ConstOpnd*> at line 317 is only reachable in case OpndKindFloat32Const",
+          "kind": "source",
+          "line": 306,
+          "path": "sources/ChakraCore-codeql-2024/lib/Backend/Opnd.cpp"
+        },
+        {
+          "claim": "Opnd default constructor sets m_kind=(OpndKind)0 (OpndKindInvalid) and copy constructor copies oldOpnd.m_kind unchanged; the only assignment of OpndKindFloat32Const in the entire lib/ tree is Float32ConstOpnd::New at Opnd.cpp:1835, so a PropertySymOpnd can never carry kind OpndKindFloat32Const",
+          "kind": "source",
+          "line": 137,
+          "path": "sources/ChakraCore-codeql-2024/lib/Backend/Opnd.h"
+        }
+      ]
+    },
+    {
+      "id": "chakracore-0026-route-0002",
+      "allocated_type": "ArrayRegOpnd",
+      "source_path": "lib/Backend/Opnd.cpp",
+      "source_line": 1403,
+      "path_evidence": "results/chakracore/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "The cast at Opnd.cpp:317 is guarded by switch(this->m_kind) case OpndKindFloat32Const. ArrayRegOpnd inherits RegOpnd, whose constructor sets m_kind = OpndKindReg, and m_kind is never reassigned after construction anywhere in the codebase (the only OpndKindFloat32Const assignment is Float32ConstOpnd::New, Opnd.cpp:1835). An ArrayRegOpnd can therefore only enter the OpndKindReg case at line 341-343, never the Float32ConstOpnd cast. The incompatible execution is impossible.",
+      "evidence": [
+        {
+          "claim": "ArrayRegOpnd::Clone allocates an ArrayRegOpnd via the RegOpnd base constructor, which sets m_kind = OpndKindReg (RegOpnd::Initialize, Opnd.cpp:1100), not OpndKindFloat32Const",
+          "kind": "source",
+          "line": 1100,
+          "path": "sources/ChakraCore-codeql-2024/lib/Backend/Opnd.cpp"
+        },
+        {
+          "claim": "Opnd::IsEqual switches on this->m_kind; the static_cast<Float32ConstOpnd*> at line 317 is only reachable in case OpndKindFloat32Const, and the OpndKindReg case at line 342 casts to RegOpnd instead",
+          "kind": "source",
+          "line": 306,
+          "path": "sources/ChakraCore-codeql-2024/lib/Backend/Opnd.cpp"
+        }
+      ]
+    },
+    {
+      "id": "chakracore-0026-route-0003",
+      "allocated_type": "IntConstOpnd",
+      "source_path": "lib/Backend/Opnd.cpp",
+      "source_line": 1437,
+      "path_evidence": "results/chakracore/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "The cast at Opnd.cpp:317 is guarded by switch(this->m_kind) case OpndKindFloat32Const. IntConstOpnd::New sets m_kind = OpndKindIntConst (Opnd.cpp:1440) and m_kind is never mutated after construction anywhere in the codebase (only Float32ConstOpnd::New assigns OpndKindFloat32Const, Opnd.cpp:1835; copy constructor preserves the tag, Opnd.h:151). An IntConstOpnd always dispatches to the OpndKindIntConst case at line 308-309, never to the Float32ConstOpnd cast. The incompatible execution is impossible.",
+      "evidence": [
+        {
+          "claim": "IntConstOpnd::New sets intConstOpnd->m_kind = OpndKindIntConst, not OpndKindFloat32Const",
+          "kind": "source",
+          "line": 1440,
+          "path": "sources/ChakraCore-codeql-2024/lib/Backend/Opnd.cpp"
+        },
+        {
+          "claim": "Opnd::IsEqual switches on this->m_kind; the static_cast<Float32ConstOpnd*> at line 317 is only reachable in case OpndKindFloat32Const, while an IntConstOpnd dispatches to case OpndKindIntConst at line 308-309 which casts to IntConstOpnd",
+          "kind": "source",
+          "line": 306,
+          "path": "sources/ChakraCore-codeql-2024/lib/Backend/Opnd.cpp"
+        }
+      ]
+    },
+    {
+      "id": "chakracore-0026-route-0004",
+      "allocated_type": "DiagHelperCallOpnd",
+      "source_path": "lib/Backend/Opnd.cpp",
+      "source_line": 2030,
+      "path_evidence": "results/chakracore/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "The cast at Opnd.cpp:317 is guarded by switch(this->m_kind) case OpndKindFloat32Const. DiagHelperCallOpnd::New (Opnd.cpp:2023-2030) calls HelperCallOpnd::Init which sets m_kind = OpndKindHelperCall (Opnd.cpp:1981), and m_kind is never reassigned after construction anywhere in the codebase (only Float32ConstOpnd::New assigns OpndKindFloat32Const, Opnd.cpp:1835). A DiagHelperCallOpnd always dispatches to the OpndKindHelperCall case at line 319, never to the Float32ConstOpnd cast. The incompatible execution is impossible.",
+      "evidence": [
+        {
+          "claim": "DiagHelperCallOpnd::New calls Init(fnHelper), and HelperCallOpnd::Init sets m_kind = OpndKindHelperCall, not OpndKindFloat32Const",
+          "kind": "source",
+          "line": 1981,
+          "path": "sources/ChakraCore-codeql-2024/lib/Backend/Opnd.cpp"
+        },
+        {
+          "claim": "Opnd::IsEqual switches on this->m_kind; the static_cast<Float32ConstOpnd*> at line 317 is only reachable in case OpndKindFloat32Const, while a DiagHelperCallOpnd dispatches to case OpndKindHelperCall at line 319-324 which casts to HelperCallOpnd/DiagHelperCallOpnd",
+          "kind": "source",
+          "line": 306,
+          "path": "sources/ChakraCore-codeql-2024/lib/Backend/Opnd.cpp"
+        }
+      ]
+    }
+  ],
+  "finished": true,
+  "candidate_label": "blocked",
+  "summary": "All 4 incompatible routes (PropertySymOpnd, ArrayRegOpnd, IntConstOpnd, DiagHelperCallOpnd) are blocked by the same demonstrated invariant: the sink cast at Opnd.cpp:317 is guarded by switch(this->m_kind) case OpndKindFloat32Const; each incompatible allocation sets a different kind tag at construction (OpndKindSym @868, OpndKindReg @1100 via RegOpnd, OpndKindIntConst @1440, OpndKindHelperCall @1981 via HelperCallOpnd::Init), and m_kind is never reassigned after construction anywhere in the codebase (only Float32ConstOpnd::New @1835 assigns OpndKindFloat32Const; Opnd copy constructor preserves the tag, Opnd.h:151). The incompatible allocation-to-cast execution is unreachable on every route; no dynamic confirmation needed since feasibility is impossible at the source level."
+}

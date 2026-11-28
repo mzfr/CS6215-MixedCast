@@ -1,0 +1,101 @@
+{
+  "version": 1,
+  "candidate_id": "scummvm-0207",
+  "sink": {
+    "path": "engines/scumm/macgui/macgui_dialogwindow.cpp",
+    "line": 888,
+    "target_type": "MacDialogWindow"
+  },
+  "routes": [
+    {
+      "id": "scummvm-0207-route-0001",
+      "allocated_type": "Surface",
+      "source_path": "engines/freescape/games/castle/castle.cpp",
+      "source_line": 1866,
+      "path_evidence": "results/scummvm/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "The Surface allocated at castle.cpp:1866 can reach Primitives::drawPoint's data parameter only via Surface::drawLine/drawRoundRect (this), where the virtual receiver is a stack-allocated final SurfacePrimitives<T> whose drawPoint casts data to Surface*. The sink cast lives in PatternDarkenOnlyPrimitives::drawPoint, whose sole instantiation (macgui_dialogwindow.cpp:901) is a stack temporary passed `this` (MacDialogWindow*). Dynamic-type dispatch of the Primitives receiver prevents any Graphics::Surface from reaching the sink cast.",
+      "evidence": [
+        {
+          "claim": "Surface::drawRoundRect passes `this` (a Graphics::Surface) as the data argument to stack-allocated SurfacePrimitives<T> objects, not to PatternDarkenOnlyPrimitives",
+          "kind": "source",
+          "line": 98,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/graphics/surface.cpp"
+        },
+        {
+          "claim": "SurfacePrimitives is a final class whose drawPoint casts data to Graphics::Surface* (the compatible target), so Surface call sites can never dispatch to PatternDarkenOnlyPrimitives::drawPoint",
+          "kind": "source",
+          "line": 37,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/graphics/surface.cpp"
+        },
+        {
+          "claim": "PatternDarkenOnlyPrimitives is instantiated only inside drawPatternRoundRect, always passing `this` (MacGuiImpl::MacDialogWindow*) as data; no code path passes a Graphics::Surface to it",
+          "kind": "source",
+          "line": 901,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/scumm/macgui/macgui_dialogwindow.cpp"
+        }
+      ]
+    },
+    {
+      "id": "scummvm-0207-route-0002",
+      "allocated_type": "Surface",
+      "source_path": "engines/freescape/ui.cpp",
+      "source_line": 339,
+      "path_evidence": "results/scummvm/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "The compositedSurface allocated at ui.cpp:339 flows as `this` into Surface::drawLine/drawRoundRect calls, whose virtual receiver is a stack-allocated final SurfacePrimitives<T> whose drawPoint casts data to Surface*. The sink cast lives in PatternDarkenOnlyPrimitives::drawPoint, whose sole instantiation (macgui_dialogwindow.cpp:901) is a stack temporary passed `this` (MacDialogWindow*). Dynamic-type dispatch of the Primitives receiver prevents any Graphics::Surface from reaching the sink cast.",
+      "evidence": [
+        {
+          "claim": "Surface::drawLine passes `this` (a Graphics::Surface) as the data argument to stack-allocated SurfacePrimitives<T> objects, not to PatternDarkenOnlyPrimitives",
+          "kind": "source",
+          "line": 72,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/graphics/surface.cpp"
+        },
+        {
+          "claim": "SurfacePrimitives is a final class whose drawPoint casts data to Graphics::Surface* (the compatible target), so Surface call sites can never dispatch to PatternDarkenOnlyPrimitives::drawPoint",
+          "kind": "source",
+          "line": 37,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/graphics/surface.cpp"
+        },
+        {
+          "claim": "PatternDarkenOnlyPrimitives is instantiated only inside drawPatternRoundRect, always passing `this` (MacGuiImpl::MacDialogWindow*) as data; no code path passes a Graphics::Surface to it",
+          "kind": "source",
+          "line": 901,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/scumm/macgui/macgui_dialogwindow.cpp"
+        }
+      ]
+    },
+    {
+      "id": "scummvm-0207-route-0003",
+      "allocated_type": "Surface",
+      "source_path": "engines/freescape/ui.cpp",
+      "source_line": 438,
+      "path_evidence": "results/scummvm/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "The Surface allocated at ui.cpp:438 reaches Primitives::drawPoint's data parameter only via Surface::drawLine (ui.cpp:462-466, `this`), where the virtual receiver is a stack-allocated final SurfacePrimitives<T> whose drawPoint casts data to Surface*. The sink cast lives in PatternDarkenOnlyPrimitives::drawPoint, whose sole instantiation (macgui_dialogwindow.cpp:901) is a stack temporary passed `this` (MacDialogWindow*). Dynamic-type dispatch of the Primitives receiver prevents any Graphics::Surface from reaching the sink cast.",
+      "evidence": [
+        {
+          "claim": "The surface allocated at ui.cpp:438 is used via surface->drawLine (ui.cpp:462-466), which passes `this` (a Graphics::Surface) as the data argument to stack-allocated SurfacePrimitives<T> objects, not to PatternDarkenOnlyPrimitives",
+          "kind": "source",
+          "line": 462,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/freescape/ui.cpp"
+        },
+        {
+          "claim": "SurfacePrimitives is a final class whose drawPoint casts data to Graphics::Surface* (the compatible target), so Surface call sites can never dispatch to PatternDarkenOnlyPrimitives::drawPoint",
+          "kind": "source",
+          "line": 37,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/graphics/surface.cpp"
+        },
+        {
+          "claim": "PatternDarkenOnlyPrimitives is instantiated only inside drawPatternRoundRect, always passing `this` (MacGuiImpl::MacDialogWindow*) as data; no code path passes a Graphics::Surface to it",
+          "kind": "source",
+          "line": 901,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/scumm/macgui/macgui_dialogwindow.cpp"
+        }
+      ]
+    }
+  ],
+  "finished": true,
+  "candidate_label": "blocked",
+  "summary": "All three incompatible routes (freescape new Graphics::Surface at castle.cpp:1866, ui.cpp:339, ui.cpp:438) are blocked by a virtual-dispatch dynamic-type invariant: a Surface reaches Primitives::drawPoint's data parameter only through Surface::drawLine/drawRoundRect, whose receiver is always a stack-allocated final SurfacePrimitives<T> (graphics/surface.cpp:37) casting data to Graphics::Surface* — the compatible target. The sink cast in PatternDarkenOnlyPrimitives::drawPoint (macgui_dialogwindow.cpp:888) belongs to a class instantiated exactly once (line 901) as a stack temporary with `this` (MacDialogWindow*) as data, so no Graphics::Surface can ever reach it. No runtime confirmation attempted since the source-level invariant is complete and decisive."
+}

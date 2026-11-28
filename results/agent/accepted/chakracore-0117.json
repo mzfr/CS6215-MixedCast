@@ -1,0 +1,276 @@
+{
+  "version": 1,
+  "candidate_id": "chakracore-0117",
+  "sink": {
+    "path": "lib/Parser/ptree.cpp",
+    "line": 166,
+    "target_type": "ParseNodeWith"
+  },
+  "routes": [
+    {
+      "id": "chakracore-0117-route-0001",
+      "allocated_type": "ParseNodeUni",
+      "source_path": "lib/Parser/Parse.cpp",
+      "source_line": 891,
+      "path_evidence": "results/chakracore/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "The ParseNodeUni allocation in CreateUniNode takes a caller-supplied nop, but no caller passes knopWith: direct calls use fixed Uni-kind opcodes, and the dynamic-nop caller CopyPnode (Parse.cpp:12690) only handles Uni-kind nops with its knopWith case asserting false (Parse.cpp:12874). Every AsParseNodeWith call site runtime-dispatches on nop==knopWith, and knopWith nodes are allocated only as ParseNodeWith (Parse.cpp:10874 -> Parse.h:371 -> ptree.h:1098); nop is never mutated to knopWith. The incompatible allocation and cast cannot co-occur.",
+      "evidence": [
+        {
+          "claim": "AsParseNodeWith performs reinterpret_cast<ParseNodeWith*>(this) guarded only by a debug Assert(nop==knopWith), compiled out in release (Assertions.h:64).",
+          "kind": "source",
+          "line": 166,
+          "path": "sources/ChakraCore-codeql-2024/lib/Parser/ptree.cpp"
+        },
+        {
+          "claim": "CreateUniNode allocates ParseNodeUni with a caller-supplied nop, but no call path passes knopWith: all direct call sites use fixed Uni-kind opcodes (knopThrow at Parse.cpp:11144, knopEllipsis at Parse.cpp:7272, knopObject at 3643).",
+          "kind": "source",
+          "line": 11144,
+          "path": "sources/ChakraCore-codeql-2024/lib/Parser/Parse.cpp"
+        },
+        {
+          "claim": "The only dynamic-nop caller, CopyPnode's unary case (CreateUniNode(pnode->nop,...)), is inside a switch listing only Uni-kind nops; its knopWith case is Assert(false) at Parse.cpp:12874, so no knopWith node can be created via CreateUniNode.",
+          "kind": "source",
+          "line": 12690,
+          "path": "sources/ChakraCore-codeql-2024/lib/Parser/Parse.cpp"
+        },
+        {
+          "claim": "AsParseNodeWith is only invoked from switch cases dispatching on pnode->nop == knopWith (pnodewalk.h:497, Parse.cpp:12603, ByteCodeEmitter.cpp:3468), and the sole creation site of knopWith nodes is CreateNodeForOpT<knopWith> (Parse.cpp:10874) which allocates OpCodeTrait<knopWith>::ParseNodeType == ParseNodeWith (Parse.h:371, ptree.h:1098).",
+          "kind": "source",
+          "line": 497,
+          "path": "sources/ChakraCore-codeql-2024/lib/Parser/pnodewalk.h"
+        },
+        {
+          "claim": "The only writes to ->nop set knopProg (Parse.cpp:1125), knopDot (4159), and knopArrayPattern (13033); nop is never mutated to knopWith.",
+          "kind": "source",
+          "line": 13033,
+          "path": "sources/ChakraCore-codeql-2024/lib/Parser/Parse.cpp"
+        }
+      ]
+    },
+    {
+      "id": "chakracore-0117-route-0002",
+      "allocated_type": "ParseNodeBin",
+      "source_path": "lib/Parser/Parse.cpp",
+      "source_line": 900,
+      "path_evidence": "results/chakracore/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "CreateBinNode's nop is a parameter, but no caller passes knopWith: direct calls use fixed Bin-kind opcodes and CopyPnode's dynamic-nop binary path (Parse.cpp:12786) only handles Bin-kind nops, with the knopWith copy case asserting false (Parse.cpp:12874). AsParseNodeWith is only reached under runtime nop==knopWith dispatch, which guarantees the node was allocated as ParseNodeWith; nop is never assigned knopWith anywhere.",
+      "evidence": [
+        {
+          "claim": "CreateBinNode allocates ParseNodeBin with a caller-supplied nop, but all call sites pass Bin-kind opcodes (knopList at Parse.cpp:2219, knopIndex at 4070, knopAsg at 13274, etc.); the dynamic-nop CopyPnode binary case (Parse.cpp:12786) only handles Bin-kind nops.",
+          "kind": "source",
+          "line": 12786,
+          "path": "sources/ChakraCore-codeql-2024/lib/Parser/Parse.cpp"
+        },
+        {
+          "claim": "CopyPnode's knopWith case asserts false (Parse.cpp:12874), so no knopWith node can be created through CreateBinNode either.",
+          "kind": "source",
+          "line": 12874,
+          "path": "sources/ChakraCore-codeql-2024/lib/Parser/Parse.cpp"
+        },
+        {
+          "claim": "AsParseNodeWith is only invoked from switch cases dispatching on pnode->nop == knopWith (pnodewalk.h:497, Parse.cpp:12603, ByteCodeEmitter.cpp:3468), and the sole knopWith creation site allocates ParseNodeWith (Parse.cpp:10874 -> Parse.h:371 -> ptree.h:1098).",
+          "kind": "source",
+          "line": 497,
+          "path": "sources/ChakraCore-codeql-2024/lib/Parser/pnodewalk.h"
+        },
+        {
+          "claim": "The only writes to ->nop set knopProg (Parse.cpp:1125), knopDot (4159), and knopArrayPattern (13033); nop is never mutated to knopWith.",
+          "kind": "source",
+          "line": 13033,
+          "path": "sources/ChakraCore-codeql-2024/lib/Parser/Parse.cpp"
+        }
+      ]
+    },
+    {
+      "id": "chakracore-0117-route-0003",
+      "allocated_type": "ParseNodeTri",
+      "source_path": "lib/Parser/Parse.cpp",
+      "source_line": 997,
+      "path_evidence": "results/chakracore/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "No call path passes knopWith into CreateTriNode: the only dynamic-nop caller is CopyPnode's ternary case (Parse.cpp:12797), which handles only Tri-kind nops, and CopyPnode's knopWith case asserts false (Parse.cpp:12874). All AsParseNodeWith call sites dispatch on nop==knopWith, and knopWith nodes are allocated exclusively as ParseNodeWith; nop is never mutated to knopWith.",
+      "evidence": [
+        {
+          "claim": "CreateTriNode allocates ParseNodeTri with a caller-supplied nop, but call sites pass only Tri-kind opcodes (knopQmark at Parse.cpp:997 and 12803 region); CopyPnode's ternary case (Parse.cpp:12797) only handles Tri-kind nops and its knopWith case asserts false (Parse.cpp:12874).",
+          "kind": "source",
+          "line": 12797,
+          "path": "sources/ChakraCore-codeql-2024/lib/Parser/Parse.cpp"
+        },
+        {
+          "claim": "AsParseNodeWith is only invoked from switch cases dispatching on pnode->nop == knopWith (pnodewalk.h:497, Parse.cpp:12603, ByteCodeEmitter.cpp:3468); the sole knopWith creation site allocates ParseNodeWith (Parse.cpp:10874 -> Parse.h:371 -> ptree.h:1098).",
+          "kind": "source",
+          "line": 497,
+          "path": "sources/ChakraCore-codeql-2024/lib/Parser/pnodewalk.h"
+        },
+        {
+          "claim": "The only writes to ->nop set knopProg (Parse.cpp:1125), knopDot (4159), and knopArrayPattern (13033); nop is never mutated to knopWith.",
+          "kind": "source",
+          "line": 13033,
+          "path": "sources/ChakraCore-codeql-2024/lib/Parser/Parse.cpp"
+        }
+      ]
+    },
+    {
+      "id": "chakracore-0117-route-0004",
+      "allocated_type": "ParseNodeName",
+      "source_path": "lib/Parser/Parse.cpp",
+      "source_line": 1068,
+      "path_evidence": "results/chakracore/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "ParseNodeName nodes are allocated without a nop parameter (Parse.cpp:1068) and nop is never assigned knopWith anywhere (only knopProg/knopDot/knopArrayPattern mutations exist). Since every AsParseNodeWith call site dispatches on nop==knopWith, a ParseNodeName can never reach the cast.",
+      "evidence": [
+        {
+          "claim": "CreateNameNode allocates ParseNodeName with no nop parameter at all; the node type is fixed by the class (ParseNodeName is only used for name-like nodes and can never carry nop==knopWith).",
+          "kind": "source",
+          "line": 1068,
+          "path": "sources/ChakraCore-codeql-2024/lib/Parser/Parse.cpp"
+        },
+        {
+          "claim": "AsParseNodeWith is only invoked from switch cases dispatching on pnode->nop == knopWith (pnodewalk.h:497, Parse.cpp:12603, ByteCodeEmitter.cpp:3468); the sole knopWith creation site allocates ParseNodeWith (Parse.cpp:10874 -> Parse.h:371 -> ptree.h:1098).",
+          "kind": "source",
+          "line": 497,
+          "path": "sources/ChakraCore-codeql-2024/lib/Parser/pnodewalk.h"
+        },
+        {
+          "claim": "The only writes to ->nop set knopProg (Parse.cpp:1125), knopDot (4159), and knopArrayPattern (13033); nop is never mutated to knopWith, so a ParseNodeName can never satisfy the knopWith dispatch.",
+          "kind": "source",
+          "line": 13033,
+          "path": "sources/ChakraCore-codeql-2024/lib/Parser/Parse.cpp"
+        }
+      ]
+    },
+    {
+      "id": "chakracore-0117-route-0005",
+      "allocated_type": "ParseNodeCall",
+      "source_path": "lib/Parser/Parse.cpp",
+      "source_line": 1175,
+      "path_evidence": "results/chakracore/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "CreateCallNode's nop parameter is never knopWith: all callers use fixed knopCall/knopNew, and CopyPnode's dynamic-nop call-copy path (Parse.cpp:12793) only handles Call-kind nops with the knopWith case asserting false (Parse.cpp:12874). AsParseNodeWith is only reached under runtime nop==knopWith dispatch where the node is necessarily ParseNodeWith, and nop is never mutated to knopWith.",
+      "evidence": [
+        {
+          "claim": "CreateCallNode allocates ParseNodeCall with a caller-supplied nop, but all callers pass only knopCall or knopNew (Parse.cpp:2753, 3600, 3983, 7159, 8424, 1162); no caller passes knopWith.",
+          "kind": "source",
+          "line": 1162,
+          "path": "sources/ChakraCore-codeql-2024/lib/Parser/Parse.cpp"
+        },
+        {
+          "claim": "The dynamic-nop caller CreateCallNode(pnode->nop, ...) in CopyPnode is inside the Call-kind case of the copy switch, whose knopWith case asserts false (Parse.cpp:12874).",
+          "kind": "source",
+          "line": 12793,
+          "path": "sources/ChakraCore-codeql-2024/lib/Parser/Parse.cpp"
+        },
+        {
+          "claim": "AsParseNodeWith is only invoked from switch cases dispatching on pnode->nop == knopWith (pnodewalk.h:497, Parse.cpp:12603, ByteCodeEmitter.cpp:3468); the sole knopWith creation site allocates ParseNodeWith (Parse.cpp:10874 -> Parse.h:371 -> ptree.h:1098).",
+          "kind": "source",
+          "line": 497,
+          "path": "sources/ChakraCore-codeql-2024/lib/Parser/pnodewalk.h"
+        },
+        {
+          "claim": "The only writes to ->nop set knopProg (Parse.cpp:1125), knopDot (4159), and knopArrayPattern (13033); nop is never mutated to knopWith.",
+          "kind": "source",
+          "line": 13033,
+          "path": "sources/ChakraCore-codeql-2024/lib/Parser/Parse.cpp"
+        }
+      ]
+    },
+    {
+      "id": "chakracore-0117-route-0006",
+      "allocated_type": "ParseNodeVar",
+      "source_path": "lib/Parser/Parse.cpp",
+      "source_line": 12803,
+      "path_evidence": "results/chakracore/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "ParseNodeVar allocations carry only declaration opcodes (knopVarDecl at Parse.cpp:12803 and CreateDeclNode ops); nop is never set to knopWith by mutation, and every AsParseNodeWith call site dispatches on nop==knopWith, which implies the node was allocated as ParseNodeWith. The incompatible allocation and cast cannot co-occur.",
+      "evidence": [
+        {
+          "claim": "The ParseNodeVar allocation at Parse.cpp:12803 is in CopyPnode's knopVarDecl case and always uses the fixed opcode knopVarDecl; a ParseNodeVar can only carry Var-kind nops (knopVarDecl/knopConstDecl/knopLetDecl via CreateDeclNode), never knopWith.",
+          "kind": "source",
+          "line": 12803,
+          "path": "sources/ChakraCore-codeql-2024/lib/Parser/Parse.cpp"
+        },
+        {
+          "claim": "AsParseNodeWith is only invoked from switch cases dispatching on pnode->nop == knopWith (pnodewalk.h:497, Parse.cpp:12603, ByteCodeEmitter.cpp:3468); the sole knopWith creation site allocates ParseNodeWith (Parse.cpp:10874 -> Parse.h:371 -> ptree.h:1098).",
+          "kind": "source",
+          "line": 497,
+          "path": "sources/ChakraCore-codeql-2024/lib/Parser/pnodewalk.h"
+        },
+        {
+          "claim": "The only writes to ->nop set knopProg (Parse.cpp:1125), knopDot (4159), and knopArrayPattern (13033); nop is never mutated to knopWith.",
+          "kind": "source",
+          "line": 13033,
+          "path": "sources/ChakraCore-codeql-2024/lib/Parser/Parse.cpp"
+        }
+      ]
+    },
+    {
+      "id": "chakracore-0117-route-0007",
+      "allocated_type": "ParseNodeModule",
+      "source_path": "lib/Parser/Parse.h",
+      "source_line": 371,
+      "path_evidence": "results/chakracore/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "The ParseNodeModule allocation is the shared template site StaticCreateNodeT instantiated only with knopModule (Parse.cpp:1118, program root), whose nop is overwritten to knopProg at Parse.cpp:1125. A knopModule/knopProg node never satisfies the nop==knopWith dispatch guarding every AsParseNodeWith call site, and nop is never mutated to knopWith anywhere.",
+      "evidence": [
+        {
+          "claim": "StaticCreateNodeT allocates OpCodeTrait<nop>::ParseNodeType with the opcode fixed by the template parameter; the ParseNodeModule instantiation is only used via CreateNodeForOpT<knopModule> (Parse.cpp:1118), whose nop is knopModule.",
+          "kind": "source",
+          "line": 371,
+          "path": "sources/ChakraCore-codeql-2024/lib/Parser/Parse.h"
+        },
+        {
+          "claim": "The ParseNodeModule node created at Parse.cpp:1118 is the program root; its nop is immediately overwritten to knopProg (Parse.cpp:1125), and it is only used as pnodeProg, never reaching any knopWith dispatch.",
+          "kind": "source",
+          "line": 1125,
+          "path": "sources/ChakraCore-codeql-2024/lib/Parser/Parse.cpp"
+        },
+        {
+          "claim": "AsParseNodeWith is only invoked from switch cases dispatching on pnode->nop == knopWith (pnodewalk.h:497, Parse.cpp:12603, ByteCodeEmitter.cpp:3468); the sole knopWith creation site allocates ParseNodeWith (Parse.cpp:10874 -> Parse.h:371 -> ptree.h:1098).",
+          "kind": "source",
+          "line": 497,
+          "path": "sources/ChakraCore-codeql-2024/lib/Parser/pnodewalk.h"
+        },
+        {
+          "claim": "The only writes to ->nop set knopProg (Parse.cpp:1125), knopDot (4159), and knopArrayPattern (13033); nop is never mutated to knopWith.",
+          "kind": "source",
+          "line": 13033,
+          "path": "sources/ChakraCore-codeql-2024/lib/Parser/Parse.cpp"
+        }
+      ]
+    },
+    {
+      "id": "chakracore-0117-route-0008",
+      "allocated_type": "ParseNodeProg",
+      "source_path": "lib/Parser/Parse.h",
+      "source_line": 371,
+      "path_evidence": "results/chakracore/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "The ParseNodeProg allocation is the shared template site StaticCreateNodeT instantiated only with knopProg (Parse.cpp:1129, program root). A knopProg node never satisfies the nop==knopWith dispatch guarding every AsParseNodeWith call site, and nop is never mutated to knopWith anywhere.",
+      "evidence": [
+        {
+          "claim": "StaticCreateNodeT allocates OpCodeTrait<nop>::ParseNodeType with the opcode fixed by the template parameter; the ParseNodeProg instantiation is only used via CreateNodeForOpT<knopProg> (Parse.cpp:1129), whose nop is knopProg.",
+          "kind": "source",
+          "line": 371,
+          "path": "sources/ChakraCore-codeql-2024/lib/Parser/Parse.h"
+        },
+        {
+          "claim": "AsParseNodeWith is only invoked from switch cases dispatching on pnode->nop == knopWith (pnodewalk.h:497, Parse.cpp:12603, ByteCodeEmitter.cpp:3468); the sole knopWith creation site allocates ParseNodeWith (Parse.cpp:10874 -> Parse.h:371 -> ptree.h:1098).",
+          "kind": "source",
+          "line": 497,
+          "path": "sources/ChakraCore-codeql-2024/lib/Parser/pnodewalk.h"
+        },
+        {
+          "claim": "The only writes to ->nop set knopProg (Parse.cpp:1125), knopDot (4159), and knopArrayPattern (13033); nop is never mutated to knopWith.",
+          "kind": "source",
+          "line": 13033,
+          "path": "sources/ChakraCore-codeql-2024/lib/Parser/Parse.cpp"
+        }
+      ]
+    }
+  ],
+  "finished": true,
+  "candidate_label": "blocked",
+  "summary": "All 8 incompatible routes blocked by a demonstrated parser invariant: ParseNode::AsParseNodeWith (lib/Parser/ptree.cpp:166) is reached only at call sites that runtime-dispatch on pnode->nop == knopWith (pnodewalk.h:497, Parse.cpp:10921/12603, ByteCodeEmitter.cpp:3468, ByteCodeGenerator.cpp:412/3532), and every node with nop==knopWith is allocated as ParseNodeWith via CreateNodeForOpT<knopWith> (Parse.cpp:10874) -> StaticCreateNodeT (Parse.h:371) where OpCodeTrait<knopWith>::ParseNodeType == ParseNodeWith (ptree.h:1098). The parametrized factories (CreateUniNode/BinNode/TriNode/CallNode) never receive knopWith — their dynamic-nop callers are CopyPnode switch cases restricted to matching opcode kinds, with CopyPnode's knopWith case asserting false (Parse.cpp:12874) — and ->nop is never mutated to knopWith (only knopProg/knopDot/knopArrayPattern mutations exist). No runtime confirmation was needed since no route could complete even statically."
+}

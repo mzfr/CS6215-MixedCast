@@ -1,0 +1,106 @@
+{
+  "version": 1,
+  "candidate_id": "chakracore-0012",
+  "sink": {
+    "path": "lib/Backend/Opnd.cpp",
+    "line": 243,
+    "target_type": "Float32ConstOpnd"
+  },
+  "routes": [
+    {
+      "id": "chakracore-0012-route-0001",
+      "allocated_type": "PropertySymOpnd",
+      "source_path": "lib/Backend/Opnd.cpp",
+      "source_line": 855,
+      "path_evidence": "results/chakracore/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "PropertySymOpnd::New fixes m_kind to OpndKindSym (Opnd.cpp:868). A repo-wide search of all m_kind assignments shows OpndKindFloat32Const is only ever assigned in Float32ConstOpnd::New (Opnd.cpp:1835); the Opnd copy constructor (Opnd.h:151) only copies the kind of another same-dynamic-type Opnd. Opnd::Free dispatches on m_kind before the Float32ConstOpnd cast, so a PropertySymOpnd can never reach the cast at Opnd.cpp:243.",
+      "evidence": [
+        {
+          "claim": "The only assignment of OpndKindFloat32Const to Opnd::m_kind in the codebase occurs inside Float32ConstOpnd::New",
+          "kind": "source",
+          "line": 1835,
+          "path": "sources/ChakraCore-codeql-2024/lib/Backend/Opnd.cpp"
+        },
+        {
+          "claim": "PropertySymOpnd::New sets m_kind = OpndKindSym immediately after allocation",
+          "kind": "source",
+          "line": 868,
+          "path": "sources/ChakraCore-codeql-2024/lib/Backend/Opnd.cpp"
+        }
+      ]
+    },
+    {
+      "id": "chakracore-0012-route-0002",
+      "allocated_type": "ArrayRegOpnd",
+      "source_path": "lib/Backend/Opnd.cpp",
+      "source_line": 1403,
+      "path_evidence": "results/chakracore/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "ArrayRegOpnd inherits RegOpnd, whose constructor sets m_kind = OpndKindReg (Opnd.cpp:1100); no code ever rewrites m_kind to OpndKindFloat32Const except Float32ConstOpnd::New (Opnd.cpp:1835). The Opnd::Free switch gates the Float32ConstOpnd cast on m_kind == OpndKindFloat32Const, so an ArrayRegOpnd can never take the OpndKindFloat32Const case.",
+      "evidence": [
+        {
+          "claim": "The only assignment of OpndKindFloat32Const to Opnd::m_kind in the codebase occurs inside Float32ConstOpnd::New",
+          "kind": "source",
+          "line": 1835,
+          "path": "sources/ChakraCore-codeql-2024/lib/Backend/Opnd.cpp"
+        },
+        {
+          "claim": "RegOpnd constructor sets m_kind = OpndKindReg, and ArrayRegOpnd derives from RegOpnd",
+          "kind": "source",
+          "line": 1100,
+          "path": "sources/ChakraCore-codeql-2024/lib/Backend/Opnd.cpp"
+        }
+      ]
+    },
+    {
+      "id": "chakracore-0012-route-0003",
+      "allocated_type": "IntConstOpnd",
+      "source_path": "lib/Backend/Opnd.cpp",
+      "source_line": 1437,
+      "path_evidence": "results/chakracore/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "IntConstOpnd::New fixes m_kind to OpndKindIntConst (Opnd.cpp:1440) and nothing mutates m_kind to OpndKindFloat32Const except Float32ConstOpnd::New (Opnd.cpp:1835). Opnd::Free selects the Float32ConstOpnd cast only in the OpndKindFloat32Const switch case, which an IntConstOpnd can never enter.",
+      "evidence": [
+        {
+          "claim": "The only assignment of OpndKindFloat32Const to Opnd::m_kind in the codebase occurs inside Float32ConstOpnd::New",
+          "kind": "source",
+          "line": 1835,
+          "path": "sources/ChakraCore-codeql-2024/lib/Backend/Opnd.cpp"
+        },
+        {
+          "claim": "IntConstOpnd::New sets m_kind = OpndKindIntConst immediately after allocation",
+          "kind": "source",
+          "line": 1440,
+          "path": "sources/ChakraCore-codeql-2024/lib/Backend/Opnd.cpp"
+        }
+      ]
+    },
+    {
+      "id": "chakracore-0012-route-0004",
+      "allocated_type": "DiagHelperCallOpnd",
+      "source_path": "lib/Backend/Opnd.cpp",
+      "source_line": 2030,
+      "path_evidence": "results/chakracore/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "DiagHelperCallOpnd::New (Opnd.cpp:2030) allocates and immediately calls HelperCallOpnd::Init, which sets m_kind = OpndKindHelperCall (Opnd.cpp:1981). OpndKindFloat32Const is assigned only in Float32ConstOpnd::New (Opnd.cpp:1835). The Opnd::Free cast at Opnd.cpp:243 is guarded by m_kind == OpndKindFloat32Const, so a DiagHelperCallOpnd can never reach it.",
+      "evidence": [
+        {
+          "claim": "The only assignment of OpndKindFloat32Const to Opnd::m_kind in the codebase occurs inside Float32ConstOpnd::New",
+          "kind": "source",
+          "line": 1835,
+          "path": "sources/ChakraCore-codeql-2024/lib/Backend/Opnd.cpp"
+        },
+        {
+          "claim": "HelperCallOpnd::Init sets this->m_kind = OpndKindHelperCall, and DiagHelperCallOpnd::New calls Init on the freshly allocated DiagHelperCallOpnd",
+          "kind": "source",
+          "line": 1981,
+          "path": "sources/ChakraCore-codeql-2024/lib/Backend/Opnd.cpp"
+        }
+      ]
+    }
+  ],
+  "finished": true,
+  "candidate_label": "blocked",
+  "summary": "All four incompatible allocation-to-cast routes are blocked by the Opnd kind invariant. Opnd::Free (Opnd.cpp:242-243) casts to Float32ConstOpnd only when m_kind == OpndKindFloat32Const. Across the entire codebase, m_kind = OpndKindFloat32Const is assigned at exactly one site, Float32ConstOpnd::New (Opnd.cpp:1835); no code mutates m_kind after allocation (the only other writes are per-type factory assignments and the Opnd copy constructor, which copies the kind of another Opnd of the same dynamic type). Each incompatible allocation fixes a different kind: PropertySymOpnd -> OpndKindSym (Opnd.cpp:868), ArrayRegOpnd -> OpndKindReg via the RegOpnd ctor (Opnd.cpp:1100), IntConstOpnd -> OpndKindIntConst (Opnd.cpp:1440), DiagHelperCallOpnd -> OpndKindHelperCall via HelperCallOpnd::Init (Opnd.cpp:1981). None can therefore enter the OpndKindFloat32Const case, so the CodeQL mixed-source alert is a false positive; the official suppression by the 14 compatible Float32ConstOpnd-family sources is correct. No dynamic confirmation was needed since the blocking invariant is a source-level kind tag set once at construction."
+}

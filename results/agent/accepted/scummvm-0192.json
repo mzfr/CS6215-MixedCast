@@ -1,0 +1,998 @@
+{
+  "version": 1,
+  "candidate_id": "scummvm-0192",
+  "sink": {
+    "path": "engines/nancy/ui/notebookpopup.cpp",
+    "line": 652,
+    "target_type": "JournalData"
+  },
+  "routes": [
+    {
+      "id": "scummvm-0192-route-0001",
+      "allocated_type": "BuildPuzzleData",
+      "source_path": "engines/nancy/puzzledata.cpp",
+      "source_line": 767,
+      "path_evidence": "results/scummvm/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "getPuzzleData keys _puzzleData by the tag itself; the sole insertion is setVal(tag, makePuzzleData(tag)), and makePuzzleData dispatches on compile-time-distinct MKTAG constants, returning new JournalData() for the Journal tag. This BuildPuzzleData allocation therefore can never be returned for JournalData::getTag() and cannot reach the cast at notebookpopup.cpp:652.",
+      "evidence": [
+        {
+          "claim": "Scene::getPuzzleData looks up _puzzleData (Common::HashMap<uint32, PuzzleData*>) by the exact tag argument and otherwise lazily creates the entry via makePuzzleData(tag), so the returned object is always the concrete type dispatched for that tag.",
+          "kind": "source",
+          "line": 1828,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/state/scene.cpp"
+        },
+        {
+          "claim": "The only insertion into _puzzleData is _puzzleData.setVal(tag, newData) with newData = makePuzzleData(tag), keyed by the same tag; no other code writes a PuzzleData pointer into this map.",
+          "kind": "source",
+          "line": 1833,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/state/scene.cpp"
+        },
+        {
+          "claim": "In makePuzzleData the case JournalData::getTag() returns new JournalData(), so a request for the Journal tag can only yield a JournalData (or nullptr for unknown tags).",
+          "kind": "source",
+          "line": 800,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/puzzledata.cpp"
+        },
+        {
+          "claim": "Each puzzle class's getTag() is a distinct compile-time MKTAG constant, so makePuzzleData's switch cannot dispatch a different concrete type for the Journal tag.",
+          "kind": "source",
+          "line": 199,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/puzzledata.h"
+        },
+        {
+          "claim": "The sink casts getPuzzleData(JournalData::getTag()) to JournalData*, i.e. the tag argument is fixed to JournalData::getTag() at the call site.",
+          "kind": "source",
+          "line": 652,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/ui/notebookpopup.cpp"
+        }
+      ]
+    },
+    {
+      "id": "scummvm-0192-route-0002",
+      "allocated_type": "MirrorLightData",
+      "source_path": "engines/nancy/puzzledata.cpp",
+      "source_line": 769,
+      "path_evidence": "results/scummvm/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Same tag-keyed map invariant: makePuzzleData(JournalData::getTag()) can only return new JournalData(), so this MirrorLightData allocation cannot reach the JournalData cast at notebookpopup.cpp:652.",
+      "evidence": [
+        {
+          "claim": "Scene::getPuzzleData looks up _puzzleData (Common::HashMap<uint32, PuzzleData*>) by the exact tag argument and otherwise lazily creates the entry via makePuzzleData(tag), so the returned object is always the concrete type dispatched for that tag.",
+          "kind": "source",
+          "line": 1828,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/state/scene.cpp"
+        },
+        {
+          "claim": "The only insertion into _puzzleData is _puzzleData.setVal(tag, newData) with newData = makePuzzleData(tag), keyed by the same tag; no other code writes a PuzzleData pointer into this map.",
+          "kind": "source",
+          "line": 1833,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/state/scene.cpp"
+        },
+        {
+          "claim": "In makePuzzleData the case JournalData::getTag() returns new JournalData(), so a request for the Journal tag can only yield a JournalData (or nullptr for unknown tags).",
+          "kind": "source",
+          "line": 800,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/puzzledata.cpp"
+        },
+        {
+          "claim": "Each puzzle class's getTag() is a distinct compile-time MKTAG constant, so makePuzzleData's switch cannot dispatch a different concrete type for the Journal tag.",
+          "kind": "source",
+          "line": 199,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/puzzledata.h"
+        },
+        {
+          "claim": "The sink casts getPuzzleData(JournalData::getTag()) to JournalData*, i.e. the tag argument is fixed to JournalData::getTag() at the call site.",
+          "kind": "source",
+          "line": 652,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/ui/notebookpopup.cpp"
+        }
+      ]
+    },
+    {
+      "id": "scummvm-0192-route-0003",
+      "allocated_type": "DrivingData",
+      "source_path": "engines/nancy/puzzledata.cpp",
+      "source_line": 771,
+      "path_evidence": "results/scummvm/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Same tag-keyed map invariant: makePuzzleData(JournalData::getTag()) can only return new JournalData(), so this DrivingData allocation cannot reach the JournalData cast at notebookpopup.cpp:652.",
+      "evidence": [
+        {
+          "claim": "Scene::getPuzzleData looks up _puzzleData (Common::HashMap<uint32, PuzzleData*>) by the exact tag argument and otherwise lazily creates the entry via makePuzzleData(tag), so the returned object is always the concrete type dispatched for that tag.",
+          "kind": "source",
+          "line": 1828,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/state/scene.cpp"
+        },
+        {
+          "claim": "The only insertion into _puzzleData is _puzzleData.setVal(tag, newData) with newData = makePuzzleData(tag), keyed by the same tag; no other code writes a PuzzleData pointer into this map.",
+          "kind": "source",
+          "line": 1833,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/state/scene.cpp"
+        },
+        {
+          "claim": "In makePuzzleData the case JournalData::getTag() returns new JournalData(), so a request for the Journal tag can only yield a JournalData (or nullptr for unknown tags).",
+          "kind": "source",
+          "line": 800,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/puzzledata.cpp"
+        },
+        {
+          "claim": "Each puzzle class's getTag() is a distinct compile-time MKTAG constant, so makePuzzleData's switch cannot dispatch a different concrete type for the Journal tag.",
+          "kind": "source",
+          "line": 199,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/puzzledata.h"
+        },
+        {
+          "claim": "The sink casts getPuzzleData(JournalData::getTag()) to JournalData*, i.e. the tag argument is fixed to JournalData::getTag() at the call site.",
+          "kind": "source",
+          "line": 652,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/ui/notebookpopup.cpp"
+        }
+      ]
+    },
+    {
+      "id": "scummvm-0192-route-0004",
+      "allocated_type": "WordFindPuzzleData",
+      "source_path": "engines/nancy/puzzledata.cpp",
+      "source_line": 773,
+      "path_evidence": "results/scummvm/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Same tag-keyed map invariant: makePuzzleData(JournalData::getTag()) can only return new JournalData(), so this WordFindPuzzleData allocation cannot reach the JournalData cast at notebookpopup.cpp:652.",
+      "evidence": [
+        {
+          "claim": "Scene::getPuzzleData looks up _puzzleData (Common::HashMap<uint32, PuzzleData*>) by the exact tag argument and otherwise lazily creates the entry via makePuzzleData(tag), so the returned object is always the concrete type dispatched for that tag.",
+          "kind": "source",
+          "line": 1828,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/state/scene.cpp"
+        },
+        {
+          "claim": "The only insertion into _puzzleData is _puzzleData.setVal(tag, newData) with newData = makePuzzleData(tag), keyed by the same tag; no other code writes a PuzzleData pointer into this map.",
+          "kind": "source",
+          "line": 1833,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/state/scene.cpp"
+        },
+        {
+          "claim": "In makePuzzleData the case JournalData::getTag() returns new JournalData(), so a request for the Journal tag can only yield a JournalData (or nullptr for unknown tags).",
+          "kind": "source",
+          "line": 800,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/puzzledata.cpp"
+        },
+        {
+          "claim": "Each puzzle class's getTag() is a distinct compile-time MKTAG constant, so makePuzzleData's switch cannot dispatch a different concrete type for the Journal tag.",
+          "kind": "source",
+          "line": 199,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/puzzledata.h"
+        },
+        {
+          "claim": "The sink casts getPuzzleData(JournalData::getTag()) to JournalData*, i.e. the tag argument is fixed to JournalData::getTag() at the call site.",
+          "kind": "source",
+          "line": 652,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/ui/notebookpopup.cpp"
+        }
+      ]
+    },
+    {
+      "id": "scummvm-0192-route-0005",
+      "allocated_type": "HangmanData",
+      "source_path": "engines/nancy/puzzledata.cpp",
+      "source_line": 775,
+      "path_evidence": "results/scummvm/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Same tag-keyed map invariant: makePuzzleData(JournalData::getTag()) can only return new JournalData(), so this HangmanData allocation cannot reach the JournalData cast at notebookpopup.cpp:652.",
+      "evidence": [
+        {
+          "claim": "Scene::getPuzzleData looks up _puzzleData (Common::HashMap<uint32, PuzzleData*>) by the exact tag argument and otherwise lazily creates the entry via makePuzzleData(tag), so the returned object is always the concrete type dispatched for that tag.",
+          "kind": "source",
+          "line": 1828,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/state/scene.cpp"
+        },
+        {
+          "claim": "The only insertion into _puzzleData is _puzzleData.setVal(tag, newData) with newData = makePuzzleData(tag), keyed by the same tag; no other code writes a PuzzleData pointer into this map.",
+          "kind": "source",
+          "line": 1833,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/state/scene.cpp"
+        },
+        {
+          "claim": "In makePuzzleData the case JournalData::getTag() returns new JournalData(), so a request for the Journal tag can only yield a JournalData (or nullptr for unknown tags).",
+          "kind": "source",
+          "line": 800,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/puzzledata.cpp"
+        },
+        {
+          "claim": "Each puzzle class's getTag() is a distinct compile-time MKTAG constant, so makePuzzleData's switch cannot dispatch a different concrete type for the Journal tag.",
+          "kind": "source",
+          "line": 199,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/puzzledata.h"
+        },
+        {
+          "claim": "The sink casts getPuzzleData(JournalData::getTag()) to JournalData*, i.e. the tag argument is fixed to JournalData::getTag() at the call site.",
+          "kind": "source",
+          "line": 652,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/ui/notebookpopup.cpp"
+        }
+      ]
+    },
+    {
+      "id": "scummvm-0192-route-0006",
+      "allocated_type": "DecoderData",
+      "source_path": "engines/nancy/puzzledata.cpp",
+      "source_line": 777,
+      "path_evidence": "results/scummvm/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Same tag-keyed map invariant: makePuzzleData(JournalData::getTag()) can only return new JournalData(), so this DecoderData allocation cannot reach the JournalData cast at notebookpopup.cpp:652.",
+      "evidence": [
+        {
+          "claim": "Scene::getPuzzleData looks up _puzzleData (Common::HashMap<uint32, PuzzleData*>) by the exact tag argument and otherwise lazily creates the entry via makePuzzleData(tag), so the returned object is always the concrete type dispatched for that tag.",
+          "kind": "source",
+          "line": 1828,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/state/scene.cpp"
+        },
+        {
+          "claim": "The only insertion into _puzzleData is _puzzleData.setVal(tag, newData) with newData = makePuzzleData(tag), keyed by the same tag; no other code writes a PuzzleData pointer into this map.",
+          "kind": "source",
+          "line": 1833,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/state/scene.cpp"
+        },
+        {
+          "claim": "In makePuzzleData the case JournalData::getTag() returns new JournalData(), so a request for the Journal tag can only yield a JournalData (or nullptr for unknown tags).",
+          "kind": "source",
+          "line": 800,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/puzzledata.cpp"
+        },
+        {
+          "claim": "Each puzzle class's getTag() is a distinct compile-time MKTAG constant, so makePuzzleData's switch cannot dispatch a different concrete type for the Journal tag.",
+          "kind": "source",
+          "line": 199,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/puzzledata.h"
+        },
+        {
+          "claim": "The sink casts getPuzzleData(JournalData::getTag()) to JournalData*, i.e. the tag argument is fixed to JournalData::getTag() at the call site.",
+          "kind": "source",
+          "line": 652,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/ui/notebookpopup.cpp"
+        }
+      ]
+    },
+    {
+      "id": "scummvm-0192-route-0007",
+      "allocated_type": "SliderPuzzleData",
+      "source_path": "engines/nancy/puzzledata.cpp",
+      "source_line": 779,
+      "path_evidence": "results/scummvm/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Same tag-keyed map invariant: makePuzzleData(JournalData::getTag()) can only return new JournalData(), so this SliderPuzzleData allocation cannot reach the JournalData cast at notebookpopup.cpp:652.",
+      "evidence": [
+        {
+          "claim": "Scene::getPuzzleData looks up _puzzleData (Common::HashMap<uint32, PuzzleData*>) by the exact tag argument and otherwise lazily creates the entry via makePuzzleData(tag), so the returned object is always the concrete type dispatched for that tag.",
+          "kind": "source",
+          "line": 1828,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/state/scene.cpp"
+        },
+        {
+          "claim": "The only insertion into _puzzleData is _puzzleData.setVal(tag, newData) with newData = makePuzzleData(tag), keyed by the same tag; no other code writes a PuzzleData pointer into this map.",
+          "kind": "source",
+          "line": 1833,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/state/scene.cpp"
+        },
+        {
+          "claim": "In makePuzzleData the case JournalData::getTag() returns new JournalData(), so a request for the Journal tag can only yield a JournalData (or nullptr for unknown tags).",
+          "kind": "source",
+          "line": 800,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/puzzledata.cpp"
+        },
+        {
+          "claim": "Each puzzle class's getTag() is a distinct compile-time MKTAG constant, so makePuzzleData's switch cannot dispatch a different concrete type for the Journal tag.",
+          "kind": "source",
+          "line": 199,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/puzzledata.h"
+        },
+        {
+          "claim": "The sink casts getPuzzleData(JournalData::getTag()) to JournalData*, i.e. the tag argument is fixed to JournalData::getTag() at the call site.",
+          "kind": "source",
+          "line": 652,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/ui/notebookpopup.cpp"
+        }
+      ]
+    },
+    {
+      "id": "scummvm-0192-route-0008",
+      "allocated_type": "RippedLetterPuzzleData",
+      "source_path": "engines/nancy/puzzledata.cpp",
+      "source_line": 781,
+      "path_evidence": "results/scummvm/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Same tag-keyed map invariant: makePuzzleData(JournalData::getTag()) can only return new JournalData(), so this RippedLetterPuzzleData allocation cannot reach the JournalData cast at notebookpopup.cpp:652.",
+      "evidence": [
+        {
+          "claim": "Scene::getPuzzleData looks up _puzzleData (Common::HashMap<uint32, PuzzleData*>) by the exact tag argument and otherwise lazily creates the entry via makePuzzleData(tag), so the returned object is always the concrete type dispatched for that tag.",
+          "kind": "source",
+          "line": 1828,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/state/scene.cpp"
+        },
+        {
+          "claim": "The only insertion into _puzzleData is _puzzleData.setVal(tag, newData) with newData = makePuzzleData(tag), keyed by the same tag; no other code writes a PuzzleData pointer into this map.",
+          "kind": "source",
+          "line": 1833,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/state/scene.cpp"
+        },
+        {
+          "claim": "In makePuzzleData the case JournalData::getTag() returns new JournalData(), so a request for the Journal tag can only yield a JournalData (or nullptr for unknown tags).",
+          "kind": "source",
+          "line": 800,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/puzzledata.cpp"
+        },
+        {
+          "claim": "Each puzzle class's getTag() is a distinct compile-time MKTAG constant, so makePuzzleData's switch cannot dispatch a different concrete type for the Journal tag.",
+          "kind": "source",
+          "line": 199,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/puzzledata.h"
+        },
+        {
+          "claim": "The sink casts getPuzzleData(JournalData::getTag()) to JournalData*, i.e. the tag argument is fixed to JournalData::getTag() at the call site.",
+          "kind": "source",
+          "line": 652,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/ui/notebookpopup.cpp"
+        }
+      ]
+    },
+    {
+      "id": "scummvm-0192-route-0009",
+      "allocated_type": "TowerPuzzleData",
+      "source_path": "engines/nancy/puzzledata.cpp",
+      "source_line": 783,
+      "path_evidence": "results/scummvm/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Same tag-keyed map invariant: makePuzzleData(JournalData::getTag()) can only return new JournalData(), so this TowerPuzzleData allocation cannot reach the JournalData cast at notebookpopup.cpp:652.",
+      "evidence": [
+        {
+          "claim": "Scene::getPuzzleData looks up _puzzleData (Common::HashMap<uint32, PuzzleData*>) by the exact tag argument and otherwise lazily creates the entry via makePuzzleData(tag), so the returned object is always the concrete type dispatched for that tag.",
+          "kind": "source",
+          "line": 1828,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/state/scene.cpp"
+        },
+        {
+          "claim": "The only insertion into _puzzleData is _puzzleData.setVal(tag, newData) with newData = makePuzzleData(tag), keyed by the same tag; no other code writes a PuzzleData pointer into this map.",
+          "kind": "source",
+          "line": 1833,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/state/scene.cpp"
+        },
+        {
+          "claim": "In makePuzzleData the case JournalData::getTag() returns new JournalData(), so a request for the Journal tag can only yield a JournalData (or nullptr for unknown tags).",
+          "kind": "source",
+          "line": 800,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/puzzledata.cpp"
+        },
+        {
+          "claim": "Each puzzle class's getTag() is a distinct compile-time MKTAG constant, so makePuzzleData's switch cannot dispatch a different concrete type for the Journal tag.",
+          "kind": "source",
+          "line": 199,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/puzzledata.h"
+        },
+        {
+          "claim": "The sink casts getPuzzleData(JournalData::getTag()) to JournalData*, i.e. the tag argument is fixed to JournalData::getTag() at the call site.",
+          "kind": "source",
+          "line": 652,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/ui/notebookpopup.cpp"
+        }
+      ]
+    },
+    {
+      "id": "scummvm-0192-route-0010",
+      "allocated_type": "RiddlePuzzleData",
+      "source_path": "engines/nancy/puzzledata.cpp",
+      "source_line": 785,
+      "path_evidence": "results/scummvm/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Same tag-keyed map invariant: makePuzzleData(JournalData::getTag()) can only return new JournalData(), so this RiddlePuzzleData allocation cannot reach the JournalData cast at notebookpopup.cpp:652.",
+      "evidence": [
+        {
+          "claim": "Scene::getPuzzleData looks up _puzzleData (Common::HashMap<uint32, PuzzleData*>) by the exact tag argument and otherwise lazily creates the entry via makePuzzleData(tag), so the returned object is always the concrete type dispatched for that tag.",
+          "kind": "source",
+          "line": 1828,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/state/scene.cpp"
+        },
+        {
+          "claim": "The only insertion into _puzzleData is _puzzleData.setVal(tag, newData) with newData = makePuzzleData(tag), keyed by the same tag; no other code writes a PuzzleData pointer into this map.",
+          "kind": "source",
+          "line": 1833,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/state/scene.cpp"
+        },
+        {
+          "claim": "In makePuzzleData the case JournalData::getTag() returns new JournalData(), so a request for the Journal tag can only yield a JournalData (or nullptr for unknown tags).",
+          "kind": "source",
+          "line": 800,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/puzzledata.cpp"
+        },
+        {
+          "claim": "Each puzzle class's getTag() is a distinct compile-time MKTAG constant, so makePuzzleData's switch cannot dispatch a different concrete type for the Journal tag.",
+          "kind": "source",
+          "line": 199,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/puzzledata.h"
+        },
+        {
+          "claim": "The sink casts getPuzzleData(JournalData::getTag()) to JournalData*, i.e. the tag argument is fixed to JournalData::getTag() at the call site.",
+          "kind": "source",
+          "line": 652,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/ui/notebookpopup.cpp"
+        }
+      ]
+    },
+    {
+      "id": "scummvm-0192-route-0011",
+      "allocated_type": "SoundEqualizerPuzzleData",
+      "source_path": "engines/nancy/puzzledata.cpp",
+      "source_line": 787,
+      "path_evidence": "results/scummvm/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Same tag-keyed map invariant: makePuzzleData(JournalData::getTag()) can only return new JournalData(), so this SoundEqualizerPuzzleData allocation cannot reach the JournalData cast at notebookpopup.cpp:652.",
+      "evidence": [
+        {
+          "claim": "Scene::getPuzzleData looks up _puzzleData (Common::HashMap<uint32, PuzzleData*>) by the exact tag argument and otherwise lazily creates the entry via makePuzzleData(tag), so the returned object is always the concrete type dispatched for that tag.",
+          "kind": "source",
+          "line": 1828,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/state/scene.cpp"
+        },
+        {
+          "claim": "The only insertion into _puzzleData is _puzzleData.setVal(tag, newData) with newData = makePuzzleData(tag), keyed by the same tag; no other code writes a PuzzleData pointer into this map.",
+          "kind": "source",
+          "line": 1833,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/state/scene.cpp"
+        },
+        {
+          "claim": "In makePuzzleData the case JournalData::getTag() returns new JournalData(), so a request for the Journal tag can only yield a JournalData (or nullptr for unknown tags).",
+          "kind": "source",
+          "line": 800,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/puzzledata.cpp"
+        },
+        {
+          "claim": "Each puzzle class's getTag() is a distinct compile-time MKTAG constant, so makePuzzleData's switch cannot dispatch a different concrete type for the Journal tag.",
+          "kind": "source",
+          "line": 199,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/puzzledata.h"
+        },
+        {
+          "claim": "The sink casts getPuzzleData(JournalData::getTag()) to JournalData*, i.e. the tag argument is fixed to JournalData::getTag() at the call site.",
+          "kind": "source",
+          "line": 652,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/ui/notebookpopup.cpp"
+        }
+      ]
+    },
+    {
+      "id": "scummvm-0192-route-0012",
+      "allocated_type": "AssemblyPuzzleData",
+      "source_path": "engines/nancy/puzzledata.cpp",
+      "source_line": 789,
+      "path_evidence": "results/scummvm/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Same tag-keyed map invariant: makePuzzleData(JournalData::getTag()) can only return new JournalData(), so this AssemblyPuzzleData allocation cannot reach the JournalData cast at notebookpopup.cpp:652.",
+      "evidence": [
+        {
+          "claim": "Scene::getPuzzleData looks up _puzzleData (Common::HashMap<uint32, PuzzleData*>) by the exact tag argument and otherwise lazily creates the entry via makePuzzleData(tag), so the returned object is always the concrete type dispatched for that tag.",
+          "kind": "source",
+          "line": 1828,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/state/scene.cpp"
+        },
+        {
+          "claim": "The only insertion into _puzzleData is _puzzleData.setVal(tag, newData) with newData = makePuzzleData(tag), keyed by the same tag; no other code writes a PuzzleData pointer into this map.",
+          "kind": "source",
+          "line": 1833,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/state/scene.cpp"
+        },
+        {
+          "claim": "In makePuzzleData the case JournalData::getTag() returns new JournalData(), so a request for the Journal tag can only yield a JournalData (or nullptr for unknown tags).",
+          "kind": "source",
+          "line": 800,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/puzzledata.cpp"
+        },
+        {
+          "claim": "Each puzzle class's getTag() is a distinct compile-time MKTAG constant, so makePuzzleData's switch cannot dispatch a different concrete type for the Journal tag.",
+          "kind": "source",
+          "line": 199,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/puzzledata.h"
+        },
+        {
+          "claim": "The sink casts getPuzzleData(JournalData::getTag()) to JournalData*, i.e. the tag argument is fixed to JournalData::getTag() at the call site.",
+          "kind": "source",
+          "line": 652,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/ui/notebookpopup.cpp"
+        }
+      ]
+    },
+    {
+      "id": "scummvm-0192-route-0013",
+      "allocated_type": "QuizPuzzleData",
+      "source_path": "engines/nancy/puzzledata.cpp",
+      "source_line": 791,
+      "path_evidence": "results/scummvm/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Same tag-keyed map invariant: makePuzzleData(JournalData::getTag()) can only return new JournalData(), so this QuizPuzzleData allocation cannot reach the JournalData cast at notebookpopup.cpp:652.",
+      "evidence": [
+        {
+          "claim": "Scene::getPuzzleData looks up _puzzleData (Common::HashMap<uint32, PuzzleData*>) by the exact tag argument and otherwise lazily creates the entry via makePuzzleData(tag), so the returned object is always the concrete type dispatched for that tag.",
+          "kind": "source",
+          "line": 1828,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/state/scene.cpp"
+        },
+        {
+          "claim": "The only insertion into _puzzleData is _puzzleData.setVal(tag, newData) with newData = makePuzzleData(tag), keyed by the same tag; no other code writes a PuzzleData pointer into this map.",
+          "kind": "source",
+          "line": 1833,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/state/scene.cpp"
+        },
+        {
+          "claim": "In makePuzzleData the case JournalData::getTag() returns new JournalData(), so a request for the Journal tag can only yield a JournalData (or nullptr for unknown tags).",
+          "kind": "source",
+          "line": 800,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/puzzledata.cpp"
+        },
+        {
+          "claim": "Each puzzle class's getTag() is a distinct compile-time MKTAG constant, so makePuzzleData's switch cannot dispatch a different concrete type for the Journal tag.",
+          "kind": "source",
+          "line": 199,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/puzzledata.h"
+        },
+        {
+          "claim": "The sink casts getPuzzleData(JournalData::getTag()) to JournalData*, i.e. the tag argument is fixed to JournalData::getTag() at the call site.",
+          "kind": "source",
+          "line": 652,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/ui/notebookpopup.cpp"
+        }
+      ]
+    },
+    {
+      "id": "scummvm-0192-route-0014",
+      "allocated_type": "BeadPuzzleData",
+      "source_path": "engines/nancy/puzzledata.cpp",
+      "source_line": 793,
+      "path_evidence": "results/scummvm/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Same tag-keyed map invariant: makePuzzleData(JournalData::getTag()) can only return new JournalData(), so this BeadPuzzleData allocation cannot reach the JournalData cast at notebookpopup.cpp:652.",
+      "evidence": [
+        {
+          "claim": "Scene::getPuzzleData looks up _puzzleData (Common::HashMap<uint32, PuzzleData*>) by the exact tag argument and otherwise lazily creates the entry via makePuzzleData(tag), so the returned object is always the concrete type dispatched for that tag.",
+          "kind": "source",
+          "line": 1828,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/state/scene.cpp"
+        },
+        {
+          "claim": "The only insertion into _puzzleData is _puzzleData.setVal(tag, newData) with newData = makePuzzleData(tag), keyed by the same tag; no other code writes a PuzzleData pointer into this map.",
+          "kind": "source",
+          "line": 1833,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/state/scene.cpp"
+        },
+        {
+          "claim": "In makePuzzleData the case JournalData::getTag() returns new JournalData(), so a request for the Journal tag can only yield a JournalData (or nullptr for unknown tags).",
+          "kind": "source",
+          "line": 800,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/puzzledata.cpp"
+        },
+        {
+          "claim": "Each puzzle class's getTag() is a distinct compile-time MKTAG constant, so makePuzzleData's switch cannot dispatch a different concrete type for the Journal tag.",
+          "kind": "source",
+          "line": 199,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/puzzledata.h"
+        },
+        {
+          "claim": "The sink casts getPuzzleData(JournalData::getTag()) to JournalData*, i.e. the tag argument is fixed to JournalData::getTag() at the call site.",
+          "kind": "source",
+          "line": 652,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/ui/notebookpopup.cpp"
+        }
+      ]
+    },
+    {
+      "id": "scummvm-0192-route-0015",
+      "allocated_type": "SortPuzzleData",
+      "source_path": "engines/nancy/puzzledata.cpp",
+      "source_line": 795,
+      "path_evidence": "results/scummvm/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Same tag-keyed map invariant: makePuzzleData(JournalData::getTag()) can only return new JournalData(), so this SortPuzzleData allocation cannot reach the JournalData cast at notebookpopup.cpp:652.",
+      "evidence": [
+        {
+          "claim": "Scene::getPuzzleData looks up _puzzleData (Common::HashMap<uint32, PuzzleData*>) by the exact tag argument and otherwise lazily creates the entry via makePuzzleData(tag), so the returned object is always the concrete type dispatched for that tag.",
+          "kind": "source",
+          "line": 1828,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/state/scene.cpp"
+        },
+        {
+          "claim": "The only insertion into _puzzleData is _puzzleData.setVal(tag, newData) with newData = makePuzzleData(tag), keyed by the same tag; no other code writes a PuzzleData pointer into this map.",
+          "kind": "source",
+          "line": 1833,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/state/scene.cpp"
+        },
+        {
+          "claim": "In makePuzzleData the case JournalData::getTag() returns new JournalData(), so a request for the Journal tag can only yield a JournalData (or nullptr for unknown tags).",
+          "kind": "source",
+          "line": 800,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/puzzledata.cpp"
+        },
+        {
+          "claim": "Each puzzle class's getTag() is a distinct compile-time MKTAG constant, so makePuzzleData's switch cannot dispatch a different concrete type for the Journal tag.",
+          "kind": "source",
+          "line": 199,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/puzzledata.h"
+        },
+        {
+          "claim": "The sink casts getPuzzleData(JournalData::getTag()) to JournalData*, i.e. the tag argument is fixed to JournalData::getTag() at the call site.",
+          "kind": "source",
+          "line": 652,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/ui/notebookpopup.cpp"
+        }
+      ]
+    },
+    {
+      "id": "scummvm-0192-route-0016",
+      "allocated_type": "MagnetMazePuzzleData",
+      "source_path": "engines/nancy/puzzledata.cpp",
+      "source_line": 797,
+      "path_evidence": "results/scummvm/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Same tag-keyed map invariant: makePuzzleData(JournalData::getTag()) can only return new JournalData(), so this MagnetMazePuzzleData allocation cannot reach the JournalData cast at notebookpopup.cpp:652.",
+      "evidence": [
+        {
+          "claim": "Scene::getPuzzleData looks up _puzzleData (Common::HashMap<uint32, PuzzleData*>) by the exact tag argument and otherwise lazily creates the entry via makePuzzleData(tag), so the returned object is always the concrete type dispatched for that tag.",
+          "kind": "source",
+          "line": 1828,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/state/scene.cpp"
+        },
+        {
+          "claim": "The only insertion into _puzzleData is _puzzleData.setVal(tag, newData) with newData = makePuzzleData(tag), keyed by the same tag; no other code writes a PuzzleData pointer into this map.",
+          "kind": "source",
+          "line": 1833,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/state/scene.cpp"
+        },
+        {
+          "claim": "In makePuzzleData the case JournalData::getTag() returns new JournalData(), so a request for the Journal tag can only yield a JournalData (or nullptr for unknown tags).",
+          "kind": "source",
+          "line": 800,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/puzzledata.cpp"
+        },
+        {
+          "claim": "Each puzzle class's getTag() is a distinct compile-time MKTAG constant, so makePuzzleData's switch cannot dispatch a different concrete type for the Journal tag.",
+          "kind": "source",
+          "line": 199,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/puzzledata.h"
+        },
+        {
+          "claim": "The sink casts getPuzzleData(JournalData::getTag()) to JournalData*, i.e. the tag argument is fixed to JournalData::getTag() at the call site.",
+          "kind": "source",
+          "line": 652,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/ui/notebookpopup.cpp"
+        }
+      ]
+    },
+    {
+      "id": "scummvm-0192-route-0017",
+      "allocated_type": "GridMapPuzzleData",
+      "source_path": "engines/nancy/puzzledata.cpp",
+      "source_line": 799,
+      "path_evidence": "results/scummvm/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Same tag-keyed map invariant: makePuzzleData(JournalData::getTag()) can only return new JournalData(), so this GridMapPuzzleData allocation cannot reach the JournalData cast at notebookpopup.cpp:652.",
+      "evidence": [
+        {
+          "claim": "Scene::getPuzzleData looks up _puzzleData (Common::HashMap<uint32, PuzzleData*>) by the exact tag argument and otherwise lazily creates the entry via makePuzzleData(tag), so the returned object is always the concrete type dispatched for that tag.",
+          "kind": "source",
+          "line": 1828,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/state/scene.cpp"
+        },
+        {
+          "claim": "The only insertion into _puzzleData is _puzzleData.setVal(tag, newData) with newData = makePuzzleData(tag), keyed by the same tag; no other code writes a PuzzleData pointer into this map.",
+          "kind": "source",
+          "line": 1833,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/state/scene.cpp"
+        },
+        {
+          "claim": "In makePuzzleData the case JournalData::getTag() returns new JournalData(), so a request for the Journal tag can only yield a JournalData (or nullptr for unknown tags).",
+          "kind": "source",
+          "line": 800,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/puzzledata.cpp"
+        },
+        {
+          "claim": "Each puzzle class's getTag() is a distinct compile-time MKTAG constant, so makePuzzleData's switch cannot dispatch a different concrete type for the Journal tag.",
+          "kind": "source",
+          "line": 199,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/puzzledata.h"
+        },
+        {
+          "claim": "The sink casts getPuzzleData(JournalData::getTag()) to JournalData*, i.e. the tag argument is fixed to JournalData::getTag() at the call site.",
+          "kind": "source",
+          "line": 652,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/ui/notebookpopup.cpp"
+        }
+      ]
+    },
+    {
+      "id": "scummvm-0192-route-0018",
+      "allocated_type": "TableData",
+      "source_path": "engines/nancy/puzzledata.cpp",
+      "source_line": 803,
+      "path_evidence": "results/scummvm/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Same tag-keyed map invariant: makePuzzleData(JournalData::getTag()) can only return new JournalData(), so this TableData allocation cannot reach the JournalData cast at notebookpopup.cpp:652.",
+      "evidence": [
+        {
+          "claim": "Scene::getPuzzleData looks up _puzzleData (Common::HashMap<uint32, PuzzleData*>) by the exact tag argument and otherwise lazily creates the entry via makePuzzleData(tag), so the returned object is always the concrete type dispatched for that tag.",
+          "kind": "source",
+          "line": 1828,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/state/scene.cpp"
+        },
+        {
+          "claim": "The only insertion into _puzzleData is _puzzleData.setVal(tag, newData) with newData = makePuzzleData(tag), keyed by the same tag; no other code writes a PuzzleData pointer into this map.",
+          "kind": "source",
+          "line": 1833,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/state/scene.cpp"
+        },
+        {
+          "claim": "In makePuzzleData the case JournalData::getTag() returns new JournalData(), so a request for the Journal tag can only yield a JournalData (or nullptr for unknown tags).",
+          "kind": "source",
+          "line": 800,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/puzzledata.cpp"
+        },
+        {
+          "claim": "Each puzzle class's getTag() is a distinct compile-time MKTAG constant, so makePuzzleData's switch cannot dispatch a different concrete type for the Journal tag.",
+          "kind": "source",
+          "line": 199,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/puzzledata.h"
+        },
+        {
+          "claim": "The sink casts getPuzzleData(JournalData::getTag()) to JournalData*, i.e. the tag argument is fixed to JournalData::getTag() at the call site.",
+          "kind": "source",
+          "line": 652,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/ui/notebookpopup.cpp"
+        }
+      ]
+    },
+    {
+      "id": "scummvm-0192-route-0019",
+      "allocated_type": "CellPhoneData",
+      "source_path": "engines/nancy/puzzledata.cpp",
+      "source_line": 805,
+      "path_evidence": "results/scummvm/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Same tag-keyed map invariant: makePuzzleData(JournalData::getTag()) can only return new JournalData(), so this CellPhoneData allocation cannot reach the JournalData cast at notebookpopup.cpp:652.",
+      "evidence": [
+        {
+          "claim": "Scene::getPuzzleData looks up _puzzleData (Common::HashMap<uint32, PuzzleData*>) by the exact tag argument and otherwise lazily creates the entry via makePuzzleData(tag), so the returned object is always the concrete type dispatched for that tag.",
+          "kind": "source",
+          "line": 1828,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/state/scene.cpp"
+        },
+        {
+          "claim": "The only insertion into _puzzleData is _puzzleData.setVal(tag, newData) with newData = makePuzzleData(tag), keyed by the same tag; no other code writes a PuzzleData pointer into this map.",
+          "kind": "source",
+          "line": 1833,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/state/scene.cpp"
+        },
+        {
+          "claim": "In makePuzzleData the case JournalData::getTag() returns new JournalData(), so a request for the Journal tag can only yield a JournalData (or nullptr for unknown tags).",
+          "kind": "source",
+          "line": 800,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/puzzledata.cpp"
+        },
+        {
+          "claim": "Each puzzle class's getTag() is a distinct compile-time MKTAG constant, so makePuzzleData's switch cannot dispatch a different concrete type for the Journal tag.",
+          "kind": "source",
+          "line": 199,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/puzzledata.h"
+        },
+        {
+          "claim": "The sink casts getPuzzleData(JournalData::getTag()) to JournalData*, i.e. the tag argument is fixed to JournalData::getTag() at the call site.",
+          "kind": "source",
+          "line": 652,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/ui/notebookpopup.cpp"
+        }
+      ]
+    },
+    {
+      "id": "scummvm-0192-route-0020",
+      "allocated_type": "CellPhonePictureData",
+      "source_path": "engines/nancy/puzzledata.cpp",
+      "source_line": 807,
+      "path_evidence": "results/scummvm/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Same tag-keyed map invariant: makePuzzleData(JournalData::getTag()) can only return new JournalData(), so this CellPhonePictureData allocation cannot reach the JournalData cast at notebookpopup.cpp:652.",
+      "evidence": [
+        {
+          "claim": "Scene::getPuzzleData looks up _puzzleData (Common::HashMap<uint32, PuzzleData*>) by the exact tag argument and otherwise lazily creates the entry via makePuzzleData(tag), so the returned object is always the concrete type dispatched for that tag.",
+          "kind": "source",
+          "line": 1828,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/state/scene.cpp"
+        },
+        {
+          "claim": "The only insertion into _puzzleData is _puzzleData.setVal(tag, newData) with newData = makePuzzleData(tag), keyed by the same tag; no other code writes a PuzzleData pointer into this map.",
+          "kind": "source",
+          "line": 1833,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/state/scene.cpp"
+        },
+        {
+          "claim": "In makePuzzleData the case JournalData::getTag() returns new JournalData(), so a request for the Journal tag can only yield a JournalData (or nullptr for unknown tags).",
+          "kind": "source",
+          "line": 800,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/puzzledata.cpp"
+        },
+        {
+          "claim": "Each puzzle class's getTag() is a distinct compile-time MKTAG constant, so makePuzzleData's switch cannot dispatch a different concrete type for the Journal tag.",
+          "kind": "source",
+          "line": 199,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/puzzledata.h"
+        },
+        {
+          "claim": "The sink casts getPuzzleData(JournalData::getTag()) to JournalData*, i.e. the tag argument is fixed to JournalData::getTag() at the call site.",
+          "kind": "source",
+          "line": 652,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/ui/notebookpopup.cpp"
+        }
+      ]
+    },
+    {
+      "id": "scummvm-0192-route-0021",
+      "allocated_type": "TimerData",
+      "source_path": "engines/nancy/puzzledata.cpp",
+      "source_line": 809,
+      "path_evidence": "results/scummvm/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Same tag-keyed map invariant: makePuzzleData(JournalData::getTag()) can only return new JournalData(), so this TimerData allocation cannot reach the JournalData cast at notebookpopup.cpp:652.",
+      "evidence": [
+        {
+          "claim": "Scene::getPuzzleData looks up _puzzleData (Common::HashMap<uint32, PuzzleData*>) by the exact tag argument and otherwise lazily creates the entry via makePuzzleData(tag), so the returned object is always the concrete type dispatched for that tag.",
+          "kind": "source",
+          "line": 1828,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/state/scene.cpp"
+        },
+        {
+          "claim": "The only insertion into _puzzleData is _puzzleData.setVal(tag, newData) with newData = makePuzzleData(tag), keyed by the same tag; no other code writes a PuzzleData pointer into this map.",
+          "kind": "source",
+          "line": 1833,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/state/scene.cpp"
+        },
+        {
+          "claim": "In makePuzzleData the case JournalData::getTag() returns new JournalData(), so a request for the Journal tag can only yield a JournalData (or nullptr for unknown tags).",
+          "kind": "source",
+          "line": 800,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/puzzledata.cpp"
+        },
+        {
+          "claim": "Each puzzle class's getTag() is a distinct compile-time MKTAG constant, so makePuzzleData's switch cannot dispatch a different concrete type for the Journal tag.",
+          "kind": "source",
+          "line": 199,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/puzzledata.h"
+        },
+        {
+          "claim": "The sink casts getPuzzleData(JournalData::getTag()) to JournalData*, i.e. the tag argument is fixed to JournalData::getTag() at the call site.",
+          "kind": "source",
+          "line": 652,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/ui/notebookpopup.cpp"
+        }
+      ]
+    },
+    {
+      "id": "scummvm-0192-route-0022",
+      "allocated_type": "UIResourceData",
+      "source_path": "engines/nancy/puzzledata.cpp",
+      "source_line": 811,
+      "path_evidence": "results/scummvm/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Same tag-keyed map invariant: makePuzzleData(JournalData::getTag()) can only return new JournalData(), so this UIResourceData allocation cannot reach the JournalData cast at notebookpopup.cpp:652.",
+      "evidence": [
+        {
+          "claim": "Scene::getPuzzleData looks up _puzzleData (Common::HashMap<uint32, PuzzleData*>) by the exact tag argument and otherwise lazily creates the entry via makePuzzleData(tag), so the returned object is always the concrete type dispatched for that tag.",
+          "kind": "source",
+          "line": 1828,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/state/scene.cpp"
+        },
+        {
+          "claim": "The only insertion into _puzzleData is _puzzleData.setVal(tag, newData) with newData = makePuzzleData(tag), keyed by the same tag; no other code writes a PuzzleData pointer into this map.",
+          "kind": "source",
+          "line": 1833,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/state/scene.cpp"
+        },
+        {
+          "claim": "In makePuzzleData the case JournalData::getTag() returns new JournalData(), so a request for the Journal tag can only yield a JournalData (or nullptr for unknown tags).",
+          "kind": "source",
+          "line": 800,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/puzzledata.cpp"
+        },
+        {
+          "claim": "Each puzzle class's getTag() is a distinct compile-time MKTAG constant, so makePuzzleData's switch cannot dispatch a different concrete type for the Journal tag.",
+          "kind": "source",
+          "line": 199,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/puzzledata.h"
+        },
+        {
+          "claim": "The sink casts getPuzzleData(JournalData::getTag()) to JournalData*, i.e. the tag argument is fixed to JournalData::getTag() at the call site.",
+          "kind": "source",
+          "line": 652,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/ui/notebookpopup.cpp"
+        }
+      ]
+    },
+    {
+      "id": "scummvm-0192-route-0023",
+      "allocated_type": "TaskbarData",
+      "source_path": "engines/nancy/puzzledata.cpp",
+      "source_line": 813,
+      "path_evidence": "results/scummvm/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Same tag-keyed map invariant: makePuzzleData(JournalData::getTag()) can only return new JournalData(), so this TaskbarData allocation cannot reach the JournalData cast at notebookpopup.cpp:652.",
+      "evidence": [
+        {
+          "claim": "Scene::getPuzzleData looks up _puzzleData (Common::HashMap<uint32, PuzzleData*>) by the exact tag argument and otherwise lazily creates the entry via makePuzzleData(tag), so the returned object is always the concrete type dispatched for that tag.",
+          "kind": "source",
+          "line": 1828,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/state/scene.cpp"
+        },
+        {
+          "claim": "The only insertion into _puzzleData is _puzzleData.setVal(tag, newData) with newData = makePuzzleData(tag), keyed by the same tag; no other code writes a PuzzleData pointer into this map.",
+          "kind": "source",
+          "line": 1833,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/state/scene.cpp"
+        },
+        {
+          "claim": "In makePuzzleData the case JournalData::getTag() returns new JournalData(), so a request for the Journal tag can only yield a JournalData (or nullptr for unknown tags).",
+          "kind": "source",
+          "line": 800,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/puzzledata.cpp"
+        },
+        {
+          "claim": "Each puzzle class's getTag() is a distinct compile-time MKTAG constant, so makePuzzleData's switch cannot dispatch a different concrete type for the Journal tag.",
+          "kind": "source",
+          "line": 199,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/puzzledata.h"
+        },
+        {
+          "claim": "The sink casts getPuzzleData(JournalData::getTag()) to JournalData*, i.e. the tag argument is fixed to JournalData::getTag() at the call site.",
+          "kind": "source",
+          "line": 652,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/ui/notebookpopup.cpp"
+        }
+      ]
+    },
+    {
+      "id": "scummvm-0192-route-0024",
+      "allocated_type": "PlayerCharacterData",
+      "source_path": "engines/nancy/puzzledata.cpp",
+      "source_line": 815,
+      "path_evidence": "results/scummvm/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Same tag-keyed map invariant: makePuzzleData(JournalData::getTag()) can only return new JournalData(), so this PlayerCharacterData allocation cannot reach the JournalData cast at notebookpopup.cpp:652.",
+      "evidence": [
+        {
+          "claim": "Scene::getPuzzleData looks up _puzzleData (Common::HashMap<uint32, PuzzleData*>) by the exact tag argument and otherwise lazily creates the entry via makePuzzleData(tag), so the returned object is always the concrete type dispatched for that tag.",
+          "kind": "source",
+          "line": 1828,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/state/scene.cpp"
+        },
+        {
+          "claim": "The only insertion into _puzzleData is _puzzleData.setVal(tag, newData) with newData = makePuzzleData(tag), keyed by the same tag; no other code writes a PuzzleData pointer into this map.",
+          "kind": "source",
+          "line": 1833,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/state/scene.cpp"
+        },
+        {
+          "claim": "In makePuzzleData the case JournalData::getTag() returns new JournalData(), so a request for the Journal tag can only yield a JournalData (or nullptr for unknown tags).",
+          "kind": "source",
+          "line": 800,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/puzzledata.cpp"
+        },
+        {
+          "claim": "Each puzzle class's getTag() is a distinct compile-time MKTAG constant, so makePuzzleData's switch cannot dispatch a different concrete type for the Journal tag.",
+          "kind": "source",
+          "line": 199,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/puzzledata.h"
+        },
+        {
+          "claim": "The sink casts getPuzzleData(JournalData::getTag()) to JournalData*, i.e. the tag argument is fixed to JournalData::getTag() at the call site.",
+          "kind": "source",
+          "line": 652,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/ui/notebookpopup.cpp"
+        }
+      ]
+    }
+  ],
+  "finished": true,
+  "candidate_label": "blocked",
+  "summary": "All 24 incompatible routes are blocked by the same demonstrated invariant: the sink at engines/nancy/ui/notebookpopup.cpp:652 casts getPuzzleData(JournalData::getTag()) to JournalData*. Scene::getPuzzleData (engines/nancy/state/scene.cpp:1824-1837) keys _puzzleData (Common::HashMap<uint32, PuzzleData*>) by the tag argument itself; the only insertion is _puzzleData.setVal(tag, makePuzzleData(tag)) at line 1833, and makePuzzleData (engines/nancy/puzzledata.cpp:764-819) dispatches on compile-time-distinct MKTAG constants, returning new JournalData() for JournalData::getTag() (line 800-801). No other code writes to _puzzleData, so no incompatible allocation (BuildPuzzleData, MirrorLightData, DrivingData, WordFindPuzzleData, HangmanData, DecoderData, SliderPuzzleData, RippedLetterPuzzleData, TowerPuzzleData, RiddlePuzzleData, SoundEqualizerPuzzleData, AssemblyPuzzleData, QuizPuzzleData, BeadPuzzleData, SortPuzzleData, MagnetMazePuzzleData, GridMapPuzzleData, TableData, CellPhoneData, CellPhonePictureData, TimerData, UIResourceData, TaskbarData, PlayerCharacterData) can ever flow to this cast — it can only receive a JournalData or nullptr, and the sink already null-checks. CodeQL flagged these routes only because all PuzzleData subclasses share the same factory; the tag-dispatch invariant suppresses them."
+}

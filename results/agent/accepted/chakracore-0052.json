@@ -1,0 +1,188 @@
+{
+  "version": 1,
+  "candidate_id": "chakracore-0052",
+  "sink": {
+    "path": "lib/Backend/Opnd.cpp",
+    "line": 407,
+    "target_type": "MemRefOpnd"
+  },
+  "routes": [
+    {
+      "id": "chakracore-0052-route-0001",
+      "allocated_type": "PropertySymOpnd",
+      "source_path": "lib/Backend/Opnd.cpp",
+      "source_line": 855,
+      "path_evidence": "results/chakracore/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Blocked by the Opnd kind-tag invariant: the sink Opnd::Copy dispatches on m_kind (Opnd.cpp:383-413). PropertySymOpnd's m_kind is OpndKindSym, set at construction (Opnd.cpp:868) and never reassigned, so it dispatches to case OpndKindSym (line 384), never to the OpndKindMemRef cast at line 407. Only MemRefOpnd::New (lines 2868/2880) sets OpndKindMemRef and MemRefOpnd has no subclasses, so this allocation can never co-occur with the cast.",
+      "evidence": [
+        {
+          "claim": "Opnd::Copy switches on this->m_kind; the MemRefOpnd cast at line 407 only executes in case OpndKindMemRef, while OpndKindSym objects take the separate case at line 384",
+          "kind": "source",
+          "line": 384,
+          "path": "sources/ChakraCore-codeql-2024/lib/Backend/Opnd.cpp"
+        },
+        {
+          "claim": "PropertySymOpnd::New sets newOpnd->m_kind = OpndKindSym immediately after the JitAnew allocation at line 855",
+          "kind": "source",
+          "line": 868,
+          "path": "sources/ChakraCore-codeql-2024/lib/Backend/Opnd.cpp"
+        },
+        {
+          "claim": "m_kind is assigned OpndKindMemRef only inside MemRefOpnd::New (lines 2868 and 2880); no other Opnd.cpp assignment uses OpndKindMemRef, no code re-tags m_kind after construction, and no class derives from MemRefOpnd",
+          "kind": "source",
+          "line": 2868,
+          "path": "sources/ChakraCore-codeql-2024/lib/Backend/Opnd.cpp"
+        }
+      ]
+    },
+    {
+      "id": "chakracore-0052-route-0002",
+      "allocated_type": "ArrayRegOpnd",
+      "source_path": "lib/Backend/Opnd.cpp",
+      "source_line": 1341,
+      "path_evidence": "results/chakracore/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Blocked by the Opnd kind-tag invariant: ArrayRegOpnd inherits RegOpnd's m_kind = OpndKindReg (set in RegOpnd::New/constructors, Opnd.cpp:1100, and preserved via the Opnd copy constructor Opnd.h:151), so Opnd::Copy dispatches it to case OpndKindReg (line 389), never to the OpndKindMemRef cast at line 407. OpndKindMemRef is only assigned inside MemRefOpnd::New.",
+      "evidence": [
+        {
+          "claim": "Opnd::Copy switches on this->m_kind; the MemRefOpnd cast at line 407 only executes in case OpndKindMemRef, while OpndKindReg objects take the separate case at line 389",
+          "kind": "source",
+          "line": 389,
+          "path": "sources/ChakraCore-codeql-2024/lib/Backend/Opnd.cpp"
+        },
+        {
+          "claim": "RegOpnd::New (line 1148) and RegOpnd::CopyInternal (line 1100) set m_kind = OpndKindReg; ArrayRegOpnd derives from RegOpnd and copies the kind via the Opnd(const Opnd&) copy constructor (Opnd.h:151)",
+          "kind": "source",
+          "line": 1100,
+          "path": "sources/ChakraCore-codeql-2024/lib/Backend/Opnd.cpp"
+        },
+        {
+          "claim": "No code re-assigns m_kind to OpndKindMemRef outside MemRefOpnd::New (Opnd.cpp:2868, 2880), so an ArrayRegOpnd always dispatches to the RegOpnd/ArrayRegOpnd branch",
+          "kind": "source",
+          "line": 2868,
+          "path": "sources/ChakraCore-codeql-2024/lib/Backend/Opnd.cpp"
+        }
+      ]
+    },
+    {
+      "id": "chakracore-0052-route-0003",
+      "allocated_type": "ArrayRegOpnd",
+      "source_path": "lib/Backend/Opnd.cpp",
+      "source_line": 1403,
+      "path_evidence": "results/chakracore/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Blocked by the Opnd kind-tag invariant: the ArrayRegOpnd clone at Opnd.cpp:1403 copies m_kind = OpndKindReg from its RegOpnd source via the Opnd copy constructor (Opnd.h:151), so Opnd::Copy dispatches such objects to case OpndKindReg (line 389), never to the OpndKindMemRef cast at line 407.",
+      "evidence": [
+        {
+          "claim": "Opnd::Copy switches on this->m_kind; the MemRefOpnd cast at line 407 only executes in case OpndKindMemRef, while OpndKindReg objects take the separate case at line 389",
+          "kind": "source",
+          "line": 389,
+          "path": "sources/ChakraCore-codeql-2024/lib/Backend/Opnd.cpp"
+        },
+        {
+          "claim": "ArrayRegOpnd::CopyInternal at line 1403 constructs ArrayRegOpnd via the Opnd copy constructor, which copies oldOpnd.m_kind (Opnd.h:151); the source *this is an ArrayRegOpnd/RegOpnd with m_kind = OpndKindReg set at RegOpnd construction (Opnd.cpp:1100)",
+          "kind": "source",
+          "line": 1403,
+          "path": "sources/ChakraCore-codeql-2024/lib/Backend/Opnd.cpp"
+        },
+        {
+          "claim": "m_kind is assigned OpndKindMemRef only inside MemRefOpnd::New (Opnd.cpp:2868, 2880); no code re-tags m_kind after construction",
+          "kind": "source",
+          "line": 2880,
+          "path": "sources/ChakraCore-codeql-2024/lib/Backend/Opnd.cpp"
+        }
+      ]
+    },
+    {
+      "id": "chakracore-0052-route-0004",
+      "allocated_type": "IntConstOpnd",
+      "source_path": "lib/Backend/Opnd.cpp",
+      "source_line": 1437,
+      "path_evidence": "results/chakracore/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Blocked by the Opnd kind-tag invariant: IntConstOpnd::New sets m_kind = OpndKindIntConst (Opnd.cpp:1440), so Opnd::Copy dispatches such objects to case OpndKindIntConst (line 378), never to the OpndKindMemRef cast at line 407. OpndKindMemRef is only ever assigned inside MemRefOpnd::New.",
+      "evidence": [
+        {
+          "claim": "Opnd::Copy switches on this->m_kind; the MemRefOpnd cast at line 407 only executes in case OpndKindMemRef, while OpndKindIntConst objects take the separate IntConstOpnd case at line 378",
+          "kind": "source",
+          "line": 378,
+          "path": "sources/ChakraCore-codeql-2024/lib/Backend/Opnd.cpp"
+        },
+        {
+          "claim": "IntConstOpnd::New sets intConstOpnd->m_kind = OpndKindIntConst immediately after the JitAnew allocation at line 1437",
+          "kind": "source",
+          "line": 1440,
+          "path": "sources/ChakraCore-codeql-2024/lib/Backend/Opnd.cpp"
+        },
+        {
+          "claim": "m_kind is assigned OpndKindMemRef only inside MemRefOpnd::New (Opnd.cpp:2868, 2880); no other code re-tags m_kind",
+          "kind": "source",
+          "line": 2868,
+          "path": "sources/ChakraCore-codeql-2024/lib/Backend/Opnd.cpp"
+        }
+      ]
+    },
+    {
+      "id": "chakracore-0052-route-0005",
+      "allocated_type": "DiagHelperCallOpnd",
+      "source_path": "lib/Backend/Opnd.cpp",
+      "source_line": 2030,
+      "path_evidence": "results/chakracore/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Blocked by the Opnd kind-tag invariant: DiagHelperCallOpnd::New routes through HelperCallOpnd::Init which sets m_kind = OpndKindHelperCall (Opnd.cpp:1981), so Opnd::Copy dispatches such objects to case OpndKindHelperCall (line 376), never to the OpndKindMemRef cast at line 407.",
+      "evidence": [
+        {
+          "claim": "Opnd::Copy switches on this->m_kind; the MemRefOpnd cast at line 407 only executes in case OpndKindMemRef, while OpndKindHelperCall objects take the HelperCallOpnd case at line 376",
+          "kind": "source",
+          "line": 376,
+          "path": "sources/ChakraCore-codeql-2024/lib/Backend/Opnd.cpp"
+        },
+        {
+          "claim": "DiagHelperCallOpnd::New (allocation at line 2030) calls HelperCallOpnd::Init, which sets this->m_kind = OpndKindHelperCall (Opnd.cpp:1981)",
+          "kind": "source",
+          "line": 1981,
+          "path": "sources/ChakraCore-codeql-2024/lib/Backend/Opnd.cpp"
+        },
+        {
+          "claim": "m_kind is assigned OpndKindMemRef only inside MemRefOpnd::New (Opnd.cpp:2868, 2880); no other code re-tags m_kind",
+          "kind": "source",
+          "line": 2868,
+          "path": "sources/ChakraCore-codeql-2024/lib/Backend/Opnd.cpp"
+        }
+      ]
+    },
+    {
+      "id": "chakracore-0052-route-0006",
+      "allocated_type": "ListOpnd",
+      "source_path": "lib/Backend/Opnd.cpp",
+      "source_line": 2344,
+      "path_evidence": "results/chakracore/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Blocked by the Opnd kind-tag invariant: ListOpnd's constructor sets m_kind = OpndKindList (Opnd.cpp:2363), so Opnd::Copy dispatches such objects to case OpndKindList (line 400), never to the OpndKindMemRef cast at line 407. OpndKindMemRef is only ever assigned inside MemRefOpnd::New, and MemRefOpnd has no subclasses.",
+      "evidence": [
+        {
+          "claim": "Opnd::Copy switches on this->m_kind; the MemRefOpnd cast at line 407 only executes in case OpndKindMemRef, while OpndKindList objects take the separate ListOpnd case at line 400",
+          "kind": "source",
+          "line": 400,
+          "path": "sources/ChakraCore-codeql-2024/lib/Backend/Opnd.cpp"
+        },
+        {
+          "claim": "ListOpnd::ListOpnd sets m_kind = OpndKindList immediately after the JitAnew allocation at line 2344",
+          "kind": "source",
+          "line": 2363,
+          "path": "sources/ChakraCore-codeql-2024/lib/Backend/Opnd.cpp"
+        },
+        {
+          "claim": "m_kind is assigned OpndKindMemRef only inside MemRefOpnd::New (Opnd.cpp:2868, 2880); no other code re-tags m_kind",
+          "kind": "source",
+          "line": 2868,
+          "path": "sources/ChakraCore-codeql-2024/lib/Backend/Opnd.cpp"
+        }
+      ]
+    }
+  ],
+  "finished": true,
+  "candidate_label": "blocked",
+  "summary": "All 6 incompatible routes (PropertySymOpnd Opnd.cpp:855, ArrayRegOpnd :1341 and :1403, IntConstOpnd :1437, DiagHelperCallOpnd :2030, ListOpnd :2344) are blocked by the Opnd kind-tag invariant: the sink Opnd::Copy (Opnd.cpp:407) casts only inside case OpndKindMemRef of a switch on this->m_kind; each incompatible allocation's m_kind is set to its own class's kind at construction (OpndKindSym :868, OpndKindReg :1100/copy-ctor Opnd.h:151, OpndKindIntConst :1440, OpndKindHelperCall :1981, OpndKindList :2363), m_kind is never reassigned after construction, and OpndKindMemRef is written only inside MemRefOpnd::New (:2868/:2880), which has no subclasses."
+}

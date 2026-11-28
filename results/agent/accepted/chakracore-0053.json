@@ -1,0 +1,188 @@
+{
+  "version": 1,
+  "candidate_id": "chakracore-0053",
+  "sink": {
+    "path": "lib/Backend/Opnd.cpp",
+    "line": 410,
+    "target_type": "LabelOpnd"
+  },
+  "routes": [
+    {
+      "id": "chakracore-0053-route-0001",
+      "allocated_type": "PropertySymOpnd",
+      "source_path": "lib/Backend/Opnd.cpp",
+      "source_line": 855,
+      "path_evidence": "results/chakracore/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Write-once kind-tag invariant: m_kind is set exactly once per object at its allocation site, always to the kind matching the allocated type. Only LabelOpnd::New (Opnd.cpp:2964) assigns OpndKindLabel. A PropertySymOpnd allocated at line 855 is permanently tagged OpndKindSym (line 868), so the guard switch in Opnd::Copy routes it to case OpndKindSym and the LabelOpnd cast at line 410 can never execute on it. The demonstrated invariant prevents the incompatible allocation and cast from co-occurring.",
+      "evidence": [
+        {
+          "claim": "The LabelOpnd cast at line 410 executes only inside case OpndKindLabel of a switch on this->m_kind, so it requires the object's runtime kind tag to equal OpndKindLabel.",
+          "kind": "source",
+          "line": 410,
+          "path": "sources/ChakraCore-codeql-2024/lib/Backend/Opnd.cpp"
+        },
+        {
+          "claim": "OpndKindLabel is assigned to m_kind only at line 2964 inside LabelOpnd::New, immediately after JitAnew allocating IR::LabelOpnd; a grep across lib/ finds no other assignment of OpndKindLabel.",
+          "kind": "source",
+          "line": 2964,
+          "path": "sources/ChakraCore-codeql-2024/lib/Backend/Opnd.cpp"
+        },
+        {
+          "claim": "PropertySymOpnd::New sets newOpnd->m_kind = OpndKindSym at line 868, so an object allocated at line 855 carries kind OpndKindSym and dispatches via case OpndKindSym, never reaching the LabelOpnd cast.",
+          "kind": "source",
+          "line": 868,
+          "path": "sources/ChakraCore-codeql-2024/lib/Backend/Opnd.cpp"
+        }
+      ]
+    },
+    {
+      "id": "chakracore-0053-route-0002",
+      "allocated_type": "ArrayRegOpnd",
+      "source_path": "lib/Backend/Opnd.cpp",
+      "source_line": 1341,
+      "path_evidence": "results/chakracore/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Write-once kind-tag invariant: an ArrayRegOpnd allocated at line 1341 is tagged OpndKindReg by the RegOpnd constructor (line 1100) and no code ever rewrites m_kind. Only LabelOpnd::New (line 2964) assigns OpndKindLabel, so the object can never enter case OpndKindLabel at the sink; the switch dispatches it through case OpndKindReg with the IsArrayRegOpnd() sub-guard. The incompatible cast cannot occur.",
+      "evidence": [
+        {
+          "claim": "The LabelOpnd cast at line 410 executes only inside case OpndKindLabel of a switch on this->m_kind, so it requires the object's runtime kind tag to equal OpndKindLabel.",
+          "kind": "source",
+          "line": 410,
+          "path": "sources/ChakraCore-codeql-2024/lib/Backend/Opnd.cpp"
+        },
+        {
+          "claim": "OpndKindLabel is assigned to m_kind only at line 2964 inside LabelOpnd::New; no other site in lib/ assigns OpndKindLabel.",
+          "kind": "source",
+          "line": 2964,
+          "path": "sources/ChakraCore-codeql-2024/lib/Backend/Opnd.cpp"
+        },
+        {
+          "claim": "ArrayRegOpnd derives from RegOpnd, whose constructor sets m_kind = OpndKindReg at line 1100, so an ArrayRegOpnd allocated at line 1341 is permanently tagged OpndKindReg; additionally Opnd::Copy's case OpndKindReg (line 390) guards the ArrayRegOpnd cast with IsArrayRegOpnd(), confirming kind/type consistency for this subclass.",
+          "kind": "source",
+          "line": 1100,
+          "path": "sources/ChakraCore-codeql-2024/lib/Backend/Opnd.cpp"
+        }
+      ]
+    },
+    {
+      "id": "chakracore-0053-route-0003",
+      "allocated_type": "ArrayRegOpnd",
+      "source_path": "lib/Backend/Opnd.cpp",
+      "source_line": 1403,
+      "path_evidence": "results/chakracore/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Same write-once kind-tag invariant: the clone created at line 1403 is an ArrayRegOpnd whose m_kind is OpndKindReg (RegOpnd ctor, line 1100), never rewritten anywhere in lib/. Only LabelOpnd::New (line 2964) assigns OpndKindLabel, so the guard switch in Opnd::Copy can never route this object to case OpndKindLabel and the line-410 cast cannot execute on it.",
+      "evidence": [
+        {
+          "claim": "The LabelOpnd cast at line 410 executes only inside case OpndKindLabel of a switch on this->m_kind, so it requires the object's runtime kind tag to equal OpndKindLabel.",
+          "kind": "source",
+          "line": 410,
+          "path": "sources/ChakraCore-codeql-2024/lib/Backend/Opnd.cpp"
+        },
+        {
+          "claim": "OpndKindLabel is assigned to m_kind only at line 2964 inside LabelOpnd::New; no other site in lib/ assigns OpndKindLabel.",
+          "kind": "source",
+          "line": 2964,
+          "path": "sources/ChakraCore-codeql-2024/lib/Backend/Opnd.cpp"
+        },
+        {
+          "claim": "ArrayRegOpnd derives from RegOpnd, whose constructor sets m_kind = OpndKindReg at line 1100, so an ArrayRegOpnd allocated at line 1403 (ArrayRegOpnd::CopyInternal) is permanently tagged OpndKindReg.",
+          "kind": "source",
+          "line": 1100,
+          "path": "sources/ChakraCore-codeql-2024/lib/Backend/Opnd.cpp"
+        }
+      ]
+    },
+    {
+      "id": "chakracore-0053-route-0004",
+      "allocated_type": "IntConstOpnd",
+      "source_path": "lib/Backend/Opnd.cpp",
+      "source_line": 1437,
+      "path_evidence": "results/chakracore/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Write-once kind-tag invariant: an IntConstOpnd allocated at line 1437 is tagged OpndKindIntConst at line 1440 and m_kind is never rewritten. Only LabelOpnd::New (line 2964) assigns OpndKindLabel, so the guard switch in Opnd::Copy can never route this object to case OpndKindLabel; the line-410 cast cannot execute on it.",
+      "evidence": [
+        {
+          "claim": "The LabelOpnd cast at line 410 executes only inside case OpndKindLabel of a switch on this->m_kind, so it requires the object's runtime kind tag to equal OpndKindLabel.",
+          "kind": "source",
+          "line": 410,
+          "path": "sources/ChakraCore-codeql-2024/lib/Backend/Opnd.cpp"
+        },
+        {
+          "claim": "OpndKindLabel is assigned to m_kind only at line 2964 inside LabelOpnd::New; no other site in lib/ assigns OpndKindLabel.",
+          "kind": "source",
+          "line": 2964,
+          "path": "sources/ChakraCore-codeql-2024/lib/Backend/Opnd.cpp"
+        },
+        {
+          "claim": "IntConstOpnd::New sets intConstOpnd->m_kind = OpndKindIntConst at line 1440, so an object allocated at line 1437 is permanently tagged OpndKindIntConst and dispatches via case OpndKindIntConst.",
+          "kind": "source",
+          "line": 1440,
+          "path": "sources/ChakraCore-codeql-2024/lib/Backend/Opnd.cpp"
+        }
+      ]
+    },
+    {
+      "id": "chakracore-0053-route-0005",
+      "allocated_type": "DiagHelperCallOpnd",
+      "source_path": "lib/Backend/Opnd.cpp",
+      "source_line": 2030,
+      "path_evidence": "results/chakracore/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Write-once kind-tag invariant: a DiagHelperCallOpnd allocated at line 2030 is tagged OpndKindHelperCall via HelperCallOpnd::Init (line 1981) and m_kind is never rewritten. Only LabelOpnd::New (line 2964) assigns OpndKindLabel, so the guard switch in Opnd::Copy can never route this object to case OpndKindLabel; the line-410 cast cannot execute on it.",
+      "evidence": [
+        {
+          "claim": "The LabelOpnd cast at line 410 executes only inside case OpndKindLabel of a switch on this->m_kind, so it requires the object's runtime kind tag to equal OpndKindLabel.",
+          "kind": "source",
+          "line": 410,
+          "path": "sources/ChakraCore-codeql-2024/lib/Backend/Opnd.cpp"
+        },
+        {
+          "claim": "OpndKindLabel is assigned to m_kind only at line 2964 inside LabelOpnd::New; no other site in lib/ assigns OpndKindLabel.",
+          "kind": "source",
+          "line": 2964,
+          "path": "sources/ChakraCore-codeql-2024/lib/Backend/Opnd.cpp"
+        },
+        {
+          "claim": "DiagHelperCallOpnd::New calls helperCallOpnd->Init(fnHelper) at line 2034, and HelperCallOpnd::Init sets this->m_kind = OpndKindHelperCall at line 1981, so a DiagHelperCallOpnd allocated at line 2030 is permanently tagged OpndKindHelperCall.",
+          "kind": "source",
+          "line": 1981,
+          "path": "sources/ChakraCore-codeql-2024/lib/Backend/Opnd.cpp"
+        }
+      ]
+    },
+    {
+      "id": "chakracore-0053-route-0006",
+      "allocated_type": "ListOpnd",
+      "source_path": "lib/Backend/Opnd.cpp",
+      "source_line": 2344,
+      "path_evidence": "results/chakracore/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Write-once kind-tag invariant: a ListOpnd allocated at line 2344 is tagged OpndKindList in its constructor (line 2363) and m_kind is never rewritten. Only LabelOpnd::New (line 2964) assigns OpndKindLabel, so the guard switch in Opnd::Copy can never route this object to case OpndKindLabel; the line-410 cast cannot execute on it.",
+      "evidence": [
+        {
+          "claim": "The LabelOpnd cast at line 410 executes only inside case OpndKindLabel of a switch on this->m_kind, so it requires the object's runtime kind tag to equal OpndKindLabel.",
+          "kind": "source",
+          "line": 410,
+          "path": "sources/ChakraCore-codeql-2024/lib/Backend/Opnd.cpp"
+        },
+        {
+          "claim": "OpndKindLabel is assigned to m_kind only at line 2964 inside LabelOpnd::New; no other site in lib/ assigns OpndKindLabel.",
+          "kind": "source",
+          "line": 2964,
+          "path": "sources/ChakraCore-codeql-2024/lib/Backend/Opnd.cpp"
+        },
+        {
+          "claim": "The ListOpnd constructor sets m_kind = OpndKindList at line 2363, so a ListOpnd allocated at line 2344 (ListOpnd::New via JitAnew) is permanently tagged OpndKindList and dispatches via case OpndKindList at line 403.",
+          "kind": "source",
+          "line": 2363,
+          "path": "sources/ChakraCore-codeql-2024/lib/Backend/Opnd.cpp"
+        }
+      ]
+    }
+  ],
+  "finished": true,
+  "candidate_label": "blocked",
+  "summary": "All 6 incompatible routes for chakracore-0053 are blocked by a single demonstrated invariant. The sink is Opnd::Copy (lib/Backend/Opnd.cpp:410), which casts to LabelOpnd only inside case OpndKindLabel of a switch on this->m_kind. m_kind is a write-once tag set at each allocation site to the kind matching the allocated type; across the entire lib/ tree, OpndKindLabel is assigned only at Opnd.cpp:2964 inside LabelOpnd::New immediately after allocating IR::LabelOpnd. Hence any object reaching case OpndKindLabel must have been allocated as a LabelOpnd (a compatible allocation). Each incompatible source carries a permanently different tag: PropertySymOpnd -> OpndKindSym (Opnd.cpp:868), ArrayRegOpnd clones -> OpndKindReg (RegOpnd ctor, Opnd.cpp:1100), IntConstOpnd -> OpndKindIntConst (Opnd.cpp:1440), DiagHelperCallOpnd -> OpndKindHelperCall (HelperCallOpnd::Init, Opnd.cpp:1981), ListOpnd -> OpndKindList (ctor, Opnd.cpp:2363). None can reach the LabelOpnd cast, so the candidate is a false positive of the mixed-source analysis; no dynamic confirmation is needed."
+}

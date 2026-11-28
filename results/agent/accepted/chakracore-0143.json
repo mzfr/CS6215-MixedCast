@@ -1,0 +1,189 @@
+{
+  "version": 1,
+  "candidate_id": "chakracore-0143",
+  "sink": {
+    "path": "lib/Runtime/Language/JavascriptOperators.cpp",
+    "line": 4034,
+    "target_type": "LiteralStringWithPropertyStringPtr"
+  },
+  "routes": [
+    {
+      "id": "chakracore-0143-route-0001",
+      "allocated_type": "CompoundString",
+      "source_path": "lib/Runtime/Library/CompoundString.cpp",
+      "source_line": 547,
+      "path_evidence": "results/chakracore/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "The allocation at CompoundString.cpp:547 produces an object with VirtualTableInfo<CompoundString>'s vtable (RecyclerNew sets the exact-type vtable). The sink cast is reached only after VirtualTableInfo<LiteralStringWithPropertyStringPtr>::HasVirtualTable(string) succeeds at JavascriptOperators.cpp:4032, an exact vptr-vs-Address identity check; CompoundString registers a distinct vtable (CompoundString.h:426), so this allocation can never pass the guard and reach the cast.",
+      "evidence": [
+        {
+          "claim": "HasVirtualTable(ptr) returns true only when the object's vptr equals VirtualTableInfo<T>::Address, an exact per-type identity comparison",
+          "kind": "source",
+          "line": 101,
+          "path": "sources/ChakraCore-codeql-2024/lib/Common/Common/vtinfo.h"
+        },
+        {
+          "claim": "The cast at line 4034 is reached only inside the branch guarded by VirtualTableInfo<Js::LiteralStringWithPropertyStringPtr>::HasVirtualTable(string) at line 4032",
+          "kind": "source",
+          "line": 4032,
+          "path": "sources/ChakraCore-codeql-2024/lib/Runtime/Language/JavascriptOperators.cpp"
+        },
+        {
+          "claim": "RecyclerNew sets the object's vtable via VirtualTableInfo<ExactType>::SetVirtualTable, so a CompoundString allocation carries CompoundString's vtable",
+          "kind": "source",
+          "line": 27,
+          "path": "sources/ChakraCore-codeql-2024/lib/Common/Common/vtinfo.inl"
+        },
+        {
+          "claim": "CompoundString registers its own vtable via DEFINE_VTABLE_CTOR, distinct from LiteralStringWithPropertyStringPtr's registered vtable",
+          "kind": "source",
+          "line": 426,
+          "path": "sources/ChakraCore-codeql-2024/lib/Runtime/Library/CompoundString.h"
+        }
+      ]
+    },
+    {
+      "id": "chakracore-0143-route-0002",
+      "allocated_type": "CompoundString",
+      "source_path": "lib/Runtime/Library/CompoundString.cpp",
+      "source_line": 554,
+      "path_evidence": "results/chakracore/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Identical to route-0001: CompoundString.cpp:554 (NewWithBlockSize) allocates with CompoundString's exact vtable, which cannot satisfy the LiteralStringWithPropertyStringPtr vtable identity check at JavascriptOperators.cpp:4032 guarding the cast at 4034.",
+      "evidence": [
+        {
+          "claim": "HasVirtualTable(ptr) compares the object's vptr to VirtualTableInfo<T>::Address exactly",
+          "kind": "source",
+          "line": 101,
+          "path": "sources/ChakraCore-codeql-2024/lib/Common/Common/vtinfo.h"
+        },
+        {
+          "claim": "The cast at line 4034 executes only when VirtualTableInfo<Js::LiteralStringWithPropertyStringPtr>::HasVirtualTable(string) is true at line 4032",
+          "kind": "source",
+          "line": 4032,
+          "path": "sources/ChakraCore-codeql-2024/lib/Runtime/Language/JavascriptOperators.cpp"
+        },
+        {
+          "claim": "RecyclerNew installs the exact allocation type's vtable on the new object",
+          "kind": "source",
+          "line": 27,
+          "path": "sources/ChakraCore-codeql-2024/lib/Common/Common/vtinfo.inl"
+        },
+        {
+          "claim": "CompoundString registers its own distinct vtable",
+          "kind": "source",
+          "line": 426,
+          "path": "sources/ChakraCore-codeql-2024/lib/Runtime/Library/CompoundString.h"
+        }
+      ]
+    },
+    {
+      "id": "chakracore-0143-route-0003",
+      "allocated_type": "JavascriptExternalFunction",
+      "source_path": "lib/Runtime/Library/JavascriptLibrary.cpp",
+      "source_line": 6702,
+      "path_evidence": "results/chakracore/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "The JavascriptExternalFunction allocation at JavascriptLibrary.cpp:6702 is not even a JavascriptString, so TryFromVar<JavascriptString> at JavascriptOperators.cpp:4024 returns null before the vtable checks; even ignoring that, its distinct registered vtable (JavascriptExternalFunction.h:26) cannot pass the LiteralStringWithPropertyStringPtr identity check at 4032.",
+      "evidence": [
+        {
+          "claim": "HasVirtualTable(ptr) compares the object's vptr to VirtualTableInfo<T>::Address exactly",
+          "kind": "source",
+          "line": 101,
+          "path": "sources/ChakraCore-codeql-2024/lib/Common/Common/vtinfo.h"
+        },
+        {
+          "claim": "The cast at line 4034 executes only when VirtualTableInfo<Js::LiteralStringWithPropertyStringPtr>::HasVirtualTable(string) is true at line 4032; additionally TryFromVar<JavascriptString> at line 4024 already rejects non-JavascriptString vars such as JavascriptExternalFunction",
+          "kind": "source",
+          "line": 4032,
+          "path": "sources/ChakraCore-codeql-2024/lib/Runtime/Language/JavascriptOperators.cpp"
+        },
+        {
+          "claim": "RecyclerNew installs the exact allocation type's vtable on the new object",
+          "kind": "source",
+          "line": 27,
+          "path": "sources/ChakraCore-codeql-2024/lib/Common/Common/vtinfo.inl"
+        },
+        {
+          "claim": "JavascriptExternalFunction registers its own distinct vtable via DEFINE_VTABLE_CTOR",
+          "kind": "source",
+          "line": 26,
+          "path": "sources/ChakraCore-codeql-2024/lib/Runtime/Library/JavascriptExternalFunction.h"
+        }
+      ]
+    },
+    {
+      "id": "chakracore-0143-route-0004",
+      "allocated_type": "PropertyString",
+      "source_path": "lib/Runtime/Library/PropertyString.cpp",
+      "source_line": 20,
+      "path_evidence": "results/chakracore/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "A PropertyString allocation (PropertyString.cpp:20) has PropertyString's vtable, so at the sink it is captured by the earlier VirtualTableInfo<Js::PropertyString>::HasVirtualTable branch (JavascriptOperators.cpp:4028-4030) and never enters the LiteralStringWithPropertyStringPtr branch guarding the cast at 4034.",
+      "evidence": [
+        {
+          "claim": "HasVirtualTable(ptr) compares the object's vptr to VirtualTableInfo<T>::Address exactly",
+          "kind": "source",
+          "line": 101,
+          "path": "sources/ChakraCore-codeql-2024/lib/Common/Common/vtinfo.h"
+        },
+        {
+          "claim": "The PropertyString vtable check at line 4028 comes first, so a PropertyString allocation takes the line 4030 branch and never reaches the LiteralStringWithPropertyStringPtr branch containing the cast at 4034",
+          "kind": "source",
+          "line": 4028,
+          "path": "sources/ChakraCore-codeql-2024/lib/Runtime/Language/JavascriptOperators.cpp"
+        },
+        {
+          "claim": "RecyclerNew installs the exact allocation type's vtable on the new object",
+          "kind": "source",
+          "line": 27,
+          "path": "sources/ChakraCore-codeql-2024/lib/Common/Common/vtinfo.inl"
+        },
+        {
+          "claim": "PropertyString registers its own distinct vtable via DEFINE_VTABLE_CTOR",
+          "kind": "source",
+          "line": 14,
+          "path": "sources/ChakraCore-codeql-2024/lib/Runtime/Library/PropertyString.h"
+        }
+      ]
+    },
+    {
+      "id": "chakracore-0143-route-0005",
+      "allocated_type": "SingleCharString",
+      "source_path": "lib/Runtime/Library/SingleCharString.cpp",
+      "source_line": 25,
+      "path_evidence": "results/chakracore/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "The SingleCharString allocation at SingleCharString.cpp:25 carries SingleCharString's exact vtable (RecyclerNew + SingleCharString.h:22), which cannot equal VirtualTableInfo<LiteralStringWithPropertyStringPtr>::Address, so the guard at JavascriptOperators.cpp:4032 fails and the cast at 4034 is unreachable for this allocation.",
+      "evidence": [
+        {
+          "claim": "HasVirtualTable(ptr) compares the object's vptr to VirtualTableInfo<T>::Address exactly",
+          "kind": "source",
+          "line": 101,
+          "path": "sources/ChakraCore-codeql-2024/lib/Common/Common/vtinfo.h"
+        },
+        {
+          "claim": "The cast at line 4034 executes only when VirtualTableInfo<Js::LiteralStringWithPropertyStringPtr>::HasVirtualTable(string) is true at line 4032",
+          "kind": "source",
+          "line": 4032,
+          "path": "sources/ChakraCore-codeql-2024/lib/Runtime/Language/JavascriptOperators.cpp"
+        },
+        {
+          "claim": "RecyclerNew installs the exact allocation type's vtable on the new object",
+          "kind": "source",
+          "line": 27,
+          "path": "sources/ChakraCore-codeql-2024/lib/Common/Common/vtinfo.inl"
+        },
+        {
+          "claim": "SingleCharString registers its own distinct vtable via DEFINE_VTABLE_CTOR",
+          "kind": "source",
+          "line": 22,
+          "path": "sources/ChakraCore-codeql-2024/lib/Runtime/Library/SingleCharString.h"
+        }
+      ]
+    }
+  ],
+  "finished": true,
+  "candidate_label": "blocked",
+  "summary": "All 5 incompatible routes are blocked by the sink's exact virtual-table identity guard. VirtualTableInfo<T>::HasVirtualTable (vtinfo.h:101) requires the object's vptr to equal VirtualTableInfo<LiteralStringWithPropertyStringPtr>::Address; RecyclerNew installs the exact allocation type's vtable (vtinfo.inl:27), and each incompatible type (CompoundString, JavascriptExternalFunction, PropertyString, SingleCharString) registers its own distinct vtable. PropertyString is additionally intercepted by the earlier PropertyString vtable branch (JavascriptOperators.cpp:4028), and JavascriptExternalFunction is not even a JavascriptString (rejected by TryFromVar at 4024). Official CodeQL's suppression is correct."
+}

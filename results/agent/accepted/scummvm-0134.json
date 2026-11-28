@@ -1,0 +1,854 @@
+{
+  "version": 1,
+  "candidate_id": "scummvm-0134",
+  "sink": {
+    "path": "engines/nancy/action/puzzle/mirrorlightpuzzle.cpp",
+    "line": 350,
+    "target_type": "MirrorLightData"
+  },
+  "routes": [
+    {
+      "id": "scummvm-0134-route-0001",
+      "allocated_type": "BuildPuzzleData",
+      "source_path": "engines/nancy/puzzledata.cpp",
+      "source_line": 767,
+      "path_evidence": "results/scummvm/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "The sink calls getPuzzleData(MirrorLightData::getTag() = 'MIRL'). _puzzleData is only written at scene.cpp:1833 with makePuzzleData(tag) keyed by the same tag; makePuzzleData returns BuildPuzzleData only for tag 'BLDP' and returns nullptr for unknown tags. Since tags are distinct fourccs, a BuildPuzzleData allocation can never be reachable from getPuzzleData('MIRL').",
+      "evidence": [
+        {
+          "claim": "BuildPuzzleData is allocated only in makePuzzleData under case BuildPuzzleData::getTag() = MKTAG('B','L','D','P')",
+          "kind": "source",
+          "line": 767,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/puzzledata.cpp"
+        },
+        {
+          "claim": "BuildPuzzleData::getTag() is MKTAG('B','L','D','P'), distinct from MirrorLightData's 'MIRL' (puzzledata.h:526)",
+          "kind": "source",
+          "line": 539,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/puzzledata.h"
+        },
+        {
+          "claim": "Scene::_puzzleData is a Common::HashMap<uint32, PuzzleData*> keyed by tag",
+          "kind": "source",
+          "line": 446,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/state/scene.h"
+        },
+        {
+          "claim": "getPuzzleData(tag) stores makePuzzleData(tag) under the same tag key, so the value for key 'MIRL' can only be produced by the MirrorLightData case",
+          "kind": "source",
+          "line": 1831,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/state/scene.cpp"
+        }
+      ]
+    },
+    {
+      "id": "scummvm-0134-route-0002",
+      "allocated_type": "DrivingData",
+      "source_path": "engines/nancy/puzzledata.cpp",
+      "source_line": 771,
+      "path_evidence": "results/scummvm/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "getPuzzleData('MIRL') can only return an object produced by makePuzzleData('MIRL'), which is the MirrorLightData case; DrivingData is only produced for tag 'DRVG' and the map key is the same tag. A DrivingData allocation is therefore never reachable from the sink cast.",
+      "evidence": [
+        {
+          "claim": "DrivingData is allocated only in makePuzzleData under case DrivingData::getTag()",
+          "kind": "source",
+          "line": 771,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/puzzledata.cpp"
+        },
+        {
+          "claim": "DrivingData::getTag() is MKTAG('D','R','V','G'), distinct from MirrorLightData's 'MIRL' (puzzledata.h:526)",
+          "kind": "source",
+          "line": 506,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/puzzledata.h"
+        },
+        {
+          "claim": "Scene::_puzzleData is a Common::HashMap<uint32, PuzzleData*> keyed by tag",
+          "kind": "source",
+          "line": 446,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/state/scene.h"
+        },
+        {
+          "claim": "getPuzzleData(tag) stores makePuzzleData(tag) under the same tag key",
+          "kind": "source",
+          "line": 1831,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/state/scene.cpp"
+        }
+      ]
+    },
+    {
+      "id": "scummvm-0134-route-0003",
+      "allocated_type": "WordFindPuzzleData",
+      "source_path": "engines/nancy/puzzledata.cpp",
+      "source_line": 773,
+      "path_evidence": "results/scummvm/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "getPuzzleData('MIRL') can only return an object produced by makePuzzleData('MIRL'); WordFindPuzzleData is only produced for tag 'WFND' and the map key is the same tag, so this allocation is never reachable from the sink cast.",
+      "evidence": [
+        {
+          "claim": "WordFindPuzzleData is allocated only in makePuzzleData under case WordFindPuzzleData::getTag()",
+          "kind": "source",
+          "line": 773,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/puzzledata.cpp"
+        },
+        {
+          "claim": "WordFindPuzzleData::getTag() is MKTAG('W','F','N','D'), distinct from MirrorLightData's 'MIRL' (puzzledata.h:526)",
+          "kind": "source",
+          "line": 463,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/puzzledata.h"
+        },
+        {
+          "claim": "Scene::_puzzleData is a Common::HashMap<uint32, PuzzleData*> keyed by tag",
+          "kind": "source",
+          "line": 446,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/state/scene.h"
+        },
+        {
+          "claim": "getPuzzleData(tag) stores makePuzzleData(tag) under the same tag key",
+          "kind": "source",
+          "line": 1831,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/state/scene.cpp"
+        }
+      ]
+    },
+    {
+      "id": "scummvm-0134-route-0004",
+      "allocated_type": "HangmanData",
+      "source_path": "engines/nancy/puzzledata.cpp",
+      "source_line": 775,
+      "path_evidence": "results/scummvm/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "getPuzzleData('MIRL') can only return an object produced by makePuzzleData('MIRL'); HangmanData is only produced for tag 'HANG' and the map key is the same tag, so this allocation is never reachable from the sink cast.",
+      "evidence": [
+        {
+          "claim": "HangmanData is allocated only in makePuzzleData under case HangmanData::getTag()",
+          "kind": "source",
+          "line": 775,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/puzzledata.cpp"
+        },
+        {
+          "claim": "HangmanData::getTag() is MKTAG('H','A','N','G'), distinct from MirrorLightData's 'MIRL' (puzzledata.h:526)",
+          "kind": "source",
+          "line": 477,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/puzzledata.h"
+        },
+        {
+          "claim": "Scene::_puzzleData is a Common::HashMap<uint32, PuzzleData*> keyed by tag",
+          "kind": "source",
+          "line": 446,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/state/scene.h"
+        },
+        {
+          "claim": "getPuzzleData(tag) stores makePuzzleData(tag) under the same tag key",
+          "kind": "source",
+          "line": 1831,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/state/scene.cpp"
+        }
+      ]
+    },
+    {
+      "id": "scummvm-0134-route-0005",
+      "allocated_type": "DecoderData",
+      "source_path": "engines/nancy/puzzledata.cpp",
+      "source_line": 777,
+      "path_evidence": "results/scummvm/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "getPuzzleData('MIRL') can only return an object produced by makePuzzleData('MIRL'); DecoderData is only produced for tag 'DCDR' and the map key is the same tag, so this allocation is never reachable from the sink cast.",
+      "evidence": [
+        {
+          "claim": "DecoderData is allocated only in makePuzzleData under case DecoderData::getTag()",
+          "kind": "source",
+          "line": 777,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/puzzledata.cpp"
+        },
+        {
+          "claim": "DecoderData::getTag() is MKTAG('D','C','D','R'), distinct from MirrorLightData's 'MIRL' (puzzledata.h:526)",
+          "kind": "source",
+          "line": 490,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/puzzledata.h"
+        },
+        {
+          "claim": "Scene::_puzzleData is a Common::HashMap<uint32, PuzzleData*> keyed by tag",
+          "kind": "source",
+          "line": 446,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/state/scene.h"
+        },
+        {
+          "claim": "getPuzzleData(tag) stores makePuzzleData(tag) under the same tag key",
+          "kind": "source",
+          "line": 1831,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/state/scene.cpp"
+        }
+      ]
+    },
+    {
+      "id": "scummvm-0134-route-0006",
+      "allocated_type": "SliderPuzzleData",
+      "source_path": "engines/nancy/puzzledata.cpp",
+      "source_line": 779,
+      "path_evidence": "results/scummvm/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "getPuzzleData('MIRL') can only return an object produced by makePuzzleData('MIRL'); SliderPuzzleData is only produced for tag 'SLID' and the map key is the same tag, so this allocation is never reachable from the sink cast.",
+      "evidence": [
+        {
+          "claim": "SliderPuzzleData is allocated only in makePuzzleData under case SliderPuzzleData::getTag()",
+          "kind": "source",
+          "line": 779,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/puzzledata.cpp"
+        },
+        {
+          "claim": "SliderPuzzleData::getTag() is MKTAG('S','L','I','D'), distinct from MirrorLightData's 'MIRL' (puzzledata.h:526)",
+          "kind": "source",
+          "line": 48,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/puzzledata.h"
+        },
+        {
+          "claim": "Scene::_puzzleData is a Common::HashMap<uint32, PuzzleData*> keyed by tag",
+          "kind": "source",
+          "line": 446,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/state/scene.h"
+        },
+        {
+          "claim": "getPuzzleData(tag) stores makePuzzleData(tag) under the same tag key",
+          "kind": "source",
+          "line": 1831,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/state/scene.cpp"
+        }
+      ]
+    },
+    {
+      "id": "scummvm-0134-route-0007",
+      "allocated_type": "RippedLetterPuzzleData",
+      "source_path": "engines/nancy/puzzledata.cpp",
+      "source_line": 781,
+      "path_evidence": "results/scummvm/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "getPuzzleData('MIRL') can only return an object produced by makePuzzleData('MIRL'); RippedLetterPuzzleData is only produced for tag 'RIPL' and the map key is the same tag, so this allocation is never reachable from the sink cast.",
+      "evidence": [
+        {
+          "claim": "RippedLetterPuzzleData is allocated only in makePuzzleData under case RippedLetterPuzzleData::getTag()",
+          "kind": "source",
+          "line": 781,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/puzzledata.cpp"
+        },
+        {
+          "claim": "RippedLetterPuzzleData::getTag() is MKTAG('R','I','P','L'), distinct from MirrorLightData's 'MIRL' (puzzledata.h:526)",
+          "kind": "source",
+          "line": 59,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/puzzledata.h"
+        },
+        {
+          "claim": "Scene::_puzzleData is a Common::HashMap<uint32, PuzzleData*> keyed by tag",
+          "kind": "source",
+          "line": 446,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/state/scene.h"
+        },
+        {
+          "claim": "getPuzzleData(tag) stores makePuzzleData(tag) under the same tag key",
+          "kind": "source",
+          "line": 1831,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/state/scene.cpp"
+        }
+      ]
+    },
+    {
+      "id": "scummvm-0134-route-0008",
+      "allocated_type": "TowerPuzzleData",
+      "source_path": "engines/nancy/puzzledata.cpp",
+      "source_line": 783,
+      "path_evidence": "results/scummvm/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "getPuzzleData('MIRL') can only return an object produced by makePuzzleData('MIRL'); TowerPuzzleData is only produced for tag 'TOWR' and the map key is the same tag, so this allocation is never reachable from the sink cast.",
+      "evidence": [
+        {
+          "claim": "TowerPuzzleData is allocated only in makePuzzleData under case TowerPuzzleData::getTag()",
+          "kind": "source",
+          "line": 783,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/puzzledata.cpp"
+        },
+        {
+          "claim": "TowerPuzzleData::getTag() is MKTAG('T','O','W','R'), distinct from MirrorLightData's 'MIRL' (puzzledata.h:526)",
+          "kind": "source",
+          "line": 79,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/puzzledata.h"
+        },
+        {
+          "claim": "Scene::_puzzleData is a Common::HashMap<uint32, PuzzleData*> keyed by tag",
+          "kind": "source",
+          "line": 446,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/state/scene.h"
+        },
+        {
+          "claim": "getPuzzleData(tag) stores makePuzzleData(tag) under the same tag key",
+          "kind": "source",
+          "line": 1831,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/state/scene.cpp"
+        }
+      ]
+    },
+    {
+      "id": "scummvm-0134-route-0009",
+      "allocated_type": "RiddlePuzzleData",
+      "source_path": "engines/nancy/puzzledata.cpp",
+      "source_line": 785,
+      "path_evidence": "results/scummvm/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "getPuzzleData('MIRL') can only return an object produced by makePuzzleData('MIRL'); RiddlePuzzleData is only produced for tag 'RIDL' and the map key is the same tag, so this allocation is never reachable from the sink cast.",
+      "evidence": [
+        {
+          "claim": "RiddlePuzzleData is allocated only in makePuzzleData under case RiddlePuzzleData::getTag()",
+          "kind": "source",
+          "line": 785,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/puzzledata.cpp"
+        },
+        {
+          "claim": "RiddlePuzzleData::getTag() is MKTAG('R','I','D','L'), distinct from MirrorLightData's 'MIRL' (puzzledata.h:526)",
+          "kind": "source",
+          "line": 90,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/puzzledata.h"
+        },
+        {
+          "claim": "Scene::_puzzleData is a Common::HashMap<uint32, PuzzleData*> keyed by tag",
+          "kind": "source",
+          "line": 446,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/state/scene.h"
+        },
+        {
+          "claim": "getPuzzleData(tag) stores makePuzzleData(tag) under the same tag key",
+          "kind": "source",
+          "line": 1831,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/state/scene.cpp"
+        }
+      ]
+    },
+    {
+      "id": "scummvm-0134-route-0010",
+      "allocated_type": "SoundEqualizerPuzzleData",
+      "source_path": "engines/nancy/puzzledata.cpp",
+      "source_line": 787,
+      "path_evidence": "results/scummvm/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "getPuzzleData('MIRL') can only return an object produced by makePuzzleData('MIRL'); SoundEqualizerPuzzleData is only produced for tag 'SEQL' and the map key is the same tag, so this allocation is never reachable from the sink cast.",
+      "evidence": [
+        {
+          "claim": "SoundEqualizerPuzzleData is allocated only in makePuzzleData under case SoundEqualizerPuzzleData::getTag()",
+          "kind": "source",
+          "line": 787,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/puzzledata.cpp"
+        },
+        {
+          "claim": "SoundEqualizerPuzzleData::getTag() is MKTAG('S','E','Q','L'), distinct from MirrorLightData's 'MIRL' (puzzledata.h:526)",
+          "kind": "source",
+          "line": 101,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/puzzledata.h"
+        },
+        {
+          "claim": "Scene::_puzzleData is a Common::HashMap<uint32, PuzzleData*> keyed by tag",
+          "kind": "source",
+          "line": 446,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/state/scene.h"
+        },
+        {
+          "claim": "getPuzzleData(tag) stores makePuzzleData(tag) under the same tag key",
+          "kind": "source",
+          "line": 1831,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/state/scene.cpp"
+        }
+      ]
+    },
+    {
+      "id": "scummvm-0134-route-0011",
+      "allocated_type": "AssemblyPuzzleData",
+      "source_path": "engines/nancy/puzzledata.cpp",
+      "source_line": 789,
+      "path_evidence": "results/scummvm/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "getPuzzleData('MIRL') can only return an object produced by makePuzzleData('MIRL'); AssemblyPuzzleData is only produced for tag 'ASMB' and the map key is the same tag, so this allocation is never reachable from the sink cast.",
+      "evidence": [
+        {
+          "claim": "AssemblyPuzzleData is allocated only in makePuzzleData under case AssemblyPuzzleData::getTag()",
+          "kind": "source",
+          "line": 789,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/puzzledata.cpp"
+        },
+        {
+          "claim": "AssemblyPuzzleData::getTag() is MKTAG('A','S','M','B'), distinct from MirrorLightData's 'MIRL' (puzzledata.h:526)",
+          "kind": "source",
+          "line": 118,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/puzzledata.h"
+        },
+        {
+          "claim": "Scene::_puzzleData is a Common::HashMap<uint32, PuzzleData*> keyed by tag",
+          "kind": "source",
+          "line": 446,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/state/scene.h"
+        },
+        {
+          "claim": "getPuzzleData(tag) stores makePuzzleData(tag) under the same tag key",
+          "kind": "source",
+          "line": 1831,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/state/scene.cpp"
+        }
+      ]
+    },
+    {
+      "id": "scummvm-0134-route-0012",
+      "allocated_type": "QuizPuzzleData",
+      "source_path": "engines/nancy/puzzledata.cpp",
+      "source_line": 791,
+      "path_evidence": "results/scummvm/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "getPuzzleData('MIRL') can only return an object produced by makePuzzleData('MIRL'); QuizPuzzleData is only produced for tag 'QUIZ' and the map key is the same tag, so this allocation is never reachable from the sink cast.",
+      "evidence": [
+        {
+          "claim": "QuizPuzzleData is allocated only in makePuzzleData under case QuizPuzzleData::getTag()",
+          "kind": "source",
+          "line": 791,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/puzzledata.cpp"
+        },
+        {
+          "claim": "QuizPuzzleData::getTag() is MKTAG('Q','U','I','Z'), distinct from MirrorLightData's 'MIRL' (puzzledata.h:526)",
+          "kind": "source",
+          "line": 176,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/puzzledata.h"
+        },
+        {
+          "claim": "Scene::_puzzleData is a Common::HashMap<uint32, PuzzleData*> keyed by tag",
+          "kind": "source",
+          "line": 446,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/state/scene.h"
+        },
+        {
+          "claim": "getPuzzleData(tag) stores makePuzzleData(tag) under the same tag key",
+          "kind": "source",
+          "line": 1831,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/state/scene.cpp"
+        }
+      ]
+    },
+    {
+      "id": "scummvm-0134-route-0013",
+      "allocated_type": "BeadPuzzleData",
+      "source_path": "engines/nancy/puzzledata.cpp",
+      "source_line": 793,
+      "path_evidence": "results/scummvm/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "getPuzzleData('MIRL') can only return an object produced by makePuzzleData('MIRL'); BeadPuzzleData is only produced for tag 'BEAD' and the map key is the same tag, so this allocation is never reachable from the sink cast.",
+      "evidence": [
+        {
+          "claim": "BeadPuzzleData is allocated only in makePuzzleData under case BeadPuzzleData::getTag()",
+          "kind": "source",
+          "line": 793,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/puzzledata.cpp"
+        },
+        {
+          "claim": "BeadPuzzleData::getTag() is MKTAG('B','E','A','D'), distinct from MirrorLightData's 'MIRL' (puzzledata.h:526)",
+          "kind": "source",
+          "line": 126,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/puzzledata.h"
+        },
+        {
+          "claim": "Scene::_puzzleData is a Common::HashMap<uint32, PuzzleData*> keyed by tag",
+          "kind": "source",
+          "line": 446,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/state/scene.h"
+        },
+        {
+          "claim": "getPuzzleData(tag) stores makePuzzleData(tag) under the same tag key",
+          "kind": "source",
+          "line": 1831,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/state/scene.cpp"
+        }
+      ]
+    },
+    {
+      "id": "scummvm-0134-route-0014",
+      "allocated_type": "SortPuzzleData",
+      "source_path": "engines/nancy/puzzledata.cpp",
+      "source_line": 795,
+      "path_evidence": "results/scummvm/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "getPuzzleData('MIRL') can only return an object produced by makePuzzleData('MIRL'); SortPuzzleData is only produced for tag 'SORT' and the map key is the same tag, so this allocation is never reachable from the sink cast.",
+      "evidence": [
+        {
+          "claim": "SortPuzzleData is allocated only in makePuzzleData under case SortPuzzleData::getTag()",
+          "kind": "source",
+          "line": 795,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/puzzledata.cpp"
+        },
+        {
+          "claim": "SortPuzzleData::getTag() is MKTAG('S','O','R','T'), distinct from MirrorLightData's 'MIRL' (puzzledata.h:526)",
+          "kind": "source",
+          "line": 139,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/puzzledata.h"
+        },
+        {
+          "claim": "Scene::_puzzleData is a Common::HashMap<uint32, PuzzleData*> keyed by tag",
+          "kind": "source",
+          "line": 446,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/state/scene.h"
+        },
+        {
+          "claim": "getPuzzleData(tag) stores makePuzzleData(tag) under the same tag key",
+          "kind": "source",
+          "line": 1831,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/state/scene.cpp"
+        }
+      ]
+    },
+    {
+      "id": "scummvm-0134-route-0015",
+      "allocated_type": "MagnetMazePuzzleData",
+      "source_path": "engines/nancy/puzzledata.cpp",
+      "source_line": 797,
+      "path_evidence": "results/scummvm/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "getPuzzleData('MIRL') can only return an object produced by makePuzzleData('MIRL'); MagnetMazePuzzleData is only produced for tag 'MMAZ' and the map key is the same tag, so this allocation is never reachable from the sink cast.",
+      "evidence": [
+        {
+          "claim": "MagnetMazePuzzleData is allocated only in makePuzzleData under case MagnetMazePuzzleData::getTag()",
+          "kind": "source",
+          "line": 797,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/puzzledata.cpp"
+        },
+        {
+          "claim": "MagnetMazePuzzleData::getTag() is MKTAG('M','M','A','Z'), distinct from MirrorLightData's 'MIRL' (puzzledata.h:526)",
+          "kind": "source",
+          "line": 153,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/puzzledata.h"
+        },
+        {
+          "claim": "Scene::_puzzleData is a Common::HashMap<uint32, PuzzleData*> keyed by tag",
+          "kind": "source",
+          "line": 446,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/state/scene.h"
+        },
+        {
+          "claim": "getPuzzleData(tag) stores makePuzzleData(tag) under the same tag key",
+          "kind": "source",
+          "line": 1831,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/state/scene.cpp"
+        }
+      ]
+    },
+    {
+      "id": "scummvm-0134-route-0016",
+      "allocated_type": "GridMapPuzzleData",
+      "source_path": "engines/nancy/puzzledata.cpp",
+      "source_line": 799,
+      "path_evidence": "results/scummvm/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "getPuzzleData('MIRL') can only return an object produced by makePuzzleData('MIRL'); GridMapPuzzleData is only produced for tag 'GMAP' and the map key is the same tag, so this allocation is never reachable from the sink cast.",
+      "evidence": [
+        {
+          "claim": "GridMapPuzzleData is allocated only in makePuzzleData under case GridMapPuzzleData::getTag()",
+          "kind": "source",
+          "line": 799,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/puzzledata.cpp"
+        },
+        {
+          "claim": "GridMapPuzzleData::getTag() is MKTAG('G','M','A','P'), distinct from MirrorLightData's 'MIRL' (puzzledata.h:526)",
+          "kind": "source",
+          "line": 166,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/puzzledata.h"
+        },
+        {
+          "claim": "Scene::_puzzleData is a Common::HashMap<uint32, PuzzleData*> keyed by tag",
+          "kind": "source",
+          "line": 446,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/state/scene.h"
+        },
+        {
+          "claim": "getPuzzleData(tag) stores makePuzzleData(tag) under the same tag key",
+          "kind": "source",
+          "line": 1831,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/state/scene.cpp"
+        }
+      ]
+    },
+    {
+      "id": "scummvm-0134-route-0017",
+      "allocated_type": "JournalData",
+      "source_path": "engines/nancy/puzzledata.cpp",
+      "source_line": 801,
+      "path_evidence": "results/scummvm/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "getPuzzleData('MIRL') can only return an object produced by makePuzzleData('MIRL'); JournalData is only produced for tag 'JOUR' and the map key is the same tag, so this allocation is never reachable from the sink cast.",
+      "evidence": [
+        {
+          "claim": "JournalData is allocated only in makePuzzleData under case JournalData::getTag()",
+          "kind": "source",
+          "line": 801,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/puzzledata.cpp"
+        },
+        {
+          "claim": "JournalData::getTag() is MKTAG('J','O','U','R'), distinct from MirrorLightData's 'MIRL' (puzzledata.h:526)",
+          "kind": "source",
+          "line": 199,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/puzzledata.h"
+        },
+        {
+          "claim": "Scene::_puzzleData is a Common::HashMap<uint32, PuzzleData*> keyed by tag",
+          "kind": "source",
+          "line": 446,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/state/scene.h"
+        },
+        {
+          "claim": "getPuzzleData(tag) stores makePuzzleData(tag) under the same tag key",
+          "kind": "source",
+          "line": 1831,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/state/scene.cpp"
+        }
+      ]
+    },
+    {
+      "id": "scummvm-0134-route-0018",
+      "allocated_type": "TableData",
+      "source_path": "engines/nancy/puzzledata.cpp",
+      "source_line": 803,
+      "path_evidence": "results/scummvm/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "getPuzzleData('MIRL') can only return an object produced by makePuzzleData('MIRL'); TableData is only produced for tag 'TABL' and the map key is the same tag, so this allocation is never reachable from the sink cast.",
+      "evidence": [
+        {
+          "claim": "TableData is allocated only in makePuzzleData under case TableData::getTag()",
+          "kind": "source",
+          "line": 803,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/puzzledata.cpp"
+        },
+        {
+          "claim": "TableData::getTag() is MKTAG('T','A','B','L'), distinct from MirrorLightData's 'MIRL' (puzzledata.h:526)",
+          "kind": "source",
+          "line": 227,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/puzzledata.h"
+        },
+        {
+          "claim": "Scene::_puzzleData is a Common::HashMap<uint32, PuzzleData*> keyed by tag",
+          "kind": "source",
+          "line": 446,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/state/scene.h"
+        },
+        {
+          "claim": "getPuzzleData(tag) stores makePuzzleData(tag) under the same tag key",
+          "kind": "source",
+          "line": 1831,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/state/scene.cpp"
+        }
+      ]
+    },
+    {
+      "id": "scummvm-0134-route-0019",
+      "allocated_type": "CellPhoneData",
+      "source_path": "engines/nancy/puzzledata.cpp",
+      "source_line": 805,
+      "path_evidence": "results/scummvm/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "getPuzzleData('MIRL') can only return an object produced by makePuzzleData('MIRL'); CellPhoneData is only produced for tag 'CELL' and the map key is the same tag, so this allocation is never reachable from the sink cast.",
+      "evidence": [
+        {
+          "claim": "CellPhoneData is allocated only in makePuzzleData under case CellPhoneData::getTag()",
+          "kind": "source",
+          "line": 805,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/puzzledata.cpp"
+        },
+        {
+          "claim": "CellPhoneData::getTag() is MKTAG('C','E','L','L'), distinct from MirrorLightData's 'MIRL' (puzzledata.h:526)",
+          "kind": "source",
+          "line": 262,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/puzzledata.h"
+        },
+        {
+          "claim": "Scene::_puzzleData is a Common::HashMap<uint32, PuzzleData*> keyed by tag",
+          "kind": "source",
+          "line": 446,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/state/scene.h"
+        },
+        {
+          "claim": "getPuzzleData(tag) stores makePuzzleData(tag) under the same tag key",
+          "kind": "source",
+          "line": 1831,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/state/scene.cpp"
+        }
+      ]
+    },
+    {
+      "id": "scummvm-0134-route-0020",
+      "allocated_type": "CellPhonePictureData",
+      "source_path": "engines/nancy/puzzledata.cpp",
+      "source_line": 807,
+      "path_evidence": "results/scummvm/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "getPuzzleData('MIRL') can only return an object produced by makePuzzleData('MIRL'); CellPhonePictureData is only produced for tag 'CPIC' and the map key is the same tag, so this allocation is never reachable from the sink cast.",
+      "evidence": [
+        {
+          "claim": "CellPhonePictureData is allocated only in makePuzzleData under case CellPhonePictureData::getTag()",
+          "kind": "source",
+          "line": 807,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/puzzledata.cpp"
+        },
+        {
+          "claim": "CellPhonePictureData::getTag() is MKTAG('C','P','I','C'), distinct from MirrorLightData's 'MIRL' (puzzledata.h:526)",
+          "kind": "source",
+          "line": 313,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/puzzledata.h"
+        },
+        {
+          "claim": "Scene::_puzzleData is a Common::HashMap<uint32, PuzzleData*> keyed by tag",
+          "kind": "source",
+          "line": 446,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/state/scene.h"
+        },
+        {
+          "claim": "getPuzzleData(tag) stores makePuzzleData(tag) under the same tag key",
+          "kind": "source",
+          "line": 1831,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/state/scene.cpp"
+        }
+      ]
+    },
+    {
+      "id": "scummvm-0134-route-0021",
+      "allocated_type": "TimerData",
+      "source_path": "engines/nancy/puzzledata.cpp",
+      "source_line": 809,
+      "path_evidence": "results/scummvm/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "getPuzzleData('MIRL') can only return an object produced by makePuzzleData('MIRL'); TimerData is only produced for tag 'TMRS' and the map key is the same tag, so this allocation is never reachable from the sink cast.",
+      "evidence": [
+        {
+          "claim": "TimerData is allocated only in makePuzzleData under case TimerData::getTag()",
+          "kind": "source",
+          "line": 809,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/puzzledata.cpp"
+        },
+        {
+          "claim": "TimerData::getTag() is MKTAG('T','M','R','S'), distinct from MirrorLightData's 'MIRL' (puzzledata.h:526)",
+          "kind": "source",
+          "line": 368,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/puzzledata.h"
+        },
+        {
+          "claim": "Scene::_puzzleData is a Common::HashMap<uint32, PuzzleData*> keyed by tag",
+          "kind": "source",
+          "line": 446,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/state/scene.h"
+        },
+        {
+          "claim": "getPuzzleData(tag) stores makePuzzleData(tag) under the same tag key",
+          "kind": "source",
+          "line": 1831,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/state/scene.cpp"
+        }
+      ]
+    },
+    {
+      "id": "scummvm-0134-route-0022",
+      "allocated_type": "UIResourceData",
+      "source_path": "engines/nancy/puzzledata.cpp",
+      "source_line": 811,
+      "path_evidence": "results/scummvm/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "getPuzzleData('MIRL') can only return an object produced by makePuzzleData('MIRL'); UIResourceData is only produced for tag 'URES' and the map key is the same tag, so this allocation is never reachable from the sink cast.",
+      "evidence": [
+        {
+          "claim": "UIResourceData is allocated only in makePuzzleData under case UIResourceData::getTag()",
+          "kind": "source",
+          "line": 811,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/puzzledata.cpp"
+        },
+        {
+          "claim": "UIResourceData::getTag() is MKTAG('U','R','E','S'), distinct from MirrorLightData's 'MIRL' (puzzledata.h:526)",
+          "kind": "source",
+          "line": 381,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/puzzledata.h"
+        },
+        {
+          "claim": "Scene::_puzzleData is a Common::HashMap<uint32, PuzzleData*> keyed by tag",
+          "kind": "source",
+          "line": 446,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/state/scene.h"
+        },
+        {
+          "claim": "getPuzzleData(tag) stores makePuzzleData(tag) under the same tag key",
+          "kind": "source",
+          "line": 1831,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/state/scene.cpp"
+        }
+      ]
+    },
+    {
+      "id": "scummvm-0134-route-0023",
+      "allocated_type": "TaskbarData",
+      "source_path": "engines/nancy/puzzledata.cpp",
+      "source_line": 813,
+      "path_evidence": "results/scummvm/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "getPuzzleData('MIRL') can only return an object produced by makePuzzleData('MIRL'); TaskbarData is only produced for tag 'TSKB' and the map key is the same tag, so this allocation is never reachable from the sink cast.",
+      "evidence": [
+        {
+          "claim": "TaskbarData is allocated only in makePuzzleData under case TaskbarData::getTag()",
+          "kind": "source",
+          "line": 813,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/puzzledata.cpp"
+        },
+        {
+          "claim": "TaskbarData::getTag() is MKTAG('T','S','K','B'), distinct from MirrorLightData's 'MIRL' (puzzledata.h:526)",
+          "kind": "source",
+          "line": 415,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/puzzledata.h"
+        },
+        {
+          "claim": "Scene::_puzzleData is a Common::HashMap<uint32, PuzzleData*> keyed by tag",
+          "kind": "source",
+          "line": 446,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/state/scene.h"
+        },
+        {
+          "claim": "getPuzzleData(tag) stores makePuzzleData(tag) under the same tag key",
+          "kind": "source",
+          "line": 1831,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/state/scene.cpp"
+        }
+      ]
+    },
+    {
+      "id": "scummvm-0134-route-0024",
+      "allocated_type": "PlayerCharacterData",
+      "source_path": "engines/nancy/puzzledata.cpp",
+      "source_line": 815,
+      "path_evidence": "results/scummvm/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "getPuzzleData('MIRL') can only return an object produced by makePuzzleData('MIRL'); PlayerCharacterData is only produced for tag 'PCHR' and the map key is the same tag, so this allocation is never reachable from the sink cast.",
+      "evidence": [
+        {
+          "claim": "PlayerCharacterData is allocated only in makePuzzleData under case PlayerCharacterData::getTag()",
+          "kind": "source",
+          "line": 815,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/puzzledata.cpp"
+        },
+        {
+          "claim": "PlayerCharacterData::getTag() is MKTAG('P','C','H','R'), distinct from MirrorLightData's 'MIRL' (puzzledata.h:526)",
+          "kind": "source",
+          "line": 442,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/puzzledata.h"
+        },
+        {
+          "claim": "Scene::_puzzleData is a Common::HashMap<uint32, PuzzleData*> keyed by tag",
+          "kind": "source",
+          "line": 446,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/state/scene.h"
+        },
+        {
+          "claim": "getPuzzleData(tag) stores makePuzzleData(tag) under the same tag key",
+          "kind": "source",
+          "line": 1831,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/state/scene.cpp"
+        }
+      ]
+    }
+  ],
+  "finished": true,
+  "candidate_label": "blocked",
+  "summary": "Candidate scummvm-0134 is not a real bug: getPuzzleData is keyed by unique fourcc tags, so the incompatible allocations can never flow to the MirrorLightData cast."
+}

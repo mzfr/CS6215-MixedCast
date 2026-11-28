@@ -1,0 +1,1847 @@
+{
+  "version": 1,
+  "candidate_id": "scummvm-0235",
+  "sink": {
+    "path": "engines/tinsel/tinlib.cpp",
+    "line": 2570,
+    "target_type": "CoroContextTag"
+  },
+  "routes": [
+    {
+      "id": "scummvm-0235-route-0001",
+      "allocated_type": "CoroContextTag",
+      "source_path": "engines/tinsel/actors.cpp",
+      "source_line": 1592,
+      "path_evidence": "results/scummvm/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Blocked by coroParam slot invariant: the sink cast at tinlib.cpp:2570 (CORO_END_CONTEXT) casts coroParam, which refers either to the scheduler process's own state slot (written only by SaveScene itself via CORO_BEGIN_CODE) or to a parent's _subctx field (zeroed before each invoke and written only by the invoked sub-coroutine). The CoroContextTag allocated at actors.cpp:1592 is local to its own function and can never occupy SaveScene's coroParam slot, so the incompatible allocation and the cast cannot co-occur.",
+      "evidence": [
+        {
+          "claim": "Sink cast: CORO_END_CONTEXT expands to `*x = (CoroContextTag *)coroParam`, a downcast of CoroContext (CoroBaseContext*) to the local function struct; SaveScene's cast at tinlib.cpp:2570 is this expansion",
+          "kind": "source",
+          "line": 141,
+          "path": "agent/runs/final-corrected-497-glm/workspaces/scummvm-0235/src/common/coroutines.h"
+        },
+        {
+          "claim": "CORO_BEGIN_CODE expands to `if (!x) { coroParam = x = new CoroContextTag(); }`: the allocation writes the enclosing function's OWN local CoroContextTag into the coroParam slot, only when it is null",
+          "kind": "source",
+          "line": 149,
+          "path": "agent/runs/final-corrected-497-glm/workspaces/scummvm-0235/src/common/coroutines.h"
+        },
+        {
+          "claim": "Top-level dispatch: scheduler invokes a process as `pProc->coroAddr(pProc->state, pProc->param)`, so a top-level coroutine's coroParam refers to its own process's state slot",
+          "kind": "source",
+          "line": 228,
+          "path": "agent/runs/final-corrected-497-glm/workspaces/scummvm-0235/src/common/coroutines.cpp"
+        },
+        {
+          "claim": "createProcess clears `pProc->state = nullptr`: a process slot starts null and is only ever written by the coroutine function bound to that process, so no foreign context can enter the slot",
+          "kind": "source",
+          "line": 529,
+          "path": "agent/runs/final-corrected-497-glm/workspaces/scummvm-0235/src/common/coroutines.cpp"
+        },
+        {
+          "claim": "Nested dispatch: CORO_INVOKE_ARGS sets `coroParam->_subctx = 0` before each sub-coroutine call, so a nested coroutine's coroParam refers to the parent's _subctx field, which only holds null or the context written by that same sub-coroutine within the same invoke loop",
+          "kind": "source",
+          "line": 219,
+          "path": "agent/runs/final-corrected-497-glm/workspaces/scummvm-0235/src/common/coroutines.h"
+        },
+        {
+          "claim": "Route allocation site: actors.cpp:1592 is `CORO_BEGIN_CODE(_ctx);` in a tinsel coroutine, expanding to an allocation of that function's own local CoroContextTag, a distinct type from SaveScene's context struct",
+          "kind": "source",
+          "line": 1592,
+          "path": "agent/runs/final-corrected-497-glm/workspaces/scummvm-0235/src/engines/tinsel/actors.cpp"
+        }
+      ]
+    },
+    {
+      "id": "scummvm-0235-route-0002",
+      "allocated_type": "CoroContextTag",
+      "source_path": "engines/tinsel/actors.cpp",
+      "source_line": 1630,
+      "path_evidence": "results/scummvm/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Blocked by coroParam slot invariant: the sink cast at tinlib.cpp:2570 (CORO_END_CONTEXT) casts coroParam, referring either to the scheduler process's own state slot (written only by SaveScene via its own CORO_BEGIN_CODE) or to a parent's _subctx field (zeroed before each invoke, written only by the invoked sub-coroutine). The CoroContextTag allocated at actors.cpp:1630 is local to its own function and can never occupy SaveScene's coroParam slot.",
+      "evidence": [
+        {
+          "claim": "CORO_END_CONTEXT expands to `*x = (CoroContextTag *)coroParam`, downcasting CoroContext (CoroBaseContext*) to the local function struct; SaveScene's cast at tinlib.cpp:2570 is this expansion",
+          "kind": "source",
+          "line": 141,
+          "path": "agent/runs/final-corrected-497-glm/workspaces/scummvm-0235/src/common/coroutines.h"
+        },
+        {
+          "claim": "CORO_BEGIN_CODE expands to `if (!x) { coroParam = x = new CoroContextTag(); }`: allocation writes the enclosing function's OWN local CoroContextTag into the coroParam slot, only when null",
+          "kind": "source",
+          "line": 149,
+          "path": "agent/runs/final-corrected-497-glm/workspaces/scummvm-0235/src/common/coroutines.h"
+        },
+        {
+          "claim": "Scheduler invokes a process as `pProc->coroAddr(pProc->state, pProc->param)`: a top-level coroutine's coroParam refers to its own process's state slot",
+          "kind": "source",
+          "line": 228,
+          "path": "agent/runs/final-corrected-497-glm/workspaces/scummvm-0235/src/common/coroutines.cpp"
+        },
+        {
+          "claim": "createProcess clears `pProc->state = nullptr`: the slot starts null and is only ever written by the coroutine bound to that process",
+          "kind": "source",
+          "line": 529,
+          "path": "agent/runs/final-corrected-497-glm/workspaces/scummvm-0235/src/common/coroutines.cpp"
+        },
+        {
+          "claim": "CORO_INVOKE_ARGS sets `coroParam->_subctx = 0` before each sub-coroutine call: a nested coroutine's coroParam refers to the parent's _subctx field, holding only null or the context written by that same sub-coroutine in the same invoke loop",
+          "kind": "source",
+          "line": 219,
+          "path": "agent/runs/final-corrected-497-glm/workspaces/scummvm-0235/src/common/coroutines.h"
+        },
+        {
+          "claim": "Route allocation site: actors.cpp:1630 is `CORO_BEGIN_CODE(_ctx);` in a tinsel coroutine, expanding to an allocation of that function's own local CoroContextTag",
+          "kind": "source",
+          "line": 1630,
+          "path": "agent/runs/final-corrected-497-glm/workspaces/scummvm-0235/src/engines/tinsel/actors.cpp"
+        }
+      ]
+    },
+    {
+      "id": "scummvm-0235-route-0003",
+      "allocated_type": "CoroContextTag",
+      "source_path": "engines/tinsel/actors.cpp",
+      "source_line": 1659,
+      "path_evidence": "results/scummvm/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Blocked by coroParam slot invariant: the sink cast at tinlib.cpp:2570 (CORO_END_CONTEXT) casts coroParam, referring either to the scheduler process's own state slot (written only by SaveScene via its own CORO_BEGIN_CODE) or to a parent's _subctx field (zeroed before each invoke, written only by the invoked sub-coroutine). The CoroContextTag allocated at actors.cpp:1659 is local to its own function and can never occupy SaveScene's coroParam slot.",
+      "evidence": [
+        {
+          "claim": "CORO_END_CONTEXT expands to `*x = (CoroContextTag *)coroParam`, downcasting CoroContext (CoroBaseContext*) to the local function struct; SaveScene's cast at tinlib.cpp:2570 is this expansion",
+          "kind": "source",
+          "line": 141,
+          "path": "agent/runs/final-corrected-497-glm/workspaces/scummvm-0235/src/common/coroutines.h"
+        },
+        {
+          "claim": "CORO_BEGIN_CODE expands to `if (!x) { coroParam = x = new CoroContextTag(); }`: allocation writes the enclosing function's OWN local CoroContextTag into the coroParam slot, only when null",
+          "kind": "source",
+          "line": 149,
+          "path": "agent/runs/final-corrected-497-glm/workspaces/scummvm-0235/src/common/coroutines.h"
+        },
+        {
+          "claim": "Scheduler invokes a process as `pProc->coroAddr(pProc->state, pProc->param)`: a top-level coroutine's coroParam refers to its own process's state slot",
+          "kind": "source",
+          "line": 228,
+          "path": "agent/runs/final-corrected-497-glm/workspaces/scummvm-0235/src/common/coroutines.cpp"
+        },
+        {
+          "claim": "createProcess clears `pProc->state = nullptr`: the slot starts null and is only ever written by the coroutine bound to that process",
+          "kind": "source",
+          "line": 529,
+          "path": "agent/runs/final-corrected-497-glm/workspaces/scummvm-0235/src/common/coroutines.cpp"
+        },
+        {
+          "claim": "CORO_INVOKE_ARGS sets `coroParam->_subctx = 0` before each sub-coroutine call: a nested coroutine's coroParam refers to the parent's _subctx field, holding only null or the context written by that same sub-coroutine in the same invoke loop",
+          "kind": "source",
+          "line": 219,
+          "path": "agent/runs/final-corrected-497-glm/workspaces/scummvm-0235/src/common/coroutines.h"
+        },
+        {
+          "claim": "Route allocation site: actors.cpp:1659 is `CORO_BEGIN_CODE(_ctx);` in a tinsel coroutine, expanding to an allocation of that function's own local CoroContextTag",
+          "kind": "source",
+          "line": 1659,
+          "path": "agent/runs/final-corrected-497-glm/workspaces/scummvm-0235/src/engines/tinsel/actors.cpp"
+        }
+      ]
+    },
+    {
+      "id": "scummvm-0235-route-0004",
+      "allocated_type": "CoroContextTag",
+      "source_path": "engines/tinsel/bg.cpp",
+      "source_line": 178,
+      "path_evidence": "results/scummvm/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Blocked by coroParam slot invariant: the sink cast at tinlib.cpp:2570 (CORO_END_CONTEXT) casts coroParam, referring either to the scheduler process's own state slot (written only by SaveScene via its own CORO_BEGIN_CODE) or to a parent's _subctx field (zeroed before each invoke, written only by the invoked sub-coroutine). The CoroContextTag allocated at bg.cpp:178 is local to its own function and can never occupy SaveScene's coroParam slot.",
+      "evidence": [
+        {
+          "claim": "CORO_END_CONTEXT expands to `*x = (CoroContextTag *)coroParam`, downcasting CoroContext (CoroBaseContext*) to the local function struct; SaveScene's cast at tinlib.cpp:2570 is this expansion",
+          "kind": "source",
+          "line": 141,
+          "path": "agent/runs/final-corrected-497-glm/workspaces/scummvm-0235/src/common/coroutines.h"
+        },
+        {
+          "claim": "CORO_BEGIN_CODE expands to `if (!x) { coroParam = x = new CoroContextTag(); }`: allocation writes the enclosing function's OWN local CoroContextTag into the coroParam slot, only when null",
+          "kind": "source",
+          "line": 149,
+          "path": "agent/runs/final-corrected-497-glm/workspaces/scummvm-0235/src/common/coroutines.h"
+        },
+        {
+          "claim": "Scheduler invokes a process as `pProc->coroAddr(pProc->state, pProc->param)`: a top-level coroutine's coroParam refers to its own process's state slot",
+          "kind": "source",
+          "line": 228,
+          "path": "agent/runs/final-corrected-497-glm/workspaces/scummvm-0235/src/common/coroutines.cpp"
+        },
+        {
+          "claim": "createProcess clears `pProc->state = nullptr`: the slot starts null and is only ever written by the coroutine bound to that process",
+          "kind": "source",
+          "line": 529,
+          "path": "agent/runs/final-corrected-497-glm/workspaces/scummvm-0235/src/common/coroutines.cpp"
+        },
+        {
+          "claim": "CORO_INVOKE_ARGS sets `coroParam->_subctx = 0` before each sub-coroutine call: a nested coroutine's coroParam refers to the parent's _subctx field, holding only null or the context written by that same sub-coroutine in the same invoke loop",
+          "kind": "source",
+          "line": 219,
+          "path": "agent/runs/final-corrected-497-glm/workspaces/scummvm-0235/src/common/coroutines.h"
+        },
+        {
+          "claim": "Route allocation site: bg.cpp:178 is `CORO_BEGIN_CODE(_ctx);` in a tinsel coroutine, expanding to an allocation of that function's own local CoroContextTag",
+          "kind": "source",
+          "line": 178,
+          "path": "agent/runs/final-corrected-497-glm/workspaces/scummvm-0235/src/engines/tinsel/bg.cpp"
+        }
+      ]
+    },
+    {
+      "id": "scummvm-0235-route-0005",
+      "allocated_type": "CoroContextTag",
+      "source_path": "engines/tinsel/dialogs.cpp",
+      "source_line": 5892,
+      "path_evidence": "results/scummvm/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Blocked by coroParam slot invariant: the sink cast at tinlib.cpp:2570 (CORO_END_CONTEXT) casts coroParam, referring either to the scheduler process's own state slot (written only by SaveScene via its own CORO_BEGIN_CODE) or to a parent's _subctx field (zeroed before each invoke, written only by the invoked sub-coroutine). The CoroContextTag allocated at dialogs.cpp:5892 is local to its own function and can never occupy SaveScene's coroParam slot.",
+      "evidence": [
+        {
+          "claim": "CORO_END_CONTEXT expands to `*x = (CoroContextTag *)coroParam`, downcasting CoroContext (CoroBaseContext*) to the local function struct; SaveScene's cast at tinlib.cpp:2570 is this expansion",
+          "kind": "source",
+          "line": 141,
+          "path": "agent/runs/final-corrected-497-glm/workspaces/scummvm-0235/src/common/coroutines.h"
+        },
+        {
+          "claim": "CORO_BEGIN_CODE expands to `if (!x) { coroParam = x = new CoroContextTag(); }`: allocation writes the enclosing function's OWN local CoroContextTag into the coroParam slot, only when null",
+          "kind": "source",
+          "line": 149,
+          "path": "agent/runs/final-corrected-497-glm/workspaces/scummvm-0235/src/common/coroutines.h"
+        },
+        {
+          "claim": "Scheduler invokes a process as `pProc->coroAddr(pProc->state, pProc->param)`: a top-level coroutine's coroParam refers to its own process's state slot",
+          "kind": "source",
+          "line": 228,
+          "path": "agent/runs/final-corrected-497-glm/workspaces/scummvm-0235/src/common/coroutines.cpp"
+        },
+        {
+          "claim": "createProcess clears `pProc->state = nullptr`: the slot starts null and is only ever written by the coroutine bound to that process",
+          "kind": "source",
+          "line": 529,
+          "path": "agent/runs/final-corrected-497-glm/workspaces/scummvm-0235/src/common/coroutines.cpp"
+        },
+        {
+          "claim": "CORO_INVOKE_ARGS sets `coroParam->_subctx = 0` before each sub-coroutine call: a nested coroutine's coroParam refers to the parent's _subctx field, holding only null or the context written by that same sub-coroutine in the same invoke loop",
+          "kind": "source",
+          "line": 219,
+          "path": "agent/runs/final-corrected-497-glm/workspaces/scummvm-0235/src/common/coroutines.h"
+        },
+        {
+          "claim": "Route allocation site: dialogs.cpp:5892 is `CORO_BEGIN_CODE(_ctx);` in a tinsel coroutine, expanding to an allocation of that function's own local CoroContextTag",
+          "kind": "source",
+          "line": 5892,
+          "path": "agent/runs/final-corrected-497-glm/workspaces/scummvm-0235/src/engines/tinsel/dialogs.cpp"
+        }
+      ]
+    },
+    {
+      "id": "scummvm-0235-route-0006",
+      "allocated_type": "CoroContextTag",
+      "source_path": "engines/tinsel/events.cpp",
+      "source_line": 664,
+      "path_evidence": "results/scummvm/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Blocked by coroParam slot invariant: the sink cast at tinlib.cpp:2570 (CORO_END_CONTEXT) casts coroParam, referring either to the scheduler process's own state slot (written only by SaveScene via its own CORO_BEGIN_CODE) or to a parent's _subctx field (zeroed before each invoke, written only by the invoked sub-coroutine). The CoroContextTag allocated at events.cpp:664 is local to its own function and can never occupy SaveScene's coroParam slot.",
+      "evidence": [
+        {
+          "claim": "CORO_END_CONTEXT expands to `*x = (CoroContextTag *)coroParam`, downcasting CoroContext (CoroBaseContext*) to the local function struct; SaveScene's cast at tinlib.cpp:2570 is this expansion",
+          "kind": "source",
+          "line": 141,
+          "path": "agent/runs/final-corrected-497-glm/workspaces/scummvm-0235/src/common/coroutines.h"
+        },
+        {
+          "claim": "CORO_BEGIN_CODE expands to `if (!x) { coroParam = x = new CoroContextTag(); }`: allocation writes the enclosing function's OWN local CoroContextTag into the coroParam slot, only when null",
+          "kind": "source",
+          "line": 149,
+          "path": "agent/runs/final-corrected-497-glm/workspaces/scummvm-0235/src/common/coroutines.h"
+        },
+        {
+          "claim": "Scheduler invokes a process as `pProc->coroAddr(pProc->state, pProc->param)`: a top-level coroutine's coroParam refers to its own process's state slot",
+          "kind": "source",
+          "line": 228,
+          "path": "agent/runs/final-corrected-497-glm/workspaces/scummvm-0235/src/common/coroutines.cpp"
+        },
+        {
+          "claim": "createProcess clears `pProc->state = nullptr`: the slot starts null and is only ever written by the coroutine bound to that process",
+          "kind": "source",
+          "line": 529,
+          "path": "agent/runs/final-corrected-497-glm/workspaces/scummvm-0235/src/common/coroutines.cpp"
+        },
+        {
+          "claim": "CORO_INVOKE_ARGS sets `coroParam->_subctx = 0` before each sub-coroutine call: a nested coroutine's coroParam refers to the parent's _subctx field, holding only null or the context written by that same sub-coroutine in the same invoke loop",
+          "kind": "source",
+          "line": 219,
+          "path": "agent/runs/final-corrected-497-glm/workspaces/scummvm-0235/src/common/coroutines.h"
+        },
+        {
+          "claim": "Route allocation site: events.cpp:664 is `CORO_BEGIN_CODE(_ctx);` in a tinsel coroutine, expanding to an allocation of that function's own local CoroContextTag",
+          "kind": "source",
+          "line": 664,
+          "path": "agent/runs/final-corrected-497-glm/workspaces/scummvm-0235/src/engines/tinsel/events.cpp"
+        }
+      ]
+    },
+    {
+      "id": "scummvm-0235-route-0007",
+      "allocated_type": "CoroContextTag",
+      "source_path": "engines/tinsel/polygons.cpp",
+      "source_line": 2278,
+      "path_evidence": "results/scummvm/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Blocked by coroParam slot invariant: the sink cast at tinlib.cpp:2570 (CORO_END_CONTEXT) casts coroParam, referring either to the scheduler process's own state slot (written only by SaveScene via its own CORO_BEGIN_CODE) or to a parent's _subctx field (zeroed before each invoke, written only by the invoked sub-coroutine). The CoroContextTag allocated at polygons.cpp:2278 is local to its own function and can never occupy SaveScene's coroParam slot.",
+      "evidence": [
+        {
+          "claim": "CORO_END_CONTEXT expands to `*x = (CoroContextTag *)coroParam`, downcasting CoroContext (CoroBaseContext*) to the local function struct; SaveScene's cast at tinlib.cpp:2570 is this expansion",
+          "kind": "source",
+          "line": 141,
+          "path": "agent/runs/final-corrected-497-glm/workspaces/scummvm-0235/src/common/coroutines.h"
+        },
+        {
+          "claim": "CORO_BEGIN_CODE expands to `if (!x) { coroParam = x = new CoroContextTag(); }`: allocation writes the enclosing function's OWN local CoroContextTag into the coroParam slot, only when null",
+          "kind": "source",
+          "line": 149,
+          "path": "agent/runs/final-corrected-497-glm/workspaces/scummvm-0235/src/common/coroutines.h"
+        },
+        {
+          "claim": "Scheduler invokes a process as `pProc->coroAddr(pProc->state, pProc->param)`: a top-level coroutine's coroParam refers to its own process's state slot",
+          "kind": "source",
+          "line": 228,
+          "path": "agent/runs/final-corrected-497-glm/workspaces/scummvm-0235/src/common/coroutines.cpp"
+        },
+        {
+          "claim": "createProcess clears `pProc->state = nullptr`: the slot starts null and is only ever written by the coroutine bound to that process",
+          "kind": "source",
+          "line": 529,
+          "path": "agent/runs/final-corrected-497-glm/workspaces/scummvm-0235/src/common/coroutines.cpp"
+        },
+        {
+          "claim": "CORO_INVOKE_ARGS sets `coroParam->_subctx = 0` before each sub-coroutine call: a nested coroutine's coroParam refers to the parent's _subctx field, holding only null or the context written by that same sub-coroutine in the same invoke loop",
+          "kind": "source",
+          "line": 219,
+          "path": "agent/runs/final-corrected-497-glm/workspaces/scummvm-0235/src/common/coroutines.h"
+        },
+        {
+          "claim": "Route allocation site: polygons.cpp:2278 is `CORO_BEGIN_CODE(_ctx);` in a tinsel coroutine, expanding to an allocation of that function's own local CoroContextTag",
+          "kind": "source",
+          "line": 2278,
+          "path": "agent/runs/final-corrected-497-glm/workspaces/scummvm-0235/src/engines/tinsel/polygons.cpp"
+        }
+      ]
+    },
+    {
+      "id": "scummvm-0235-route-0008",
+      "allocated_type": "CoroContextTag",
+      "source_path": "engines/tinsel/polygons.cpp",
+      "source_line": 2397,
+      "path_evidence": "results/scummvm/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Blocked by coroParam slot invariant: the sink cast at tinlib.cpp:2570 (CORO_END_CONTEXT) casts coroParam, referring either to the scheduler process's own state slot (written only by SaveScene via its own CORO_BEGIN_CODE) or to a parent's _subctx field (zeroed before each invoke, written only by the invoked sub-coroutine). The CoroContextTag allocated at polygons.cpp:2397 is local to its own function and can never occupy SaveScene's coroParam slot.",
+      "evidence": [
+        {
+          "claim": "CORO_END_CONTEXT expands to `*x = (CoroContextTag *)coroParam`, downcasting CoroContext (CoroBaseContext*) to the local function struct; SaveScene's cast at tinlib.cpp:2570 is this expansion",
+          "kind": "source",
+          "line": 141,
+          "path": "agent/runs/final-corrected-497-glm/workspaces/scummvm-0235/src/common/coroutines.h"
+        },
+        {
+          "claim": "CORO_BEGIN_CODE expands to `if (!x) { coroParam = x = new CoroContextTag(); }`: allocation writes the enclosing function's OWN local CoroContextTag into the coroParam slot, only when null",
+          "kind": "source",
+          "line": 149,
+          "path": "agent/runs/final-corrected-497-glm/workspaces/scummvm-0235/src/common/coroutines.h"
+        },
+        {
+          "claim": "Scheduler invokes a process as `pProc->coroAddr(pProc->state, pProc->param)`: a top-level coroutine's coroParam refers to its own process's state slot",
+          "kind": "source",
+          "line": 228,
+          "path": "agent/runs/final-corrected-497-glm/workspaces/scummvm-0235/src/common/coroutines.cpp"
+        },
+        {
+          "claim": "createProcess clears `pProc->state = nullptr`: the slot starts null and is only ever written by the coroutine bound to that process",
+          "kind": "source",
+          "line": 529,
+          "path": "agent/runs/final-corrected-497-glm/workspaces/scummvm-0235/src/common/coroutines.cpp"
+        },
+        {
+          "claim": "CORO_INVOKE_ARGS sets `coroParam->_subctx = 0` before each sub-coroutine call: a nested coroutine's coroParam refers to the parent's _subctx field, holding only null or the context written by that same sub-coroutine in the same invoke loop",
+          "kind": "source",
+          "line": 219,
+          "path": "agent/runs/final-corrected-497-glm/workspaces/scummvm-0235/src/common/coroutines.h"
+        },
+        {
+          "claim": "Route allocation site: polygons.cpp:2397 is `CORO_BEGIN_CODE(_ctx);` in a tinsel coroutine, expanding to an allocation of that function's own local CoroContextTag",
+          "kind": "source",
+          "line": 2397,
+          "path": "agent/runs/final-corrected-497-glm/workspaces/scummvm-0235/src/engines/tinsel/polygons.cpp"
+        }
+      ]
+    },
+    {
+      "id": "scummvm-0235-route-0009",
+      "allocated_type": "CoroContextTag",
+      "source_path": "engines/tinsel/sched.cpp",
+      "source_line": 149,
+      "path_evidence": "results/scummvm/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Blocked by coroParam slot invariant: the sink cast at tinlib.cpp:2570 (CORO_END_CONTEXT) casts coroParam, referring either to the scheduler process's own state slot (written only by SaveScene via its own CORO_BEGIN_CODE) or to a parent's _subctx field (zeroed before each invoke, written only by the invoked sub-coroutine). The CoroContextTag allocated at sched.cpp:149 (RestoredProcessProcess) is local to that function and can never occupy SaveScene's coroParam slot; the save/restore path recreates processes with state=nullptr rather than reusing foreign contexts.",
+      "evidence": [
+        {
+          "claim": "CORO_END_CONTEXT expands to `*x = (CoroContextTag *)coroParam`, downcasting CoroContext (CoroBaseContext*) to the local function struct; SaveScene's cast at tinlib.cpp:2570 is this expansion",
+          "kind": "source",
+          "line": 141,
+          "path": "agent/runs/final-corrected-497-glm/workspaces/scummvm-0235/src/common/coroutines.h"
+        },
+        {
+          "claim": "CORO_BEGIN_CODE expands to `if (!x) { coroParam = x = new CoroContextTag(); }`: allocation writes the enclosing function's OWN local CoroContextTag into the coroParam slot, only when null",
+          "kind": "source",
+          "line": 149,
+          "path": "agent/runs/final-corrected-497-glm/workspaces/scummvm-0235/src/common/coroutines.h"
+        },
+        {
+          "claim": "Scheduler invokes a process as `pProc->coroAddr(pProc->state, pProc->param)`: a top-level coroutine's coroParam refers to its own process's state slot",
+          "kind": "source",
+          "line": 228,
+          "path": "agent/runs/final-corrected-497-glm/workspaces/scummvm-0235/src/common/coroutines.cpp"
+        },
+        {
+          "claim": "createProcess clears `pProc->state = nullptr`: the slot starts null and is only ever written by the coroutine bound to that process",
+          "kind": "source",
+          "line": 529,
+          "path": "agent/runs/final-corrected-497-glm/workspaces/scummvm-0235/src/common/coroutines.cpp"
+        },
+        {
+          "claim": "CORO_INVOKE_ARGS sets `coroParam->_subctx = 0` before each sub-coroutine call: a nested coroutine's coroParam refers to the parent's _subctx field, holding only null or the context written by that same sub-coroutine in the same invoke loop",
+          "kind": "source",
+          "line": 219,
+          "path": "agent/runs/final-corrected-497-glm/workspaces/scummvm-0235/src/common/coroutines.h"
+        },
+        {
+          "claim": "Route allocation site: sched.cpp:149 is `CORO_BEGIN_CODE(_ctx);` in RestoredProcessProcess, expanding to an allocation of that function's own local CoroContextTag",
+          "kind": "source",
+          "line": 149,
+          "path": "agent/runs/final-corrected-497-glm/workspaces/scummvm-0235/src/engines/tinsel/sched.cpp"
+        }
+      ]
+    },
+    {
+      "id": "scummvm-0235-route-0010",
+      "allocated_type": "CoroContextTag",
+      "source_path": "engines/tinsel/sched.cpp",
+      "source_line": 252,
+      "path_evidence": "results/scummvm/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Blocked by coroParam slot invariant: the sink cast at tinlib.cpp:2570 (CORO_END_CONTEXT) casts coroParam, referring either to the scheduler process's own state slot (written only by SaveScene via its own CORO_BEGIN_CODE) or to a parent's _subctx field (zeroed before each invoke, written only by the invoked sub-coroutine). The CoroContextTag allocated at sched.cpp:252 (ProcessTinselProcess) is local to that function and can never occupy SaveScene's coroParam slot.",
+      "evidence": [
+        {
+          "claim": "CORO_END_CONTEXT expands to `*x = (CoroContextTag *)coroParam`, downcasting CoroContext (CoroBaseContext*) to the local function struct; SaveScene's cast at tinlib.cpp:2570 is this expansion",
+          "kind": "source",
+          "line": 141,
+          "path": "agent/runs/final-corrected-497-glm/workspaces/scummvm-0235/src/common/coroutines.h"
+        },
+        {
+          "claim": "CORO_BEGIN_CODE expands to `if (!x) { coroParam = x = new CoroContextTag(); }`: allocation writes the enclosing function's OWN local CoroContextTag into the coroParam slot, only when null",
+          "kind": "source",
+          "line": 149,
+          "path": "agent/runs/final-corrected-497-glm/workspaces/scummvm-0235/src/common/coroutines.h"
+        },
+        {
+          "claim": "Scheduler invokes a process as `pProc->coroAddr(pProc->state, pProc->param)`: a top-level coroutine's coroParam refers to its own process's state slot",
+          "kind": "source",
+          "line": 228,
+          "path": "agent/runs/final-corrected-497-glm/workspaces/scummvm-0235/src/common/coroutines.cpp"
+        },
+        {
+          "claim": "createProcess clears `pProc->state = nullptr`: the slot starts null and is only ever written by the coroutine bound to that process",
+          "kind": "source",
+          "line": 529,
+          "path": "agent/runs/final-corrected-497-glm/workspaces/scummvm-0235/src/common/coroutines.cpp"
+        },
+        {
+          "claim": "CORO_INVOKE_ARGS sets `coroParam->_subctx = 0` before each sub-coroutine call: a nested coroutine's coroParam refers to the parent's _subctx field, holding only null or the context written by that same sub-coroutine in the same invoke loop",
+          "kind": "source",
+          "line": 219,
+          "path": "agent/runs/final-corrected-497-glm/workspaces/scummvm-0235/src/common/coroutines.h"
+        },
+        {
+          "claim": "Route allocation site: sched.cpp:252 is `CORO_BEGIN_CODE(_ctx);` in ProcessTinselProcess, expanding to an allocation of that function's own local CoroContextTag",
+          "kind": "source",
+          "line": 252,
+          "path": "agent/runs/final-corrected-497-glm/workspaces/scummvm-0235/src/engines/tinsel/sched.cpp"
+        }
+      ]
+    },
+    {
+      "id": "scummvm-0235-route-0011",
+      "allocated_type": "CoroContextTag",
+      "source_path": "engines/tinsel/tinlib.cpp",
+      "source_line": 386,
+      "path_evidence": "results/scummvm/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Blocked by coroParam slot invariant: the sink cast at tinlib.cpp:2570 (CORO_END_CONTEXT in SaveScene) casts coroParam, referring either to the scheduler process's own state slot (written only by SaveScene via its own CORO_BEGIN_CODE) or to a parent's _subctx field (zeroed before each invoke, written only by the invoked sub-coroutine). The CoroContextTag allocated at tinlib.cpp:386 is local to its own function and can never occupy SaveScene's coroParam slot.",
+      "evidence": [
+        {
+          "claim": "CORO_END_CONTEXT expands to `*x = (CoroContextTag *)coroParam`, downcasting CoroContext (CoroBaseContext*) to the local function struct; SaveScene's cast at tinlib.cpp:2570 is this expansion",
+          "kind": "source",
+          "line": 141,
+          "path": "agent/runs/final-corrected-497-glm/workspaces/scummvm-0235/src/common/coroutines.h"
+        },
+        {
+          "claim": "CORO_BEGIN_CODE expands to `if (!x) { coroParam = x = new CoroContextTag(); }`: allocation writes the enclosing function's OWN local CoroContextTag into the coroParam slot, only when null",
+          "kind": "source",
+          "line": 149,
+          "path": "agent/runs/final-corrected-497-glm/workspaces/scummvm-0235/src/common/coroutines.h"
+        },
+        {
+          "claim": "Scheduler invokes a process as `pProc->coroAddr(pProc->state, pProc->param)`: a top-level coroutine's coroParam refers to its own process's state slot",
+          "kind": "source",
+          "line": 228,
+          "path": "agent/runs/final-corrected-497-glm/workspaces/scummvm-0235/src/common/coroutines.cpp"
+        },
+        {
+          "claim": "createProcess clears `pProc->state = nullptr`: the slot starts null and is only ever written by the coroutine bound to that process",
+          "kind": "source",
+          "line": 529,
+          "path": "agent/runs/final-corrected-497-glm/workspaces/scummvm-0235/src/common/coroutines.cpp"
+        },
+        {
+          "claim": "CORO_INVOKE_ARGS sets `coroParam->_subctx = 0` before each sub-coroutine call: a nested coroutine's coroParam refers to the parent's _subctx field, holding only null or the context written by that same sub-coroutine in the same invoke loop",
+          "kind": "source",
+          "line": 219,
+          "path": "agent/runs/final-corrected-497-glm/workspaces/scummvm-0235/src/common/coroutines.h"
+        },
+        {
+          "claim": "Route allocation site: tinlib.cpp:386 is `CORO_BEGIN_CODE(_ctx);` in a tinsel coroutine, expanding to an allocation of that function's own local CoroContextTag",
+          "kind": "source",
+          "line": 386,
+          "path": "agent/runs/final-corrected-497-glm/workspaces/scummvm-0235/src/engines/tinsel/tinlib.cpp"
+        }
+      ]
+    },
+    {
+      "id": "scummvm-0235-route-0012",
+      "allocated_type": "CoroContextTag",
+      "source_path": "engines/tinsel/tinlib.cpp",
+      "source_line": 499,
+      "path_evidence": "results/scummvm/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Blocked by coroParam slot invariant: the sink cast at tinlib.cpp:2570 (CORO_END_CONTEXT in SaveScene) casts coroParam, referring either to the scheduler process's own state slot (written only by SaveScene via its own CORO_BEGIN_CODE) or to a parent's _subctx field (zeroed before each invoke, written only by the invoked sub-coroutine). The CoroContextTag allocated at tinlib.cpp:499 is local to its own function and can never occupy SaveScene's coroParam slot.",
+      "evidence": [
+        {
+          "claim": "CORO_END_CONTEXT expands to `*x = (CoroContextTag *)coroParam`, downcasting CoroContext (CoroBaseContext*) to the local function struct; SaveScene's cast at tinlib.cpp:2570 is this expansion",
+          "kind": "source",
+          "line": 141,
+          "path": "agent/runs/final-corrected-497-glm/workspaces/scummvm-0235/src/common/coroutines.h"
+        },
+        {
+          "claim": "CORO_BEGIN_CODE expands to `if (!x) { coroParam = x = new CoroContextTag(); }`: allocation writes the enclosing function's OWN local CoroContextTag into the coroParam slot, only when null",
+          "kind": "source",
+          "line": 149,
+          "path": "agent/runs/final-corrected-497-glm/workspaces/scummvm-0235/src/common/coroutines.h"
+        },
+        {
+          "claim": "Scheduler invokes a process as `pProc->coroAddr(pProc->state, pProc->param)`: a top-level coroutine's coroParam refers to its own process's state slot",
+          "kind": "source",
+          "line": 228,
+          "path": "agent/runs/final-corrected-497-glm/workspaces/scummvm-0235/src/common/coroutines.cpp"
+        },
+        {
+          "claim": "createProcess clears `pProc->state = nullptr`: the slot starts null and is only ever written by the coroutine bound to that process",
+          "kind": "source",
+          "line": 529,
+          "path": "agent/runs/final-corrected-497-glm/workspaces/scummvm-0235/src/common/coroutines.cpp"
+        },
+        {
+          "claim": "CORO_INVOKE_ARGS sets `coroParam->_subctx = 0` before each sub-coroutine call: a nested coroutine's coroParam refers to the parent's _subctx field, holding only null or the context written by that same sub-coroutine in the same invoke loop",
+          "kind": "source",
+          "line": 219,
+          "path": "agent/runs/final-corrected-497-glm/workspaces/scummvm-0235/src/common/coroutines.h"
+        },
+        {
+          "claim": "Route allocation site: tinlib.cpp:499 is `CORO_BEGIN_CODE(_ctx);` in a tinsel coroutine, expanding to an allocation of that function's own local CoroContextTag",
+          "kind": "source",
+          "line": 499,
+          "path": "agent/runs/final-corrected-497-glm/workspaces/scummvm-0235/src/engines/tinsel/tinlib.cpp"
+        }
+      ]
+    },
+    {
+      "id": "scummvm-0235-route-0013",
+      "allocated_type": "CoroContextTag",
+      "source_path": "engines/tinsel/tinlib.cpp",
+      "source_line": 684,
+      "path_evidence": "results/scummvm/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Blocked by coroParam slot invariant: the sink cast at tinlib.cpp:2570 (CORO_END_CONTEXT in SaveScene) casts coroParam, referring either to the scheduler process's own state slot (written only by SaveScene via its own CORO_BEGIN_CODE) or to a parent's _subctx field (zeroed before each invoke, written only by the invoked sub-coroutine). The CoroContextTag allocated at tinlib.cpp:684 is local to its own function and can never occupy SaveScene's coroParam slot.",
+      "evidence": [
+        {
+          "claim": "CORO_END_CONTEXT expands to `*x = (CoroContextTag *)coroParam`, downcasting CoroContext (CoroBaseContext*) to the local function struct; SaveScene's cast at tinlib.cpp:2570 is this expansion",
+          "kind": "source",
+          "line": 141,
+          "path": "agent/runs/final-corrected-497-glm/workspaces/scummvm-0235/src/common/coroutines.h"
+        },
+        {
+          "claim": "CORO_BEGIN_CODE expands to `if (!x) { coroParam = x = new CoroContextTag(); }`: allocation writes the enclosing function's OWN local CoroContextTag into the coroParam slot, only when null",
+          "kind": "source",
+          "line": 149,
+          "path": "agent/runs/final-corrected-497-glm/workspaces/scummvm-0235/src/common/coroutines.h"
+        },
+        {
+          "claim": "Scheduler invokes a process as `pProc->coroAddr(pProc->state, pProc->param)`: a top-level coroutine's coroParam refers to its own process's state slot",
+          "kind": "source",
+          "line": 228,
+          "path": "agent/runs/final-corrected-497-glm/workspaces/scummvm-0235/src/common/coroutines.cpp"
+        },
+        {
+          "claim": "createProcess clears `pProc->state = nullptr`: the slot starts null and is only ever written by the coroutine bound to that process",
+          "kind": "source",
+          "line": 529,
+          "path": "agent/runs/final-corrected-497-glm/workspaces/scummvm-0235/src/common/coroutines.cpp"
+        },
+        {
+          "claim": "CORO_INVOKE_ARGS sets `coroParam->_subctx = 0` before each sub-coroutine call: a nested coroutine's coroParam refers to the parent's _subctx field, holding only null or the context written by that same sub-coroutine in the same invoke loop",
+          "kind": "source",
+          "line": 219,
+          "path": "agent/runs/final-corrected-497-glm/workspaces/scummvm-0235/src/common/coroutines.h"
+        },
+        {
+          "claim": "Route allocation site: tinlib.cpp:684 is `CORO_BEGIN_CODE(_ctx);` in a tinsel coroutine, expanding to an allocation of that function's own local CoroContextTag",
+          "kind": "source",
+          "line": 684,
+          "path": "agent/runs/final-corrected-497-glm/workspaces/scummvm-0235/src/engines/tinsel/tinlib.cpp"
+        }
+      ]
+    },
+    {
+      "id": "scummvm-0235-route-0014",
+      "allocated_type": "CoroContextTag",
+      "source_path": "engines/tinsel/tinlib.cpp",
+      "source_line": 834,
+      "path_evidence": "results/scummvm/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Blocked by coroParam slot invariant: the sink cast at tinlib.cpp:2570 (CORO_END_CONTEXT in SaveScene) casts coroParam, referring either to the scheduler process's own state slot (written only by SaveScene via its own CORO_BEGIN_CODE) or to a parent's _subctx field (zeroed before each invoke, written only by the invoked sub-coroutine). The CoroContextTag allocated at tinlib.cpp:834 is local to its own function and can never occupy SaveScene's coroParam slot.",
+      "evidence": [
+        {
+          "claim": "CORO_END_CONTEXT expands to `*x = (CoroContextTag *)coroParam`, downcasting CoroContext (CoroBaseContext*) to the local function struct; SaveScene's cast at tinlib.cpp:2570 is this expansion",
+          "kind": "source",
+          "line": 141,
+          "path": "agent/runs/final-corrected-497-glm/workspaces/scummvm-0235/src/common/coroutines.h"
+        },
+        {
+          "claim": "CORO_BEGIN_CODE expands to `if (!x) { coroParam = x = new CoroContextTag(); }`: allocation writes the enclosing function's OWN local CoroContextTag into the coroParam slot, only when null",
+          "kind": "source",
+          "line": 149,
+          "path": "agent/runs/final-corrected-497-glm/workspaces/scummvm-0235/src/common/coroutines.h"
+        },
+        {
+          "claim": "Scheduler invokes a process as `pProc->coroAddr(pProc->state, pProc->param)`: a top-level coroutine's coroParam refers to its own process's state slot",
+          "kind": "source",
+          "line": 228,
+          "path": "agent/runs/final-corrected-497-glm/workspaces/scummvm-0235/src/common/coroutines.cpp"
+        },
+        {
+          "claim": "createProcess clears `pProc->state = nullptr`: the slot starts null and is only ever written by the coroutine bound to that process",
+          "kind": "source",
+          "line": 529,
+          "path": "agent/runs/final-corrected-497-glm/workspaces/scummvm-0235/src/common/coroutines.cpp"
+        },
+        {
+          "claim": "CORO_INVOKE_ARGS sets `coroParam->_subctx = 0` before each sub-coroutine call: a nested coroutine's coroParam refers to the parent's _subctx field, holding only null or the context written by that same sub-coroutine in the same invoke loop",
+          "kind": "source",
+          "line": 219,
+          "path": "agent/runs/final-corrected-497-glm/workspaces/scummvm-0235/src/common/coroutines.h"
+        },
+        {
+          "claim": "Route allocation site: tinlib.cpp:834 is `CORO_BEGIN_CODE(_ctx);` in a tinsel coroutine, expanding to an allocation of that function's own local CoroContextTag",
+          "kind": "source",
+          "line": 834,
+          "path": "agent/runs/final-corrected-497-glm/workspaces/scummvm-0235/src/engines/tinsel/tinlib.cpp"
+        }
+      ]
+    },
+    {
+      "id": "scummvm-0235-route-0015",
+      "allocated_type": "CoroContextTag",
+      "source_path": "engines/tinsel/tinlib.cpp",
+      "source_line": 1184,
+      "path_evidence": "results/scummvm/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Blocked by coroParam slot invariant: the sink cast at tinlib.cpp:2570 (CORO_END_CONTEXT in SaveScene) casts coroParam, referring either to the scheduler process's own state slot (written only by SaveScene via its own CORO_BEGIN_CODE) or to a parent's _subctx field (zeroed before each invoke, written only by the invoked sub-coroutine). The CoroContextTag allocated at tinlib.cpp:1184 is local to its own function and can never occupy SaveScene's coroParam slot.",
+      "evidence": [
+        {
+          "claim": "CORO_END_CONTEXT expands to `*x = (CoroContextTag *)coroParam`, downcasting CoroContext (CoroBaseContext*) to the local function struct; SaveScene's cast at tinlib.cpp:2570 is this expansion",
+          "kind": "source",
+          "line": 141,
+          "path": "agent/runs/final-corrected-497-glm/workspaces/scummvm-0235/src/common/coroutines.h"
+        },
+        {
+          "claim": "CORO_BEGIN_CODE expands to `if (!x) { coroParam = x = new CoroContextTag(); }`: allocation writes the enclosing function's OWN local CoroContextTag into the coroParam slot, only when null",
+          "kind": "source",
+          "line": 149,
+          "path": "agent/runs/final-corrected-497-glm/workspaces/scummvm-0235/src/common/coroutines.h"
+        },
+        {
+          "claim": "Scheduler invokes a process as `pProc->coroAddr(pProc->state, pProc->param)`: a top-level coroutine's coroParam refers to its own process's state slot",
+          "kind": "source",
+          "line": 228,
+          "path": "agent/runs/final-corrected-497-glm/workspaces/scummvm-0235/src/common/coroutines.cpp"
+        },
+        {
+          "claim": "createProcess clears `pProc->state = nullptr`: the slot starts null and is only ever written by the coroutine bound to that process",
+          "kind": "source",
+          "line": 529,
+          "path": "agent/runs/final-corrected-497-glm/workspaces/scummvm-0235/src/common/coroutines.cpp"
+        },
+        {
+          "claim": "CORO_INVOKE_ARGS sets `coroParam->_subctx = 0` before each sub-coroutine call: a nested coroutine's coroParam refers to the parent's _subctx field, holding only null or the context written by that same sub-coroutine in the same invoke loop",
+          "kind": "source",
+          "line": 219,
+          "path": "agent/runs/final-corrected-497-glm/workspaces/scummvm-0235/src/common/coroutines.h"
+        },
+        {
+          "claim": "Route allocation site: tinlib.cpp:1184 is `CORO_BEGIN_CODE(_ctx);` in a tinsel coroutine, expanding to an allocation of that function's own local CoroContextTag",
+          "kind": "source",
+          "line": 1184,
+          "path": "agent/runs/final-corrected-497-glm/workspaces/scummvm-0235/src/engines/tinsel/tinlib.cpp"
+        }
+      ]
+    },
+    {
+      "id": "scummvm-0235-route-0016",
+      "allocated_type": "CoroContextTag",
+      "source_path": "engines/tinsel/tinlib.cpp",
+      "source_line": 1462,
+      "path_evidence": "results/scummvm/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Blocked by coroParam slot invariant: the sink cast at tinlib.cpp:2570 (CORO_END_CONTEXT in SaveScene) casts coroParam, referring either to the scheduler process's own state slot (written only by SaveScene via its own CORO_BEGIN_CODE) or to a parent's _subctx field (zeroed before each invoke, written only by the invoked sub-coroutine). The CoroContextTag allocated at tinlib.cpp:1462 is local to its own function and can never occupy SaveScene's coroParam slot.",
+      "evidence": [
+        {
+          "claim": "CORO_END_CONTEXT expands to `*x = (CoroContextTag *)coroParam`, downcasting CoroContext (CoroBaseContext*) to the local function struct; SaveScene's cast at tinlib.cpp:2570 is this expansion",
+          "kind": "source",
+          "line": 141,
+          "path": "agent/runs/final-corrected-497-glm/workspaces/scummvm-0235/src/common/coroutines.h"
+        },
+        {
+          "claim": "CORO_BEGIN_CODE expands to `if (!x) { coroParam = x = new CoroContextTag(); }`: allocation writes the enclosing function's OWN local CoroContextTag into the coroParam slot, only when null",
+          "kind": "source",
+          "line": 149,
+          "path": "agent/runs/final-corrected-497-glm/workspaces/scummvm-0235/src/common/coroutines.h"
+        },
+        {
+          "claim": "Scheduler invokes a process as `pProc->coroAddr(pProc->state, pProc->param)`: a top-level coroutine's coroParam refers to its own process's state slot",
+          "kind": "source",
+          "line": 228,
+          "path": "agent/runs/final-corrected-497-glm/workspaces/scummvm-0235/src/common/coroutines.cpp"
+        },
+        {
+          "claim": "createProcess clears `pProc->state = nullptr`: the slot starts null and is only ever written by the coroutine bound to that process",
+          "kind": "source",
+          "line": 529,
+          "path": "agent/runs/final-corrected-497-glm/workspaces/scummvm-0235/src/common/coroutines.cpp"
+        },
+        {
+          "claim": "CORO_INVOKE_ARGS sets `coroParam->_subctx = 0` before each sub-coroutine call: a nested coroutine's coroParam refers to the parent's _subctx field, holding only null or the context written by that same sub-coroutine in the same invoke loop",
+          "kind": "source",
+          "line": 219,
+          "path": "agent/runs/final-corrected-497-glm/workspaces/scummvm-0235/src/common/coroutines.h"
+        },
+        {
+          "claim": "Route allocation site: tinlib.cpp:1462 is `CORO_BEGIN_CODE(_ctx);` in a tinsel coroutine, expanding to an allocation of that function's own local CoroContextTag",
+          "kind": "source",
+          "line": 1462,
+          "path": "agent/runs/final-corrected-497-glm/workspaces/scummvm-0235/src/engines/tinsel/tinlib.cpp"
+        }
+      ]
+    },
+    {
+      "id": "scummvm-0235-route-0017",
+      "allocated_type": "CoroContextTag",
+      "source_path": "engines/tinsel/tinlib.cpp",
+      "source_line": 1549,
+      "path_evidence": "results/scummvm/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Blocked by coroParam slot invariant: the sink cast at tinlib.cpp:2570 (CORO_END_CONTEXT in SaveScene) casts coroParam, referring either to the scheduler process's own state slot (written only by SaveScene via its own CORO_BEGIN_CODE) or to a parent's _subctx field (zeroed before each invoke, written only by the invoked sub-coroutine). The CoroContextTag allocated at tinlib.cpp:1549 is local to its own function and can never occupy SaveScene's coroParam slot.",
+      "evidence": [
+        {
+          "claim": "CORO_END_CONTEXT expands to `*x = (CoroContextTag *)coroParam`, downcasting CoroContext (CoroBaseContext*) to the local function struct; SaveScene's cast at tinlib.cpp:2570 is this expansion",
+          "kind": "source",
+          "line": 141,
+          "path": "agent/runs/final-corrected-497-glm/workspaces/scummvm-0235/src/common/coroutines.h"
+        },
+        {
+          "claim": "CORO_BEGIN_CODE expands to `if (!x) { coroParam = x = new CoroContextTag(); }`: allocation writes the enclosing function's OWN local CoroContextTag into the coroParam slot, only when null",
+          "kind": "source",
+          "line": 149,
+          "path": "agent/runs/final-corrected-497-glm/workspaces/scummvm-0235/src/common/coroutines.h"
+        },
+        {
+          "claim": "Scheduler invokes a process as `pProc->coroAddr(pProc->state, pProc->param)`: a top-level coroutine's coroParam refers to its own process's state slot",
+          "kind": "source",
+          "line": 228,
+          "path": "agent/runs/final-corrected-497-glm/workspaces/scummvm-0235/src/common/coroutines.cpp"
+        },
+        {
+          "claim": "createProcess clears `pProc->state = nullptr`: the slot starts null and is only ever written by the coroutine bound to that process",
+          "kind": "source",
+          "line": 529,
+          "path": "agent/runs/final-corrected-497-glm/workspaces/scummvm-0235/src/common/coroutines.cpp"
+        },
+        {
+          "claim": "CORO_INVOKE_ARGS sets `coroParam->_subctx = 0` before each sub-coroutine call: a nested coroutine's coroParam refers to the parent's _subctx field, holding only null or the context written by that same sub-coroutine in the same invoke loop",
+          "kind": "source",
+          "line": 219,
+          "path": "agent/runs/final-corrected-497-glm/workspaces/scummvm-0235/src/common/coroutines.h"
+        },
+        {
+          "claim": "Route allocation site: tinlib.cpp:1549 is `CORO_BEGIN_CODE(_ctx);` in a tinsel coroutine, expanding to an allocation of that function's own local CoroContextTag",
+          "kind": "source",
+          "line": 1549,
+          "path": "agent/runs/final-corrected-497-glm/workspaces/scummvm-0235/src/engines/tinsel/tinlib.cpp"
+        }
+      ]
+    },
+    {
+      "id": "scummvm-0235-route-0018",
+      "allocated_type": "CoroContextTag",
+      "source_path": "engines/tinsel/tinlib.cpp",
+      "source_line": 1591,
+      "path_evidence": "results/scummvm/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Blocked by coroParam slot invariant: the sink cast at tinlib.cpp:2570 (CORO_END_CONTEXT in SaveScene) casts coroParam, referring either to the scheduler process's own state slot (written only by SaveScene via its own CORO_BEGIN_CODE) or to a parent's _subctx field (zeroed before each invoke, written only by the invoked sub-coroutine). The CoroContextTag allocated at tinlib.cpp:1591 is local to its own function and can never occupy SaveScene's coroParam slot.",
+      "evidence": [
+        {
+          "claim": "CORO_END_CONTEXT expands to `*x = (CoroContextTag *)coroParam`, downcasting CoroContext (CoroBaseContext*) to the local function struct; SaveScene's cast at tinlib.cpp:2570 is this expansion",
+          "kind": "source",
+          "line": 141,
+          "path": "agent/runs/final-corrected-497-glm/workspaces/scummvm-0235/src/common/coroutines.h"
+        },
+        {
+          "claim": "CORO_BEGIN_CODE expands to `if (!x) { coroParam = x = new CoroContextTag(); }`: allocation writes the enclosing function's OWN local CoroContextTag into the coroParam slot, only when null",
+          "kind": "source",
+          "line": 149,
+          "path": "agent/runs/final-corrected-497-glm/workspaces/scummvm-0235/src/common/coroutines.h"
+        },
+        {
+          "claim": "Scheduler invokes a process as `pProc->coroAddr(pProc->state, pProc->param)`: a top-level coroutine's coroParam refers to its own process's state slot",
+          "kind": "source",
+          "line": 228,
+          "path": "agent/runs/final-corrected-497-glm/workspaces/scummvm-0235/src/common/coroutines.cpp"
+        },
+        {
+          "claim": "createProcess clears `pProc->state = nullptr`: the slot starts null and is only ever written by the coroutine bound to that process",
+          "kind": "source",
+          "line": 529,
+          "path": "agent/runs/final-corrected-497-glm/workspaces/scummvm-0235/src/common/coroutines.cpp"
+        },
+        {
+          "claim": "CORO_INVOKE_ARGS sets `coroParam->_subctx = 0` before each sub-coroutine call: a nested coroutine's coroParam refers to the parent's _subctx field, holding only null or the context written by that same sub-coroutine in the same invoke loop",
+          "kind": "source",
+          "line": 219,
+          "path": "agent/runs/final-corrected-497-glm/workspaces/scummvm-0235/src/common/coroutines.h"
+        },
+        {
+          "claim": "Route allocation site: tinlib.cpp:1591 is `CORO_BEGIN_CODE(_ctx);` in a tinsel coroutine, expanding to an allocation of that function's own local CoroContextTag",
+          "kind": "source",
+          "line": 1591,
+          "path": "agent/runs/final-corrected-497-glm/workspaces/scummvm-0235/src/engines/tinsel/tinlib.cpp"
+        }
+      ]
+    },
+    {
+      "id": "scummvm-0235-route-0019",
+      "allocated_type": "CoroContextTag",
+      "source_path": "engines/tinsel/tinlib.cpp",
+      "source_line": 1658,
+      "path_evidence": "results/scummvm/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Blocked by coroParam slot invariant: the sink cast at tinlib.cpp:2570 (CORO_END_CONTEXT in SaveScene) casts coroParam, referring either to the scheduler process's own state slot (written only by SaveScene via its own CORO_BEGIN_CODE) or to a parent's _subctx field (zeroed before each invoke, written only by the invoked sub-coroutine). The CoroContextTag allocated at tinlib.cpp:1658 is local to its own function and can never occupy SaveScene's coroParam slot.",
+      "evidence": [
+        {
+          "claim": "CORO_END_CONTEXT expands to `*x = (CoroContextTag *)coroParam`, downcasting CoroContext (CoroBaseContext*) to the local function struct; SaveScene's cast at tinlib.cpp:2570 is this expansion",
+          "kind": "source",
+          "line": 141,
+          "path": "agent/runs/final-corrected-497-glm/workspaces/scummvm-0235/src/common/coroutines.h"
+        },
+        {
+          "claim": "CORO_BEGIN_CODE expands to `if (!x) { coroParam = x = new CoroContextTag(); }`: allocation writes the enclosing function's OWN local CoroContextTag into the coroParam slot, only when null",
+          "kind": "source",
+          "line": 149,
+          "path": "agent/runs/final-corrected-497-glm/workspaces/scummvm-0235/src/common/coroutines.h"
+        },
+        {
+          "claim": "Scheduler invokes a process as `pProc->coroAddr(pProc->state, pProc->param)`: a top-level coroutine's coroParam refers to its own process's state slot",
+          "kind": "source",
+          "line": 228,
+          "path": "agent/runs/final-corrected-497-glm/workspaces/scummvm-0235/src/common/coroutines.cpp"
+        },
+        {
+          "claim": "createProcess clears `pProc->state = nullptr`: the slot starts null and is only ever written by the coroutine bound to that process",
+          "kind": "source",
+          "line": 529,
+          "path": "agent/runs/final-corrected-497-glm/workspaces/scummvm-0235/src/common/coroutines.cpp"
+        },
+        {
+          "claim": "CORO_INVOKE_ARGS sets `coroParam->_subctx = 0` before each sub-coroutine call: a nested coroutine's coroParam refers to the parent's _subctx field, holding only null or the context written by that same sub-coroutine in the same invoke loop",
+          "kind": "source",
+          "line": 219,
+          "path": "agent/runs/final-corrected-497-glm/workspaces/scummvm-0235/src/common/coroutines.h"
+        },
+        {
+          "claim": "Route allocation site: tinlib.cpp:1658 is `CORO_BEGIN_CODE(_ctx);` in a tinsel coroutine, expanding to an allocation of that function's own local CoroContextTag",
+          "kind": "source",
+          "line": 1658,
+          "path": "agent/runs/final-corrected-497-glm/workspaces/scummvm-0235/src/engines/tinsel/tinlib.cpp"
+        }
+      ]
+    },
+    {
+      "id": "scummvm-0235-route-0020",
+      "allocated_type": "CoroContextTag",
+      "source_path": "engines/tinsel/tinlib.cpp",
+      "source_line": 1688,
+      "path_evidence": "results/scummvm/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Blocked by coroParam slot invariant: the sink cast at tinlib.cpp:2570 (CORO_END_CONTEXT in SaveScene) casts coroParam, referring either to the scheduler process's own state slot (written only by SaveScene via its own CORO_BEGIN_CODE) or to a parent's _subctx field (zeroed before each invoke, written only by the invoked sub-coroutine). The CoroContextTag allocated at tinlib.cpp:1688 is local to its own function and can never occupy SaveScene's coroParam slot.",
+      "evidence": [
+        {
+          "claim": "CORO_END_CONTEXT expands to `*x = (CoroContextTag *)coroParam`, downcasting CoroContext (CoroBaseContext*) to the local function struct; SaveScene's cast at tinlib.cpp:2570 is this expansion",
+          "kind": "source",
+          "line": 141,
+          "path": "agent/runs/final-corrected-497-glm/workspaces/scummvm-0235/src/common/coroutines.h"
+        },
+        {
+          "claim": "CORO_BEGIN_CODE expands to `if (!x) { coroParam = x = new CoroContextTag(); }`: allocation writes the enclosing function's OWN local CoroContextTag into the coroParam slot, only when null",
+          "kind": "source",
+          "line": 149,
+          "path": "agent/runs/final-corrected-497-glm/workspaces/scummvm-0235/src/common/coroutines.h"
+        },
+        {
+          "claim": "Scheduler invokes a process as `pProc->coroAddr(pProc->state, pProc->param)`: a top-level coroutine's coroParam refers to its own process's state slot",
+          "kind": "source",
+          "line": 228,
+          "path": "agent/runs/final-corrected-497-glm/workspaces/scummvm-0235/src/common/coroutines.cpp"
+        },
+        {
+          "claim": "createProcess clears `pProc->state = nullptr`: the slot starts null and is only ever written by the coroutine bound to that process",
+          "kind": "source",
+          "line": 529,
+          "path": "agent/runs/final-corrected-497-glm/workspaces/scummvm-0235/src/common/coroutines.cpp"
+        },
+        {
+          "claim": "CORO_INVOKE_ARGS sets `coroParam->_subctx = 0` before each sub-coroutine call: a nested coroutine's coroParam refers to the parent's _subctx field, holding only null or the context written by that same sub-coroutine in the same invoke loop",
+          "kind": "source",
+          "line": 219,
+          "path": "agent/runs/final-corrected-497-glm/workspaces/scummvm-0235/src/common/coroutines.h"
+        },
+        {
+          "claim": "Route allocation site: tinlib.cpp:1688 is `CORO_BEGIN_CODE(_ctx);` in a tinsel coroutine, expanding to an allocation of that function's own local CoroContextTag",
+          "kind": "source",
+          "line": 1688,
+          "path": "agent/runs/final-corrected-497-glm/workspaces/scummvm-0235/src/engines/tinsel/tinlib.cpp"
+        }
+      ]
+    },
+    {
+      "id": "scummvm-0235-route-0021",
+      "allocated_type": "CoroContextTag",
+      "source_path": "engines/tinsel/tinlib.cpp",
+      "source_line": 1719,
+      "path_evidence": "results/scummvm/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Blocked by coroParam slot invariant: the sink cast at tinlib.cpp:2570 (CORO_END_CONTEXT in SaveScene) casts coroParam, referring either to the scheduler process's own state slot (written only by SaveScene via its own CORO_BEGIN_CODE) or to a parent's _subctx field (zeroed before each invoke, written only by the invoked sub-coroutine). The CoroContextTag allocated at tinlib.cpp:1719 is local to its own function and can never occupy SaveScene's coroParam slot.",
+      "evidence": [
+        {
+          "claim": "CORO_END_CONTEXT expands to `*x = (CoroContextTag *)coroParam`, downcasting CoroContext (CoroBaseContext*) to the local function struct; SaveScene's cast at tinlib.cpp:2570 is this expansion",
+          "kind": "source",
+          "line": 141,
+          "path": "agent/runs/final-corrected-497-glm/workspaces/scummvm-0235/src/common/coroutines.h"
+        },
+        {
+          "claim": "CORO_BEGIN_CODE expands to `if (!x) { coroParam = x = new CoroContextTag(); }`: allocation writes the enclosing function's OWN local CoroContextTag into the coroParam slot, only when null",
+          "kind": "source",
+          "line": 149,
+          "path": "agent/runs/final-corrected-497-glm/workspaces/scummvm-0235/src/common/coroutines.h"
+        },
+        {
+          "claim": "Scheduler invokes a process as `pProc->coroAddr(pProc->state, pProc->param)`: a top-level coroutine's coroParam refers to its own process's state slot",
+          "kind": "source",
+          "line": 228,
+          "path": "agent/runs/final-corrected-497-glm/workspaces/scummvm-0235/src/common/coroutines.cpp"
+        },
+        {
+          "claim": "createProcess clears `pProc->state = nullptr`: the slot starts null and is only ever written by the coroutine bound to that process",
+          "kind": "source",
+          "line": 529,
+          "path": "agent/runs/final-corrected-497-glm/workspaces/scummvm-0235/src/common/coroutines.cpp"
+        },
+        {
+          "claim": "CORO_INVOKE_ARGS sets `coroParam->_subctx = 0` before each sub-coroutine call: a nested coroutine's coroParam refers to the parent's _subctx field, holding only null or the context written by that same sub-coroutine in the same invoke loop",
+          "kind": "source",
+          "line": 219,
+          "path": "agent/runs/final-corrected-497-glm/workspaces/scummvm-0235/src/common/coroutines.h"
+        },
+        {
+          "claim": "Route allocation site: tinlib.cpp:1719 is `CORO_BEGIN_CODE(_ctx);` in a tinsel coroutine, expanding to an allocation of that function's own local CoroContextTag",
+          "kind": "source",
+          "line": 1719,
+          "path": "agent/runs/final-corrected-497-glm/workspaces/scummvm-0235/src/engines/tinsel/tinlib.cpp"
+        }
+      ]
+    },
+    {
+      "id": "scummvm-0235-route-0022",
+      "allocated_type": "CoroContextTag",
+      "source_path": "engines/tinsel/tinlib.cpp",
+      "source_line": 1764,
+      "path_evidence": "results/scummvm/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Blocked by coroParam slot invariant: the sink cast at tinlib.cpp:2570 (CORO_END_CONTEXT in SaveScene) casts coroParam, referring either to the scheduler process's own state slot (written only by SaveScene via its own CORO_BEGIN_CODE) or to a parent's _subctx field (zeroed before each invoke, written only by the invoked sub-coroutine). The CoroContextTag allocated at tinlib.cpp:1764 is local to its own function and can never occupy SaveScene's coroParam slot.",
+      "evidence": [
+        {
+          "claim": "CORO_END_CONTEXT expands to `*x = (CoroContextTag *)coroParam`, downcasting CoroContext (CoroBaseContext*) to the local function struct; SaveScene's cast at tinlib.cpp:2570 is this expansion",
+          "kind": "source",
+          "line": 141,
+          "path": "agent/runs/final-corrected-497-glm/workspaces/scummvm-0235/src/common/coroutines.h"
+        },
+        {
+          "claim": "CORO_BEGIN_CODE expands to `if (!x) { coroParam = x = new CoroContextTag(); }`: allocation writes the enclosing function's OWN local CoroContextTag into the coroParam slot, only when null",
+          "kind": "source",
+          "line": 149,
+          "path": "agent/runs/final-corrected-497-glm/workspaces/scummvm-0235/src/common/coroutines.h"
+        },
+        {
+          "claim": "Scheduler invokes a process as `pProc->coroAddr(pProc->state, pProc->param)`: a top-level coroutine's coroParam refers to its own process's state slot",
+          "kind": "source",
+          "line": 228,
+          "path": "agent/runs/final-corrected-497-glm/workspaces/scummvm-0235/src/common/coroutines.cpp"
+        },
+        {
+          "claim": "createProcess clears `pProc->state = nullptr`: the slot starts null and is only ever written by the coroutine bound to that process",
+          "kind": "source",
+          "line": 529,
+          "path": "agent/runs/final-corrected-497-glm/workspaces/scummvm-0235/src/common/coroutines.cpp"
+        },
+        {
+          "claim": "CORO_INVOKE_ARGS sets `coroParam->_subctx = 0` before each sub-coroutine call: a nested coroutine's coroParam refers to the parent's _subctx field, holding only null or the context written by that same sub-coroutine in the same invoke loop",
+          "kind": "source",
+          "line": 219,
+          "path": "agent/runs/final-corrected-497-glm/workspaces/scummvm-0235/src/common/coroutines.h"
+        },
+        {
+          "claim": "Route allocation site: tinlib.cpp:1764 is `CORO_BEGIN_CODE(_ctx);` in a tinsel coroutine, expanding to an allocation of that function's own local CoroContextTag",
+          "kind": "source",
+          "line": 1764,
+          "path": "agent/runs/final-corrected-497-glm/workspaces/scummvm-0235/src/engines/tinsel/tinlib.cpp"
+        }
+      ]
+    },
+    {
+      "id": "scummvm-0235-route-0023",
+      "allocated_type": "CoroContextTag",
+      "source_path": "engines/tinsel/tinlib.cpp",
+      "source_line": 1807,
+      "path_evidence": "results/scummvm/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Blocked by coroParam slot invariant: the sink cast at tinlib.cpp:2570 (CORO_END_CONTEXT in SaveScene) casts coroParam, referring either to the scheduler process's own state slot (written only by SaveScene via its own CORO_BEGIN_CODE) or to a parent's _subctx field (zeroed before each invoke, written only by the invoked sub-coroutine). The CoroContextTag allocated at tinlib.cpp:1807 is local to its own function and can never occupy SaveScene's coroParam slot.",
+      "evidence": [
+        {
+          "claim": "CORO_END_CONTEXT expands to `*x = (CoroContextTag *)coroParam`, downcasting CoroContext (CoroBaseContext*) to the local function struct; SaveScene's cast at tinlib.cpp:2570 is this expansion",
+          "kind": "source",
+          "line": 141,
+          "path": "agent/runs/final-corrected-497-glm/workspaces/scummvm-0235/src/common/coroutines.h"
+        },
+        {
+          "claim": "CORO_BEGIN_CODE expands to `if (!x) { coroParam = x = new CoroContextTag(); }`: allocation writes the enclosing function's OWN local CoroContextTag into the coroParam slot, only when null",
+          "kind": "source",
+          "line": 149,
+          "path": "agent/runs/final-corrected-497-glm/workspaces/scummvm-0235/src/common/coroutines.h"
+        },
+        {
+          "claim": "Scheduler invokes a process as `pProc->coroAddr(pProc->state, pProc->param)`: a top-level coroutine's coroParam refers to its own process's state slot",
+          "kind": "source",
+          "line": 228,
+          "path": "agent/runs/final-corrected-497-glm/workspaces/scummvm-0235/src/common/coroutines.cpp"
+        },
+        {
+          "claim": "createProcess clears `pProc->state = nullptr`: the slot starts null and is only ever written by the coroutine bound to that process",
+          "kind": "source",
+          "line": 529,
+          "path": "agent/runs/final-corrected-497-glm/workspaces/scummvm-0235/src/common/coroutines.cpp"
+        },
+        {
+          "claim": "CORO_INVOKE_ARGS sets `coroParam->_subctx = 0` before each sub-coroutine call: a nested coroutine's coroParam refers to the parent's _subctx field, holding only null or the context written by that same sub-coroutine in the same invoke loop",
+          "kind": "source",
+          "line": 219,
+          "path": "agent/runs/final-corrected-497-glm/workspaces/scummvm-0235/src/common/coroutines.h"
+        },
+        {
+          "claim": "Route allocation site: tinlib.cpp:1807 is `CORO_BEGIN_CODE(_ctx);` in a tinsel coroutine, expanding to an allocation of that function's own local CoroContextTag",
+          "kind": "source",
+          "line": 1807,
+          "path": "agent/runs/final-corrected-497-glm/workspaces/scummvm-0235/src/engines/tinsel/tinlib.cpp"
+        }
+      ]
+    },
+    {
+      "id": "scummvm-0235-route-0024",
+      "allocated_type": "CoroContextTag",
+      "source_path": "engines/tinsel/tinlib.cpp",
+      "source_line": 1968,
+      "path_evidence": "results/scummvm/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Blocked by coroParam slot invariant: the sink cast at tinlib.cpp:2570 (CORO_END_CONTEXT in SaveScene) casts coroParam, referring either to the scheduler process's own state slot (written only by SaveScene via its own CORO_BEGIN_CODE) or to a parent's _subctx field (zeroed before each invoke, written only by the invoked sub-coroutine). The CoroContextTag allocated at tinlib.cpp:1968 is local to its own function and can never occupy SaveScene's coroParam slot.",
+      "evidence": [
+        {
+          "claim": "CORO_END_CONTEXT expands to `*x = (CoroContextTag *)coroParam`, downcasting CoroContext (CoroBaseContext*) to the local function struct; SaveScene's cast at tinlib.cpp:2570 is this expansion",
+          "kind": "source",
+          "line": 141,
+          "path": "agent/runs/final-corrected-497-glm/workspaces/scummvm-0235/src/common/coroutines.h"
+        },
+        {
+          "claim": "CORO_BEGIN_CODE expands to `if (!x) { coroParam = x = new CoroContextTag(); }`: allocation writes the enclosing function's OWN local CoroContextTag into the coroParam slot, only when null",
+          "kind": "source",
+          "line": 149,
+          "path": "agent/runs/final-corrected-497-glm/workspaces/scummvm-0235/src/common/coroutines.h"
+        },
+        {
+          "claim": "Scheduler invokes a process as `pProc->coroAddr(pProc->state, pProc->param)`: a top-level coroutine's coroParam refers to its own process's state slot",
+          "kind": "source",
+          "line": 228,
+          "path": "agent/runs/final-corrected-497-glm/workspaces/scummvm-0235/src/common/coroutines.cpp"
+        },
+        {
+          "claim": "createProcess clears `pProc->state = nullptr`: the slot starts null and is only ever written by the coroutine bound to that process",
+          "kind": "source",
+          "line": 529,
+          "path": "agent/runs/final-corrected-497-glm/workspaces/scummvm-0235/src/common/coroutines.cpp"
+        },
+        {
+          "claim": "CORO_INVOKE_ARGS sets `coroParam->_subctx = 0` before each sub-coroutine call: a nested coroutine's coroParam refers to the parent's _subctx field, holding only null or the context written by that same sub-coroutine in the same invoke loop",
+          "kind": "source",
+          "line": 219,
+          "path": "agent/runs/final-corrected-497-glm/workspaces/scummvm-0235/src/common/coroutines.h"
+        },
+        {
+          "claim": "Route allocation site: tinlib.cpp:1968 is `CORO_BEGIN_CODE(_ctx);` in a tinsel coroutine, expanding to an allocation of that function's own local CoroContextTag",
+          "kind": "source",
+          "line": 1968,
+          "path": "agent/runs/final-corrected-497-glm/workspaces/scummvm-0235/src/engines/tinsel/tinlib.cpp"
+        }
+      ]
+    },
+    {
+      "id": "scummvm-0235-route-0025",
+      "allocated_type": "CoroContextTag",
+      "source_path": "engines/tinsel/tinlib.cpp",
+      "source_line": 2123,
+      "path_evidence": "results/scummvm/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Blocked by coroParam slot invariant: the sink cast at tinlib.cpp:2570 (CORO_END_CONTEXT in SaveScene) casts coroParam, referring either to the scheduler process's own state slot (written only by SaveScene via its own CORO_BEGIN_CODE) or to a parent's _subctx field (zeroed before each invoke, written only by the invoked sub-coroutine). The CoroContextTag allocated at tinlib.cpp:2123 is local to its own function and can never occupy SaveScene's coroParam slot.",
+      "evidence": [
+        {
+          "claim": "CORO_END_CONTEXT expands to `*x = (CoroContextTag *)coroParam`, downcasting CoroContext (CoroBaseContext*) to the local function struct; SaveScene's cast at tinlib.cpp:2570 is this expansion",
+          "kind": "source",
+          "line": 141,
+          "path": "agent/runs/final-corrected-497-glm/workspaces/scummvm-0235/src/common/coroutines.h"
+        },
+        {
+          "claim": "CORO_BEGIN_CODE expands to `if (!x) { coroParam = x = new CoroContextTag(); }`: allocation writes the enclosing function's OWN local CoroContextTag into the coroParam slot, only when null",
+          "kind": "source",
+          "line": 149,
+          "path": "agent/runs/final-corrected-497-glm/workspaces/scummvm-0235/src/common/coroutines.h"
+        },
+        {
+          "claim": "Scheduler invokes a process as `pProc->coroAddr(pProc->state, pProc->param)`: a top-level coroutine's coroParam refers to its own process's state slot",
+          "kind": "source",
+          "line": 228,
+          "path": "agent/runs/final-corrected-497-glm/workspaces/scummvm-0235/src/common/coroutines.cpp"
+        },
+        {
+          "claim": "createProcess clears `pProc->state = nullptr`: the slot starts null and is only ever written by the coroutine bound to that process",
+          "kind": "source",
+          "line": 529,
+          "path": "agent/runs/final-corrected-497-glm/workspaces/scummvm-0235/src/common/coroutines.cpp"
+        },
+        {
+          "claim": "CORO_INVOKE_ARGS sets `coroParam->_subctx = 0` before each sub-coroutine call: a nested coroutine's coroParam refers to the parent's _subctx field, holding only null or the context written by that same sub-coroutine in the same invoke loop",
+          "kind": "source",
+          "line": 219,
+          "path": "agent/runs/final-corrected-497-glm/workspaces/scummvm-0235/src/common/coroutines.h"
+        },
+        {
+          "claim": "Route allocation site: tinlib.cpp:2123 is `CORO_BEGIN_CODE(_ctx);` in a tinsel coroutine, expanding to an allocation of that function's own local CoroContextTag",
+          "kind": "source",
+          "line": 2123,
+          "path": "agent/runs/final-corrected-497-glm/workspaces/scummvm-0235/src/engines/tinsel/tinlib.cpp"
+        }
+      ]
+    },
+    {
+      "id": "scummvm-0235-route-0026",
+      "allocated_type": "CoroContextTag",
+      "source_path": "engines/tinsel/tinlib.cpp",
+      "source_line": 2519,
+      "path_evidence": "results/scummvm/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Blocked by coroParam slot invariant: the sink cast at tinlib.cpp:2570 (CORO_END_CONTEXT in SaveScene) casts coroParam, referring either to the scheduler process's own state slot (written only by SaveScene via its own CORO_BEGIN_CODE) or to a parent's _subctx field (zeroed before each invoke, written only by the invoked sub-coroutine). The CoroContextTag allocated at tinlib.cpp:2519 is local to its own function and can never occupy SaveScene's coroParam slot.",
+      "evidence": [
+        {
+          "claim": "CORO_END_CONTEXT expands to `*x = (CoroContextTag *)coroParam`, downcasting CoroContext (CoroBaseContext*) to the local function struct; SaveScene's cast at tinlib.cpp:2570 is this expansion",
+          "kind": "source",
+          "line": 141,
+          "path": "agent/runs/final-corrected-497-glm/workspaces/scummvm-0235/src/common/coroutines.h"
+        },
+        {
+          "claim": "CORO_BEGIN_CODE expands to `if (!x) { coroParam = x = new CoroContextTag(); }`: allocation writes the enclosing function's OWN local CoroContextTag into the coroParam slot, only when null",
+          "kind": "source",
+          "line": 149,
+          "path": "agent/runs/final-corrected-497-glm/workspaces/scummvm-0235/src/common/coroutines.h"
+        },
+        {
+          "claim": "Scheduler invokes a process as `pProc->coroAddr(pProc->state, pProc->param)`: a top-level coroutine's coroParam refers to its own process's state slot",
+          "kind": "source",
+          "line": 228,
+          "path": "agent/runs/final-corrected-497-glm/workspaces/scummvm-0235/src/common/coroutines.cpp"
+        },
+        {
+          "claim": "createProcess clears `pProc->state = nullptr`: the slot starts null and is only ever written by the coroutine bound to that process",
+          "kind": "source",
+          "line": 529,
+          "path": "agent/runs/final-corrected-497-glm/workspaces/scummvm-0235/src/common/coroutines.cpp"
+        },
+        {
+          "claim": "CORO_INVOKE_ARGS sets `coroParam->_subctx = 0` before each sub-coroutine call: a nested coroutine's coroParam refers to the parent's _subctx field, holding only null or the context written by that same sub-coroutine in the same invoke loop",
+          "kind": "source",
+          "line": 219,
+          "path": "agent/runs/final-corrected-497-glm/workspaces/scummvm-0235/src/common/coroutines.h"
+        },
+        {
+          "claim": "Route allocation site: tinlib.cpp:2519 is `CORO_BEGIN_CODE(_ctx);` in a tinsel coroutine, expanding to an allocation of that function's own local CoroContextTag",
+          "kind": "source",
+          "line": 2519,
+          "path": "agent/runs/final-corrected-497-glm/workspaces/scummvm-0235/src/engines/tinsel/tinlib.cpp"
+        }
+      ]
+    },
+    {
+      "id": "scummvm-0235-route-0027",
+      "allocated_type": "CoroContextTag",
+      "source_path": "engines/tinsel/tinlib.cpp",
+      "source_line": 2613,
+      "path_evidence": "results/scummvm/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Blocked by coroParam slot invariant: the sink cast at tinlib.cpp:2570 (CORO_END_CONTEXT in SaveScene) casts coroParam, referring either to the scheduler process's own state slot (written only by SaveScene via its own CORO_BEGIN_CODE) or to a parent's _subctx field (zeroed before each invoke, written only by the invoked sub-coroutine). The CoroContextTag allocated at tinlib.cpp:2613 is local to its own function and can never occupy SaveScene's coroParam slot.",
+      "evidence": [
+        {
+          "claim": "CORO_END_CONTEXT expands to `*x = (CoroContextTag *)coroParam`, downcasting CoroContext (CoroBaseContext*) to the local function struct; SaveScene's cast at tinlib.cpp:2570 is this expansion",
+          "kind": "source",
+          "line": 141,
+          "path": "agent/runs/final-corrected-497-glm/workspaces/scummvm-0235/src/common/coroutines.h"
+        },
+        {
+          "claim": "CORO_BEGIN_CODE expands to `if (!x) { coroParam = x = new CoroContextTag(); }`: allocation writes the enclosing function's OWN local CoroContextTag into the coroParam slot, only when null",
+          "kind": "source",
+          "line": 149,
+          "path": "agent/runs/final-corrected-497-glm/workspaces/scummvm-0235/src/common/coroutines.h"
+        },
+        {
+          "claim": "Scheduler invokes a process as `pProc->coroAddr(pProc->state, pProc->param)`: a top-level coroutine's coroParam refers to its own process's state slot",
+          "kind": "source",
+          "line": 228,
+          "path": "agent/runs/final-corrected-497-glm/workspaces/scummvm-0235/src/common/coroutines.cpp"
+        },
+        {
+          "claim": "createProcess clears `pProc->state = nullptr`: the slot starts null and is only ever written by the coroutine bound to that process",
+          "kind": "source",
+          "line": 529,
+          "path": "agent/runs/final-corrected-497-glm/workspaces/scummvm-0235/src/common/coroutines.cpp"
+        },
+        {
+          "claim": "CORO_INVOKE_ARGS sets `coroParam->_subctx = 0` before each sub-coroutine call: a nested coroutine's coroParam refers to the parent's _subctx field, holding only null or the context written by that same sub-coroutine in the same invoke loop",
+          "kind": "source",
+          "line": 219,
+          "path": "agent/runs/final-corrected-497-glm/workspaces/scummvm-0235/src/common/coroutines.h"
+        },
+        {
+          "claim": "Route allocation site: tinlib.cpp:2613 is `CORO_BEGIN_CODE(_ctx);` in a tinsel coroutine, expanding to an allocation of that function's own local CoroContextTag",
+          "kind": "source",
+          "line": 2613,
+          "path": "agent/runs/final-corrected-497-glm/workspaces/scummvm-0235/src/engines/tinsel/tinlib.cpp"
+        }
+      ]
+    },
+    {
+      "id": "scummvm-0235-route-0028",
+      "allocated_type": "CoroContextTag",
+      "source_path": "engines/tinsel/tinlib.cpp",
+      "source_line": 2926,
+      "path_evidence": "results/scummvm/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Blocked by coroParam slot invariant: the sink cast at tinlib.cpp:2570 (CORO_END_CONTEXT in SaveScene) casts coroParam, referring either to the scheduler process's own state slot (written only by SaveScene via its own CORO_BEGIN_CODE) or to a parent's _subctx field (zeroed before each invoke, written only by the invoked sub-coroutine). The CoroContextTag allocated at tinlib.cpp:2926 is local to its own function and can never occupy SaveScene's coroParam slot.",
+      "evidence": [
+        {
+          "claim": "CORO_END_CONTEXT expands to `*x = (CoroContextTag *)coroParam`, downcasting CoroContext (CoroBaseContext*) to the local function struct; SaveScene's cast at tinlib.cpp:2570 is this expansion",
+          "kind": "source",
+          "line": 141,
+          "path": "agent/runs/final-corrected-497-glm/workspaces/scummvm-0235/src/common/coroutines.h"
+        },
+        {
+          "claim": "CORO_BEGIN_CODE expands to `if (!x) { coroParam = x = new CoroContextTag(); }`: allocation writes the enclosing function's OWN local CoroContextTag into the coroParam slot, only when null",
+          "kind": "source",
+          "line": 149,
+          "path": "agent/runs/final-corrected-497-glm/workspaces/scummvm-0235/src/common/coroutines.h"
+        },
+        {
+          "claim": "Scheduler invokes a process as `pProc->coroAddr(pProc->state, pProc->param)`: a top-level coroutine's coroParam refers to its own process's state slot",
+          "kind": "source",
+          "line": 228,
+          "path": "agent/runs/final-corrected-497-glm/workspaces/scummvm-0235/src/common/coroutines.cpp"
+        },
+        {
+          "claim": "createProcess clears `pProc->state = nullptr`: the slot starts null and is only ever written by the coroutine bound to that process",
+          "kind": "source",
+          "line": 529,
+          "path": "agent/runs/final-corrected-497-glm/workspaces/scummvm-0235/src/common/coroutines.cpp"
+        },
+        {
+          "claim": "CORO_INVOKE_ARGS sets `coroParam->_subctx = 0` before each sub-coroutine call: a nested coroutine's coroParam refers to the parent's _subctx field, holding only null or the context written by that same sub-coroutine in the same invoke loop",
+          "kind": "source",
+          "line": 219,
+          "path": "agent/runs/final-corrected-497-glm/workspaces/scummvm-0235/src/common/coroutines.h"
+        },
+        {
+          "claim": "Route allocation site: tinlib.cpp:2926 is `CORO_BEGIN_CODE(_ctx);` in a tinsel coroutine, expanding to an allocation of that function's own local CoroContextTag",
+          "kind": "source",
+          "line": 2926,
+          "path": "agent/runs/final-corrected-497-glm/workspaces/scummvm-0235/src/engines/tinsel/tinlib.cpp"
+        }
+      ]
+    },
+    {
+      "id": "scummvm-0235-route-0029",
+      "allocated_type": "CoroContextTag",
+      "source_path": "engines/tinsel/tinlib.cpp",
+      "source_line": 3138,
+      "path_evidence": "results/scummvm/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Blocked by coroParam slot invariant: the sink cast at tinlib.cpp:2570 (CORO_END_CONTEXT in SaveScene) casts coroParam, referring either to the scheduler process's own state slot (written only by SaveScene via its own CORO_BEGIN_CODE) or to a parent's _subctx field (zeroed before each invoke, written only by the invoked sub-coroutine). The CoroContextTag allocated at tinlib.cpp:3138 is local to its own function and can never occupy SaveScene's coroParam slot.",
+      "evidence": [
+        {
+          "claim": "CORO_END_CONTEXT expands to `*x = (CoroContextTag *)coroParam`, downcasting CoroContext (CoroBaseContext*) to the local function struct; SaveScene's cast at tinlib.cpp:2570 is this expansion",
+          "kind": "source",
+          "line": 141,
+          "path": "agent/runs/final-corrected-497-glm/workspaces/scummvm-0235/src/common/coroutines.h"
+        },
+        {
+          "claim": "CORO_BEGIN_CODE expands to `if (!x) { coroParam = x = new CoroContextTag(); }`: allocation writes the enclosing function's OWN local CoroContextTag into the coroParam slot, only when null",
+          "kind": "source",
+          "line": 149,
+          "path": "agent/runs/final-corrected-497-glm/workspaces/scummvm-0235/src/common/coroutines.h"
+        },
+        {
+          "claim": "Scheduler invokes a process as `pProc->coroAddr(pProc->state, pProc->param)`: a top-level coroutine's coroParam refers to its own process's state slot",
+          "kind": "source",
+          "line": 228,
+          "path": "agent/runs/final-corrected-497-glm/workspaces/scummvm-0235/src/common/coroutines.cpp"
+        },
+        {
+          "claim": "createProcess clears `pProc->state = nullptr`: the slot starts null and is only ever written by the coroutine bound to that process",
+          "kind": "source",
+          "line": 529,
+          "path": "agent/runs/final-corrected-497-glm/workspaces/scummvm-0235/src/common/coroutines.cpp"
+        },
+        {
+          "claim": "CORO_INVOKE_ARGS sets `coroParam->_subctx = 0` before each sub-coroutine call: a nested coroutine's coroParam refers to the parent's _subctx field, holding only null or the context written by that same sub-coroutine in the same invoke loop",
+          "kind": "source",
+          "line": 219,
+          "path": "agent/runs/final-corrected-497-glm/workspaces/scummvm-0235/src/common/coroutines.h"
+        },
+        {
+          "claim": "Route allocation site: tinlib.cpp:3138 is `CORO_BEGIN_CODE(_ctx);` in a tinsel coroutine, expanding to an allocation of that function's own local CoroContextTag",
+          "kind": "source",
+          "line": 3138,
+          "path": "agent/runs/final-corrected-497-glm/workspaces/scummvm-0235/src/engines/tinsel/tinlib.cpp"
+        }
+      ]
+    },
+    {
+      "id": "scummvm-0235-route-0030",
+      "allocated_type": "CoroContextTag",
+      "source_path": "engines/tinsel/tinlib.cpp",
+      "source_line": 3281,
+      "path_evidence": "results/scummvm/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Blocked by coroParam slot invariant: the sink cast at tinlib.cpp:2570 (CORO_END_CONTEXT in SaveScene) casts coroParam, referring either to the scheduler process's own state slot (written only by SaveScene via its own CORO_BEGIN_CODE) or to a parent's _subctx field (zeroed before each invoke, written only by the invoked sub-coroutine). The CoroContextTag allocated at tinlib.cpp:3281 is local to its own function and can never occupy SaveScene's coroParam slot.",
+      "evidence": [
+        {
+          "claim": "CORO_END_CONTEXT expands to `*x = (CoroContextTag *)coroParam`, downcasting CoroContext (CoroBaseContext*) to the local function struct; SaveScene's cast at tinlib.cpp:2570 is this expansion",
+          "kind": "source",
+          "line": 141,
+          "path": "agent/runs/final-corrected-497-glm/workspaces/scummvm-0235/src/common/coroutines.h"
+        },
+        {
+          "claim": "CORO_BEGIN_CODE expands to `if (!x) { coroParam = x = new CoroContextTag(); }`: allocation writes the enclosing function's OWN local CoroContextTag into the coroParam slot, only when null",
+          "kind": "source",
+          "line": 149,
+          "path": "agent/runs/final-corrected-497-glm/workspaces/scummvm-0235/src/common/coroutines.h"
+        },
+        {
+          "claim": "Scheduler invokes a process as `pProc->coroAddr(pProc->state, pProc->param)`: a top-level coroutine's coroParam refers to its own process's state slot",
+          "kind": "source",
+          "line": 228,
+          "path": "agent/runs/final-corrected-497-glm/workspaces/scummvm-0235/src/common/coroutines.cpp"
+        },
+        {
+          "claim": "createProcess clears `pProc->state = nullptr`: the slot starts null and is only ever written by the coroutine bound to that process",
+          "kind": "source",
+          "line": 529,
+          "path": "agent/runs/final-corrected-497-glm/workspaces/scummvm-0235/src/common/coroutines.cpp"
+        },
+        {
+          "claim": "CORO_INVOKE_ARGS sets `coroParam->_subctx = 0` before each sub-coroutine call: a nested coroutine's coroParam refers to the parent's _subctx field, holding only null or the context written by that same sub-coroutine in the same invoke loop",
+          "kind": "source",
+          "line": 219,
+          "path": "agent/runs/final-corrected-497-glm/workspaces/scummvm-0235/src/common/coroutines.h"
+        },
+        {
+          "claim": "Route allocation site: tinlib.cpp:3281 is `CORO_BEGIN_CODE(_ctx);` in a tinsel coroutine, expanding to an allocation of that function's own local CoroContextTag",
+          "kind": "source",
+          "line": 3281,
+          "path": "agent/runs/final-corrected-497-glm/workspaces/scummvm-0235/src/engines/tinsel/tinlib.cpp"
+        }
+      ]
+    },
+    {
+      "id": "scummvm-0235-route-0031",
+      "allocated_type": "CoroContextTag",
+      "source_path": "engines/tinsel/tinlib.cpp",
+      "source_line": 3763,
+      "path_evidence": "results/scummvm/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Blocked by coroParam slot invariant: the sink cast at tinlib.cpp:2570 (CORO_END_CONTEXT in SaveScene) casts coroParam, referring either to the scheduler process's own state slot (written only by SaveScene via its own CORO_BEGIN_CODE) or to a parent's _subctx field (zeroed before each invoke, written only by the invoked sub-coroutine). The CoroContextTag allocated at tinlib.cpp:3763 is local to its own function and can never occupy SaveScene's coroParam slot.",
+      "evidence": [
+        {
+          "claim": "CORO_END_CONTEXT expands to `*x = (CoroContextTag *)coroParam`, downcasting CoroContext (CoroBaseContext*) to the local function struct; SaveScene's cast at tinlib.cpp:2570 is this expansion",
+          "kind": "source",
+          "line": 141,
+          "path": "agent/runs/final-corrected-497-glm/workspaces/scummvm-0235/src/common/coroutines.h"
+        },
+        {
+          "claim": "CORO_BEGIN_CODE expands to `if (!x) { coroParam = x = new CoroContextTag(); }`: allocation writes the enclosing function's OWN local CoroContextTag into the coroParam slot, only when null",
+          "kind": "source",
+          "line": 149,
+          "path": "agent/runs/final-corrected-497-glm/workspaces/scummvm-0235/src/common/coroutines.h"
+        },
+        {
+          "claim": "Scheduler invokes a process as `pProc->coroAddr(pProc->state, pProc->param)`: a top-level coroutine's coroParam refers to its own process's state slot",
+          "kind": "source",
+          "line": 228,
+          "path": "agent/runs/final-corrected-497-glm/workspaces/scummvm-0235/src/common/coroutines.cpp"
+        },
+        {
+          "claim": "createProcess clears `pProc->state = nullptr`: the slot starts null and is only ever written by the coroutine bound to that process",
+          "kind": "source",
+          "line": 529,
+          "path": "agent/runs/final-corrected-497-glm/workspaces/scummvm-0235/src/common/coroutines.cpp"
+        },
+        {
+          "claim": "CORO_INVOKE_ARGS sets `coroParam->_subctx = 0` before each sub-coroutine call: a nested coroutine's coroParam refers to the parent's _subctx field, holding only null or the context written by that same sub-coroutine in the same invoke loop",
+          "kind": "source",
+          "line": 219,
+          "path": "agent/runs/final-corrected-497-glm/workspaces/scummvm-0235/src/common/coroutines.h"
+        },
+        {
+          "claim": "Route allocation site: tinlib.cpp:3763 is `CORO_BEGIN_CODE(_ctx);` in a tinsel coroutine, expanding to an allocation of that function's own local CoroContextTag",
+          "kind": "source",
+          "line": 3763,
+          "path": "agent/runs/final-corrected-497-glm/workspaces/scummvm-0235/src/engines/tinsel/tinlib.cpp"
+        }
+      ]
+    },
+    {
+      "id": "scummvm-0235-route-0032",
+      "allocated_type": "CoroContextTag",
+      "source_path": "engines/tinsel/tinlib.cpp",
+      "source_line": 3795,
+      "path_evidence": "results/scummvm/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Blocked by coroParam slot invariant: the sink cast at tinlib.cpp:2570 (CORO_END_CONTEXT in SaveScene) casts coroParam, referring either to the scheduler process's own state slot (written only by SaveScene via its own CORO_BEGIN_CODE) or to a parent's _subctx field (zeroed before each invoke, written only by the invoked sub-coroutine). The CoroContextTag allocated at tinlib.cpp:3795 is local to its own function and can never occupy SaveScene's coroParam slot.",
+      "evidence": [
+        {
+          "claim": "CORO_END_CONTEXT expands to `*x = (CoroContextTag *)coroParam`, downcasting CoroContext (CoroBaseContext*) to the local function struct; SaveScene's cast at tinlib.cpp:2570 is this expansion",
+          "kind": "source",
+          "line": 141,
+          "path": "agent/runs/final-corrected-497-glm/workspaces/scummvm-0235/src/common/coroutines.h"
+        },
+        {
+          "claim": "CORO_BEGIN_CODE expands to `if (!x) { coroParam = x = new CoroContextTag(); }`: allocation writes the enclosing function's OWN local CoroContextTag into the coroParam slot, only when null",
+          "kind": "source",
+          "line": 149,
+          "path": "agent/runs/final-corrected-497-glm/workspaces/scummvm-0235/src/common/coroutines.h"
+        },
+        {
+          "claim": "Scheduler invokes a process as `pProc->coroAddr(pProc->state, pProc->param)`: a top-level coroutine's coroParam refers to its own process's state slot",
+          "kind": "source",
+          "line": 228,
+          "path": "agent/runs/final-corrected-497-glm/workspaces/scummvm-0235/src/common/coroutines.cpp"
+        },
+        {
+          "claim": "createProcess clears `pProc->state = nullptr`: the slot starts null and is only ever written by the coroutine bound to that process",
+          "kind": "source",
+          "line": 529,
+          "path": "agent/runs/final-corrected-497-glm/workspaces/scummvm-0235/src/common/coroutines.cpp"
+        },
+        {
+          "claim": "CORO_INVOKE_ARGS sets `coroParam->_subctx = 0` before each sub-coroutine call: a nested coroutine's coroParam refers to the parent's _subctx field, holding only null or the context written by that same sub-coroutine in the same invoke loop",
+          "kind": "source",
+          "line": 219,
+          "path": "agent/runs/final-corrected-497-glm/workspaces/scummvm-0235/src/common/coroutines.h"
+        },
+        {
+          "claim": "Route allocation site: tinlib.cpp:3795 is `CORO_BEGIN_CODE(_ctx);` in a tinsel coroutine, expanding to an allocation of that function's own local CoroContextTag",
+          "kind": "source",
+          "line": 3795,
+          "path": "agent/runs/final-corrected-497-glm/workspaces/scummvm-0235/src/engines/tinsel/tinlib.cpp"
+        }
+      ]
+    },
+    {
+      "id": "scummvm-0235-route-0033",
+      "allocated_type": "CoroContextTag",
+      "source_path": "engines/tinsel/tinlib.cpp",
+      "source_line": 3817,
+      "path_evidence": "results/scummvm/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Blocked by coroParam slot invariant: the sink cast at tinlib.cpp:2570 (CORO_END_CONTEXT in SaveScene) casts coroParam, referring either to the scheduler process's own state slot (written only by SaveScene via its own CORO_BEGIN_CODE) or to a parent's _subctx field (zeroed before each invoke, written only by the invoked sub-coroutine). The CoroContextTag allocated at tinlib.cpp:3817 is local to its own function and can never occupy SaveScene's coroParam slot.",
+      "evidence": [
+        {
+          "claim": "CORO_END_CONTEXT expands to `*x = (CoroContextTag *)coroParam`, downcasting CoroContext (CoroBaseContext*) to the local function struct; SaveScene's cast at tinlib.cpp:2570 is this expansion",
+          "kind": "source",
+          "line": 141,
+          "path": "agent/runs/final-corrected-497-glm/workspaces/scummvm-0235/src/common/coroutines.h"
+        },
+        {
+          "claim": "CORO_BEGIN_CODE expands to `if (!x) { coroParam = x = new CoroContextTag(); }`: allocation writes the enclosing function's OWN local CoroContextTag into the coroParam slot, only when null",
+          "kind": "source",
+          "line": 149,
+          "path": "agent/runs/final-corrected-497-glm/workspaces/scummvm-0235/src/common/coroutines.h"
+        },
+        {
+          "claim": "Scheduler invokes a process as `pProc->coroAddr(pProc->state, pProc->param)`: a top-level coroutine's coroParam refers to its own process's state slot",
+          "kind": "source",
+          "line": 228,
+          "path": "agent/runs/final-corrected-497-glm/workspaces/scummvm-0235/src/common/coroutines.cpp"
+        },
+        {
+          "claim": "createProcess clears `pProc->state = nullptr`: the slot starts null and is only ever written by the coroutine bound to that process",
+          "kind": "source",
+          "line": 529,
+          "path": "agent/runs/final-corrected-497-glm/workspaces/scummvm-0235/src/common/coroutines.cpp"
+        },
+        {
+          "claim": "CORO_INVOKE_ARGS sets `coroParam->_subctx = 0` before each sub-coroutine call: a nested coroutine's coroParam refers to the parent's _subctx field, holding only null or the context written by that same sub-coroutine in the same invoke loop",
+          "kind": "source",
+          "line": 219,
+          "path": "agent/runs/final-corrected-497-glm/workspaces/scummvm-0235/src/common/coroutines.h"
+        },
+        {
+          "claim": "Route allocation site: tinlib.cpp:3817 is `CORO_BEGIN_CODE(_ctx);` in a tinsel coroutine, expanding to an allocation of that function's own local CoroContextTag",
+          "kind": "source",
+          "line": 3817,
+          "path": "agent/runs/final-corrected-497-glm/workspaces/scummvm-0235/src/engines/tinsel/tinlib.cpp"
+        }
+      ]
+    },
+    {
+      "id": "scummvm-0235-route-0034",
+      "allocated_type": "CoroContextTag",
+      "source_path": "engines/tinsel/tinlib.cpp",
+      "source_line": 3866,
+      "path_evidence": "results/scummvm/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Blocked by coroParam slot invariant: the sink cast at tinlib.cpp:2570 (CORO_END_CONTEXT in SaveScene) casts coroParam, referring either to the scheduler process's own state slot (written only by SaveScene via its own CORO_BEGIN_CODE) or to a parent's _subctx field (zeroed before each invoke, written only by the invoked sub-coroutine). The CoroContextTag allocated at tinlib.cpp:3866 is local to its own function and can never occupy SaveScene's coroParam slot.",
+      "evidence": [
+        {
+          "claim": "CORO_END_CONTEXT expands to `*x = (CoroContextTag *)coroParam`, downcasting CoroContext (CoroBaseContext*) to the local function struct; SaveScene's cast at tinlib.cpp:2570 is this expansion",
+          "kind": "source",
+          "line": 141,
+          "path": "agent/runs/final-corrected-497-glm/workspaces/scummvm-0235/src/common/coroutines.h"
+        },
+        {
+          "claim": "CORO_BEGIN_CODE expands to `if (!x) { coroParam = x = new CoroContextTag(); }`: allocation writes the enclosing function's OWN local CoroContextTag into the coroParam slot, only when null",
+          "kind": "source",
+          "line": 149,
+          "path": "agent/runs/final-corrected-497-glm/workspaces/scummvm-0235/src/common/coroutines.h"
+        },
+        {
+          "claim": "Scheduler invokes a process as `pProc->coroAddr(pProc->state, pProc->param)`: a top-level coroutine's coroParam refers to its own process's state slot",
+          "kind": "source",
+          "line": 228,
+          "path": "agent/runs/final-corrected-497-glm/workspaces/scummvm-0235/src/common/coroutines.cpp"
+        },
+        {
+          "claim": "createProcess clears `pProc->state = nullptr`: the slot starts null and is only ever written by the coroutine bound to that process",
+          "kind": "source",
+          "line": 529,
+          "path": "agent/runs/final-corrected-497-glm/workspaces/scummvm-0235/src/common/coroutines.cpp"
+        },
+        {
+          "claim": "CORO_INVOKE_ARGS sets `coroParam->_subctx = 0` before each sub-coroutine call: a nested coroutine's coroParam refers to the parent's _subctx field, holding only null or the context written by that same sub-coroutine in the same invoke loop",
+          "kind": "source",
+          "line": 219,
+          "path": "agent/runs/final-corrected-497-glm/workspaces/scummvm-0235/src/common/coroutines.h"
+        },
+        {
+          "claim": "Route allocation site: tinlib.cpp:3866 is `CORO_BEGIN_CODE(_ctx);` in a tinsel coroutine, expanding to an allocation of that function's own local CoroContextTag",
+          "kind": "source",
+          "line": 3866,
+          "path": "agent/runs/final-corrected-497-glm/workspaces/scummvm-0235/src/engines/tinsel/tinlib.cpp"
+        }
+      ]
+    },
+    {
+      "id": "scummvm-0235-route-0035",
+      "allocated_type": "CoroContextTag",
+      "source_path": "engines/tinsel/tinlib.cpp",
+      "source_line": 3887,
+      "path_evidence": "results/scummvm/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Blocked by coroParam slot invariant: the sink cast at tinlib.cpp:2570 (CORO_END_CONTEXT in SaveScene) casts coroParam, referring either to the scheduler process's own state slot (written only by SaveScene via its own CORO_BEGIN_CODE) or to a parent's _subctx field (zeroed before each invoke, written only by the invoked sub-coroutine). The CoroContextTag allocated at tinlib.cpp:3887 is local to its own function and can never occupy SaveScene's coroParam slot.",
+      "evidence": [
+        {
+          "claim": "CORO_END_CONTEXT expands to `*x = (CoroContextTag *)coroParam`, downcasting CoroContext (CoroBaseContext*) to the local function struct; SaveScene's cast at tinlib.cpp:2570 is this expansion",
+          "kind": "source",
+          "line": 141,
+          "path": "agent/runs/final-corrected-497-glm/workspaces/scummvm-0235/src/common/coroutines.h"
+        },
+        {
+          "claim": "CORO_BEGIN_CODE expands to `if (!x) { coroParam = x = new CoroContextTag(); }`: allocation writes the enclosing function's OWN local CoroContextTag into the coroParam slot, only when null",
+          "kind": "source",
+          "line": 149,
+          "path": "agent/runs/final-corrected-497-glm/workspaces/scummvm-0235/src/common/coroutines.h"
+        },
+        {
+          "claim": "Scheduler invokes a process as `pProc->coroAddr(pProc->state, pProc->param)`: a top-level coroutine's coroParam refers to its own process's state slot",
+          "kind": "source",
+          "line": 228,
+          "path": "agent/runs/final-corrected-497-glm/workspaces/scummvm-0235/src/common/coroutines.cpp"
+        },
+        {
+          "claim": "createProcess clears `pProc->state = nullptr`: the slot starts null and is only ever written by the coroutine bound to that process",
+          "kind": "source",
+          "line": 529,
+          "path": "agent/runs/final-corrected-497-glm/workspaces/scummvm-0235/src/common/coroutines.cpp"
+        },
+        {
+          "claim": "CORO_INVOKE_ARGS sets `coroParam->_subctx = 0` before each sub-coroutine call: a nested coroutine's coroParam refers to the parent's _subctx field, holding only null or the context written by that same sub-coroutine in the same invoke loop",
+          "kind": "source",
+          "line": 219,
+          "path": "agent/runs/final-corrected-497-glm/workspaces/scummvm-0235/src/common/coroutines.h"
+        },
+        {
+          "claim": "Route allocation site: tinlib.cpp:3887 is `CORO_BEGIN_CODE(_ctx);` in a tinsel coroutine, expanding to an allocation of that function's own local CoroContextTag",
+          "kind": "source",
+          "line": 3887,
+          "path": "agent/runs/final-corrected-497-glm/workspaces/scummvm-0235/src/engines/tinsel/tinlib.cpp"
+        }
+      ]
+    },
+    {
+      "id": "scummvm-0235-route-0036",
+      "allocated_type": "CoroContextTag",
+      "source_path": "engines/tinsel/tinlib.cpp",
+      "source_line": 3922,
+      "path_evidence": "results/scummvm/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Blocked by coroParam slot invariant: the sink cast at tinlib.cpp:2570 (CORO_END_CONTEXT in SaveScene) casts coroParam, referring either to the scheduler process's own state slot (written only by SaveScene via its own CORO_BEGIN_CODE) or to a parent's _subctx field (zeroed before each invoke, written only by the invoked sub-coroutine). The CoroContextTag allocated at tinlib.cpp:3922 is local to its own function and can never occupy SaveScene's coroParam slot.",
+      "evidence": [
+        {
+          "claim": "CORO_END_CONTEXT expands to `*x = (CoroContextTag *)coroParam`, downcasting CoroContext (CoroBaseContext*) to the local function struct; SaveScene's cast at tinlib.cpp:2570 is this expansion",
+          "kind": "source",
+          "line": 141,
+          "path": "agent/runs/final-corrected-497-glm/workspaces/scummvm-0235/src/common/coroutines.h"
+        },
+        {
+          "claim": "CORO_BEGIN_CODE expands to `if (!x) { coroParam = x = new CoroContextTag(); }`: allocation writes the enclosing function's OWN local CoroContextTag into the coroParam slot, only when null",
+          "kind": "source",
+          "line": 149,
+          "path": "agent/runs/final-corrected-497-glm/workspaces/scummvm-0235/src/common/coroutines.h"
+        },
+        {
+          "claim": "Scheduler invokes a process as `pProc->coroAddr(pProc->state, pProc->param)`: a top-level coroutine's coroParam refers to its own process's state slot",
+          "kind": "source",
+          "line": 228,
+          "path": "agent/runs/final-corrected-497-glm/workspaces/scummvm-0235/src/common/coroutines.cpp"
+        },
+        {
+          "claim": "createProcess clears `pProc->state = nullptr`: the slot starts null and is only ever written by the coroutine bound to that process",
+          "kind": "source",
+          "line": 529,
+          "path": "agent/runs/final-corrected-497-glm/workspaces/scummvm-0235/src/common/coroutines.cpp"
+        },
+        {
+          "claim": "CORO_INVOKE_ARGS sets `coroParam->_subctx = 0` before each sub-coroutine call: a nested coroutine's coroParam refers to the parent's _subctx field, holding only null or the context written by that same sub-coroutine in the same invoke loop",
+          "kind": "source",
+          "line": 219,
+          "path": "agent/runs/final-corrected-497-glm/workspaces/scummvm-0235/src/common/coroutines.h"
+        },
+        {
+          "claim": "Route allocation site: tinlib.cpp:3922 is `CORO_BEGIN_CODE(_ctx);` in a tinsel coroutine, expanding to an allocation of that function's own local CoroContextTag",
+          "kind": "source",
+          "line": 3922,
+          "path": "agent/runs/final-corrected-497-glm/workspaces/scummvm-0235/src/engines/tinsel/tinlib.cpp"
+        }
+      ]
+    },
+    {
+      "id": "scummvm-0235-route-0037",
+      "allocated_type": "CoroContextTag",
+      "source_path": "engines/tinsel/tinlib.cpp",
+      "source_line": 4009,
+      "path_evidence": "results/scummvm/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Blocked by coroParam slot invariant: the sink cast at tinlib.cpp:2570 (CORO_END_CONTEXT in SaveScene) casts coroParam, referring either to the scheduler process's own state slot (written only by SaveScene via its own CORO_BEGIN_CODE) or to a parent's _subctx field (zeroed before each invoke, written only by the invoked sub-coroutine). The CoroContextTag allocated at tinlib.cpp:4009 is local to its own function and can never occupy SaveScene's coroParam slot.",
+      "evidence": [
+        {
+          "claim": "CORO_END_CONTEXT expands to `*x = (CoroContextTag *)coroParam`, downcasting CoroContext (CoroBaseContext*) to the local function struct; SaveScene's cast at tinlib.cpp:2570 is this expansion",
+          "kind": "source",
+          "line": 141,
+          "path": "agent/runs/final-corrected-497-glm/workspaces/scummvm-0235/src/common/coroutines.h"
+        },
+        {
+          "claim": "CORO_BEGIN_CODE expands to `if (!x) { coroParam = x = new CoroContextTag(); }`: allocation writes the enclosing function's OWN local CoroContextTag into the coroParam slot, only when null",
+          "kind": "source",
+          "line": 149,
+          "path": "agent/runs/final-corrected-497-glm/workspaces/scummvm-0235/src/common/coroutines.h"
+        },
+        {
+          "claim": "Scheduler invokes a process as `pProc->coroAddr(pProc->state, pProc->param)`: a top-level coroutine's coroParam refers to its own process's state slot",
+          "kind": "source",
+          "line": 228,
+          "path": "agent/runs/final-corrected-497-glm/workspaces/scummvm-0235/src/common/coroutines.cpp"
+        },
+        {
+          "claim": "createProcess clears `pProc->state = nullptr`: the slot starts null and is only ever written by the coroutine bound to that process",
+          "kind": "source",
+          "line": 529,
+          "path": "agent/runs/final-corrected-497-glm/workspaces/scummvm-0235/src/common/coroutines.cpp"
+        },
+        {
+          "claim": "CORO_INVOKE_ARGS sets `coroParam->_subctx = 0` before each sub-coroutine call: a nested coroutine's coroParam refers to the parent's _subctx field, holding only null or the context written by that same sub-coroutine in the same invoke loop",
+          "kind": "source",
+          "line": 219,
+          "path": "agent/runs/final-corrected-497-glm/workspaces/scummvm-0235/src/common/coroutines.h"
+        },
+        {
+          "claim": "Route allocation site: tinlib.cpp:4009 is `CORO_BEGIN_CODE(_ctx);` in a tinsel coroutine, expanding to an allocation of that function's own local CoroContextTag",
+          "kind": "source",
+          "line": 4009,
+          "path": "agent/runs/final-corrected-497-glm/workspaces/scummvm-0235/src/engines/tinsel/tinlib.cpp"
+        }
+      ]
+    },
+    {
+      "id": "scummvm-0235-route-0038",
+      "allocated_type": "CoroContextTag",
+      "source_path": "engines/tinsel/tinlib.cpp",
+      "source_line": 4112,
+      "path_evidence": "results/scummvm/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Blocked by coroParam slot invariant: the sink cast at tinlib.cpp:2570 (CORO_END_CONTEXT in SaveScene) casts coroParam, referring either to the scheduler process's own state slot (written only by SaveScene via its own CORO_BEGIN_CODE) or to a parent's _subctx field (zeroed before each invoke, written only by the invoked sub-coroutine). The CoroContextTag allocated at tinlib.cpp:4112 is local to its own function and can never occupy SaveScene's coroParam slot.",
+      "evidence": [
+        {
+          "claim": "CORO_END_CONTEXT expands to `*x = (CoroContextTag *)coroParam`, downcasting CoroContext (CoroBaseContext*) to the local function struct; SaveScene's cast at tinlib.cpp:2570 is this expansion",
+          "kind": "source",
+          "line": 141,
+          "path": "agent/runs/final-corrected-497-glm/workspaces/scummvm-0235/src/common/coroutines.h"
+        },
+        {
+          "claim": "CORO_BEGIN_CODE expands to `if (!x) { coroParam = x = new CoroContextTag(); }`: allocation writes the enclosing function's OWN local CoroContextTag into the coroParam slot, only when null",
+          "kind": "source",
+          "line": 149,
+          "path": "agent/runs/final-corrected-497-glm/workspaces/scummvm-0235/src/common/coroutines.h"
+        },
+        {
+          "claim": "Scheduler invokes a process as `pProc->coroAddr(pProc->state, pProc->param)`: a top-level coroutine's coroParam refers to its own process's state slot",
+          "kind": "source",
+          "line": 228,
+          "path": "agent/runs/final-corrected-497-glm/workspaces/scummvm-0235/src/common/coroutines.cpp"
+        },
+        {
+          "claim": "createProcess clears `pProc->state = nullptr`: the slot starts null and is only ever written by the coroutine bound to that process",
+          "kind": "source",
+          "line": 529,
+          "path": "agent/runs/final-corrected-497-glm/workspaces/scummvm-0235/src/common/coroutines.cpp"
+        },
+        {
+          "claim": "CORO_INVOKE_ARGS sets `coroParam->_subctx = 0` before each sub-coroutine call: a nested coroutine's coroParam refers to the parent's _subctx field, holding only null or the context written by that same sub-coroutine in the same invoke loop",
+          "kind": "source",
+          "line": 219,
+          "path": "agent/runs/final-corrected-497-glm/workspaces/scummvm-0235/src/common/coroutines.h"
+        },
+        {
+          "claim": "Route allocation site: tinlib.cpp:4112 is `CORO_BEGIN_CODE(_ctx);` in a tinsel coroutine, expanding to an allocation of that function's own local CoroContextTag",
+          "kind": "source",
+          "line": 4112,
+          "path": "agent/runs/final-corrected-497-glm/workspaces/scummvm-0235/src/engines/tinsel/tinlib.cpp"
+        }
+      ]
+    },
+    {
+      "id": "scummvm-0235-route-0039",
+      "allocated_type": "CoroContextTag",
+      "source_path": "engines/tinsel/tinlib.cpp",
+      "source_line": 4170,
+      "path_evidence": "results/scummvm/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Blocked by coroParam slot invariant: the sink cast at tinlib.cpp:2570 (CORO_END_CONTEXT in SaveScene) casts coroParam, referring either to the scheduler process's own state slot (written only by SaveScene via its own CORO_BEGIN_CODE) or to a parent's _subctx field (zeroed before each invoke, written only by the invoked sub-coroutine). The CoroContextTag allocated at tinlib.cpp:4170 is local to its own function and can never occupy SaveScene's coroParam slot.",
+      "evidence": [
+        {
+          "claim": "CORO_END_CONTEXT expands to `*x = (CoroContextTag *)coroParam`, downcasting CoroContext (CoroBaseContext*) to the local function struct; SaveScene's cast at tinlib.cpp:2570 is this expansion",
+          "kind": "source",
+          "line": 141,
+          "path": "agent/runs/final-corrected-497-glm/workspaces/scummvm-0235/src/common/coroutines.h"
+        },
+        {
+          "claim": "CORO_BEGIN_CODE expands to `if (!x) { coroParam = x = new CoroContextTag(); }`: allocation writes the enclosing function's OWN local CoroContextTag into the coroParam slot, only when null",
+          "kind": "source",
+          "line": 149,
+          "path": "agent/runs/final-corrected-497-glm/workspaces/scummvm-0235/src/common/coroutines.h"
+        },
+        {
+          "claim": "Scheduler invokes a process as `pProc->coroAddr(pProc->state, pProc->param)`: a top-level coroutine's coroParam refers to its own process's state slot",
+          "kind": "source",
+          "line": 228,
+          "path": "agent/runs/final-corrected-497-glm/workspaces/scummvm-0235/src/common/coroutines.cpp"
+        },
+        {
+          "claim": "createProcess clears `pProc->state = nullptr`: the slot starts null and is only ever written by the coroutine bound to that process",
+          "kind": "source",
+          "line": 529,
+          "path": "agent/runs/final-corrected-497-glm/workspaces/scummvm-0235/src/common/coroutines.cpp"
+        },
+        {
+          "claim": "CORO_INVOKE_ARGS sets `coroParam->_subctx = 0` before each sub-coroutine call: a nested coroutine's coroParam refers to the parent's _subctx field, holding only null or the context written by that same sub-coroutine in the same invoke loop",
+          "kind": "source",
+          "line": 219,
+          "path": "agent/runs/final-corrected-497-glm/workspaces/scummvm-0235/src/common/coroutines.h"
+        },
+        {
+          "claim": "Route allocation site: tinlib.cpp:4170 is `CORO_BEGIN_CODE(_ctx);` in a tinsel coroutine, expanding to an allocation of that function's own local CoroContextTag",
+          "kind": "source",
+          "line": 4170,
+          "path": "agent/runs/final-corrected-497-glm/workspaces/scummvm-0235/src/engines/tinsel/tinlib.cpp"
+        }
+      ]
+    }
+  ],
+  "finished": true,
+  "candidate_label": "blocked",
+  "summary": "scummvm-0235 is a CodeQL false positive arising from the ScummVM coroutine macro pattern (common/coroutines.h). The sink at engines/tinsel/tinlib.cpp:2570 is CORO_END_CONTEXT in SaveScene, expanding to `*x = (CoroContextTag *)coroParam`, a downcast of CoroContext (CoroBaseContext*) to a function-local struct. Each of the 39 incompatible routes is a `new CoroContextTag()` inside CORO_BEGIN_CODE (coroutines.h:149) of a different tinsel coroutine function, allocating that function's own local CoroContextTag. The coroParam slot invariant blocks every route: a coroutine's coroParam refers either to the scheduler process's own state slot (coroutines.cpp:228, initialized to nullptr at 529 and written only by the coroutine bound to that process) or to a parent's _subctx field (zeroed at coroutines.h:219 before each nested invoke and written only by the invoked sub-coroutine). A foreign function's context therefore can never occupy SaveScene's coroParam slot when the cast executes; the cast only ever sees null or SaveScene's own context. No runtime reproduction was needed because the invariant is demonstrated at source level; every route was marked blocked and the final label is blocked."
+}

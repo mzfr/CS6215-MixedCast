@@ -1,0 +1,188 @@
+{
+  "version": 1,
+  "candidate_id": "chakracore-0054",
+  "sink": {
+    "path": "lib/Backend/Opnd.cpp",
+    "line": 413,
+    "target_type": "RegBVOpnd"
+  },
+  "routes": [
+    {
+      "id": "chakracore-0054-route-0001",
+      "allocated_type": "PropertySymOpnd",
+      "source_path": "lib/Backend/Opnd.cpp",
+      "source_line": 855,
+      "path_evidence": "results/chakracore/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Blocked by the m_kind dispatch guard: PropertySymOpnd::New sets m_kind = OpndKindSym (Opnd.cpp:868), so Opnd::Copy routes it to case OpndKindSym, never to case OpndKindRegBV where the static_cast<RegBVOpnd*>(this) at line 413 lives. Only RegBVOpnd::New (Opnd.cpp:1658) assigns OpndKindRegBV, and m_kind is never reassigned to another value after construction.",
+      "evidence": [
+        {
+          "claim": "Opnd::Copy dispatches on GetKind() (m_kind); the RegBVOpnd* cast at line 413 is only reachable in 'case OpndKindRegBV:'",
+          "kind": "source",
+          "line": 412,
+          "path": "sources/ChakraCore-codeql-2024/lib/Backend/Opnd.cpp"
+        },
+        {
+          "claim": "PropertySymOpnd::New allocates IR::PropertySymOpnd and sets m_kind = OpndKindSym at line 868; it derives from SymOpnd and can never carry OpndKindRegBV",
+          "kind": "source",
+          "line": 868,
+          "path": "sources/ChakraCore-codeql-2024/lib/Backend/Opnd.cpp"
+        },
+        {
+          "claim": "Only RegBVOpnd::New ever assigns m_kind = OpndKindRegBV (line 1658); the Opnd copy constructor copies m_kind only from an object of the same dynamic type, so no other subclass can observe OpndKindRegBV",
+          "kind": "source",
+          "line": 1658,
+          "path": "sources/ChakraCore-codeql-2024/lib/Backend/Opnd.cpp"
+        }
+      ]
+    },
+    {
+      "id": "chakracore-0054-route-0002",
+      "allocated_type": "ArrayRegOpnd",
+      "source_path": "lib/Backend/Opnd.cpp",
+      "source_line": 1341,
+      "path_evidence": "results/chakracore/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Blocked by the m_kind dispatch guard: ArrayRegOpnd (alloc at Opnd.cpp:1341 via JitAnew in ArrayRegOpnd::New) carries m_kind = OpndKindReg inherited from RegOpnd (Opnd.cpp:1100). Opnd::Copy's case OpndKindReg dispatches to RegOpnd/ArrayRegOpnd CopyInternal, never to case OpndKindRegBV. Only RegBVOpnd::New (line 1658) sets OpndKindRegBV, so an ArrayRegOpnd can never reach the static_cast<RegBVOpnd*>(this) at line 413.",
+      "evidence": [
+        {
+          "claim": "ArrayRegOpnd derives from RegOpnd; RegOpnd::New sets m_kind = OpndKindReg (line 1100) and ArrayRegOpnd methods assert m_kind == OpndKindReg (e.g. line 1363)",
+          "kind": "source",
+          "line": 1100,
+          "path": "sources/ChakraCore-codeql-2024/lib/Backend/Opnd.cpp"
+        },
+        {
+          "claim": "The RegBVOpnd* cast at line 413 executes only in 'case OpndKindRegBV:' of Opnd::Copy's switch on GetKind(); case OpndKindReg routes ArrayRegOpnd to RegOpnd/ArrayRegOpnd CopyInternal instead",
+          "kind": "source",
+          "line": 396,
+          "path": "sources/ChakraCore-codeql-2024/lib/Backend/Opnd.cpp"
+        },
+        {
+          "claim": "Only RegBVOpnd::New ever assigns m_kind = OpndKindRegBV (line 1658); no other write of that kind value exists in lib/Backend",
+          "kind": "source",
+          "line": 1658,
+          "path": "sources/ChakraCore-codeql-2024/lib/Backend/Opnd.cpp"
+        }
+      ]
+    },
+    {
+      "id": "chakracore-0054-route-0003",
+      "allocated_type": "ArrayRegOpnd",
+      "source_path": "lib/Backend/Opnd.cpp",
+      "source_line": 1403,
+      "path_evidence": "results/chakracore/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Blocked by the m_kind dispatch guard: the ArrayRegOpnd allocated at Opnd.cpp:1403 (clone path of ArrayRegOpnd::New) has m_kind = OpndKindReg (RegOpnd ctor path, line 1100). Opnd::Copy routes it via case OpndKindReg to ArrayRegOpnd::CopyInternalSub, never to case OpndKindRegBV. Only RegBVOpnd::New (line 1658) sets OpndKindRegBV and m_kind is never reassigned to a foreign value.",
+      "evidence": [
+        {
+          "claim": "The second ArrayRegOpnd allocation site (Opnd.cpp:1403, ArrayRegOpnd::New clone path) creates an ArrayRegOpnd via JitAnew; ArrayRegOpnd carries m_kind = OpndKindReg inherited from RegOpnd (line 1100)",
+          "kind": "source",
+          "line": 1403,
+          "path": "sources/ChakraCore-codeql-2024/lib/Backend/Opnd.cpp"
+        },
+        {
+          "claim": "Opnd::Copy's case OpndKindReg (lines 396-401) dispatches to RegOpnd/ArrayRegOpnd CopyInternal; the RegBVOpnd* cast at line 413 is only in case OpndKindRegBV",
+          "kind": "source",
+          "line": 396,
+          "path": "sources/ChakraCore-codeql-2024/lib/Backend/Opnd.cpp"
+        },
+        {
+          "claim": "Only RegBVOpnd::New assigns m_kind = OpndKindRegBV (line 1658); the Opnd copy constructor preserves the kind of the same dynamic type, so a cloned ArrayRegOpnd keeps OpndKindReg",
+          "kind": "source",
+          "line": 1658,
+          "path": "sources/ChakraCore-codeql-2024/lib/Backend/Opnd.cpp"
+        }
+      ]
+    },
+    {
+      "id": "chakracore-0054-route-0004",
+      "allocated_type": "IntConstOpnd",
+      "source_path": "lib/Backend/Opnd.cpp",
+      "source_line": 1437,
+      "path_evidence": "results/chakracore/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Blocked by the m_kind dispatch guard: IntConstOpnd::New (Opnd.cpp:1437) sets m_kind = OpndKindIntConst (line 1440). Opnd::Copy's switch on GetKind() sends IntConstOpnd objects to case OpndKindIntConst, never to case OpndKindRegBV where the static_cast<RegBVOpnd*>(this) at line 413 lives. Only RegBVOpnd::New (line 1658) assigns OpndKindRegBV.",
+      "evidence": [
+        {
+          "claim": "IntConstOpnd::New allocates IR::IntConstOpnd and sets m_kind = OpndKindIntConst at line 1440",
+          "kind": "source",
+          "line": 1440,
+          "path": "sources/ChakraCore-codeql-2024/lib/Backend/Opnd.cpp"
+        },
+        {
+          "claim": "Opnd::Copy's case OpndKindIntConst dispatches to IntConstOpnd::CopyInternal; the RegBVOpnd* cast at line 413 is only reachable in case OpndKindRegBV",
+          "kind": "source",
+          "line": 413,
+          "path": "sources/ChakraCore-codeql-2024/lib/Backend/Opnd.cpp"
+        },
+        {
+          "claim": "Only RegBVOpnd::New assigns m_kind = OpndKindRegBV (line 1658); m_kind is never reassigned after construction to a value of a different dynamic type",
+          "kind": "source",
+          "line": 1658,
+          "path": "sources/ChakraCore-codeql-2024/lib/Backend/Opnd.cpp"
+        }
+      ]
+    },
+    {
+      "id": "chakracore-0054-route-0005",
+      "allocated_type": "DiagHelperCallOpnd",
+      "source_path": "lib/Backend/Opnd.cpp",
+      "source_line": 2030,
+      "path_evidence": "results/chakracore/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Blocked by the m_kind dispatch guard: DiagHelperCallOpnd::New (Opnd.cpp:2030) initializes the object via HelperCallOpnd::Init, which sets m_kind = OpndKindHelperCall (Opnd.cpp:1981). Opnd::Copy routes it through case OpndKindHelperCall, never to case OpndKindRegBV where the static_cast<RegBVOpnd*>(this) at line 413 lives. Only RegBVOpnd::New (line 1658) assigns OpndKindRegBV.",
+      "evidence": [
+        {
+          "claim": "DiagHelperCallOpnd::New allocates IR::DiagHelperCallOpnd; HelperCallOpnd::Init sets m_kind = OpndKindHelperCall at line 1981 and DiagHelperCallOpnd::New calls Init at line 2031",
+          "kind": "source",
+          "line": 2031,
+          "path": "sources/ChakraCore-codeql-2024/lib/Backend/Opnd.cpp"
+        },
+        {
+          "claim": "Opnd::Copy's case OpndKindHelperCall dispatches to HelperCallOpnd::CopyInternal or DiagHelperCallOpnd::CopyInternalSub via IsDiagHelperCallOpnd(); the RegBVOpnd* cast at line 413 is only in case OpndKindRegBV",
+          "kind": "source",
+          "line": 383,
+          "path": "sources/ChakraCore-codeql-2024/lib/Backend/Opnd.cpp"
+        },
+        {
+          "claim": "Only RegBVOpnd::New assigns m_kind = OpndKindRegBV (line 1658); no DiagHelperCallOpnd can ever carry that kind value",
+          "kind": "source",
+          "line": 1658,
+          "path": "sources/ChakraCore-codeql-2024/lib/Backend/Opnd.cpp"
+        }
+      ]
+    },
+    {
+      "id": "chakracore-0054-route-0006",
+      "allocated_type": "ListOpnd",
+      "source_path": "lib/Backend/Opnd.cpp",
+      "source_line": 2344,
+      "path_evidence": "results/chakracore/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Blocked by the m_kind dispatch guard: ListOpnd::New (Opnd.cpp:2344) constructs ListOpnd whose constructor sets m_kind = OpndKindList (Opnd.cpp:2363). Opnd::Copy's switch on GetKind() routes ListOpnd objects to case OpndKindList, never to case OpndKindRegBV where the static_cast<RegBVOpnd*>(this) at line 413 lives. Only RegBVOpnd::New (line 1658) assigns OpndKindRegBV and m_kind is never reassigned to a foreign value after construction.",
+      "evidence": [
+        {
+          "claim": "ListOpnd::New allocates ListOpnd via JitAnew (line 2344); the ListOpnd constructor sets m_kind = OpndKindList at line 2363",
+          "kind": "source",
+          "line": 2363,
+          "path": "sources/ChakraCore-codeql-2024/lib/Backend/Opnd.cpp"
+        },
+        {
+          "claim": "Opnd::Copy's case OpndKindList dispatches to ListOpnd::CopyInternal; the RegBVOpnd* cast at line 413 is only reachable in case OpndKindRegBV",
+          "kind": "source",
+          "line": 403,
+          "path": "sources/ChakraCore-codeql-2024/lib/Backend/Opnd.cpp"
+        },
+        {
+          "claim": "Only RegBVOpnd::New assigns m_kind = OpndKindRegBV (line 1658); the ListOpnd constructor's m_kind = OpndKindList is never overwritten",
+          "kind": "source",
+          "line": 1658,
+          "path": "sources/ChakraCore-codeql-2024/lib/Backend/Opnd.cpp"
+        }
+      ]
+    }
+  ],
+  "finished": true,
+  "candidate_label": "blocked",
+  "summary": "All 6 incompatible allocation-to-cast routes into Opnd::Copy's static_cast<RegBVOpnd*>(this) at Opnd.cpp:413 are blocked by the m_kind tag invariant: the cast executes only in 'case OpndKindRegBV:' of the switch dispatching on GetKind() (= m_kind, Opnd.cpp:145), and OpndKindRegBV is assigned exclusively in RegBVOpnd::New (Opnd.cpp:1658). Each incompatible allocation site fixes a distinct kind at construction (PropertySymOpnd→OpndKindSym:868, ArrayRegOpnd→OpndKindReg:1100, IntConstOpnd→OpndKindIntConst:1440, DiagHelperCallOpnd→OpndKindHelperCall:1981, ListOpnd→OpndKindList:2363), and m_kind is never reassigned to a foreign value after construction (copy ctor preserves the same dynamic type's kind). No route can reach the cast; no runtime confirmation is possible or needed."
+}

@@ -1,0 +1,854 @@
+{
+  "version": 1,
+  "candidate_id": "scummvm-0139",
+  "sink": {
+    "path": "engines/nancy/action/puzzle/quizpuzzle.cpp",
+    "line": 1060,
+    "target_type": "QuizPuzzleData"
+  },
+  "routes": [
+    {
+      "id": "scummvm-0139-route-0001",
+      "allocated_type": "BuildPuzzleData",
+      "source_path": "engines/nancy/puzzledata.cpp",
+      "source_line": 767,
+      "path_evidence": "results/scummvm/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Tag-keyed invariant: Scene::getPuzzleData (scene.cpp:1824-1838) stores makePuzzleData(tag) under the identical tag key and is the sole writer of _puzzleData; the sink requests 'QUIZ', under which only QuizPuzzleData can ever be stored. The BuildPuzzleData allocation at puzzledata.cpp:767 can therefore never reach the cast at quizpuzzle.cpp:1060.",
+      "evidence": [
+        {
+          "claim": "Sink line 1060 casts getPuzzleData(QuizPuzzleData::getTag()) to QuizPuzzleData*, i.e. it queries map key 'QUIZ'.",
+          "kind": "source",
+          "line": 1060,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/action/puzzle/quizpuzzle.cpp"
+        },
+        {
+          "claim": "The only insertion into _puzzleData is _puzzleData.setVal(tag, newData) with newData = makePuzzleData(tag), so the type stored under a key is fixed by that key's factory case; grep confirms no other writes to _puzzleData.",
+          "kind": "source",
+          "line": 1833,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/state/scene.cpp"
+        },
+        {
+          "claim": "makePuzzleData(tag) switches on the exact tag; the case returning new QuizPuzzleData() is only for QuizPuzzleData::getTag() (lines 790-791), so the BuildPuzzleData allocated at line 767 is only ever stored under BuildPuzzleData::getTag(), never 'QUIZ'.",
+          "kind": "source",
+          "line": 767,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/puzzledata.cpp"
+        },
+        {
+          "claim": "grep -o MKTAG literals in engines/nancy/puzzledata.h piped to sort|uniq -d yields no duplicates, so no tag aliasing can map 'QUIZ' to another type's case.",
+          "kind": "command",
+          "line": 1,
+          "path": "engines/nancy/puzzledata.h"
+        }
+      ]
+    },
+    {
+      "id": "scummvm-0139-route-0002",
+      "allocated_type": "MirrorLightData",
+      "source_path": "engines/nancy/puzzledata.cpp",
+      "source_line": 769,
+      "path_evidence": "results/scummvm/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Same tag-keyed invariant: MirrorLightData allocated at puzzledata.cpp:769 is only reachable from Scene::getPuzzleData under MirrorLightData::getTag(), while the sink queries 'QUIZ'; the factory case for 'QUIZ' only allocates QuizPuzzleData.",
+      "evidence": [
+        {
+          "claim": "Sink line 1060 casts getPuzzleData(QuizPuzzleData::getTag()) to QuizPuzzleData*, i.e. it queries map key 'QUIZ'.",
+          "kind": "source",
+          "line": 1060,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/action/puzzle/quizpuzzle.cpp"
+        },
+        {
+          "claim": "The only insertion into _puzzleData is _puzzleData.setVal(tag, newData) with newData = makePuzzleData(tag), so the type stored under a key is fixed by that key's factory case; grep confirms no other writes to _puzzleData.",
+          "kind": "source",
+          "line": 1833,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/state/scene.cpp"
+        },
+        {
+          "claim": "makePuzzleData(tag) switches on the exact tag; the case returning new QuizPuzzleData() is only for QuizPuzzleData::getTag() (lines 790-791), so the MirrorLightData allocated at line 769 is only ever stored under MirrorLightData::getTag() ('MIRL'), never 'QUIZ'.",
+          "kind": "source",
+          "line": 769,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/puzzledata.cpp"
+        },
+        {
+          "claim": "grep -o MKTAG literals in engines/nancy/puzzledata.h piped to sort|uniq -d yields no duplicates, so no tag aliasing can map 'QUIZ' to another type's case.",
+          "kind": "command",
+          "line": 1,
+          "path": "engines/nancy/puzzledata.h"
+        }
+      ]
+    },
+    {
+      "id": "scummvm-0139-route-0003",
+      "allocated_type": "DrivingData",
+      "source_path": "engines/nancy/puzzledata.cpp",
+      "source_line": 771,
+      "path_evidence": "results/scummvm/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Tag-keyed invariant: DrivingData can only be stored/returned under its own tag; the sink queries 'QUIZ', under which only QuizPuzzleData is created.",
+      "evidence": [
+        {
+          "claim": "Sink line 1060 casts getPuzzleData(QuizPuzzleData::getTag()) to QuizPuzzleData*, i.e. it queries map key 'QUIZ'.",
+          "kind": "source",
+          "line": 1060,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/action/puzzle/quizpuzzle.cpp"
+        },
+        {
+          "claim": "The only insertion into _puzzleData is _puzzleData.setVal(tag, newData) with newData = makePuzzleData(tag), so the type stored under a key is fixed by that key's factory case.",
+          "kind": "source",
+          "line": 1833,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/state/scene.cpp"
+        },
+        {
+          "claim": "makePuzzleData(tag) switches on the exact tag; the DrivingData allocated at line 771 is only ever stored under DrivingData::getTag() ('DRVG'), never 'QUIZ'.",
+          "kind": "source",
+          "line": 771,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/puzzledata.cpp"
+        },
+        {
+          "claim": "grep -o MKTAG literals in engines/nancy/puzzledata.h piped to sort|uniq -d yields no duplicates, so no tag aliasing can map 'QUIZ' to another type's case.",
+          "kind": "command",
+          "line": 1,
+          "path": "engines/nancy/puzzledata.h"
+        }
+      ]
+    },
+    {
+      "id": "scummvm-0139-route-0004",
+      "allocated_type": "WordFindPuzzleData",
+      "source_path": "engines/nancy/puzzledata.cpp",
+      "source_line": 773,
+      "path_evidence": "results/scummvm/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Tag-keyed invariant blocks WordFindPuzzleData from reaching the 'QUIZ'-keyed sink cast.",
+      "evidence": [
+        {
+          "claim": "Sink line 1060 casts getPuzzleData(QuizPuzzleData::getTag()) to QuizPuzzleData*, i.e. it queries map key 'QUIZ'.",
+          "kind": "source",
+          "line": 1060,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/action/puzzle/quizpuzzle.cpp"
+        },
+        {
+          "claim": "The only insertion into _puzzleData is _puzzleData.setVal(tag, newData) with newData = makePuzzleData(tag), so the type stored under a key is fixed by that key's factory case.",
+          "kind": "source",
+          "line": 1833,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/state/scene.cpp"
+        },
+        {
+          "claim": "makePuzzleData(tag) switches on the exact tag; the WordFindPuzzleData allocated at line 773 is only ever stored under WordFindPuzzleData::getTag() ('WFND'), never 'QUIZ'.",
+          "kind": "source",
+          "line": 773,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/puzzledata.cpp"
+        },
+        {
+          "claim": "grep -o MKTAG literals in engines/nancy/puzzledata.h piped to sort|uniq -d yields no duplicates.",
+          "kind": "command",
+          "line": 1,
+          "path": "engines/nancy/puzzledata.h"
+        }
+      ]
+    },
+    {
+      "id": "scummvm-0139-route-0005",
+      "allocated_type": "HangmanData",
+      "source_path": "engines/nancy/puzzledata.cpp",
+      "source_line": 775,
+      "path_evidence": "results/scummvm/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Tag-keyed invariant blocks HangmanData from reaching the 'QUIZ'-keyed sink cast.",
+      "evidence": [
+        {
+          "claim": "Sink line 1060 casts getPuzzleData(QuizPuzzleData::getTag()) to QuizPuzzleData*, i.e. it queries map key 'QUIZ'.",
+          "kind": "source",
+          "line": 1060,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/action/puzzle/quizpuzzle.cpp"
+        },
+        {
+          "claim": "The only insertion into _puzzleData is _puzzleData.setVal(tag, newData) with newData = makePuzzleData(tag), so the type stored under a key is fixed by that key's factory case.",
+          "kind": "source",
+          "line": 1833,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/state/scene.cpp"
+        },
+        {
+          "claim": "makePuzzleData(tag) switches on the exact tag; the HangmanData allocated at line 775 is only ever stored under HangmanData::getTag() ('HANG'), never 'QUIZ'.",
+          "kind": "source",
+          "line": 775,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/puzzledata.cpp"
+        },
+        {
+          "claim": "grep -o MKTAG literals in engines/nancy/puzzledata.h piped to sort|uniq -d yields no duplicates.",
+          "kind": "command",
+          "line": 1,
+          "path": "engines/nancy/puzzledata.h"
+        }
+      ]
+    },
+    {
+      "id": "scummvm-0139-route-0006",
+      "allocated_type": "DecoderData",
+      "source_path": "engines/nancy/puzzledata.cpp",
+      "source_line": 777,
+      "path_evidence": "results/scummvm/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Tag-keyed invariant blocks DecoderData from reaching the 'QUIZ'-keyed sink cast.",
+      "evidence": [
+        {
+          "claim": "Sink line 1060 casts getPuzzleData(QuizPuzzleData::getTag()) to QuizPuzzleData*, i.e. it queries map key 'QUIZ'.",
+          "kind": "source",
+          "line": 1060,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/action/puzzle/quizpuzzle.cpp"
+        },
+        {
+          "claim": "The only insertion into _puzzleData is _puzzleData.setVal(tag, newData) with newData = makePuzzleData(tag), so the type stored under a key is fixed by that key's factory case.",
+          "kind": "source",
+          "line": 1833,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/state/scene.cpp"
+        },
+        {
+          "claim": "makePuzzleData(tag) switches on the exact tag; the DecoderData allocated at line 777 is only ever stored under DecoderData::getTag() ('DCDR'), never 'QUIZ'.",
+          "kind": "source",
+          "line": 777,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/puzzledata.cpp"
+        },
+        {
+          "claim": "grep -o MKTAG literals in engines/nancy/puzzledata.h piped to sort|uniq -d yields no duplicates.",
+          "kind": "command",
+          "line": 1,
+          "path": "engines/nancy/puzzledata.h"
+        }
+      ]
+    },
+    {
+      "id": "scummvm-0139-route-0007",
+      "allocated_type": "SliderPuzzleData",
+      "source_path": "engines/nancy/puzzledata.cpp",
+      "source_line": 779,
+      "path_evidence": "results/scummvm/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Tag-keyed invariant blocks SliderPuzzleData from reaching the 'QUIZ'-keyed sink cast.",
+      "evidence": [
+        {
+          "claim": "Sink line 1060 casts getPuzzleData(QuizPuzzleData::getTag()) to QuizPuzzleData*, i.e. it queries map key 'QUIZ'.",
+          "kind": "source",
+          "line": 1060,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/action/puzzle/quizpuzzle.cpp"
+        },
+        {
+          "claim": "The only insertion into _puzzleData is _puzzleData.setVal(tag, newData) with newData = makePuzzleData(tag), so the type stored under a key is fixed by that key's factory case.",
+          "kind": "source",
+          "line": 1833,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/state/scene.cpp"
+        },
+        {
+          "claim": "makePuzzleData(tag) switches on the exact tag; the SliderPuzzleData allocated at line 779 is only ever stored under SliderPuzzleData::getTag() ('SLID'), never 'QUIZ'.",
+          "kind": "source",
+          "line": 779,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/puzzledata.cpp"
+        },
+        {
+          "claim": "grep -o MKTAG literals in engines/nancy/puzzledata.h piped to sort|uniq -d yields no duplicates.",
+          "kind": "command",
+          "line": 1,
+          "path": "engines/nancy/puzzledata.h"
+        }
+      ]
+    },
+    {
+      "id": "scummvm-0139-route-0008",
+      "allocated_type": "RippedLetterPuzzleData",
+      "source_path": "engines/nancy/puzzledata.cpp",
+      "source_line": 781,
+      "path_evidence": "results/scummvm/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Tag-keyed invariant blocks RippedLetterPuzzleData from reaching the 'QUIZ'-keyed sink cast.",
+      "evidence": [
+        {
+          "claim": "Sink line 1060 casts getPuzzleData(QuizPuzzleData::getTag()) to QuizPuzzleData*, i.e. it queries map key 'QUIZ'.",
+          "kind": "source",
+          "line": 1060,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/action/puzzle/quizpuzzle.cpp"
+        },
+        {
+          "claim": "The only insertion into _puzzleData is _puzzleData.setVal(tag, newData) with newData = makePuzzleData(tag), so the type stored under a key is fixed by that key's factory case.",
+          "kind": "source",
+          "line": 1833,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/state/scene.cpp"
+        },
+        {
+          "claim": "makePuzzleData(tag) switches on the exact tag; the RippedLetterPuzzleData allocated at line 781 is only ever stored under RippedLetterPuzzleData::getTag() ('RIPL'), never 'QUIZ'.",
+          "kind": "source",
+          "line": 781,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/puzzledata.cpp"
+        },
+        {
+          "claim": "grep -o MKTAG literals in engines/nancy/puzzledata.h piped to sort|uniq -d yields no duplicates.",
+          "kind": "command",
+          "line": 1,
+          "path": "engines/nancy/puzzledata.h"
+        }
+      ]
+    },
+    {
+      "id": "scummvm-0139-route-0009",
+      "allocated_type": "TowerPuzzleData",
+      "source_path": "engines/nancy/puzzledata.cpp",
+      "source_line": 783,
+      "path_evidence": "results/scummvm/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Tag-keyed invariant blocks TowerPuzzleData from reaching the 'QUIZ'-keyed sink cast.",
+      "evidence": [
+        {
+          "claim": "Sink line 1060 casts getPuzzleData(QuizPuzzleData::getTag()) to QuizPuzzleData*, i.e. it queries map key 'QUIZ'.",
+          "kind": "source",
+          "line": 1060,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/action/puzzle/quizpuzzle.cpp"
+        },
+        {
+          "claim": "The only insertion into _puzzleData is _puzzleData.setVal(tag, newData) with newData = makePuzzleData(tag), so the type stored under a key is fixed by that key's factory case.",
+          "kind": "source",
+          "line": 1833,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/state/scene.cpp"
+        },
+        {
+          "claim": "makePuzzleData(tag) switches on the exact tag; the TowerPuzzleData allocated at line 783 is only ever stored under TowerPuzzleData::getTag() ('TOWR'), never 'QUIZ'.",
+          "kind": "source",
+          "line": 783,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/puzzledata.cpp"
+        },
+        {
+          "claim": "grep -o MKTAG literals in engines/nancy/puzzledata.h piped to sort|uniq -d yields no duplicates.",
+          "kind": "command",
+          "line": 1,
+          "path": "engines/nancy/puzzledata.h"
+        }
+      ]
+    },
+    {
+      "id": "scummvm-0139-route-0010",
+      "allocated_type": "RiddlePuzzleData",
+      "source_path": "engines/nancy/puzzledata.cpp",
+      "source_line": 785,
+      "path_evidence": "results/scummvm/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Tag-keyed invariant blocks RiddlePuzzleData from reaching the 'QUIZ'-keyed sink cast.",
+      "evidence": [
+        {
+          "claim": "Sink line 1060 casts getPuzzleData(QuizPuzzleData::getTag()) to QuizPuzzleData*, i.e. it queries map key 'QUIZ'.",
+          "kind": "source",
+          "line": 1060,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/action/puzzle/quizpuzzle.cpp"
+        },
+        {
+          "claim": "The only insertion into _puzzleData is _puzzleData.setVal(tag, newData) with newData = makePuzzleData(tag), so the type stored under a key is fixed by that key's factory case.",
+          "kind": "source",
+          "line": 1833,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/state/scene.cpp"
+        },
+        {
+          "claim": "makePuzzleData(tag) switches on the exact tag; the RiddlePuzzleData allocated at line 785 is only ever stored under RiddlePuzzleData::getTag() ('RIDL'), never 'QUIZ'.",
+          "kind": "source",
+          "line": 785,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/puzzledata.cpp"
+        },
+        {
+          "claim": "grep -o MKTAG literals in engines/nancy/puzzledata.h piped to sort|uniq -d yields no duplicates.",
+          "kind": "command",
+          "line": 1,
+          "path": "engines/nancy/puzzledata.h"
+        }
+      ]
+    },
+    {
+      "id": "scummvm-0139-route-0011",
+      "allocated_type": "SoundEqualizerPuzzleData",
+      "source_path": "engines/nancy/puzzledata.cpp",
+      "source_line": 787,
+      "path_evidence": "results/scummvm/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Tag-keyed invariant blocks SoundEqualizerPuzzleData from reaching the 'QUIZ'-keyed sink cast.",
+      "evidence": [
+        {
+          "claim": "Sink line 1060 casts getPuzzleData(QuizPuzzleData::getTag()) to QuizPuzzleData*, i.e. it queries map key 'QUIZ'.",
+          "kind": "source",
+          "line": 1060,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/action/puzzle/quizpuzzle.cpp"
+        },
+        {
+          "claim": "The only insertion into _puzzleData is _puzzleData.setVal(tag, newData) with newData = makePuzzleData(tag), so the type stored under a key is fixed by that key's factory case.",
+          "kind": "source",
+          "line": 1833,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/state/scene.cpp"
+        },
+        {
+          "claim": "makePuzzleData(tag) switches on the exact tag; the SoundEqualizerPuzzleData allocated at line 787 is only ever stored under SoundEqualizerPuzzleData::getTag() ('SEQL'), never 'QUIZ'.",
+          "kind": "source",
+          "line": 787,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/puzzledata.cpp"
+        },
+        {
+          "claim": "grep -o MKTAG literals in engines/nancy/puzzledata.h piped to sort|uniq -d yields no duplicates.",
+          "kind": "command",
+          "line": 1,
+          "path": "engines/nancy/puzzledata.h"
+        }
+      ]
+    },
+    {
+      "id": "scummvm-0139-route-0012",
+      "allocated_type": "AssemblyPuzzleData",
+      "source_path": "engines/nancy/puzzledata.cpp",
+      "source_line": 789,
+      "path_evidence": "results/scummvm/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Tag-keyed invariant blocks AssemblyPuzzleData from reaching the 'QUIZ'-keyed sink cast.",
+      "evidence": [
+        {
+          "claim": "Sink line 1060 casts getPuzzleData(QuizPuzzleData::getTag()) to QuizPuzzleData*, i.e. it queries map key 'QUIZ'.",
+          "kind": "source",
+          "line": 1060,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/action/puzzle/quizpuzzle.cpp"
+        },
+        {
+          "claim": "The only insertion into _puzzleData is _puzzleData.setVal(tag, newData) with newData = makePuzzleData(tag), so the type stored under a key is fixed by that key's factory case.",
+          "kind": "source",
+          "line": 1833,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/state/scene.cpp"
+        },
+        {
+          "claim": "makePuzzleData(tag) switches on the exact tag; the AssemblyPuzzleData allocated at line 789 is only ever stored under AssemblyPuzzleData::getTag() ('ASMB'), never 'QUIZ'.",
+          "kind": "source",
+          "line": 789,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/puzzledata.cpp"
+        },
+        {
+          "claim": "grep -o MKTAG literals in engines/nancy/puzzledata.h piped to sort|uniq -d yields no duplicates.",
+          "kind": "command",
+          "line": 1,
+          "path": "engines/nancy/puzzledata.h"
+        }
+      ]
+    },
+    {
+      "id": "scummvm-0139-route-0013",
+      "allocated_type": "BeadPuzzleData",
+      "source_path": "engines/nancy/puzzledata.cpp",
+      "source_line": 793,
+      "path_evidence": "results/scummvm/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Tag-keyed invariant blocks BeadPuzzleData from reaching the 'QUIZ'-keyed sink cast.",
+      "evidence": [
+        {
+          "claim": "Sink line 1060 casts getPuzzleData(QuizPuzzleData::getTag()) to QuizPuzzleData*, i.e. it queries map key 'QUIZ'.",
+          "kind": "source",
+          "line": 1060,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/action/puzzle/quizpuzzle.cpp"
+        },
+        {
+          "claim": "The only insertion into _puzzleData is _puzzleData.setVal(tag, newData) with newData = makePuzzleData(tag), so the type stored under a key is fixed by that key's factory case.",
+          "kind": "source",
+          "line": 1833,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/state/scene.cpp"
+        },
+        {
+          "claim": "makePuzzleData(tag) switches on the exact tag; the BeadPuzzleData allocated at line 793 is only ever stored under BeadPuzzleData::getTag() ('BEAD'), never 'QUIZ'.",
+          "kind": "source",
+          "line": 793,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/puzzledata.cpp"
+        },
+        {
+          "claim": "grep -o MKTAG literals in engines/nancy/puzzledata.h piped to sort|uniq -d yields no duplicates.",
+          "kind": "command",
+          "line": 1,
+          "path": "engines/nancy/puzzledata.h"
+        }
+      ]
+    },
+    {
+      "id": "scummvm-0139-route-0014",
+      "allocated_type": "SortPuzzleData",
+      "source_path": "engines/nancy/puzzledata.cpp",
+      "source_line": 795,
+      "path_evidence": "results/scummvm/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Tag-keyed invariant blocks SortPuzzleData from reaching the 'QUIZ'-keyed sink cast.",
+      "evidence": [
+        {
+          "claim": "Sink line 1060 casts getPuzzleData(QuizPuzzleData::getTag()) to QuizPuzzleData*, i.e. it queries map key 'QUIZ'.",
+          "kind": "source",
+          "line": 1060,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/action/puzzle/quizpuzzle.cpp"
+        },
+        {
+          "claim": "The only insertion into _puzzleData is _puzzleData.setVal(tag, newData) with newData = makePuzzleData(tag), so the type stored under a key is fixed by that key's factory case.",
+          "kind": "source",
+          "line": 1833,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/state/scene.cpp"
+        },
+        {
+          "claim": "makePuzzleData(tag) switches on the exact tag; the SortPuzzleData allocated at line 795 is only ever stored under SortPuzzleData::getTag() ('SORT'), never 'QUIZ'.",
+          "kind": "source",
+          "line": 795,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/puzzledata.cpp"
+        },
+        {
+          "claim": "grep -o MKTAG literals in engines/nancy/puzzledata.h piped to sort|uniq -d yields no duplicates.",
+          "kind": "command",
+          "line": 1,
+          "path": "engines/nancy/puzzledata.h"
+        }
+      ]
+    },
+    {
+      "id": "scummvm-0139-route-0015",
+      "allocated_type": "MagnetMazePuzzleData",
+      "source_path": "engines/nancy/puzzledata.cpp",
+      "source_line": 797,
+      "path_evidence": "results/scummvm/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Tag-keyed invariant blocks MagnetMazePuzzleData from reaching the 'QUIZ'-keyed sink cast.",
+      "evidence": [
+        {
+          "claim": "Sink line 1060 casts getPuzzleData(QuizPuzzleData::getTag()) to QuizPuzzleData*, i.e. it queries map key 'QUIZ'.",
+          "kind": "source",
+          "line": 1060,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/action/puzzle/quizpuzzle.cpp"
+        },
+        {
+          "claim": "The only insertion into _puzzleData is _puzzleData.setVal(tag, newData) with newData = makePuzzleData(tag), so the type stored under a key is fixed by that key's factory case.",
+          "kind": "source",
+          "line": 1833,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/state/scene.cpp"
+        },
+        {
+          "claim": "makePuzzleData(tag) switches on the exact tag; the MagnetMazePuzzleData allocated at line 797 is only ever stored under MagnetMazePuzzleData::getTag() ('MMAZ'), never 'QUIZ'.",
+          "kind": "source",
+          "line": 797,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/puzzledata.cpp"
+        },
+        {
+          "claim": "grep -o MKTAG literals in engines/nancy/puzzledata.h piped to sort|uniq -d yields no duplicates.",
+          "kind": "command",
+          "line": 1,
+          "path": "engines/nancy/puzzledata.h"
+        }
+      ]
+    },
+    {
+      "id": "scummvm-0139-route-0016",
+      "allocated_type": "GridMapPuzzleData",
+      "source_path": "engines/nancy/puzzledata.cpp",
+      "source_line": 799,
+      "path_evidence": "results/scummvm/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Tag-keyed invariant blocks GridMapPuzzleData from reaching the 'QUIZ'-keyed sink cast.",
+      "evidence": [
+        {
+          "claim": "Sink line 1060 casts getPuzzleData(QuizPuzzleData::getTag()) to QuizPuzzleData*, i.e. it queries map key 'QUIZ'.",
+          "kind": "source",
+          "line": 1060,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/action/puzzle/quizpuzzle.cpp"
+        },
+        {
+          "claim": "The only insertion into _puzzleData is _puzzleData.setVal(tag, newData) with newData = makePuzzleData(tag), so the type stored under a key is fixed by that key's factory case.",
+          "kind": "source",
+          "line": 1833,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/state/scene.cpp"
+        },
+        {
+          "claim": "makePuzzleData(tag) switches on the exact tag; the GridMapPuzzleData allocated at line 799 is only ever stored under GridMapPuzzleData::getTag() ('GMAP'), never 'QUIZ'.",
+          "kind": "source",
+          "line": 799,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/puzzledata.cpp"
+        },
+        {
+          "claim": "grep -o MKTAG literals in engines/nancy/puzzledata.h piped to sort|uniq -d yields no duplicates.",
+          "kind": "command",
+          "line": 1,
+          "path": "engines/nancy/puzzledata.h"
+        }
+      ]
+    },
+    {
+      "id": "scummvm-0139-route-0017",
+      "allocated_type": "JournalData",
+      "source_path": "engines/nancy/puzzledata.cpp",
+      "source_line": 801,
+      "path_evidence": "results/scummvm/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Tag-keyed invariant blocks JournalData from reaching the 'QUIZ'-keyed sink cast.",
+      "evidence": [
+        {
+          "claim": "Sink line 1060 casts getPuzzleData(QuizPuzzleData::getTag()) to QuizPuzzleData*, i.e. it queries map key 'QUIZ'.",
+          "kind": "source",
+          "line": 1060,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/action/puzzle/quizpuzzle.cpp"
+        },
+        {
+          "claim": "The only insertion into _puzzleData is _puzzleData.setVal(tag, newData) with newData = makePuzzleData(tag), so the type stored under a key is fixed by that key's factory case.",
+          "kind": "source",
+          "line": 1833,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/state/scene.cpp"
+        },
+        {
+          "claim": "makePuzzleData(tag) switches on the exact tag; the JournalData allocated at line 801 is only ever stored under JournalData::getTag() ('JOUR'), never 'QUIZ'.",
+          "kind": "source",
+          "line": 801,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/puzzledata.cpp"
+        },
+        {
+          "claim": "grep -o MKTAG literals in engines/nancy/puzzledata.h piped to sort|uniq -d yields no duplicates.",
+          "kind": "command",
+          "line": 1,
+          "path": "engines/nancy/puzzledata.h"
+        }
+      ]
+    },
+    {
+      "id": "scummvm-0139-route-0018",
+      "allocated_type": "TableData",
+      "source_path": "engines/nancy/puzzledata.cpp",
+      "source_line": 803,
+      "path_evidence": "results/scummvm/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Tag-keyed invariant blocks TableData from reaching the 'QUIZ'-keyed sink cast.",
+      "evidence": [
+        {
+          "claim": "Sink line 1060 casts getPuzzleData(QuizPuzzleData::getTag()) to QuizPuzzleData*, i.e. it queries map key 'QUIZ'.",
+          "kind": "source",
+          "line": 1060,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/action/puzzle/quizpuzzle.cpp"
+        },
+        {
+          "claim": "The only insertion into _puzzleData is _puzzleData.setVal(tag, newData) with newData = makePuzzleData(tag), so the type stored under a key is fixed by that key's factory case.",
+          "kind": "source",
+          "line": 1833,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/state/scene.cpp"
+        },
+        {
+          "claim": "makePuzzleData(tag) switches on the exact tag; the TableData allocated at line 803 is only ever stored under TableData::getTag() ('TABL'), never 'QUIZ'.",
+          "kind": "source",
+          "line": 803,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/puzzledata.cpp"
+        },
+        {
+          "claim": "grep -o MKTAG literals in engines/nancy/puzzledata.h piped to sort|uniq -d yields no duplicates.",
+          "kind": "command",
+          "line": 1,
+          "path": "engines/nancy/puzzledata.h"
+        }
+      ]
+    },
+    {
+      "id": "scummvm-0139-route-0019",
+      "allocated_type": "CellPhoneData",
+      "source_path": "engines/nancy/puzzledata.cpp",
+      "source_line": 805,
+      "path_evidence": "results/scummvm/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Tag-keyed invariant blocks CellPhoneData from reaching the 'QUIZ'-keyed sink cast.",
+      "evidence": [
+        {
+          "claim": "Sink line 1060 casts getPuzzleData(QuizPuzzleData::getTag()) to QuizPuzzleData*, i.e. it queries map key 'QUIZ'.",
+          "kind": "source",
+          "line": 1060,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/action/puzzle/quizpuzzle.cpp"
+        },
+        {
+          "claim": "The only insertion into _puzzleData is _puzzleData.setVal(tag, newData) with newData = makePuzzleData(tag), so the type stored under a key is fixed by that key's factory case.",
+          "kind": "source",
+          "line": 1833,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/state/scene.cpp"
+        },
+        {
+          "claim": "makePuzzleData(tag) switches on the exact tag; the CellPhoneData allocated at line 805 is only ever stored under CellPhoneData::getTag() ('CELL'), never 'QUIZ'.",
+          "kind": "source",
+          "line": 805,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/puzzledata.cpp"
+        },
+        {
+          "claim": "grep -o MKTAG literals in engines/nancy/puzzledata.h piped to sort|uniq -d yields no duplicates.",
+          "kind": "command",
+          "line": 1,
+          "path": "engines/nancy/puzzledata.h"
+        }
+      ]
+    },
+    {
+      "id": "scummvm-0139-route-0020",
+      "allocated_type": "CellPhonePictureData",
+      "source_path": "engines/nancy/puzzledata.cpp",
+      "source_line": 807,
+      "path_evidence": "results/scummvm/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Tag-keyed invariant blocks CellPhonePictureData from reaching the 'QUIZ'-keyed sink cast.",
+      "evidence": [
+        {
+          "claim": "Sink line 1060 casts getPuzzleData(QuizPuzzleData::getTag()) to QuizPuzzleData*, i.e. it queries map key 'QUIZ'.",
+          "kind": "source",
+          "line": 1060,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/action/puzzle/quizpuzzle.cpp"
+        },
+        {
+          "claim": "The only insertion into _puzzleData is _puzzleData.setVal(tag, newData) with newData = makePuzzleData(tag), so the type stored under a key is fixed by that key's factory case.",
+          "kind": "source",
+          "line": 1833,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/state/scene.cpp"
+        },
+        {
+          "claim": "makePuzzleData(tag) switches on the exact tag; the CellPhonePictureData allocated at line 807 is only ever stored under CellPhonePictureData::getTag() ('CPIC'), never 'QUIZ'.",
+          "kind": "source",
+          "line": 807,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/puzzledata.cpp"
+        },
+        {
+          "claim": "grep -o MKTAG literals in engines/nancy/puzzledata.h piped to sort|uniq -d yields no duplicates.",
+          "kind": "command",
+          "line": 1,
+          "path": "engines/nancy/puzzledata.h"
+        }
+      ]
+    },
+    {
+      "id": "scummvm-0139-route-0021",
+      "allocated_type": "TimerData",
+      "source_path": "engines/nancy/puzzledata.cpp",
+      "source_line": 809,
+      "path_evidence": "results/scummvm/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Tag-keyed invariant blocks TimerData from reaching the 'QUIZ'-keyed sink cast.",
+      "evidence": [
+        {
+          "claim": "Sink line 1060 casts getPuzzleData(QuizPuzzleData::getTag()) to QuizPuzzleData*, i.e. it queries map key 'QUIZ'.",
+          "kind": "source",
+          "line": 1060,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/action/puzzle/quizpuzzle.cpp"
+        },
+        {
+          "claim": "The only insertion into _puzzleData is _puzzleData.setVal(tag, newData) with newData = makePuzzleData(tag), so the type stored under a key is fixed by that key's factory case.",
+          "kind": "source",
+          "line": 1833,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/state/scene.cpp"
+        },
+        {
+          "claim": "makePuzzleData(tag) switches on the exact tag; the TimerData allocated at line 809 is only ever stored under TimerData::getTag() ('TMRS'), never 'QUIZ'.",
+          "kind": "source",
+          "line": 809,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/puzzledata.cpp"
+        },
+        {
+          "claim": "grep -o MKTAG literals in engines/nancy/puzzledata.h piped to sort|uniq -d yields no duplicates.",
+          "kind": "command",
+          "line": 1,
+          "path": "engines/nancy/puzzledata.h"
+        }
+      ]
+    },
+    {
+      "id": "scummvm-0139-route-0022",
+      "allocated_type": "UIResourceData",
+      "source_path": "engines/nancy/puzzledata.cpp",
+      "source_line": 811,
+      "path_evidence": "results/scummvm/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Tag-keyed invariant blocks UIResourceData from reaching the 'QUIZ'-keyed sink cast.",
+      "evidence": [
+        {
+          "claim": "Sink line 1060 casts getPuzzleData(QuizPuzzleData::getTag()) to QuizPuzzleData*, i.e. it queries map key 'QUIZ'.",
+          "kind": "source",
+          "line": 1060,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/action/puzzle/quizpuzzle.cpp"
+        },
+        {
+          "claim": "The only insertion into _puzzleData is _puzzleData.setVal(tag, newData) with newData = makePuzzleData(tag), so the type stored under a key is fixed by that key's factory case.",
+          "kind": "source",
+          "line": 1833,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/state/scene.cpp"
+        },
+        {
+          "claim": "makePuzzleData(tag) switches on the exact tag; the UIResourceData allocated at line 811 is only ever stored under UIResourceData::getTag() ('URES'), never 'QUIZ'.",
+          "kind": "source",
+          "line": 811,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/puzzledata.cpp"
+        },
+        {
+          "claim": "grep -o MKTAG literals in engines/nancy/puzzledata.h piped to sort|uniq -d yields no duplicates.",
+          "kind": "command",
+          "line": 1,
+          "path": "engines/nancy/puzzledata.h"
+        }
+      ]
+    },
+    {
+      "id": "scummvm-0139-route-0023",
+      "allocated_type": "TaskbarData",
+      "source_path": "engines/nancy/puzzledata.cpp",
+      "source_line": 813,
+      "path_evidence": "results/scummvm/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Tag-keyed invariant blocks TaskbarData from reaching the 'QUIZ'-keyed sink cast.",
+      "evidence": [
+        {
+          "claim": "Sink line 1060 casts getPuzzleData(QuizPuzzleData::getTag()) to QuizPuzzleData*, i.e. it queries map key 'QUIZ'.",
+          "kind": "source",
+          "line": 1060,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/action/puzzle/quizpuzzle.cpp"
+        },
+        {
+          "claim": "The only insertion into _puzzleData is _puzzleData.setVal(tag, newData) with newData = makePuzzleData(tag), so the type stored under a key is fixed by that key's factory case.",
+          "kind": "source",
+          "line": 1833,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/state/scene.cpp"
+        },
+        {
+          "claim": "makePuzzleData(tag) switches on the exact tag; the TaskbarData allocated at line 813 is only ever stored under TaskbarData::getTag() ('TSKB'), never 'QUIZ'.",
+          "kind": "source",
+          "line": 813,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/puzzledata.cpp"
+        },
+        {
+          "claim": "grep -o MKTAG literals in engines/nancy/puzzledata.h piped to sort|uniq -d yields no duplicates.",
+          "kind": "command",
+          "line": 1,
+          "path": "engines/nancy/puzzledata.h"
+        }
+      ]
+    },
+    {
+      "id": "scummvm-0139-route-0024",
+      "allocated_type": "PlayerCharacterData",
+      "source_path": "engines/nancy/puzzledata.cpp",
+      "source_line": 815,
+      "path_evidence": "results/scummvm/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Tag-keyed invariant blocks PlayerCharacterData from reaching the 'QUIZ'-keyed sink cast.",
+      "evidence": [
+        {
+          "claim": "Sink line 1060 casts getPuzzleData(QuizPuzzleData::getTag()) to QuizPuzzleData*, i.e. it queries map key 'QUIZ'.",
+          "kind": "source",
+          "line": 1060,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/action/puzzle/quizpuzzle.cpp"
+        },
+        {
+          "claim": "The only insertion into _puzzleData is _puzzleData.setVal(tag, newData) with newData = makePuzzleData(tag), so the type stored under a key is fixed by that key's factory case.",
+          "kind": "source",
+          "line": 1833,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/state/scene.cpp"
+        },
+        {
+          "claim": "makePuzzleData(tag) switches on the exact tag; the PlayerCharacterData allocated at line 815 is only ever stored under PlayerCharacterData::getTag() ('PCHR'), never 'QUIZ'.",
+          "kind": "source",
+          "line": 815,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/puzzledata.cpp"
+        },
+        {
+          "claim": "grep -o MKTAG literals in engines/nancy/puzzledata.h piped to sort|uniq -d yields no duplicates.",
+          "kind": "command",
+          "line": 1,
+          "path": "engines/nancy/puzzledata.h"
+        }
+      ]
+    }
+  ],
+  "finished": true,
+  "candidate_label": "blocked",
+  "summary": "All 24 incompatible routes blocked. Sink quizpuzzle.cpp:1060 casts the result of NancySceneState.getPuzzleData(QuizPuzzleData::getTag()) to QuizPuzzleData*. Scene::getPuzzleData (engines/nancy/state/scene.cpp:1824-1838) is the sole gateway into the _puzzleData HashMap: it returns _puzzleData[tag] or lazily stores makePuzzleData(tag) under the identical tag key (sole insertion at line 1833; verified no other writers). makePuzzleData (engines/nancy/puzzledata.cpp:764+) dispatches on the exact tag, and the case for 'QUIZ' (lines 790-791) allocates only QuizPuzzleData. All 26 MKTAG literals in puzzledata.h are distinct (sort|uniq -d empty), so no type confusion under 'QUIZ' is possible; each incompatible allocation is only ever stored and returned under its own distinct tag key."
+}

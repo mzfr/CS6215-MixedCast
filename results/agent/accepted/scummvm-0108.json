@@ -1,0 +1,716 @@
+{
+  "version": 1,
+  "candidate_id": "scummvm-0108",
+  "sink": {
+    "path": "engines/nancy/action/puzzle/assemblypuzzle.cpp",
+    "line": 60,
+    "target_type": "AssemblyPuzzleData"
+  },
+  "routes": [
+    {
+      "id": "scummvm-0108-route-0001",
+      "allocated_type": "BuildPuzzleData",
+      "source_path": "engines/nancy/puzzledata.cpp",
+      "source_line": 767,
+      "path_evidence": "results/scummvm/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "The sink calls getPuzzleData(AssemblyPuzzleData::getTag()). Scene::getPuzzleData (scene.cpp:1824-1837) returns _puzzleData[tag] or creates it exclusively via makePuzzleData(tag) stored under the same tag key; no other writer to _puzzleData exists. makePuzzleData returns new BuildPuzzleData() only for tag 'BLDP' (a distinct constant), so a BuildPuzzleData object can never be stored under or returned for tag 'ASMB'.",
+      "evidence": [
+        {
+          "claim": "Scene::getPuzzleData returns _puzzleData[tag] if present, else creates the object solely via makePuzzleData(tag) and stores it under the same tag key; there is no other insertion into _puzzleData.",
+          "kind": "source",
+          "line": 1828,
+          "path": "agent/runs/final-corrected-497-glm/workspaces/scummvm-0108/scummvm-src/engines/nancy/state/scene.cpp"
+        },
+        {
+          "claim": "makePuzzleData switches on tag and returns new BuildPuzzleData() only for case BuildPuzzleData::getTag(); AssemblyPuzzleData is returned only under case AssemblyPuzzleData::getTag().",
+          "kind": "source",
+          "line": 767,
+          "path": "agent/runs/final-corrected-497-glm/workspaces/scummvm-0108/scummvm-src/engines/nancy/puzzledata.cpp"
+        },
+        {
+          "claim": "BuildPuzzleData::getTag() is the distinct compile-time constant MKTAG('B','L','D','P'), different from AssemblyPuzzleData::getTag() = MKTAG('A','S','M','B'); all 25 tag constants in the header are unique.",
+          "kind": "source",
+          "line": 539,
+          "path": "agent/runs/final-corrected-497-glm/workspaces/scummvm-0108/scummvm-src/engines/nancy/puzzledata.h"
+        },
+        {
+          "claim": "The sink casts the result of getPuzzleData(AssemblyPuzzleData::getTag()) to AssemblyPuzzleData*, so only objects created for tag 'ASMB' can flow here.",
+          "kind": "source",
+          "line": 60,
+          "path": "agent/runs/final-corrected-497-glm/workspaces/scummvm-0108/scummvm-src/engines/nancy/action/puzzle/assemblypuzzle.cpp"
+        }
+      ]
+    },
+    {
+      "id": "scummvm-0108-route-0002",
+      "allocated_type": "MirrorLightData",
+      "source_path": "engines/nancy/puzzledata.cpp",
+      "source_line": 769,
+      "path_evidence": "results/scummvm/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Sink casts getPuzzleData(AssemblyPuzzleData::getTag()) to AssemblyPuzzleData*. Scene::getPuzzleData (scene.cpp:1824-1837) is the only creator/holder of puzzle data, keyed by tag, and delegates creation to makePuzzleData. makePuzzleData returns new MirrorLightData() only for tag 'MIRL', never for 'ASMB', so a MirrorLightData allocation can never reach this cast.",
+      "evidence": [
+        {
+          "claim": "makePuzzleData returns new MirrorLightData() only for case MirrorLightData::getTag(); AssemblyPuzzleData is returned only under case AssemblyPuzzleData::getTag().",
+          "kind": "source",
+          "line": 769,
+          "path": "agent/runs/final-corrected-497-glm/workspaces/scummvm-0108/scummvm-src/engines/nancy/puzzledata.cpp"
+        },
+        {
+          "claim": "MirrorLightData::getTag() is the distinct constant MKTAG('M','I','R','L'), different from AssemblyPuzzleData::getTag() = MKTAG('A','S','M','B'); all 25 tag constants in puzzledata.h are unique.",
+          "kind": "source",
+          "line": 526,
+          "path": "agent/runs/final-corrected-497-glm/workspaces/scummvm-0108/scummvm-src/engines/nancy/puzzledata.h"
+        },
+        {
+          "claim": "Scene::getPuzzleData returns _puzzleData[tag] if present, else creates it solely via makePuzzleData(tag) stored under the same tag key; no other writer to _puzzleData exists.",
+          "kind": "source",
+          "line": 1828,
+          "path": "agent/runs/final-corrected-497-glm/workspaces/scummvm-0108/scummvm-src/engines/nancy/state/scene.cpp"
+        }
+      ]
+    },
+    {
+      "id": "scummvm-0108-route-0003",
+      "allocated_type": "DrivingData",
+      "source_path": "engines/nancy/puzzledata.cpp",
+      "source_line": 771,
+      "path_evidence": "results/scummvm/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Sink casts getPuzzleData(AssemblyPuzzleData::getTag()) to AssemblyPuzzleData*. Creation is tag-keyed via makePuzzleData; DrivingData is allocated only for tag 'DRVG', never 'ASMB'. Route blocked.",
+      "evidence": [
+        {
+          "claim": "makePuzzleData returns new DrivingData() only for case DrivingData::getTag(); AssemblyPuzzleData is returned only under case AssemblyPuzzleData::getTag().",
+          "kind": "source",
+          "line": 771,
+          "path": "agent/runs/final-corrected-497-glm/workspaces/scummvm-0108/scummvm-src/engines/nancy/puzzledata.cpp"
+        },
+        {
+          "claim": "DrivingData::getTag() is the distinct constant MKTAG('D','R','V','G'), different from AssemblyPuzzleData::getTag() = MKTAG('A','S','M','B').",
+          "kind": "source",
+          "line": 506,
+          "path": "agent/runs/final-corrected-497-glm/workspaces/scummvm-0108/scummvm-src/engines/nancy/puzzledata.h"
+        },
+        {
+          "claim": "Scene::getPuzzleData returns _puzzleData[tag] if present, else creates it solely via makePuzzleData(tag) stored under the same tag key; no other writer to _puzzleData exists.",
+          "kind": "source",
+          "line": 1828,
+          "path": "agent/runs/final-corrected-497-glm/workspaces/scummvm-0108/scummvm-src/engines/nancy/state/scene.cpp"
+        }
+      ]
+    },
+    {
+      "id": "scummvm-0108-route-0004",
+      "allocated_type": "WordFindPuzzleData",
+      "source_path": "engines/nancy/puzzledata.cpp",
+      "source_line": 773,
+      "path_evidence": "results/scummvm/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Sink casts getPuzzleData(AssemblyPuzzleData::getTag()) to AssemblyPuzzleData*. Creation is tag-keyed via makePuzzleData; WordFindPuzzleData is allocated only for tag 'WFND', never 'ASMB'. Route blocked.",
+      "evidence": [
+        {
+          "claim": "makePuzzleData returns new WordFindPuzzleData() only for case WordFindPuzzleData::getTag().",
+          "kind": "source",
+          "line": 773,
+          "path": "agent/runs/final-corrected-497-glm/workspaces/scummvm-0108/scummvm-src/engines/nancy/puzzledata.cpp"
+        },
+        {
+          "claim": "WordFindPuzzleData::getTag() is the distinct constant MKTAG('W','F','N','D'), different from AssemblyPuzzleData::getTag() = MKTAG('A','S','M','B').",
+          "kind": "source",
+          "line": 463,
+          "path": "agent/runs/final-corrected-497-glm/workspaces/scummvm-0108/scummvm-src/engines/nancy/puzzledata.h"
+        },
+        {
+          "claim": "Scene::getPuzzleData returns _puzzleData[tag] if present, else creates it solely via makePuzzleData(tag) stored under the same tag key; no other writer to _puzzleData exists.",
+          "kind": "source",
+          "line": 1828,
+          "path": "agent/runs/final-corrected-497-glm/workspaces/scummvm-0108/scummvm-src/engines/nancy/state/scene.cpp"
+        }
+      ]
+    },
+    {
+      "id": "scummvm-0108-route-0005",
+      "allocated_type": "HangmanData",
+      "source_path": "engines/nancy/puzzledata.cpp",
+      "source_line": 775,
+      "path_evidence": "results/scummvm/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Sink casts getPuzzleData(AssemblyPuzzleData::getTag()) to AssemblyPuzzleData*. Creation is tag-keyed via makePuzzleData; HangmanData is allocated only for tag 'HANG', never 'ASMB'. Route blocked.",
+      "evidence": [
+        {
+          "claim": "makePuzzleData returns new HangmanData() only for case HangmanData::getTag().",
+          "kind": "source",
+          "line": 775,
+          "path": "agent/runs/final-corrected-497-glm/workspaces/scummvm-0108/scummvm-src/engines/nancy/puzzledata.cpp"
+        },
+        {
+          "claim": "HangmanData::getTag() is the distinct constant MKTAG('H','A','N','G'), different from AssemblyPuzzleData::getTag() = MKTAG('A','S','M','B').",
+          "kind": "source",
+          "line": 477,
+          "path": "agent/runs/final-corrected-497-glm/workspaces/scummvm-0108/scummvm-src/engines/nancy/puzzledata.h"
+        },
+        {
+          "claim": "Scene::getPuzzleData returns _puzzleData[tag] if present, else creates it solely via makePuzzleData(tag) stored under the same tag key; no other writer to _puzzleData exists.",
+          "kind": "source",
+          "line": 1828,
+          "path": "agent/runs/final-corrected-497-glm/workspaces/scummvm-0108/scummvm-src/engines/nancy/state/scene.cpp"
+        }
+      ]
+    },
+    {
+      "id": "scummvm-0108-route-0006",
+      "allocated_type": "DecoderData",
+      "source_path": "engines/nancy/puzzledata.cpp",
+      "source_line": 777,
+      "path_evidence": "results/scummvm/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Sink casts getPuzzleData(AssemblyPuzzleData::getTag()) to AssemblyPuzzleData*. Creation is tag-keyed via makePuzzleData; DecoderData is allocated only for tag 'DCDR', never 'ASMB'. Route blocked.",
+      "evidence": [
+        {
+          "claim": "makePuzzleData returns new DecoderData() only for case DecoderData::getTag().",
+          "kind": "source",
+          "line": 777,
+          "path": "agent/runs/final-corrected-497-glm/workspaces/scummvm-0108/scummvm-src/engines/nancy/puzzledata.cpp"
+        },
+        {
+          "claim": "DecoderData::getTag() is the distinct constant MKTAG('D','C','D','R'), different from AssemblyPuzzleData::getTag() = MKTAG('A','S','M','B').",
+          "kind": "source",
+          "line": 490,
+          "path": "agent/runs/final-corrected-497-glm/workspaces/scummvm-0108/scummvm-src/engines/nancy/puzzledata.h"
+        },
+        {
+          "claim": "Scene::getPuzzleData returns _puzzleData[tag] if present, else creates it solely via makePuzzleData(tag) stored under the same tag key; no other writer to _puzzleData exists.",
+          "kind": "source",
+          "line": 1828,
+          "path": "agent/runs/final-corrected-497-glm/workspaces/scummvm-0108/scummvm-src/engines/nancy/state/scene.cpp"
+        }
+      ]
+    },
+    {
+      "id": "scummvm-0108-route-0007",
+      "allocated_type": "SliderPuzzleData",
+      "source_path": "engines/nancy/puzzledata.cpp",
+      "source_line": 779,
+      "path_evidence": "results/scummvm/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Sink casts getPuzzleData(AssemblyPuzzleData::getTag()) to AssemblyPuzzleData*. Creation is tag-keyed via makePuzzleData; SliderPuzzleData is allocated only for tag 'SLID', never 'ASMB'. Route blocked.",
+      "evidence": [
+        {
+          "claim": "makePuzzleData returns new SliderPuzzleData() only for case SliderPuzzleData::getTag().",
+          "kind": "source",
+          "line": 779,
+          "path": "agent/runs/final-corrected-497-glm/workspaces/scummvm-0108/scummvm-src/engines/nancy/puzzledata.cpp"
+        },
+        {
+          "claim": "SliderPuzzleData::getTag() is the distinct constant MKTAG('S','L','I','D'), different from AssemblyPuzzleData::getTag() = MKTAG('A','S','M','B').",
+          "kind": "source",
+          "line": 48,
+          "path": "agent/runs/final-corrected-497-glm/workspaces/scummvm-0108/scummvm-src/engines/nancy/puzzledata.h"
+        },
+        {
+          "claim": "Scene::getPuzzleData returns _puzzleData[tag] if present, else creates it solely via makePuzzleData(tag) stored under the same tag key; no other writer to _puzzleData exists.",
+          "kind": "source",
+          "line": 1828,
+          "path": "agent/runs/final-corrected-497-glm/workspaces/scummvm-0108/scummvm-src/engines/nancy/state/scene.cpp"
+        }
+      ]
+    },
+    {
+      "id": "scummvm-0108-route-0008",
+      "allocated_type": "RippedLetterPuzzleData",
+      "source_path": "engines/nancy/puzzledata.cpp",
+      "source_line": 781,
+      "path_evidence": "results/scummvm/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Sink casts getPuzzleData(AssemblyPuzzleData::getTag()) to AssemblyPuzzleData*. Creation is tag-keyed via makePuzzleData; RippedLetterPuzzleData is allocated only for tag 'RIPL', never 'ASMB'. Route blocked.",
+      "evidence": [
+        {
+          "claim": "makePuzzleData returns new RippedLetterPuzzleData() only for case RippedLetterPuzzleData::getTag().",
+          "kind": "source",
+          "line": 781,
+          "path": "agent/runs/final-corrected-497-glm/workspaces/scummvm-0108/scummvm-src/engines/nancy/puzzledata.cpp"
+        },
+        {
+          "claim": "RippedLetterPuzzleData::getTag() is the distinct constant MKTAG('R','I','P','L'), different from AssemblyPuzzleData::getTag() = MKTAG('A','S','M','B').",
+          "kind": "source",
+          "line": 59,
+          "path": "agent/runs/final-corrected-497-glm/workspaces/scummvm-0108/scummvm-src/engines/nancy/puzzledata.h"
+        },
+        {
+          "claim": "Scene::getPuzzleData returns _puzzleData[tag] if present, else creates it solely via makePuzzleData(tag) stored under the same tag key; no other writer to _puzzleData exists.",
+          "kind": "source",
+          "line": 1828,
+          "path": "agent/runs/final-corrected-497-glm/workspaces/scummvm-0108/scummvm-src/engines/nancy/state/scene.cpp"
+        }
+      ]
+    },
+    {
+      "id": "scummvm-0108-route-0009",
+      "allocated_type": "TowerPuzzleData",
+      "source_path": "engines/nancy/puzzledata.cpp",
+      "source_line": 783,
+      "path_evidence": "results/scummvm/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Sink casts getPuzzleData(AssemblyPuzzleData::getTag()) to AssemblyPuzzleData*. Creation is tag-keyed via makePuzzleData; TowerPuzzleData is allocated only for tag 'TOWR', never 'ASMB'. Route blocked.",
+      "evidence": [
+        {
+          "claim": "makePuzzleData returns new TowerPuzzleData() only for case TowerPuzzleData::getTag().",
+          "kind": "source",
+          "line": 783,
+          "path": "agent/runs/final-corrected-497-glm/workspaces/scummvm-0108/scummvm-src/engines/nancy/puzzledata.cpp"
+        },
+        {
+          "claim": "TowerPuzzleData::getTag() is the distinct constant MKTAG('T','O','W','R'), different from AssemblyPuzzleData::getTag() = MKTAG('A','S','M','B').",
+          "kind": "source",
+          "line": 79,
+          "path": "agent/runs/final-corrected-497-glm/workspaces/scummvm-0108/scummvm-src/engines/nancy/puzzledata.h"
+        },
+        {
+          "claim": "Scene::getPuzzleData returns _puzzleData[tag] if present, else creates it solely via makePuzzleData(tag) stored under the same tag key; no other writer to _puzzleData exists.",
+          "kind": "source",
+          "line": 1828,
+          "path": "agent/runs/final-corrected-497-glm/workspaces/scummvm-0108/scummvm-src/engines/nancy/state/scene.cpp"
+        }
+      ]
+    },
+    {
+      "id": "scummvm-0108-route-0010",
+      "allocated_type": "RiddlePuzzleData",
+      "source_path": "engines/nancy/puzzledata.cpp",
+      "source_line": 785,
+      "path_evidence": "results/scummvm/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Sink casts getPuzzleData(AssemblyPuzzleData::getTag()) to AssemblyPuzzleData*. Creation is tag-keyed via makePuzzleData; RiddlePuzzleData is allocated only for tag 'RIDL', never 'ASMB'. Route blocked.",
+      "evidence": [
+        {
+          "claim": "makePuzzleData returns new RiddlePuzzleData() only for case RiddlePuzzleData::getTag().",
+          "kind": "source",
+          "line": 785,
+          "path": "agent/runs/final-corrected-497-glm/workspaces/scummvm-0108/scummvm-src/engines/nancy/puzzledata.cpp"
+        },
+        {
+          "claim": "RiddlePuzzleData::getTag() is the distinct constant MKTAG('R','I','D','L'), different from AssemblyPuzzleData::getTag() = MKTAG('A','S','M','B').",
+          "kind": "source",
+          "line": 90,
+          "path": "agent/runs/final-corrected-497-glm/workspaces/scummvm-0108/scummvm-src/engines/nancy/puzzledata.h"
+        },
+        {
+          "claim": "Scene::getPuzzleData returns _puzzleData[tag] if present, else creates it solely via makePuzzleData(tag) stored under the same tag key; no other writer to _puzzleData exists.",
+          "kind": "source",
+          "line": 1828,
+          "path": "agent/runs/final-corrected-497-glm/workspaces/scummvm-0108/scummvm-src/engines/nancy/state/scene.cpp"
+        }
+      ]
+    },
+    {
+      "id": "scummvm-0108-route-0011",
+      "allocated_type": "SoundEqualizerPuzzleData",
+      "source_path": "engines/nancy/puzzledata.cpp",
+      "source_line": 787,
+      "path_evidence": "results/scummvm/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Sink casts getPuzzleData(AssemblyPuzzleData::getTag()) to AssemblyPuzzleData*. Creation is tag-keyed via makePuzzleData; SoundEqualizerPuzzleData is allocated only for tag 'SEQL', never 'ASMB'. Route blocked.",
+      "evidence": [
+        {
+          "claim": "makePuzzleData returns new SoundEqualizerPuzzleData() only for case SoundEqualizerPuzzleData::getTag().",
+          "kind": "source",
+          "line": 787,
+          "path": "agent/runs/final-corrected-497-glm/workspaces/scummvm-0108/scummvm-src/engines/nancy/puzzledata.cpp"
+        },
+        {
+          "claim": "SoundEqualizerPuzzleData::getTag() is the distinct constant MKTAG('S','E','Q','L'), different from AssemblyPuzzleData::getTag() = MKTAG('A','S','M','B').",
+          "kind": "source",
+          "line": 101,
+          "path": "agent/runs/final-corrected-497-glm/workspaces/scummvm-0108/scummvm-src/engines/nancy/puzzledata.h"
+        },
+        {
+          "claim": "Scene::getPuzzleData returns _puzzleData[tag] if present, else creates it solely via makePuzzleData(tag) stored under the same tag key; no other writer to _puzzleData exists.",
+          "kind": "source",
+          "line": 1828,
+          "path": "agent/runs/final-corrected-497-glm/workspaces/scummvm-0108/scummvm-src/engines/nancy/state/scene.cpp"
+        }
+      ]
+    },
+    {
+      "id": "scummvm-0108-route-0012",
+      "allocated_type": "QuizPuzzleData",
+      "source_path": "engines/nancy/puzzledata.cpp",
+      "source_line": 791,
+      "path_evidence": "results/scummvm/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Sink casts getPuzzleData(AssemblyPuzzleData::getTag()) to AssemblyPuzzleData*. Creation is tag-keyed via makePuzzleData; QuizPuzzleData is allocated only for tag 'QUIZ', never 'ASMB'. Route blocked.",
+      "evidence": [
+        {
+          "claim": "makePuzzleData returns new QuizPuzzleData() only for case QuizPuzzleData::getTag().",
+          "kind": "source",
+          "line": 791,
+          "path": "agent/runs/final-corrected-497-glm/workspaces/scummvm-0108/scummvm-src/engines/nancy/puzzledata.cpp"
+        },
+        {
+          "claim": "QuizPuzzleData::getTag() is the distinct constant MKTAG('Q','U','I','Z'), different from AssemblyPuzzleData::getTag() = MKTAG('A','S','M','B').",
+          "kind": "source",
+          "line": 176,
+          "path": "agent/runs/final-corrected-497-glm/workspaces/scummvm-0108/scummvm-src/engines/nancy/puzzledata.h"
+        },
+        {
+          "claim": "Scene::getPuzzleData returns _puzzleData[tag] if present, else creates it solely via makePuzzleData(tag) stored under the same tag key; no other writer to _puzzleData exists.",
+          "kind": "source",
+          "line": 1828,
+          "path": "agent/runs/final-corrected-497-glm/workspaces/scummvm-0108/scummvm-src/engines/nancy/state/scene.cpp"
+        }
+      ]
+    },
+    {
+      "id": "scummvm-0108-route-0013",
+      "allocated_type": "BeadPuzzleData",
+      "source_path": "engines/nancy/puzzledata.cpp",
+      "source_line": 793,
+      "path_evidence": "results/scummvm/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Sink casts getPuzzleData(AssemblyPuzzleData::getTag()) to AssemblyPuzzleData*. Creation is tag-keyed via makePuzzleData; BeadPuzzleData is allocated only for tag 'BEAD', never 'ASMB'. Route blocked.",
+      "evidence": [
+        {
+          "claim": "makePuzzleData returns new BeadPuzzleData() only for case BeadPuzzleData::getTag().",
+          "kind": "source",
+          "line": 793,
+          "path": "agent/runs/final-corrected-497-glm/workspaces/scummvm-0108/scummvm-src/engines/nancy/puzzledata.cpp"
+        },
+        {
+          "claim": "BeadPuzzleData::getTag() is the distinct constant MKTAG('B','E','A','D'), different from AssemblyPuzzleData::getTag() = MKTAG('A','S','M','B').",
+          "kind": "source",
+          "line": 126,
+          "path": "agent/runs/final-corrected-497-glm/workspaces/scummvm-0108/scummvm-src/engines/nancy/puzzledata.h"
+        },
+        {
+          "claim": "Scene::getPuzzleData returns _puzzleData[tag] if present, else creates it solely via makePuzzleData(tag) stored under the same tag key; no other writer to _puzzleData exists.",
+          "kind": "source",
+          "line": 1828,
+          "path": "agent/runs/final-corrected-497-glm/workspaces/scummvm-0108/scummvm-src/engines/nancy/state/scene.cpp"
+        }
+      ]
+    },
+    {
+      "id": "scummvm-0108-route-0014",
+      "allocated_type": "SortPuzzleData",
+      "source_path": "engines/nancy/puzzledata.cpp",
+      "source_line": 795,
+      "path_evidence": "results/scummvm/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Sink casts getPuzzleData(AssemblyPuzzleData::getTag()) to AssemblyPuzzleData*. Creation is tag-keyed via makePuzzleData; SortPuzzleData is allocated only for tag 'SORT', never 'ASMB'. Route blocked.",
+      "evidence": [
+        {
+          "claim": "makePuzzleData returns new SortPuzzleData() only for case SortPuzzleData::getTag().",
+          "kind": "source",
+          "line": 795,
+          "path": "agent/runs/final-corrected-497-glm/workspaces/scummvm-0108/scummvm-src/engines/nancy/puzzledata.cpp"
+        },
+        {
+          "claim": "SortPuzzleData::getTag() is the distinct constant MKTAG('S','O','R','T'), different from AssemblyPuzzleData::getTag() = MKTAG('A','S','M','B').",
+          "kind": "source",
+          "line": 139,
+          "path": "agent/runs/final-corrected-497-glm/workspaces/scummvm-0108/scummvm-src/engines/nancy/puzzledata.h"
+        },
+        {
+          "claim": "Scene::getPuzzleData returns _puzzleData[tag] if present, else creates it solely via makePuzzleData(tag) stored under the same tag key; no other writer to _puzzleData exists.",
+          "kind": "source",
+          "line": 1828,
+          "path": "agent/runs/final-corrected-497-glm/workspaces/scummvm-0108/scummvm-src/engines/nancy/state/scene.cpp"
+        }
+      ]
+    },
+    {
+      "id": "scummvm-0108-route-0015",
+      "allocated_type": "MagnetMazePuzzleData",
+      "source_path": "engines/nancy/puzzledata.cpp",
+      "source_line": 797,
+      "path_evidence": "results/scummvm/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Sink casts getPuzzleData(AssemblyPuzzleData::getTag()) to AssemblyPuzzleData*. Creation is tag-keyed via makePuzzleData; MagnetMazePuzzleData is allocated only for tag 'MMAZ', never 'ASMB'. Route blocked.",
+      "evidence": [
+        {
+          "claim": "makePuzzleData returns new MagnetMazePuzzleData() only for case MagnetMazePuzzleData::getTag().",
+          "kind": "source",
+          "line": 797,
+          "path": "agent/runs/final-corrected-497-glm/workspaces/scummvm-0108/scummvm-src/engines/nancy/puzzledata.cpp"
+        },
+        {
+          "claim": "MagnetMazePuzzleData::getTag() is the distinct constant MKTAG('M','M','A','Z'), different from AssemblyPuzzleData::getTag() = MKTAG('A','S','M','B').",
+          "kind": "source",
+          "line": 153,
+          "path": "agent/runs/final-corrected-497-glm/workspaces/scummvm-0108/scummvm-src/engines/nancy/puzzledata.h"
+        },
+        {
+          "claim": "Scene::getPuzzleData returns _puzzleData[tag] if present, else creates it solely via makePuzzleData(tag) stored under the same tag key; no other writer to _puzzleData exists.",
+          "kind": "source",
+          "line": 1828,
+          "path": "agent/runs/final-corrected-497-glm/workspaces/scummvm-0108/scummvm-src/engines/nancy/state/scene.cpp"
+        }
+      ]
+    },
+    {
+      "id": "scummvm-0108-route-0016",
+      "allocated_type": "GridMapPuzzleData",
+      "source_path": "engines/nancy/puzzledata.cpp",
+      "source_line": 799,
+      "path_evidence": "results/scummvm/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Sink casts getPuzzleData(AssemblyPuzzleData::getTag()) to AssemblyPuzzleData*. Creation is tag-keyed via makePuzzleData; GridMapPuzzleData is allocated only for tag 'GMAP', never 'ASMB'. Route blocked.",
+      "evidence": [
+        {
+          "claim": "makePuzzleData returns new GridMapPuzzleData() only for case GridMapPuzzleData::getTag().",
+          "kind": "source",
+          "line": 799,
+          "path": "agent/runs/final-corrected-497-glm/workspaces/scummvm-0108/scummvm-src/engines/nancy/puzzledata.cpp"
+        },
+        {
+          "claim": "GridMapPuzzleData::getTag() is the distinct constant MKTAG('G','M','A','P'), different from AssemblyPuzzleData::getTag() = MKTAG('A','S','M','B').",
+          "kind": "source",
+          "line": 166,
+          "path": "agent/runs/final-corrected-497-glm/workspaces/scummvm-0108/scummvm-src/engines/nancy/puzzledata.h"
+        },
+        {
+          "claim": "Scene::getPuzzleData returns _puzzleData[tag] if present, else creates it solely via makePuzzleData(tag) stored under the same tag key; no other writer to _puzzleData exists.",
+          "kind": "source",
+          "line": 1828,
+          "path": "agent/runs/final-corrected-497-glm/workspaces/scummvm-0108/scummvm-src/engines/nancy/state/scene.cpp"
+        }
+      ]
+    },
+    {
+      "id": "scummvm-0108-route-0017",
+      "allocated_type": "JournalData",
+      "source_path": "engines/nancy/puzzledata.cpp",
+      "source_line": 801,
+      "path_evidence": "results/scummvm/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Sink casts getPuzzleData(AssemblyPuzzleData::getTag()) to AssemblyPuzzleData*. Creation is tag-keyed via makePuzzleData; JournalData is allocated only for tag 'JOUR', never 'ASMB'. Route blocked.",
+      "evidence": [
+        {
+          "claim": "makePuzzleData returns new JournalData() only for case JournalData::getTag().",
+          "kind": "source",
+          "line": 801,
+          "path": "agent/runs/final-corrected-497-glm/workspaces/scummvm-0108/scummvm-src/engines/nancy/puzzledata.cpp"
+        },
+        {
+          "claim": "JournalData::getTag() is the distinct constant MKTAG('J','O','U','R'), different from AssemblyPuzzleData::getTag() = MKTAG('A','S','M','B').",
+          "kind": "source",
+          "line": 199,
+          "path": "agent/runs/final-corrected-497-glm/workspaces/scummvm-0108/scummvm-src/engines/nancy/puzzledata.h"
+        },
+        {
+          "claim": "Scene::getPuzzleData returns _puzzleData[tag] if present, else creates it solely via makePuzzleData(tag) stored under the same tag key; no other writer to _puzzleData exists.",
+          "kind": "source",
+          "line": 1828,
+          "path": "agent/runs/final-corrected-497-glm/workspaces/scummvm-0108/scummvm-src/engines/nancy/state/scene.cpp"
+        }
+      ]
+    },
+    {
+      "id": "scummvm-0108-route-0018",
+      "allocated_type": "TableData",
+      "source_path": "engines/nancy/puzzledata.cpp",
+      "source_line": 803,
+      "path_evidence": "results/scummvm/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Sink casts getPuzzleData(AssemblyPuzzleData::getTag()) to AssemblyPuzzleData*. Creation is tag-keyed via makePuzzleData; TableData is allocated only for tag 'TABL', never 'ASMB'. Route blocked.",
+      "evidence": [
+        {
+          "claim": "makePuzzleData returns new TableData() only for case TableData::getTag().",
+          "kind": "source",
+          "line": 803,
+          "path": "agent/runs/final-corrected-497-glm/workspaces/scummvm-0108/scummvm-src/engines/nancy/puzzledata.cpp"
+        },
+        {
+          "claim": "TableData::getTag() is the distinct constant MKTAG('T','A','B','L'), different from AssemblyPuzzleData::getTag() = MKTAG('A','S','M','B').",
+          "kind": "source",
+          "line": 227,
+          "path": "agent/runs/final-corrected-497-glm/workspaces/scummvm-0108/scummvm-src/engines/nancy/puzzledata.h"
+        },
+        {
+          "claim": "Scene::getPuzzleData returns _puzzleData[tag] if present, else creates it solely via makePuzzleData(tag) stored under the same tag key; no other writer to _puzzleData exists.",
+          "kind": "source",
+          "line": 1828,
+          "path": "agent/runs/final-corrected-497-glm/workspaces/scummvm-0108/scummvm-src/engines/nancy/state/scene.cpp"
+        }
+      ]
+    },
+    {
+      "id": "scummvm-0108-route-0019",
+      "allocated_type": "CellPhoneData",
+      "source_path": "engines/nancy/puzzledata.cpp",
+      "source_line": 805,
+      "path_evidence": "results/scummvm/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Sink casts getPuzzleData(AssemblyPuzzleData::getTag()) to AssemblyPuzzleData*. Creation is tag-keyed via makePuzzleData; CellPhoneData is allocated only for tag 'CELL', never 'ASMB'. Route blocked.",
+      "evidence": [
+        {
+          "claim": "makePuzzleData returns new CellPhoneData() only for case CellPhoneData::getTag().",
+          "kind": "source",
+          "line": 805,
+          "path": "agent/runs/final-corrected-497-glm/workspaces/scummvm-0108/scummvm-src/engines/nancy/puzzledata.cpp"
+        },
+        {
+          "claim": "CellPhoneData::getTag() is the distinct constant MKTAG('C','E','L','L'), different from AssemblyPuzzleData::getTag() = MKTAG('A','S','M','B').",
+          "kind": "source",
+          "line": 262,
+          "path": "agent/runs/final-corrected-497-glm/workspaces/scummvm-0108/scummvm-src/engines/nancy/puzzledata.h"
+        },
+        {
+          "claim": "Scene::getPuzzleData returns _puzzleData[tag] if present, else creates it solely via makePuzzleData(tag) stored under the same tag key; no other writer to _puzzleData exists.",
+          "kind": "source",
+          "line": 1828,
+          "path": "agent/runs/final-corrected-497-glm/workspaces/scummvm-0108/scummvm-src/engines/nancy/state/scene.cpp"
+        }
+      ]
+    },
+    {
+      "id": "scummvm-0108-route-0020",
+      "allocated_type": "CellPhonePictureData",
+      "source_path": "engines/nancy/puzzledata.cpp",
+      "source_line": 807,
+      "path_evidence": "results/scummvm/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Sink casts getPuzzleData(AssemblyPuzzleData::getTag()) to AssemblyPuzzleData*. Creation is tag-keyed via makePuzzleData; CellPhonePictureData is allocated only for tag 'CPIC', never 'ASMB'. Route blocked.",
+      "evidence": [
+        {
+          "claim": "makePuzzleData returns new CellPhonePictureData() only for case CellPhonePictureData::getTag().",
+          "kind": "source",
+          "line": 807,
+          "path": "agent/runs/final-corrected-497-glm/workspaces/scummvm-0108/scummvm-src/engines/nancy/puzzledata.cpp"
+        },
+        {
+          "claim": "CellPhonePictureData::getTag() is the distinct constant MKTAG('C','P','I','C'), different from AssemblyPuzzleData::getTag() = MKTAG('A','S','M','B').",
+          "kind": "source",
+          "line": 313,
+          "path": "agent/runs/final-corrected-497-glm/workspaces/scummvm-0108/scummvm-src/engines/nancy/puzzledata.h"
+        },
+        {
+          "claim": "Scene::getPuzzleData returns _puzzleData[tag] if present, else creates it solely via makePuzzleData(tag) stored under the same tag key; no other writer to _puzzleData exists.",
+          "kind": "source",
+          "line": 1828,
+          "path": "agent/runs/final-corrected-497-glm/workspaces/scummvm-0108/scummvm-src/engines/nancy/state/scene.cpp"
+        }
+      ]
+    },
+    {
+      "id": "scummvm-0108-route-0021",
+      "allocated_type": "TimerData",
+      "source_path": "engines/nancy/puzzledata.cpp",
+      "source_line": 809,
+      "path_evidence": "results/scummvm/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Sink casts getPuzzleData(AssemblyPuzzleData::getTag()) to AssemblyPuzzleData*. Creation is tag-keyed via makePuzzleData; TimerData is allocated only for tag 'TMRS', never 'ASMB'. Route blocked.",
+      "evidence": [
+        {
+          "claim": "makePuzzleData returns new TimerData() only for case TimerData::getTag().",
+          "kind": "source",
+          "line": 809,
+          "path": "agent/runs/final-corrected-497-glm/workspaces/scummvm-0108/scummvm-src/engines/nancy/puzzledata.cpp"
+        },
+        {
+          "claim": "TimerData::getTag() is the distinct constant MKTAG('T','M','R','S'), different from AssemblyPuzzleData::getTag() = MKTAG('A','S','M','B').",
+          "kind": "source",
+          "line": 368,
+          "path": "agent/runs/final-corrected-497-glm/workspaces/scummvm-0108/scummvm-src/engines/nancy/puzzledata.h"
+        },
+        {
+          "claim": "Scene::getPuzzleData returns _puzzleData[tag] if present, else creates it solely via makePuzzleData(tag) stored under the same tag key; no other writer to _puzzleData exists.",
+          "kind": "source",
+          "line": 1828,
+          "path": "agent/runs/final-corrected-497-glm/workspaces/scummvm-0108/scummvm-src/engines/nancy/state/scene.cpp"
+        }
+      ]
+    },
+    {
+      "id": "scummvm-0108-route-0022",
+      "allocated_type": "UIResourceData",
+      "source_path": "engines/nancy/puzzledata.cpp",
+      "source_line": 811,
+      "path_evidence": "results/scummvm/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Sink casts getPuzzleData(AssemblyPuzzleData::getTag()) to AssemblyPuzzleData*. Creation is tag-keyed via makePuzzleData; UIResourceData is allocated only for tag 'URES', never 'ASMB'. Route blocked.",
+      "evidence": [
+        {
+          "claim": "makePuzzleData returns new UIResourceData() only for case UIResourceData::getTag().",
+          "kind": "source",
+          "line": 811,
+          "path": "agent/runs/final-corrected-497-glm/workspaces/scummvm-0108/scummvm-src/engines/nancy/puzzledata.cpp"
+        },
+        {
+          "claim": "UIResourceData::getTag() is the distinct constant MKTAG('U','R','E','S'), different from AssemblyPuzzleData::getTag() = MKTAG('A','S','M','B').",
+          "kind": "source",
+          "line": 381,
+          "path": "agent/runs/final-corrected-497-glm/workspaces/scummvm-0108/scummvm-src/engines/nancy/puzzledata.h"
+        },
+        {
+          "claim": "Scene::getPuzzleData returns _puzzleData[tag] if present, else creates it solely via makePuzzleData(tag) stored under the same tag key; no other writer to _puzzleData exists.",
+          "kind": "source",
+          "line": 1828,
+          "path": "agent/runs/final-corrected-497-glm/workspaces/scummvm-0108/scummvm-src/engines/nancy/state/scene.cpp"
+        }
+      ]
+    },
+    {
+      "id": "scummvm-0108-route-0023",
+      "allocated_type": "TaskbarData",
+      "source_path": "engines/nancy/puzzledata.cpp",
+      "source_line": 813,
+      "path_evidence": "results/scummvm/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Sink casts getPuzzleData(AssemblyPuzzleData::getTag()) to AssemblyPuzzleData*. Creation is tag-keyed via makePuzzleData; TaskbarData is allocated only for tag 'TSKB', never 'ASMB'. Route blocked.",
+      "evidence": [
+        {
+          "claim": "makePuzzleData returns new TaskbarData() only for case TaskbarData::getTag().",
+          "kind": "source",
+          "line": 813,
+          "path": "agent/runs/final-corrected-497-glm/workspaces/scummvm-0108/scummvm-src/engines/nancy/puzzledata.cpp"
+        },
+        {
+          "claim": "TaskbarData::getTag() is the distinct constant MKTAG('T','S','K','B'), different from AssemblyPuzzleData::getTag() = MKTAG('A','S','M','B').",
+          "kind": "source",
+          "line": 415,
+          "path": "agent/runs/final-corrected-497-glm/workspaces/scummvm-0108/scummvm-src/engines/nancy/puzzledata.h"
+        },
+        {
+          "claim": "Scene::getPuzzleData returns _puzzleData[tag] if present, else creates it solely via makePuzzleData(tag) stored under the same tag key; no other writer to _puzzleData exists.",
+          "kind": "source",
+          "line": 1828,
+          "path": "agent/runs/final-corrected-497-glm/workspaces/scummvm-0108/scummvm-src/engines/nancy/state/scene.cpp"
+        }
+      ]
+    },
+    {
+      "id": "scummvm-0108-route-0024",
+      "allocated_type": "PlayerCharacterData",
+      "source_path": "engines/nancy/puzzledata.cpp",
+      "source_line": 815,
+      "path_evidence": "results/scummvm/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Sink casts getPuzzleData(AssemblyPuzzleData::getTag()) to AssemblyPuzzleData*. Creation is tag-keyed via makePuzzleData; PlayerCharacterData is allocated only for tag 'PCHR', never 'ASMB'. Route blocked.",
+      "evidence": [
+        {
+          "claim": "makePuzzleData returns new PlayerCharacterData() only for case PlayerCharacterData::getTag().",
+          "kind": "source",
+          "line": 815,
+          "path": "agent/runs/final-corrected-497-glm/workspaces/scummvm-0108/scummvm-src/engines/nancy/puzzledata.cpp"
+        },
+        {
+          "claim": "PlayerCharacterData::getTag() is the distinct constant MKTAG('P','C','H','R'), different from AssemblyPuzzleData::getTag() = MKTAG('A','S','M','B').",
+          "kind": "source",
+          "line": 442,
+          "path": "agent/runs/final-corrected-497-glm/workspaces/scummvm-0108/scummvm-src/engines/nancy/puzzledata.h"
+        },
+        {
+          "claim": "Scene::getPuzzleData returns _puzzleData[tag] if present, else creates it solely via makePuzzleData(tag) stored under the same tag key; no other writer to _puzzleData exists.",
+          "kind": "source",
+          "line": 1828,
+          "path": "agent/runs/final-corrected-497-glm/workspaces/scummvm-0108/scummvm-src/engines/nancy/state/scene.cpp"
+        }
+      ]
+    }
+  ],
+  "finished": true,
+  "candidate_label": "blocked",
+  "summary": "All 24 incompatible routes are blocked by the same demonstrated invariant: the sink at engines/nancy/action/puzzle/assemblypuzzle.cpp:60 casts NancySceneState.getPuzzleData(AssemblyPuzzleData::getTag()) to AssemblyPuzzleData*. Scene::getPuzzleData (engines/nancy/state/scene.cpp:1824-1837) is the sole creator/holder of PuzzleData objects, keyed by tag in _puzzleData, and creates objects exclusively via makePuzzleData(tag). makePuzzleData (engines/nancy/puzzledata.cpp:764-825) is an exhaustive switch returning each concrete type only for its own tag; all 25 MKTAG constants in puzzledata.h are distinct compile-time constants (uniqueness verified), so e.g. BuildPuzzleData is returned only for 'BLDP' and can never be stored under or returned for 'ASMB'. The compatible route (new AssemblyPuzzleData() at puzzledata.cpp:789) is the only allocation that can reach this cast. Runtime confirmation is unnecessary since the type invariant is enforced by tag-keyed dispatch at every code path, including save/load (scene.cpp:1648), which reads back only objects previously created by makePuzzleData."
+}

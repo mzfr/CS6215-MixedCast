@@ -1,0 +1,53 @@
+{
+  "version": 1,
+  "candidate_id": "scummvm-0072",
+  "sink": {
+    "path": "engines/hpl1/engine/impl/MeshLoaderMSH.cpp",
+    "line": 223,
+    "target_type": "TiXmlElement"
+  },
+  "routes": [
+    {
+      "id": "scummvm-0072-route-0001",
+      "allocated_type": "TiXmlText",
+      "source_path": "engines/hpl1/engine/impl/tinyXML/tinyxml.cpp",
+      "source_line": 1074,
+      "path_evidence": "results/scummvm/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "The sink's InsertEndChild argument is a stack-allocated TiXmlElement (MeshLoaderMSH.cpp:222). The returned node comes from addThis.Clone() (tinyxml.cpp:151), a virtual dispatch on the argument's dynamic type, which resolves to TiXmlElement::Clone (tinyxml.cpp:654, the compatible source returning a TiXmlElement). The incompatible TiXmlText allocation (tinyxml.cpp:1074) exists only in TiXmlText::Clone, which is unreachable for this call: XmlSubMesh is a concrete stack TiXmlElement, no TiXmlElement subclass exists in the tree, and LinkEndChild returns the same clone node unchanged (tinyxml.cpp:120-141). A demonstrated invariant (static and dynamic type of the argument) prevents the incompatible allocation and cast from co-occurring; CodeQL's flow ignored virtual dispatch on Clone().",
+      "evidence": [
+        {
+          "claim": "Sink casts the return of InsertEndChild(XmlSubMesh), where XmlSubMesh is declared at line 222 as a stack-allocated TiXmlElement, not a TiXmlText",
+          "kind": "source",
+          "line": 223,
+          "path": "agent/runs/final-corrected-497-glm/workspaces/scummvm-0072/tmp/hpl1/engine/impl/MeshLoaderMSH.cpp"
+        },
+        {
+          "claim": "InsertEndChild obtains the returned node via addThis.Clone(), a virtual dispatch on the dynamic type of its argument, so only TiXmlElement::Clone can be selected for a TiXmlElement argument",
+          "kind": "source",
+          "line": 151,
+          "path": "agent/runs/final-corrected-497-glm/workspaces/scummvm-0072/tmp/hpl1/engine/impl/tinyXML/tinyxml.cpp"
+        },
+        {
+          "claim": "TiXmlElement::Clone returns a new TiXmlElement (the compatible allocation), so the clone flowing to the cast at MeshLoaderMSH.cpp:223 is always TiXmlElement",
+          "kind": "source",
+          "line": 654,
+          "path": "agent/runs/final-corrected-497-glm/workspaces/scummvm-0072/tmp/hpl1/engine/impl/tinyXML/tinyxml.cpp"
+        },
+        {
+          "claim": "The incompatible TiXmlText allocation at line 1074 is only produced by TiXmlText::Clone, which can never be the virtual target for the TiXmlElement arguments passed at MeshLoaderMSH.cpp:212/223/233",
+          "kind": "source",
+          "line": 1072,
+          "path": "agent/runs/final-corrected-497-glm/workspaces/scummvm-0072/tmp/hpl1/engine/impl/tinyXML/tinyxml.cpp"
+        },
+        {
+          "claim": "grep over the extracted hpl1 tree shows no class derives from TiXmlElement and no call site passes a TiXmlText to InsertEndChild, ruling out any override or alternate argument that could route TiXmlText::Clone to this sink",
+          "kind": "command"
+        }
+      ]
+    }
+  ],
+  "finished": true,
+  "candidate_label": "blocked",
+  "summary": "Single incompatible route blocked: the TiXmlText allocation in TiXmlText::Clone (tinyxml.cpp:1074) cannot reach the static_cast<TiXmlElement*> at MeshLoaderMSH.cpp:223 because InsertEndChild clones its argument via a virtual Clone() dispatch (tinyxml.cpp:151) on a concrete stack-allocated TiXmlElement (MeshLoaderMSH.cpp:222), which always resolves to TiXmlElement::Clone (tinyxml.cpp:654-655, the compatible allocation). No TiXmlElement subclasses exist in the hpl1 tree, and LinkEndChild returns the clone unchanged. CodeQL's flow ignored virtual dispatch; no runtime confirmation is needed since the incompatible allocation is unreachable for this call site."
+}

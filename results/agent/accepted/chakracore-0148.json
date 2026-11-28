@@ -1,0 +1,84 @@
+{
+  "version": 1,
+  "candidate_id": "chakracore-0148",
+  "sink": {
+    "path": "lib/Runtime/Language/PropertyGuard.h",
+    "line": 82,
+    "target_type": "JitPolyEquivalentTypeGuard"
+  },
+  "routes": [
+    {
+      "id": "chakracore-0148-route-0001",
+      "allocated_type": "ConstructorCache",
+      "source_path": "lib/Runtime/Language/ConstructorCache.cpp",
+      "source_line": 166,
+      "path_evidence": "results/chakracore/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "The sole path from a ConstructorCache-allocated PropertyGuard to the cast at PropertyGuard.h:82 is PropertyGuard::Invalidate()/InvalidateDuringSweep(), both gated on IsPoly(). isPoly is private and only set true by the JitPolyEquivalentTypeGuard constructor (PropertyGuard.h:267); no ConstructorCache is ever created as that type. RecyclerNew(ConstructorCache) at ConstructorCache.cpp:166 runs the ConstructorCache ctor, which leaves isPoly false, so the guarded cast is unreachable for this allocation. Invariant demonstrated across the codebase; runtime confirmation unnecessary.",
+      "evidence": [
+        {
+          "claim": "ConstructorCache derives from PropertyGuard, so the isPoly flag is a base-class member of every ConstructorCache allocation.",
+          "kind": "source",
+          "line": 20,
+          "path": "sources/ChakraCore-codeql-2024/lib/Runtime/Language/ConstructorCache.h"
+        },
+        {
+          "claim": "The ConstructorCache constructor invokes PropertyGuard::Invalidate() while isPoly is still false (PropertyGuard default ctor sets isPoly=false), so the allocation-time Invalidate never reaches AsPolyTypeCheckGuard.",
+          "kind": "source",
+          "line": 15,
+          "path": "sources/ChakraCore-codeql-2024/lib/Runtime/Language/ConstructorCache.cpp"
+        },
+        {
+          "claim": "PropertyGuard::Invalidate performs the cast to JitPolyEquivalentTypeGuard only when IsPoly() is true, so a ConstructorCache with isPoly==false never executes the cast at PropertyGuard.h:82.",
+          "kind": "source",
+          "line": 338,
+          "path": "sources/ChakraCore-codeql-2024/lib/Runtime/Language/PropertyGuard.h"
+        },
+        {
+          "claim": "isPoly is a private PropertyGuard field whose only write of true is in the JitPolyEquivalentTypeGuard constructor; no ConstructorCache is ever constructed as or converted to JitPolyEquivalentTypeGuard (only Func.cpp:1623 allocates that type, via NativeCodeDataNewNoFixup).",
+          "kind": "source",
+          "line": 267,
+          "path": "sources/ChakraCore-codeql-2024/lib/Runtime/Language/PropertyGuard.h"
+        }
+      ]
+    },
+    {
+      "id": "chakracore-0148-route-0002",
+      "allocated_type": "ConstructorCache",
+      "source_path": "lib/Runtime/Library/JavascriptLibrary.cpp",
+      "source_line": 1518,
+      "path_evidence": "results/chakracore/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Same invariant as route-0001: builtInConstructorCache is a genuine ConstructorCache (RecyclerNew runs its constructor, isPoly stays false). All paths from this object to AsPolyTypeCheckGuard go through PropertyGuard::Invalidate/InvalidateDuringSweep, which are gated on IsPoly(). isPoly can only become true by constructing a JitPolyEquivalentTypeGuard, which never happens for ConstructorCache allocations. Demonstrated invariant blocks the route.",
+      "evidence": [
+        {
+          "claim": "JavascriptLibrary.cpp:1518 allocates builtInConstructorCache via RecyclerNew(ConstructorCache); the ConstructorCache constructor chains to PropertyGuard() whose default constructor sets isPoly=false.",
+          "kind": "source",
+          "line": 33,
+          "path": "sources/ChakraCore-codeql-2024/lib/Runtime/Language/PropertyGuard.h"
+        },
+        {
+          "claim": "isPoly is private to PropertyGuard and the only assignment of true is inside the JitPolyEquivalentTypeGuard constructor (PropertyGuard.h:267); a full-codebase grep of isPoly writes shows no other true assignment reachable for ConstructorCache objects.",
+          "kind": "source",
+          "line": 267,
+          "path": "sources/ChakraCore-codeql-2024/lib/Runtime/Language/PropertyGuard.h"
+        },
+        {
+          "claim": "PropertyGuard::InvalidateDuringSweep casts this to JitPolyEquivalentTypeGuard only under IsPoly(); since a ConstructorCache from this site always has isPoly==false, the cast at PropertyGuard.h:82 is unreachable for this allocation.",
+          "kind": "source",
+          "line": 353,
+          "path": "sources/ChakraCore-codeql-2024/lib/Runtime/Language/PropertyGuard.h"
+        },
+        {
+          "claim": "After allocation, the cache only receives PopulateForSkipDefaultNewObject/Populate, which set value and content fields but never isPoly.",
+          "kind": "source",
+          "line": 1519,
+          "path": "sources/ChakraCore-codeql-2024/lib/Runtime/Library/JavascriptLibrary.cpp"
+        }
+      ]
+    }
+  ],
+  "finished": true,
+  "candidate_label": "blocked",
+  "summary": "Both incompatible ConstructorCache allocation routes to PropertyGuard::AsPolyTypeCheckGuard (PropertyGuard.h:82) are blocked by the IsPoly() gating invariant: isPoly is a private PropertyGuard field set true only in the JitPolyEquivalentTypeGuard constructor (PropertyGuard.h:267), and no ConstructorCache object is ever constructed as or reinterpreted as JitPolyEquivalentTypeGuard. All reachable paths (PropertyGuard::Invalidate at :338 and InvalidateDuringSweep at :353, plus the ConstructorCache ctor's own Invalidate call) are guarded by IsPoly(), which is permanently false for ConstructorCache allocations. Official CodeQL suppression is correct; no runtime confirmation needed since the invariant is a demonstrated source-level impossibility."
+}

@@ -1,0 +1,310 @@
+{
+  "version": 1,
+  "candidate_id": "chakracore-0129",
+  "sink": {
+    "path": "lib/Parser/ptree.cpp",
+    "line": 238,
+    "target_type": "ParseNodeForInOrForOf"
+  },
+  "routes": [
+    {
+      "id": "chakracore-0129-route-0001",
+      "allocated_type": "ParseNodeUni",
+      "source_path": "lib/Parser/Parse.cpp",
+      "source_line": 891,
+      "path_evidence": "results/chakracore/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "CreateUniNode allocates ParseNodeUni at Parse.cpp:891 with an opcode outside the for-in family (VerifyNodeSize asserts sizeof(ParseNodeUni) for its nop), and no code path retags a node's nop to knopForIn/knopForOf/knopForAwaitOf (the only nop mutations are knopDot at Parse.cpp:4159, knopArrayPattern at Parse.cpp:13033, knopProg at Parse.cpp:1125). Since every AsParseNodeForInOrForOf call site is nop-dispatched to the for-in family only, a ParseNodeUni allocation can never be the object of the cast.",
+      "evidence": [
+        {
+          "claim": "AsParseNodeForInOrForOf casts this to ParseNodeForInOrForOf guarded only by an Assert on nop in {knopForIn,knopForOf,knopForAwaitOf}",
+          "kind": "source",
+          "line": 238,
+          "path": "sources/ChakraCore-codeql-2024/lib/Parser/ptree.cpp"
+        },
+        {
+          "claim": "Every call site (ByteCodeGenerator.cpp:378-388, ByteCodeGenerator.cpp:4930-4943, ByteCodeEmitter.cpp:12100-12104, pnodewalk.h:477-485, Parse.cpp:13661-13663, Parse.cpp:14291-14309) is inside a switch/case on pnode->nop restricted to knopForIn/knopForOf/knopForAwaitOf",
+          "kind": "source",
+          "line": 378,
+          "path": "sources/ChakraCore-codeql-2024/lib/Runtime/ByteCode/ByteCodeGenerator.cpp"
+        },
+        {
+          "claim": "PTNODE macro maps knopForIn/knopForOf/knopForAwaitOf to node kind ForInOrForOf, so OpCodeTrait<nop>::ParseNodeType for these opcodes is ParseNodeForInOrForOf",
+          "kind": "source",
+          "line": 137,
+          "path": "sources/ChakraCore-codeql-2024/lib/Parser/ptlist.h"
+        },
+        {
+          "claim": "The only parser allocations producing nodes with the for-in family nops are CreateNodeForOpT<knopForAwaitOf/ForOf/ForIn> at Parse.cpp:10511/10515/10519, which allocate ParseNodeForInOrForOf",
+          "kind": "source",
+          "line": 10519,
+          "path": "sources/ChakraCore-codeql-2024/lib/Parser/Parse.cpp"
+        }
+      ]
+    },
+    {
+      "id": "chakracore-0129-route-0002",
+      "allocated_type": "ParseNodeBin",
+      "source_path": "lib/Parser/Parse.cpp",
+      "source_line": 900,
+      "path_evidence": "results/chakracore/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "StaticCreateBinNode allocates ParseNodeBin at Parse.cpp:900 with caller-supplied nop; no caller passes knopForIn/knopForOf/knopForAwaitOf (grep over lib/Parser shows no such call), and nop is never retagged to the for-in family. All cast call sites are nop-dispatched to the for-in family, so a ParseNodeBin allocation can never be the object of the cast.",
+      "evidence": [
+        {
+          "claim": "Every AsParseNodeForInOrForOf call site is inside a switch on pnode->nop restricted to knopForIn/knopForOf/knopForAwaitOf (e.g. ByteCodeEmitter.cpp:12100-12104, ByteCodeGenerator.cpp:378-388)",
+          "kind": "source",
+          "line": 12100,
+          "path": "sources/ChakraCore-codeql-2024/lib/Runtime/ByteCode/ByteCodeEmitter.cpp"
+        },
+        {
+          "claim": "Nodes carrying the for-in family nops are allocated only as ParseNodeForInOrForOf via CreateNodeForOpT (Parse.cpp:10511-10519), because PTNODE maps those opcodes to kind ForInOrForOf",
+          "kind": "source",
+          "line": 10519,
+          "path": "sources/ChakraCore-codeql-2024/lib/Parser/Parse.cpp"
+        },
+        {
+          "claim": "The only nop mutations in the parser are to knopDot (Parse.cpp:4159), knopArrayPattern (Parse.cpp:13033) and knopProg (Parse.cpp:1125), never to the for-in family",
+          "kind": "source",
+          "line": 4159,
+          "path": "sources/ChakraCore-codeql-2024/lib/Parser/Parse.cpp"
+        }
+      ]
+    },
+    {
+      "id": "chakracore-0129-route-0003",
+      "allocated_type": "ParseNodeTri",
+      "source_path": "lib/Parser/Parse.cpp",
+      "source_line": 997,
+      "path_evidence": "results/chakracore/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "CreateTriNode allocates ParseNodeTri at Parse.cpp:997 with caller-supplied nop outside the for-in family, and nop is never retagged to the for-in family. All AsParseNodeForInOrForOf call sites are nop-dispatched to the for-in family only, so a ParseNodeTri allocation can never be the object of the cast.",
+      "evidence": [
+        {
+          "claim": "Every AsParseNodeForInOrForOf call site is inside a switch on pnode->nop restricted to knopForIn/knopForOf/knopForAwaitOf (e.g. ByteCodeEmitter.cpp:12100-12104, ByteCodeGenerator.cpp:378-388)",
+          "kind": "source",
+          "line": 12100,
+          "path": "sources/ChakraCore-codeql-2024/lib/Runtime/ByteCode/ByteCodeEmitter.cpp"
+        },
+        {
+          "claim": "Nodes carrying the for-in family nops are allocated only as ParseNodeForInOrForOf via CreateNodeForOpT (Parse.cpp:10511-10519), because PTNODE maps those opcodes to kind ForInOrForOf",
+          "kind": "source",
+          "line": 10519,
+          "path": "sources/ChakraCore-codeql-2024/lib/Parser/Parse.cpp"
+        },
+        {
+          "claim": "The only nop mutations in the parser are to knopDot (Parse.cpp:4159), knopArrayPattern (Parse.cpp:13033) and knopProg (Parse.cpp:1125), never to the for-in family",
+          "kind": "source",
+          "line": 4159,
+          "path": "sources/ChakraCore-codeql-2024/lib/Parser/Parse.cpp"
+        }
+      ]
+    },
+    {
+      "id": "chakracore-0129-route-0004",
+      "allocated_type": "ParseNodeBlock",
+      "source_path": "lib/Parser/Parse.cpp",
+      "source_line": 1011,
+      "path_evidence": "results/chakracore/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "StaticCreateBlockNode allocates ParseNodeBlock at Parse.cpp:1011; block nodes carry block opcodes, never the for-in family, and nop is never retagged to the for-in family. All AsParseNodeForInOrForOf call sites are nop-dispatched to the for-in family, so a ParseNodeBlock allocation can never be the object of the cast.",
+      "evidence": [
+        {
+          "claim": "Every AsParseNodeForInOrForOf call site is inside a switch on pnode->nop restricted to knopForIn/knopForOf/knopForAwaitOf (e.g. ByteCodeEmitter.cpp:12100-12104, ByteCodeGenerator.cpp:378-388)",
+          "kind": "source",
+          "line": 12100,
+          "path": "sources/ChakraCore-codeql-2024/lib/Runtime/ByteCode/ByteCodeEmitter.cpp"
+        },
+        {
+          "claim": "Nodes carrying the for-in family nops are allocated only as ParseNodeForInOrForOf via CreateNodeForOpT (Parse.cpp:10511-10519), because PTNODE maps those opcodes to kind ForInOrForOf",
+          "kind": "source",
+          "line": 10519,
+          "path": "sources/ChakraCore-codeql-2024/lib/Parser/Parse.cpp"
+        },
+        {
+          "claim": "The only nop mutations in the parser are to knopDot (Parse.cpp:4159), knopArrayPattern (Parse.cpp:13033) and knopProg (Parse.cpp:1125), never to the for-in family",
+          "kind": "source",
+          "line": 4159,
+          "path": "sources/ChakraCore-codeql-2024/lib/Parser/Parse.cpp"
+        }
+      ]
+    },
+    {
+      "id": "chakracore-0129-route-0005",
+      "allocated_type": "ParseNodeName",
+      "source_path": "lib/Parser/Parse.cpp",
+      "source_line": 1068,
+      "path_evidence": "results/chakracore/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "CreateNameNode allocates ParseNodeName at Parse.cpp:1068; name nodes carry name/dot-like opcodes, never the for-in family, and nop is never retagged to the for-in family. All AsParseNodeForInOrForOf call sites are nop-dispatched to the for-in family, so a ParseNodeName allocation can never be the object of the cast.",
+      "evidence": [
+        {
+          "claim": "Every AsParseNodeForInOrForOf call site is inside a switch on pnode->nop restricted to knopForIn/knopForOf/knopForAwaitOf (e.g. ByteCodeEmitter.cpp:12100-12104, ByteCodeGenerator.cpp:378-388)",
+          "kind": "source",
+          "line": 12100,
+          "path": "sources/ChakraCore-codeql-2024/lib/Runtime/ByteCode/ByteCodeEmitter.cpp"
+        },
+        {
+          "claim": "Nodes carrying the for-in family nops are allocated only as ParseNodeForInOrForOf via CreateNodeForOpT (Parse.cpp:10511-10519), because PTNODE maps those opcodes to kind ForInOrForOf",
+          "kind": "source",
+          "line": 10519,
+          "path": "sources/ChakraCore-codeql-2024/lib/Parser/Parse.cpp"
+        },
+        {
+          "claim": "The only nop mutations in the parser are to knopDot (Parse.cpp:4159), knopArrayPattern (Parse.cpp:13033) and knopProg (Parse.cpp:1125), never to the for-in family",
+          "kind": "source",
+          "line": 4159,
+          "path": "sources/ChakraCore-codeql-2024/lib/Parser/Parse.cpp"
+        }
+      ]
+    },
+    {
+      "id": "chakracore-0129-route-0006",
+      "allocated_type": "ParseNodeCall",
+      "source_path": "lib/Parser/Parse.cpp",
+      "source_line": 1175,
+      "path_evidence": "results/chakracore/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "CreateCallNode allocates ParseNodeCall at Parse.cpp:1175 with call-family opcodes (knopCall/knopNew/knopNewTarget etc.), never the for-in family, and nop is never retagged to the for-in family. All AsParseNodeForInOrForOf call sites are nop-dispatched to the for-in family, so a ParseNodeCall allocation can never be the object of the cast.",
+      "evidence": [
+        {
+          "claim": "Every AsParseNodeForInOrForOf call site is inside a switch on pnode->nop restricted to knopForIn/knopForOf/knopForAwaitOf (e.g. ByteCodeEmitter.cpp:12100-12104, ByteCodeGenerator.cpp:378-388)",
+          "kind": "source",
+          "line": 12100,
+          "path": "sources/ChakraCore-codeql-2024/lib/Runtime/ByteCode/ByteCodeEmitter.cpp"
+        },
+        {
+          "claim": "Nodes carrying the for-in family nops are allocated only as ParseNodeForInOrForOf via CreateNodeForOpT (Parse.cpp:10511-10519), because PTNODE maps those opcodes to kind ForInOrForOf",
+          "kind": "source",
+          "line": 10519,
+          "path": "sources/ChakraCore-codeql-2024/lib/Parser/Parse.cpp"
+        },
+        {
+          "claim": "The only nop mutations in the parser are to knopDot (Parse.cpp:4159), knopArrayPattern (Parse.cpp:13033) and knopProg (Parse.cpp:1125), never to the for-in family",
+          "kind": "source",
+          "line": 4159,
+          "path": "sources/ChakraCore-codeql-2024/lib/Parser/Parse.cpp"
+        }
+      ]
+    },
+    {
+      "id": "chakracore-0129-route-0007",
+      "allocated_type": "ParseNodeVar",
+      "source_path": "lib/Parser/Parse.cpp",
+      "source_line": 12803,
+      "path_evidence": "results/chakracore/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "The knopVarDecl case of CopyPnode allocates ParseNodeVar at Parse.cpp:12803 with nop knopVarDecl, and its pnodeInit/pnodeNext fields are only read via AsParseNodeVar on the source node. For-in nodes never enter CopyPnode (Assert(false)), so no ParseNodeVar allocation flows to AsParseNodeForInOrForOf; all cast call sites are nop-dispatched to the for-in family.",
+      "evidence": [
+        {
+          "claim": "Every AsParseNodeForInOrForOf call site is inside a switch on pnode->nop restricted to knopForIn/knopForOf/knopForAwaitOf (e.g. ByteCodeEmitter.cpp:12100-12104, ByteCodeGenerator.cpp:378-388)",
+          "kind": "source",
+          "line": 12100,
+          "path": "sources/ChakraCore-codeql-2024/lib/Runtime/ByteCode/ByteCodeEmitter.cpp"
+        },
+        {
+          "claim": "Nodes carrying the for-in family nops are allocated only as ParseNodeForInOrForOf via CreateNodeForOpT (Parse.cpp:10511-10519), because PTNODE maps those opcodes to kind ForInOrForOf",
+          "kind": "source",
+          "line": 10519,
+          "path": "sources/ChakraCore-codeql-2024/lib/Parser/Parse.cpp"
+        },
+        {
+          "claim": "CopyPnode handles knopForIn/knopForOf/knopForAwaitOf with Assert(false) (Parse.cpp:12846-12854), so for-in nodes are never re-created as other types during AST copying",
+          "kind": "source",
+          "line": 12846,
+          "path": "sources/ChakraCore-codeql-2024/lib/Parser/Parse.cpp"
+        }
+      ]
+    },
+    {
+      "id": "chakracore-0129-route-0008",
+      "allocated_type": "ParseNodeFor",
+      "source_path": "lib/Parser/Parse.h",
+      "source_line": 371,
+      "path_evidence": "results/chakracore/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "StaticCreateNodeT<knopFor> allocates ParseNodeFor with nop knopFor; OpCodeTrait ties the opcode to the class, and no code path retags a node's nop to the for-in family. All AsParseNodeForInOrForOf call sites are nop-dispatched to the for-in family, so a ParseNodeFor allocation can never be the object of the cast.",
+      "evidence": [
+        {
+          "claim": "StaticCreateNodeT allocates OpCodeTrait<nop>::ParseNodeType, and the PTNODE macro (ptlist.h:137-139 -> ptree.h:1095-1101) ties each opcode to exactly one node class, so a ParseNodeFor allocation via this template carries knopFor, never the for-in family",
+          "kind": "source",
+          "line": 371,
+          "path": "sources/ChakraCore-codeql-2024/lib/Parser/Parse.h"
+        },
+        {
+          "claim": "Every AsParseNodeForInOrForOf call site is inside a switch on pnode->nop restricted to knopForIn/knopForOf/knopForAwaitOf (e.g. ByteCodeEmitter.cpp:12100-12104, ByteCodeGenerator.cpp:378-388)",
+          "kind": "source",
+          "line": 12100,
+          "path": "sources/ChakraCore-codeql-2024/lib/Runtime/ByteCode/ByteCodeEmitter.cpp"
+        },
+        {
+          "claim": "The only nop mutations in the parser are to knopDot (Parse.cpp:4159), knopArrayPattern (Parse.cpp:13033) and knopProg (Parse.cpp:1125), never to the for-in family",
+          "kind": "source",
+          "line": 4159,
+          "path": "sources/ChakraCore-codeql-2024/lib/Parser/Parse.cpp"
+        }
+      ]
+    },
+    {
+      "id": "chakracore-0129-route-0009",
+      "allocated_type": "ParseNodeModule",
+      "source_path": "lib/Parser/Parse.h",
+      "source_line": 371,
+      "path_evidence": "results/chakracore/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "StaticCreateNodeT<knopModule> allocates ParseNodeModule with nop knopModule; OpCodeTrait ties the opcode to the class, and no code path retags a node's nop to the for-in family. All AsParseNodeForInOrForOf call sites are nop-dispatched to the for-in family, so a ParseNodeModule allocation can never be the object of the cast.",
+      "evidence": [
+        {
+          "claim": "StaticCreateNodeT allocates OpCodeTrait<nop>::ParseNodeType, and the PTNODE macro (ptlist.h:137-139 -> ptree.h:1095-1101) ties each opcode to exactly one node class, so a ParseNodeModule allocation via this template carries knopModule, never the for-in family",
+          "kind": "source",
+          "line": 371,
+          "path": "sources/ChakraCore-codeql-2024/lib/Parser/Parse.h"
+        },
+        {
+          "claim": "Every AsParseNodeForInOrForOf call site is inside a switch on pnode->nop restricted to knopForIn/knopForOf/knopForAwaitOf (e.g. ByteCodeEmitter.cpp:12100-12104, ByteCodeGenerator.cpp:378-388)",
+          "kind": "source",
+          "line": 12100,
+          "path": "sources/ChakraCore-codeql-2024/lib/Runtime/ByteCode/ByteCodeEmitter.cpp"
+        },
+        {
+          "claim": "The only nop mutations in the parser are to knopDot (Parse.cpp:4159), knopArrayPattern (Parse.cpp:13033) and knopProg (Parse.cpp:1125), never to the for-in family",
+          "kind": "source",
+          "line": 4159,
+          "path": "sources/ChakraCore-codeql-2024/lib/Parser/Parse.cpp"
+        }
+      ]
+    },
+    {
+      "id": "chakracore-0129-route-0010",
+      "allocated_type": "ParseNodeProg",
+      "source_path": "lib/Parser/Parse.h",
+      "source_line": 371,
+      "path_evidence": "results/chakracore/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "StaticCreateNodeT<knopProg> allocates ParseNodeProg with nop knopProg; OpCodeTrait ties the opcode to the class, and no code path retags a node's nop to the for-in family (the Parse.cpp:1125 retag sets knopProg on a ParseNodeProg, which is type-consistent). All AsParseNodeForInOrForOf call sites are nop-dispatched to the for-in family, so a ParseNodeProg allocation can never be the object of the cast.",
+      "evidence": [
+        {
+          "claim": "StaticCreateNodeT allocates OpCodeTrait<nop>::ParseNodeType, and the PTNODE macro (ptlist.h:137-139 -> ptree.h:1095-1101) ties each opcode to exactly one node class, so a ParseNodeProg allocation via this template carries knopProg, never the for-in family",
+          "kind": "source",
+          "line": 371,
+          "path": "sources/ChakraCore-codeql-2024/lib/Parser/Parse.h"
+        },
+        {
+          "claim": "Every AsParseNodeForInOrForOf call site is inside a switch on pnode->nop restricted to knopForIn/knopForOf/knopForAwaitOf (e.g. ByteCodeEmitter.cpp:12100-12104, ByteCodeGenerator.cpp:378-388)",
+          "kind": "source",
+          "line": 12100,
+          "path": "sources/ChakraCore-codeql-2024/lib/Runtime/ByteCode/ByteCodeEmitter.cpp"
+        },
+        {
+          "claim": "The only nop mutations in the parser are to knopDot (Parse.cpp:4159), knopArrayPattern (Parse.cpp:13033) and knopProg (Parse.cpp:1125, where pnodeProg is a ParseNodeProg and retagging to knopProg is consistent with its allocation type), never to the for-in family",
+          "kind": "source",
+          "line": 4159,
+          "path": "sources/ChakraCore-codeql-2024/lib/Parser/Parse.cpp"
+        }
+      ]
+    }
+  ],
+  "finished": true,
+  "candidate_label": "blocked",
+  "summary": "All 10 incompatible allocation-to-cast routes for chakracore-0129 (ParseNode::AsParseNodeForInOrForOf, lib/Parser/ptree.cpp:238) are blocked by a demonstrated opcode invariant. Every call site of AsParseNodeForInOrForOf (ByteCodeGenerator.cpp:378-388 and 4930-4943, ByteCodeEmitter.cpp:12100-12104, pnodewalk.h:477-485, Parse.cpp:13661-13663 and 14291-14309) is inside a switch on pnode->nop with cases only for knopForIn/knopForOf/knopForAwaitOf. The PTNODE macro (ptlist.h:137-139, ptree.h:1095-1101) ties each opcode to exactly one node class, and nodes with the for-in family opcodes are allocated only as ParseNodeForInOrForOf via CreateNodeForOpT<knopForIn/ForOf/ForAwaitOf> (Parse.cpp:10511-10519). None of the incompatible allocations (ParseNodeUni/Bin/Tri/Block/Name/Call/Var/For/Module/Prog) can carry a for-in-family opcode: the only nop mutations in the parser retag to knopDot, knopArrayPattern, or knopProg (type-consistent), and CopyPnode asserts false for for-in nodes. Therefore no incompatible execution reaches the cast. No dynamic confirmation was needed since every route is statically blocked; no sanitizer artifacts were produced."
+}

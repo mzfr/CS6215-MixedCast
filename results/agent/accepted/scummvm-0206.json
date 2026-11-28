@@ -1,0 +1,94 @@
+{
+  "version": 1,
+  "candidate_id": "scummvm-0206",
+  "sink": {
+    "path": "engines/scumm/macgui/macgui_dialogwindow.cpp",
+    "line": 872,
+    "target_type": "MacDialogWindow"
+  },
+  "routes": [
+    {
+      "id": "scummvm-0206-route-0001",
+      "allocated_type": "Surface",
+      "source_path": "engines/freescape/games/castle/castle.cpp",
+      "source_line": 1866,
+      "path_evidence": "results/scummvm/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "The `data` pointer cast at macgui_dialogwindow.cpp:872 originates exclusively from `this` (MacDialogWindow) passed at the file-local PatternPrimitives().drawRoundRect call sites (lines 901/903). The castle.cpp:1866 Graphics::Surface allocation belongs to the freescape engine, which has no reference to the scumm macgui pattern primitives; the incompatible allocation cannot coincide with the cast.",
+      "evidence": [
+        {
+          "claim": "The only data arguments passed to PatternPrimitives::drawRoundRect are `this` of static type MacGuiImpl::MacDialogWindow, so drawPoint's data parameter is always a MacDialogWindow at these call sites.",
+          "kind": "source",
+          "line": 903,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/scumm/macgui/macgui_dialogwindow.cpp"
+        },
+        {
+          "claim": "drawPatternRoundRect is a member of MacGuiImpl::MacDialogWindow and PatternPrimitives is a file-local class in namespace Scumm (file spans namespace Scumm at line 36 to line 1009), used only at lines 901/903, so no external caller can supply another data pointer.",
+          "kind": "source",
+          "line": 896,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/scumm/macgui/macgui_dialogwindow.cpp"
+        },
+        {
+          "claim": "The incompatible Surface allocation at castle.cpp:1866 is in the freescape engine, which contains no reference to PatternPrimitives, drawPatternRoundRect, or Graphics::Primitives, so this allocation cannot flow to the scumm macgui sink's data parameter.",
+          "kind": "source",
+          "line": 1866,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/freescape/games/castle/castle.cpp"
+        }
+      ]
+    },
+    {
+      "id": "scummvm-0206-route-0002",
+      "allocated_type": "Surface",
+      "source_path": "engines/freescape/ui.cpp",
+      "source_line": 339,
+      "path_evidence": "results/scummvm/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Same sink-domain argument as route-0001: the cast at macgui_dialogwindow.cpp:872 receives only the MacDialogWindow `this` from the file-local drawPatternRoundRect call sites. The ui.cpp:339 Graphics::Surface allocation is in the freescape engine and never escapes into scumm's MacGui code; the incompatible allocation and cast cannot occur together.",
+      "evidence": [
+        {
+          "claim": "The only data arguments passed to PatternPrimitives()/PatternDarkenOnlyPrimitives() drawRoundRect calls are `this` of static type MacGuiImpl::MacDialogWindow, so the cast at line 872 always receives a MacDialogWindow at these call sites.",
+          "kind": "source",
+          "line": 903,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/scumm/macgui/macgui_dialogwindow.cpp"
+        },
+        {
+          "claim": "drawBorderScreenAndWait allocates a Graphics::Surface in the freescape engine and passes it only to freescape functions (drawSurface/blit helpers within ui.cpp); freescape contains no reference to PatternPrimitives, drawPatternRoundRect, or Graphics::Primitives.",
+          "kind": "source",
+          "line": 339,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/freescape/ui.cpp"
+        },
+        {
+          "claim": "grep across engines/freescape/*.cpp and engines/freescape/games/castle/*.cpp shows zero occurrences of drawPatternRoundRect or PatternPrimitives, so no cross-engine flow into the scumm sink exists.",
+          "kind": "command",
+          "path": "engines/freescape/ui.cpp"
+        }
+      ]
+    },
+    {
+      "id": "scummvm-0206-route-0003",
+      "allocated_type": "Surface",
+      "source_path": "engines/freescape/ui.cpp",
+      "source_line": 438,
+      "path_evidence": "results/scummvm/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "The drawUI Graphics::Surface allocation stays within FreescapeEngine call chains in the freescape engine; the sink's data parameter is only ever the MacDialogWindow `this` supplied by file-local scumm call sites. There is no inter-engine path, so the incompatible allocation and cast cannot co-occur.",
+      "evidence": [
+        {
+          "claim": "The only data arguments passed to PatternPrimitives::drawRoundRect are `this` of static type MacGuiImpl::MacDialogWindow (lines 901/903), so the cast at line 872 always receives a MacDialogWindow.",
+          "kind": "source",
+          "line": 903,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/scumm/macgui/macgui_dialogwindow.cpp"
+        },
+        {
+          "claim": "The drawUI Surface allocation is local to FreescapeEngine::drawUI and is consumed by freescape functions (drawPlatformUI, drawBorderScreenAndWait); freescape code never references PatternPrimitives, drawPatternRoundRect, or Graphics::Primitives, so this allocation cannot reach the scumm sink.",
+          "kind": "source",
+          "line": 438,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/freescape/ui.cpp"
+        }
+      ]
+    }
+  ],
+  "finished": true,
+  "candidate_label": "blocked",
+  "summary": "All three incompatible routes (freescape Graphics::Surface allocations at castle.cpp:1866, ui.cpp:339, ui.cpp:438) are blocked. The sink cast at macgui_dialogwindow.cpp:872 receives `data` only from PatternPrimitives()/PatternDarkenOnlyPrimitives() drawRoundRect calls at lines 901/903 inside MacGuiImpl::MacDialogWindow::drawPatternRoundRect, where the sole argument is `this` (a MacDialogWindow). PatternPrimitives is a file-local class in namespace Scumm with no other users, and the freescape engine contains no reference to PatternPrimitives, drawPatternRoundRect, or Graphics::Primitives, so no Surface allocation can flow into the sink. No dynamic confirmation was needed."
+}

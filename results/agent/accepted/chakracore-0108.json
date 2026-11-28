@@ -1,0 +1,719 @@
+{
+  "version": 1,
+  "candidate_id": "chakracore-0108",
+  "sink": {
+    "path": "lib/Parser/ptree.cpp",
+    "line": 109,
+    "target_type": "ParseNodeArrLit"
+  },
+  "routes": [
+    {
+      "id": "chakracore-0108-route-0001",
+      "allocated_type": "ParseNodeBin",
+      "source_path": "lib/Parser/Parse.cpp",
+      "source_line": 900,
+      "path_evidence": "results/chakracore/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "A ParseNodeBin allocated at Parse.cpp:900 can reach the reinterpret_cast at ptree.cpp:109 only via AsParseNodeArrLit, whose callers branch on nop == knopArrayPattern (Parse.h:747) or nop == knopArray (Parse.cpp:13032; callers at 13056/13095/13131 are all tag-checked). Every node carrying those ops is allocated as ParseNodeArrLit (PTNODE mapping ptlist.h:55,156 through StaticCreateNodeT), and the single nop mutation (Parse.cpp:13033) preserves the allocated type. A ParseNodeBin allocation therefore can never co-occur with this cast.",
+      "evidence": [
+        {
+          "claim": "AsParseNodeArrLit has only two call sites (Parse.h:747, Parse.cpp:13035) and both dispatch on a real branch testing nop == knopArrayPattern or nop == knopArray before the cast",
+          "kind": "source",
+          "line": 747,
+          "path": "sources/ChakraCore-codeql-2024/lib/Parser/Parse.h"
+        },
+        {
+          "claim": "ptlist.h maps knopArray (line 55) and knopArrayPattern (line 156) to node kind ArrLit, so StaticCreateNodeT (Parse.h:368-372) allocates exactly ParseNodeArrLit for these ops",
+          "kind": "source",
+          "line": 55,
+          "path": "sources/ChakraCore-codeql-2024/lib/Parser/ptlist.h"
+        },
+        {
+          "claim": "The only knopArray creation is CreateNodeForOpT<knopArray> at Parse.cpp:4407, which allocates OpCodeTrait<knopArray>::ParseNodeType = ParseNodeArrLit",
+          "kind": "source",
+          "line": 4407,
+          "path": "sources/ChakraCore-codeql-2024/lib/Parser/Parse.cpp"
+        },
+        {
+          "claim": "The only nop rewrite to knopArrayPattern (Parse.cpp:13033) retags an existing knopArray node already allocated as ParseNodeArrLit, so the allocated type is preserved",
+          "kind": "source",
+          "line": 13033,
+          "path": "sources/ChakraCore-codeql-2024/lib/Parser/Parse.cpp"
+        },
+        {
+          "claim": "grep over lib/ finds no StaticCreateBinNode/StaticCreateNodeT call or nop assignment that creates a non-ArrLit allocation with nop == knopArray/knopArrayPattern",
+          "kind": "command",
+          "path": "lib/Parser"
+        }
+      ]
+    },
+    {
+      "id": "chakracore-0108-route-0002",
+      "allocated_type": "ParseNodeTri",
+      "source_path": "lib/Parser/Parse.cpp",
+      "source_line": 997,
+      "path_evidence": "results/chakracore/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "A ParseNodeTri allocated at Parse.cpp:997 can reach the cast at ptree.cpp:109 only via AsParseNodeArrLit; all callers branch on nop == knopArray/knopArrayPattern (Parse.h:747, Parse.cpp:13032 and its callers 13056/13095/13131). Nodes with those ops are always allocated as ParseNodeArrLit (ptlist.h:55,156 via StaticCreateNodeT), and the sole nop mutation (Parse.cpp:13033) preserves the allocated type. ParseNodeTri allocations can never co-occur with this cast.",
+      "evidence": [
+        {
+          "claim": "AsParseNodeArrLit has only two call sites (Parse.h:747, Parse.cpp:13035) and both dispatch on a real branch testing nop == knopArrayPattern or nop == knopArray before the cast",
+          "kind": "source",
+          "line": 747,
+          "path": "sources/ChakraCore-codeql-2024/lib/Parser/Parse.h"
+        },
+        {
+          "claim": "ptlist.h maps knopArray (line 55) and knopArrayPattern (line 156) to kind ArrLit, so StaticCreateNodeT allocates exactly ParseNodeArrLit for these ops",
+          "kind": "source",
+          "line": 55,
+          "path": "sources/ChakraCore-codeql-2024/lib/Parser/ptlist.h"
+        },
+        {
+          "claim": "The only knopArray creation is CreateNodeForOpT<knopArray> at Parse.cpp:4407, allocating ParseNodeArrLit",
+          "kind": "source",
+          "line": 4407,
+          "path": "sources/ChakraCore-codeql-2024/lib/Parser/Parse.cpp"
+        },
+        {
+          "claim": "The only nop rewrite to knopArrayPattern (Parse.cpp:13033) retags a node already allocated as ParseNodeArrLit",
+          "kind": "source",
+          "line": 13033,
+          "path": "sources/ChakraCore-codeql-2024/lib/Parser/Parse.cpp"
+        }
+      ]
+    },
+    {
+      "id": "chakracore-0108-route-0003",
+      "allocated_type": "ParseNodeBlock",
+      "source_path": "lib/Parser/Parse.cpp",
+      "source_line": 1011,
+      "path_evidence": "results/chakracore/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "A ParseNodeBlock allocated at Parse.cpp:1011 can reach the cast at ptree.cpp:109 only via AsParseNodeArrLit; all callers branch on nop == knopArray/knopArrayPattern. Nodes with those ops are always allocated as ParseNodeArrLit (ptlist.h:55,156 via StaticCreateNodeT), and the sole nop mutation (Parse.cpp:13033) preserves the allocated type. A ParseNodeBlock allocation can never co-occur with this cast.",
+      "evidence": [
+        {
+          "claim": "AsParseNodeArrLit has only two call sites (Parse.h:747, Parse.cpp:13035) and both dispatch on a real branch testing nop == knopArrayPattern or nop == knopArray before the cast",
+          "kind": "source",
+          "line": 747,
+          "path": "sources/ChakraCore-codeql-2024/lib/Parser/Parse.h"
+        },
+        {
+          "claim": "ptlist.h maps knopArray (line 55) and knopArrayPattern (line 156) to kind ArrLit, so StaticCreateNodeT allocates exactly ParseNodeArrLit for these ops",
+          "kind": "source",
+          "line": 55,
+          "path": "sources/ChakraCore-codeql-2024/lib/Parser/ptlist.h"
+        },
+        {
+          "claim": "The only knopArray creation is CreateNodeForOpT<knopArray> at Parse.cpp:4407, allocating ParseNodeArrLit",
+          "kind": "source",
+          "line": 4407,
+          "path": "sources/ChakraCore-codeql-2024/lib/Parser/Parse.cpp"
+        },
+        {
+          "claim": "The only nop rewrite to knopArrayPattern (Parse.cpp:13033) retags a node already allocated as ParseNodeArrLit",
+          "kind": "source",
+          "line": 13033,
+          "path": "sources/ChakraCore-codeql-2024/lib/Parser/Parse.cpp"
+        }
+      ]
+    },
+    {
+      "id": "chakracore-0108-route-0004",
+      "allocated_type": "ParseNodeVar",
+      "source_path": "lib/Parser/Parse.cpp",
+      "source_line": 1031,
+      "path_evidence": "results/chakracore/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "A ParseNodeVar allocated at Parse.cpp:1031 can reach the cast at ptree.cpp:109 only via AsParseNodeArrLit; all callers branch on nop == knopArray/knopArrayPattern. Nodes with those ops are always allocated as ParseNodeArrLit (ptlist.h:55,156 via StaticCreateNodeT), and the sole nop mutation (Parse.cpp:13033) preserves the allocated type. A ParseNodeVar allocation can never co-occur with this cast.",
+      "evidence": [
+        {
+          "claim": "AsParseNodeArrLit has only two call sites (Parse.h:747, Parse.cpp:13035) and both dispatch on a real branch testing nop == knopArrayPattern or nop == knopArray before the cast",
+          "kind": "source",
+          "line": 747,
+          "path": "sources/ChakraCore-codeql-2024/lib/Parser/Parse.h"
+        },
+        {
+          "claim": "ptlist.h maps knopArray (line 55) and knopArrayPattern (line 156) to kind ArrLit, so StaticCreateNodeT allocates exactly ParseNodeArrLit for these ops",
+          "kind": "source",
+          "line": 55,
+          "path": "sources/ChakraCore-codeql-2024/lib/Parser/ptlist.h"
+        },
+        {
+          "claim": "The only knopArray creation is CreateNodeForOpT<knopArray> at Parse.cpp:4407, allocating ParseNodeArrLit",
+          "kind": "source",
+          "line": 4407,
+          "path": "sources/ChakraCore-codeql-2024/lib/Parser/Parse.cpp"
+        },
+        {
+          "claim": "The only nop rewrite to knopArrayPattern (Parse.cpp:13033) retags a node already allocated as ParseNodeArrLit",
+          "kind": "source",
+          "line": 13033,
+          "path": "sources/ChakraCore-codeql-2024/lib/Parser/Parse.cpp"
+        }
+      ]
+    },
+    {
+      "id": "chakracore-0108-route-0005",
+      "allocated_type": "ParseNodeInt",
+      "source_path": "lib/Parser/Parse.cpp",
+      "source_line": 1043,
+      "path_evidence": "results/chakracore/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "A ParseNodeInt allocated at Parse.cpp:1043 can reach the cast at ptree.cpp:109 only via AsParseNodeArrLit; all callers branch on nop == knopArray/knopArrayPattern. Nodes with those ops are always allocated as ParseNodeArrLit (ptlist.h:55,156 via StaticCreateNodeT), and the sole nop mutation (Parse.cpp:13033) preserves the allocated type. A ParseNodeInt allocation can never co-occur with this cast.",
+      "evidence": [
+        {
+          "claim": "AsParseNodeArrLit has only two call sites (Parse.h:747, Parse.cpp:13035) and both dispatch on a real branch testing nop == knopArrayPattern or nop == knopArray before the cast",
+          "kind": "source",
+          "line": 747,
+          "path": "sources/ChakraCore-codeql-2024/lib/Parser/Parse.h"
+        },
+        {
+          "claim": "ptlist.h maps knopArray (line 55) and knopArrayPattern (line 156) to kind ArrLit, so StaticCreateNodeT allocates exactly ParseNodeArrLit for these ops",
+          "kind": "source",
+          "line": 55,
+          "path": "sources/ChakraCore-codeql-2024/lib/Parser/ptlist.h"
+        },
+        {
+          "claim": "The only knopArray creation is CreateNodeForOpT<knopArray> at Parse.cpp:4407, allocating ParseNodeArrLit",
+          "kind": "source",
+          "line": 4407,
+          "path": "sources/ChakraCore-codeql-2024/lib/Parser/Parse.cpp"
+        },
+        {
+          "claim": "The only nop rewrite to knopArrayPattern (Parse.cpp:13033) retags a node already allocated as ParseNodeArrLit",
+          "kind": "source",
+          "line": 13033,
+          "path": "sources/ChakraCore-codeql-2024/lib/Parser/Parse.cpp"
+        }
+      ]
+    },
+    {
+      "id": "chakracore-0108-route-0006",
+      "allocated_type": "ParseNodeStr",
+      "source_path": "lib/Parser/Parse.cpp",
+      "source_line": 1051,
+      "path_evidence": "results/chakracore/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "A ParseNodeStr allocated at Parse.cpp:1051 can reach the cast at ptree.cpp:109 only via AsParseNodeArrLit; all callers branch on nop == knopArray/knopArrayPattern. Nodes with those ops are always allocated as ParseNodeArrLit (ptlist.h:55,156 via StaticCreateNodeT), and the sole nop mutation (Parse.cpp:13033) preserves the allocated type. A ParseNodeStr allocation can never co-occur with this cast.",
+      "evidence": [
+        {
+          "claim": "AsParseNodeArrLit has only two call sites (Parse.h:747, Parse.cpp:13035) and both dispatch on a real branch testing nop == knopArrayPattern or nop == knopArray before the cast",
+          "kind": "source",
+          "line": 747,
+          "path": "sources/ChakraCore-codeql-2024/lib/Parser/Parse.h"
+        },
+        {
+          "claim": "ptlist.h maps knopArray (line 55) and knopArrayPattern (line 156) to kind ArrLit, so StaticCreateNodeT allocates exactly ParseNodeArrLit for these ops",
+          "kind": "source",
+          "line": 55,
+          "path": "sources/ChakraCore-codeql-2024/lib/Parser/ptlist.h"
+        },
+        {
+          "claim": "The only knopArray creation is CreateNodeForOpT<knopArray> at Parse.cpp:4407, allocating ParseNodeArrLit",
+          "kind": "source",
+          "line": 4407,
+          "path": "sources/ChakraCore-codeql-2024/lib/Parser/Parse.cpp"
+        },
+        {
+          "claim": "The only nop rewrite to knopArrayPattern (Parse.cpp:13033) retags a node already allocated as ParseNodeArrLit",
+          "kind": "source",
+          "line": 13033,
+          "path": "sources/ChakraCore-codeql-2024/lib/Parser/Parse.cpp"
+        }
+      ]
+    },
+    {
+      "id": "chakracore-0108-route-0007",
+      "allocated_type": "ParseNodeBigInt",
+      "source_path": "lib/Parser/Parse.cpp",
+      "source_line": 1060,
+      "path_evidence": "results/chakracore/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "A ParseNodeBigInt allocated at Parse.cpp:1060 can reach the cast at ptree.cpp:109 only via AsParseNodeArrLit; all callers branch on nop == knopArray/knopArrayPattern. Nodes with those ops are always allocated as ParseNodeArrLit (ptlist.h:55,156 via StaticCreateNodeT), and the sole nop mutation (Parse.cpp:13033) preserves the allocated type.",
+      "evidence": [
+        {
+          "claim": "AsParseNodeArrLit has only two call sites (Parse.h:747, Parse.cpp:13035) and both dispatch on a real branch testing nop == knopArrayPattern or nop == knopArray before the cast",
+          "kind": "source",
+          "line": 747,
+          "path": "sources/ChakraCore-codeql-2024/lib/Parser/Parse.h"
+        },
+        {
+          "claim": "ptlist.h maps knopArray (line 55) and knopArrayPattern (line 156) to kind ArrLit, so StaticCreateNodeT allocates exactly ParseNodeArrLit for these ops",
+          "kind": "source",
+          "line": 55,
+          "path": "sources/ChakraCore-codeql-2024/lib/Parser/ptlist.h"
+        },
+        {
+          "claim": "The only knopArray creation is CreateNodeForOpT<knopArray> at Parse.cpp:4407, allocating ParseNodeArrLit",
+          "kind": "source",
+          "line": 4407,
+          "path": "sources/ChakraCore-codeql-2024/lib/Parser/Parse.cpp"
+        },
+        {
+          "claim": "The only nop rewrite to knopArrayPattern (Parse.cpp:13033) retags a node already allocated as ParseNodeArrLit",
+          "kind": "source",
+          "line": 13033,
+          "path": "sources/ChakraCore-codeql-2024/lib/Parser/Parse.cpp"
+        }
+      ]
+    },
+    {
+      "id": "chakracore-0108-route-0008",
+      "allocated_type": "ParseNodeName",
+      "source_path": "lib/Parser/Parse.cpp",
+      "source_line": 1068,
+      "path_evidence": "results/chakracore/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "A ParseNodeName allocated at Parse.cpp:1068 can reach the cast at ptree.cpp:109 only via AsParseNodeArrLit; all callers branch on nop == knopArray/knopArrayPattern. Nodes with those ops are always allocated as ParseNodeArrLit (ptlist.h:55,156 via StaticCreateNodeT), and the sole nop mutation (Parse.cpp:13033) preserves the allocated type.",
+      "evidence": [
+        {
+          "claim": "AsParseNodeArrLit has only two call sites (Parse.h:747, Parse.cpp:13035) and both dispatch on a real branch testing nop == knopArrayPattern or nop == knopArray before the cast",
+          "kind": "source",
+          "line": 747,
+          "path": "sources/ChakraCore-codeql-2024/lib/Parser/Parse.h"
+        },
+        {
+          "claim": "ptlist.h maps knopArray (line 55) and knopArrayPattern (line 156) to kind ArrLit, so StaticCreateNodeT allocates exactly ParseNodeArrLit for these ops",
+          "kind": "source",
+          "line": 55,
+          "path": "sources/ChakraCore-codeql-2024/lib/Parser/ptlist.h"
+        },
+        {
+          "claim": "The only knopArray creation is CreateNodeForOpT<knopArray> at Parse.cpp:4407, allocating ParseNodeArrLit",
+          "kind": "source",
+          "line": 4407,
+          "path": "sources/ChakraCore-codeql-2024/lib/Parser/Parse.cpp"
+        },
+        {
+          "claim": "The only nop rewrite to knopArrayPattern (Parse.cpp:13033) retags a node already allocated as ParseNodeArrLit",
+          "kind": "source",
+          "line": 13033,
+          "path": "sources/ChakraCore-codeql-2024/lib/Parser/Parse.cpp"
+        }
+      ]
+    },
+    {
+      "id": "chakracore-0108-route-0009",
+      "allocated_type": "ParseNodeName",
+      "source_path": "lib/Parser/Parse.cpp",
+      "source_line": 1075,
+      "path_evidence": "results/chakracore/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "A ParseNodeName allocated at Parse.cpp:1075 can reach the cast at ptree.cpp:109 only via AsParseNodeArrLit; all callers branch on nop == knopArray/knopArrayPattern. Nodes with those ops are always allocated as ParseNodeArrLit (ptlist.h:55,156 via StaticCreateNodeT), and the sole nop mutation (Parse.cpp:13033) preserves the allocated type.",
+      "evidence": [
+        {
+          "claim": "AsParseNodeArrLit has only two call sites (Parse.h:747, Parse.cpp:13035) and both dispatch on a real branch testing nop == knopArrayPattern or nop == knopArray before the cast",
+          "kind": "source",
+          "line": 747,
+          "path": "sources/ChakraCore-codeql-2024/lib/Parser/Parse.h"
+        },
+        {
+          "claim": "ptlist.h maps knopArray (line 55) and knopArrayPattern (line 156) to kind ArrLit, so StaticCreateNodeT allocates exactly ParseNodeArrLit for these ops",
+          "kind": "source",
+          "line": 55,
+          "path": "sources/ChakraCore-codeql-2024/lib/Parser/ptlist.h"
+        },
+        {
+          "claim": "The only knopArray creation is CreateNodeForOpT<knopArray> at Parse.cpp:4407, allocating ParseNodeArrLit",
+          "kind": "source",
+          "line": 4407,
+          "path": "sources/ChakraCore-codeql-2024/lib/Parser/Parse.cpp"
+        },
+        {
+          "claim": "The only nop rewrite to knopArrayPattern (Parse.cpp:13033) retags a node already allocated as ParseNodeArrLit",
+          "kind": "source",
+          "line": 13033,
+          "path": "sources/ChakraCore-codeql-2024/lib/Parser/Parse.cpp"
+        }
+      ]
+    },
+    {
+      "id": "chakracore-0108-route-0010",
+      "allocated_type": "ParseNodeCall",
+      "source_path": "lib/Parser/Parse.cpp",
+      "source_line": 1175,
+      "path_evidence": "results/chakracore/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "A ParseNodeCall allocated at Parse.cpp:1175 can reach the cast at ptree.cpp:109 only via AsParseNodeArrLit; all callers branch on nop == knopArray/knopArrayPattern. Nodes with those ops are always allocated as ParseNodeArrLit (ptlist.h:55,156 via StaticCreateNodeT), and the sole nop mutation (Parse.cpp:13033) preserves the allocated type.",
+      "evidence": [
+        {
+          "claim": "AsParseNodeArrLit has only two call sites (Parse.h:747, Parse.cpp:13035) and both dispatch on a real branch testing nop == knopArrayPattern or nop == knopArray before the cast",
+          "kind": "source",
+          "line": 747,
+          "path": "sources/ChakraCore-codeql-2024/lib/Parser/Parse.h"
+        },
+        {
+          "claim": "ptlist.h maps knopArray (line 55) and knopArrayPattern (line 156) to kind ArrLit, so StaticCreateNodeT allocates exactly ParseNodeArrLit for these ops",
+          "kind": "source",
+          "line": 55,
+          "path": "sources/ChakraCore-codeql-2024/lib/Parser/ptlist.h"
+        },
+        {
+          "claim": "The only knopArray creation is CreateNodeForOpT<knopArray> at Parse.cpp:4407, allocating ParseNodeArrLit",
+          "kind": "source",
+          "line": 4407,
+          "path": "sources/ChakraCore-codeql-2024/lib/Parser/Parse.cpp"
+        },
+        {
+          "claim": "The only nop rewrite to knopArrayPattern (Parse.cpp:13033) retags a node already allocated as ParseNodeArrLit",
+          "kind": "source",
+          "line": 13033,
+          "path": "sources/ChakraCore-codeql-2024/lib/Parser/Parse.cpp"
+        }
+      ]
+    },
+    {
+      "id": "chakracore-0108-route-0011",
+      "allocated_type": "ParseNodeSuperCall",
+      "source_path": "lib/Parser/Parse.cpp",
+      "source_line": 1186,
+      "path_evidence": "results/chakracore/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "A ParseNodeSuperCall allocated at Parse.cpp:1186 can reach the cast at ptree.cpp:109 only via AsParseNodeArrLit; all callers branch on nop == knopArray/knopArrayPattern. Nodes with those ops are always allocated as ParseNodeArrLit (ptlist.h:55,156 via StaticCreateNodeT), and the sole nop mutation (Parse.cpp:13033) preserves the allocated type.",
+      "evidence": [
+        {
+          "claim": "AsParseNodeArrLit has only two call sites (Parse.h:747, Parse.cpp:13035) and both dispatch on a real branch testing nop == knopArrayPattern or nop == knopArray before the cast",
+          "kind": "source",
+          "line": 747,
+          "path": "sources/ChakraCore-codeql-2024/lib/Parser/Parse.h"
+        },
+        {
+          "claim": "ptlist.h maps knopArray (line 55) and knopArrayPattern (line 156) to kind ArrLit, so StaticCreateNodeT allocates exactly ParseNodeArrLit for these ops",
+          "kind": "source",
+          "line": 55,
+          "path": "sources/ChakraCore-codeql-2024/lib/Parser/ptlist.h"
+        },
+        {
+          "claim": "The only knopArray creation is CreateNodeForOpT<knopArray> at Parse.cpp:4407, allocating ParseNodeArrLit",
+          "kind": "source",
+          "line": 4407,
+          "path": "sources/ChakraCore-codeql-2024/lib/Parser/Parse.cpp"
+        },
+        {
+          "claim": "The only nop rewrite to knopArrayPattern (Parse.cpp:13033) retags a node already allocated as ParseNodeArrLit",
+          "kind": "source",
+          "line": 13033,
+          "path": "sources/ChakraCore-codeql-2024/lib/Parser/Parse.cpp"
+        }
+      ]
+    },
+    {
+      "id": "chakracore-0108-route-0012",
+      "allocated_type": "ParseNodeVar",
+      "source_path": "lib/Parser/Parse.cpp",
+      "source_line": 12803,
+      "path_evidence": "results/chakracore/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "A ParseNodeVar allocated at Parse.cpp:12803 (StaticCreateTempNode) can reach the cast at ptree.cpp:109 only via AsParseNodeArrLit; all callers branch on nop == knopArray/knopArrayPattern. Nodes with those ops are always allocated as ParseNodeArrLit (ptlist.h:55,156 via StaticCreateNodeT), and the sole nop mutation (Parse.cpp:13033) preserves the allocated type.",
+      "evidence": [
+        {
+          "claim": "AsParseNodeArrLit has only two call sites (Parse.h:747, Parse.cpp:13035) and both dispatch on a real branch testing nop == knopArrayPattern or nop == knopArray before the cast",
+          "kind": "source",
+          "line": 747,
+          "path": "sources/ChakraCore-codeql-2024/lib/Parser/Parse.h"
+        },
+        {
+          "claim": "ptlist.h maps knopArray (line 55) and knopArrayPattern (line 156) to kind ArrLit, so StaticCreateNodeT allocates exactly ParseNodeArrLit for these ops",
+          "kind": "source",
+          "line": 55,
+          "path": "sources/ChakraCore-codeql-2024/lib/Parser/ptlist.h"
+        },
+        {
+          "claim": "The only knopArray creation is CreateNodeForOpT<knopArray> at Parse.cpp:4407, allocating ParseNodeArrLit",
+          "kind": "source",
+          "line": 4407,
+          "path": "sources/ChakraCore-codeql-2024/lib/Parser/Parse.cpp"
+        },
+        {
+          "claim": "The only nop rewrite to knopArrayPattern (Parse.cpp:13033) retags a node already allocated as ParseNodeArrLit",
+          "kind": "source",
+          "line": 13033,
+          "path": "sources/ChakraCore-codeql-2024/lib/Parser/Parse.cpp"
+        }
+      ]
+    },
+    {
+      "id": "chakracore-0108-route-0013",
+      "allocated_type": "ParseNodeClass",
+      "source_path": "lib/Parser/Parse.h",
+      "source_line": 371,
+      "path_evidence": "results/chakracore/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "A ParseNodeClass allocated via the generic StaticCreateNodeT at Parse.h:371 is created only for ops whose PTNODE kind is Class, never knopArray/knopArrayPattern; AsParseNodeArrLit callers branch on nop == knopArray/knopArrayPattern, and nodes with those ops are always ParseNodeArrLit allocations. This route cannot co-occur with the cast.",
+      "evidence": [
+        {
+          "claim": "AsParseNodeArrLit has only two call sites (Parse.h:747, Parse.cpp:13035) and both dispatch on a real branch testing nop == knopArrayPattern or nop == knopArray before the cast",
+          "kind": "source",
+          "line": 747,
+          "path": "sources/ChakraCore-codeql-2024/lib/Parser/Parse.h"
+        },
+        {
+          "claim": "ptlist.h maps knopArray (line 55) and knopArrayPattern (line 156) to kind ArrLit, so StaticCreateNodeT allocates exactly ParseNodeArrLit for these ops",
+          "kind": "source",
+          "line": 55,
+          "path": "sources/ChakraCore-codeql-2024/lib/Parser/ptlist.h"
+        },
+        {
+          "claim": "The only knopArray creation is CreateNodeForOpT<knopArray> at Parse.cpp:4407, allocating ParseNodeArrLit",
+          "kind": "source",
+          "line": 4407,
+          "path": "sources/ChakraCore-codeql-2024/lib/Parser/Parse.cpp"
+        },
+        {
+          "claim": "The only nop rewrite to knopArrayPattern (Parse.cpp:13033) retags a node already allocated as ParseNodeArrLit",
+          "kind": "source",
+          "line": 13033,
+          "path": "sources/ChakraCore-codeql-2024/lib/Parser/Parse.cpp"
+        }
+      ]
+    },
+    {
+      "id": "chakracore-0108-route-0014",
+      "allocated_type": "ParseNodeFloat",
+      "source_path": "lib/Parser/Parse.h",
+      "source_line": 371,
+      "path_evidence": "results/chakracore/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "A ParseNodeFloat allocated via the generic StaticCreateNodeT at Parse.h:371 is created only for knopFlt, never knopArray/knopArrayPattern; AsParseNodeArrLit callers branch on nop == knopArray/knopArrayPattern, and nodes with those ops are always ParseNodeArrLit allocations. This route cannot co-occur with the cast.",
+      "evidence": [
+        {
+          "claim": "AsParseNodeArrLit has only two call sites (Parse.h:747, Parse.cpp:13035) and both dispatch on a real branch testing nop == knopArrayPattern or nop == knopArray before the cast",
+          "kind": "source",
+          "line": 747,
+          "path": "sources/ChakraCore-codeql-2024/lib/Parser/Parse.h"
+        },
+        {
+          "claim": "ptlist.h maps knopArray (line 55) and knopArrayPattern (line 156) to kind ArrLit, so StaticCreateNodeT allocates exactly ParseNodeArrLit for these ops",
+          "kind": "source",
+          "line": 55,
+          "path": "sources/ChakraCore-codeql-2024/lib/Parser/ptlist.h"
+        },
+        {
+          "claim": "The only knopArray creation is CreateNodeForOpT<knopArray> at Parse.cpp:4407, allocating ParseNodeArrLit",
+          "kind": "source",
+          "line": 4407,
+          "path": "sources/ChakraCore-codeql-2024/lib/Parser/Parse.cpp"
+        },
+        {
+          "claim": "The only nop rewrite to knopArrayPattern (Parse.cpp:13033) retags a node already allocated as ParseNodeArrLit",
+          "kind": "source",
+          "line": 13033,
+          "path": "sources/ChakraCore-codeql-2024/lib/Parser/Parse.cpp"
+        }
+      ]
+    },
+    {
+      "id": "chakracore-0108-route-0015",
+      "allocated_type": "ParseNodeFnc",
+      "source_path": "lib/Parser/Parse.h",
+      "source_line": 371,
+      "path_evidence": "results/chakracore/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "A ParseNodeFnc allocated via the generic StaticCreateNodeT at Parse.h:371 is created only for function ops, never knopArray/knopArrayPattern; AsParseNodeArrLit callers branch on nop == knopArray/knopArrayPattern, and nodes with those ops are always ParseNodeArrLit allocations. This route cannot co-occur with the cast.",
+      "evidence": [
+        {
+          "claim": "AsParseNodeArrLit has only two call sites (Parse.h:747, Parse.cpp:13035) and both dispatch on a real branch testing nop == knopArrayPattern or nop == knopArray before the cast",
+          "kind": "source",
+          "line": 747,
+          "path": "sources/ChakraCore-codeql-2024/lib/Parser/Parse.h"
+        },
+        {
+          "claim": "ptlist.h maps knopArray (line 55) and knopArrayPattern (line 156) to kind ArrLit, so StaticCreateNodeT allocates exactly ParseNodeArrLit for these ops",
+          "kind": "source",
+          "line": 55,
+          "path": "sources/ChakraCore-codeql-2024/lib/Parser/ptlist.h"
+        },
+        {
+          "claim": "The only knopArray creation is CreateNodeForOpT<knopArray> at Parse.cpp:4407, allocating ParseNodeArrLit",
+          "kind": "source",
+          "line": 4407,
+          "path": "sources/ChakraCore-codeql-2024/lib/Parser/Parse.cpp"
+        },
+        {
+          "claim": "The only nop rewrite to knopArrayPattern (Parse.cpp:13033) retags a node already allocated as ParseNodeArrLit",
+          "kind": "source",
+          "line": 13033,
+          "path": "sources/ChakraCore-codeql-2024/lib/Parser/Parse.cpp"
+        }
+      ]
+    },
+    {
+      "id": "chakracore-0108-route-0016",
+      "allocated_type": "ParseNodeFor",
+      "source_path": "lib/Parser/Parse.h",
+      "source_line": 371,
+      "path_evidence": "results/chakracore/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "A ParseNodeFor allocated via the generic StaticCreateNodeT at Parse.h:371 is created only for knopFor, never knopArray/knopArrayPattern; AsParseNodeArrLit callers branch on nop == knopArray/knopArrayPattern, and nodes with those ops are always ParseNodeArrLit allocations. This route cannot co-occur with the cast.",
+      "evidence": [
+        {
+          "claim": "AsParseNodeArrLit has only two call sites (Parse.h:747, Parse.cpp:13035) and both dispatch on a real branch testing nop == knopArrayPattern or nop == knopArray before the cast",
+          "kind": "source",
+          "line": 747,
+          "path": "sources/ChakraCore-codeql-2024/lib/Parser/Parse.h"
+        },
+        {
+          "claim": "ptlist.h maps knopArray (line 55) and knopArrayPattern (line 156) to kind ArrLit, so StaticCreateNodeT allocates exactly ParseNodeArrLit for these ops",
+          "kind": "source",
+          "line": 55,
+          "path": "sources/ChakraCore-codeql-2024/lib/Parser/ptlist.h"
+        },
+        {
+          "claim": "The only knopArray creation is CreateNodeForOpT<knopArray> at Parse.cpp:4407, allocating ParseNodeArrLit",
+          "kind": "source",
+          "line": 4407,
+          "path": "sources/ChakraCore-codeql-2024/lib/Parser/Parse.cpp"
+        },
+        {
+          "claim": "The only nop rewrite to knopArrayPattern (Parse.cpp:13033) retags a node already allocated as ParseNodeArrLit",
+          "kind": "source",
+          "line": 13033,
+          "path": "sources/ChakraCore-codeql-2024/lib/Parser/Parse.cpp"
+        }
+      ]
+    },
+    {
+      "id": "chakracore-0108-route-0017",
+      "allocated_type": "ParseNodeModule",
+      "source_path": "lib/Parser/Parse.h",
+      "source_line": 371,
+      "path_evidence": "results/chakracore/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "A ParseNodeModule allocated via the generic StaticCreateNodeT at Parse.h:371 is created only for knopModule, never knopArray/knopArrayPattern; AsParseNodeArrLit callers branch on nop == knopArray/knopArrayPattern, and nodes with those ops are always ParseNodeArrLit allocations. This route cannot co-occur with the cast.",
+      "evidence": [
+        {
+          "claim": "AsParseNodeArrLit has only two call sites (Parse.h:747, Parse.cpp:13035) and both dispatch on a real branch testing nop == knopArrayPattern or nop == knopArray before the cast",
+          "kind": "source",
+          "line": 747,
+          "path": "sources/ChakraCore-codeql-2024/lib/Parser/Parse.h"
+        },
+        {
+          "claim": "ptlist.h maps knopArray (line 55) and knopArrayPattern (line 156) to kind ArrLit, so StaticCreateNodeT allocates exactly ParseNodeArrLit for these ops",
+          "kind": "source",
+          "line": 55,
+          "path": "sources/ChakraCore-codeql-2024/lib/Parser/ptlist.h"
+        },
+        {
+          "claim": "The only knopArray creation is CreateNodeForOpT<knopArray> at Parse.cpp:4407, allocating ParseNodeArrLit",
+          "kind": "source",
+          "line": 4407,
+          "path": "sources/ChakraCore-codeql-2024/lib/Parser/Parse.cpp"
+        },
+        {
+          "claim": "The only nop rewrite to knopArrayPattern (Parse.cpp:13033) retags a node already allocated as ParseNodeArrLit",
+          "kind": "source",
+          "line": 13033,
+          "path": "sources/ChakraCore-codeql-2024/lib/Parser/Parse.cpp"
+        }
+      ]
+    },
+    {
+      "id": "chakracore-0108-route-0018",
+      "allocated_type": "ParseNodeProg",
+      "source_path": "lib/Parser/Parse.h",
+      "source_line": 371,
+      "path_evidence": "results/chakracore/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "A ParseNodeProg allocated via the generic StaticCreateNodeT at Parse.h:371 is created only for knopProg, never knopArray/knopArrayPattern; AsParseNodeArrLit callers branch on nop == knopArray/knopArrayPattern, and nodes with those ops are always ParseNodeArrLit allocations. This route cannot co-occur with the cast.",
+      "evidence": [
+        {
+          "claim": "AsParseNodeArrLit has only two call sites (Parse.h:747, Parse.cpp:13035) and both dispatch on a real branch testing nop == knopArrayPattern or nop == knopArray before the cast",
+          "kind": "source",
+          "line": 747,
+          "path": "sources/ChakraCore-codeql-2024/lib/Parser/Parse.h"
+        },
+        {
+          "claim": "ptlist.h maps knopArray (line 55) and knopArrayPattern (line 156) to kind ArrLit, so StaticCreateNodeT allocates exactly ParseNodeArrLit for these ops",
+          "kind": "source",
+          "line": 55,
+          "path": "sources/ChakraCore-codeql-2024/lib/Parser/ptlist.h"
+        },
+        {
+          "claim": "The only knopArray creation is CreateNodeForOpT<knopArray> at Parse.cpp:4407, allocating ParseNodeArrLit",
+          "kind": "source",
+          "line": 4407,
+          "path": "sources/ChakraCore-codeql-2024/lib/Parser/Parse.cpp"
+        },
+        {
+          "claim": "The only nop rewrite to knopArrayPattern (Parse.cpp:13033) retags a node already allocated as ParseNodeArrLit",
+          "kind": "source",
+          "line": 13033,
+          "path": "sources/ChakraCore-codeql-2024/lib/Parser/Parse.cpp"
+        }
+      ]
+    },
+    {
+      "id": "chakracore-0108-route-0019",
+      "allocated_type": "ParseNodeRegExp",
+      "source_path": "lib/Parser/Parse.h",
+      "source_line": 371,
+      "path_evidence": "results/chakracore/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "A ParseNodeRegExp allocated via the generic StaticCreateNodeT at Parse.h:371 is created only for knopRegExp, never knopArray/knopArrayPattern; AsParseNodeArrLit callers branch on nop == knopArray/knopArrayPattern, and nodes with those ops are always ParseNodeArrLit allocations. This route cannot co-occur with the cast.",
+      "evidence": [
+        {
+          "claim": "AsParseNodeArrLit has only two call sites (Parse.h:747, Parse.cpp:13035) and both dispatch on a real branch testing nop == knopArrayPattern or nop == knopArray before the cast",
+          "kind": "source",
+          "line": 747,
+          "path": "sources/ChakraCore-codeql-2024/lib/Parser/Parse.h"
+        },
+        {
+          "claim": "ptlist.h maps knopArray (line 55) and knopArrayPattern (line 156) to kind ArrLit, so StaticCreateNodeT allocates exactly ParseNodeArrLit for these ops",
+          "kind": "source",
+          "line": 55,
+          "path": "sources/ChakraCore-codeql-2024/lib/Parser/ptlist.h"
+        },
+        {
+          "claim": "The only knopArray creation is CreateNodeForOpT<knopArray> at Parse.cpp:4407, allocating ParseNodeArrLit",
+          "kind": "source",
+          "line": 4407,
+          "path": "sources/ChakraCore-codeql-2024/lib/Parser/Parse.cpp"
+        },
+        {
+          "claim": "The only nop rewrite to knopArrayPattern (Parse.cpp:13033) retags a node already allocated as ParseNodeArrLit",
+          "kind": "source",
+          "line": 13033,
+          "path": "sources/ChakraCore-codeql-2024/lib/Parser/Parse.cpp"
+        }
+      ]
+    },
+    {
+      "id": "chakracore-0108-route-0020",
+      "allocated_type": "ParseNodeStrTemplate",
+      "source_path": "lib/Parser/Parse.h",
+      "source_line": 371,
+      "path_evidence": "results/chakracore/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "A ParseNodeStrTemplate allocated via the generic StaticCreateNodeT at Parse.h:371 is created only for template-string ops, never knopArray/knopArrayPattern; AsParseNodeArrLit callers branch on nop == knopArray/knopArrayPattern, and nodes with those ops are always ParseNodeArrLit allocations. This route cannot co-occur with the cast.",
+      "evidence": [
+        {
+          "claim": "AsParseNodeArrLit has only two call sites (Parse.h:747, Parse.cpp:13035) and both dispatch on a real branch testing nop == knopArrayPattern or nop == knopArray before the cast",
+          "kind": "source",
+          "line": 747,
+          "path": "sources/ChakraCore-codeql-2024/lib/Parser/Parse.h"
+        },
+        {
+          "claim": "ptlist.h maps knopArray (line 55) and knopArrayPattern (line 156) to kind ArrLit, so StaticCreateNodeT allocates exactly ParseNodeArrLit for these ops",
+          "kind": "source",
+          "line": 55,
+          "path": "sources/ChakraCore-codeql-2024/lib/Parser/ptlist.h"
+        },
+        {
+          "claim": "The only knopArray creation is CreateNodeForOpT<knopArray> at Parse.cpp:4407, allocating ParseNodeArrLit",
+          "kind": "source",
+          "line": 4407,
+          "path": "sources/ChakraCore-codeql-2024/lib/Parser/Parse.cpp"
+        },
+        {
+          "claim": "The only nop rewrite to knopArrayPattern (Parse.cpp:13033) retags a node already allocated as ParseNodeArrLit",
+          "kind": "source",
+          "line": 13033,
+          "path": "sources/ChakraCore-codeql-2024/lib/Parser/Parse.cpp"
+        }
+      ]
+    }
+  ],
+  "finished": true,
+  "candidate_label": "blocked",
+  "summary": "All 20 incompatible allocation-to-cast routes into ParseNode::AsParseNodeArrLit (lib/Parser/ptree.cpp:109) are blocked by the same two-part invariant. (1) The cast is reachable only through the two AsParseNodeArrLit call sites (lib/Parser/Parse.h:747 and lib/Parser/Parse.cpp:13035), and both are preceded by real runtime branches testing nop == knopArrayPattern / knopArray (ConvertArrayToArrayPattern's callers at Parse.cpp:13056/13095/13131 are likewise tag-checked). (2) Allocated type is bound to the nop at creation: the PTNODE table (lib/Parser/ptlist.h:55,156) maps knopArray and knopArrayPattern to kind ArrLit, so the only creation paths (CreateNodeForOpT<knopArray> at Parse.cpp:4407, via StaticCreateNodeT at Parse.h:368-372) allocate exactly ParseNodeArrLit; the single nop rewrite (Parse.cpp:13033) retags an existing ParseNodeArrLit and preserves the allocated type. No allocator is ever invoked with a different concrete type and nop == knopArray/knopArrayPattern, so a ParseNodeBin/Tri/Block/Var/Int/Str/BigInt/Name/Call/SuperCall/Class/Float/Fnc/For/Module/Prog/RegExp/StrTemplate allocation can never co-occur with this cast. This matches official CodeQL's suppression. No dynamic confirmation needed since no route is feasible."
+}

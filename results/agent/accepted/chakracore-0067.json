@@ -1,0 +1,66 @@
+{
+  "version": 1,
+  "candidate_id": "chakracore-0067",
+  "sink": {
+    "path": "lib/Backend/Opnd.inl",
+    "line": 422,
+    "target_type": "ListOpnd"
+  },
+  "routes": [
+    {
+      "id": "chakracore-0067-route-0001",
+      "allocated_type": "RegOpnd",
+      "source_path": "lib/Backend/Opnd.cpp",
+      "source_line": 1148,
+      "path_evidence": "results/chakracore/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Every RegOpnd allocation flows from RegOpnd::New (Opnd.cpp:1148) whose Initialize fixes m_kind=OpndKindReg. All AsListOpnd call sites are guarded by IsListOpnd() or by a switch on OpndKind, so a RegOpnd always takes a non-list branch and never executes static_cast<ListOpnd*>(this) at Opnd.inl:422. In debug builds AssertMsg fires and aborts before the cast. The demonstrated kind invariant blocks the route.",
+      "evidence": [
+        {
+          "claim": "RegOpnd::Initialize unconditionally sets m_kind = OpndKindReg for every RegOpnd created via RegOpnd::New.",
+          "kind": "source",
+          "line": 1100,
+          "path": "sources/ChakraCore-codeql-2024/lib/Backend/Opnd.cpp"
+        },
+        {
+          "claim": "IsListOpnd() is true only when GetKind() == OpndKindList; every production AsListOpnd() call site (IR.cpp:3005/3056, Opnd.cpp:2383, SccLiveness.cpp:393/456, DbCheckPostLower.cpp:226) checks it first, and the remaining sites (BackwardPass.cpp:3246/3331/3411, LinearScan.cpp:1149, Security.cpp:309) sit inside switch cases on OpndKindList, so a RegOpnd never reaches the cast at Opnd.inl:422.",
+          "kind": "source",
+          "line": 414,
+          "path": "sources/ChakraCore-codeql-2024/lib/Backend/Opnd.inl"
+        }
+      ]
+    },
+    {
+      "id": "chakracore-0067-route-0002",
+      "allocated_type": "IndirOpnd",
+      "source_path": "lib/Backend/Opnd.cpp",
+      "source_line": 2525,
+      "path_evidence": "results/chakracore/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Every IndirOpnd allocation flows from IndirOpnd::New (Opnd.cpp:2525) which fixes m_kind=OpndKindIndir (line 2536), so IsListOpnd() is always false for these objects. The sole unguarded-looking call site (LowerMDShared.cpp:1760) executes only as a debug assertion expression and is compiled out in release; all other call sites are guarded by IsListOpnd() or OpndKind switches. An IndirOpnd therefore never reaches the static_cast<ListOpnd*>(this) at Opnd.inl:422; the kind invariant blocks the route.",
+      "evidence": [
+        {
+          "claim": "IndirOpnd::New sets indirOpnd->m_kind = OpndKindIndir immediately after the JitAnew allocation at line 2525, so every IndirOpnd has a fixed non-List kind.",
+          "kind": "source",
+          "line": 2536,
+          "path": "sources/ChakraCore-codeql-2024/lib/Backend/Opnd.cpp"
+        },
+        {
+          "claim": "The one call site that does not check IsListOpnd() before AsListOpnd() (LowerMDShared.cpp:1760 getRegMask) is only invoked from inside AssertMsg macro arguments (lines 1780 and 1783) guarded by !instr->m_func->isPostFinalLower, i.e. debug-assertion code that is compiled out of release and aborts in debug before any ListOpnd use.",
+          "kind": "source",
+          "line": 1780,
+          "path": "sources/ChakraCore-codeql-2024/lib/Backend/LowerMDShared.cpp"
+        },
+        {
+          "claim": "All other AsListOpnd() call sites (IR.cpp:3005/3056, Opnd.cpp:2383/3467 via kind switch, SccLiveness.cpp:393/456, DbCheckPostLower.cpp:226, BackwardPass.cpp:3177/3249/3331/3411, LinearScan.cpp:1149, Security.cpp:309) are guarded by IsListOpnd() or a switch case on OpndKindList.",
+          "kind": "source",
+          "line": 414,
+          "path": "sources/ChakraCore-codeql-2024/lib/Backend/Opnd.inl"
+        }
+      ]
+    }
+  ],
+  "finished": true,
+  "candidate_label": "blocked",
+  "summary": "Sink Opnd::AsListOpnd (lib/Backend/Opnd.inl:422) casts this to ListOpnd. Both incompatible routes are blocked by the operand-kind invariant: RegOpnd::New (Opnd.cpp:1148) and IndirOpnd::New (Opnd.cpp:2525) fix m_kind to OpndKindReg/OpndKindIndir at construction, and every AsListOpnd call site either checks IsListOpnd() first (IR.cpp:3005/3056, Opnd.cpp:2383, SccLiveness.cpp:393/456, DbCheckPostLower.cpp:226) or dispatches on OpndKind (BackwardPass.cpp:3177/3249/3331/3411, LinearScan.cpp:1149, Security.cpp:309); the sole exception (LowerMDShared.cpp:1760) executes only within debug AssertMsg expressions and is compiled out of release. No incompatible allocation can reach the cast."
+}

@@ -1,0 +1,830 @@
+{
+  "version": 1,
+  "candidate_id": "scummvm-0119",
+  "sink": {
+    "path": "engines/nancy/action/puzzle/decoderpuzzle.cpp",
+    "line": 85,
+    "target_type": "DecoderData"
+  },
+  "routes": [
+    {
+      "id": "scummvm-0119-route-0001",
+      "allocated_type": "BuildPuzzleData",
+      "source_path": "engines/nancy/puzzledata.cpp",
+      "source_line": 767,
+      "path_evidence": "results/scummvm/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "The sink casts getPuzzleData(DecoderData::getTag()) to DecoderData*. Scene::getPuzzleData only returns objects stored under the exact requested tag, and those are only created by makePuzzleData(tag), whose switch allocates each type only for its own unique MKTAG constant. DecoderData's tag MKTAG('D','C','D','R') differs from every other type's tag, so a BuildPuzzleData allocation can never be returned at this cast.",
+      "evidence": [
+        {
+          "claim": "makePuzzleData allocates BuildPuzzleData only in the case tag == BuildPuzzleData::getTag()",
+          "kind": "source",
+          "line": 766,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/puzzledata.cpp"
+        },
+        {
+          "claim": "Scene::getPuzzleData(tag) returns _puzzleData[tag] and populates it only via makePuzzleData(tag) with the same tag",
+          "kind": "source",
+          "line": 1824,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/state/scene.cpp"
+        },
+        {
+          "claim": "DecoderPuzzle::getPuzzleData calls NancySceneState.getPuzzleData(DecoderData::getTag()) with the fixed DecoderData tag",
+          "kind": "source",
+          "line": 85,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/action/puzzle/decoderpuzzle.cpp"
+        },
+        {
+          "claim": "grep of all 25 getTag() MKTAG constants in puzzledata.h piped through sort|uniq -c shows no duplicates",
+          "kind": "command",
+          "path": "grep -n \"getTag() { return MKTAG\" $PROJECT_ROOT/build/docker-analysis/replacement2/sources/scummvm/engines/nancy/puzzledata.h | sed 's/.*MKTAG(//;s/).*//' | sort | uniq -c"
+        }
+      ]
+    },
+    {
+      "id": "scummvm-0119-route-0002",
+      "allocated_type": "MirrorLightData",
+      "source_path": "engines/nancy/puzzledata.cpp",
+      "source_line": 769,
+      "path_evidence": "results/scummvm/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Scene::getPuzzleData(tag) only returns objects created by makePuzzleData(tag) under the identical tag key. The switch at puzzledata.cpp:764-817 allocates MirrorLightData only for tag MKTAG('M','I','R','L'), and all 25 tag constants are distinct, so a MirrorLightData instance can never be returned by getPuzzleData(DecoderData::getTag()) at the sink cast.",
+      "evidence": [
+        {
+          "claim": "makePuzzleData allocates MirrorLightData only in the case tag == MirrorLightData::getTag()",
+          "kind": "source",
+          "line": 768,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/puzzledata.cpp"
+        },
+        {
+          "claim": "Scene::getPuzzleData(tag) returns _puzzleData[tag] and populates it only via makePuzzleData(tag) with the same tag",
+          "kind": "source",
+          "line": 1824,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/state/scene.cpp"
+        },
+        {
+          "claim": "sink casts getPuzzleData(DecoderData::getTag()) to DecoderData*; DecoderData tag is MKTAG('D','C','D','R') at puzzledata.h:490",
+          "kind": "source",
+          "line": 85,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/action/puzzle/decoderpuzzle.cpp"
+        },
+        {
+          "claim": "grep of all 25 getTag() MKTAG constants in puzzledata.h piped through sort|uniq -c shows no duplicates",
+          "kind": "command",
+          "path": "grep -n \"getTag() { return MKTAG\" $PROJECT_ROOT/build/docker-analysis/replacement2/sources/scummvm/engines/nancy/puzzledata.h | sed 's/.*MKTAG(//;s/).*//' | sort | uniq -c"
+        }
+      ]
+    },
+    {
+      "id": "scummvm-0119-route-0003",
+      "allocated_type": "DrivingData",
+      "source_path": "engines/nancy/puzzledata.cpp",
+      "source_line": 771,
+      "path_evidence": "results/scummvm/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Scene::getPuzzleData(tag) only returns objects created by makePuzzleData(tag) under the identical tag key. DrivingData is allocated only for tag MKTAG('D','R','V','G'), distinct from DecoderData's MKTAG('D','C','D','R'), so a DrivingData instance can never be returned at the sink cast.",
+      "evidence": [
+        {
+          "claim": "makePuzzleData allocates DrivingData only in the case tag == DrivingData::getTag()",
+          "kind": "source",
+          "line": 770,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/puzzledata.cpp"
+        },
+        {
+          "claim": "Scene::getPuzzleData(tag) returns _puzzleData[tag] and populates it only via makePuzzleData(tag) with the same tag",
+          "kind": "source",
+          "line": 1824,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/state/scene.cpp"
+        },
+        {
+          "claim": "sink casts getPuzzleData(DecoderData::getTag()) to DecoderData*; DecoderData tag is MKTAG('D','C','D','R') at puzzledata.h:490",
+          "kind": "source",
+          "line": 85,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/action/puzzle/decoderpuzzle.cpp"
+        },
+        {
+          "claim": "grep of all 25 getTag() MKTAG constants in puzzledata.h piped through sort|uniq -c shows no duplicates",
+          "kind": "command",
+          "path": "grep -n \"getTag() { return MKTAG\" $PROJECT_ROOT/build/docker-analysis/replacement2/sources/scummvm/engines/nancy/puzzledata.h | sed 's/.*MKTAG(//;s/).*//' | sort | uniq -c"
+        }
+      ]
+    },
+    {
+      "id": "scummvm-0119-route-0004",
+      "allocated_type": "WordFindPuzzleData",
+      "source_path": "engines/nancy/puzzledata.cpp",
+      "source_line": 773,
+      "path_evidence": "results/scummvm/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Scene::getPuzzleData(tag) only returns objects created by makePuzzleData(tag) under the identical tag key. WordFindPuzzleData is allocated only for tag MKTAG('W','F','N','D'), distinct from DecoderData's MKTAG('D','C','D','R'), so it can never be returned at the sink cast.",
+      "evidence": [
+        {
+          "claim": "makePuzzleData allocates WordFindPuzzleData only in the case tag == WordFindPuzzleData::getTag()",
+          "kind": "source",
+          "line": 772,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/puzzledata.cpp"
+        },
+        {
+          "claim": "Scene::getPuzzleData(tag) returns _puzzleData[tag] and populates it only via makePuzzleData(tag) with the same tag",
+          "kind": "source",
+          "line": 1824,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/state/scene.cpp"
+        },
+        {
+          "claim": "sink casts getPuzzleData(DecoderData::getTag()) to DecoderData*; DecoderData tag is MKTAG('D','C','D','R') at puzzledata.h:490",
+          "kind": "source",
+          "line": 85,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/action/puzzle/decoderpuzzle.cpp"
+        },
+        {
+          "claim": "grep of all 25 getTag() MKTAG constants in puzzledata.h piped through sort|uniq -c shows no duplicates",
+          "kind": "command",
+          "path": "grep -n \"getTag() { return MKTAG\" $PROJECT_ROOT/build/docker-analysis/replacement2/sources/scummvm/engines/nancy/puzzledata.h | sed 's/.*MKTAG(//;s/).*//' | sort | uniq -c"
+        }
+      ]
+    },
+    {
+      "id": "scummvm-0119-route-0005",
+      "allocated_type": "HangmanData",
+      "source_path": "engines/nancy/puzzledata.cpp",
+      "source_line": 775,
+      "path_evidence": "results/scummvm/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Scene::getPuzzleData(tag) only returns objects created by makePuzzleData(tag) under the identical tag key. HangmanData is allocated only for tag MKTAG('H','A','N','G'), distinct from DecoderData's MKTAG('D','C','D','R'), so it can never be returned at the sink cast.",
+      "evidence": [
+        {
+          "claim": "makePuzzleData allocates HangmanData only in the case tag == HangmanData::getTag()",
+          "kind": "source",
+          "line": 774,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/puzzledata.cpp"
+        },
+        {
+          "claim": "Scene::getPuzzleData(tag) returns _puzzleData[tag] and populates it only via makePuzzleData(tag) with the same tag",
+          "kind": "source",
+          "line": 1824,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/state/scene.cpp"
+        },
+        {
+          "claim": "sink casts getPuzzleData(DecoderData::getTag()) to DecoderData*; DecoderData tag is MKTAG('D','C','D','R') at puzzledata.h:490",
+          "kind": "source",
+          "line": 85,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/action/puzzle/decoderpuzzle.cpp"
+        },
+        {
+          "claim": "grep of all 25 getTag() MKTAG constants in puzzledata.h piped through sort|uniq -c shows no duplicates",
+          "kind": "command",
+          "path": "grep -n \"getTag() { return MKTAG\" $PROJECT_ROOT/build/docker-analysis/replacement2/sources/scummvm/engines/nancy/puzzledata.h | sed 's/.*MKTAG(//;s/).*//' | sort | uniq -c"
+        }
+      ]
+    },
+    {
+      "id": "scummvm-0119-route-0006",
+      "allocated_type": "SliderPuzzleData",
+      "source_path": "engines/nancy/puzzledata.cpp",
+      "source_line": 779,
+      "path_evidence": "results/scummvm/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Scene::getPuzzleData(tag) only returns objects created by makePuzzleData(tag) under the identical tag key. SliderPuzzleData is allocated only for tag MKTAG('S','L','I','D'), distinct from DecoderData's MKTAG('D','C','D','R'), so it can never be returned at the sink cast.",
+      "evidence": [
+        {
+          "claim": "makePuzzleData allocates SliderPuzzleData only in the case tag == SliderPuzzleData::getTag()",
+          "kind": "source",
+          "line": 778,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/puzzledata.cpp"
+        },
+        {
+          "claim": "Scene::getPuzzleData(tag) returns _puzzleData[tag] and populates it only via makePuzzleData(tag) with the same tag",
+          "kind": "source",
+          "line": 1824,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/state/scene.cpp"
+        },
+        {
+          "claim": "sink casts getPuzzleData(DecoderData::getTag()) to DecoderData*; DecoderData tag is MKTAG('D','C','D','R') at puzzledata.h:490",
+          "kind": "source",
+          "line": 85,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/action/puzzle/decoderpuzzle.cpp"
+        },
+        {
+          "claim": "grep of all 25 getTag() MKTAG constants in puzzledata.h piped through sort|uniq -c shows no duplicates",
+          "kind": "command",
+          "path": "grep -n \"getTag() { return MKTAG\" $PROJECT_ROOT/build/docker-analysis/replacement2/sources/scummvm/engines/nancy/puzzledata.h | sed 's/.*MKTAG(//;s/).*//' | sort | uniq -c"
+        }
+      ]
+    },
+    {
+      "id": "scummvm-0119-route-0007",
+      "allocated_type": "RippedLetterPuzzleData",
+      "source_path": "engines/nancy/puzzledata.cpp",
+      "source_line": 781,
+      "path_evidence": "results/scummvm/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Scene::getPuzzleData(tag) only returns objects created by makePuzzleData(tag) under the identical tag key. RippedLetterPuzzleData is allocated only for tag MKTAG('R','I','P','L'), distinct from DecoderData's MKTAG('D','C','D','R'), so it can never be returned at the sink cast.",
+      "evidence": [
+        {
+          "claim": "makePuzzleData allocates RippedLetterPuzzleData only in the case tag == RippedLetterPuzzleData::getTag()",
+          "kind": "source",
+          "line": 780,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/puzzledata.cpp"
+        },
+        {
+          "claim": "Scene::getPuzzleData(tag) returns _puzzleData[tag] and populates it only via makePuzzleData(tag) with the same tag",
+          "kind": "source",
+          "line": 1824,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/state/scene.cpp"
+        },
+        {
+          "claim": "sink casts getPuzzleData(DecoderData::getTag()) to DecoderData*; DecoderData tag is MKTAG('D','C','D','R') at puzzledata.h:490",
+          "kind": "source",
+          "line": 85,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/action/puzzle/decoderpuzzle.cpp"
+        },
+        {
+          "claim": "grep of all 25 getTag() MKTAG constants in puzzledata.h piped through sort|uniq -c shows no duplicates",
+          "kind": "command",
+          "path": "grep -n \"getTag() { return MKTAG\" $PROJECT_ROOT/build/docker-analysis/replacement2/sources/scummvm/engines/nancy/puzzledata.h | sed 's/.*MKTAG(//;s/).*//' | sort | uniq -c"
+        }
+      ]
+    },
+    {
+      "id": "scummvm-0119-route-0008",
+      "allocated_type": "TowerPuzzleData",
+      "source_path": "engines/nancy/puzzledata.cpp",
+      "source_line": 783,
+      "path_evidence": "results/scummvm/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Scene::getPuzzleData(tag) only returns objects created by makePuzzleData(tag) under the identical tag key. TowerPuzzleData is allocated only for tag MKTAG('T','O','W','R'), distinct from DecoderData's MKTAG('D','C','D','R'), so it can never be returned at the sink cast.",
+      "evidence": [
+        {
+          "claim": "makePuzzleData allocates TowerPuzzleData only in the case tag == TowerPuzzleData::getTag()",
+          "kind": "source",
+          "line": 782,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/puzzledata.cpp"
+        },
+        {
+          "claim": "Scene::getPuzzleData(tag) returns _puzzleData[tag] and populates it only via makePuzzleData(tag) with the same tag",
+          "kind": "source",
+          "line": 1824,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/state/scene.cpp"
+        },
+        {
+          "claim": "sink casts getPuzzleData(DecoderData::getTag()) to DecoderData*; DecoderData tag is MKTAG('D','C','D','R') at puzzledata.h:490",
+          "kind": "source",
+          "line": 85,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/action/puzzle/decoderpuzzle.cpp"
+        },
+        {
+          "claim": "grep of all 25 getTag() MKTAG constants in puzzledata.h piped through sort|uniq -c shows no duplicates",
+          "kind": "command",
+          "path": "grep -n \"getTag() { return MKTAG\" $PROJECT_ROOT/build/docker-analysis/replacement2/sources/scummvm/engines/nancy/puzzledata.h | sed 's/.*MKTAG(//;s/).*//' | sort | uniq -c"
+        }
+      ]
+    },
+    {
+      "id": "scummvm-0119-route-0009",
+      "allocated_type": "RiddlePuzzleData",
+      "source_path": "engines/nancy/puzzledata.cpp",
+      "source_line": 785,
+      "path_evidence": "results/scummvm/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Scene::getPuzzleData(tag) only returns objects created by makePuzzleData(tag) under the identical tag key. RiddlePuzzleData is allocated only for tag MKTAG('R','I','D','L'), distinct from DecoderData's MKTAG('D','C','D','R'), so it can never be returned at the sink cast.",
+      "evidence": [
+        {
+          "claim": "makePuzzleData allocates RiddlePuzzleData only in the case tag == RiddlePuzzleData::getTag()",
+          "kind": "source",
+          "line": 784,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/puzzledata.cpp"
+        },
+        {
+          "claim": "Scene::getPuzzleData(tag) returns _puzzleData[tag] and populates it only via makePuzzleData(tag) with the same tag",
+          "kind": "source",
+          "line": 1824,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/state/scene.cpp"
+        },
+        {
+          "claim": "sink casts getPuzzleData(DecoderData::getTag()) to DecoderData*; DecoderData tag is MKTAG('D','C','D','R') at puzzledata.h:490",
+          "kind": "source",
+          "line": 85,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/action/puzzle/decoderpuzzle.cpp"
+        },
+        {
+          "claim": "grep of all 25 getTag() MKTAG constants in puzzledata.h piped through sort|uniq -c shows no duplicates",
+          "kind": "command",
+          "path": "grep -n \"getTag() { return MKTAG\" $PROJECT_ROOT/build/docker-analysis/replacement2/sources/scummvm/engines/nancy/puzzledata.h | sed 's/.*MKTAG(//;s/).*//' | sort | uniq -c"
+        }
+      ]
+    },
+    {
+      "id": "scummvm-0119-route-0010",
+      "allocated_type": "SoundEqualizerPuzzleData",
+      "source_path": "engines/nancy/puzzledata.cpp",
+      "source_line": 787,
+      "path_evidence": "results/scummvm/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Scene::getPuzzleData(tag) only returns objects created by makePuzzleData(tag) under the identical tag key. SoundEqualizerPuzzleData is allocated only for tag MKTAG('S','E','Q','L'), distinct from DecoderData's MKTAG('D','C','D','R'), so it can never be returned at the sink cast.",
+      "evidence": [
+        {
+          "claim": "makePuzzleData allocates SoundEqualizerPuzzleData only in the case tag == SoundEqualizerPuzzleData::getTag()",
+          "kind": "source",
+          "line": 786,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/puzzledata.cpp"
+        },
+        {
+          "claim": "Scene::getPuzzleData(tag) returns _puzzleData[tag] and populates it only via makePuzzleData(tag) with the same tag",
+          "kind": "source",
+          "line": 1824,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/state/scene.cpp"
+        },
+        {
+          "claim": "sink casts getPuzzleData(DecoderData::getTag()) to DecoderData*; DecoderData tag is MKTAG('D','C','D','R') at puzzledata.h:490",
+          "kind": "source",
+          "line": 85,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/action/puzzle/decoderpuzzle.cpp"
+        },
+        {
+          "claim": "grep of all 25 getTag() MKTAG constants in puzzledata.h piped through sort|uniq -c shows no duplicates",
+          "kind": "command",
+          "path": "grep -n \"getTag() { return MKTAG\" $PROJECT_ROOT/build/docker-analysis/replacement2/sources/scummvm/engines/nancy/puzzledata.h | sed 's/.*MKTAG(//;s/).*//' | sort | uniq -c"
+        }
+      ]
+    },
+    {
+      "id": "scummvm-0119-route-0011",
+      "allocated_type": "AssemblyPuzzleData",
+      "source_path": "engines/nancy/puzzledata.cpp",
+      "source_line": 789,
+      "path_evidence": "results/scummvm/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Scene::getPuzzleData(tag) only returns objects created by makePuzzleData(tag) under the identical tag key. AssemblyPuzzleData is allocated only for tag MKTAG('A','S','M','B'), distinct from DecoderData's MKTAG('D','C','D','R'), so it can never be returned at the sink cast.",
+      "evidence": [
+        {
+          "claim": "makePuzzleData allocates AssemblyPuzzleData only in the case tag == AssemblyPuzzleData::getTag()",
+          "kind": "source",
+          "line": 788,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/puzzledata.cpp"
+        },
+        {
+          "claim": "Scene::getPuzzleData(tag) returns _puzzleData[tag] and populates it only via makePuzzleData(tag) with the same tag",
+          "kind": "source",
+          "line": 1824,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/state/scene.cpp"
+        },
+        {
+          "claim": "sink casts getPuzzleData(DecoderData::getTag()) to DecoderData*; DecoderData tag is MKTAG('D','C','D','R') at puzzledata.h:490",
+          "kind": "source",
+          "line": 85,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/action/puzzle/decoderpuzzle.cpp"
+        },
+        {
+          "claim": "grep of all 25 getTag() MKTAG constants in puzzledata.h piped through sort|uniq -c shows no duplicates",
+          "kind": "command",
+          "path": "grep -n \"getTag() { return MKTAG\" $PROJECT_ROOT/build/docker-analysis/replacement2/sources/scummvm/engines/nancy/puzzledata.h | sed 's/.*MKTAG(//;s/).*//' | sort | uniq -c"
+        }
+      ]
+    },
+    {
+      "id": "scummvm-0119-route-0012",
+      "allocated_type": "QuizPuzzleData",
+      "source_path": "engines/nancy/puzzledata.cpp",
+      "source_line": 791,
+      "path_evidence": "results/scummvm/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Scene::getPuzzleData(tag) only returns objects created by makePuzzleData(tag) under the identical tag key. QuizPuzzleData is allocated only for tag MKTAG('Q','U','I','Z'), distinct from DecoderData's MKTAG('D','C','D','R'), so it can never be returned at the sink cast.",
+      "evidence": [
+        {
+          "claim": "makePuzzleData allocates QuizPuzzleData only in the case tag == QuizPuzzleData::getTag()",
+          "kind": "source",
+          "line": 790,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/puzzledata.cpp"
+        },
+        {
+          "claim": "Scene::getPuzzleData(tag) returns _puzzleData[tag] and populates it only via makePuzzleData(tag) with the same tag",
+          "kind": "source",
+          "line": 1824,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/state/scene.cpp"
+        },
+        {
+          "claim": "sink casts getPuzzleData(DecoderData::getTag()) to DecoderData*; DecoderData tag is MKTAG('D','C','D','R') at puzzledata.h:490",
+          "kind": "source",
+          "line": 85,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/action/puzzle/decoderpuzzle.cpp"
+        },
+        {
+          "claim": "grep of all 25 getTag() MKTAG constants in puzzledata.h piped through sort|uniq -c shows no duplicates",
+          "kind": "command",
+          "path": "grep -n \"getTag() { return MKTAG\" $PROJECT_ROOT/build/docker-analysis/replacement2/sources/scummvm/engines/nancy/puzzledata.h | sed 's/.*MKTAG(//;s/).*//' | sort | uniq -c"
+        }
+      ]
+    },
+    {
+      "id": "scummvm-0119-route-0013",
+      "allocated_type": "BeadPuzzleData",
+      "source_path": "engines/nancy/puzzledata.cpp",
+      "source_line": 793,
+      "path_evidence": "results/scummvm/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Scene::getPuzzleData(tag) only returns objects created by makePuzzleData(tag) under the identical tag key. BeadPuzzleData is allocated only for tag MKTAG('B','E','A','D'), distinct from DecoderData's MKTAG('D','C','D','R'), so it can never be returned at the sink cast.",
+      "evidence": [
+        {
+          "claim": "makePuzzleData allocates BeadPuzzleData only in the case tag == BeadPuzzleData::getTag()",
+          "kind": "source",
+          "line": 792,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/puzzledata.cpp"
+        },
+        {
+          "claim": "Scene::getPuzzleData(tag) returns _puzzleData[tag] and populates it only via makePuzzleData(tag) with the same tag",
+          "kind": "source",
+          "line": 1824,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/state/scene.cpp"
+        },
+        {
+          "claim": "sink casts getPuzzleData(DecoderData::getTag()) to DecoderData*; DecoderData tag is MKTAG('D','C','D','R') at puzzledata.h:490",
+          "kind": "source",
+          "line": 85,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/action/puzzle/decoderpuzzle.cpp"
+        },
+        {
+          "claim": "grep of all 25 getTag() MKTAG constants in puzzledata.h piped through sort|uniq -c shows no duplicates",
+          "kind": "command",
+          "path": "grep -n \"getTag() { return MKTAG\" $PROJECT_ROOT/build/docker-analysis/replacement2/sources/scummvm/engines/nancy/puzzledata.h | sed 's/.*MKTAG(//;s/).*//' | sort | uniq -c"
+        }
+      ]
+    },
+    {
+      "id": "scummvm-0119-route-0014",
+      "allocated_type": "SortPuzzleData",
+      "source_path": "engines/nancy/puzzledata.cpp",
+      "source_line": 795,
+      "path_evidence": "results/scummvm/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Scene::getPuzzleData(tag) only returns objects created by makePuzzleData(tag) under the identical tag key. SortPuzzleData is allocated only for tag MKTAG('S','O','R','T'), distinct from DecoderData's MKTAG('D','C','D','R'), so it can never be returned at the sink cast.",
+      "evidence": [
+        {
+          "claim": "makePuzzleData allocates SortPuzzleData only in the case tag == SortPuzzleData::getTag()",
+          "kind": "source",
+          "line": 794,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/puzzledata.cpp"
+        },
+        {
+          "claim": "Scene::getPuzzleData(tag) returns _puzzleData[tag] and populates it only via makePuzzleData(tag) with the same tag",
+          "kind": "source",
+          "line": 1824,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/state/scene.cpp"
+        },
+        {
+          "claim": "sink casts getPuzzleData(DecoderData::getTag()) to DecoderData*; DecoderData tag is MKTAG('D','C','D','R') at puzzledata.h:490",
+          "kind": "source",
+          "line": 85,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/action/puzzle/decoderpuzzle.cpp"
+        },
+        {
+          "claim": "grep of all 25 getTag() MKTAG constants in puzzledata.h piped through sort|uniq -c shows no duplicates",
+          "kind": "command",
+          "path": "grep -n \"getTag() { return MKTAG\" $PROJECT_ROOT/build/docker-analysis/replacement2/sources/scummvm/engines/nancy/puzzledata.h | sed 's/.*MKTAG(//;s/).*//' | sort | uniq -c"
+        }
+      ]
+    },
+    {
+      "id": "scummvm-0119-route-0015",
+      "allocated_type": "MagnetMazePuzzleData",
+      "source_path": "engines/nancy/puzzledata.cpp",
+      "source_line": 797,
+      "path_evidence": "results/scummvm/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Scene::getPuzzleData(tag) only returns objects created by makePuzzleData(tag) under the identical tag key. MagnetMazePuzzleData is allocated only for tag MKTAG('M','M','A','Z'), distinct from DecoderData's MKTAG('D','C','D','R'), so it can never be returned at the sink cast.",
+      "evidence": [
+        {
+          "claim": "makePuzzleData allocates MagnetMazePuzzleData only in the case tag == MagnetMazePuzzleData::getTag()",
+          "kind": "source",
+          "line": 796,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/puzzledata.cpp"
+        },
+        {
+          "claim": "Scene::getPuzzleData(tag) returns _puzzleData[tag] and populates it only via makePuzzleData(tag) with the same tag",
+          "kind": "source",
+          "line": 1824,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/state/scene.cpp"
+        },
+        {
+          "claim": "sink casts getPuzzleData(DecoderData::getTag()) to DecoderData*; DecoderData tag is MKTAG('D','C','D','R') at puzzledata.h:490",
+          "kind": "source",
+          "line": 85,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/action/puzzle/decoderpuzzle.cpp"
+        },
+        {
+          "claim": "grep of all 25 getTag() MKTAG constants in puzzledata.h piped through sort|uniq -c shows no duplicates",
+          "kind": "command",
+          "path": "grep -n \"getTag() { return MKTAG\" $PROJECT_ROOT/build/docker-analysis/replacement2/sources/scummvm/engines/nancy/puzzledata.h | sed 's/.*MKTAG(//;s/).*//' | sort | uniq -c"
+        }
+      ]
+    },
+    {
+      "id": "scummvm-0119-route-0016",
+      "allocated_type": "GridMapPuzzleData",
+      "source_path": "engines/nancy/puzzledata.cpp",
+      "source_line": 799,
+      "path_evidence": "results/scummvm/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Scene::getPuzzleData(tag) only returns objects created by makePuzzleData(tag) under the identical tag key. GridMapPuzzleData is allocated only for tag MKTAG('G','M','A','P'), distinct from DecoderData's MKTAG('D','C','D','R'), so it can never be returned at the sink cast.",
+      "evidence": [
+        {
+          "claim": "makePuzzleData allocates GridMapPuzzleData only in the case tag == GridMapPuzzleData::getTag()",
+          "kind": "source",
+          "line": 798,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/puzzledata.cpp"
+        },
+        {
+          "claim": "Scene::getPuzzleData(tag) returns _puzzleData[tag] and populates it only via makePuzzleData(tag) with the same tag",
+          "kind": "source",
+          "line": 1824,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/state/scene.cpp"
+        },
+        {
+          "claim": "sink casts getPuzzleData(DecoderData::getTag()) to DecoderData*; DecoderData tag is MKTAG('D','C','D','R') at puzzledata.h:490",
+          "kind": "source",
+          "line": 85,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/action/puzzle/decoderpuzzle.cpp"
+        },
+        {
+          "claim": "grep of all 25 getTag() MKTAG constants in puzzledata.h piped through sort|uniq -c shows no duplicates",
+          "kind": "command",
+          "path": "grep -n \"getTag() { return MKTAG\" $PROJECT_ROOT/build/docker-analysis/replacement2/sources/scummvm/engines/nancy/puzzledata.h | sed 's/.*MKTAG(//;s/).*//' | sort | uniq -c"
+        }
+      ]
+    },
+    {
+      "id": "scummvm-0119-route-0017",
+      "allocated_type": "JournalData",
+      "source_path": "engines/nancy/puzzledata.cpp",
+      "source_line": 801,
+      "path_evidence": "results/scummvm/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Scene::getPuzzleData(tag) only returns objects created by makePuzzleData(tag) under the identical tag key. JournalData is allocated only for tag MKTAG('J','O','U','R'), distinct from DecoderData's MKTAG('D','C','D','R'), so it can never be returned at the sink cast.",
+      "evidence": [
+        {
+          "claim": "makePuzzleData allocates JournalData only in the case tag == JournalData::getTag()",
+          "kind": "source",
+          "line": 800,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/puzzledata.cpp"
+        },
+        {
+          "claim": "Scene::getPuzzleData(tag) returns _puzzleData[tag] and populates it only via makePuzzleData(tag) with the same tag",
+          "kind": "source",
+          "line": 1824,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/state/scene.cpp"
+        },
+        {
+          "claim": "sink casts getPuzzleData(DecoderData::getTag()) to DecoderData*; DecoderData tag is MKTAG('D','C','D','R') at puzzledata.h:490",
+          "kind": "source",
+          "line": 85,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/action/puzzle/decoderpuzzle.cpp"
+        },
+        {
+          "claim": "grep of all 25 getTag() MKTAG constants in puzzledata.h piped through sort|uniq -c shows no duplicates",
+          "kind": "command",
+          "path": "grep -n \"getTag() { return MKTAG\" $PROJECT_ROOT/build/docker-analysis/replacement2/sources/scummvm/engines/nancy/puzzledata.h | sed 's/.*MKTAG(//;s/).*//' | sort | uniq -c"
+        }
+      ]
+    },
+    {
+      "id": "scummvm-0119-route-0018",
+      "allocated_type": "TableData",
+      "source_path": "engines/nancy/puzzledata.cpp",
+      "source_line": 803,
+      "path_evidence": "results/scummvm/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Scene::getPuzzleData(tag) only returns objects created by makePuzzleData(tag) under the identical tag key. TableData is allocated only for tag MKTAG('T','A','B','L'), distinct from DecoderData's MKTAG('D','C','D','R'), so it can never be returned at the sink cast.",
+      "evidence": [
+        {
+          "claim": "makePuzzleData allocates TableData only in the case tag == TableData::getTag()",
+          "kind": "source",
+          "line": 802,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/puzzledata.cpp"
+        },
+        {
+          "claim": "Scene::getPuzzleData(tag) returns _puzzleData[tag] and populates it only via makePuzzleData(tag) with the same tag",
+          "kind": "source",
+          "line": 1824,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/state/scene.cpp"
+        },
+        {
+          "claim": "sink casts getPuzzleData(DecoderData::getTag()) to DecoderData*; DecoderData tag is MKTAG('D','C','D','R') at puzzledata.h:490",
+          "kind": "source",
+          "line": 85,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/action/puzzle/decoderpuzzle.cpp"
+        },
+        {
+          "claim": "grep of all 25 getTag() MKTAG constants in puzzledata.h piped through sort|uniq -c shows no duplicates",
+          "kind": "command",
+          "path": "grep -n \"getTag() { return MKTAG\" $PROJECT_ROOT/build/docker-analysis/replacement2/sources/scummvm/engines/nancy/puzzledata.h | sed 's/.*MKTAG(//;s/).*//' | sort | uniq -c"
+        }
+      ]
+    },
+    {
+      "id": "scummvm-0119-route-0019",
+      "allocated_type": "CellPhoneData",
+      "source_path": "engines/nancy/puzzledata.cpp",
+      "source_line": 805,
+      "path_evidence": "results/scummvm/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Scene::getPuzzleData(tag) only returns objects created by makePuzzleData(tag) under the identical tag key. CellPhoneData is allocated only for tag MKTAG('C','E','L','L'), distinct from DecoderData's MKTAG('D','C','D','R'), so it can never be returned at the sink cast.",
+      "evidence": [
+        {
+          "claim": "makePuzzleData allocates CellPhoneData only in the case tag == CellPhoneData::getTag()",
+          "kind": "source",
+          "line": 804,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/puzzledata.cpp"
+        },
+        {
+          "claim": "Scene::getPuzzleData(tag) returns _puzzleData[tag] and populates it only via makePuzzleData(tag) with the same tag",
+          "kind": "source",
+          "line": 1824,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/state/scene.cpp"
+        },
+        {
+          "claim": "sink casts getPuzzleData(DecoderData::getTag()) to DecoderData*; DecoderData tag is MKTAG('D','C','D','R') at puzzledata.h:490",
+          "kind": "source",
+          "line": 85,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/action/puzzle/decoderpuzzle.cpp"
+        },
+        {
+          "claim": "grep of all 25 getTag() MKTAG constants in puzzledata.h piped through sort|uniq -c shows no duplicates",
+          "kind": "command",
+          "path": "grep -n \"getTag() { return MKTAG\" $PROJECT_ROOT/build/docker-analysis/replacement2/sources/scummvm/engines/nancy/puzzledata.h | sed 's/.*MKTAG(//;s/).*//' | sort | uniq -c"
+        }
+      ]
+    },
+    {
+      "id": "scummvm-0119-route-0020",
+      "allocated_type": "CellPhonePictureData",
+      "source_path": "engines/nancy/puzzledata.cpp",
+      "source_line": 807,
+      "path_evidence": "results/scummvm/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Scene::getPuzzleData(tag) only returns objects created by makePuzzleData(tag) under the identical tag key. CellPhonePictureData is allocated only for tag MKTAG('C','P','I','C'), distinct from DecoderData's MKTAG('D','C','D','R'), so it can never be returned at the sink cast.",
+      "evidence": [
+        {
+          "claim": "makePuzzleData allocates CellPhonePictureData only in the case tag == CellPhonePictureData::getTag()",
+          "kind": "source",
+          "line": 806,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/puzzledata.cpp"
+        },
+        {
+          "claim": "Scene::getPuzzleData(tag) returns _puzzleData[tag] and populates it only via makePuzzleData(tag) with the same tag",
+          "kind": "source",
+          "line": 1824,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/state/scene.cpp"
+        },
+        {
+          "claim": "sink casts getPuzzleData(DecoderData::getTag()) to DecoderData*; DecoderData tag is MKTAG('D','C','D','R') at puzzledata.h:490",
+          "kind": "source",
+          "line": 85,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/action/puzzle/decoderpuzzle.cpp"
+        },
+        {
+          "claim": "grep of all 25 getTag() MKTAG constants in puzzledata.h piped through sort|uniq -c shows no duplicates",
+          "kind": "command",
+          "path": "grep -n \"getTag() { return MKTAG\" $PROJECT_ROOT/build/docker-analysis/replacement2/sources/scummvm/engines/nancy/puzzledata.h | sed 's/.*MKTAG(//;s/).*//' | sort | uniq -c"
+        }
+      ]
+    },
+    {
+      "id": "scummvm-0119-route-0021",
+      "allocated_type": "TimerData",
+      "source_path": "engines/nancy/puzzledata.cpp",
+      "source_line": 809,
+      "path_evidence": "results/scummvm/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Scene::getPuzzleData(tag) only returns objects created by makePuzzleData(tag) under the identical tag key. TimerData is allocated only for tag MKTAG('T','M','R','S'), distinct from DecoderData's MKTAG('D','C','D','R'), so it can never be returned at the sink cast.",
+      "evidence": [
+        {
+          "claim": "makePuzzleData allocates TimerData only in the case tag == TimerData::getTag()",
+          "kind": "source",
+          "line": 808,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/puzzledata.cpp"
+        },
+        {
+          "claim": "Scene::getPuzzleData(tag) returns _puzzleData[tag] and populates it only via makePuzzleData(tag) with the same tag",
+          "kind": "source",
+          "line": 1824,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/state/scene.cpp"
+        },
+        {
+          "claim": "sink casts getPuzzleData(DecoderData::getTag()) to DecoderData*; DecoderData tag is MKTAG('D','C','D','R') at puzzledata.h:490",
+          "kind": "source",
+          "line": 85,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/action/puzzle/decoderpuzzle.cpp"
+        },
+        {
+          "claim": "grep of all 25 getTag() MKTAG constants in puzzledata.h piped through sort|uniq -c shows no duplicates",
+          "kind": "command",
+          "path": "grep -n \"getTag() { return MKTAG\" $PROJECT_ROOT/build/docker-analysis/replacement2/sources/scummvm/engines/nancy/puzzledata.h | sed 's/.*MKTAG(//;s/).*//' | sort | uniq -c"
+        }
+      ]
+    },
+    {
+      "id": "scummvm-0119-route-0022",
+      "allocated_type": "UIResourceData",
+      "source_path": "engines/nancy/puzzledata.cpp",
+      "source_line": 811,
+      "path_evidence": "results/scummvm/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Scene::getPuzzleData(tag) only returns objects created by makePuzzleData(tag) under the identical tag key. UIResourceData is allocated only for tag MKTAG('U','R','E','S'), distinct from DecoderData's MKTAG('D','C','D','R'), so it can never be returned at the sink cast.",
+      "evidence": [
+        {
+          "claim": "makePuzzleData allocates UIResourceData only in the case tag == UIResourceData::getTag()",
+          "kind": "source",
+          "line": 810,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/puzzledata.cpp"
+        },
+        {
+          "claim": "Scene::getPuzzleData(tag) returns _puzzleData[tag] and populates it only via makePuzzleData(tag) with the same tag",
+          "kind": "source",
+          "line": 1824,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/state/scene.cpp"
+        },
+        {
+          "claim": "sink casts getPuzzleData(DecoderData::getTag()) to DecoderData*; DecoderData tag is MKTAG('D','C','D','R') at puzzledata.h:490",
+          "kind": "source",
+          "line": 85,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/action/puzzle/decoderpuzzle.cpp"
+        },
+        {
+          "claim": "grep of all 25 getTag() MKTAG constants in puzzledata.h piped through sort|uniq -c shows no duplicates",
+          "kind": "command",
+          "path": "grep -n \"getTag() { return MKTAG\" $PROJECT_ROOT/build/docker-analysis/replacement2/sources/scummvm/engines/nancy/puzzledata.h | sed 's/.*MKTAG(//;s/).*//' | sort | uniq -c"
+        }
+      ]
+    },
+    {
+      "id": "scummvm-0119-route-0023",
+      "allocated_type": "TaskbarData",
+      "source_path": "engines/nancy/puzzledata.cpp",
+      "source_line": 813,
+      "path_evidence": "results/scummvm/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Scene::getPuzzleData(tag) only returns objects created by makePuzzleData(tag) under the identical tag key. TaskbarData is allocated only for tag MKTAG('T','S','K','B'), distinct from DecoderData's MKTAG('D','C','D','R'), so it can never be returned at the sink cast.",
+      "evidence": [
+        {
+          "claim": "makePuzzleData allocates TaskbarData only in the case tag == TaskbarData::getTag()",
+          "kind": "source",
+          "line": 812,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/puzzledata.cpp"
+        },
+        {
+          "claim": "Scene::getPuzzleData(tag) returns _puzzleData[tag] and populates it only via makePuzzleData(tag) with the same tag",
+          "kind": "source",
+          "line": 1824,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/state/scene.cpp"
+        },
+        {
+          "claim": "sink casts getPuzzleData(DecoderData::getTag()) to DecoderData*; DecoderData tag is MKTAG('D','C','D','R') at puzzledata.h:490",
+          "kind": "source",
+          "line": 85,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/action/puzzle/decoderpuzzle.cpp"
+        },
+        {
+          "claim": "grep of all 25 getTag() MKTAG constants in puzzledata.h piped through sort|uniq -c shows no duplicates",
+          "kind": "command",
+          "path": "grep -n \"getTag() { return MKTAG\" $PROJECT_ROOT/build/docker-analysis/replacement2/sources/scummvm/engines/nancy/puzzledata.h | sed 's/.*MKTAG(//;s/).*//' | sort | uniq -c"
+        }
+      ]
+    },
+    {
+      "id": "scummvm-0119-route-0024",
+      "allocated_type": "PlayerCharacterData",
+      "source_path": "engines/nancy/puzzledata.cpp",
+      "source_line": 815,
+      "path_evidence": "results/scummvm/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Scene::getPuzzleData(tag) only returns objects created by makePuzzleData(tag) under the identical tag key. PlayerCharacterData is allocated only for tag MKTAG('P','C','H','R'), distinct from DecoderData's MKTAG('D','C','D','R'), so it can never be returned at the sink cast.",
+      "evidence": [
+        {
+          "claim": "makePuzzleData allocates PlayerCharacterData only in the case tag == PlayerCharacterData::getTag()",
+          "kind": "source",
+          "line": 814,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/puzzledata.cpp"
+        },
+        {
+          "claim": "Scene::getPuzzleData(tag) returns _puzzleData[tag] and populates it only via makePuzzleData(tag) with the same tag",
+          "kind": "source",
+          "line": 1824,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/state/scene.cpp"
+        },
+        {
+          "claim": "sink casts getPuzzleData(DecoderData::getTag()) to DecoderData*; DecoderData tag is MKTAG('D','C','D','R') at puzzledata.h:490",
+          "kind": "source",
+          "line": 85,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/action/puzzle/decoderpuzzle.cpp"
+        },
+        {
+          "claim": "grep of all 25 getTag() MKTAG constants in puzzledata.h piped through sort|uniq -c shows no duplicates",
+          "kind": "command",
+          "path": "grep -n \"getTag() { return MKTAG\" $PROJECT_ROOT/build/docker-analysis/replacement2/sources/scummvm/engines/nancy/puzzledata.h | sed 's/.*MKTAG(//;s/).*//' | sort | uniq -c"
+        }
+      ]
+    }
+  ],
+  "finished": true,
+  "candidate_label": "blocked",
+  "summary": "All 24 incompatible routes blocked. The sink at decoderpuzzle.cpp:85 casts NancySceneState.getPuzzleData(DecoderData::getTag()) to DecoderData*. Scene::getPuzzleData (state/scene.cpp:1824-1836) returns _puzzleData[tag] and populates the map only via makePuzzleData(tag) under the identical tag key. makePuzzleData (puzzledata.cpp:764-817) allocates each subclass only for its own MKTAG constant, and all 25 tag constants in puzzledata.h are distinct (verified via sort|uniq -c). Hence only a DecoderData (or nullptr, guarded by assert) can flow to the cast; no incompatible allocation can reach it. No dynamic confirmation needed since no route is feasible."
+}

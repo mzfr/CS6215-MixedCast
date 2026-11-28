@@ -1,0 +1,913 @@
+{
+  "version": 1,
+  "candidate_id": "openscenegraph-0054",
+  "sink": {
+    "path": "src/osgPlugins/gles/TangentSpaceVisitor.cpp",
+    "line": 5,
+    "target_type": "Geometry"
+  },
+  "routes": [
+    {
+      "id": "openscenegraph-0054-route-0001",
+      "allocated_type": "Geode",
+      "source_path": "src/osgPlugins/3ds/ReaderWriter3DS.cpp",
+      "source_line": 474,
+      "path_evidence": "results/openscenegraph/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "The Geode allocated here is an osg::Node, not an osg::Drawable/MorphGeometry. Node::asGeometry() returns 0, so via TangentSpaceVisitor's dispatch (apply(Geode&) -> apply(Drawable&) -> asGeometry gate -> dynamic_cast<MorphGeometry*>) it can never reach TangentSpaceVisitor::process(osgAnimation::MorphGeometry&). The sink cast is an upcast from a dynamic_cast-confirmed MorphGeometry to its base osg::Geometry, so no invalid cast can occur via this allocation.",
+      "evidence": [
+        {
+          "claim": "osg::Node::asGeometry() returns 0 for every node type except osg::Geometry itself",
+          "kind": "source",
+          "line": 116,
+          "path": "build/docker-analysis/parallel/sources/openscenegraph/include/osg/Node"
+        },
+        {
+          "claim": "Only osg::Geometry overrides asGeometry() to return this; Geode/Group/MatrixTransform inherit the null-returning base",
+          "kind": "source",
+          "line": 41,
+          "path": "build/docker-analysis/parallel/sources/openscenegraph/include/osg/Geometry"
+        },
+        {
+          "claim": "GeometryUniqueVisitor::apply(osg::Drawable&) only calls apply(osg::Geometry&) when drawable.asGeometry() is non-null, so a non-Geometry allocation can never reach the geometry processing",
+          "kind": "source",
+          "line": 43,
+          "path": "build/docker-analysis/parallel/sources/openscenegraph/src/osgPlugins/gles/GeometryUniqueVisitor"
+        }
+      ]
+    },
+    {
+      "id": "openscenegraph-0054-route-0002",
+      "allocated_type": "Group",
+      "source_path": "src/osgPlugins/3ds/ReaderWriter3DS.cpp",
+      "source_line": 573,
+      "path_evidence": "results/openscenegraph/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "The osg::Group allocated here is a Node, not a MorphGeometry Drawable. asGeometry() returns 0 for Group, so the visitor dispatch can never pass it to process(osgAnimation::MorphGeometry&); the sink cast is a confirmed upcast from a genuine MorphGeometry.",
+      "evidence": [
+        {
+          "claim": "osg::Node::asGeometry() returns 0 for every node type except osg::Geometry itself",
+          "kind": "source",
+          "line": 116,
+          "path": "build/docker-analysis/parallel/sources/openscenegraph/include/osg/Node"
+        },
+        {
+          "claim": "Only osg::Geometry overrides asGeometry() to return this; Group inherits the null-returning base",
+          "kind": "source",
+          "line": 41,
+          "path": "build/docker-analysis/parallel/sources/openscenegraph/include/osg/Geometry"
+        },
+        {
+          "claim": "GeometryUniqueVisitor::apply(osg::Drawable&) only calls apply(osg::Geometry&) when drawable.asGeometry() is non-null",
+          "kind": "source",
+          "line": 43,
+          "path": "build/docker-analysis/parallel/sources/openscenegraph/src/osgPlugins/gles/GeometryUniqueVisitor"
+        }
+      ]
+    },
+    {
+      "id": "openscenegraph-0054-route-0003",
+      "allocated_type": "MatrixTransform",
+      "source_path": "src/osgPlugins/3ds/ReaderWriter3DS.cpp",
+      "source_line": 577,
+      "path_evidence": "results/openscenegraph/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "MatrixTransform is a Node; asGeometry() returns 0, so it can never be dispatched as a Drawable/Geometry into process(osgAnimation::MorphGeometry&). Sink cast is a safe upcast from a dynamic_cast-confirmed MorphGeometry.",
+      "evidence": [
+        {
+          "claim": "osg::Node::asGeometry() returns 0 for every node type except osg::Geometry itself",
+          "kind": "source",
+          "line": 116,
+          "path": "build/docker-analysis/parallel/sources/openscenegraph/include/osg/Node"
+        },
+        {
+          "claim": "Only osg::Geometry overrides asGeometry() to return this; MatrixTransform inherits the null-returning base",
+          "kind": "source",
+          "line": 41,
+          "path": "build/docker-analysis/parallel/sources/openscenegraph/include/osg/Geometry"
+        },
+        {
+          "claim": "GeometryUniqueVisitor::apply(osg::Drawable&) only calls apply(osg::Geometry&) when drawable.asGeometry() is non-null",
+          "kind": "source",
+          "line": 43,
+          "path": "build/docker-analysis/parallel/sources/openscenegraph/src/osgPlugins/gles/GeometryUniqueVisitor"
+        }
+      ]
+    },
+    {
+      "id": "openscenegraph-0054-route-0004",
+      "allocated_type": "MatrixTransform",
+      "source_path": "src/osgPlugins/3ds/ReaderWriter3DS.cpp",
+      "source_line": 620,
+      "path_evidence": "results/openscenegraph/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "MatrixTransform allocated for the mesh transform is a Node; asGeometry() returns 0 so it cannot reach process(osgAnimation::MorphGeometry&). Sink cast is a safe upcast.",
+      "evidence": [
+        {
+          "claim": "osg::Node::asGeometry() returns 0 for every node type except osg::Geometry itself",
+          "kind": "source",
+          "line": 116,
+          "path": "build/docker-analysis/parallel/sources/openscenegraph/include/osg/Node"
+        },
+        {
+          "claim": "Only osg::Geometry overrides asGeometry() to return this; MatrixTransform inherits the null-returning base",
+          "kind": "source",
+          "line": 41,
+          "path": "build/docker-analysis/parallel/sources/openscenegraph/include/osg/Geometry"
+        },
+        {
+          "claim": "GeometryUniqueVisitor::apply(osg::Drawable&) only calls apply(osg::Geometry&) when drawable.asGeometry() is non-null",
+          "kind": "source",
+          "line": 43,
+          "path": "build/docker-analysis/parallel/sources/openscenegraph/src/osgPlugins/gles/GeometryUniqueVisitor"
+        }
+      ]
+    },
+    {
+      "id": "openscenegraph-0054-route-0005",
+      "allocated_type": "Group",
+      "source_path": "src/osgPlugins/3ds/ReaderWriter3DS.cpp",
+      "source_line": 846,
+      "path_evidence": "results/openscenegraph/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Group allocated as traversal root is a Node; asGeometry() returns 0 so it cannot be dispatched into process(osgAnimation::MorphGeometry&). Sink cast is a safe upcast from a confirmed MorphGeometry.",
+      "evidence": [
+        {
+          "claim": "osg::Node::asGeometry() returns 0 for every node type except osg::Geometry itself",
+          "kind": "source",
+          "line": 116,
+          "path": "build/docker-analysis/parallel/sources/openscenegraph/include/osg/Node"
+        },
+        {
+          "claim": "Only osg::Geometry overrides asGeometry() to return this; Group inherits the null-returning base",
+          "kind": "source",
+          "line": 41,
+          "path": "build/docker-analysis/parallel/sources/openscenegraph/include/osg/Geometry"
+        },
+        {
+          "claim": "GeometryUniqueVisitor::apply(osg::Drawable&) only calls apply(osg::Geometry&) when drawable.asGeometry() is non-null",
+          "kind": "source",
+          "line": 43,
+          "path": "build/docker-analysis/parallel/sources/openscenegraph/src/osgPlugins/gles/GeometryUniqueVisitor"
+        }
+      ]
+    },
+    {
+      "id": "openscenegraph-0054-route-0006",
+      "allocated_type": "Group",
+      "source_path": "src/osgPlugins/3ds/ReaderWriter3DS.cpp",
+      "source_line": 861,
+      "path_evidence": "results/openscenegraph/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Group allocated for multiple sibling nodes is a Node; asGeometry() returns 0 so it cannot reach process(osgAnimation::MorphGeometry&). Sink cast is a safe upcast.",
+      "evidence": [
+        {
+          "claim": "osg::Node::asGeometry() returns 0 for every node type except osg::Geometry itself",
+          "kind": "source",
+          "line": 116,
+          "path": "build/docker-analysis/parallel/sources/openscenegraph/include/osg/Node"
+        },
+        {
+          "claim": "Only osg::Geometry overrides asGeometry() to return this; Group inherits the null-returning base",
+          "kind": "source",
+          "line": 41,
+          "path": "build/docker-analysis/parallel/sources/openscenegraph/include/osg/Geometry"
+        },
+        {
+          "claim": "GeometryUniqueVisitor::apply(osg::Drawable&) only calls apply(osg::Geometry&) when drawable.asGeometry() is non-null",
+          "kind": "source",
+          "line": 43,
+          "path": "build/docker-analysis/parallel/sources/openscenegraph/src/osgPlugins/gles/GeometryUniqueVisitor"
+        }
+      ]
+    },
+    {
+      "id": "openscenegraph-0054-route-0007",
+      "allocated_type": "Group",
+      "source_path": "src/osgPlugins/txp/TXPArchive.cpp",
+      "source_line": 756,
+      "path_evidence": "results/openscenegraph/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Group returned by TXPArchive::getTile is a Node; asGeometry() returns 0 so it cannot be dispatched into process(osgAnimation::MorphGeometry&). Sink cast is a safe upcast from a dynamic_cast-confirmed MorphGeometry.",
+      "evidence": [
+        {
+          "claim": "osg::Node::asGeometry() returns 0 for every node type except osg::Geometry itself",
+          "kind": "source",
+          "line": 116,
+          "path": "build/docker-analysis/parallel/sources/openscenegraph/include/osg/Node"
+        },
+        {
+          "claim": "Only osg::Geometry overrides asGeometry() to return this; Group inherits the null-returning base",
+          "kind": "source",
+          "line": 41,
+          "path": "build/docker-analysis/parallel/sources/openscenegraph/include/osg/Geometry"
+        },
+        {
+          "claim": "GeometryUniqueVisitor::apply(osg::Drawable&) only calls apply(osg::Geometry&) when drawable.asGeometry() is non-null",
+          "kind": "source",
+          "line": 43,
+          "path": "build/docker-analysis/parallel/sources/openscenegraph/src/osgPlugins/gles/GeometryUniqueVisitor"
+        }
+      ]
+    },
+    {
+      "id": "openscenegraph-0054-route-0008",
+      "allocated_type": "Group",
+      "source_path": "src/osgPlugins/txp/TXPArchive.cpp",
+      "source_line": 845,
+      "path_evidence": "results/openscenegraph/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Group allocated in TXPArchive tile loading is a Node; asGeometry() returns 0 so it cannot reach process(osgAnimation::MorphGeometry&). Sink cast is a safe upcast.",
+      "evidence": [
+        {
+          "claim": "osg::Node::asGeometry() returns 0 for every node type except osg::Geometry itself",
+          "kind": "source",
+          "line": 116,
+          "path": "build/docker-analysis/parallel/sources/openscenegraph/include/osg/Node"
+        },
+        {
+          "claim": "Only osg::Geometry overrides asGeometry() to return this; Group inherits the null-returning base",
+          "kind": "source",
+          "line": 41,
+          "path": "build/docker-analysis/parallel/sources/openscenegraph/include/osg/Geometry"
+        },
+        {
+          "claim": "GeometryUniqueVisitor::apply(osg::Drawable&) only calls apply(osg::Geometry&) when drawable.asGeometry() is non-null",
+          "kind": "source",
+          "line": 43,
+          "path": "build/docker-analysis/parallel/sources/openscenegraph/src/osgPlugins/gles/GeometryUniqueVisitor"
+        }
+      ]
+    },
+    {
+      "id": "openscenegraph-0054-route-0009",
+      "allocated_type": "Geode",
+      "source_path": "src/osgPresentation/SlideShowConstructor.cpp",
+      "source_line": 533,
+      "path_evidence": "results/openscenegraph/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Geode allocated in SlideShowConstructor is a Node (Group subclass), not a MorphGeometry Drawable; asGeometry() returns 0 for the Geode itself, so it can never be dispatched as a Geometry into process(osgAnimation::MorphGeometry&). Sink cast is a safe upcast.",
+      "evidence": [
+        {
+          "claim": "osg::Node::asGeometry() returns 0 for every node type except osg::Geometry itself",
+          "kind": "source",
+          "line": 116,
+          "path": "build/docker-analysis/parallel/sources/openscenegraph/include/osg/Node"
+        },
+        {
+          "claim": "Only osg::Geometry overrides asGeometry() to return this; Geode inherits the null-returning base",
+          "kind": "source",
+          "line": 41,
+          "path": "build/docker-analysis/parallel/sources/openscenegraph/include/osg/Geometry"
+        },
+        {
+          "claim": "GeometryUniqueVisitor::apply(osg::Drawable&) only calls apply(osg::Geometry&) when drawable.asGeometry() is non-null",
+          "kind": "source",
+          "line": 43,
+          "path": "build/docker-analysis/parallel/sources/openscenegraph/src/osgPlugins/gles/GeometryUniqueVisitor"
+        }
+      ]
+    },
+    {
+      "id": "openscenegraph-0054-route-0010",
+      "allocated_type": "Geode",
+      "source_path": "src/osgPresentation/SlideShowConstructor.cpp",
+      "source_line": 813,
+      "path_evidence": "results/openscenegraph/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Geode allocated in SlideShowConstructor is a Node, not a MorphGeometry; asGeometry() returns 0 so it cannot reach process(osgAnimation::MorphGeometry&). Sink cast is a safe upcast.",
+      "evidence": [
+        {
+          "claim": "osg::Node::asGeometry() returns 0 for every node type except osg::Geometry itself",
+          "kind": "source",
+          "line": 116,
+          "path": "build/docker-analysis/parallel/sources/openscenegraph/include/osg/Node"
+        },
+        {
+          "claim": "Only osg::Geometry overrides asGeometry() to return this; Geode inherits the null-returning base",
+          "kind": "source",
+          "line": 41,
+          "path": "build/docker-analysis/parallel/sources/openscenegraph/include/osg/Geometry"
+        },
+        {
+          "claim": "GeometryUniqueVisitor::apply(osg::Drawable&) only calls apply(osg::Geometry&) when drawable.asGeometry() is non-null",
+          "kind": "source",
+          "line": 43,
+          "path": "build/docker-analysis/parallel/sources/openscenegraph/src/osgPlugins/gles/GeometryUniqueVisitor"
+        }
+      ]
+    },
+    {
+      "id": "openscenegraph-0054-route-0011",
+      "allocated_type": "Geode",
+      "source_path": "src/osgPresentation/SlideShowConstructor.cpp",
+      "source_line": 863,
+      "path_evidence": "results/openscenegraph/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Geode allocated in SlideShowConstructor is a Node, not a MorphGeometry; asGeometry() returns 0 so it cannot reach process(osgAnimation::MorphGeometry&). Sink cast is a safe upcast.",
+      "evidence": [
+        {
+          "claim": "osg::Node::asGeometry() returns 0 for every node type except osg::Geometry itself",
+          "kind": "source",
+          "line": 116,
+          "path": "build/docker-analysis/parallel/sources/openscenegraph/include/osg/Node"
+        },
+        {
+          "claim": "Only osg::Geometry overrides asGeometry() to return this; Geode inherits the null-returning base",
+          "kind": "source",
+          "line": 41,
+          "path": "build/docker-analysis/parallel/sources/openscenegraph/include/osg/Geometry"
+        },
+        {
+          "claim": "GeometryUniqueVisitor::apply(osg::Drawable&) only calls apply(osg::Geometry&) when drawable.asGeometry() is non-null",
+          "kind": "source",
+          "line": 43,
+          "path": "build/docker-analysis/parallel/sources/openscenegraph/src/osgPlugins/gles/GeometryUniqueVisitor"
+        }
+      ]
+    },
+    {
+      "id": "openscenegraph-0054-route-0012",
+      "allocated_type": "Billboard",
+      "source_path": "src/osgPresentation/SlideShowConstructor.cpp",
+      "source_line": 1382,
+      "path_evidence": "results/openscenegraph/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Billboard is a Node (Group subclass), not a MorphGeometry Drawable; asGeometry() returns 0 so it cannot be dispatched into process(osgAnimation::MorphGeometry&). Sink cast is a safe upcast from a confirmed MorphGeometry.",
+      "evidence": [
+        {
+          "claim": "osg::Node::asGeometry() returns 0 for every node type except osg::Geometry itself",
+          "kind": "source",
+          "line": 116,
+          "path": "build/docker-analysis/parallel/sources/openscenegraph/include/osg/Node"
+        },
+        {
+          "claim": "Only osg::Geometry overrides asGeometry() to return this; Billboard inherits the null-returning base",
+          "kind": "source",
+          "line": 41,
+          "path": "build/docker-analysis/parallel/sources/openscenegraph/include/osg/Geometry"
+        },
+        {
+          "claim": "GeometryUniqueVisitor::apply(osg::Drawable&) only calls apply(osg::Geometry&) when drawable.asGeometry() is non-null",
+          "kind": "source",
+          "line": 43,
+          "path": "build/docker-analysis/parallel/sources/openscenegraph/src/osgPlugins/gles/GeometryUniqueVisitor"
+        }
+      ]
+    },
+    {
+      "id": "openscenegraph-0054-route-0013",
+      "allocated_type": "Geode",
+      "source_path": "src/osgPresentation/SlideShowConstructor.cpp",
+      "source_line": 1391,
+      "path_evidence": "results/openscenegraph/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Geode is a Node, not a MorphGeometry; asGeometry() returns 0 so it cannot reach process(osgAnimation::MorphGeometry&). Sink cast is a safe upcast.",
+      "evidence": [
+        {
+          "claim": "osg::Node::asGeometry() returns 0 for every node type except osg::Geometry itself",
+          "kind": "source",
+          "line": 116,
+          "path": "build/docker-analysis/parallel/sources/openscenegraph/include/osg/Node"
+        },
+        {
+          "claim": "Only osg::Geometry overrides asGeometry() to return this; Geode inherits the null-returning base",
+          "kind": "source",
+          "line": 41,
+          "path": "build/docker-analysis/parallel/sources/openscenegraph/include/osg/Geometry"
+        },
+        {
+          "claim": "GeometryUniqueVisitor::apply(osg::Drawable&) only calls apply(osg::Geometry&) when drawable.asGeometry() is non-null",
+          "kind": "source",
+          "line": 43,
+          "path": "build/docker-analysis/parallel/sources/openscenegraph/src/osgPlugins/gles/GeometryUniqueVisitor"
+        }
+      ]
+    },
+    {
+      "id": "openscenegraph-0054-route-0014",
+      "allocated_type": "MatrixTransform",
+      "source_path": "src/osgPresentation/SlideShowConstructor.cpp",
+      "source_line": 1430,
+      "path_evidence": "results/openscenegraph/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "MatrixTransform is a Node, not a MorphGeometry; asGeometry() returns 0 so it cannot reach process(osgAnimation::MorphGeometry&). Sink cast is a safe upcast.",
+      "evidence": [
+        {
+          "claim": "osg::Node::asGeometry() returns 0 for every node type except osg::Geometry itself",
+          "kind": "source",
+          "line": 116,
+          "path": "build/docker-analysis/parallel/sources/openscenegraph/include/osg/Node"
+        },
+        {
+          "claim": "Only osg::Geometry overrides asGeometry() to return this; MatrixTransform inherits the null-returning base",
+          "kind": "source",
+          "line": 41,
+          "path": "build/docker-analysis/parallel/sources/openscenegraph/include/osg/Geometry"
+        },
+        {
+          "claim": "GeometryUniqueVisitor::apply(osg::Drawable&) only calls apply(osg::Geometry&) when drawable.asGeometry() is non-null",
+          "kind": "source",
+          "line": 43,
+          "path": "build/docker-analysis/parallel/sources/openscenegraph/src/osgPlugins/gles/GeometryUniqueVisitor"
+        }
+      ]
+    },
+    {
+      "id": "openscenegraph-0054-route-0015",
+      "allocated_type": "Group",
+      "source_path": "src/osgPresentation/SlideShowConstructor.cpp",
+      "source_line": 1615,
+      "path_evidence": "results/openscenegraph/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Group is a Node, not a MorphGeometry; asGeometry() returns 0 so it cannot reach process(osgAnimation::MorphGeometry&). Sink cast is a safe upcast.",
+      "evidence": [
+        {
+          "claim": "osg::Node::asGeometry() returns 0 for every node type except osg::Geometry itself",
+          "kind": "source",
+          "line": 116,
+          "path": "build/docker-analysis/parallel/sources/openscenegraph/include/osg/Node"
+        },
+        {
+          "claim": "Only osg::Geometry overrides asGeometry() to return this; Group inherits the null-returning base",
+          "kind": "source",
+          "line": 41,
+          "path": "build/docker-analysis/parallel/sources/openscenegraph/include/osg/Geometry"
+        },
+        {
+          "claim": "GeometryUniqueVisitor::apply(osg::Drawable&) only calls apply(osg::Geometry&) when drawable.asGeometry() is non-null",
+          "kind": "source",
+          "line": 43,
+          "path": "build/docker-analysis/parallel/sources/openscenegraph/src/osgPlugins/gles/GeometryUniqueVisitor"
+        }
+      ]
+    },
+    {
+      "id": "openscenegraph-0054-route-0016",
+      "allocated_type": "MatrixTransform",
+      "source_path": "src/osgPresentation/SlideShowConstructor.cpp",
+      "source_line": 1655,
+      "path_evidence": "results/openscenegraph/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "MatrixTransform is a Node, not a MorphGeometry; asGeometry() returns 0 so it cannot reach process(osgAnimation::MorphGeometry&). Sink cast is a safe upcast.",
+      "evidence": [
+        {
+          "claim": "osg::Node::asGeometry() returns 0 for every node type except osg::Geometry itself",
+          "kind": "source",
+          "line": 116,
+          "path": "build/docker-analysis/parallel/sources/openscenegraph/include/osg/Node"
+        },
+        {
+          "claim": "Only osg::Geometry overrides asGeometry() to return this; MatrixTransform inherits the null-returning base",
+          "kind": "source",
+          "line": 41,
+          "path": "build/docker-analysis/parallel/sources/openscenegraph/include/osg/Geometry"
+        },
+        {
+          "claim": "GeometryUniqueVisitor::apply(osg::Drawable&) only calls apply(osg::Geometry&) when drawable.asGeometry() is non-null",
+          "kind": "source",
+          "line": 43,
+          "path": "build/docker-analysis/parallel/sources/openscenegraph/src/osgPlugins/gles/GeometryUniqueVisitor"
+        }
+      ]
+    },
+    {
+      "id": "openscenegraph-0054-route-0017",
+      "allocated_type": "Billboard",
+      "source_path": "src/osgPresentation/SlideShowConstructor.cpp",
+      "source_line": 1873,
+      "path_evidence": "results/openscenegraph/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Billboard is a Node, not a MorphGeometry; asGeometry() returns 0 so it cannot reach process(osgAnimation::MorphGeometry&). Sink cast is a safe upcast.",
+      "evidence": [
+        {
+          "claim": "osg::Node::asGeometry() returns 0 for every node type except osg::Geometry itself",
+          "kind": "source",
+          "line": 116,
+          "path": "build/docker-analysis/parallel/sources/openscenegraph/include/osg/Node"
+        },
+        {
+          "claim": "Only osg::Geometry overrides asGeometry() to return this; Billboard inherits the null-returning base",
+          "kind": "source",
+          "line": 41,
+          "path": "build/docker-analysis/parallel/sources/openscenegraph/include/osg/Geometry"
+        },
+        {
+          "claim": "GeometryUniqueVisitor::apply(osg::Drawable&) only calls apply(osg::Geometry&) when drawable.asGeometry() is non-null",
+          "kind": "source",
+          "line": 43,
+          "path": "build/docker-analysis/parallel/sources/openscenegraph/src/osgPlugins/gles/GeometryUniqueVisitor"
+        }
+      ]
+    },
+    {
+      "id": "openscenegraph-0054-route-0018",
+      "allocated_type": "Geode",
+      "source_path": "src/osgPresentation/SlideShowConstructor.cpp",
+      "source_line": 1882,
+      "path_evidence": "results/openscenegraph/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Geode is a Node, not a MorphGeometry; asGeometry() returns 0 so it cannot reach process(osgAnimation::MorphGeometry&). Sink cast is a safe upcast.",
+      "evidence": [
+        {
+          "claim": "osg::Node::asGeometry() returns 0 for every node type except osg::Geometry itself",
+          "kind": "source",
+          "line": 116,
+          "path": "build/docker-analysis/parallel/sources/openscenegraph/include/osg/Node"
+        },
+        {
+          "claim": "Only osg::Geometry overrides asGeometry() to return this; Geode inherits the null-returning base",
+          "kind": "source",
+          "line": 41,
+          "path": "build/docker-analysis/parallel/sources/openscenegraph/include/osg/Geometry"
+        },
+        {
+          "claim": "GeometryUniqueVisitor::apply(osg::Drawable&) only calls apply(osg::Geometry&) when drawable.asGeometry() is non-null",
+          "kind": "source",
+          "line": 43,
+          "path": "build/docker-analysis/parallel/sources/openscenegraph/src/osgPlugins/gles/GeometryUniqueVisitor"
+        }
+      ]
+    },
+    {
+      "id": "openscenegraph-0054-route-0019",
+      "allocated_type": "MatrixTransform",
+      "source_path": "src/osgPresentation/SlideShowConstructor.cpp",
+      "source_line": 1895,
+      "path_evidence": "results/openscenegraph/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "MatrixTransform is a Node, not a MorphGeometry; asGeometry() returns 0 so it cannot reach process(osgAnimation::MorphGeometry&). Sink cast is a safe upcast.",
+      "evidence": [
+        {
+          "claim": "osg::Node::asGeometry() returns 0 for every node type except osg::Geometry itself",
+          "kind": "source",
+          "line": 116,
+          "path": "build/docker-analysis/parallel/sources/openscenegraph/include/osg/Node"
+        },
+        {
+          "claim": "Only osg::Geometry overrides asGeometry() to return this; MatrixTransform inherits the null-returning base",
+          "kind": "source",
+          "line": 41,
+          "path": "build/docker-analysis/parallel/sources/openscenegraph/include/osg/Geometry"
+        },
+        {
+          "claim": "GeometryUniqueVisitor::apply(osg::Drawable&) only calls apply(osg::Geometry&) when drawable.asGeometry() is non-null",
+          "kind": "source",
+          "line": 43,
+          "path": "build/docker-analysis/parallel/sources/openscenegraph/src/osgPlugins/gles/GeometryUniqueVisitor"
+        }
+      ]
+    },
+    {
+      "id": "openscenegraph-0054-route-0020",
+      "allocated_type": "PositionAttitudeTransform",
+      "source_path": "src/osgPresentation/SlideShowConstructor.cpp",
+      "source_line": 1918,
+      "path_evidence": "results/openscenegraph/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "PositionAttitudeTransform is a Node, not a MorphGeometry; asGeometry() returns 0 so it cannot reach process(osgAnimation::MorphGeometry&). Sink cast is a safe upcast.",
+      "evidence": [
+        {
+          "claim": "osg::Node::asGeometry() returns 0 for every node type except osg::Geometry itself",
+          "kind": "source",
+          "line": 116,
+          "path": "build/docker-analysis/parallel/sources/openscenegraph/include/osg/Node"
+        },
+        {
+          "claim": "Only osg::Geometry overrides asGeometry() to return this; PositionAttitudeTransform inherits the null-returning base",
+          "kind": "source",
+          "line": 41,
+          "path": "build/docker-analysis/parallel/sources/openscenegraph/include/osg/Geometry"
+        },
+        {
+          "claim": "GeometryUniqueVisitor::apply(osg::Drawable&) only calls apply(osg::Geometry&) when drawable.asGeometry() is non-null",
+          "kind": "source",
+          "line": 43,
+          "path": "build/docker-analysis/parallel/sources/openscenegraph/src/osgPlugins/gles/GeometryUniqueVisitor"
+        }
+      ]
+    },
+    {
+      "id": "openscenegraph-0054-route-0021",
+      "allocated_type": "HUDTransform",
+      "source_path": "src/osgPresentation/SlideShowConstructor.cpp",
+      "source_line": 1936,
+      "path_evidence": "results/openscenegraph/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "HUDTransform is a Node (MatrixTransform subclass), not a MorphGeometry; asGeometry() returns 0 so it cannot reach process(osgAnimation::MorphGeometry&). Sink cast is a safe upcast.",
+      "evidence": [
+        {
+          "claim": "osg::Node::asGeometry() returns 0 for every node type except osg::Geometry itself",
+          "kind": "source",
+          "line": 116,
+          "path": "build/docker-analysis/parallel/sources/openscenegraph/include/osg/Node"
+        },
+        {
+          "claim": "Only osg::Geometry overrides asGeometry() to return this; HUDTransform (a Node subclass) inherits the null-returning base",
+          "kind": "source",
+          "line": 41,
+          "path": "build/docker-analysis/parallel/sources/openscenegraph/include/osg/Geometry"
+        },
+        {
+          "claim": "GeometryUniqueVisitor::apply(osg::Drawable&) only calls apply(osg::Geometry&) when drawable.asGeometry() is non-null",
+          "kind": "source",
+          "line": 43,
+          "path": "build/docker-analysis/parallel/sources/openscenegraph/src/osgPlugins/gles/GeometryUniqueVisitor"
+        }
+      ]
+    },
+    {
+      "id": "openscenegraph-0054-route-0022",
+      "allocated_type": "MatrixTransform",
+      "source_path": "src/osgPresentation/SlideShowConstructor.cpp",
+      "source_line": 2156,
+      "path_evidence": "results/openscenegraph/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "MatrixTransform is a Node, not a MorphGeometry; asGeometry() returns 0 so it cannot reach process(osgAnimation::MorphGeometry&). Sink cast is a safe upcast.",
+      "evidence": [
+        {
+          "claim": "osg::Node::asGeometry() returns 0 for every node type except osg::Geometry itself",
+          "kind": "source",
+          "line": 116,
+          "path": "build/docker-analysis/parallel/sources/openscenegraph/include/osg/Node"
+        },
+        {
+          "claim": "Only osg::Geometry overrides asGeometry() to return this; MatrixTransform inherits the null-returning base",
+          "kind": "source",
+          "line": 41,
+          "path": "build/docker-analysis/parallel/sources/openscenegraph/include/osg/Geometry"
+        },
+        {
+          "claim": "GeometryUniqueVisitor::apply(osg::Drawable&) only calls apply(osg::Geometry&) when drawable.asGeometry() is non-null",
+          "kind": "source",
+          "line": 43,
+          "path": "build/docker-analysis/parallel/sources/openscenegraph/src/osgPlugins/gles/GeometryUniqueVisitor"
+        }
+      ]
+    },
+    {
+      "id": "openscenegraph-0054-route-0023",
+      "allocated_type": "MatrixTransform",
+      "source_path": "src/osgPresentation/SlideShowConstructor.cpp",
+      "source_line": 2176,
+      "path_evidence": "results/openscenegraph/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "MatrixTransform is a Node, not a MorphGeometry; asGeometry() returns 0 so it cannot reach process(osgAnimation::MorphGeometry&). Sink cast is a safe upcast.",
+      "evidence": [
+        {
+          "claim": "osg::Node::asGeometry() returns 0 for every node type except osg::Geometry itself",
+          "kind": "source",
+          "line": 116,
+          "path": "build/docker-analysis/parallel/sources/openscenegraph/include/osg/Node"
+        },
+        {
+          "claim": "Only osg::Geometry overrides asGeometry() to return this; MatrixTransform inherits the null-returning base",
+          "kind": "source",
+          "line": 41,
+          "path": "build/docker-analysis/parallel/sources/openscenegraph/include/osg/Geometry"
+        },
+        {
+          "claim": "GeometryUniqueVisitor::apply(osg::Drawable&) only calls apply(osg::Geometry&) when drawable.asGeometry() is non-null",
+          "kind": "source",
+          "line": 43,
+          "path": "build/docker-analysis/parallel/sources/openscenegraph/src/osgPlugins/gles/GeometryUniqueVisitor"
+        }
+      ]
+    },
+    {
+      "id": "openscenegraph-0054-route-0024",
+      "allocated_type": "MatrixTransform",
+      "source_path": "src/osgPresentation/SlideShowConstructor.cpp",
+      "source_line": 2193,
+      "path_evidence": "results/openscenegraph/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "MatrixTransform is a Node, not a MorphGeometry; asGeometry() returns 0 so it cannot reach process(osgAnimation::MorphGeometry&). Sink cast is a safe upcast.",
+      "evidence": [
+        {
+          "claim": "osg::Node::asGeometry() returns 0 for every node type except osg::Geometry itself",
+          "kind": "source",
+          "line": 116,
+          "path": "build/docker-analysis/parallel/sources/openscenegraph/include/osg/Node"
+        },
+        {
+          "claim": "Only osg::Geometry overrides asGeometry() to return this; MatrixTransform inherits the null-returning base",
+          "kind": "source",
+          "line": 41,
+          "path": "build/docker-analysis/parallel/sources/openscenegraph/include/osg/Geometry"
+        },
+        {
+          "claim": "GeometryUniqueVisitor::apply(osg::Drawable&) only calls apply(osg::Geometry&) when drawable.asGeometry() is non-null",
+          "kind": "source",
+          "line": 43,
+          "path": "build/docker-analysis/parallel/sources/openscenegraph/src/osgPlugins/gles/GeometryUniqueVisitor"
+        }
+      ]
+    },
+    {
+      "id": "openscenegraph-0054-route-0025",
+      "allocated_type": "PositionAttitudeTransform",
+      "source_path": "src/osgPresentation/SlideShowConstructor.cpp",
+      "source_line": 2278,
+      "path_evidence": "results/openscenegraph/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "PositionAttitudeTransform is a Node, not a MorphGeometry; asGeometry() returns 0 so it cannot reach process(osgAnimation::MorphGeometry&). Sink cast is a safe upcast.",
+      "evidence": [
+        {
+          "claim": "osg::Node::asGeometry() returns 0 for every node type except osg::Geometry itself",
+          "kind": "source",
+          "line": 116,
+          "path": "build/docker-analysis/parallel/sources/openscenegraph/include/osg/Node"
+        },
+        {
+          "claim": "Only osg::Geometry overrides asGeometry() to return this; PositionAttitudeTransform inherits the null-returning base",
+          "kind": "source",
+          "line": 41,
+          "path": "build/docker-analysis/parallel/sources/openscenegraph/include/osg/Geometry"
+        },
+        {
+          "claim": "GeometryUniqueVisitor::apply(osg::Drawable&) only calls apply(osg::Geometry&) when drawable.asGeometry() is non-null",
+          "kind": "source",
+          "line": 43,
+          "path": "build/docker-analysis/parallel/sources/openscenegraph/src/osgPlugins/gles/GeometryUniqueVisitor"
+        }
+      ]
+    },
+    {
+      "id": "openscenegraph-0054-route-0026",
+      "allocated_type": "SpecularHighlights",
+      "source_path": "src/osgPresentation/SlideShowConstructor.cpp",
+      "source_line": 2303,
+      "path_evidence": "results/openscenegraph/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "osgFX::SpecularHighlights is a Group-derived effect Node, not a MorphGeometry; asGeometry() returns 0 so it cannot reach process(osgAnimation::MorphGeometry&). Sink cast is a safe upcast.",
+      "evidence": [
+        {
+          "claim": "osg::Node::asGeometry() returns 0 for every node type except osg::Geometry itself",
+          "kind": "source",
+          "line": 116,
+          "path": "build/docker-analysis/parallel/sources/openscenegraph/include/osg/Node"
+        },
+        {
+          "claim": "Only osg::Geometry overrides asGeometry() to return this; osgFX::SpecularHighlights (a Group-derived effect node) inherits the null-returning base",
+          "kind": "source",
+          "line": 41,
+          "path": "build/docker-analysis/parallel/sources/openscenegraph/include/osg/Geometry"
+        },
+        {
+          "claim": "GeometryUniqueVisitor::apply(osg::Drawable&) only calls apply(osg::Geometry&) when drawable.asGeometry() is non-null",
+          "kind": "source",
+          "line": 43,
+          "path": "build/docker-analysis/parallel/sources/openscenegraph/src/osgPlugins/gles/GeometryUniqueVisitor"
+        }
+      ]
+    },
+    {
+      "id": "openscenegraph-0054-route-0027",
+      "allocated_type": "Group",
+      "source_path": "src/osgPresentation/SlideShowConstructor.cpp",
+      "source_line": 3222,
+      "path_evidence": "results/openscenegraph/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Group is a Node, not a MorphGeometry; asGeometry() returns 0 so it cannot reach process(osgAnimation::MorphGeometry&). Sink cast is a safe upcast.",
+      "evidence": [
+        {
+          "claim": "osg::Node::asGeometry() returns 0 for every node type except osg::Geometry itself",
+          "kind": "source",
+          "line": 116,
+          "path": "build/docker-analysis/parallel/sources/openscenegraph/include/osg/Node"
+        },
+        {
+          "claim": "Only osg::Geometry overrides asGeometry() to return this; Group inherits the null-returning base",
+          "kind": "source",
+          "line": 41,
+          "path": "build/docker-analysis/parallel/sources/openscenegraph/include/osg/Geometry"
+        },
+        {
+          "claim": "GeometryUniqueVisitor::apply(osg::Drawable&) only calls apply(osg::Geometry&) when drawable.asGeometry() is non-null",
+          "kind": "source",
+          "line": 43,
+          "path": "build/docker-analysis/parallel/sources/openscenegraph/src/osgPlugins/gles/GeometryUniqueVisitor"
+        }
+      ]
+    },
+    {
+      "id": "openscenegraph-0054-route-0028",
+      "allocated_type": "Camera",
+      "source_path": "src/osgSim/Impostor.cpp",
+      "source_line": 393,
+      "path_evidence": "results/openscenegraph/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Camera is a Node, not a MorphGeometry; asGeometry() returns 0 so it cannot reach process(osgAnimation::MorphGeometry&). Sink cast is a safe upcast.",
+      "evidence": [
+        {
+          "claim": "osg::Node::asGeometry() returns 0 for every node type except osg::Geometry itself",
+          "kind": "source",
+          "line": 116,
+          "path": "build/docker-analysis/parallel/sources/openscenegraph/include/osg/Node"
+        },
+        {
+          "claim": "Only osg::Geometry overrides asGeometry() to return this; Camera inherits the null-returning base",
+          "kind": "source",
+          "line": 41,
+          "path": "build/docker-analysis/parallel/sources/openscenegraph/include/osg/Geometry"
+        },
+        {
+          "claim": "GeometryUniqueVisitor::apply(osg::Drawable&) only calls apply(osg::Geometry&) when drawable.asGeometry() is non-null",
+          "kind": "source",
+          "line": 43,
+          "path": "build/docker-analysis/parallel/sources/openscenegraph/src/osgPlugins/gles/GeometryUniqueVisitor"
+        }
+      ]
+    },
+    {
+      "id": "openscenegraph-0054-route-0029",
+      "allocated_type": "Impostor",
+      "source_path": "src/osgSim/InsertImpostorsVisitor.cpp",
+      "source_line": 101,
+      "path_evidence": "results/openscenegraph/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Impostor is a Node (Camera subclass), not a MorphGeometry; asGeometry() returns 0 so it cannot reach process(osgAnimation::MorphGeometry&). Sink cast is a safe upcast.",
+      "evidence": [
+        {
+          "claim": "osg::Node::asGeometry() returns 0 for every node type except osg::Geometry itself",
+          "kind": "source",
+          "line": 116,
+          "path": "build/docker-analysis/parallel/sources/openscenegraph/include/osg/Node"
+        },
+        {
+          "claim": "Only osg::Geometry overrides asGeometry() to return this; Impostor (a Camera/Node subclass) inherits the null-returning base",
+          "kind": "source",
+          "line": 41,
+          "path": "build/docker-analysis/parallel/sources/openscenegraph/include/osg/Geometry"
+        },
+        {
+          "claim": "GeometryUniqueVisitor::apply(osg::Drawable&) only calls apply(osg::Geometry&) when drawable.asGeometry() is non-null",
+          "kind": "source",
+          "line": 43,
+          "path": "build/docker-analysis/parallel/sources/openscenegraph/src/osgPlugins/gles/GeometryUniqueVisitor"
+        }
+      ]
+    },
+    {
+      "id": "openscenegraph-0054-route-0030",
+      "allocated_type": "Impostor",
+      "source_path": "src/osgSim/InsertImpostorsVisitor.cpp",
+      "source_line": 148,
+      "path_evidence": "results/openscenegraph/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Impostor is a Node (Camera subclass), not a MorphGeometry; asGeometry() returns 0 so it cannot reach process(osgAnimation::MorphGeometry&). Sink cast is a safe upcast.",
+      "evidence": [
+        {
+          "claim": "osg::Node::asGeometry() returns 0 for every node type except osg::Geometry itself",
+          "kind": "source",
+          "line": 116,
+          "path": "build/docker-analysis/parallel/sources/openscenegraph/include/osg/Node"
+        },
+        {
+          "claim": "Only osg::Geometry overrides asGeometry() to return this; Impostor (a Camera/Node subclass) inherits the null-returning base",
+          "kind": "source",
+          "line": 41,
+          "path": "build/docker-analysis/parallel/sources/openscenegraph/include/osg/Geometry"
+        },
+        {
+          "claim": "GeometryUniqueVisitor::apply(osg::Drawable&) only calls apply(osg::Geometry&) when drawable.asGeometry() is non-null",
+          "kind": "source",
+          "line": 43,
+          "path": "build/docker-analysis/parallel/sources/openscenegraph/src/osgPlugins/gles/GeometryUniqueVisitor"
+        }
+      ]
+    },
+    {
+      "id": "openscenegraph-0054-route-0031",
+      "allocated_type": "Geode",
+      "source_path": "src/osgViewer/HelpHandler.cpp",
+      "source_line": 137,
+      "path_evidence": "results/openscenegraph/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Geode allocated in HelpHandler is a Node, not a MorphGeometry; asGeometry() returns 0 so it cannot reach process(osgAnimation::MorphGeometry&). Sink cast is a safe upcast.",
+      "evidence": [
+        {
+          "claim": "osg::Node::asGeometry() returns 0 for every node type except osg::Geometry itself",
+          "kind": "source",
+          "line": 116,
+          "path": "build/docker-analysis/parallel/sources/openscenegraph/include/osg/Node"
+        },
+        {
+          "claim": "Only osg::Geometry overrides asGeometry() to return this; Geode inherits the null-returning base",
+          "kind": "source",
+          "line": 41,
+          "path": "build/docker-analysis/parallel/sources/openscenegraph/include/osg/Geometry"
+        },
+        {
+          "claim": "GeometryUniqueVisitor::apply(osg::Drawable&) only calls apply(osg::Geometry&) when drawable.asGeometry() is non-null",
+          "kind": "source",
+          "line": 43,
+          "path": "build/docker-analysis/parallel/sources/openscenegraph/src/osgPlugins/gles/GeometryUniqueVisitor"
+        }
+      ]
+    }
+  ],
+  "finished": true,
+  "candidate_label": "blocked",
+  "summary": "Sink static_cast<osg::Geometry&>(morphGeometry) in TangentSpaceVisitor::process(osgAnimation::MorphGeometry&) is an upcast to a base class of MorphGeometry, reachable only via GeometryUniqueVisitor::apply(osg::Geometry&) after drawable.asGeometry() is non-null and dynamic_cast<osgAnimation::MorphGeometry*> succeeds. All 31 incompatible allocations (Geode, Group, MatrixTransform, Billboard, PositionAttitudeTransform, HUDTransform, Camera, Impostor, osgFX::SpecularHighlights) are osg::Node subclasses for which Node::asGeometry() returns 0, so none can reach the sink. No type confusion is possible."
+}

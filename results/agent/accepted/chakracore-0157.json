@@ -1,0 +1,644 @@
+{
+  "version": 1,
+  "candidate_id": "chakracore-0157",
+  "sink": {
+    "path": "lib/Runtime/Library/JavascriptArray.cpp",
+    "line": 11599,
+    "target_type": "JavascriptNativeFloatArray"
+  },
+  "routes": [
+    {
+      "id": "chakracore-0157-route-0001",
+      "allocated_type": "JavascriptNativeIntArray",
+      "source_path": "lib/Runtime/Library/JavascriptArray.inl",
+      "source_line": 197,
+      "path_evidence": "results/chakracore/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "The cast at JavascriptArray.cpp:11599 is guarded by the dominating `else if (VarIs<JavascriptNativeFloatArray>(arr))` check on the same arr value, with no intervening write between check and cast. VarIsImpl<JavascriptNativeFloatArray> (JavascriptArray.h:1321) dispatches to JavascriptNativeFloatArray::Is (JavascriptArray.cpp:13162), exact `typeId == TypeIds_NativeFloatArray` equality. A JavascriptNativeIntArray allocation carries TypeIds_NativeIntArray and cannot pass the guard; if the array changed type in place (MayChangeType, JavascriptArray.h:1328), its typeId is already TypeIds_NativeFloatArray and the cast is type-correct.",
+      "evidence": [
+        {
+          "claim": "The cast of arr at line 11599 is dominated by `else if (VarIs<JavascriptNativeFloatArray>(arr))`, which re-validates the runtime type of the same arr value immediately before the cast",
+          "kind": "source",
+          "line": 11597,
+          "path": "sources/ChakraCore-codeql-2024/lib/Runtime/Library/JavascriptArray.cpp"
+        },
+        {
+          "claim": "VarIsImpl<JavascriptNativeFloatArray> returns JavascriptNativeFloatArray::Is(GetTypeId(obj)), an exact dynamic typeId check",
+          "kind": "source",
+          "line": 1321,
+          "path": "sources/ChakraCore-codeql-2024/lib/Runtime/Library/JavascriptArray.h"
+        },
+        {
+          "claim": "JavascriptNativeFloatArray::Is is `typeId == TypeIds_NativeFloatArray`; an object whose dynamic type is not NativeFloatArray cannot pass the guard, and in-place array type changes update typeId so the guard reflects the current type",
+          "kind": "source",
+          "line": 13162,
+          "path": "sources/ChakraCore-codeql-2024/lib/Runtime/Library/JavascriptArray.cpp"
+        },
+        {
+          "claim": "Route source: RecyclerNew allocates className = JavascriptNativeIntArray, which CodeQL reports as flowing to the sink; it can only reach the cast when its current dynamic typeId equals TypeIds_NativeFloatArray, which the dominating guard enforces",
+          "kind": "source",
+          "line": 197,
+          "path": "sources/ChakraCore-codeql-2024/lib/Runtime/Library/JavascriptArray.inl"
+        }
+      ]
+    },
+    {
+      "id": "chakracore-0157-route-0002",
+      "allocated_type": "JavascriptNativeIntArray",
+      "source_path": "lib/Runtime/Library/JavascriptArray.inl",
+      "source_line": 206,
+      "path_evidence": "results/chakracore/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Dominating guard: JavascriptArray.cpp:11597 `VarIs<JavascriptNativeFloatArray>(arr)` performs exact TypeIds_NativeFloatArray equality (JavascriptArray.h:1321, JavascriptArray.cpp:13162) on the same arr value immediately before the cast at 11599, with no intervening write. A JavascriptNativeIntArray allocation cannot pass the guard unless its typeId already is TypeIds_NativeFloatArray (after an in-place type change), in which case the cast is type-correct.",
+      "evidence": [
+        {
+          "claim": "The cast of arr at line 11599 is dominated by `else if (VarIs<JavascriptNativeFloatArray>(arr))`, which re-validates the runtime type of the same arr value immediately before the cast",
+          "kind": "source",
+          "line": 11597,
+          "path": "sources/ChakraCore-codeql-2024/lib/Runtime/Library/JavascriptArray.cpp"
+        },
+        {
+          "claim": "VarIsImpl<JavascriptNativeFloatArray> returns JavascriptNativeFloatArray::Is(GetTypeId(obj)), an exact dynamic typeId check",
+          "kind": "source",
+          "line": 1321,
+          "path": "sources/ChakraCore-codeql-2024/lib/Runtime/Library/JavascriptArray.h"
+        },
+        {
+          "claim": "JavascriptNativeFloatArray::Is is `typeId == TypeIds_NativeFloatArray`; an object whose dynamic type is not NativeFloatArray cannot pass the guard",
+          "kind": "source",
+          "line": 13162,
+          "path": "sources/ChakraCore-codeql-2024/lib/Runtime/Library/JavascriptArray.cpp"
+        },
+        {
+          "claim": "Route source: RecyclerNewPlusZ allocates className = JavascriptNativeIntArray, which CodeQL reports as flowing to the sink; only an object whose current typeId is TypeIds_NativeFloatArray can reach the cast",
+          "kind": "source",
+          "line": 206,
+          "path": "sources/ChakraCore-codeql-2024/lib/Runtime/Library/JavascriptArray.inl"
+        }
+      ]
+    },
+    {
+      "id": "chakracore-0157-route-0003",
+      "allocated_type": "HeapArgumentsObject",
+      "source_path": "lib/Runtime/Library/JavascriptLibrary.cpp",
+      "source_line": 5916,
+      "path_evidence": "results/chakracore/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Dominating guard: JavascriptArray.cpp:11597 `VarIs<JavascriptNativeFloatArray>(arr)` performs exact TypeIds_NativeFloatArray equality (JavascriptArray.h:1321, JavascriptArray.cpp:13162) on the same arr value immediately before the cast at 11599. A HeapArgumentsObject's dynamic typeId is TypeIds_ArgumentsObject and never changes, so it cannot pass the guard; the cast is unreachable for this allocation.",
+      "evidence": [
+        {
+          "claim": "The cast of arr at line 11599 is dominated by `else if (VarIs<JavascriptNativeFloatArray>(arr))`, which re-validates the runtime type of the same arr value immediately before the cast",
+          "kind": "source",
+          "line": 11597,
+          "path": "sources/ChakraCore-codeql-2024/lib/Runtime/Library/JavascriptArray.cpp"
+        },
+        {
+          "claim": "VarIsImpl<JavascriptNativeFloatArray> returns JavascriptNativeFloatArray::Is(GetTypeId(obj)), an exact dynamic typeId check",
+          "kind": "source",
+          "line": 1321,
+          "path": "sources/ChakraCore-codeql-2024/lib/Runtime/Library/JavascriptArray.h"
+        },
+        {
+          "claim": "JavascriptNativeFloatArray::Is is `typeId == TypeIds_NativeFloatArray`; an object whose dynamic type is not NativeFloatArray cannot pass the guard",
+          "kind": "source",
+          "line": 13162,
+          "path": "sources/ChakraCore-codeql-2024/lib/Runtime/Library/JavascriptArray.cpp"
+        },
+        {
+          "claim": "Route source: RecyclerNewPlusZ allocates a HeapArgumentsObject with heapArgumentsType/strictHeapArgumentsType (TypeIds_ArgumentsObject), a fixed dynamic type that can never equal TypeIds_NativeFloatArray",
+          "kind": "source",
+          "line": 5916,
+          "path": "sources/ChakraCore-codeql-2024/lib/Runtime/Library/JavascriptLibrary.cpp"
+        }
+      ]
+    },
+    {
+      "id": "chakracore-0157-route-0004",
+      "allocated_type": "JavascriptError",
+      "source_path": "lib/Runtime/Library/JavascriptLibrary.cpp",
+      "source_line": 6239,
+      "path_evidence": "results/chakracore/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Dominating guard: JavascriptArray.cpp:11597 `VarIs<JavascriptNativeFloatArray>(arr)` performs exact TypeIds_NativeFloatArray equality (JavascriptArray.h:1321, JavascriptArray.cpp:13162) immediately before the cast at 11599. A JavascriptError's dynamic typeId is TypeIds_Error and never changes, so it cannot pass the guard.",
+      "evidence": [
+        {
+          "claim": "The cast of arr at line 11599 is dominated by `else if (VarIs<JavascriptNativeFloatArray>(arr))`, which re-validates the runtime type of the same arr value immediately before the cast",
+          "kind": "source",
+          "line": 11597,
+          "path": "sources/ChakraCore-codeql-2024/lib/Runtime/Library/JavascriptArray.cpp"
+        },
+        {
+          "claim": "VarIsImpl<JavascriptNativeFloatArray> returns JavascriptNativeFloatArray::Is(GetTypeId(obj)), an exact dynamic typeId check",
+          "kind": "source",
+          "line": 1321,
+          "path": "sources/ChakraCore-codeql-2024/lib/Runtime/Library/JavascriptArray.h"
+        },
+        {
+          "claim": "JavascriptNativeFloatArray::Is is `typeId == TypeIds_NativeFloatArray`; an object whose dynamic type is not NativeFloatArray cannot pass the guard",
+          "kind": "source",
+          "line": 13162,
+          "path": "sources/ChakraCore-codeql-2024/lib/Runtime/Library/JavascriptArray.cpp"
+        },
+        {
+          "claim": "Route source: RecyclerNew allocates a JavascriptError with errorType (TypeIds_Error), a fixed dynamic type that can never equal TypeIds_NativeFloatArray",
+          "kind": "source",
+          "line": 6239,
+          "path": "sources/ChakraCore-codeql-2024/lib/Runtime/Library/JavascriptLibrary.cpp"
+        }
+      ]
+    },
+    {
+      "id": "chakracore-0157-route-0005",
+      "allocated_type": "JavascriptError",
+      "source_path": "lib/Runtime/Library/JavascriptLibrary.cpp",
+      "source_line": 6328,
+      "path_evidence": "results/chakracore/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Dominating guard: JavascriptArray.cpp:11597 `VarIs<JavascriptNativeFloatArray>(arr)` performs exact TypeIds_NativeFloatArray equality (JavascriptArray.h:1321, JavascriptArray.cpp:13162) immediately before the cast at 11599. A JavascriptError's dynamic typeId is TypeIds_Error and never changes, so it cannot pass the guard.",
+      "evidence": [
+        {
+          "claim": "The cast of arr at line 11599 is dominated by `else if (VarIs<JavascriptNativeFloatArray>(arr))`, which re-validates the runtime type of the same arr value immediately before the cast",
+          "kind": "source",
+          "line": 11597,
+          "path": "sources/ChakraCore-codeql-2024/lib/Runtime/Library/JavascriptArray.cpp"
+        },
+        {
+          "claim": "VarIsImpl<JavascriptNativeFloatArray> returns JavascriptNativeFloatArray::Is(GetTypeId(obj)), an exact dynamic typeId check",
+          "kind": "source",
+          "line": 1321,
+          "path": "sources/ChakraCore-codeql-2024/lib/Runtime/Library/JavascriptArray.h"
+        },
+        {
+          "claim": "JavascriptNativeFloatArray::Is is `typeId == TypeIds_NativeFloatArray`; an object whose dynamic type is not NativeFloatArray cannot pass the guard",
+          "kind": "source",
+          "line": 13162,
+          "path": "sources/ChakraCore-codeql-2024/lib/Runtime/Library/JavascriptArray.cpp"
+        },
+        {
+          "claim": "Route source: CREATE_ERROR(EvalError,...) expands to RecyclerNew of a JavascriptError with evalErrorType (TypeIds_Error), a fixed dynamic type that can never equal TypeIds_NativeFloatArray",
+          "kind": "source",
+          "line": 6328,
+          "path": "sources/ChakraCore-codeql-2024/lib/Runtime/Library/JavascriptLibrary.cpp"
+        }
+      ]
+    },
+    {
+      "id": "chakracore-0157-route-0006",
+      "allocated_type": "JavascriptError",
+      "source_path": "lib/Runtime/Library/JavascriptLibrary.cpp",
+      "source_line": 6329,
+      "path_evidence": "results/chakracore/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Dominating guard: JavascriptArray.cpp:11597 `VarIs<JavascriptNativeFloatArray>(arr)` performs exact TypeIds_NativeFloatArray equality (JavascriptArray.h:1321, JavascriptArray.cpp:13162) immediately before the cast at 11599. A JavascriptError's dynamic typeId is TypeIds_Error and never changes, so it cannot pass the guard.",
+      "evidence": [
+        {
+          "claim": "The cast of arr at line 11599 is dominated by `else if (VarIs<JavascriptNativeFloatArray>(arr))`, which re-validates the runtime type of the same arr value immediately before the cast",
+          "kind": "source",
+          "line": 11597,
+          "path": "sources/ChakraCore-codeql-2024/lib/Runtime/Library/JavascriptArray.cpp"
+        },
+        {
+          "claim": "VarIsImpl<JavascriptNativeFloatArray> returns JavascriptNativeFloatArray::Is(GetTypeId(obj)), an exact dynamic typeId check",
+          "kind": "source",
+          "line": 1321,
+          "path": "sources/ChakraCore-codeql-2024/lib/Runtime/Library/JavascriptArray.h"
+        },
+        {
+          "claim": "JavascriptNativeFloatArray::Is is `typeId == TypeIds_NativeFloatArray`; an object whose dynamic type is not NativeFloatArray cannot pass the guard",
+          "kind": "source",
+          "line": 13162,
+          "path": "sources/ChakraCore-codeql-2024/lib/Runtime/Library/JavascriptArray.cpp"
+        },
+        {
+          "claim": "Route source: CREATE_ERROR(RangeError,...) expands to RecyclerNew of a JavascriptError with rangeErrorType (TypeIds_Error), a fixed dynamic type that can never equal TypeIds_NativeFloatArray",
+          "kind": "source",
+          "line": 6329,
+          "path": "sources/ChakraCore-codeql-2024/lib/Runtime/Library/JavascriptLibrary.cpp"
+        }
+      ]
+    },
+    {
+      "id": "chakracore-0157-route-0007",
+      "allocated_type": "JavascriptError",
+      "source_path": "lib/Runtime/Library/JavascriptLibrary.cpp",
+      "source_line": 6330,
+      "path_evidence": "results/chakracore/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Dominating guard: JavascriptArray.cpp:11597 `VarIs<JavascriptNativeFloatArray>(arr)` performs exact TypeIds_NativeFloatArray equality (JavascriptArray.h:1321, JavascriptArray.cpp:13162) immediately before the cast at 11599. A JavascriptError's dynamic typeId is TypeIds_Error and never changes, so it cannot pass the guard.",
+      "evidence": [
+        {
+          "claim": "The cast of arr at line 11599 is dominated by `else if (VarIs<JavascriptNativeFloatArray>(arr))`, which re-validates the runtime type of the same arr value immediately before the cast",
+          "kind": "source",
+          "line": 11597,
+          "path": "sources/ChakraCore-codeql-2024/lib/Runtime/Library/JavascriptArray.cpp"
+        },
+        {
+          "claim": "VarIsImpl<JavascriptNativeFloatArray> returns JavascriptNativeFloatArray::Is(GetTypeId(obj)), an exact dynamic typeId check",
+          "kind": "source",
+          "line": 1321,
+          "path": "sources/ChakraCore-codeql-2024/lib/Runtime/Library/JavascriptArray.h"
+        },
+        {
+          "claim": "JavascriptNativeFloatArray::Is is `typeId == TypeIds_NativeFloatArray`; an object whose dynamic type is not NativeFloatArray cannot pass the guard",
+          "kind": "source",
+          "line": 13162,
+          "path": "sources/ChakraCore-codeql-2024/lib/Runtime/Library/JavascriptArray.cpp"
+        },
+        {
+          "claim": "Route source: CREATE_ERROR(ReferenceError,...) expands to RecyclerNew of a JavascriptError with referenceErrorType (TypeIds_Error), a fixed dynamic type that can never equal TypeIds_NativeFloatArray",
+          "kind": "source",
+          "line": 6330,
+          "path": "sources/ChakraCore-codeql-2024/lib/Runtime/Library/JavascriptLibrary.cpp"
+        }
+      ]
+    },
+    {
+      "id": "chakracore-0157-route-0008",
+      "allocated_type": "JavascriptError",
+      "source_path": "lib/Runtime/Library/JavascriptLibrary.cpp",
+      "source_line": 6331,
+      "path_evidence": "results/chakracore/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Dominating guard: JavascriptArray.cpp:11597 `VarIs<JavascriptNativeFloatArray>(arr)` performs exact TypeIds_NativeFloatArray equality (JavascriptArray.h:1321, JavascriptArray.cpp:13162) immediately before the cast at 11599. A JavascriptError's dynamic typeId is TypeIds_Error and never changes, so it cannot pass the guard.",
+      "evidence": [
+        {
+          "claim": "The cast of arr at line 11599 is dominated by `else if (VarIs<JavascriptNativeFloatArray>(arr))`, which re-validates the runtime type of the same arr value immediately before the cast",
+          "kind": "source",
+          "line": 11597,
+          "path": "sources/ChakraCore-codeql-2024/lib/Runtime/Library/JavascriptArray.cpp"
+        },
+        {
+          "claim": "VarIsImpl<JavascriptNativeFloatArray> returns JavascriptNativeFloatArray::Is(GetTypeId(obj)), an exact dynamic typeId check",
+          "kind": "source",
+          "line": 1321,
+          "path": "sources/ChakraCore-codeql-2024/lib/Runtime/Library/JavascriptArray.h"
+        },
+        {
+          "claim": "JavascriptNativeFloatArray::Is is `typeId == TypeIds_NativeFloatArray`; an object whose dynamic type is not NativeFloatArray cannot pass the guard",
+          "kind": "source",
+          "line": 13162,
+          "path": "sources/ChakraCore-codeql-2024/lib/Runtime/Library/JavascriptArray.cpp"
+        },
+        {
+          "claim": "Route source: CREATE_ERROR(SyntaxError,...) expands to RecyclerNew of a JavascriptError with syntaxErrorType (TypeIds_Error), a fixed dynamic type that can never equal TypeIds_NativeFloatArray",
+          "kind": "source",
+          "line": 6331,
+          "path": "sources/ChakraCore-codeql-2024/lib/Runtime/Library/JavascriptLibrary.cpp"
+        }
+      ]
+    },
+    {
+      "id": "chakracore-0157-route-0009",
+      "allocated_type": "JavascriptError",
+      "source_path": "lib/Runtime/Library/JavascriptLibrary.cpp",
+      "source_line": 6332,
+      "path_evidence": "results/chakracore/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Dominating guard: JavascriptArray.cpp:11597 `VarIs<JavascriptNativeFloatArray>(arr)` performs exact TypeIds_NativeFloatArray equality (JavascriptArray.h:1321, JavascriptArray.cpp:13162) immediately before the cast at 11599. A JavascriptError's dynamic typeId is TypeIds_Error and never changes, so it cannot pass the guard.",
+      "evidence": [
+        {
+          "claim": "The cast of arr at line 11599 is dominated by `else if (VarIs<JavascriptNativeFloatArray>(arr))`, which re-validates the runtime type of the same arr value immediately before the cast",
+          "kind": "source",
+          "line": 11597,
+          "path": "sources/ChakraCore-codeql-2024/lib/Runtime/Library/JavascriptArray.cpp"
+        },
+        {
+          "claim": "VarIsImpl<JavascriptNativeFloatArray> returns JavascriptNativeFloatArray::Is(GetTypeId(obj)), an exact dynamic typeId check",
+          "kind": "source",
+          "line": 1321,
+          "path": "sources/ChakraCore-codeql-2024/lib/Runtime/Library/JavascriptArray.h"
+        },
+        {
+          "claim": "JavascriptNativeFloatArray::Is is `typeId == TypeIds_NativeFloatArray`; an object whose dynamic type is not NativeFloatArray cannot pass the guard",
+          "kind": "source",
+          "line": 13162,
+          "path": "sources/ChakraCore-codeql-2024/lib/Runtime/Library/JavascriptArray.cpp"
+        },
+        {
+          "claim": "Route source: CREATE_ERROR(TypeError,...) expands to RecyclerNew of a JavascriptError with typeErrorType (TypeIds_Error), a fixed dynamic type that can never equal TypeIds_NativeFloatArray",
+          "kind": "source",
+          "line": 6332,
+          "path": "sources/ChakraCore-codeql-2024/lib/Runtime/Library/JavascriptLibrary.cpp"
+        }
+      ]
+    },
+    {
+      "id": "chakracore-0157-route-0010",
+      "allocated_type": "JavascriptError",
+      "source_path": "lib/Runtime/Library/JavascriptLibrary.cpp",
+      "source_line": 6333,
+      "path_evidence": "results/chakracore/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Dominating guard: JavascriptArray.cpp:11597 `VarIs<JavascriptNativeFloatArray>(arr)` performs exact TypeIds_NativeFloatArray equality (JavascriptArray.h:1321, JavascriptArray.cpp:13162) immediately before the cast at 11599. A JavascriptError's dynamic typeId is TypeIds_Error and never changes, so it cannot pass the guard.",
+      "evidence": [
+        {
+          "claim": "The cast of arr at line 11599 is dominated by `else if (VarIs<JavascriptNativeFloatArray>(arr))`, which re-validates the runtime type of the same arr value immediately before the cast",
+          "kind": "source",
+          "line": 11597,
+          "path": "sources/ChakraCore-codeql-2024/lib/Runtime/Library/JavascriptArray.cpp"
+        },
+        {
+          "claim": "VarIsImpl<JavascriptNativeFloatArray> returns JavascriptNativeFloatArray::Is(GetTypeId(obj)), an exact dynamic typeId check",
+          "kind": "source",
+          "line": 1321,
+          "path": "sources/ChakraCore-codeql-2024/lib/Runtime/Library/JavascriptArray.h"
+        },
+        {
+          "claim": "JavascriptNativeFloatArray::Is is `typeId == TypeIds_NativeFloatArray`; an object whose dynamic type is not NativeFloatArray cannot pass the guard",
+          "kind": "source",
+          "line": 13162,
+          "path": "sources/ChakraCore-codeql-2024/lib/Runtime/Library/JavascriptArray.cpp"
+        },
+        {
+          "claim": "Route source: CREATE_ERROR(URIError,...) expands to RecyclerNew of a JavascriptError with uriErrorType (TypeIds_Error), a fixed dynamic type that can never equal TypeIds_NativeFloatArray",
+          "kind": "source",
+          "line": 6333,
+          "path": "sources/ChakraCore-codeql-2024/lib/Runtime/Library/JavascriptLibrary.cpp"
+        }
+      ]
+    },
+    {
+      "id": "chakracore-0157-route-0011",
+      "allocated_type": "JavascriptError",
+      "source_path": "lib/Runtime/Library/JavascriptLibrary.cpp",
+      "source_line": 6334,
+      "path_evidence": "results/chakracore/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Dominating guard: JavascriptArray.cpp:11597 `VarIs<JavascriptNativeFloatArray>(arr)` performs exact TypeIds_NativeFloatArray equality (JavascriptArray.h:1321, JavascriptArray.cpp:13162) immediately before the cast at 11599. A JavascriptError's dynamic typeId is TypeIds_Error and never changes, so it cannot pass the guard.",
+      "evidence": [
+        {
+          "claim": "The cast of arr at line 11599 is dominated by `else if (VarIs<JavascriptNativeFloatArray>(arr))`, which re-validates the runtime type of the same arr value immediately before the cast",
+          "kind": "source",
+          "line": 11597,
+          "path": "sources/ChakraCore-codeql-2024/lib/Runtime/Library/JavascriptArray.cpp"
+        },
+        {
+          "claim": "VarIsImpl<JavascriptNativeFloatArray> returns JavascriptNativeFloatArray::Is(GetTypeId(obj)), an exact dynamic typeId check",
+          "kind": "source",
+          "line": 1321,
+          "path": "sources/ChakraCore-codeql-2024/lib/Runtime/Library/JavascriptArray.h"
+        },
+        {
+          "claim": "JavascriptNativeFloatArray::Is is `typeId == TypeIds_NativeFloatArray`; an object whose dynamic type is not NativeFloatArray cannot pass the guard",
+          "kind": "source",
+          "line": 13162,
+          "path": "sources/ChakraCore-codeql-2024/lib/Runtime/Library/JavascriptArray.cpp"
+        },
+        {
+          "claim": "Route source: CREATE_ERROR(AggregateError,...) expands to RecyclerNew of a JavascriptError with aggregateErrorType (TypeIds_Error), a fixed dynamic type that can never equal TypeIds_NativeFloatArray",
+          "kind": "source",
+          "line": 6334,
+          "path": "sources/ChakraCore-codeql-2024/lib/Runtime/Library/JavascriptLibrary.cpp"
+        }
+      ]
+    },
+    {
+      "id": "chakracore-0157-route-0012",
+      "allocated_type": "JavascriptError",
+      "source_path": "lib/Runtime/Library/JavascriptLibrary.cpp",
+      "source_line": 6335,
+      "path_evidence": "results/chakracore/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Dominating guard: JavascriptArray.cpp:11597 `VarIs<JavascriptNativeFloatArray>(arr)` performs exact TypeIds_NativeFloatArray equality (JavascriptArray.h:1321, JavascriptArray.cpp:13162) immediately before the cast at 11599. A JavascriptError's dynamic typeId is TypeIds_Error and never changes, so it cannot pass the guard.",
+      "evidence": [
+        {
+          "claim": "The cast of arr at line 11599 is dominated by `else if (VarIs<JavascriptNativeFloatArray>(arr))`, which re-validates the runtime type of the same arr value immediately before the cast",
+          "kind": "source",
+          "line": 11597,
+          "path": "sources/ChakraCore-codeql-2024/lib/Runtime/Library/JavascriptArray.cpp"
+        },
+        {
+          "claim": "VarIsImpl<JavascriptNativeFloatArray> returns JavascriptNativeFloatArray::Is(GetTypeId(obj)), an exact dynamic typeId check",
+          "kind": "source",
+          "line": 1321,
+          "path": "sources/ChakraCore-codeql-2024/lib/Runtime/Library/JavascriptArray.h"
+        },
+        {
+          "claim": "JavascriptNativeFloatArray::Is is `typeId == TypeIds_NativeFloatArray`; an object whose dynamic type is not NativeFloatArray cannot pass the guard",
+          "kind": "source",
+          "line": 13162,
+          "path": "sources/ChakraCore-codeql-2024/lib/Runtime/Library/JavascriptArray.cpp"
+        },
+        {
+          "claim": "Route source: CREATE_ERROR(WebAssemblyCompileError,...) expands to RecyclerNew of a JavascriptError with webAssemblyCompileErrorType (TypeIds_Error), a fixed dynamic type that can never equal TypeIds_NativeFloatArray",
+          "kind": "source",
+          "line": 6335,
+          "path": "sources/ChakraCore-codeql-2024/lib/Runtime/Library/JavascriptLibrary.cpp"
+        }
+      ]
+    },
+    {
+      "id": "chakracore-0157-route-0013",
+      "allocated_type": "JavascriptError",
+      "source_path": "lib/Runtime/Library/JavascriptLibrary.cpp",
+      "source_line": 6336,
+      "path_evidence": "results/chakracore/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Dominating guard: JavascriptArray.cpp:11597 `VarIs<JavascriptNativeFloatArray>(arr)` performs exact TypeIds_NativeFloatArray equality (JavascriptArray.h:1321, JavascriptArray.cpp:13162) immediately before the cast at 11599. A JavascriptError's dynamic typeId is TypeIds_Error and never changes, so it cannot pass the guard.",
+      "evidence": [
+        {
+          "claim": "The cast of arr at line 11599 is dominated by `else if (VarIs<JavascriptNativeFloatArray>(arr))`, which re-validates the runtime type of the same arr value immediately before the cast",
+          "kind": "source",
+          "line": 11597,
+          "path": "sources/ChakraCore-codeql-2024/lib/Runtime/Library/JavascriptArray.cpp"
+        },
+        {
+          "claim": "VarIsImpl<JavascriptNativeFloatArray> returns JavascriptNativeFloatArray::Is(GetTypeId(obj)), an exact dynamic typeId check",
+          "kind": "source",
+          "line": 1321,
+          "path": "sources/ChakraCore-codeql-2024/lib/Runtime/Library/JavascriptArray.h"
+        },
+        {
+          "claim": "JavascriptNativeFloatArray::Is is `typeId == TypeIds_NativeFloatArray`; an object whose dynamic type is not NativeFloatArray cannot pass the guard",
+          "kind": "source",
+          "line": 13162,
+          "path": "sources/ChakraCore-codeql-2024/lib/Runtime/Library/JavascriptArray.cpp"
+        },
+        {
+          "claim": "Route source: CREATE_ERROR(WebAssemblyRuntimeError,...) expands to RecyclerNew of a JavascriptError with webAssemblyRuntimeErrorType (TypeIds_Error), a fixed dynamic type that can never equal TypeIds_NativeFloatArray",
+          "kind": "source",
+          "line": 6336,
+          "path": "sources/ChakraCore-codeql-2024/lib/Runtime/Library/JavascriptLibrary.cpp"
+        }
+      ]
+    },
+    {
+      "id": "chakracore-0157-route-0014",
+      "allocated_type": "JavascriptError",
+      "source_path": "lib/Runtime/Library/JavascriptLibrary.cpp",
+      "source_line": 6337,
+      "path_evidence": "results/chakracore/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Dominating guard: JavascriptArray.cpp:11597 `VarIs<JavascriptNativeFloatArray>(arr)` performs exact TypeIds_NativeFloatArray equality (JavascriptArray.h:1321, JavascriptArray.cpp:13162) immediately before the cast at 11599. A JavascriptError's dynamic typeId is TypeIds_Error and never changes, so it cannot pass the guard.",
+      "evidence": [
+        {
+          "claim": "The cast of arr at line 11599 is dominated by `else if (VarIs<JavascriptNativeFloatArray>(arr))`, which re-validates the runtime type of the same arr value immediately before the cast",
+          "kind": "source",
+          "line": 11597,
+          "path": "sources/ChakraCore-codeql-2024/lib/Runtime/Library/JavascriptArray.cpp"
+        },
+        {
+          "claim": "VarIsImpl<JavascriptNativeFloatArray> returns JavascriptNativeFloatArray::Is(GetTypeId(obj)), an exact dynamic typeId check",
+          "kind": "source",
+          "line": 1321,
+          "path": "sources/ChakraCore-codeql-2024/lib/Runtime/Library/JavascriptArray.h"
+        },
+        {
+          "claim": "JavascriptNativeFloatArray::Is is `typeId == TypeIds_NativeFloatArray`; an object whose dynamic type is not NativeFloatArray cannot pass the guard",
+          "kind": "source",
+          "line": 13162,
+          "path": "sources/ChakraCore-codeql-2024/lib/Runtime/Library/JavascriptArray.cpp"
+        },
+        {
+          "claim": "Route source: CREATE_ERROR(WebAssemblyLinkError,...) expands to RecyclerNew of a JavascriptError with webAssemblyLinkErrorType (TypeIds_Error), a fixed dynamic type that can never equal TypeIds_NativeFloatArray",
+          "kind": "source",
+          "line": 6337,
+          "path": "sources/ChakraCore-codeql-2024/lib/Runtime/Library/JavascriptLibrary.cpp"
+        }
+      ]
+    },
+    {
+      "id": "chakracore-0157-route-0015",
+      "allocated_type": "JavascriptExternalFunction",
+      "source_path": "lib/Runtime/Library/JavascriptLibrary.cpp",
+      "source_line": 6702,
+      "path_evidence": "results/chakracore/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Dominating guard: JavascriptArray.cpp:11597 `VarIs<JavascriptNativeFloatArray>(arr)` performs exact TypeIds_NativeFloatArray equality (JavascriptArray.h:1321, JavascriptArray.cpp:13162) immediately before the cast at 11599. A JavascriptExternalFunction's dynamic typeId is TypeIds_ExternalFunction and never changes, so it cannot pass the guard.",
+      "evidence": [
+        {
+          "claim": "The cast of arr at line 11599 is dominated by `else if (VarIs<JavascriptNativeFloatArray>(arr))`, which re-validates the runtime type of the same arr value immediately before the cast",
+          "kind": "source",
+          "line": 11597,
+          "path": "sources/ChakraCore-codeql-2024/lib/Runtime/Library/JavascriptArray.cpp"
+        },
+        {
+          "claim": "VarIsImpl<JavascriptNativeFloatArray> returns JavascriptNativeFloatArray::Is(GetTypeId(obj)), an exact dynamic typeId check",
+          "kind": "source",
+          "line": 1321,
+          "path": "sources/ChakraCore-codeql-2024/lib/Runtime/Library/JavascriptArray.h"
+        },
+        {
+          "claim": "JavascriptNativeFloatArray::Is is `typeId == TypeIds_NativeFloatArray`; an object whose dynamic type is not NativeFloatArray cannot pass the guard",
+          "kind": "source",
+          "line": 13162,
+          "path": "sources/ChakraCore-codeql-2024/lib/Runtime/Library/JavascriptArray.cpp"
+        },
+        {
+          "claim": "Route source: RecyclerNew allocates a JavascriptExternalFunction with wrappedFunctionWithDeferredPrototypeType (TypeIds_ExternalFunction), a fixed dynamic type that can never equal TypeIds_NativeFloatArray",
+          "kind": "source",
+          "line": 6702,
+          "path": "sources/ChakraCore-codeql-2024/lib/Runtime/Library/JavascriptLibrary.cpp"
+        }
+      ]
+    },
+    {
+      "id": "chakracore-0157-route-0016",
+      "allocated_type": "JavascriptNumberObject",
+      "source_path": "lib/Runtime/Library/JavascriptLibrary.cpp",
+      "source_line": 7046,
+      "path_evidence": "results/chakracore/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Dominating guard: JavascriptArray.cpp:11597 `VarIs<JavascriptNativeFloatArray>(arr)` performs exact TypeIds_NativeFloatArray equality (JavascriptArray.h:1321, JavascriptArray.cpp:13162) immediately before the cast at 11599. A JavascriptNumberObject's dynamic typeId is TypeIds_NumberObject and never changes, so it cannot pass the guard.",
+      "evidence": [
+        {
+          "claim": "The cast of arr at line 11599 is dominated by `else if (VarIs<JavascriptNativeFloatArray>(arr))`, which re-validates the runtime type of the same arr value immediately before the cast",
+          "kind": "source",
+          "line": 11597,
+          "path": "sources/ChakraCore-codeql-2024/lib/Runtime/Library/JavascriptArray.cpp"
+        },
+        {
+          "claim": "VarIsImpl<JavascriptNativeFloatArray> returns JavascriptNativeFloatArray::Is(GetTypeId(obj)), an exact dynamic typeId check",
+          "kind": "source",
+          "line": 1321,
+          "path": "sources/ChakraCore-codeql-2024/lib/Runtime/Library/JavascriptArray.h"
+        },
+        {
+          "claim": "JavascriptNativeFloatArray::Is is `typeId == TypeIds_NativeFloatArray`; an object whose dynamic type is not NativeFloatArray cannot pass the guard",
+          "kind": "source",
+          "line": 13162,
+          "path": "sources/ChakraCore-codeql-2024/lib/Runtime/Library/JavascriptArray.cpp"
+        },
+        {
+          "claim": "Route source: RecyclerNew allocates a JavascriptNumberObject with numberTypeDynamic (TypeIds_NumberObject), a fixed dynamic type that can never equal TypeIds_NativeFloatArray",
+          "kind": "source",
+          "line": 7046,
+          "path": "sources/ChakraCore-codeql-2024/lib/Runtime/Library/JavascriptLibrary.cpp"
+        }
+      ]
+    },
+    {
+      "id": "chakracore-0157-route-0017",
+      "allocated_type": "PropertyString",
+      "source_path": "lib/Runtime/Library/PropertyString.cpp",
+      "source_line": 20,
+      "path_evidence": "results/chakracore/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Dominating guard: JavascriptArray.cpp:11597 `VarIs<JavascriptNativeFloatArray>(arr)` performs exact TypeIds_NativeFloatArray equality (JavascriptArray.h:1321, JavascriptArray.cpp:13162) immediately before the cast at 11599. A PropertyString's dynamic typeId is a string type and never changes, so it cannot pass the guard.",
+      "evidence": [
+        {
+          "claim": "The cast of arr at line 11599 is dominated by `else if (VarIs<JavascriptNativeFloatArray>(arr))`, which re-validates the runtime type of the same arr value immediately before the cast",
+          "kind": "source",
+          "line": 11597,
+          "path": "sources/ChakraCore-codeql-2024/lib/Runtime/Library/JavascriptArray.cpp"
+        },
+        {
+          "claim": "VarIsImpl<JavascriptNativeFloatArray> returns JavascriptNativeFloatArray::Is(GetTypeId(obj)), an exact dynamic typeId check",
+          "kind": "source",
+          "line": 1321,
+          "path": "sources/ChakraCore-codeql-2024/lib/Runtime/Library/JavascriptArray.h"
+        },
+        {
+          "claim": "JavascriptNativeFloatArray::Is is `typeId == TypeIds_NativeFloatArray`; an object whose dynamic type is not NativeFloatArray cannot pass the guard",
+          "kind": "source",
+          "line": 13162,
+          "path": "sources/ChakraCore-codeql-2024/lib/Runtime/Library/JavascriptArray.cpp"
+        },
+        {
+          "claim": "Route source: RecyclerNewZ allocates a PropertyString with a StaticType string type (TypeIds_String), a fixed dynamic type that can never equal TypeIds_NativeFloatArray",
+          "kind": "source",
+          "line": 20,
+          "path": "sources/ChakraCore-codeql-2024/lib/Runtime/Library/PropertyString.cpp"
+        }
+      ]
+    },
+    {
+      "id": "chakracore-0157-route-0018",
+      "allocated_type": "SingleCharString",
+      "source_path": "lib/Runtime/Library/SingleCharString.cpp",
+      "source_line": 25,
+      "path_evidence": "results/chakracore/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Dominating guard: JavascriptArray.cpp:11597 `VarIs<JavascriptNativeFloatArray>(arr)` performs exact TypeIds_NativeFloatArray equality (JavascriptArray.h:1321, JavascriptArray.cpp:13162) immediately before the cast at 11599. A SingleCharString's dynamic typeId is a string type and never changes, so it cannot pass the guard.",
+      "evidence": [
+        {
+          "claim": "The cast of arr at line 11599 is dominated by `else if (VarIs<JavascriptNativeFloatArray>(arr))`, which re-validates the runtime type of the same arr value immediately before the cast",
+          "kind": "source",
+          "line": 11597,
+          "path": "sources/ChakraCore-codeql-2024/lib/Runtime/Library/JavascriptArray.cpp"
+        },
+        {
+          "claim": "VarIsImpl<JavascriptNativeFloatArray> returns JavascriptNativeFloatArray::Is(GetTypeId(obj)), an exact dynamic typeId check",
+          "kind": "source",
+          "line": 1321,
+          "path": "sources/ChakraCore-codeql-2024/lib/Runtime/Library/JavascriptArray.h"
+        },
+        {
+          "claim": "JavascriptNativeFloatArray::Is is `typeId == TypeIds_NativeFloatArray`; an object whose dynamic type is not NativeFloatArray cannot pass the guard",
+          "kind": "source",
+          "line": 13162,
+          "path": "sources/ChakraCore-codeql-2024/lib/Runtime/Library/JavascriptArray.cpp"
+        },
+        {
+          "claim": "Route source: RecyclerNew allocates a SingleCharString with GetStringTypeStatic() (TypeIds_String), a fixed dynamic type that can never equal TypeIds_NativeFloatArray",
+          "kind": "source",
+          "line": 25,
+          "path": "sources/ChakraCore-codeql-2024/lib/Runtime/Library/SingleCharString.cpp"
+        }
+      ]
+    }
+  ],
+  "finished": true,
+  "candidate_label": "blocked",
+  "summary": "All 18 incompatible allocation-to-cast routes for the cast `arr = JavascriptNativeFloatArray::ToVarArray((JavascriptNativeFloatArray*)arr)` at lib/Runtime/Library/JavascriptArray.cpp:11599 are blocked by the dominating guard on the same line: `else if (VarIs<JavascriptNativeFloatArray>(arr))` (JavascriptArray.cpp:11597). VarIsImpl<JavascriptNativeFloatArray> (JavascriptArray.h:1321) reduces to JavascriptNativeFloatArray::Is (JavascriptArray.cpp:13162), exact `typeId == TypeIds_NativeFloatArray` equality on the current dynamic type of arr, with no write to arr between the check and the cast. (1) The two genuine JavascriptNativeIntArray allocations (JavascriptArray.inl:197 and :206) carry TypeIds_NativeIntArray and cannot pass the guard; if the array changes type in place (MayChangeType<JavascriptNativeFloatArray> is specialized true at JavascriptArray.h:1328), the typeId is already TypeIds_NativeFloatArray and the cast is type-correct — this is the documented in-place conversion pattern, not confusion. (2) The remaining 16 routes allocate fixed-type, non-array objects (HeapArgumentsObject TypeIds_ArgumentsObject; 11 JavascriptError instances TypeIds_Error; JavascriptExternalFunction TypeIds_ExternalFunction; JavascriptNumberObject TypeIds_NumberObject; PropertyString and SingleCharString string types) whose dynamic typeId never equals TypeIds_NativeFloatArray, so they cannot pass the guard. No runtime confirmation was attempted because no incompatible route is source-feasible."
+}

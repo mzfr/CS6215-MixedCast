@@ -1,0 +1,130 @@
+{
+  "version": 1,
+  "candidate_id": "openscenegraph-0029",
+  "sink": {
+    "path": "src/osgPlugins/3ds/lib3ds/lib3ds_node.c",
+    "line": 265,
+    "target_type": "Lib3dsTargetNode"
+  },
+  "routes": [
+    {
+      "id": "openscenegraph-0029-route-0001",
+      "allocated_type": "Lib3dsMeshInstanceNode",
+      "source_path": "src/osgPlugins/3ds/lib3ds/lib3ds_node.c",
+      "source_line": 42,
+      "path_evidence": "results/openscenegraph/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "The incompatible Lib3dsMeshInstanceNode calloc (line 42) is inside case LIB3DS_NODE_MESH_INSTANCE of the switch dispatching on lib3ds_node_new's type parameter. The only call flowing to the sink cast at line 265 is lib3ds_node_new(LIB3DS_NODE_SPOTLIGHT_TARGET) at line 262, a compile-time constant that selects only the compatible Lib3dsTargetNode allocation at line 88. The incompatible allocation and the cast cannot occur in the same execution; the CodeQL path crosses mutually exclusive switch branches.",
+      "evidence": [
+        {
+          "claim": "The sink function lib3ds_node_new_spotligf_target calls lib3ds_node_new with the compile-time constant LIB3DS_NODE_SPOTLIGHT_TARGET, not a data-dependent type",
+          "kind": "source",
+          "line": 262,
+          "path": "build/docker-analysis/parallel/sources/openscenegraph/src/osgPlugins/3ds/lib3ds/lib3ds_node.c"
+        },
+        {
+          "claim": "The Lib3dsMeshInstanceNode calloc at line 42 executes only under case LIB3DS_NODE_MESH_INSTANCE of the switch on lib3ds_node_new's type parameter",
+          "kind": "source",
+          "line": 41,
+          "path": "build/docker-analysis/parallel/sources/openscenegraph/src/osgPlugins/3ds/lib3ds/lib3ds_node.c"
+        },
+        {
+          "claim": "LIB3DS_NODE_SPOTLIGHT_TARGET is enum value 6, a distinct constant from LIB3DS_NODE_MESH_INSTANCE, so the mesh-instance case cannot be selected by the call at line 262",
+          "kind": "source",
+          "line": 401,
+          "path": "build/docker-analysis/parallel/sources/openscenegraph/src/osgPlugins/3ds/lib3ds/lib3ds.h"
+        }
+      ]
+    },
+    {
+      "id": "openscenegraph-0029-route-0002",
+      "allocated_type": "Lib3dsCameraNode",
+      "source_path": "src/osgPlugins/3ds/lib3ds/lib3ds_node.c",
+      "source_line": 53,
+      "path_evidence": "results/openscenegraph/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "The Lib3dsCameraNode calloc (line 53) is inside case LIB3DS_NODE_CAMERA of the switch on lib3ds_node_new's type parameter. The only call flowing to the sink cast at line 265 is lib3ds_node_new(LIB3DS_NODE_SPOTLIGHT_TARGET) at line 262, a compile-time constant selecting only the compatible Lib3dsTargetNode allocation. The camera allocation and the target cast are in mutually exclusive switch branches and cannot co-occur.",
+      "evidence": [
+        {
+          "claim": "The sink function lib3ds_node_new_spotligf_target calls lib3ds_node_new with the compile-time constant LIB3DS_NODE_SPOTLIGHT_TARGET, not a data-dependent type",
+          "kind": "source",
+          "line": 262,
+          "path": "build/docker-analysis/parallel/sources/openscenegraph/src/osgPlugins/3ds/lib3ds/lib3ds_node.c"
+        },
+        {
+          "claim": "The Lib3dsCameraNode calloc at line 53 executes only under case LIB3DS_NODE_CAMERA of the switch on lib3ds_node_new's type parameter",
+          "kind": "source",
+          "line": 52,
+          "path": "build/docker-analysis/parallel/sources/openscenegraph/src/osgPlugins/3ds/lib3ds/lib3ds_node.c"
+        },
+        {
+          "claim": "The only other caller passing a camera type is lib3ds_node_new_camera at line 173, which casts to Lib3dsCameraNode, never to Lib3dsTargetNode at line 265",
+          "kind": "source",
+          "line": 173,
+          "path": "build/docker-analysis/parallel/sources/openscenegraph/src/osgPlugins/3ds/lib3ds/lib3ds_node.c"
+        }
+      ]
+    },
+    {
+      "id": "openscenegraph-0029-route-0003",
+      "allocated_type": "Lib3dsOmnilightNode",
+      "source_path": "src/osgPlugins/3ds/lib3ds/lib3ds_node.c",
+      "source_line": 69,
+      "path_evidence": "results/openscenegraph/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "The Lib3dsOmnilightNode calloc (line 69) is inside case LIB3DS_NODE_OMNILIGHT of the switch on lib3ds_node_new's type parameter. The only call flowing to the sink cast at line 265 is lib3ds_node_new(LIB3DS_NODE_SPOTLIGHT_TARGET) at line 262, a compile-time constant selecting only the compatible Lib3dsTargetNode allocation. The omnilight allocation and the target cast are in mutually exclusive switch branches and cannot co-occur.",
+      "evidence": [
+        {
+          "claim": "The sink function lib3ds_node_new_spotligf_target calls lib3ds_node_new with the compile-time constant LIB3DS_NODE_SPOTLIGHT_TARGET, not a data-dependent type",
+          "kind": "source",
+          "line": 262,
+          "path": "build/docker-analysis/parallel/sources/openscenegraph/src/osgPlugins/3ds/lib3ds/lib3ds_node.c"
+        },
+        {
+          "claim": "The Lib3dsOmnilightNode calloc at line 69 executes only under case LIB3DS_NODE_OMNILIGHT of the switch on lib3ds_node_new's type parameter",
+          "kind": "source",
+          "line": 68,
+          "path": "build/docker-analysis/parallel/sources/openscenegraph/src/osgPlugins/3ds/lib3ds/lib3ds_node.c"
+        },
+        {
+          "claim": "The only other caller passing an omnilight type is lib3ds_node_new_omnilight at line 213, which casts to Lib3dsOmnilightNode, never to Lib3dsTargetNode at line 265",
+          "kind": "source",
+          "line": 213,
+          "path": "build/docker-analysis/parallel/sources/openscenegraph/src/osgPlugins/3ds/lib3ds/lib3ds_node.c"
+        }
+      ]
+    },
+    {
+      "id": "openscenegraph-0029-route-0004",
+      "allocated_type": "Lib3dsSpotlightNode",
+      "source_path": "src/osgPlugins/3ds/lib3ds/lib3ds_node.c",
+      "source_line": 77,
+      "path_evidence": "results/openscenegraph/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "The Lib3dsSpotlightNode calloc (line 77) is inside case LIB3DS_NODE_SPOTLIGHT of the switch on lib3ds_node_new's type parameter. The only call flowing to the sink cast at line 265 is lib3ds_node_new(LIB3DS_NODE_SPOTLIGHT_TARGET) at line 262, a compile-time constant selecting only the compatible Lib3dsTargetNode allocation. The spotlight allocation and the target cast are in mutually exclusive switch branches and cannot co-occur; also, lib3ds_node_new_spotligf_target itself allocates the compatible Lib3dsTargetNode, so its own cast at line 265 is type-correct.",
+      "evidence": [
+        {
+          "claim": "The sink function lib3ds_node_new_spotligf_target calls lib3ds_node_new with the compile-time constant LIB3DS_NODE_SPOTLIGHT_TARGET, not a data-dependent type",
+          "kind": "source",
+          "line": 262,
+          "path": "build/docker-analysis/parallel/sources/openscenegraph/src/osgPlugins/3ds/lib3ds/lib3ds_node.c"
+        },
+        {
+          "claim": "The Lib3dsSpotlightNode calloc at line 77 executes only under case LIB3DS_NODE_SPOTLIGHT of the switch on lib3ds_node_new's type parameter",
+          "kind": "source",
+          "line": 76,
+          "path": "build/docker-analysis/parallel/sources/openscenegraph/src/osgPlugins/3ds/lib3ds/lib3ds_node.c"
+        },
+        {
+          "claim": "The only other caller passing a spotlight type is lib3ds_node_new_spotlight at line 233, which casts to Lib3dsSpotlightNode, never to Lib3dsTargetNode at line 265",
+          "kind": "source",
+          "line": 233,
+          "path": "build/docker-analysis/parallel/sources/openscenegraph/src/osgPlugins/3ds/lib3ds/lib3ds_node.c"
+        }
+      ]
+    }
+  ],
+  "finished": true,
+  "candidate_label": "blocked",
+  "summary": "All four incompatible routes (calloc of Lib3dsMeshInstanceNode/Lib3dsCameraNode/Lib3dsOmnilightNode/Lib3dsSpotlightNode in lib3ds_node_new) flowing to the Lib3dsTargetNode cast at lib3ds_node.c:265 are blocked: each allocation sits in its own switch case on lib3ds_node_new's type parameter, and the only call reaching the sink is lib3ds_node_new(LIB3DS_NODE_SPOTLIGHT_TARGET) at line 262, a compile-time constant that selects the compatible Lib3dsTargetNode allocation at line 88. No dynamic confirmation was needed since the routes are statically unreachable; the sink's own cast is type-correct."
+}

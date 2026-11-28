@@ -1,0 +1,217 @@
+{
+  "version": 1,
+  "candidate_id": "chakracore-0098",
+  "sink": {
+    "path": "lib/Parser/ptree.cpp",
+    "line": 42,
+    "target_type": "ParseNodeInt"
+  },
+  "routes": [
+    {
+      "id": "chakracore-0098-route-0001",
+      "allocated_type": "ParseNodeBlock",
+      "source_path": "lib/Parser/Parse.cpp",
+      "source_line": 1011,
+      "path_evidence": "results/chakracore/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "ParseNodeBlock is always created with nop==knopBlock (ptree.cpp:507) and nop is never rewritten to knopInt anywhere in the codebase (only Parse.cpp:1125 knopProg, 4159 knopDot, 13033 knopArrayPattern). Every caller of ParseNode::AsParseNodeInt guards on nop==knopInt (e.g. Parse.cpp:4292, ParseTreeComparer.h:179-181, ByteCodeGenerator.cpp:5015 switch, ByteCodeEmitter.cpp:7733, AsmJsModule.cpp:339 switch), so an incompatible ParseNodeBlock allocation cannot reach the reinterpret_cast to ParseNodeInt. Invariant demonstrated across all call sites.",
+      "evidence": [
+        {
+          "claim": "ParseNodeBlock constructor hardwires nop to knopBlock, so a node from the Parse.cpp:1011 allocation can never carry nop==knopInt",
+          "kind": "source",
+          "line": 507,
+          "path": "sources/ChakraCore-codeql-2024/lib/Parser/ptree.cpp"
+        },
+        {
+          "claim": "nop is only reassigned at Parse.cpp:1125 (knopProg), Parse.cpp:4159 (knopDot) and Parse.cpp:13033 (knopArrayPattern); never to knopInt, so a Block node cannot later become an int node",
+          "kind": "source",
+          "line": 1125,
+          "path": "sources/ChakraCore-codeql-2024/lib/Parser/Parse.cpp"
+        },
+        {
+          "claim": "AsParseNodeInt call sites such as ByteCodeGenerator.cpp:5016 are inside case knopInt of a nop switch, so the cast only executes for nop==knopInt",
+          "kind": "source",
+          "line": 5015,
+          "path": "sources/ChakraCore-codeql-2024/lib/Runtime/ByteCode/ByteCodeGenerator.cpp"
+        }
+      ]
+    },
+    {
+      "id": "chakracore-0098-route-0002",
+      "allocated_type": "ParseNodeSuperReference",
+      "source_path": "lib/Parser/Parse.cpp",
+      "source_line": 1106,
+      "path_evidence": "results/chakracore/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "ParseNodeSuperReference is created only with nop==knopDot or knopIndex (asserted at Parse.cpp:1104). The sink AsParseNodeInt is reached only through nop==knopInt guards at every call site (Parse.cpp:4292/4385, ParseTreeComparer.h:179, ByteCodeGenerator.cpp:5015, ByteCodeEmitter.cpp:7733/7769, AsmJsModule.cpp:339, AsmJs.cpp:116, etc.), and nop is never mutated to knopInt. Therefore this incompatible allocation cannot coincide with the cast.",
+      "evidence": [
+        {
+          "claim": "ParseNodeSuperReference allocation asserts nop==knopDot or knopIndex (Parse.cpp:1104) and the constructor stores the passed nop; neither is knopInt",
+          "kind": "source",
+          "line": 1104,
+          "path": "sources/ChakraCore-codeql-2024/lib/Parser/Parse.cpp"
+        },
+        {
+          "claim": "nop is never reassigned to knopInt anywhere in lib/ (only knopProg at Parse.cpp:1125, knopDot at 4159, knopArrayPattern at 13033), so a SuperReference node cannot later look like an int node",
+          "kind": "source",
+          "line": 1125,
+          "path": "sources/ChakraCore-codeql-2024/lib/Parser/Parse.cpp"
+        },
+        {
+          "claim": "All AsParseNodeInt uses are nop-guarded, e.g. ByteCodeEmitter.cpp:7733 'if (args->nop == knopInt)' precedes args->AsParseNodeInt()",
+          "kind": "source",
+          "line": 7733,
+          "path": "sources/ChakraCore-codeql-2024/lib/Runtime/ByteCode/ByteCodeEmitter.cpp"
+        }
+      ]
+    },
+    {
+      "id": "chakracore-0098-route-0003",
+      "allocated_type": "ParseNodeSuperCall",
+      "source_path": "lib/Parser/Parse.cpp",
+      "source_line": 1186,
+      "path_evidence": "results/chakracore/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "ParseNodeSuperCall at Parse.cpp:1186 is always allocated with nop==knopCall. The reinterpret_cast to ParseNodeInt in AsParseNodeInt executes only when the caller has established nop==knopInt (all call sites are switch/guard protected). Since nop is immutable after construction except for three rewrites none of which set knopInt, a SuperCall node can never reach the cast. Blocked.",
+      "evidence": [
+        {
+          "claim": "ParseNodeSuperCall is created with nop==knopCall hardcoded at Parse.cpp:1186 (Anew(..., knopCall, ...))",
+          "kind": "source",
+          "line": 1186,
+          "path": "sources/ChakraCore-codeql-2024/lib/Parser/Parse.cpp"
+        },
+        {
+          "claim": "nop is only reassigned at Parse.cpp:1125 (knopProg), 4159 (knopDot), 13033 (knopArrayPattern); no reassignment to knopInt exists, so a SuperCall node can never satisfy the sink's nop==knopInt requirement",
+          "kind": "source",
+          "line": 1125,
+          "path": "sources/ChakraCore-codeql-2024/lib/Parser/Parse.cpp"
+        },
+        {
+          "claim": "Sink callers guard with nop==knopInt, e.g. ParseTreeComparer.h:179 'case knopInt: return left->AsParseNodeInt()->lw == ...' inside a switch on left->nop",
+          "kind": "source",
+          "line": 179,
+          "path": "sources/ChakraCore-codeql-2024/lib/Parser/ParseTreeComparer.h"
+        }
+      ]
+    },
+    {
+      "id": "chakracore-0098-route-0004",
+      "allocated_type": "ParseNodeArrLit",
+      "source_path": "lib/Parser/Parse.h",
+      "source_line": 371,
+      "path_evidence": "results/chakracore/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "ParseNodeArrLit at Parse.h:371 is only instantiated for nops knopArray/knopArrayPattern via the OpCodeTrait type-to-nop mapping (ptlist.h:25,55,156); the template guarantees the allocated type matches the nop. AsParseNodeInt is only invoked under nop==knopInt at every call site, and no code path rewrites nop to knopInt. The incompatible allocation and cast cannot co-occur.",
+      "evidence": [
+        {
+          "claim": "ptlist.h maps PTNODE(knopArray,...,ArrLit,...) and PTNODE(knopArrayPattern,...,ArrLit,...), so OpCodeTrait only instantiates ParseNodeArrLit for nop==knopArray or knopArrayPattern, never knopInt (PTNODE(knopInt,...,Int,...) at ptlist.h:25)",
+          "kind": "source",
+          "line": 25,
+          "path": "sources/ChakraCore-codeql-2024/lib/Parser/ptlist.h"
+        },
+        {
+          "claim": "The allocation site is the template StaticCreateNodeT which allocates typename OpCodeTrait<nop>::ParseNodeType with the same nop as the type parameter, tying the concrete class to its matching nop",
+          "kind": "source",
+          "line": 371,
+          "path": "sources/ChakraCore-codeql-2024/lib/Parser/Parse.h"
+        },
+        {
+          "claim": "nop is never reassigned to knopInt in the codebase (only Parse.cpp:1125 knopProg, 4159 knopDot, 13033 knopArrayPattern)",
+          "kind": "source",
+          "line": 1125,
+          "path": "sources/ChakraCore-codeql-2024/lib/Parser/Parse.cpp"
+        }
+      ]
+    },
+    {
+      "id": "chakracore-0098-route-0005",
+      "allocated_type": "ParseNodeModule",
+      "source_path": "lib/Parser/Parse.h",
+      "source_line": 371,
+      "path_evidence": "results/chakracore/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "ParseNodeModule via the Parse.h:371 template is only created with nop==knopModule (ptlist.h:130 OpCodeTrait mapping). Every caller of ParseNode::AsParseNodeInt establishes nop==knopInt before the cast, and no code mutates nop to knopInt after allocation. The incompatible ParseNodeModule allocation can therefore never flow into the ParseNodeInt reinterpret_cast.",
+      "evidence": [
+        {
+          "claim": "ptlist.h maps PTNODE(knopModule,...,Module,...), so OpCodeTrait instantiates ParseNodeModule only for nop==knopModule, while PTNODE(knopInt,...,Int,...) at ptlist.h:25 maps knopInt to ParseNodeInt",
+          "kind": "source",
+          "line": 130,
+          "path": "sources/ChakraCore-codeql-2024/lib/Parser/ptlist.h"
+        },
+        {
+          "claim": "The Parse.h:371 allocation is inside template StaticCreateNodeT which allocates typename OpCodeTrait<nop>::ParseNodeType with the same nop value, so a ParseNodeModule is always created with nop==knopModule",
+          "kind": "source",
+          "line": 371,
+          "path": "sources/ChakraCore-codeql-2024/lib/Parser/Parse.h"
+        },
+        {
+          "claim": "nop is never assigned knopInt after allocation: the only rewrites are pnodeProg->nop = knopProg (Parse.cpp:1125), pnode->nop = knopDot (Parse.cpp:4159), and pnode->nop = knopArrayPattern (Parse.cpp:13033)",
+          "kind": "source",
+          "line": 13033,
+          "path": "sources/ChakraCore-codeql-2024/lib/Parser/Parse.cpp"
+        }
+      ]
+    },
+    {
+      "id": "chakracore-0098-route-0006",
+      "allocated_type": "ParseNodeObjLit",
+      "source_path": "lib/Parser/Parse.h",
+      "source_line": 371,
+      "path_evidence": "results/chakracore/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "ParseNodeObjLit via the Parse.h:371 template is created only with nop==knopObjectPattern (ptlist.h:154 OpCodeTrait mapping). All AsParseNodeInt call sites are protected by nop==knopInt checks, and no reassignment of nop to knopInt exists in the codebase. The incompatible allocation and the ParseNodeInt cast cannot coincide.",
+      "evidence": [
+        {
+          "claim": "ptlist.h maps PTNODE(knopObjectPattern,...,ObjLit,...), so OpCodeTrait instantiates ParseNodeObjLit only for nop==knopObjectPattern; PTNODE(knopInt,...,Int,...) at ptlist.h:25 maps knopInt to ParseNodeInt",
+          "kind": "source",
+          "line": 154,
+          "path": "sources/ChakraCore-codeql-2024/lib/Parser/ptlist.h"
+        },
+        {
+          "claim": "The Parse.h:371 site is the template StaticCreateNodeT that allocates typename OpCodeTrait<nop>::ParseNodeType passing the same nop, coupling the concrete class to its nop",
+          "kind": "source",
+          "line": 371,
+          "path": "sources/ChakraCore-codeql-2024/lib/Parser/Parse.h"
+        },
+        {
+          "claim": "All uses of AsParseNodeInt are guarded by nop==knopInt, e.g. Parse.cpp:4292 'if (pnode->nop == knopInt && ... pnode->AsParseNodeInt()->lw)'",
+          "kind": "source",
+          "line": 4292,
+          "path": "sources/ChakraCore-codeql-2024/lib/Parser/Parse.cpp"
+        }
+      ]
+    },
+    {
+      "id": "chakracore-0098-route-0007",
+      "allocated_type": "ParseNodeProg",
+      "source_path": "lib/Parser/Parse.h",
+      "source_line": 371,
+      "path_evidence": "results/chakracore/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "ParseNodeProg via the Parse.h:371 template is created only with nop==knopProg (ptlist.h:129; also enforced by Parse.cpp:1125). The reinterpret_cast to ParseNodeInt executes only under nop==knopInt guards present at every call site, and nop is never rewritten to knopInt. The incompatible Prog allocation cannot reach the cast.",
+      "evidence": [
+        {
+          "claim": "ptlist.h maps PTNODE(knopProg,...,Prog,...), so OpCodeTrait instantiates ParseNodeProg only for nop==knopProg; PTNODE(knopInt,...,Int,...) at ptlist.h:25 maps knopInt to ParseNodeInt",
+          "kind": "source",
+          "line": 129,
+          "path": "sources/ChakraCore-codeql-2024/lib/Parser/ptlist.h"
+        },
+        {
+          "claim": "Parse.cpp:1125 explicitly sets pnodeProg->nop = knopProg after creation, reinforcing that Prog nodes carry knopProg, not knopInt",
+          "kind": "source",
+          "line": 1125,
+          "path": "sources/ChakraCore-codeql-2024/lib/Parser/Parse.cpp"
+        },
+        {
+          "claim": "Sink callers dispatch on nop before casting, e.g. ByteCodeGenerator.cpp:5015 'case knopInt: pnode->location = ... pnode->AsParseNodeInt()->lw;' inside a nop switch",
+          "kind": "source",
+          "line": 5015,
+          "path": "sources/ChakraCore-codeql-2024/lib/Runtime/ByteCode/ByteCodeGenerator.cpp"
+        }
+      ]
+    }
+  ],
+  "finished": true,
+  "candidate_label": "blocked",
+  "summary": "All 7 incompatible allocation routes to ParseNode::AsParseNodeInt (ptree.cpp:42) are blocked. Every incompatible type (ParseNodeBlock ptree.cpp:507; ParseNodeSuperReference Parse.cpp:1104; ParseNodeSuperCall Parse.cpp:1186; ParseNodeArrLit/ObjLit/Prog/Module via StaticCreateNodeT Parse.h:371 with OpCodeTrait mappings ptlist.h:25/55/129/130/154) is created exclusively with a nop other than knopInt. nop is never reassigned to knopInt after allocation (only knopProg Parse.cpp:1125, knopDot Parse.cpp:4159, knopArrayPattern Parse.cpp:13033), and every one of the ~50 AsParseNodeInt call sites in Parse.cpp, ParseTreeComparer.h, ByteCodeEmitter.cpp, ByteCodeGenerator.cpp, AsmJsModule.cpp, AsmJs.cpp and AsmJsByteCodeGenerator.cpp is protected by a nop==knopInt check or switch case before the cast. No dynamic confirmation was needed because the blocking invariant is demonstrated at source level for every route."
+}

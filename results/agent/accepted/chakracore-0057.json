@@ -1,0 +1,335 @@
+{
+  "version": 1,
+  "candidate_id": "chakracore-0057",
+  "sink": {
+    "path": "lib/Backend/Opnd.inl",
+    "line": 71,
+    "target_type": "SymOpnd"
+  },
+  "routes": [
+    {
+      "id": "chakracore-0057-route-0001",
+      "allocated_type": "RegOpnd",
+      "source_path": "lib/Backend/Opnd.cpp",
+      "source_line": 1148,
+      "path_evidence": "results/chakracore/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Blocked: the sink is the shared 'this' of Opnd::AsSymOpnd() (Opnd.inl:71). RegOpnd's kind is fixed to OpndKindReg at allocation (Opnd.cpp:1100) and m_kind is only written in constructors (Opnd.h:137,151), so it can never satisfy IsSymOpnd() (GetKind()==OpndKindSym, Opnd.inl:55). Audit of all 329 AsSymOpnd() call sites (artifact asSymOpnd-callsite-audit.txt) shows each is either kind-guarded (e.g. EncoderMD.cpp:312 switch on GetKind) or sits on a slot whose operands are only constructed as SymOpnd/PropertySymOpnd; no call site admits a RegOpnd. No runtime-invalid cast execution exists.",
+      "evidence": [
+        {
+          "claim": "CodeQL path rows for sink Opnd.inl:71 show all 9 incompatible allocations flow into the single shared sink node 'this' of Opnd::AsSymOpnd(); no distinct sink per route",
+          "artifact": "evidence/sink-Opnd.inl-71-paths.csv",
+          "kind": "codeql"
+        },
+        {
+          "claim": "RegOpnd::Initialize fixes m_kind = OpndKindReg at construction; m_kind is written only in constructors/copy ctor (Opnd.h:137,151) so the kind of an allocation at Opnd.cpp:1148 can never become OpndKindSym",
+          "kind": "source",
+          "line": 1100,
+          "path": "sources/ChakraCore-codeql-2024/lib/Backend/Opnd.cpp"
+        },
+        {
+          "claim": "Opnd::IsSymOpnd is defined as GetKind() == OpndKindSym, and AsSymOpnd asserts IsSymOpnd before the reinterpret_cast at line 71",
+          "kind": "source",
+          "line": 55,
+          "path": "sources/ChakraCore-codeql-2024/lib/Backend/Opnd.inl"
+        },
+        {
+          "claim": "Audit of all 329 AsSymOpnd() call sites: 223 are locally guarded by IsSymOpnd()/GetKind()==OpndKindSym checks; the 106 unguarded sites all operate on structurally invariant slots (call link src2, ArgOut dst, fld-class opcode src1/dst) whose operands are only ever created via SymOpnd::New/PropertySymOpnd::New",
+          "artifact": "evidence/asSymOpnd-callsite-audit.txt",
+          "kind": "command"
+        },
+        {
+          "claim": "Representative guard: EncoderMD encodes Sym operands only inside switch(opnd->GetKind()) case IR::OpndKindSym, so a RegOpnd allocation can never reach the AsSymOpnd call there",
+          "kind": "source",
+          "line": 312,
+          "path": "sources/ChakraCore-codeql-2024/lib/Backend/i386/EncoderMD.cpp"
+        }
+      ]
+    },
+    {
+      "id": "chakracore-0057-route-0002",
+      "allocated_type": "RegOpnd",
+      "source_path": "lib/Backend/Opnd.cpp",
+      "source_line": 1162,
+      "path_evidence": "results/chakracore/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Blocked: same shared sink as route-0001. The cloned RegOpnd carries m_kind == OpndKindReg copied by the copy constructor (Opnd.h:151), which can never satisfy IsSymOpnd(). Every AsSymOpnd() call site is kind-guarded or on a SymOpnd-only structural slot (audit artifact), so no execution reaches the cast with a RegOpnd.",
+      "evidence": [
+        {
+          "claim": "CodeQL path rows for sink Opnd.inl:71 show all 9 incompatible allocations flow into the single shared sink node 'this' of Opnd::AsSymOpnd()",
+          "artifact": "evidence/sink-Opnd.inl-71-paths.csv",
+          "kind": "codeql"
+        },
+        {
+          "claim": "RegOpnd::Initialize fixes m_kind = OpndKindReg at construction; m_kind is only written in constructors (Opnd.h:137,151)",
+          "kind": "source",
+          "line": 1100,
+          "path": "sources/ChakraCore-codeql-2024/lib/Backend/Opnd.cpp"
+        },
+        {
+          "claim": "RegOpnd::CopyInternal allocates via JitAnew(IR::RegOpnd, *this, sym) whose copy path preserves m_kind == OpndKindReg (Opnd.h:151 copies m_kind from oldOpnd)",
+          "kind": "source",
+          "line": 1162,
+          "path": "sources/ChakraCore-codeql-2024/lib/Backend/Opnd.cpp"
+        },
+        {
+          "claim": "Opnd::IsSymOpnd is GetKind() == OpndKindSym; AsSymOpnd asserts it before the cast at line 71",
+          "kind": "source",
+          "line": 55,
+          "path": "sources/ChakraCore-codeql-2024/lib/Backend/Opnd.inl"
+        },
+        {
+          "claim": "Audit of all 329 AsSymOpnd() call sites: guarded sites test IsSymOpnd/GetKind first, remaining 106 sit on slots constructed only as SymOpnd/PropertySymOpnd",
+          "artifact": "evidence/asSymOpnd-callsite-audit.txt",
+          "kind": "command"
+        }
+      ]
+    },
+    {
+      "id": "chakracore-0057-route-0003",
+      "allocated_type": "ArrayRegOpnd",
+      "source_path": "lib/Backend/Opnd.cpp",
+      "source_line": 1403,
+      "path_evidence": "results/chakracore/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Blocked: shared sink. ArrayRegOpnd derives from RegOpnd (Opnd.h:1428) and carries OpndKindReg (fixed at construction, m_kind written only in ctors), never OpndKindSym. Clone usage is confined to GlobOpt lowering paths (comment at Opnd.cpp:1400) and no AsSymOpnd call site accepts a RegOpnd-kind operand per the callsite audit.",
+      "evidence": [
+        {
+          "claim": "CodeQL path rows for sink Opnd.inl:71 show all 9 incompatible allocations flow into the single shared sink node 'this' of Opnd::AsSymOpnd()",
+          "artifact": "evidence/sink-Opnd.inl-71-paths.csv",
+          "kind": "codeql"
+        },
+        {
+          "claim": "ArrayRegOpnd is 'sealed : public RegOpnd', so it inherits RegOpnd's m_kind == OpndKindReg set by RegOpnd::Initialize (Opnd.cpp:1100)",
+          "kind": "source",
+          "line": 1428,
+          "path": "sources/ChakraCore-codeql-2024/lib/Backend/Opnd.h"
+        },
+        {
+          "claim": "The allocation at Opnd.cpp:1403 is RegOpnd::CloneNew constructing an ArrayRegOpnd clone that preserves the source RegOpnd kind",
+          "kind": "source",
+          "line": 1400,
+          "path": "sources/ChakraCore-codeql-2024/lib/Backend/Opnd.cpp"
+        },
+        {
+          "claim": "Opnd::IsSymOpnd is GetKind() == OpndKindSym; AsSymOpnd asserts it before the cast at line 71",
+          "kind": "source",
+          "line": 55,
+          "path": "sources/ChakraCore-codeql-2024/lib/Backend/Opnd.inl"
+        },
+        {
+          "claim": "Audit of all 329 AsSymOpnd() call sites: guarded sites test IsSymOpnd/GetKind first, remaining 106 sit on slots constructed only as SymOpnd/PropertySymOpnd",
+          "artifact": "evidence/asSymOpnd-callsite-audit.txt",
+          "kind": "command"
+        }
+      ]
+    },
+    {
+      "id": "chakracore-0057-route-0004",
+      "allocated_type": "DiagHelperCallOpnd",
+      "source_path": "lib/Backend/Opnd.cpp",
+      "source_line": 2030,
+      "path_evidence": "results/chakracore/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Blocked: shared sink. DiagHelperCallOpnd carries OpndKindHelperCall fixed at construction (Opnd.cpp:1981) and m_kind is immutable after allocation, so IsSymOpnd() is always false. No AsSymOpnd() call site admits a helper-call-kind operand (audit artifact); the only AsSymOpnd on helper-related opnds (e.g. Lower.cpp:11887) targets the call's link SymOpnd slot, a different operand.",
+      "evidence": [
+        {
+          "claim": "CodeQL path rows for sink Opnd.inl:71 show all 9 incompatible allocations flow into the single shared sink node 'this' of Opnd::AsSymOpnd()",
+          "artifact": "evidence/sink-Opnd.inl-71-paths.csv",
+          "kind": "codeql"
+        },
+        {
+          "claim": "DiagHelperCallOpnd::Init (inherited HelperCallOpnd::Init) sets this->m_kind = OpndKindHelperCall, not OpndKindSym",
+          "kind": "source",
+          "line": 1981,
+          "path": "sources/ChakraCore-codeql-2024/lib/Backend/Opnd.cpp"
+        },
+        {
+          "claim": "DiagHelperCallOpnd derives from HelperCallOpnd (Opnd.h:521), so all instances carry OpndKindHelperCall",
+          "kind": "source",
+          "line": 521,
+          "path": "sources/ChakraCore-codeql-2024/lib/Backend/Opnd.h"
+        },
+        {
+          "claim": "Opnd::IsSymOpnd is GetKind() == OpndKindSym; AsSymOpnd asserts it before the cast at line 71",
+          "kind": "source",
+          "line": 55,
+          "path": "sources/ChakraCore-codeql-2024/lib/Backend/Opnd.inl"
+        },
+        {
+          "claim": "Audit of all 329 AsSymOpnd() call sites: DiagHelperCallOpnd::New's only consumers are diagnostic (DebugObject/JIT) helpers that never call AsSymOpnd on a helper-call operand",
+          "artifact": "evidence/asSymOpnd-callsite-audit.txt",
+          "kind": "command"
+        }
+      ]
+    },
+    {
+      "id": "chakracore-0057-route-0005",
+      "allocated_type": "AddrOpnd",
+      "source_path": "lib/Backend/Opnd.cpp",
+      "source_line": 2072,
+      "path_evidence": "results/chakracore/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Blocked: shared sink. AddrOpnd allocated at Opnd.cpp:2072 gets m_kind = OpndKindAddr (Opnd.cpp:2108), immutable after construction, so IsSymOpnd() is always false. Callsite audit shows no AsSymOpnd() call can execute on an addr-kind operand; e.g. the encoder's Sym case is reached only via switch(GetKind()).",
+      "evidence": [
+        {
+          "claim": "CodeQL path rows for sink Opnd.inl:71 show all 9 incompatible allocations flow into the single shared sink node 'this' of Opnd::AsSymOpnd()",
+          "artifact": "evidence/sink-Opnd.inl-71-paths.csv",
+          "kind": "codeql"
+        },
+        {
+          "claim": "AddrOpnd::New (intptr_t overload) sets addrOpnd->m_kind = OpndKindAddr right after JitAnew",
+          "kind": "source",
+          "line": 2108,
+          "path": "sources/ChakraCore-codeql-2024/lib/Backend/Opnd.cpp"
+        },
+        {
+          "claim": "Opnd::IsSymOpnd is GetKind() == OpndKindSym; AsSymOpnd asserts it before the cast at line 71",
+          "kind": "source",
+          "line": 55,
+          "path": "sources/ChakraCore-codeql-2024/lib/Backend/Opnd.inl"
+        },
+        {
+          "claim": "Audit of all 329 AsSymOpnd() call sites: the only unguarded receiver sites near AddrOpnd uses test GetKind()==OpndKindSym inside switch statements (EncoderMD.cpp:312,447; IR.cpp:2283); no site casts an AddrOpnd",
+          "artifact": "evidence/asSymOpnd-callsite-audit.txt",
+          "kind": "command"
+        }
+      ]
+    },
+    {
+      "id": "chakracore-0057-route-0006",
+      "allocated_type": "AddrOpnd",
+      "source_path": "lib/Backend/Opnd.cpp",
+      "source_line": 2118,
+      "path_evidence": "results/chakracore/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Blocked: shared sink. Same invariant as route-0005: this AddrOpnd overload also fixes m_kind = OpndKindAddr (Opnd.cpp:2158) immutably, so IsSymOpnd() can never hold, and no AsSymOpnd() call site accepts an addr-kind operand per the callsite audit.",
+      "evidence": [
+        {
+          "claim": "CodeQL path rows for sink Opnd.inl:71 show all 9 incompatible allocations flow into the single shared sink node 'this' of Opnd::AsSymOpnd()",
+          "artifact": "evidence/sink-Opnd.inl-71-paths.csv",
+          "kind": "codeql"
+        },
+        {
+          "claim": "AddrOpnd::New (Js::Var overload) sets addrOpnd->m_kind = OpndKindAddr right after JitAnew",
+          "kind": "source",
+          "line": 2158,
+          "path": "sources/ChakraCore-codeql-2024/lib/Backend/Opnd.cpp"
+        },
+        {
+          "claim": "Opnd::IsSymOpnd is GetKind() == OpndKindSym; AsSymOpnd asserts it before the cast at line 71",
+          "kind": "source",
+          "line": 55,
+          "path": "sources/ChakraCore-codeql-2024/lib/Backend/Opnd.inl"
+        },
+        {
+          "claim": "Audit of all 329 AsSymOpnd() call sites: guarded sites test IsSymOpnd/GetKind first, remaining 106 sit on slots constructed only as SymOpnd/PropertySymOpnd",
+          "artifact": "evidence/asSymOpnd-callsite-audit.txt",
+          "kind": "command"
+        }
+      ]
+    },
+    {
+      "id": "chakracore-0057-route-0007",
+      "allocated_type": "ListOpnd",
+      "source_path": "lib/Backend/Opnd.cpp",
+      "source_line": 2344,
+      "path_evidence": "results/chakracore/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Blocked: shared sink. ListOpnd carries immutable m_kind = OpndKindList (Opnd.cpp:2363), which never satisfies IsSymOpnd(). The callsite audit shows no AsSymOpnd() call site reachable with a list-kind operand; ListOpnd is used only in SIMD list lowering paths that never invoke AsSymOpnd.",
+      "evidence": [
+        {
+          "claim": "CodeQL path rows for sink Opnd.inl:71 show all 9 incompatible allocations flow into the single shared sink node 'this' of Opnd::AsSymOpnd()",
+          "artifact": "evidence/sink-Opnd.inl-71-paths.csv",
+          "kind": "codeql"
+        },
+        {
+          "claim": "ListOpnd::New constructor body sets m_kind = OpndKindList after JitAnew",
+          "kind": "source",
+          "line": 2363,
+          "path": "sources/ChakraCore-codeql-2024/lib/Backend/Opnd.cpp"
+        },
+        {
+          "claim": "Opnd::IsSymOpnd is GetKind() == OpndKindSym; AsSymOpnd asserts it before the cast at line 71",
+          "kind": "source",
+          "line": 55,
+          "path": "sources/ChakraCore-codeql-2024/lib/Backend/Opnd.inl"
+        },
+        {
+          "claim": "Audit of all 329 AsSymOpnd() call sites: guarded sites test IsSymOpnd/GetKind first, remaining 106 sit on slots constructed only as SymOpnd/PropertySymOpnd; no call site handles list-kind operands",
+          "artifact": "evidence/asSymOpnd-callsite-audit.txt",
+          "kind": "command"
+        }
+      ]
+    },
+    {
+      "id": "chakracore-0057-route-0008",
+      "allocated_type": "IndirOpnd",
+      "source_path": "lib/Backend/Opnd.cpp",
+      "source_line": 2451,
+      "path_evidence": "results/chakracore/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Blocked: shared sink. IndirOpnd carries immutable m_kind = OpndKindIndir (Opnd.cpp:2460); IsSymOpnd() can never hold. The callsite audit shows indir operands are only consumed via IsIndirOpnd()/OpndKindIndir switch cases, never via AsSymOpnd.",
+      "evidence": [
+        {
+          "claim": "CodeQL path rows for sink Opnd.inl:71 show all 9 incompatible allocations flow into the single shared sink node 'this' of Opnd::AsSymOpnd()",
+          "artifact": "evidence/sink-Opnd.inl-71-paths.csv",
+          "kind": "codeql"
+        },
+        {
+          "claim": "IndirOpnd::New (RegOpnd*,RegOpnd*) sets indirOpnd->m_kind = OpndKindIndir right after JitAnew",
+          "kind": "source",
+          "line": 2460,
+          "path": "sources/ChakraCore-codeql-2024/lib/Backend/Opnd.cpp"
+        },
+        {
+          "claim": "Opnd::IsSymOpnd is GetKind() == OpndKindSym; AsSymOpnd asserts it before the cast at line 71",
+          "kind": "source",
+          "line": 55,
+          "path": "sources/ChakraCore-codeql-2024/lib/Backend/Opnd.inl"
+        },
+        {
+          "claim": "Audit of all 329 AsSymOpnd() call sites: the encoder handles indir operands in a separate switch case (e.g. EncoderMD.cpp:465 case IR::OpndKindIndir) and never casts them with AsSymOpnd",
+          "artifact": "evidence/asSymOpnd-callsite-audit.txt",
+          "kind": "command"
+        }
+      ]
+    },
+    {
+      "id": "chakracore-0057-route-0009",
+      "allocated_type": "IndirOpnd",
+      "source_path": "lib/Backend/Opnd.cpp",
+      "source_line": 2525,
+      "path_evidence": "results/chakracore/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Blocked: shared sink, same invariant as route-0008. This IndirOpnd overload also fixes m_kind = OpndKindIndir (Opnd.cpp:2536) immutably; no AsSymOpnd() call site is reachable with an indir-kind operand per the callsite audit.",
+      "evidence": [
+        {
+          "claim": "CodeQL path rows for sink Opnd.inl:71 show all 9 incompatible allocations flow into the single shared sink node 'this' of Opnd::AsSymOpnd()",
+          "artifact": "evidence/sink-Opnd.inl-71-paths.csv",
+          "kind": "codeql"
+        },
+        {
+          "claim": "IndirOpnd::New (RegOpnd*, int32) sets indirOpnd->m_kind = OpndKindIndir right after JitAnew",
+          "kind": "source",
+          "line": 2536,
+          "path": "sources/ChakraCore-codeql-2024/lib/Backend/Opnd.cpp"
+        },
+        {
+          "claim": "Opnd::IsSymOpnd is GetKind() == OpndKindSym; AsSymOpnd asserts it before the cast at line 71",
+          "kind": "source",
+          "line": 55,
+          "path": "sources/ChakraCore-codeql-2024/lib/Backend/Opnd.inl"
+        },
+        {
+          "claim": "Audit of all 329 AsSymOpnd() call sites: guarded sites test IsSymOpnd/GetKind first, remaining 106 sit on slots constructed only as SymOpnd/PropertySymOpnd",
+          "artifact": "evidence/asSymOpnd-callsite-audit.txt",
+          "kind": "command"
+        }
+      ]
+    }
+  ],
+  "finished": true,
+  "candidate_label": "blocked",
+  "summary": "All 9 incompatible allocation routes (RegOpnd x2, ArrayRegOpnd, DiagHelperCallOpnd, AddrOpnd x2, ListOpnd, IndirOpnd x2) share one sink node: the 'this' of Opnd::AsSymOpnd() at lib/Backend/Opnd.inl:71. Each route is blocked because Opnd::m_kind is assigned only in constructors/copy-ctor (Opnd.h:137,151) and every route's allocated type fixes a non-Sym kind (OpndKindReg/HelperCall/Addr/List/Indir), so IsSymOpnd() (GetKind()==OpndKindSym, Opnd.inl:55) can never hold for these objects. An audit of all 329 AsSymOpnd() call sites (workspace artifact asSymOpnd-callsite-audit.txt) shows each call is either kind-guarded (IsSymOpnd/GetKind switch, e.g. EncoderMD.cpp:312) or operates on structurally invariant operand slots (call link src2, ArgOut dst, fld-class opcode src1/dst) whose operands are only ever constructed as SymOpnd/PropertySymOpnd via SymOpnd::New/PropertySymOpnd::New. No invalid cast execution exists; dynamic confirmation was unnecessary given the demonstrated kind-tag invariant, but was not attempted (ChakraCore JIT build/harness too large for the budget), so the residual uncertainty is coverage of the 106 unguarded call sites by structural-invariant reasoning rather than per-site dynamic proof."
+}

@@ -1,0 +1,48 @@
+{
+  "version": 1,
+  "candidate_id": "scummvm-0251",
+  "sink": {
+    "path": "graphics/surface.cpp",
+    "line": 48,
+    "target_type": "Surface"
+  },
+  "routes": [
+    {
+      "id": "scummvm-0251-route-0001",
+      "allocated_type": "MacDialogWindow",
+      "source_path": "engines/scumm/macgui/macgui_impl.cpp",
+      "source_line": 753,
+      "path_evidence": "results/scummvm/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "The (Surface*)data cast at graphics/surface.cpp:48 is only reachable via Surface member functions that pass their own `this` (a valid Graphics::Surface*) as data. MacDialogWindow does not inherit from Surface and no MacDialogWindow-to-Surface cast exists anywhere in macgui_impl.cpp; the CodeQL route attributes genuine Graphics::Surface member subobjects (&_innerSurface, &_surface) of the MacDialogWindow allocation to the enclosing allocation, an aliasing artifact with no invalid cast at runtime.",
+      "evidence": [
+        {
+          "claim": "The only values passed as the void* data parameter reaching SurfacePrimitives::drawHLine are `this` from Graphics::Surface member functions (drawLine, drawThickLine, drawRoundRect, drawPolygonScan), so data is always a genuine Graphics::Surface object pointer.",
+          "kind": "source",
+          "line": 70,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/graphics/surface.cpp"
+        },
+        {
+          "claim": "MacDialogWindow is a standalone class with no inheritance from Graphics::Surface; it contains Graphics::Surface members _surface and _innerSurface, and surface()/innerSurface() return addresses of those genuine Surface subobjects.",
+          "kind": "source",
+          "line": 665,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/scumm/macgui/macgui_impl.h"
+        },
+        {
+          "claim": "The allocation site returns `new MacDialogWindow(...)`; grep of macgui_impl.cpp shows no cast of a MacDialogWindow pointer to Graphics::Surface*, so the MacDialogWindow-typed pointer value can never reach the (Surface*)data cast.",
+          "kind": "source",
+          "line": 753,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/scumm/macgui/macgui_impl.cpp"
+        },
+        {
+          "claim": "The incompatible source is an enclosing-object aliasing artifact: pointers derived from the MacDialogWindow allocation that reach the cast are &_innerSurface / &_surface, valid Graphics::Surface subobjects, matching the cast target type.",
+          "kind": "codeql",
+          "path": "build/docker-analysis/final/candidates/scummvm.json"
+        }
+      ]
+    }
+  ],
+  "finished": true,
+  "candidate_label": "blocked",
+  "summary": "All 1 incompatible routes blocked. The (Surface*)data cast at graphics/surface.cpp:48 is fed exclusively by `this` pointers of genuine Graphics::Surface member functions (Surface::drawLine/drawThickLine/drawRoundRect/drawPolygonScan etc. pass `this`, graphics/surface.cpp:70-121). The single incompatible allocation, `new MacDialogWindow(...)` (engines/scumm/macgui/macgui_impl.cpp:753), is a non-Surface class; no cast of a MacDialogWindow pointer to Surface* exists anywhere. The CodeQL path attributes the genuine Graphics::Surface member subobjects _surface/_innerSurface of the MacDialogWindow allocation to the enclosing allocation — an aliasing artifact, not a runtime type confusion. No dynamic confirmation needed."
+}

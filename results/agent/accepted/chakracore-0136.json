@@ -1,0 +1,55 @@
+{
+  "version": 1,
+  "candidate_id": "chakracore-0136",
+  "sink": {
+    "path": "lib/Runtime/Base/FunctionBody.h",
+    "line": 1424,
+    "target_type": "ParseableFunctionInfo"
+  },
+  "routes": [
+    {
+      "id": "chakracore-0136-route-0001",
+      "allocated_type": "DeferDeserializeFunctionInfo",
+      "source_path": "lib/Runtime/Base/FunctionBody.cpp",
+      "source_line": 1607,
+      "path_evidence": "results/chakracore/mixed-paths.bqrs",
+      "state": "feasible",
+      "reason": "Source-level execution chain is complete: byte-code-cache deserialization stores DeferDeserializeFunctionInfo proxies in a FunctionBody's nested array (ByteCodeSerializer.cpp:4116/4429); ForEachNestedFunc yields the raw proxy (FunctionBody.h:1511); SetIsNonUserCode (FunctionBody.cpp:4910) calls proxy->GetParseableFunctionInfo() unguarded, performing the (ParseableFunctionInfo*)this downcast (FunctionBody.h:1424) on the sibling-type DeferDeserializeFunctionInfo. The debugger EvaluateImmediate path (DiagStackFrame.cpp:224) reaches SetIsNonUserCode. Other GetParseableFunctionInfo callers examined (FunctionBody.cpp:168, 2052, 5129; StackScriptFunction.cpp:37/718; JavascriptFunction.cpp) are guarded by IsDeferredDeserializeFunction/EnsureDeserialized/compile-count checks.",
+      "evidence": [
+        {
+          "claim": "When deserializing from a byte-code cache with deserializeNested=false and not deferred-parse, ReadFunctionBody creates a DeferDeserializeFunctionInfo for a nested function",
+          "kind": "source",
+          "line": 4116,
+          "path": "sources/ChakraCore-codeql-2024/lib/Runtime/ByteCode/ByteCodeSerializer.cpp"
+        },
+        {
+          "claim": "The parent function's SetNestedFunc stores the FunctionInfo of the deserialized nested proxy, so a FunctionBody's nested array can contain DeferDeserializeFunctionInfo proxies",
+          "kind": "source",
+          "line": 4429,
+          "path": "sources/ChakraCore-codeql-2024/lib/Runtime/ByteCode/ByteCodeSerializer.cpp"
+        },
+        {
+          "claim": "ForEachNestedFunc hands each nested functionInfoArray entry's GetFunctionProxy() directly to the callback with no deserialization or type check",
+          "kind": "source",
+          "line": 1511,
+          "path": "sources/ChakraCore-codeql-2024/lib/Runtime/Base/FunctionBody.h"
+        },
+        {
+          "claim": "ParseableFunctionInfo::SetIsNonUserCode calls proxy->GetParseableFunctionInfo() on every nested proxy with no IsDeferredDeserializeFunction guard, reaching the (ParseableFunctionInfo*)this cast at FunctionBody.h:1424 on a DeferDeserializeFunctionInfo",
+          "kind": "source",
+          "line": 4910,
+          "path": "sources/ChakraCore-codeql-2024/lib/Runtime/Base/FunctionBody.cpp"
+        },
+        {
+          "claim": "The debugger EvaluateImmediate path calls SetIsNonUserCode(true) on a script function body, giving an execution path that reaches the unguarded cast",
+          "kind": "source",
+          "line": 224,
+          "path": "sources/ChakraCore-codeql-2024/lib/Runtime/Debug/DiagStackFrame.cpp"
+        }
+      ]
+    }
+  ],
+  "finished": true,
+  "candidate_label": "feasible_unconfirmed",
+  "summary": "Route chakracore-0136-route-0001 (DeferDeserializeFunctionInfo allocated at lib/Runtime/Base/FunctionBody.cpp:1607 cast to ParseableFunctionInfo at lib/Runtime/Base/FunctionBody.h:1424) judged feasible from source evidence but not runtime-confirmed: byte-code-cache deserialization (ByteCodeSerializer.cpp:4116, stored via SetNestedFunc at 4429) can place DeferDeserializeFunctionInfo proxies in a FunctionBody's nested array; ForEachNestedFunc (FunctionBody.h:1511) yields the raw proxy; SetIsNonUserCode (FunctionBody.cpp:4910) calls proxy->GetParseableFunctionInfo() with no IsDeferredDeserializeFunction guard, executing the invalid downcast; reached from the debugger EvaluateImmediate path (DiagStackFrame.cpp:224). Runtime confirmation was not attempted because no prebuilt ChakraCore binary exists in the workspace and building plus a debugger/bytecode-cache harness exceeds the 900s budget."
+}

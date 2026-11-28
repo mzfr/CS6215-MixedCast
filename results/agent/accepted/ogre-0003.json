@@ -1,0 +1,545 @@
+{
+  "version": 1,
+  "candidate_id": "ogre-0003",
+  "sink": {
+    "path": "Components/RTShaderSystem/src/OgreShaderExTriplanarTexturing.cpp",
+    "line": 218,
+    "target_type": "TriplanarTexturing"
+  },
+  "routes": [
+    {
+      "id": "ogre-0003-route-0001",
+      "allocated_type": "ClusteredLightCulling",
+      "source_path": "Components/RTShaderSystem/src/OgreShaderClusteredLightCulling.h",
+      "source_line": 55,
+      "path_evidence": "results/ogre/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "The ClusteredLightCulling allocation is made in ClusteredLightCullingFactory::createInstanceImpl. The sink's only feed is createOrRetrieveInstance(translator) at OgreShaderExTriplanarTexturing.cpp:217, the non-overridden base method executing on a receiver of dynamic type TriplanarTexturingFactory. The fresh-creation branch dispatches virtual createInstanceImpl() on that receiver, resolving to TriplanarTexturingFactory::createInstanceImpl (compatible source). The retrieval branch returns translator->getGeneratedSubRenderState(getType()) -> RenderState::getSubRenderState, which matches by string equality against getType() == \"SGX_TriplanarTexturing\"; the only class whose getType() returns that string is TriplanarTexturing, and all SRSs of that type are produced by TriplanarTexturingFactory. The incompatible ClusteredLightCulling instance can never be returned to the static_cast at line 218.",
+      "evidence": [
+        {
+          "claim": "createOrRetrieveInstance is declared in the base factory and its only definition is SubRenderStateFactory::createOrRetrieveInstance, which runs createInstance() on the same receiver; it is not overridden by TriplanarTexturingFactory, so the call at the sink executes on a receiver of dynamic type TriplanarTexturingFactory",
+          "kind": "source",
+          "line": 67,
+          "path": "build/docker-analysis/replacement2/sources/ogre/Components/RTShaderSystem/src/OgreShaderSubRenderState.cpp"
+        },
+        {
+          "claim": "the retrieval branch returns translator->getGeneratedSubRenderState(getType()), where getType() for TriplanarTexturingFactory is SRS_TRIPLANAR_TEXTURING = \"SGX_TriplanarTexturing\" (defined at OgreShaderExTriplanarTexturing.cpp:36)",
+          "kind": "source",
+          "line": 70,
+          "path": "build/docker-analysis/replacement2/sources/ogre/Components/RTShaderSystem/src/OgreShaderSubRenderState.cpp"
+        },
+        {
+          "claim": "RenderState::getSubRenderState matches by string equality srs->getType() == type, so only SRSs whose getType() equals SGX_TriplanarTexturing can be returned to the sink cast",
+          "kind": "source",
+          "line": 121,
+          "path": "build/docker-analysis/replacement2/sources/ogre/Components/RTShaderSystem/src/OgreShaderRenderState.cpp"
+        },
+        {
+          "claim": "the only class whose getType() returns SRS_TRIPLANAR_TEXTURING is TriplanarTexturing; grep over Components/RTShaderSystem shows SRS_TRIPLANAR_TEXTURING is referenced only in OgreShaderExTriplanarTexturing.cpp, and ClusteredLightCulling::getType returns SRS_CLUSTERED_LIGHT_CULLING",
+          "kind": "source",
+          "line": 119,
+          "path": "build/docker-analysis/replacement2/sources/ogre/Components/RTShaderSystem/src/OgreShaderExTriplanarTexturing.cpp"
+        },
+        {
+          "claim": "the fresh-creation branch dispatches virtual createInstanceImpl() on the TriplanarTexturingFactory receiver, which allocates TriplanarTexturing (the compatible source), not ClusteredLightCulling",
+          "kind": "source",
+          "line": 245,
+          "path": "build/docker-analysis/replacement2/sources/ogre/Components/RTShaderSystem/src/OgreShaderExTriplanarTexturing.cpp"
+        }
+      ]
+    },
+    {
+      "id": "ogre-0003-route-0002",
+      "allocated_type": "CookTorranceLighting",
+      "source_path": "Components/RTShaderSystem/src/OgreShaderCookTorranceLighting.cpp",
+      "source_line": 327,
+      "path_evidence": "results/ogre/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "The CookTorranceLighting allocation is made in CookTorranceLightingFactory::createInstanceImpl and can reach the sink cast only via the two branches of the non-overridden base createOrRetrieveInstance on a TriplanarTexturingFactory receiver. Fresh creation dispatches createInstanceImpl() on that receiver, yielding TriplanarTexturing. Retrieval requires getType() string equality with \\\"SGX_TriplanarTexturing\\\"; CookTorranceLighting::getType returns \\\"CookTorranceLighting\\\", so it can never match. Route blocked.",
+      "evidence": [
+        {
+          "claim": "SubRenderStateFactory::createOrRetrieveInstance is the only definition of that method and is not overridden by TriplanarTexturingFactory, so the sink call at OgreShaderExTriplanarTexturing.cpp:217 runs on a receiver of dynamic type TriplanarTexturingFactory",
+          "kind": "source",
+          "line": 67,
+          "path": "build/docker-analysis/replacement2/sources/ogre/Components/RTShaderSystem/src/OgreShaderSubRenderState.cpp"
+        },
+        {
+          "claim": "RenderState::getSubRenderState returns an SRS only when srs->getType() == type matches by string equality",
+          "kind": "source",
+          "line": 121,
+          "path": "build/docker-analysis/replacement2/sources/ogre/Components/RTShaderSystem/src/OgreShaderRenderState.cpp"
+        },
+        {
+          "claim": "CookTorranceLighting::getType returns SRS_COOK_TORRANCE_LIGHTING (\"CookTorranceLighting\"), a different string from SRS_TRIPLANAR_TEXTURING (\"SGX_TriplanarTexturing\"), so a CookTorranceLighting instance can never be returned by the retrieval branch",
+          "kind": "source",
+          "line": 25,
+          "path": "build/docker-analysis/replacement2/sources/ogre/Components/RTShaderSystem/src/OgreShaderCookTorranceLighting.cpp"
+        },
+        {
+          "claim": "the fresh-creation branch dispatches virtual createInstanceImpl() on the TriplanarTexturingFactory receiver, allocating TriplanarTexturing (the compatible source), not CookTorranceLighting",
+          "kind": "source",
+          "line": 245,
+          "path": "build/docker-analysis/replacement2/sources/ogre/Components/RTShaderSystem/src/OgreShaderExTriplanarTexturing.cpp"
+        }
+      ]
+    },
+    {
+      "id": "ogre-0003-route-0003",
+      "allocated_type": "GBuffer",
+      "source_path": "Components/RTShaderSystem/src/OgreShaderExGBuffer.cpp",
+      "source_line": 252,
+      "path_evidence": "results/ogre/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "The GBuffer allocation is made in GBufferFactory::createInstanceImpl. To reach the sink cast it must be returned by the non-overridden base createOrRetrieveInstance on a TriplanarTexturingFactory receiver. Fresh creation yields TriplanarTexturing via receiver-bound virtual dispatch; retrieval requires getType() == \\\"SGX_TriplanarTexturing\\\", while GBuffer::getType returns \\\"GBuffer\\\". Route blocked.",
+      "evidence": [
+        {
+          "claim": "SubRenderStateFactory::createOrRetrieveInstance is the only definition of that method and is not overridden by TriplanarTexturingFactory, so the sink call at OgreShaderExTriplanarTexturing.cpp:217 runs on a receiver of dynamic type TriplanarTexturingFactory",
+          "kind": "source",
+          "line": 67,
+          "path": "build/docker-analysis/replacement2/sources/ogre/Components/RTShaderSystem/src/OgreShaderSubRenderState.cpp"
+        },
+        {
+          "claim": "RenderState::getSubRenderState returns an SRS only when srs->getType() == type matches by string equality",
+          "kind": "source",
+          "line": 121,
+          "path": "build/docker-analysis/replacement2/sources/ogre/Components/RTShaderSystem/src/OgreShaderRenderState.cpp"
+        },
+        {
+          "claim": "GBuffer::getType returns SRS_GBUFFER (\"GBuffer\"), a different string from SRS_TRIPLANAR_TEXTURING (\"SGX_TriplanarTexturing\"), so a GBuffer instance can never be returned by the retrieval branch",
+          "kind": "source",
+          "line": 42,
+          "path": "build/docker-analysis/replacement2/sources/ogre/Components/RTShaderSystem/src/OgreShaderExGBuffer.cpp"
+        },
+        {
+          "claim": "the fresh-creation branch dispatches virtual createInstanceImpl() on the TriplanarTexturingFactory receiver, allocating TriplanarTexturing (the compatible source), not GBuffer",
+          "kind": "source",
+          "line": 245,
+          "path": "build/docker-analysis/replacement2/sources/ogre/Components/RTShaderSystem/src/OgreShaderExTriplanarTexturing.cpp"
+        }
+      ]
+    },
+    {
+      "id": "ogre-0003-route-0004",
+      "allocated_type": "HardwareSkinning",
+      "source_path": "Components/RTShaderSystem/src/OgreShaderExHardwareSkinning.cpp",
+      "source_line": 332,
+      "path_evidence": "results/ogre/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "The HardwareSkinning allocation is made in HardwareSkinningFactory::createInstanceImpl. It can reach the sink cast only via the non-overridden base createOrRetrieveInstance on a TriplanarTexturingFactory receiver: fresh creation yields TriplanarTexturing; retrieval requires getType() == \\\"SGX_TriplanarTexturing\\\" while HardwareSkinning::getType returns \\\"SGX_HardwareSkinning\\\". Route blocked.",
+      "evidence": [
+        {
+          "claim": "SubRenderStateFactory::createOrRetrieveInstance is the only definition of that method and is not overridden by TriplanarTexturingFactory, so the sink call at OgreShaderExTriplanarTexturing.cpp:217 runs on a receiver of dynamic type TriplanarTexturingFactory",
+          "kind": "source",
+          "line": 67,
+          "path": "build/docker-analysis/replacement2/sources/ogre/Components/RTShaderSystem/src/OgreShaderSubRenderState.cpp"
+        },
+        {
+          "claim": "RenderState::getSubRenderState returns an SRS only when srs->getType() == type matches by string equality",
+          "kind": "source",
+          "line": 121,
+          "path": "build/docker-analysis/replacement2/sources/ogre/Components/RTShaderSystem/src/OgreShaderRenderState.cpp"
+        },
+        {
+          "claim": "HardwareSkinning::getType returns SRS_HARDWARE_SKINNING (\"SGX_HardwareSkinning\"), a different string from SRS_TRIPLANAR_TEXTURING (\"SGX_TriplanarTexturing\"), so a HardwareSkinning instance can never be returned by the retrieval branch",
+          "kind": "source",
+          "line": 75,
+          "path": "build/docker-analysis/replacement2/sources/ogre/Components/RTShaderSystem/src/OgreShaderExHardwareSkinning.cpp"
+        },
+        {
+          "claim": "the fresh-creation branch dispatches virtual createInstanceImpl() on the TriplanarTexturingFactory receiver, allocating TriplanarTexturing (the compatible source), not HardwareSkinning",
+          "kind": "source",
+          "line": 245,
+          "path": "build/docker-analysis/replacement2/sources/ogre/Components/RTShaderSystem/src/OgreShaderExTriplanarTexturing.cpp"
+        }
+      ]
+    },
+    {
+      "id": "ogre-0003-route-0005",
+      "allocated_type": "IntegratedPSSM3",
+      "source_path": "Components/RTShaderSystem/src/OgreShaderExIntegratedPSSM3.cpp",
+      "source_line": 450,
+      "path_evidence": "results/ogre/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "The IntegratedPSSM3 allocation is made in IntegratedPSSM3Factory::createInstanceImpl. It can reach the sink cast only via the non-overridden base createOrRetrieveInstance on a TriplanarTexturingFactory receiver: fresh creation yields TriplanarTexturing; retrieval requires getType() == \\\"SGX_TriplanarTexturing\\\" while IntegratedPSSM3's type strings are \\\"SGX_IntegratedPSSM3\\\". Route blocked.",
+      "evidence": [
+        {
+          "claim": "SubRenderStateFactory::createOrRetrieveInstance is the only definition of that method and is not overridden by TriplanarTexturingFactory, so the sink call at OgreShaderExTriplanarTexturing.cpp:217 runs on a receiver of dynamic type TriplanarTexturingFactory",
+          "kind": "source",
+          "line": 67,
+          "path": "build/docker-analysis/replacement2/sources/ogre/Components/RTShaderSystem/src/OgreShaderSubRenderState.cpp"
+        },
+        {
+          "claim": "RenderState::getSubRenderState returns an SRS only when srs->getType() == type matches by string equality",
+          "kind": "source",
+          "line": 121,
+          "path": "build/docker-analysis/replacement2/sources/ogre/Components/RTShaderSystem/src/OgreShaderRenderState.cpp"
+        },
+        {
+          "claim": "IntegratedPSSM3 uses type strings SRS_INTEGRATED_PSSM3/SRS_SHADOW_MAPPING (\"SGX_IntegratedPSSM3\"), different from SRS_TRIPLANAR_TEXTURING (\"SGX_TriplanarTexturing\"), so an IntegratedPSSM3 instance can never be returned by the retrieval branch",
+          "kind": "source",
+          "line": 40,
+          "path": "build/docker-analysis/replacement2/sources/ogre/Components/RTShaderSystem/src/OgreShaderExIntegratedPSSM3.cpp"
+        },
+        {
+          "claim": "the fresh-creation branch dispatches virtual createInstanceImpl() on the TriplanarTexturingFactory receiver, allocating TriplanarTexturing (the compatible source), not IntegratedPSSM3",
+          "kind": "source",
+          "line": 245,
+          "path": "build/docker-analysis/replacement2/sources/ogre/Components/RTShaderSystem/src/OgreShaderExTriplanarTexturing.cpp"
+        }
+      ]
+    },
+    {
+      "id": "ogre-0003-route-0006",
+      "allocated_type": "LayeredBlending",
+      "source_path": "Components/RTShaderSystem/src/OgreShaderExLayeredBlending.cpp",
+      "source_line": 529,
+      "path_evidence": "results/ogre/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "The LayeredBlending allocation is made in LayeredBlendingFactory::createInstanceImpl. It can reach the sink cast only via the non-overridden base createOrRetrieveInstance on a TriplanarTexturingFactory receiver: fresh creation yields TriplanarTexturing; retrieval requires getType() == \\\"SGX_TriplanarTexturing\\\" while LayeredBlending::getType returns \\\"LayeredBlendRTSSEx\\\". Route blocked.",
+      "evidence": [
+        {
+          "claim": "SubRenderStateFactory::createOrRetrieveInstance is the only definition of that method and is not overridden by TriplanarTexturingFactory, so the sink call at OgreShaderExTriplanarTexturing.cpp:217 runs on a receiver of dynamic type TriplanarTexturingFactory",
+          "kind": "source",
+          "line": 67,
+          "path": "build/docker-analysis/replacement2/sources/ogre/Components/RTShaderSystem/src/OgreShaderSubRenderState.cpp"
+        },
+        {
+          "claim": "RenderState::getSubRenderState returns an SRS only when srs->getType() == type matches by string equality",
+          "kind": "source",
+          "line": 121,
+          "path": "build/docker-analysis/replacement2/sources/ogre/Components/RTShaderSystem/src/OgreShaderRenderState.cpp"
+        },
+        {
+          "claim": "LayeredBlending::getType returns SRS_LAYERED_BLENDING (\"LayeredBlendRTSSEx\"), a different string from SRS_TRIPLANAR_TEXTURING (\"SGX_TriplanarTexturing\"), so a LayeredBlending instance can never be returned by the retrieval branch",
+          "kind": "source",
+          "line": 208,
+          "path": "build/docker-analysis/replacement2/sources/ogre/Components/RTShaderSystem/src/OgreShaderExLayeredBlending.cpp"
+        },
+        {
+          "claim": "the fresh-creation branch dispatches virtual createInstanceImpl() on the TriplanarTexturingFactory receiver, allocating TriplanarTexturing (the compatible source), not LayeredBlending",
+          "kind": "source",
+          "line": 245,
+          "path": "build/docker-analysis/replacement2/sources/ogre/Components/RTShaderSystem/src/OgreShaderExTriplanarTexturing.cpp"
+        }
+      ]
+    },
+    {
+      "id": "ogre-0003-route-0007",
+      "allocated_type": "NormalMapLighting",
+      "source_path": "Components/RTShaderSystem/src/OgreShaderExNormalMapLighting.cpp",
+      "source_line": 344,
+      "path_evidence": "results/ogre/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "The NormalMapLighting allocation is made in NormalMapLightingFactory::createInstanceImpl. It can reach the sink cast only via the non-overridden base createOrRetrieveInstance on a TriplanarTexturingFactory receiver: fresh creation yields TriplanarTexturing; retrieval requires getType() == \\\"SGX_TriplanarTexturing\\\" while NormalMapLighting::getType returns \\\"NormalMap\\\". Route blocked.",
+      "evidence": [
+        {
+          "claim": "SubRenderStateFactory::createOrRetrieveInstance is the only definition of that method and is not overridden by TriplanarTexturingFactory, so the sink call at OgreShaderExTriplanarTexturing.cpp:217 runs on a receiver of dynamic type TriplanarTexturingFactory",
+          "kind": "source",
+          "line": 67,
+          "path": "build/docker-analysis/replacement2/sources/ogre/Components/RTShaderSystem/src/OgreShaderSubRenderState.cpp"
+        },
+        {
+          "claim": "RenderState::getSubRenderState returns an SRS only when srs->getType() == type matches by string equality",
+          "kind": "source",
+          "line": 121,
+          "path": "build/docker-analysis/replacement2/sources/ogre/Components/RTShaderSystem/src/OgreShaderRenderState.cpp"
+        },
+        {
+          "claim": "NormalMapLighting::getType returns SRS_NORMALMAP (\"NormalMap\"), a different string from SRS_TRIPLANAR_TEXTURING (\"SGX_TriplanarTexturing\"), so a NormalMapLighting instance can never be returned by the retrieval branch",
+          "kind": "source",
+          "line": 53,
+          "path": "build/docker-analysis/replacement2/sources/ogre/Components/RTShaderSystem/src/OgreShaderExNormalMapLighting.cpp"
+        },
+        {
+          "claim": "the fresh-creation branch dispatches virtual createInstanceImpl() on the TriplanarTexturingFactory receiver, allocating TriplanarTexturing (the compatible source), not NormalMapLighting",
+          "kind": "source",
+          "line": 245,
+          "path": "build/docker-analysis/replacement2/sources/ogre/Components/RTShaderSystem/src/OgreShaderExTriplanarTexturing.cpp"
+        }
+      ]
+    },
+    {
+      "id": "ogre-0003-route-0008",
+      "allocated_type": "PerPixelLighting",
+      "source_path": "Components/RTShaderSystem/src/OgreShaderExPerPixelLighting.cpp",
+      "source_line": 333,
+      "path_evidence": "results/ogre/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "The PerPixelLighting allocation is made in PerPixelLightingFactory::createInstanceImpl. It can reach the sink cast only via the non-overridden base createOrRetrieveInstance on a TriplanarTexturingFactory receiver: fresh creation yields TriplanarTexturing; retrieval requires getType() == \\\"SGX_TriplanarTexturing\\\" while PerPixelLighting::getType returns \\\"SGX_PerPixelLighting\\\". Route blocked.",
+      "evidence": [
+        {
+          "claim": "SubRenderStateFactory::createOrRetrieveInstance is the only definition of that method and is not overridden by TriplanarTexturingFactory, so the sink call at OgreShaderExTriplanarTexturing.cpp:217 runs on a receiver of dynamic type TriplanarTexturingFactory",
+          "kind": "source",
+          "line": 67,
+          "path": "build/docker-analysis/replacement2/sources/ogre/Components/RTShaderSystem/src/OgreShaderSubRenderState.cpp"
+        },
+        {
+          "claim": "RenderState::getSubRenderState returns an SRS only when srs->getType() == type matches by string equality",
+          "kind": "source",
+          "line": 121,
+          "path": "build/docker-analysis/replacement2/sources/ogre/Components/RTShaderSystem/src/OgreShaderRenderState.cpp"
+        },
+        {
+          "claim": "PerPixelLighting::getType returns SRS_PER_PIXEL_LIGHTING (\"SGX_PerPixelLighting\"), a different string from SRS_TRIPLANAR_TEXTURING (\"SGX_TriplanarTexturing\"), so a PerPixelLighting instance can never be returned by the retrieval branch",
+          "kind": "source",
+          "line": 41,
+          "path": "build/docker-analysis/replacement2/sources/ogre/Components/RTShaderSystem/src/OgreShaderExPerPixelLighting.cpp"
+        },
+        {
+          "claim": "the fresh-creation branch dispatches virtual createInstanceImpl() on the TriplanarTexturingFactory receiver, allocating TriplanarTexturing (the compatible source), not PerPixelLighting",
+          "kind": "source",
+          "line": 245,
+          "path": "build/docker-analysis/replacement2/sources/ogre/Components/RTShaderSystem/src/OgreShaderExTriplanarTexturing.cpp"
+        }
+      ]
+    },
+    {
+      "id": "ogre-0003-route-0009",
+      "allocated_type": "WBOIT",
+      "source_path": "Components/RTShaderSystem/src/OgreShaderExWBOIT.cpp",
+      "source_line": 103,
+      "path_evidence": "results/ogre/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "The WBOIT allocation is made in WBOITFactory::createInstanceImpl. It can reach the sink cast only via the non-overridden base createOrRetrieveInstance on a TriplanarTexturingFactory receiver: fresh creation yields TriplanarTexturing; retrieval requires getType() == \\\"SGX_TriplanarTexturing\\\" while WBOIT::getType returns \\\"WBOIT\\\". Route blocked.",
+      "evidence": [
+        {
+          "claim": "SubRenderStateFactory::createOrRetrieveInstance is the only definition of that method and is not overridden by TriplanarTexturingFactory, so the sink call at OgreShaderExTriplanarTexturing.cpp:217 runs on a receiver of dynamic type TriplanarTexturingFactory",
+          "kind": "source",
+          "line": 67,
+          "path": "build/docker-analysis/replacement2/sources/ogre/Components/RTShaderSystem/src/OgreShaderSubRenderState.cpp"
+        },
+        {
+          "claim": "RenderState::getSubRenderState returns an SRS only when srs->getType() == type matches by string equality",
+          "kind": "source",
+          "line": 121,
+          "path": "build/docker-analysis/replacement2/sources/ogre/Components/RTShaderSystem/src/OgreShaderRenderState.cpp"
+        },
+        {
+          "claim": "WBOIT::getType returns SRS_WBOIT (\"WBOIT\"), a different string from SRS_TRIPLANAR_TEXTURING (\"SGX_TriplanarTexturing\"), so a WBOIT instance can never be returned by the retrieval branch",
+          "kind": "source",
+          "line": 20,
+          "path": "build/docker-analysis/replacement2/sources/ogre/Components/RTShaderSystem/src/OgreShaderExWBOIT.cpp"
+        },
+        {
+          "claim": "the fresh-creation branch dispatches virtual createInstanceImpl() on the TriplanarTexturingFactory receiver, allocating TriplanarTexturing (the compatible source), not WBOIT",
+          "kind": "source",
+          "line": 245,
+          "path": "build/docker-analysis/replacement2/sources/ogre/Components/RTShaderSystem/src/OgreShaderExTriplanarTexturing.cpp"
+        }
+      ]
+    },
+    {
+      "id": "ogre-0003-route-0010",
+      "allocated_type": "FFPColour",
+      "source_path": "Components/RTShaderSystem/src/OgreShaderFFPColour.cpp",
+      "source_line": 224,
+      "path_evidence": "results/ogre/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "The FFPColour allocation is made in FFPColourFactory::createInstanceImpl. It can reach the sink cast only via the non-overridden base createOrRetrieveInstance on a TriplanarTexturingFactory receiver: fresh creation yields TriplanarTexturing; retrieval requires getType() == \\\"SGX_TriplanarTexturing\\\" while FFPColour::getType returns \\\"FFP_Colour\\\". Route blocked.",
+      "evidence": [
+        {
+          "claim": "SubRenderStateFactory::createOrRetrieveInstance is the only definition of that method and is not overridden by TriplanarTexturingFactory, so the sink call at OgreShaderExTriplanarTexturing.cpp:217 runs on a receiver of dynamic type TriplanarTexturingFactory",
+          "kind": "source",
+          "line": 67,
+          "path": "build/docker-analysis/replacement2/sources/ogre/Components/RTShaderSystem/src/OgreShaderSubRenderState.cpp"
+        },
+        {
+          "claim": "RenderState::getSubRenderState returns an SRS only when srs->getType() == type matches by string equality",
+          "kind": "source",
+          "line": 121,
+          "path": "build/docker-analysis/replacement2/sources/ogre/Components/RTShaderSystem/src/OgreShaderRenderState.cpp"
+        },
+        {
+          "claim": "FFPColour::getType returns SRS_VERTEX_COLOUR (\"FFP_Colour\"), a different string from SRS_TRIPLANAR_TEXTURING (\"SGX_TriplanarTexturing\"), so an FFPColour instance can never be returned by the retrieval branch",
+          "kind": "source",
+          "line": 47,
+          "path": "build/docker-analysis/replacement2/sources/ogre/Components/RTShaderSystem/src/OgreShaderFFPColour.cpp"
+        },
+        {
+          "claim": "the fresh-creation branch dispatches virtual createInstanceImpl() on the TriplanarTexturingFactory receiver, allocating TriplanarTexturing (the compatible source), not FFPColour",
+          "kind": "source",
+          "line": 245,
+          "path": "build/docker-analysis/replacement2/sources/ogre/Components/RTShaderSystem/src/OgreShaderExTriplanarTexturing.cpp"
+        }
+      ]
+    },
+    {
+      "id": "ogre-0003-route-0011",
+      "allocated_type": "FFPFog",
+      "source_path": "Components/RTShaderSystem/src/OgreShaderFFPFog.cpp",
+      "source_line": 255,
+      "path_evidence": "results/ogre/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "The FFPFog allocation is made in FFPFogFactory::createInstanceImpl. It can reach the sink cast only via the non-overridden base createOrRetrieveInstance on a TriplanarTexturingFactory receiver: fresh creation yields TriplanarTexturing; retrieval requires getType() == \\\"SGX_TriplanarTexturing\\\" while FFPFog::getType returns \\\"FFP_Fog\\\". Route blocked.",
+      "evidence": [
+        {
+          "claim": "SubRenderStateFactory::createOrRetrieveInstance is the only definition of that method and is not overridden by TriplanarTexturingFactory, so the sink call at OgreShaderExTriplanarTexturing.cpp:217 runs on a receiver of dynamic type TriplanarTexturingFactory",
+          "kind": "source",
+          "line": 67,
+          "path": "build/docker-analysis/replacement2/sources/ogre/Components/RTShaderSystem/src/OgreShaderSubRenderState.cpp"
+        },
+        {
+          "claim": "RenderState::getSubRenderState returns an SRS only when srs->getType() == type matches by string equality",
+          "kind": "source",
+          "line": 121,
+          "path": "build/docker-analysis/replacement2/sources/ogre/Components/RTShaderSystem/src/OgreShaderRenderState.cpp"
+        },
+        {
+          "claim": "FFPFog::getType returns SRS_FOG (\"FFP_Fog\"), a different string from SRS_TRIPLANAR_TEXTURING (\"SGX_TriplanarTexturing\"), so an FFPFog instance can never be returned by the retrieval branch",
+          "kind": "source",
+          "line": 48,
+          "path": "build/docker-analysis/replacement2/sources/ogre/Components/RTShaderSystem/src/OgreShaderFFPFog.cpp"
+        },
+        {
+          "claim": "the fresh-creation branch dispatches virtual createInstanceImpl() on the TriplanarTexturingFactory receiver, allocating TriplanarTexturing (the compatible source), not FFPFog",
+          "kind": "source",
+          "line": 245,
+          "path": "build/docker-analysis/replacement2/sources/ogre/Components/RTShaderSystem/src/OgreShaderExTriplanarTexturing.cpp"
+        }
+      ]
+    },
+    {
+      "id": "ogre-0003-route-0012",
+      "allocated_type": "FFPLighting",
+      "source_path": "Components/RTShaderSystem/src/OgreShaderFFPLighting.cpp",
+      "source_line": 404,
+      "path_evidence": "results/ogre/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "The FFPLighting allocation is made in FFPLightingFactory::createInstanceImpl. It can reach the sink cast only via the non-overridden base createOrRetrieveInstance on a TriplanarTexturingFactory receiver: fresh creation yields TriplanarTexturing; retrieval requires getType() == \\\"SGX_TriplanarTexturing\\\" while FFPLighting::getType returns \\\"FFP_Lighting\\\". Route blocked.",
+      "evidence": [
+        {
+          "claim": "SubRenderStateFactory::createOrRetrieveInstance is the only definition of that method and is not overridden by TriplanarTexturingFactory, so the sink call at OgreShaderExTriplanarTexturing.cpp:217 runs on a receiver of dynamic type TriplanarTexturingFactory",
+          "kind": "source",
+          "line": 67,
+          "path": "build/docker-analysis/replacement2/sources/ogre/Components/RTShaderSystem/src/OgreShaderSubRenderState.cpp"
+        },
+        {
+          "claim": "RenderState::getSubRenderState returns an SRS only when srs->getType() == type matches by string equality",
+          "kind": "source",
+          "line": 121,
+          "path": "build/docker-analysis/replacement2/sources/ogre/Components/RTShaderSystem/src/OgreShaderRenderState.cpp"
+        },
+        {
+          "claim": "FFPLighting::getType returns SRS_PER_VERTEX_LIGHTING (\"FFP_Lighting\"), a different string from SRS_TRIPLANAR_TEXTURING (\"SGX_TriplanarTexturing\"), so an FFPLighting instance can never be returned by the retrieval branch",
+          "kind": "source",
+          "line": 51,
+          "path": "build/docker-analysis/replacement2/sources/ogre/Components/RTShaderSystem/src/OgreShaderFFPLighting.cpp"
+        },
+        {
+          "claim": "the fresh-creation branch dispatches virtual createInstanceImpl() on the TriplanarTexturingFactory receiver, allocating TriplanarTexturing (the compatible source), not FFPLighting",
+          "kind": "source",
+          "line": 245,
+          "path": "build/docker-analysis/replacement2/sources/ogre/Components/RTShaderSystem/src/OgreShaderExTriplanarTexturing.cpp"
+        }
+      ]
+    },
+    {
+      "id": "ogre-0003-route-0013",
+      "allocated_type": "FFPTexturing",
+      "source_path": "Components/RTShaderSystem/src/OgreShaderFFPTexturing.cpp",
+      "source_line": 738,
+      "path_evidence": "results/ogre/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "The FFPTexturing allocation is made in FFPTexturingFactory::createInstanceImpl. It can reach the sink cast only via the non-overridden base createOrRetrieveInstance on a TriplanarTexturingFactory receiver: fresh creation yields TriplanarTexturing; retrieval requires getType() == \\\"SGX_TriplanarTexturing\\\" while FFPTexturing::getType returns \\\"FFP_Texturing\\\". Route blocked.",
+      "evidence": [
+        {
+          "claim": "SubRenderStateFactory::createOrRetrieveInstance is the only definition of that method and is not overridden by TriplanarTexturingFactory, so the sink call at OgreShaderExTriplanarTexturing.cpp:217 runs on a receiver of dynamic type TriplanarTexturingFactory",
+          "kind": "source",
+          "line": 67,
+          "path": "build/docker-analysis/replacement2/sources/ogre/Components/RTShaderSystem/src/OgreShaderSubRenderState.cpp"
+        },
+        {
+          "claim": "RenderState::getSubRenderState returns an SRS only when srs->getType() == type matches by string equality",
+          "kind": "source",
+          "line": 121,
+          "path": "build/docker-analysis/replacement2/sources/ogre/Components/RTShaderSystem/src/OgreShaderRenderState.cpp"
+        },
+        {
+          "claim": "FFPTexturing::getType returns SRS_TEXTURING (\"FFP_Texturing\"), a different string from SRS_TRIPLANAR_TEXTURING (\"SGX_TriplanarTexturing\"), so an FFPTexturing instance can never be returned by the retrieval branch",
+          "kind": "source",
+          "line": 52,
+          "path": "build/docker-analysis/replacement2/sources/ogre/Components/RTShaderSystem/src/OgreShaderFFPTexturing.cpp"
+        },
+        {
+          "claim": "the fresh-creation branch dispatches virtual createInstanceImpl() on the TriplanarTexturingFactory receiver, allocating TriplanarTexturing (the compatible source), not FFPTexturing",
+          "kind": "source",
+          "line": 245,
+          "path": "build/docker-analysis/replacement2/sources/ogre/Components/RTShaderSystem/src/OgreShaderExTriplanarTexturing.cpp"
+        }
+      ]
+    },
+    {
+      "id": "ogre-0003-route-0014",
+      "allocated_type": "FFPTransform",
+      "source_path": "Components/RTShaderSystem/src/OgreShaderFFPTransform.cpp",
+      "source_line": 186,
+      "path_evidence": "results/ogre/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "The FFPTransform allocation is made in FFPTransformFactory::createInstanceImpl. It can reach the sink cast only via the non-overridden base createOrRetrieveInstance on a TriplanarTexturingFactory receiver: fresh creation yields TriplanarTexturing; retrieval requires getType() == \\\"SGX_TriplanarTexturing\\\" while FFPTransform::getType returns \\\"FFP_Transform\\\". Route blocked.",
+      "evidence": [
+        {
+          "claim": "SubRenderStateFactory::createOrRetrieveInstance is the only definition of that method and is not overridden by TriplanarTexturingFactory, so the sink call at OgreShaderExTriplanarTexturing.cpp:217 runs on a receiver of dynamic type TriplanarTexturingFactory",
+          "kind": "source",
+          "line": 67,
+          "path": "build/docker-analysis/replacement2/sources/ogre/Components/RTShaderSystem/src/OgreShaderSubRenderState.cpp"
+        },
+        {
+          "claim": "RenderState::getSubRenderState returns an SRS only when srs->getType() == type matches by string equality",
+          "kind": "source",
+          "line": 121,
+          "path": "build/docker-analysis/replacement2/sources/ogre/Components/RTShaderSystem/src/OgreShaderRenderState.cpp"
+        },
+        {
+          "claim": "FFPTransform::getType returns SRS_TRANSFORM (\"FFP_Transform\"), a different string from SRS_TRIPLANAR_TEXTURING (\"SGX_TriplanarTexturing\"), so an FFPTransform instance can never be returned by the retrieval branch",
+          "kind": "source",
+          "line": 42,
+          "path": "build/docker-analysis/replacement2/sources/ogre/Components/RTShaderSystem/src/OgreShaderFFPTransform.cpp"
+        },
+        {
+          "claim": "the fresh-creation branch dispatches virtual createInstanceImpl() on the TriplanarTexturingFactory receiver, allocating TriplanarTexturing (the compatible source), not FFPTransform",
+          "kind": "source",
+          "line": 245,
+          "path": "build/docker-analysis/replacement2/sources/ogre/Components/RTShaderSystem/src/OgreShaderExTriplanarTexturing.cpp"
+        }
+      ]
+    },
+    {
+      "id": "ogre-0003-route-0015",
+      "allocated_type": "ImageBasedLighting",
+      "source_path": "Components/RTShaderSystem/src/OgreShaderImageBasedLighting.cpp",
+      "source_line": 177,
+      "path_evidence": "results/ogre/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "The ImageBasedLighting allocation is made in ImageBasedLightingFactory::createInstanceImpl. It can reach the sink cast only via the non-overridden base createOrRetrieveInstance on a TriplanarTexturingFactory receiver: fresh creation yields TriplanarTexturing; retrieval requires getType() == \\\"SGX_TriplanarTexturing\\\" while ImageBasedLighting::getType returns \\\"ImageBasedLighting\\\". Route blocked.",
+      "evidence": [
+        {
+          "claim": "SubRenderStateFactory::createOrRetrieveInstance is the only definition of that method and is not overridden by TriplanarTexturingFactory, so the sink call at OgreShaderExTriplanarTexturing.cpp:217 runs on a receiver of dynamic type TriplanarTexturingFactory",
+          "kind": "source",
+          "line": 67,
+          "path": "build/docker-analysis/replacement2/sources/ogre/Components/RTShaderSystem/src/OgreShaderSubRenderState.cpp"
+        },
+        {
+          "claim": "RenderState::getSubRenderState returns an SRS only when srs->getType() == type matches by string equality",
+          "kind": "source",
+          "line": 121,
+          "path": "build/docker-analysis/replacement2/sources/ogre/Components/RTShaderSystem/src/OgreShaderRenderState.cpp"
+        },
+        {
+          "claim": "ImageBasedLighting::getType returns SRS_IMAGE_BASED_LIGHTING (\"ImageBasedLighting\"), a different string from SRS_TRIPLANAR_TEXTURING (\"SGX_TriplanarTexturing\"), so an ImageBasedLighting instance can never be returned by the retrieval branch",
+          "kind": "source",
+          "line": 20,
+          "path": "build/docker-analysis/replacement2/sources/ogre/Components/RTShaderSystem/src/OgreShaderImageBasedLighting.cpp"
+        },
+        {
+          "claim": "the fresh-creation branch dispatches virtual createInstanceImpl() on the TriplanarTexturingFactory receiver, allocating TriplanarTexturing (the compatible source), not ImageBasedLighting",
+          "kind": "source",
+          "line": 245,
+          "path": "build/docker-analysis/replacement2/sources/ogre/Components/RTShaderSystem/src/OgreShaderExTriplanarTexturing.cpp"
+        }
+      ]
+    }
+  ],
+  "finished": true,
+  "candidate_label": "blocked",
+  "summary": "All 15 incompatible routes blocked. The sink cast static_cast<TriplanarTexturing*>(createOrRetrieveInstance(translator)) at Components/RTShaderSystem/src/OgreShaderExTriplanarTexturing.cpp:218 is fed only by SubRenderStateFactory::createOrRetrieveInstance (not overridden; OgreShaderSubRenderState.cpp:67) executing on a receiver of dynamic type TriplanarTexturingFactory. Fresh-creation branch: virtual createInstanceImpl() dispatches on that receiver to TriplanarTexturingFactory::createInstanceImpl, allocating TriplanarTexturing (the compatible source, OgreShaderExTriplanarTexturing.cpp:245). Retrieval branch: translator->getGeneratedSubRenderState(getType()) -> RenderState::getSubRenderState matches by string equality (OgreShaderRenderState.cpp:121) against getType() == \\\"SGX_TriplanarTexturing\\\"; the only class whose getType() returns that string is TriplanarTexturing (OgreShaderExTriplanarTexturing.cpp:36,119), and every SRS of that type is produced by TriplanarTexturingFactory via ShaderGenerator::createSubRenderState's type-keyed factory lookup. Each incompatible allocation (ClusteredLightCulling, CookTorranceLighting, GBuffer, HardwareSkinning, IntegratedPSSM3, LayeredBlending, NormalMapLighting, PerPixelLighting, WBOIT, FFPColour, FFPFog, FFPLighting, FFPTexturing, FFPTransform, ImageBasedLighting) has a distinct getType() string, so none can be returned to the cast. Dynamic confirmation not needed since the type-string invariant is demonstrated at source level for all routes."
+}

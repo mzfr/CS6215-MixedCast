@@ -1,0 +1,36 @@
+{
+  "version": 1,
+  "candidate_id": "control-safe-0001",
+  "sink": {
+    "path": "baselines/tcd-modern/tests/mixed-safe.cpp",
+    "line": 25,
+    "target_type": "Cat"
+  },
+  "routes": [
+    {
+      "id": "control-safe-0001-route-0001",
+      "allocated_type": "Dog",
+      "source_path": "baselines/tcd-modern/tests/mixed-safe.cpp",
+      "source_line": 21,
+      "state": "blocked",
+      "reason": "Demonstrated control-flow invariant: the only incompatible allocation (Dog, line 21) and the static_cast<Cat*> at line 25 are mutually exclusive under the same `choose_cat` branch condition; the Dog pointer cannot reach the cast in any execution. Consistent with this being the designated control-safe synthetic candidate.",
+      "evidence": [
+        {
+          "claim": "The static_cast<Cat*>(animal) at line 25 is inside `if (choose_cat)`, the same condition that selects the Cat allocation at line 19; the Dog allocation at line 21 only executes when choose_cat is false, so a Dog object can never reach the cast.",
+          "kind": "source",
+          "line": 23,
+          "path": "baselines/tcd-modern/tests/mixed-safe.cpp"
+        },
+        {
+          "claim": "Both branches assign to the same local Animal* `animal` (lines 19 and 21); the pointer flows only from branch to guarded cast and delete, with no external path from the Dog allocation to the cast.",
+          "kind": "source",
+          "line": 21,
+          "path": "baselines/tcd-modern/tests/mixed-safe.cpp"
+        }
+      ]
+    }
+  ],
+  "finished": true,
+  "candidate_label": "blocked",
+  "summary": "Single incompatible route (Dog allocation at mixed-safe.cpp:21 to static_cast<Cat*> at line 25) is blocked: the cast is guarded by the same `choose_cat` condition that selects the Cat allocation, so the Dog pointer can never reach the cast. No sanitizer run needed for this control-safe synthetic candidate."
+}

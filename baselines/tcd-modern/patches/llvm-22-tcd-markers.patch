@@ -1,0 +1,228 @@
+diff --git a/clang/lib/CodeGen/CGExprCXX.cpp b/clang/lib/CodeGen/CGExprCXX.cpp
+index a2f3f9b1b..2b917c9b5 100644
+--- a/clang/lib/CodeGen/CGExprCXX.cpp
++++ b/clang/lib/CodeGen/CGExprCXX.cpp
+@@ -1791,6 +1791,8 @@ llvm::Value *CodeGenFunction::EmitCXXNewExpr(const CXXNewExpr *E) {
+     resultPtr = PHI;
+   }
+ 
++  EmitTCDAllocationMarker(resultPtr, allocType);
++
+   return resultPtr;
+ }
+ 
+diff --git a/clang/lib/CodeGen/CGExprScalar.cpp b/clang/lib/CodeGen/CGExprScalar.cpp
+index 6fd94752f..4ccc6a732 100644
+--- a/clang/lib/CodeGen/CGExprScalar.cpp
++++ b/clang/lib/CodeGen/CGExprScalar.cpp
+@@ -2688,7 +2688,10 @@ Value *ScalarExprEmitter::VisitCastExpr(CastExpr *CE) {
+     }
+ 
+     llvm::Value *Result = Builder.CreateBitCast(Src, DstTy);
+-    return CGF.authPointerToPointerCast(Result, E->getType(), DestTy);
++    Result = CGF.authPointerToPointerCast(Result, E->getType(), DestTy);
++    if (isa<ExplicitCastExpr>(CE))
++      CGF.EmitTCDCastMarker(Src, Result, E->getType(), DestTy, "reinterpret");
++    return Result;
+   }
+   case CK_AddressSpaceConversion: {
+     Expr::EvalResult Result;
+@@ -2739,7 +2742,11 @@ Value *ScalarExprEmitter::VisitCastExpr(CastExpr *CE) {
+                                     CodeGenFunction::CFITCK_DerivedCast,
+                                     CE->getBeginLoc());
+ 
+-    return CGF.getAsNaturalPointerTo(Derived, CE->getType()->getPointeeType());
++    llvm::Value *Result =
++        CGF.getAsNaturalPointerTo(Derived, CE->getType()->getPointeeType());
++    CGF.EmitTCDCastMarker(Base.emitRawPointer(CGF), Result, E->getType(),
++                          DestTy, "static");
++    return Result;
+   }
+   case CK_UncheckedDerivedToBase:
+   case CK_DerivedToBase: {
+diff --git a/clang/lib/CodeGen/CMakeLists.txt b/clang/lib/CodeGen/CMakeLists.txt
+index dbbc35b37..d20d042a8 100644
+--- a/clang/lib/CodeGen/CMakeLists.txt
++++ b/clang/lib/CodeGen/CMakeLists.txt
+@@ -96,6 +96,7 @@ add_clang_library(clangCodeGen
+   CGRecordLayoutBuilder.cpp
+   CGStmt.cpp
+   CGStmtOpenMP.cpp
++  CGTCD.cpp
+   CGVTT.cpp
+   CGVTables.cpp
+   CodeGenABITypes.cpp
+diff --git a/clang/lib/CodeGen/CodeGenFunction.h b/clang/lib/CodeGen/CodeGenFunction.h
+index 13c8f2002..af3517042 100644
+--- a/clang/lib/CodeGen/CodeGenFunction.h
++++ b/clang/lib/CodeGen/CodeGenFunction.h
+@@ -3269,6 +3269,10 @@ public:
+   void EmitLifetimeEnd(llvm::Value *Addr);
+ 
+   llvm::Value *EmitCXXNewExpr(const CXXNewExpr *E);
++  void EmitTCDAllocationMarker(llvm::Value *Pointer, QualType AllocatedType);
++  void EmitTCDCastMarker(llvm::Value *Source, llvm::Value *Destination,
++                         QualType SourceType, QualType DestinationType,
++                         llvm::StringRef CastKind);
+   void EmitCXXDeleteExpr(const CXXDeleteExpr *E);
+ 
+   void EmitDeleteCall(const FunctionDecl *DeleteFD, llvm::Value *Ptr,
+diff --git a/clang/lib/CodeGen/CGTCD.cpp b/clang/lib/CodeGen/CGTCD.cpp
+new file mode 100644
+index 000000000..699d1d66c
+--- /dev/null
++++ b/clang/lib/CodeGen/CGTCD.cpp
+@@ -0,0 +1,153 @@
++//===--- CGTCD.cpp - TCD source-type markers ------------------------------===//
++
++#include "CodeGenFunction.h"
++#include "CodeGenModule.h"
++#include "clang/AST/DeclCXX.h"
++#include "llvm/ADT/SmallPtrSet.h"
++#include "llvm/IR/BasicBlock.h"
++#include "llvm/IR/IRBuilder.h"
++#include "llvm/IR/Intrinsics.h"
++#include "llvm/IR/Metadata.h"
++
++using namespace clang;
++using namespace clang::CodeGen;
++
++namespace {
++
++static llvm::Function *getTCDMarker(CodeGenModule &CGM, llvm::StringRef Name,
++                                    unsigned ArgumentCount) {
++  llvm::Module &M = CGM.getModule();
++  if (llvm::Function *Existing = M.getFunction(Name))
++    return Existing;
++
++  llvm::SmallVector<llvm::Type *, 2> ArgumentTypes(ArgumentCount,
++                                                   CGM.VoidPtrTy);
++  auto *FunctionType =
++      llvm::FunctionType::get(CGM.VoidTy, ArgumentTypes, false);
++  auto *Marker = llvm::Function::Create(FunctionType,
++                                        llvm::GlobalValue::LinkOnceODRLinkage,
++                                        Name, M);
++  Marker->addFnAttr(llvm::Attribute::NoInline);
++  Marker->addFnAttr(llvm::Attribute::OptimizeNone);
++
++  auto *Entry = llvm::BasicBlock::Create(CGM.getLLVMContext(), "entry", Marker);
++  llvm::IRBuilder<> Builder(Entry);
++  llvm::Function *SideEffect =
++      llvm::Intrinsic::getOrInsertDeclaration(&M, llvm::Intrinsic::sideeffect);
++  Builder.CreateCall(SideEffect);
++  Builder.CreateRetVoid();
++  return Marker;
++}
++
++static QualType getTCDRecordType(QualType Type) {
++  if (Type.isNull())
++    return {};
++  if (const auto *Pointer = Type->getAs<PointerType>())
++    Type = Pointer->getPointeeType();
++  else if (const auto *Reference = Type->getAs<ReferenceType>())
++    Type = Reference->getPointeeType();
++  Type = Type.getCanonicalType().getUnqualifiedType();
++  return Type->getAsCXXRecordDecl() ? Type : QualType();
++}
++
++static std::string getTCDTypeName(ASTContext &Context, QualType Type) {
++  Type = getTCDRecordType(Type);
++  if (Type.isNull())
++    return {};
++  PrintingPolicy Policy(Context.getPrintingPolicy());
++  Policy.SuppressTagKeyword = true;
++  Policy.SuppressScope = false;
++  return Type.getAsString(Policy);
++}
++
++static void collectTCDTypeNames(ASTContext &Context, const CXXRecordDecl *Record,
++                                llvm::SmallPtrSetImpl<const CXXRecordDecl *> &Seen,
++                                llvm::SmallVectorImpl<std::string> &Names) {
++  if (!Record)
++    return;
++  Record = Record->getCanonicalDecl();
++  if (!Seen.insert(Record).second)
++    return;
++
++  QualType RecordType = Context.getCanonicalTagType(Record);
++  std::string Name = getTCDTypeName(Context, RecordType);
++  if (!Name.empty())
++    Names.push_back(std::move(Name));
++
++  if (const CXXRecordDecl *Definition = Record->getDefinition())
++    for (const CXXBaseSpecifier &Base : Definition->bases())
++      collectTCDTypeNames(Context, Base.getType()->getAsCXXRecordDecl(), Seen,
++                          Names);
++}
++
++static llvm::Value *toTCDVoidPointer(CodeGenFunction &CGF,
++                                     llvm::Value *Pointer) {
++  if (!Pointer || !Pointer->getType()->isPointerTy())
++    return nullptr;
++  if (Pointer->getType() == CGF.VoidPtrTy)
++    return Pointer;
++  return CGF.Builder.CreatePointerBitCastOrAddrSpaceCast(Pointer, CGF.VoidPtrTy);
++}
++
++} // namespace
++
++void CodeGenFunction::EmitTCDAllocationMarker(llvm::Value *Pointer,
++                                              QualType AllocatedType) {
++  QualType RecordType = getTCDRecordType(AllocatedType);
++  if (RecordType.isNull())
++    return;
++
++  llvm::Value *Argument = toTCDVoidPointer(*this, Pointer);
++  if (!Argument)
++    return;
++
++  llvm::Function *Marker =
++      getTCDMarker(CGM, "__tcd_allocation_marker", 1);
++  llvm::CallInst *Call = Builder.CreateCall(Marker, {Argument});
++
++  llvm::SmallPtrSet<const CXXRecordDecl *, 8> Seen;
++  llvm::SmallVector<std::string, 8> Names;
++  collectTCDTypeNames(getContext(), RecordType->getAsCXXRecordDecl(), Seen,
++                      Names);
++
++  llvm::SmallVector<llvm::Metadata *, 8> Metadata;
++  for (const std::string &Name : Names)
++    Metadata.push_back(llvm::MDString::get(getLLVMContext(), Name));
++  if (!Metadata.empty())
++    Call->setMetadata("tcd.actual_types",
++                      llvm::MDNode::get(getLLVMContext(), Metadata));
++}
++
++void CodeGenFunction::EmitTCDCastMarker(llvm::Value *Source,
++                                       llvm::Value *Destination,
++                                       QualType SourceType,
++                                       QualType DestinationType,
++                                       llvm::StringRef CastKind) {
++  std::string SourceName = getTCDTypeName(getContext(), SourceType);
++  std::string DestinationName =
++      getTCDTypeName(getContext(), DestinationType);
++  if (SourceName.empty() || DestinationName.empty() ||
++      SourceName == DestinationName)
++    return;
++
++  llvm::Value *SourceArgument = toTCDVoidPointer(*this, Source);
++  llvm::Value *DestinationArgument = toTCDVoidPointer(*this, Destination);
++  if (!SourceArgument || !DestinationArgument)
++    return;
++
++  llvm::Function *Marker = getTCDMarker(CGM, "__tcd_cast_marker", 2);
++  llvm::CallInst *Call =
++      Builder.CreateCall(Marker, {SourceArgument, DestinationArgument});
++  Call->setMetadata(
++      "tcd.source_type",
++      llvm::MDNode::get(getLLVMContext(),
++                        llvm::MDString::get(getLLVMContext(), SourceName)));
++  Call->setMetadata(
++      "tcd.target_type",
++      llvm::MDNode::get(getLLVMContext(),
++                        llvm::MDString::get(getLLVMContext(), DestinationName)));
++  Call->setMetadata(
++      "tcd.cast_kind",
++      llvm::MDNode::get(getLLVMContext(),
++                        llvm::MDString::get(getLLVMContext(), CastKind)));
++}

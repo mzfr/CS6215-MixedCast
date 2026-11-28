@@ -1,0 +1,142 @@
+{
+  "version": 1,
+  "candidate_id": "scummvm-0080",
+  "sink": {
+    "path": "engines/hpl1/engine/scene/MeshEntity.cpp",
+    "line": 1474,
+    "target_type": "cSaveData_cMeshEntity"
+  },
+  "routes": [
+    {
+      "id": "scummvm-0080-route-0001",
+      "allocated_type": "cSaveData_cBillboard",
+      "source_path": "engines/hpl1/engine/graphics/BillBoard.cpp",
+      "source_line": 560,
+      "path_evidence": "results/scummvm/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Invariant: every caller of SaveToSaveData passes the iSaveData returned by the same object's virtual CreateSaveData() in the same iteration (World3D.cpp:320-322 and 333; MapHandler.cpp:729-730 is a separate iGameEntity hierarchy). The billboard allocation (BillBoard.cpp:560) is consumed only by the billboard loop (World3D.cpp:333), whose virtual dispatch resolves to cBillboard::SaveToSaveData. Since no class derives from cMeshEntity, the sink cMeshEntity::SaveToSaveData (MeshEntity.cpp:1474) is only reachable from the mesh loop (World3D.cpp:320) with a same-object cSaveData_cMeshEntity. A cSaveData_cBillboard can never reach the sink cast; the CodeQL flow is a spurious join across the parallel save loops.",
+      "evidence": [
+        {
+          "claim": "The only call site that can pass a cSaveData_cBillboard into SaveToSaveData is the billboard loop of cWorld3D::AddSaveData, where iSaveData *pData = pEntity->CreateSaveData() and pEntity is a cBillboard from mlstBillboards",
+          "kind": "source",
+          "line": 333,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/hpl1/engine/scene/World3D.cpp"
+        },
+        {
+          "claim": "cBillboard::CreateSaveData returns hplNew(cSaveData_cBillboard), and the matching virtual SaveToSaveData dispatched at World3D.cpp:333 resolves to cBillboard::SaveToSaveData, never to cMeshEntity::SaveToSaveData",
+          "kind": "source",
+          "line": 560,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/hpl1/engine/graphics/BillBoard.cpp"
+        },
+        {
+          "claim": "The mesh-entity loop of cWorld3D::AddSaveData calls pEntity->SaveToSaveData(pData) only on cMeshEntity receivers with pData produced by the same pEntity->CreateSaveData() call",
+          "kind": "source",
+          "line": 320,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/hpl1/engine/scene/World3D.cpp"
+        },
+        {
+          "claim": "No class derives from cMeshEntity anywhere in engines/hpl1, so cMeshEntity::SaveToSaveData (MeshEntity.cpp:1474) can only be invoked with the cSaveData_cMeshEntity produced by cMeshEntity::CreateSaveData",
+          "kind": "source",
+          "line": 213,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/hpl1/engine/scene/MeshEntity.h"
+        }
+      ]
+    },
+    {
+      "id": "scummvm-0080-route-0002",
+      "allocated_type": "cSaveData_cParticleSystem3D",
+      "source_path": "engines/hpl1/engine/graphics/ParticleSystem3D.cpp",
+      "source_line": 322,
+      "path_evidence": "results/scummvm/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Same-object pairing invariant: cSaveData_cParticleSystem3D is allocated in cParticleSystem3D::CreateSaveData (ParticleSystem3D.cpp:322) and consumed only by the particle-system loop of cWorld3D::AddSaveData (World3D.cpp:372), whose virtual dispatch goes to cParticleSystem3D::SaveToSaveData. The sink cMeshEntity::SaveToSaveData has no derived classes, so it is invoked only from the mesh loop with the same object's cSaveData_cMeshEntity. The incompatible allocation can never reach the sink cast.",
+      "evidence": [
+        {
+          "claim": "The only call site that can pass a cSaveData_cParticleSystem3D into SaveToSaveData is the particle-system loop of cWorld3D::AddSaveData, where pData = pEntity->CreateSaveData() and pEntity is a cParticleSystem3D from mlstParticleSystems",
+          "kind": "source",
+          "line": 372,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/hpl1/engine/scene/World3D.cpp"
+        },
+        {
+          "claim": "cParticleSystem3D::CreateSaveData returns hplNew(cSaveData_cParticleSystem3D), and the matching virtual SaveToSaveData dispatched at World3D.cpp:372 resolves to cParticleSystem3D::SaveToSaveData, never to cMeshEntity::SaveToSaveData",
+          "kind": "source",
+          "line": 322,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/hpl1/engine/graphics/ParticleSystem3D.cpp"
+        },
+        {
+          "claim": "No class derives from cMeshEntity anywhere in engines/hpl1, so cMeshEntity::SaveToSaveData (MeshEntity.cpp:1474) is only reachable from the mesh loop (World3D.cpp:320) with the same object's cSaveData_cMeshEntity from cMeshEntity::CreateSaveData (MeshEntity.cpp:1468)",
+          "kind": "source",
+          "line": 213,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/hpl1/engine/scene/MeshEntity.h"
+        }
+      ]
+    },
+    {
+      "id": "scummvm-0080-route-0003",
+      "allocated_type": "cSaveData_iPhysicsBody",
+      "source_path": "engines/hpl1/engine/physics/PhysicsBody.cpp",
+      "source_line": 458,
+      "path_evidence": "results/scummvm/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "cSaveData_iPhysicsBody is allocated in iPhysicsBody::CreateSaveData (PhysicsBody.cpp:458) and consumed only by the body loops of cPhysicsWorld::AddSaveData (PhysicsWorld.cpp:277/290), where virtual dispatch resolves to iPhysicsBody::SaveToSaveData (no subclass overrides either method). Mesh entities and physics bodies live in disjoint loops and hierarchies; the sink cMeshEntity::SaveToSaveData is only reachable from World3D.cpp:320 with the same object's cSaveData_cMeshEntity. The incompatible allocation can never reach the sink cast.",
+      "evidence": [
+        {
+          "claim": "The only call sites that can pass a cSaveData_iPhysicsBody into SaveToSaveData are the physics-body loops of cPhysicsWorld::AddSaveData, where pData = pBody->CreateSaveData() and pBody is an iPhysicsBody",
+          "kind": "source",
+          "line": 277,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/hpl1/engine/physics/PhysicsWorld.cpp"
+        },
+        {
+          "claim": "iPhysicsBody::CreateSaveData returns hplNew(cSaveData_iPhysicsBody), and the matching virtual SaveToSaveData dispatched at PhysicsWorld.cpp:277/290 resolves to iPhysicsBody::SaveToSaveData, never to cMeshEntity::SaveToSaveData",
+          "kind": "source",
+          "line": 458,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/hpl1/engine/physics/PhysicsBody.cpp"
+        },
+        {
+          "claim": "The only subclass of iPhysicsBody, cPhysicsBodyNewton, overrides neither CreateSaveData nor SaveToSaveData, so body save data never leaves the iPhysicsBody virtual pair",
+          "kind": "source",
+          "line": 41,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/hpl1/engine/impl/PhysicsBodyNewton.h"
+        },
+        {
+          "claim": "No class derives from cMeshEntity anywhere in engines/hpl1, so cMeshEntity::SaveToSaveData (MeshEntity.cpp:1474) is only reachable from the mesh loop (World3D.cpp:320) with the same object's cSaveData_cMeshEntity",
+          "kind": "source",
+          "line": 213,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/hpl1/engine/scene/MeshEntity.h"
+        }
+      ]
+    },
+    {
+      "id": "scummvm-0080-route-0004",
+      "allocated_type": "cSaveData_cSoundEntity",
+      "source_path": "engines/hpl1/engine/scene/SoundEntity.cpp",
+      "source_line": 564,
+      "path_evidence": "results/scummvm/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "cSaveData_cSoundEntity is allocated in cSoundEntity::CreateSaveData (SoundEntity.cpp:564) and consumed only by the sound-entity loop of cWorld3D::AddSaveData (World3D.cpp:359), whose virtual dispatch resolves to cSoundEntity::SaveToSaveData. The sink cMeshEntity::SaveToSaveData has no derived classes and is only invoked from the mesh loop with the same object's cSaveData_cMeshEntity. The incompatible allocation can never reach the sink cast; the CodeQL flow joins the parallel loops spuriously.",
+      "evidence": [
+        {
+          "claim": "The only call site that can pass a cSaveData_cSoundEntity into SaveToSaveData is the sound-entity loop of cWorld3D::AddSaveData, where pData = pEntity->CreateSaveData() and pEntity is a cSoundEntity from mlstSoundEntities",
+          "kind": "source",
+          "line": 359,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/hpl1/engine/scene/World3D.cpp"
+        },
+        {
+          "claim": "cSoundEntity::CreateSaveData returns hplNew(cSaveData_cSoundEntity), and the matching virtual SaveToSaveData dispatched at World3D.cpp:359 resolves to cSoundEntity::SaveToSaveData, never to cMeshEntity::SaveToSaveData",
+          "kind": "source",
+          "line": 564,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/hpl1/engine/scene/SoundEntity.cpp"
+        },
+        {
+          "claim": "No class derives from cMeshEntity anywhere in engines/hpl1, so cMeshEntity::SaveToSaveData (MeshEntity.cpp:1474) is only reachable from the mesh loop (World3D.cpp:320) with the same object's cSaveData_cMeshEntity from cMeshEntity::CreateSaveData (MeshEntity.cpp:1468)",
+          "kind": "source",
+          "line": 213,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/hpl1/engine/scene/MeshEntity.h"
+        }
+      ]
+    }
+  ],
+  "finished": true,
+  "candidate_label": "blocked",
+  "summary": "All 4 incompatible routes (cSaveData_cBillboard, cSaveData_cParticleSystem3D, cSaveData_iPhysicsBody, cSaveData_cSoundEntity -> static_cast to cSaveData_cMeshEntity in cMeshEntity::SaveToSaveData, MeshEntity.cpp:1474) are blocked by the same-object save-pairing invariant: every caller of SaveToSaveData passes only the iSaveData returned by the same object's virtual CreateSaveData() in the same loop iteration (World3D.cpp:320/333/359/372, PhysicsWorld.cpp:277/290, MapHandler.cpp:730 is a separate iGameEntity hierarchy). No class derives from cMeshEntity, so the sink is only invoked with a matching cSaveData_cMeshEntity; virtual dispatch prevents any cross-type save data from reaching the cast. The CodeQL mixed-source flow is a spurious join across the parallel save loops. No runtime confirmation needed since no route is feasible."
+}

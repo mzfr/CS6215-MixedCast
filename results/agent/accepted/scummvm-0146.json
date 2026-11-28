@@ -1,0 +1,854 @@
+{
+  "version": 1,
+  "candidate_id": "scummvm-0146",
+  "sink": {
+    "path": "engines/nancy/action/puzzle/sortpuzzle.cpp",
+    "line": 231,
+    "target_type": "SortPuzzleData"
+  },
+  "routes": [
+    {
+      "id": "scummvm-0146-route-0001",
+      "allocated_type": "BuildPuzzleData",
+      "source_path": "engines/nancy/puzzledata.cpp",
+      "source_line": 767,
+      "path_evidence": "results/scummvm/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Route requires a BuildPuzzleData allocation to reach the SortPuzzleData cast. getPuzzleData(SortPuzzleData::getTag()) either returns an existing _puzzleData entry stored under SortPuzzleData's tag key or freshly allocates makePuzzleData(SortPuzzleData::getTag()), which dispatches on that exact tag and returns new SortPuzzleData(). Entries in _puzzleData are only ever inserted by getPuzzleData itself with the matching key. Hence a BuildPuzzleData object can never be returned for SortPuzzleData's tag; route is blocked by the tag-dispatch invariant.",
+      "evidence": [
+        {
+          "claim": "makePuzzleData switches on the tag and allocates the class whose getTag() equals the requested tag; for BuildPuzzleData::getTag() it returns new BuildPuzzleData()",
+          "kind": "source",
+          "line": 766,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/puzzledata.cpp"
+        },
+        {
+          "claim": "getPuzzleData(tag) returns _puzzleData[tag] if present, otherwise stores makePuzzleData(tag) under that same tag key; entries are only ever created with the matching tag",
+          "kind": "source",
+          "line": 1828,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/state/scene.cpp"
+        },
+        {
+          "claim": "_puzzleData is a Common::HashMap<uint32, PuzzleData*> keyed by tag, and the only setVal on it is inside Scene::getPuzzleData",
+          "kind": "source",
+          "line": 446,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/state/scene.h"
+        },
+        {
+          "claim": "sink calls getPuzzleData(SortPuzzleData::getTag()), so the tag argument is fixed to SortPuzzleData's tag and the factory can only return SortPuzzleData or nullptr",
+          "kind": "source",
+          "line": 231,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/action/puzzle/sortpuzzle.cpp"
+        }
+      ]
+    },
+    {
+      "id": "scummvm-0146-route-0002",
+      "allocated_type": "MirrorLightData",
+      "source_path": "engines/nancy/puzzledata.cpp",
+      "source_line": 769,
+      "path_evidence": "results/scummvm/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "A MirrorLightData allocation can only be produced when makePuzzleData is called with MirrorLightData::getTag(). The sink calls getPuzzleData with SortPuzzleData::getTag(), and getPuzzleData never returns an object stored under a different tag key (entries are only inserted by getPuzzleData with the matching key). Tag-dispatch invariant blocks this route.",
+      "evidence": [
+        {
+          "claim": "makePuzzleData switches on the tag; for MirrorLightData::getTag() it returns new MirrorLightData(), only when the requested tag equals MirrorLightData's tag",
+          "kind": "source",
+          "line": 768,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/puzzledata.cpp"
+        },
+        {
+          "claim": "getPuzzleData(tag) returns _puzzleData[tag] if present, otherwise stores makePuzzleData(tag) under that same tag key; entries are only ever created with the matching tag",
+          "kind": "source",
+          "line": 1828,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/state/scene.cpp"
+        },
+        {
+          "claim": "_puzzleData is a Common::HashMap<uint32, PuzzleData*> keyed by tag, and the only setVal on it is inside Scene::getPuzzleData",
+          "kind": "source",
+          "line": 446,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/state/scene.h"
+        },
+        {
+          "claim": "sink calls getPuzzleData(SortPuzzleData::getTag()), so the tag argument is fixed to SortPuzzleData's tag and the factory can only return SortPuzzleData or nullptr",
+          "kind": "source",
+          "line": 231,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/action/puzzle/sortpuzzle.cpp"
+        }
+      ]
+    },
+    {
+      "id": "scummvm-0146-route-0003",
+      "allocated_type": "DrivingData",
+      "source_path": "engines/nancy/puzzledata.cpp",
+      "source_line": 771,
+      "path_evidence": "results/scummvm/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "A DrivingData allocation can only be produced when makePuzzleData is called with DrivingData::getTag(). The sink calls getPuzzleData with SortPuzzleData::getTag(), and getPuzzleData never returns an object stored under a different tag key. Tag-dispatch invariant blocks this route.",
+      "evidence": [
+        {
+          "claim": "makePuzzleData switches on the tag; for DrivingData::getTag() it returns new DrivingData(), only when the requested tag equals DrivingData's tag",
+          "kind": "source",
+          "line": 770,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/puzzledata.cpp"
+        },
+        {
+          "claim": "getPuzzleData(tag) returns _puzzleData[tag] if present, otherwise stores makePuzzleData(tag) under that same tag key; entries are only ever created with the matching tag",
+          "kind": "source",
+          "line": 1828,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/state/scene.cpp"
+        },
+        {
+          "claim": "_puzzleData is a Common::HashMap<uint32, PuzzleData*> keyed by tag, and the only setVal on it is inside Scene::getPuzzleData",
+          "kind": "source",
+          "line": 446,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/state/scene.h"
+        },
+        {
+          "claim": "sink calls getPuzzleData(SortPuzzleData::getTag()), so the tag argument is fixed to SortPuzzleData's tag and the factory can only return SortPuzzleData or nullptr",
+          "kind": "source",
+          "line": 231,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/action/puzzle/sortpuzzle.cpp"
+        }
+      ]
+    },
+    {
+      "id": "scummvm-0146-route-0004",
+      "allocated_type": "WordFindPuzzleData",
+      "source_path": "engines/nancy/puzzledata.cpp",
+      "source_line": 773,
+      "path_evidence": "results/scummvm/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "A WordFindPuzzleData allocation can only be produced when makePuzzleData is called with WordFindPuzzleData::getTag(). The sink calls getPuzzleData with SortPuzzleData::getTag(); lookup is keyed by that exact tag. Tag-dispatch invariant blocks this route.",
+      "evidence": [
+        {
+          "claim": "makePuzzleData switches on the tag; for WordFindPuzzleData::getTag() it returns new WordFindPuzzleData(), only when the requested tag equals WordFindPuzzleData's tag",
+          "kind": "source",
+          "line": 772,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/puzzledata.cpp"
+        },
+        {
+          "claim": "getPuzzleData(tag) returns _puzzleData[tag] if present, otherwise stores makePuzzleData(tag) under that same tag key; entries are only ever created with the matching tag",
+          "kind": "source",
+          "line": 1828,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/state/scene.cpp"
+        },
+        {
+          "claim": "_puzzleData is a Common::HashMap<uint32, PuzzleData*> keyed by tag, and the only setVal on it is inside Scene::getPuzzleData",
+          "kind": "source",
+          "line": 446,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/state/scene.h"
+        },
+        {
+          "claim": "sink calls getPuzzleData(SortPuzzleData::getTag()), so the tag argument is fixed to SortPuzzleData's tag and the factory can only return SortPuzzleData or nullptr",
+          "kind": "source",
+          "line": 231,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/action/puzzle/sortpuzzle.cpp"
+        }
+      ]
+    },
+    {
+      "id": "scummvm-0146-route-0005",
+      "allocated_type": "HangmanData",
+      "source_path": "engines/nancy/puzzledata.cpp",
+      "source_line": 775,
+      "path_evidence": "results/scummvm/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "A HangmanData allocation can only be produced when makePuzzleData is called with HangmanData::getTag(). The sink calls getPuzzleData with SortPuzzleData::getTag(); lookup is keyed by that exact tag. Tag-dispatch invariant blocks this route.",
+      "evidence": [
+        {
+          "claim": "makePuzzleData switches on the tag; for HangmanData::getTag() it returns new HangmanData(), only when the requested tag equals HangmanData's tag",
+          "kind": "source",
+          "line": 774,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/puzzledata.cpp"
+        },
+        {
+          "claim": "getPuzzleData(tag) returns _puzzleData[tag] if present, otherwise stores makePuzzleData(tag) under that same tag key; entries are only ever created with the matching tag",
+          "kind": "source",
+          "line": 1828,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/state/scene.cpp"
+        },
+        {
+          "claim": "_puzzleData is a Common::HashMap<uint32, PuzzleData*> keyed by tag, and the only setVal on it is inside Scene::getPuzzleData",
+          "kind": "source",
+          "line": 446,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/state/scene.h"
+        },
+        {
+          "claim": "sink calls getPuzzleData(SortPuzzleData::getTag()), so the tag argument is fixed to SortPuzzleData's tag and the factory can only return SortPuzzleData or nullptr",
+          "kind": "source",
+          "line": 231,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/action/puzzle/sortpuzzle.cpp"
+        }
+      ]
+    },
+    {
+      "id": "scummvm-0146-route-0006",
+      "allocated_type": "DecoderData",
+      "source_path": "engines/nancy/puzzledata.cpp",
+      "source_line": 777,
+      "path_evidence": "results/scummvm/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "A DecoderData allocation can only be produced when makePuzzleData is called with DecoderData::getTag(). The sink calls getPuzzleData with SortPuzzleData::getTag(); lookup is keyed by that exact tag. Tag-dispatch invariant blocks this route.",
+      "evidence": [
+        {
+          "claim": "makePuzzleData switches on the tag; for DecoderData::getTag() it returns new DecoderData(), only when the requested tag equals DecoderData's tag",
+          "kind": "source",
+          "line": 776,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/puzzledata.cpp"
+        },
+        {
+          "claim": "getPuzzleData(tag) returns _puzzleData[tag] if present, otherwise stores makePuzzleData(tag) under that same tag key; entries are only ever created with the matching tag",
+          "kind": "source",
+          "line": 1828,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/state/scene.cpp"
+        },
+        {
+          "claim": "_puzzleData is a Common::HashMap<uint32, PuzzleData*> keyed by tag, and the only setVal on it is inside Scene::getPuzzleData",
+          "kind": "source",
+          "line": 446,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/state/scene.h"
+        },
+        {
+          "claim": "sink calls getPuzzleData(SortPuzzleData::getTag()), so the tag argument is fixed to SortPuzzleData's tag and the factory can only return SortPuzzleData or nullptr",
+          "kind": "source",
+          "line": 231,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/action/puzzle/sortpuzzle.cpp"
+        }
+      ]
+    },
+    {
+      "id": "scummvm-0146-route-0007",
+      "allocated_type": "SliderPuzzleData",
+      "source_path": "engines/nancy/puzzledata.cpp",
+      "source_line": 779,
+      "path_evidence": "results/scummvm/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "A SliderPuzzleData allocation can only be produced when makePuzzleData is called with SliderPuzzleData::getTag(). The sink calls getPuzzleData with SortPuzzleData::getTag(); lookup is keyed by that exact tag. Tag-dispatch invariant blocks this route.",
+      "evidence": [
+        {
+          "claim": "makePuzzleData switches on the tag; for SliderPuzzleData::getTag() it returns new SliderPuzzleData(), only when the requested tag equals SliderPuzzleData's tag",
+          "kind": "source",
+          "line": 778,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/puzzledata.cpp"
+        },
+        {
+          "claim": "getPuzzleData(tag) returns _puzzleData[tag] if present, otherwise stores makePuzzleData(tag) under that same tag key; entries are only ever created with the matching tag",
+          "kind": "source",
+          "line": 1828,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/state/scene.cpp"
+        },
+        {
+          "claim": "_puzzleData is a Common::HashMap<uint32, PuzzleData*> keyed by tag, and the only setVal on it is inside Scene::getPuzzleData",
+          "kind": "source",
+          "line": 446,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/state/scene.h"
+        },
+        {
+          "claim": "sink calls getPuzzleData(SortPuzzleData::getTag()), so the tag argument is fixed to SortPuzzleData's tag and the factory can only return SortPuzzleData or nullptr",
+          "kind": "source",
+          "line": 231,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/action/puzzle/sortpuzzle.cpp"
+        }
+      ]
+    },
+    {
+      "id": "scummvm-0146-route-0008",
+      "allocated_type": "RippedLetterPuzzleData",
+      "source_path": "engines/nancy/puzzledata.cpp",
+      "source_line": 781,
+      "path_evidence": "results/scummvm/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "A RippedLetterPuzzleData allocation can only be produced when makePuzzleData is called with RippedLetterPuzzleData::getTag(). The sink calls getPuzzleData with SortPuzzleData::getTag(); lookup is keyed by that exact tag. Tag-dispatch invariant blocks this route.",
+      "evidence": [
+        {
+          "claim": "makePuzzleData switches on the tag; for RippedLetterPuzzleData::getTag() it returns new RippedLetterPuzzleData(), only when the requested tag equals RippedLetterPuzzleData's tag",
+          "kind": "source",
+          "line": 780,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/puzzledata.cpp"
+        },
+        {
+          "claim": "getPuzzleData(tag) returns _puzzleData[tag] if present, otherwise stores makePuzzleData(tag) under that same tag key; entries are only ever created with the matching tag",
+          "kind": "source",
+          "line": 1828,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/state/scene.cpp"
+        },
+        {
+          "claim": "_puzzleData is a Common::HashMap<uint32, PuzzleData*> keyed by tag, and the only setVal on it is inside Scene::getPuzzleData",
+          "kind": "source",
+          "line": 446,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/state/scene.h"
+        },
+        {
+          "claim": "sink calls getPuzzleData(SortPuzzleData::getTag()), so the tag argument is fixed to SortPuzzleData's tag and the factory can only return SortPuzzleData or nullptr",
+          "kind": "source",
+          "line": 231,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/action/puzzle/sortpuzzle.cpp"
+        }
+      ]
+    },
+    {
+      "id": "scummvm-0146-route-0009",
+      "allocated_type": "TowerPuzzleData",
+      "source_path": "engines/nancy/puzzledata.cpp",
+      "source_line": 783,
+      "path_evidence": "results/scummvm/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "A TowerPuzzleData allocation can only be produced when makePuzzleData is called with TowerPuzzleData::getTag(). The sink calls getPuzzleData with SortPuzzleData::getTag(); lookup is keyed by that exact tag. Tag-dispatch invariant blocks this route.",
+      "evidence": [
+        {
+          "claim": "makePuzzleData switches on the tag; for TowerPuzzleData::getTag() it returns new TowerPuzzleData(), only when the requested tag equals TowerPuzzleData's tag",
+          "kind": "source",
+          "line": 782,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/puzzledata.cpp"
+        },
+        {
+          "claim": "getPuzzleData(tag) returns _puzzleData[tag] if present, otherwise stores makePuzzleData(tag) under that same tag key; entries are only ever created with the matching tag",
+          "kind": "source",
+          "line": 1828,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/state/scene.cpp"
+        },
+        {
+          "claim": "_puzzleData is a Common::HashMap<uint32, PuzzleData*> keyed by tag, and the only setVal on it is inside Scene::getPuzzleData",
+          "kind": "source",
+          "line": 446,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/state/scene.h"
+        },
+        {
+          "claim": "sink calls getPuzzleData(SortPuzzleData::getTag()), so the tag argument is fixed to SortPuzzleData's tag and the factory can only return SortPuzzleData or nullptr",
+          "kind": "source",
+          "line": 231,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/action/puzzle/sortpuzzle.cpp"
+        }
+      ]
+    },
+    {
+      "id": "scummvm-0146-route-0010",
+      "allocated_type": "RiddlePuzzleData",
+      "source_path": "engines/nancy/puzzledata.cpp",
+      "source_line": 785,
+      "path_evidence": "results/scummvm/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "A RiddlePuzzleData allocation can only be produced when makePuzzleData is called with RiddlePuzzleData::getTag(). The sink calls getPuzzleData with SortPuzzleData::getTag(); lookup is keyed by that exact tag. Tag-dispatch invariant blocks this route.",
+      "evidence": [
+        {
+          "claim": "makePuzzleData switches on the tag; for RiddlePuzzleData::getTag() it returns new RiddlePuzzleData(), only when the requested tag equals RiddlePuzzleData's tag",
+          "kind": "source",
+          "line": 784,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/puzzledata.cpp"
+        },
+        {
+          "claim": "getPuzzleData(tag) returns _puzzleData[tag] if present, otherwise stores makePuzzleData(tag) under that same tag key; entries are only ever created with the matching tag",
+          "kind": "source",
+          "line": 1828,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/state/scene.cpp"
+        },
+        {
+          "claim": "_puzzleData is a Common::HashMap<uint32, PuzzleData*> keyed by tag, and the only setVal on it is inside Scene::getPuzzleData",
+          "kind": "source",
+          "line": 446,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/state/scene.h"
+        },
+        {
+          "claim": "sink calls getPuzzleData(SortPuzzleData::getTag()), so the tag argument is fixed to SortPuzzleData's tag and the factory can only return SortPuzzleData or nullptr",
+          "kind": "source",
+          "line": 231,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/action/puzzle/sortpuzzle.cpp"
+        }
+      ]
+    },
+    {
+      "id": "scummvm-0146-route-0011",
+      "allocated_type": "SoundEqualizerPuzzleData",
+      "source_path": "engines/nancy/puzzledata.cpp",
+      "source_line": 787,
+      "path_evidence": "results/scummvm/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "A SoundEqualizerPuzzleData allocation can only be produced when makePuzzleData is called with SoundEqualizerPuzzleData::getTag(). The sink calls getPuzzleData with SortPuzzleData::getTag(); lookup is keyed by that exact tag. Tag-dispatch invariant blocks this route.",
+      "evidence": [
+        {
+          "claim": "makePuzzleData switches on the tag; for SoundEqualizerPuzzleData::getTag() it returns new SoundEqualizerPuzzleData(), only when the requested tag equals SoundEqualizerPuzzleData's tag",
+          "kind": "source",
+          "line": 786,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/puzzledata.cpp"
+        },
+        {
+          "claim": "getPuzzleData(tag) returns _puzzleData[tag] if present, otherwise stores makePuzzleData(tag) under that same tag key; entries are only ever created with the matching tag",
+          "kind": "source",
+          "line": 1828,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/state/scene.cpp"
+        },
+        {
+          "claim": "_puzzleData is a Common::HashMap<uint32, PuzzleData*> keyed by tag, and the only setVal on it is inside Scene::getPuzzleData",
+          "kind": "source",
+          "line": 446,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/state/scene.h"
+        },
+        {
+          "claim": "sink calls getPuzzleData(SortPuzzleData::getTag()), so the tag argument is fixed to SortPuzzleData's tag and the factory can only return SortPuzzleData or nullptr",
+          "kind": "source",
+          "line": 231,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/action/puzzle/sortpuzzle.cpp"
+        }
+      ]
+    },
+    {
+      "id": "scummvm-0146-route-0012",
+      "allocated_type": "AssemblyPuzzleData",
+      "source_path": "engines/nancy/puzzledata.cpp",
+      "source_line": 789,
+      "path_evidence": "results/scummvm/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "An AssemblyPuzzleData allocation can only be produced when makePuzzleData is called with AssemblyPuzzleData::getTag(). The sink calls getPuzzleData with SortPuzzleData::getTag(); lookup is keyed by that exact tag. Tag-dispatch invariant blocks this route.",
+      "evidence": [
+        {
+          "claim": "makePuzzleData switches on the tag; for AssemblyPuzzleData::getTag() it returns new AssemblyPuzzleData(), only when the requested tag equals AssemblyPuzzleData's tag",
+          "kind": "source",
+          "line": 788,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/puzzledata.cpp"
+        },
+        {
+          "claim": "getPuzzleData(tag) returns _puzzleData[tag] if present, otherwise stores makePuzzleData(tag) under that same tag key; entries are only ever created with the matching tag",
+          "kind": "source",
+          "line": 1828,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/state/scene.cpp"
+        },
+        {
+          "claim": "_puzzleData is a Common::HashMap<uint32, PuzzleData*> keyed by tag, and the only setVal on it is inside Scene::getPuzzleData",
+          "kind": "source",
+          "line": 446,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/state/scene.h"
+        },
+        {
+          "claim": "sink calls getPuzzleData(SortPuzzleData::getTag()), so the tag argument is fixed to SortPuzzleData's tag and the factory can only return SortPuzzleData or nullptr",
+          "kind": "source",
+          "line": 231,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/action/puzzle/sortpuzzle.cpp"
+        }
+      ]
+    },
+    {
+      "id": "scummvm-0146-route-0013",
+      "allocated_type": "QuizPuzzleData",
+      "source_path": "engines/nancy/puzzledata.cpp",
+      "source_line": 791,
+      "path_evidence": "results/scummvm/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "A QuizPuzzleData allocation can only be produced when makePuzzleData is called with QuizPuzzleData::getTag(). The sink calls getPuzzleData with SortPuzzleData::getTag(); lookup is keyed by that exact tag. Tag-dispatch invariant blocks this route.",
+      "evidence": [
+        {
+          "claim": "makePuzzleData switches on the tag; for QuizPuzzleData::getTag() it returns new QuizPuzzleData(), only when the requested tag equals QuizPuzzleData's tag",
+          "kind": "source",
+          "line": 790,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/puzzledata.cpp"
+        },
+        {
+          "claim": "getPuzzleData(tag) returns _puzzleData[tag] if present, otherwise stores makePuzzleData(tag) under that same tag key; entries are only ever created with the matching tag",
+          "kind": "source",
+          "line": 1828,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/state/scene.cpp"
+        },
+        {
+          "claim": "_puzzleData is a Common::HashMap<uint32, PuzzleData*> keyed by tag, and the only setVal on it is inside Scene::getPuzzleData",
+          "kind": "source",
+          "line": 446,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/state/scene.h"
+        },
+        {
+          "claim": "sink calls getPuzzleData(SortPuzzleData::getTag()), so the tag argument is fixed to SortPuzzleData's tag and the factory can only return SortPuzzleData or nullptr",
+          "kind": "source",
+          "line": 231,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/action/puzzle/sortpuzzle.cpp"
+        }
+      ]
+    },
+    {
+      "id": "scummvm-0146-route-0014",
+      "allocated_type": "BeadPuzzleData",
+      "source_path": "engines/nancy/puzzledata.cpp",
+      "source_line": 793,
+      "path_evidence": "results/scummvm/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "A BeadPuzzleData allocation can only be produced when makePuzzleData is called with BeadPuzzleData::getTag(). The sink calls getPuzzleData with SortPuzzleData::getTag(); lookup is keyed by that exact tag. Tag-dispatch invariant blocks this route.",
+      "evidence": [
+        {
+          "claim": "makePuzzleData switches on the tag; for BeadPuzzleData::getTag() it returns new BeadPuzzleData(), only when the requested tag equals BeadPuzzleData's tag",
+          "kind": "source",
+          "line": 792,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/puzzledata.cpp"
+        },
+        {
+          "claim": "getPuzzleData(tag) returns _puzzleData[tag] if present, otherwise stores makePuzzleData(tag) under that same tag key; entries are only ever created with the matching tag",
+          "kind": "source",
+          "line": 1828,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/state/scene.cpp"
+        },
+        {
+          "claim": "_puzzleData is a Common::HashMap<uint32, PuzzleData*> keyed by tag, and the only setVal on it is inside Scene::getPuzzleData",
+          "kind": "source",
+          "line": 446,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/state/scene.h"
+        },
+        {
+          "claim": "sink calls getPuzzleData(SortPuzzleData::getTag()), so the tag argument is fixed to SortPuzzleData's tag and the factory can only return SortPuzzleData or nullptr",
+          "kind": "source",
+          "line": 231,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/action/puzzle/sortpuzzle.cpp"
+        }
+      ]
+    },
+    {
+      "id": "scummvm-0146-route-0015",
+      "allocated_type": "MagnetMazePuzzleData",
+      "source_path": "engines/nancy/puzzledata.cpp",
+      "source_line": 797,
+      "path_evidence": "results/scummvm/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "A MagnetMazePuzzleData allocation can only be produced when makePuzzleData is called with MagnetMazePuzzleData::getTag(). The sink calls getPuzzleData with SortPuzzleData::getTag(); lookup is keyed by that exact tag. Tag-dispatch invariant blocks this route.",
+      "evidence": [
+        {
+          "claim": "makePuzzleData switches on the tag; for MagnetMazePuzzleData::getTag() it returns new MagnetMazePuzzleData(), only when the requested tag equals MagnetMazePuzzleData's tag",
+          "kind": "source",
+          "line": 796,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/puzzledata.cpp"
+        },
+        {
+          "claim": "getPuzzleData(tag) returns _puzzleData[tag] if present, otherwise stores makePuzzleData(tag) under that same tag key; entries are only ever created with the matching tag",
+          "kind": "source",
+          "line": 1828,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/state/scene.cpp"
+        },
+        {
+          "claim": "_puzzleData is a Common::HashMap<uint32, PuzzleData*> keyed by tag, and the only setVal on it is inside Scene::getPuzzleData",
+          "kind": "source",
+          "line": 446,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/state/scene.h"
+        },
+        {
+          "claim": "sink calls getPuzzleData(SortPuzzleData::getTag()), so the tag argument is fixed to SortPuzzleData's tag and the factory can only return SortPuzzleData or nullptr",
+          "kind": "source",
+          "line": 231,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/action/puzzle/sortpuzzle.cpp"
+        }
+      ]
+    },
+    {
+      "id": "scummvm-0146-route-0016",
+      "allocated_type": "GridMapPuzzleData",
+      "source_path": "engines/nancy/puzzledata.cpp",
+      "source_line": 799,
+      "path_evidence": "results/scummvm/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "A GridMapPuzzleData allocation can only be produced when makePuzzleData is called with GridMapPuzzleData::getTag(). The sink calls getPuzzleData with SortPuzzleData::getTag(); lookup is keyed by that exact tag. Tag-dispatch invariant blocks this route.",
+      "evidence": [
+        {
+          "claim": "makePuzzleData switches on the tag; for GridMapPuzzleData::getTag() it returns new GridMapPuzzleData(), only when the requested tag equals GridMapPuzzleData's tag",
+          "kind": "source",
+          "line": 798,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/puzzledata.cpp"
+        },
+        {
+          "claim": "getPuzzleData(tag) returns _puzzleData[tag] if present, otherwise stores makePuzzleData(tag) under that same tag key; entries are only ever created with the matching tag",
+          "kind": "source",
+          "line": 1828,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/state/scene.cpp"
+        },
+        {
+          "claim": "_puzzleData is a Common::HashMap<uint32, PuzzleData*> keyed by tag, and the only setVal on it is inside Scene::getPuzzleData",
+          "kind": "source",
+          "line": 446,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/state/scene.h"
+        },
+        {
+          "claim": "sink calls getPuzzleData(SortPuzzleData::getTag()), so the tag argument is fixed to SortPuzzleData's tag and the factory can only return SortPuzzleData or nullptr",
+          "kind": "source",
+          "line": 231,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/action/puzzle/sortpuzzle.cpp"
+        }
+      ]
+    },
+    {
+      "id": "scummvm-0146-route-0017",
+      "allocated_type": "JournalData",
+      "source_path": "engines/nancy/puzzledata.cpp",
+      "source_line": 801,
+      "path_evidence": "results/scummvm/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "A JournalData allocation can only be produced when makePuzzleData is called with JournalData::getTag(). The sink calls getPuzzleData with SortPuzzleData::getTag(); lookup is keyed by that exact tag. Tag-dispatch invariant blocks this route.",
+      "evidence": [
+        {
+          "claim": "makePuzzleData switches on the tag; for JournalData::getTag() it returns new JournalData(), only when the requested tag equals JournalData's tag",
+          "kind": "source",
+          "line": 800,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/puzzledata.cpp"
+        },
+        {
+          "claim": "getPuzzleData(tag) returns _puzzleData[tag] if present, otherwise stores makePuzzleData(tag) under that same tag key; entries are only ever created with the matching tag",
+          "kind": "source",
+          "line": 1828,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/state/scene.cpp"
+        },
+        {
+          "claim": "_puzzleData is a Common::HashMap<uint32, PuzzleData*> keyed by tag, and the only setVal on it is inside Scene::getPuzzleData",
+          "kind": "source",
+          "line": 446,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/state/scene.h"
+        },
+        {
+          "claim": "sink calls getPuzzleData(SortPuzzleData::getTag()), so the tag argument is fixed to SortPuzzleData's tag and the factory can only return SortPuzzleData or nullptr",
+          "kind": "source",
+          "line": 231,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/action/puzzle/sortpuzzle.cpp"
+        }
+      ]
+    },
+    {
+      "id": "scummvm-0146-route-0018",
+      "allocated_type": "TableData",
+      "source_path": "engines/nancy/puzzledata.cpp",
+      "source_line": 803,
+      "path_evidence": "results/scummvm/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "A TableData allocation can only be produced when makePuzzleData is called with TableData::getTag(). The sink calls getPuzzleData with SortPuzzleData::getTag(); lookup is keyed by that exact tag. Tag-dispatch invariant blocks this route.",
+      "evidence": [
+        {
+          "claim": "makePuzzleData switches on the tag; for TableData::getTag() it returns new TableData(), only when the requested tag equals TableData's tag",
+          "kind": "source",
+          "line": 802,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/puzzledata.cpp"
+        },
+        {
+          "claim": "getPuzzleData(tag) returns _puzzleData[tag] if present, otherwise stores makePuzzleData(tag) under that same tag key; entries are only ever created with the matching tag",
+          "kind": "source",
+          "line": 1828,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/state/scene.cpp"
+        },
+        {
+          "claim": "_puzzleData is a Common::HashMap<uint32, PuzzleData*> keyed by tag, and the only setVal on it is inside Scene::getPuzzleData",
+          "kind": "source",
+          "line": 446,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/state/scene.h"
+        },
+        {
+          "claim": "sink calls getPuzzleData(SortPuzzleData::getTag()), so the tag argument is fixed to SortPuzzleData's tag and the factory can only return SortPuzzleData or nullptr",
+          "kind": "source",
+          "line": 231,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/action/puzzle/sortpuzzle.cpp"
+        }
+      ]
+    },
+    {
+      "id": "scummvm-0146-route-0019",
+      "allocated_type": "CellPhoneData",
+      "source_path": "engines/nancy/puzzledata.cpp",
+      "source_line": 805,
+      "path_evidence": "results/scummvm/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "A CellPhoneData allocation can only be produced when makePuzzleData is called with CellPhoneData::getTag(). The sink calls getPuzzleData with SortPuzzleData::getTag(); lookup is keyed by that exact tag. Tag-dispatch invariant blocks this route.",
+      "evidence": [
+        {
+          "claim": "makePuzzleData switches on the tag; for CellPhoneData::getTag() it returns new CellPhoneData(), only when the requested tag equals CellPhoneData's tag",
+          "kind": "source",
+          "line": 804,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/puzzledata.cpp"
+        },
+        {
+          "claim": "getPuzzleData(tag) returns _puzzleData[tag] if present, otherwise stores makePuzzleData(tag) under that same tag key; entries are only ever created with the matching tag",
+          "kind": "source",
+          "line": 1828,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/state/scene.cpp"
+        },
+        {
+          "claim": "_puzzleData is a Common::HashMap<uint32, PuzzleData*> keyed by tag, and the only setVal on it is inside Scene::getPuzzleData",
+          "kind": "source",
+          "line": 446,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/state/scene.h"
+        },
+        {
+          "claim": "sink calls getPuzzleData(SortPuzzleData::getTag()), so the tag argument is fixed to SortPuzzleData's tag and the factory can only return SortPuzzleData or nullptr",
+          "kind": "source",
+          "line": 231,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/action/puzzle/sortpuzzle.cpp"
+        }
+      ]
+    },
+    {
+      "id": "scummvm-0146-route-0020",
+      "allocated_type": "CellPhonePictureData",
+      "source_path": "engines/nancy/puzzledata.cpp",
+      "source_line": 807,
+      "path_evidence": "results/scummvm/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "A CellPhonePictureData allocation can only be produced when makePuzzleData is called with CellPhonePictureData::getTag(). The sink calls getPuzzleData with SortPuzzleData::getTag(); lookup is keyed by that exact tag. Tag-dispatch invariant blocks this route.",
+      "evidence": [
+        {
+          "claim": "makePuzzleData switches on the tag; for CellPhonePictureData::getTag() it returns new CellPhonePictureData(), only when the requested tag equals CellPhonePictureData's tag",
+          "kind": "source",
+          "line": 806,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/puzzledata.cpp"
+        },
+        {
+          "claim": "getPuzzleData(tag) returns _puzzleData[tag] if present, otherwise stores makePuzzleData(tag) under that same tag key; entries are only ever created with the matching tag",
+          "kind": "source",
+          "line": 1828,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/state/scene.cpp"
+        },
+        {
+          "claim": "_puzzleData is a Common::HashMap<uint32, PuzzleData*> keyed by tag, and the only setVal on it is inside Scene::getPuzzleData",
+          "kind": "source",
+          "line": 446,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/state/scene.h"
+        },
+        {
+          "claim": "sink calls getPuzzleData(SortPuzzleData::getTag()), so the tag argument is fixed to SortPuzzleData's tag and the factory can only return SortPuzzleData or nullptr",
+          "kind": "source",
+          "line": 231,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/action/puzzle/sortpuzzle.cpp"
+        }
+      ]
+    },
+    {
+      "id": "scummvm-0146-route-0021",
+      "allocated_type": "TimerData",
+      "source_path": "engines/nancy/puzzledata.cpp",
+      "source_line": 809,
+      "path_evidence": "results/scummvm/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "A TimerData allocation can only be produced when makePuzzleData is called with TimerData::getTag(). The sink calls getPuzzleData with SortPuzzleData::getTag(); lookup is keyed by that exact tag. Tag-dispatch invariant blocks this route.",
+      "evidence": [
+        {
+          "claim": "makePuzzleData switches on the tag; for TimerData::getTag() it returns new TimerData(), only when the requested tag equals TimerData's tag",
+          "kind": "source",
+          "line": 808,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/puzzledata.cpp"
+        },
+        {
+          "claim": "getPuzzleData(tag) returns _puzzleData[tag] if present, otherwise stores makePuzzleData(tag) under that same tag key; entries are only ever created with the matching tag",
+          "kind": "source",
+          "line": 1828,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/state/scene.cpp"
+        },
+        {
+          "claim": "_puzzleData is a Common::HashMap<uint32, PuzzleData*> keyed by tag, and the only setVal on it is inside Scene::getPuzzleData",
+          "kind": "source",
+          "line": 446,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/state/scene.h"
+        },
+        {
+          "claim": "sink calls getPuzzleData(SortPuzzleData::getTag()), so the tag argument is fixed to SortPuzzleData's tag and the factory can only return SortPuzzleData or nullptr",
+          "kind": "source",
+          "line": 231,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/action/puzzle/sortpuzzle.cpp"
+        }
+      ]
+    },
+    {
+      "id": "scummvm-0146-route-0022",
+      "allocated_type": "UIResourceData",
+      "source_path": "engines/nancy/puzzledata.cpp",
+      "source_line": 811,
+      "path_evidence": "results/scummvm/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "A UIResourceData allocation can only be produced when makePuzzleData is called with UIResourceData::getTag(). The sink calls getPuzzleData with SortPuzzleData::getTag(); lookup is keyed by that exact tag. Tag-dispatch invariant blocks this route.",
+      "evidence": [
+        {
+          "claim": "makePuzzleData switches on the tag; for UIResourceData::getTag() it returns new UIResourceData(), only when the requested tag equals UIResourceData's tag",
+          "kind": "source",
+          "line": 810,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/puzzledata.cpp"
+        },
+        {
+          "claim": "getPuzzleData(tag) returns _puzzleData[tag] if present, otherwise stores makePuzzleData(tag) under that same tag key; entries are only ever created with the matching tag",
+          "kind": "source",
+          "line": 1828,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/state/scene.cpp"
+        },
+        {
+          "claim": "_puzzleData is a Common::HashMap<uint32, PuzzleData*> keyed by tag, and the only setVal on it is inside Scene::getPuzzleData",
+          "kind": "source",
+          "line": 446,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/state/scene.h"
+        },
+        {
+          "claim": "sink calls getPuzzleData(SortPuzzleData::getTag()), so the tag argument is fixed to SortPuzzleData's tag and the factory can only return SortPuzzleData or nullptr",
+          "kind": "source",
+          "line": 231,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/action/puzzle/sortpuzzle.cpp"
+        }
+      ]
+    },
+    {
+      "id": "scummvm-0146-route-0023",
+      "allocated_type": "TaskbarData",
+      "source_path": "engines/nancy/puzzledata.cpp",
+      "source_line": 813,
+      "path_evidence": "results/scummvm/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "A TaskbarData allocation can only be produced when makePuzzleData is called with TaskbarData::getTag(). The sink calls getPuzzleData with SortPuzzleData::getTag(); lookup is keyed by that exact tag. Tag-dispatch invariant blocks this route.",
+      "evidence": [
+        {
+          "claim": "makePuzzleData switches on the tag; for TaskbarData::getTag() it returns new TaskbarData(), only when the requested tag equals TaskbarData's tag",
+          "kind": "source",
+          "line": 812,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/puzzledata.cpp"
+        },
+        {
+          "claim": "getPuzzleData(tag) returns _puzzleData[tag] if present, otherwise stores makePuzzleData(tag) under that same tag key; entries are only ever created with the matching tag",
+          "kind": "source",
+          "line": 1828,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/state/scene.cpp"
+        },
+        {
+          "claim": "_puzzleData is a Common::HashMap<uint32, PuzzleData*> keyed by tag, and the only setVal on it is inside Scene::getPuzzleData",
+          "kind": "source",
+          "line": 446,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/state/scene.h"
+        },
+        {
+          "claim": "sink calls getPuzzleData(SortPuzzleData::getTag()), so the tag argument is fixed to SortPuzzleData's tag and the factory can only return SortPuzzleData or nullptr",
+          "kind": "source",
+          "line": 231,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/action/puzzle/sortpuzzle.cpp"
+        }
+      ]
+    },
+    {
+      "id": "scummvm-0146-route-0024",
+      "allocated_type": "PlayerCharacterData",
+      "source_path": "engines/nancy/puzzledata.cpp",
+      "source_line": 815,
+      "path_evidence": "results/scummvm/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "A PlayerCharacterData allocation can only be produced when makePuzzleData is called with PlayerCharacterData::getTag(). The sink calls getPuzzleData with SortPuzzleData::getTag(); lookup is keyed by that exact tag. Tag-dispatch invariant blocks this route.",
+      "evidence": [
+        {
+          "claim": "makePuzzleData switches on the tag; for PlayerCharacterData::getTag() it returns new PlayerCharacterData(), only when the requested tag equals PlayerCharacterData's tag; default returns nullptr",
+          "kind": "source",
+          "line": 814,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/puzzledata.cpp"
+        },
+        {
+          "claim": "getPuzzleData(tag) returns _puzzleData[tag] if present, otherwise stores makePuzzleData(tag) under that same tag key; entries are only ever created with the matching tag",
+          "kind": "source",
+          "line": 1828,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/state/scene.cpp"
+        },
+        {
+          "claim": "_puzzleData is a Common::HashMap<uint32, PuzzleData*> keyed by tag, and the only setVal on it is inside Scene::getPuzzleData",
+          "kind": "source",
+          "line": 446,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/state/scene.h"
+        },
+        {
+          "claim": "sink calls getPuzzleData(SortPuzzleData::getTag()), so the tag argument is fixed to SortPuzzleData's tag and the factory can only return SortPuzzleData or nullptr",
+          "kind": "source",
+          "line": 231,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/action/puzzle/sortpuzzle.cpp"
+        }
+      ]
+    }
+  ],
+  "finished": true,
+  "candidate_label": "blocked",
+  "summary": "Sink SortPuzzle::initState (engines/nancy/action/puzzle/sortpuzzle.cpp:231) casts the result of NancySceneState.getPuzzleData(SortPuzzleData::getTag()) to SortPuzzleData. Scene::getPuzzleData(tag) (engines/nancy/state/scene.cpp:1824) returns _puzzleData[tag] if present, else allocates makePuzzleData(tag) and stores it under that same tag key; _puzzleData is a HashMap<uint32, PuzzleData*> whose only insertion site is getPuzzleData itself. makePuzzleData (engines/nancy/puzzledata.cpp:764) switches exactly on the requested tag and allocates the class whose static getTag() matches, returning nullptr for unknown tags. Therefore getPuzzleData(SortPuzzleData::getTag()) can only ever return a SortPuzzleData instance or nullptr; none of the 24 incompatible allocations (BuildPuzzleData through PlayerCharacterData) can flow to the cast. All 24 incompatible routes are blocked by this tag-dispatch invariant; no runtime confirmation was needed."
+}

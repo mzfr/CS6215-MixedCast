@@ -1,0 +1,854 @@
+{
+  "version": 1,
+  "candidate_id": "scummvm-0126",
+  "sink": {
+    "path": "engines/nancy/action/puzzle/lettergridpuzzle.cpp",
+    "line": 120,
+    "target_type": "GridMapPuzzleData"
+  },
+  "routes": [
+    {
+      "id": "scummvm-0126-route-0001",
+      "allocated_type": "BuildPuzzleData",
+      "source_path": "engines/nancy/puzzledata.cpp",
+      "source_line": 767,
+      "path_evidence": "results/scummvm/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Blocked: the only path from the BuildPuzzleData allocation to the sink is as the return value of makePuzzleData(tag); getPuzzleData stores/returns it under that same tag key, so a BuildPuzzleData can only ever be associated with key 'BLDP', never the 'GMAP' key used by the sink cast at lettergridpuzzle.cpp:120.",
+      "evidence": [
+        {
+          "claim": "Each PuzzleData subclass defines a distinct constexpr 4-char tag; GridMapPuzzleData::getTag() = MKTAG('G','M','A','P') (puzzledata.h:166)",
+          "kind": "source",
+          "line": 166,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/puzzledata.h"
+        },
+        {
+          "claim": "makePuzzleData(tag) switches on the tag and each case allocates exactly one concrete type; line 767 allocates BuildPuzzleData only when tag == BuildPuzzleData::getTag()",
+          "kind": "source",
+          "line": 764,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/puzzledata.cpp"
+        },
+        {
+          "claim": "Scene::getPuzzleData looks up _puzzleData (HashMap<uint32,PuzzleData*>, scene.h:446) by tag; on miss it calls makePuzzleData(tag) and stores the result under that same tag key, so an entry's key always equals the tag its object was created with",
+          "kind": "source",
+          "line": 1826,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/state/scene.cpp"
+        },
+        {
+          "claim": "_puzzleData's only accesses are in Scene::getPuzzleData (1828-1833), Scene::synchronize (1633-1651, which uses getPuzzleData(tag)) and clearPuzzleData (2621-2625); no code inserts an object under another type's tag key",
+          "kind": "source",
+          "line": 446,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/state/scene.h"
+        }
+      ]
+    },
+    {
+      "id": "scummvm-0126-route-0002",
+      "allocated_type": "MirrorLightData",
+      "source_path": "engines/nancy/puzzledata.cpp",
+      "source_line": 769,
+      "path_evidence": "results/scummvm/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Blocked: a MirrorLightData can only be returned by makePuzzleData('MIRL') and stored under that key; the sink queries key 'GMAP', which can only hold a GridMapPuzzleData.",
+      "evidence": [
+        {
+          "claim": "Each PuzzleData subclass defines a distinct constexpr 4-char tag; GridMapPuzzleData::getTag() = MKTAG('G','M','A','P') (puzzledata.h:166)",
+          "kind": "source",
+          "line": 166,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/puzzledata.h"
+        },
+        {
+          "claim": "makePuzzleData(tag) switches on the tag and each case allocates exactly one concrete type; line 769 allocates MirrorLightData only when tag == MirrorLightData::getTag()",
+          "kind": "source",
+          "line": 764,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/puzzledata.cpp"
+        },
+        {
+          "claim": "Scene::getPuzzleData looks up _puzzleData (HashMap<uint32,PuzzleData*>, scene.h:446) by tag; on miss it calls makePuzzleData(tag) and stores the result under that same tag key, so an entry's key always equals the tag its object was created with",
+          "kind": "source",
+          "line": 1826,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/state/scene.cpp"
+        },
+        {
+          "claim": "_puzzleData's only accesses are in Scene::getPuzzleData (1828-1833), Scene::synchronize (1633-1651, which uses getPuzzleData(tag)) and clearPuzzleData (2621-2625); no code inserts an object under another type's tag key",
+          "kind": "source",
+          "line": 446,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/state/scene.h"
+        }
+      ]
+    },
+    {
+      "id": "scummvm-0126-route-0003",
+      "allocated_type": "DrivingData",
+      "source_path": "engines/nancy/puzzledata.cpp",
+      "source_line": 771,
+      "path_evidence": "results/scummvm/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Blocked: a DrivingData can only be returned by makePuzzleData('DRVG') and stored under that key; the sink queries key 'GMAP', which can only hold a GridMapPuzzleData.",
+      "evidence": [
+        {
+          "claim": "Each PuzzleData subclass defines a distinct constexpr 4-char tag; GridMapPuzzleData::getTag() = MKTAG('G','M','A','P') (puzzledata.h:166), DrivingData::getTag() = 'DRVG' (puzzledata.h:506)",
+          "kind": "source",
+          "line": 166,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/puzzledata.h"
+        },
+        {
+          "claim": "makePuzzleData(tag) switches on the tag and each case allocates exactly one concrete type; line 771 allocates DrivingData only when tag == DrivingData::getTag()",
+          "kind": "source",
+          "line": 764,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/puzzledata.cpp"
+        },
+        {
+          "claim": "Scene::getPuzzleData looks up _puzzleData (HashMap<uint32,PuzzleData*>, scene.h:446) by tag; on miss it calls makePuzzleData(tag) and stores the result under that same tag key, so an entry's key always equals the tag its object was created with",
+          "kind": "source",
+          "line": 1826,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/state/scene.cpp"
+        },
+        {
+          "claim": "_puzzleData's only accesses are in Scene::getPuzzleData (1828-1833), Scene::synchronize (1633-1651, which uses getPuzzleData(tag)) and clearPuzzleData (2621-2625); no code inserts an object under another type's tag key",
+          "kind": "source",
+          "line": 446,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/state/scene.h"
+        }
+      ]
+    },
+    {
+      "id": "scummvm-0126-route-0004",
+      "allocated_type": "WordFindPuzzleData",
+      "source_path": "engines/nancy/puzzledata.cpp",
+      "source_line": 773,
+      "path_evidence": "results/scummvm/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Blocked: a WordFindPuzzleData can only be returned by makePuzzleData('WFND') and stored under that key; the sink queries key 'GMAP', which can only hold a GridMapPuzzleData.",
+      "evidence": [
+        {
+          "claim": "Each PuzzleData subclass defines a distinct constexpr 4-char tag; GridMapPuzzleData::getTag() = MKTAG('G','M','A','P') (puzzledata.h:166), WordFindPuzzleData::getTag() = 'WFND' (puzzledata.h:463)",
+          "kind": "source",
+          "line": 166,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/puzzledata.h"
+        },
+        {
+          "claim": "makePuzzleData(tag) switches on the tag and each case allocates exactly one concrete type; line 773 allocates WordFindPuzzleData only when tag == WordFindPuzzleData::getTag()",
+          "kind": "source",
+          "line": 764,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/puzzledata.cpp"
+        },
+        {
+          "claim": "Scene::getPuzzleData looks up _puzzleData (HashMap<uint32,PuzzleData*>, scene.h:446) by tag; on miss it calls makePuzzleData(tag) and stores the result under that same tag key, so an entry's key always equals the tag its object was created with",
+          "kind": "source",
+          "line": 1826,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/state/scene.cpp"
+        },
+        {
+          "claim": "_puzzleData's only accesses are in Scene::getPuzzleData (1828-1833), Scene::synchronize (1633-1651, which uses getPuzzleData(tag)) and clearPuzzleData (2621-2625); no code inserts an object under another type's tag key",
+          "kind": "source",
+          "line": 446,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/state/scene.h"
+        }
+      ]
+    },
+    {
+      "id": "scummvm-0126-route-0005",
+      "allocated_type": "HangmanData",
+      "source_path": "engines/nancy/puzzledata.cpp",
+      "source_line": 775,
+      "path_evidence": "results/scummvm/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Blocked: a HangmanData can only be returned by makePuzzleData('HANG') and stored under that key; the sink queries key 'GMAP', which can only hold a GridMapPuzzleData.",
+      "evidence": [
+        {
+          "claim": "Each PuzzleData subclass defines a distinct constexpr 4-char tag; GridMapPuzzleData::getTag() = MKTAG('G','M','A','P') (puzzledata.h:166), HangmanData::getTag() = 'HANG' (puzzledata.h:477)",
+          "kind": "source",
+          "line": 166,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/puzzledata.h"
+        },
+        {
+          "claim": "makePuzzleData(tag) switches on the tag and each case allocates exactly one concrete type; line 775 allocates HangmanData only when tag == HangmanData::getTag()",
+          "kind": "source",
+          "line": 764,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/puzzledata.cpp"
+        },
+        {
+          "claim": "Scene::getPuzzleData looks up _puzzleData (HashMap<uint32,PuzzleData*>, scene.h:446) by tag; on miss it calls makePuzzleData(tag) and stores the result under that same tag key, so an entry's key always equals the tag its object was created with",
+          "kind": "source",
+          "line": 1826,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/state/scene.cpp"
+        },
+        {
+          "claim": "_puzzleData's only accesses are in Scene::getPuzzleData (1828-1833), Scene::synchronize (1633-1651, which uses getPuzzleData(tag)) and clearPuzzleData (2621-2625); no code inserts an object under another type's tag key",
+          "kind": "source",
+          "line": 446,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/state/scene.h"
+        }
+      ]
+    },
+    {
+      "id": "scummvm-0126-route-0006",
+      "allocated_type": "DecoderData",
+      "source_path": "engines/nancy/puzzledata.cpp",
+      "source_line": 777,
+      "path_evidence": "results/scummvm/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Blocked: a DecoderData can only be returned by makePuzzleData('DCDR') and stored under that key; the sink queries key 'GMAP', which can only hold a GridMapPuzzleData.",
+      "evidence": [
+        {
+          "claim": "Each PuzzleData subclass defines a distinct constexpr 4-char tag; GridMapPuzzleData::getTag() = MKTAG('G','M','A','P') (puzzledata.h:166), DecoderData::getTag() = 'DCDR' (puzzledata.h:490)",
+          "kind": "source",
+          "line": 166,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/puzzledata.h"
+        },
+        {
+          "claim": "makePuzzleData(tag) switches on the tag and each case allocates exactly one concrete type; line 777 allocates DecoderData only when tag == DecoderData::getTag()",
+          "kind": "source",
+          "line": 764,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/puzzledata.cpp"
+        },
+        {
+          "claim": "Scene::getPuzzleData looks up _puzzleData (HashMap<uint32,PuzzleData*>, scene.h:446) by tag; on miss it calls makePuzzleData(tag) and stores the result under that same tag key, so an entry's key always equals the tag its object was created with",
+          "kind": "source",
+          "line": 1826,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/state/scene.cpp"
+        },
+        {
+          "claim": "_puzzleData's only accesses are in Scene::getPuzzleData (1828-1833), Scene::synchronize (1633-1651, which uses getPuzzleData(tag)) and clearPuzzleData (2621-2625); no code inserts an object under another type's tag key",
+          "kind": "source",
+          "line": 446,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/state/scene.h"
+        }
+      ]
+    },
+    {
+      "id": "scummvm-0126-route-0007",
+      "allocated_type": "SliderPuzzleData",
+      "source_path": "engines/nancy/puzzledata.cpp",
+      "source_line": 779,
+      "path_evidence": "results/scummvm/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Blocked: a SliderPuzzleData can only be returned by makePuzzleData('SLID') and stored under that key; the sink queries key 'GMAP', which can only hold a GridMapPuzzleData.",
+      "evidence": [
+        {
+          "claim": "Each PuzzleData subclass defines a distinct constexpr 4-char tag; GridMapPuzzleData::getTag() = MKTAG('G','M','A','P') (puzzledata.h:166), SliderPuzzleData::getTag() = 'SLID' (puzzledata.h:48)",
+          "kind": "source",
+          "line": 166,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/puzzledata.h"
+        },
+        {
+          "claim": "makePuzzleData(tag) switches on the tag and each case allocates exactly one concrete type; line 779 allocates SliderPuzzleData only when tag == SliderPuzzleData::getTag()",
+          "kind": "source",
+          "line": 764,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/puzzledata.cpp"
+        },
+        {
+          "claim": "Scene::getPuzzleData looks up _puzzleData (HashMap<uint32,PuzzleData*>, scene.h:446) by tag; on miss it calls makePuzzleData(tag) and stores the result under that same tag key, so an entry's key always equals the tag its object was created with",
+          "kind": "source",
+          "line": 1826,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/state/scene.cpp"
+        },
+        {
+          "claim": "_puzzleData's only accesses are in Scene::getPuzzleData (1828-1833), Scene::synchronize (1633-1651, which uses getPuzzleData(tag)) and clearPuzzleData (2621-2625); no code inserts an object under another type's tag key",
+          "kind": "source",
+          "line": 446,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/state/scene.h"
+        }
+      ]
+    },
+    {
+      "id": "scummvm-0126-route-0008",
+      "allocated_type": "RippedLetterPuzzleData",
+      "source_path": "engines/nancy/puzzledata.cpp",
+      "source_line": 781,
+      "path_evidence": "results/scummvm/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Blocked: a RippedLetterPuzzleData can only be returned by makePuzzleData('RIPL') and stored under that key; the sink queries key 'GMAP', which can only hold a GridMapPuzzleData.",
+      "evidence": [
+        {
+          "claim": "Each PuzzleData subclass defines a distinct constexpr 4-char tag; GridMapPuzzleData::getTag() = MKTAG('G','M','A','P') (puzzledata.h:166), RippedLetterPuzzleData::getTag() = 'RIPL' (puzzledata.h:59)",
+          "kind": "source",
+          "line": 166,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/puzzledata.h"
+        },
+        {
+          "claim": "makePuzzleData(tag) switches on the tag and each case allocates exactly one concrete type; line 781 allocates RippedLetterPuzzleData only when tag == RippedLetterPuzzleData::getTag()",
+          "kind": "source",
+          "line": 764,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/puzzledata.cpp"
+        },
+        {
+          "claim": "Scene::getPuzzleData looks up _puzzleData (HashMap<uint32,PuzzleData*>, scene.h:446) by tag; on miss it calls makePuzzleData(tag) and stores the result under that same tag key, so an entry's key always equals the tag its object was created with",
+          "kind": "source",
+          "line": 1826,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/state/scene.cpp"
+        },
+        {
+          "claim": "_puzzleData's only accesses are in Scene::getPuzzleData (1828-1833), Scene::synchronize (1633-1651, which uses getPuzzleData(tag)) and clearPuzzleData (2621-2625); no code inserts an object under another type's tag key",
+          "kind": "source",
+          "line": 446,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/state/scene.h"
+        }
+      ]
+    },
+    {
+      "id": "scummvm-0126-route-0009",
+      "allocated_type": "TowerPuzzleData",
+      "source_path": "engines/nancy/puzzledata.cpp",
+      "source_line": 783,
+      "path_evidence": "results/scummvm/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Blocked: a TowerPuzzleData can only be returned by makePuzzleData('TOWR') and stored under that key; the sink queries key 'GMAP', which can only hold a GridMapPuzzleData.",
+      "evidence": [
+        {
+          "claim": "Each PuzzleData subclass defines a distinct constexpr 4-char tag; GridMapPuzzleData::getTag() = MKTAG('G','M','A','P') (puzzledata.h:166), TowerPuzzleData::getTag() = 'TOWR' (puzzledata.h:79)",
+          "kind": "source",
+          "line": 166,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/puzzledata.h"
+        },
+        {
+          "claim": "makePuzzleData(tag) switches on the tag and each case allocates exactly one concrete type; line 783 allocates TowerPuzzleData only when tag == TowerPuzzleData::getTag()",
+          "kind": "source",
+          "line": 764,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/puzzledata.cpp"
+        },
+        {
+          "claim": "Scene::getPuzzleData looks up _puzzleData (HashMap<uint32,PuzzleData*>, scene.h:446) by tag; on miss it calls makePuzzleData(tag) and stores the result under that same tag key, so an entry's key always equals the tag its object was created with",
+          "kind": "source",
+          "line": 1826,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/state/scene.cpp"
+        },
+        {
+          "claim": "_puzzleData's only accesses are in Scene::getPuzzleData (1828-1833), Scene::synchronize (1633-1651, which uses getPuzzleData(tag)) and clearPuzzleData (2621-2625); no code inserts an object under another type's tag key",
+          "kind": "source",
+          "line": 446,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/state/scene.h"
+        }
+      ]
+    },
+    {
+      "id": "scummvm-0126-route-0010",
+      "allocated_type": "RiddlePuzzleData",
+      "source_path": "engines/nancy/puzzledata.cpp",
+      "source_line": 785,
+      "path_evidence": "results/scummvm/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Blocked: a RiddlePuzzleData can only be returned by makePuzzleData('RIDL') and stored under that key; the sink queries key 'GMAP', which can only hold a GridMapPuzzleData.",
+      "evidence": [
+        {
+          "claim": "Each PuzzleData subclass defines a distinct constexpr 4-char tag; GridMapPuzzleData::getTag() = MKTAG('G','M','A','P') (puzzledata.h:166), RiddlePuzzleData::getTag() = 'RIDL' (puzzledata.h:90)",
+          "kind": "source",
+          "line": 166,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/puzzledata.h"
+        },
+        {
+          "claim": "makePuzzleData(tag) switches on the tag and each case allocates exactly one concrete type; line 785 allocates RiddlePuzzleData only when tag == RiddlePuzzleData::getTag()",
+          "kind": "source",
+          "line": 764,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/puzzledata.cpp"
+        },
+        {
+          "claim": "Scene::getPuzzleData looks up _puzzleData (HashMap<uint32,PuzzleData*>, scene.h:446) by tag; on miss it calls makePuzzleData(tag) and stores the result under that same tag key, so an entry's key always equals the tag its object was created with",
+          "kind": "source",
+          "line": 1826,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/state/scene.cpp"
+        },
+        {
+          "claim": "_puzzleData's only accesses are in Scene::getPuzzleData (1828-1833), Scene::synchronize (1633-1651, which uses getPuzzleData(tag)) and clearPuzzleData (2621-2625); no code inserts an object under another type's tag key",
+          "kind": "source",
+          "line": 446,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/state/scene.h"
+        }
+      ]
+    },
+    {
+      "id": "scummvm-0126-route-0011",
+      "allocated_type": "SoundEqualizerPuzzleData",
+      "source_path": "engines/nancy/puzzledata.cpp",
+      "source_line": 787,
+      "path_evidence": "results/scummvm/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Blocked: a SoundEqualizerPuzzleData can only be returned by makePuzzleData('SEQL') and stored under that key; the sink queries key 'GMAP', which can only hold a GridMapPuzzleData.",
+      "evidence": [
+        {
+          "claim": "Each PuzzleData subclass defines a distinct constexpr 4-char tag; GridMapPuzzleData::getTag() = MKTAG('G','M','A','P') (puzzledata.h:166), SoundEqualizerPuzzleData::getTag() = 'SEQL' (puzzledata.h:101)",
+          "kind": "source",
+          "line": 166,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/puzzledata.h"
+        },
+        {
+          "claim": "makePuzzleData(tag) switches on the tag and each case allocates exactly one concrete type; line 787 allocates SoundEqualizerPuzzleData only when tag == SoundEqualizerPuzzleData::getTag()",
+          "kind": "source",
+          "line": 764,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/puzzledata.cpp"
+        },
+        {
+          "claim": "Scene::getPuzzleData looks up _puzzleData (HashMap<uint32,PuzzleData*>, scene.h:446) by tag; on miss it calls makePuzzleData(tag) and stores the result under that same tag key, so an entry's key always equals the tag its object was created with",
+          "kind": "source",
+          "line": 1826,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/state/scene.cpp"
+        },
+        {
+          "claim": "_puzzleData's only accesses are in Scene::getPuzzleData (1828-1833), Scene::synchronize (1633-1651, which uses getPuzzleData(tag)) and clearPuzzleData (2621-2625); no code inserts an object under another type's tag key",
+          "kind": "source",
+          "line": 446,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/state/scene.h"
+        }
+      ]
+    },
+    {
+      "id": "scummvm-0126-route-0012",
+      "allocated_type": "AssemblyPuzzleData",
+      "source_path": "engines/nancy/puzzledata.cpp",
+      "source_line": 789,
+      "path_evidence": "results/scummvm/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Blocked: an AssemblyPuzzleData can only be returned by makePuzzleData('ASMB') and stored under that key; the sink queries key 'GMAP', which can only hold a GridMapPuzzleData.",
+      "evidence": [
+        {
+          "claim": "Each PuzzleData subclass defines a distinct constexpr 4-char tag; GridMapPuzzleData::getTag() = MKTAG('G','M','A','P') (puzzledata.h:166), AssemblyPuzzleData::getTag() = 'ASMB' (puzzledata.h:118)",
+          "kind": "source",
+          "line": 166,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/puzzledata.h"
+        },
+        {
+          "claim": "makePuzzleData(tag) switches on the tag and each case allocates exactly one concrete type; line 789 allocates AssemblyPuzzleData only when tag == AssemblyPuzzleData::getTag()",
+          "kind": "source",
+          "line": 764,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/puzzledata.cpp"
+        },
+        {
+          "claim": "Scene::getPuzzleData looks up _puzzleData (HashMap<uint32,PuzzleData*>, scene.h:446) by tag; on miss it calls makePuzzleData(tag) and stores the result under that same tag key, so an entry's key always equals the tag its object was created with",
+          "kind": "source",
+          "line": 1826,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/state/scene.cpp"
+        },
+        {
+          "claim": "_puzzleData's only accesses are in Scene::getPuzzleData (1828-1833), Scene::synchronize (1633-1651, which uses getPuzzleData(tag)) and clearPuzzleData (2621-2625); no code inserts an object under another type's tag key",
+          "kind": "source",
+          "line": 446,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/state/scene.h"
+        }
+      ]
+    },
+    {
+      "id": "scummvm-0126-route-0013",
+      "allocated_type": "QuizPuzzleData",
+      "source_path": "engines/nancy/puzzledata.cpp",
+      "source_line": 791,
+      "path_evidence": "results/scummvm/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Blocked: a QuizPuzzleData can only be returned by makePuzzleData('QUIZ') and stored under that key; the sink queries key 'GMAP', which can only hold a GridMapPuzzleData.",
+      "evidence": [
+        {
+          "claim": "Each PuzzleData subclass defines a distinct constexpr 4-char tag; GridMapPuzzleData::getTag() = MKTAG('G','M','A','P') (puzzledata.h:166), QuizPuzzleData::getTag() = 'QUIZ' (puzzledata.h:176)",
+          "kind": "source",
+          "line": 166,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/puzzledata.h"
+        },
+        {
+          "claim": "makePuzzleData(tag) switches on the tag and each case allocates exactly one concrete type; line 791 allocates QuizPuzzleData only when tag == QuizPuzzleData::getTag()",
+          "kind": "source",
+          "line": 764,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/puzzledata.cpp"
+        },
+        {
+          "claim": "Scene::getPuzzleData looks up _puzzleData (HashMap<uint32,PuzzleData*>, scene.h:446) by tag; on miss it calls makePuzzleData(tag) and stores the result under that same tag key, so an entry's key always equals the tag its object was created with",
+          "kind": "source",
+          "line": 1826,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/state/scene.cpp"
+        },
+        {
+          "claim": "_puzzleData's only accesses are in Scene::getPuzzleData (1828-1833), Scene::synchronize (1633-1651, which uses getPuzzleData(tag)) and clearPuzzleData (2621-2625); no code inserts an object under another type's tag key",
+          "kind": "source",
+          "line": 446,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/state/scene.h"
+        }
+      ]
+    },
+    {
+      "id": "scummvm-0126-route-0014",
+      "allocated_type": "BeadPuzzleData",
+      "source_path": "engines/nancy/puzzledata.cpp",
+      "source_line": 793,
+      "path_evidence": "results/scummvm/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Blocked: a BeadPuzzleData can only be returned by makePuzzleData('BEAD') and stored under that key; the sink queries key 'GMAP', which can only hold a GridMapPuzzleData.",
+      "evidence": [
+        {
+          "claim": "Each PuzzleData subclass defines a distinct constexpr 4-char tag; GridMapPuzzleData::getTag() = MKTAG('G','M','A','P') (puzzledata.h:166), BeadPuzzleData::getTag() = 'BEAD' (puzzledata.h:126)",
+          "kind": "source",
+          "line": 166,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/puzzledata.h"
+        },
+        {
+          "claim": "makePuzzleData(tag) switches on the tag and each case allocates exactly one concrete type; line 793 allocates BeadPuzzleData only when tag == BeadPuzzleData::getTag()",
+          "kind": "source",
+          "line": 764,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/puzzledata.cpp"
+        },
+        {
+          "claim": "Scene::getPuzzleData looks up _puzzleData (HashMap<uint32,PuzzleData*>, scene.h:446) by tag; on miss it calls makePuzzleData(tag) and stores the result under that same tag key, so an entry's key always equals the tag its object was created with",
+          "kind": "source",
+          "line": 1826,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/state/scene.cpp"
+        },
+        {
+          "claim": "_puzzleData's only accesses are in Scene::getPuzzleData (1828-1833), Scene::synchronize (1633-1651, which uses getPuzzleData(tag)) and clearPuzzleData (2621-2625); no code inserts an object under another type's tag key",
+          "kind": "source",
+          "line": 446,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/state/scene.h"
+        }
+      ]
+    },
+    {
+      "id": "scummvm-0126-route-0015",
+      "allocated_type": "SortPuzzleData",
+      "source_path": "engines/nancy/puzzledata.cpp",
+      "source_line": 795,
+      "path_evidence": "results/scummvm/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Blocked: a SortPuzzleData can only be returned by makePuzzleData('SORT') and stored under that key; the sink queries key 'GMAP', which can only hold a GridMapPuzzleData.",
+      "evidence": [
+        {
+          "claim": "Each PuzzleData subclass defines a distinct constexpr 4-char tag; GridMapPuzzleData::getTag() = MKTAG('G','M','A','P') (puzzledata.h:166), SortPuzzleData::getTag() = 'SORT' (puzzledata.h:139)",
+          "kind": "source",
+          "line": 166,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/puzzledata.h"
+        },
+        {
+          "claim": "makePuzzleData(tag) switches on the tag and each case allocates exactly one concrete type; line 795 allocates SortPuzzleData only when tag == SortPuzzleData::getTag()",
+          "kind": "source",
+          "line": 764,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/puzzledata.cpp"
+        },
+        {
+          "claim": "Scene::getPuzzleData looks up _puzzleData (HashMap<uint32,PuzzleData*>, scene.h:446) by tag; on miss it calls makePuzzleData(tag) and stores the result under that same tag key, so an entry's key always equals the tag its object was created with",
+          "kind": "source",
+          "line": 1826,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/state/scene.cpp"
+        },
+        {
+          "claim": "_puzzleData's only accesses are in Scene::getPuzzleData (1828-1833), Scene::synchronize (1633-1651, which uses getPuzzleData(tag)) and clearPuzzleData (2621-2625); no code inserts an object under another type's tag key",
+          "kind": "source",
+          "line": 446,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/state/scene.h"
+        }
+      ]
+    },
+    {
+      "id": "scummvm-0126-route-0016",
+      "allocated_type": "MagnetMazePuzzleData",
+      "source_path": "engines/nancy/puzzledata.cpp",
+      "source_line": 797,
+      "path_evidence": "results/scummvm/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Blocked: a MagnetMazePuzzleData can only be returned by makePuzzleData('MMAZ') and stored under that key; the sink queries key 'GMAP', which can only hold a GridMapPuzzleData.",
+      "evidence": [
+        {
+          "claim": "Each PuzzleData subclass defines a distinct constexpr 4-char tag; GridMapPuzzleData::getTag() = MKTAG('G','M','A','P') (puzzledata.h:166), MagnetMazePuzzleData::getTag() = 'MMAZ' (puzzledata.h:153)",
+          "kind": "source",
+          "line": 166,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/puzzledata.h"
+        },
+        {
+          "claim": "makePuzzleData(tag) switches on the tag and each case allocates exactly one concrete type; line 797 allocates MagnetMazePuzzleData only when tag == MagnetMazePuzzleData::getTag()",
+          "kind": "source",
+          "line": 764,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/puzzledata.cpp"
+        },
+        {
+          "claim": "Scene::getPuzzleData looks up _puzzleData (HashMap<uint32,PuzzleData*>, scene.h:446) by tag; on miss it calls makePuzzleData(tag) and stores the result under that same tag key, so an entry's key always equals the tag its object was created with",
+          "kind": "source",
+          "line": 1826,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/state/scene.cpp"
+        },
+        {
+          "claim": "_puzzleData's only accesses are in Scene::getPuzzleData (1828-1833), Scene::synchronize (1633-1651, which uses getPuzzleData(tag)) and clearPuzzleData (2621-2625); no code inserts an object under another type's tag key",
+          "kind": "source",
+          "line": 446,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/state/scene.h"
+        }
+      ]
+    },
+    {
+      "id": "scummvm-0126-route-0017",
+      "allocated_type": "JournalData",
+      "source_path": "engines/nancy/puzzledata.cpp",
+      "source_line": 801,
+      "path_evidence": "results/scummvm/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Blocked: a JournalData can only be returned by makePuzzleData('JOUR') and stored under that key; the sink queries key 'GMAP', which can only hold a GridMapPuzzleData.",
+      "evidence": [
+        {
+          "claim": "Each PuzzleData subclass defines a distinct constexpr 4-char tag; GridMapPuzzleData::getTag() = MKTAG('G','M','A','P') (puzzledata.h:166), JournalData::getTag() = 'JOUR' (puzzledata.h:199)",
+          "kind": "source",
+          "line": 166,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/puzzledata.h"
+        },
+        {
+          "claim": "makePuzzleData(tag) switches on the tag and each case allocates exactly one concrete type; line 801 allocates JournalData only when tag == JournalData::getTag()",
+          "kind": "source",
+          "line": 764,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/puzzledata.cpp"
+        },
+        {
+          "claim": "Scene::getPuzzleData looks up _puzzleData (HashMap<uint32,PuzzleData*>, scene.h:446) by tag; on miss it calls makePuzzleData(tag) and stores the result under that same tag key, so an entry's key always equals the tag its object was created with",
+          "kind": "source",
+          "line": 1826,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/state/scene.cpp"
+        },
+        {
+          "claim": "_puzzleData's only accesses are in Scene::getPuzzleData (1828-1833), Scene::synchronize (1633-1651, which uses getPuzzleData(tag)) and clearPuzzleData (2621-2625); no code inserts an object under another type's tag key",
+          "kind": "source",
+          "line": 446,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/state/scene.h"
+        }
+      ]
+    },
+    {
+      "id": "scummvm-0126-route-0018",
+      "allocated_type": "TableData",
+      "source_path": "engines/nancy/puzzledata.cpp",
+      "source_line": 803,
+      "path_evidence": "results/scummvm/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Blocked: a TableData can only be returned by makePuzzleData('TABL') and stored under that key; the sink queries key 'GMAP', which can only hold a GridMapPuzzleData.",
+      "evidence": [
+        {
+          "claim": "Each PuzzleData subclass defines a distinct constexpr 4-char tag; GridMapPuzzleData::getTag() = MKTAG('G','M','A','P') (puzzledata.h:166), TableData::getTag() = 'TABL' (puzzledata.h:227)",
+          "kind": "source",
+          "line": 166,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/puzzledata.h"
+        },
+        {
+          "claim": "makePuzzleData(tag) switches on the tag and each case allocates exactly one concrete type; line 803 allocates TableData only when tag == TableData::getTag()",
+          "kind": "source",
+          "line": 764,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/puzzledata.cpp"
+        },
+        {
+          "claim": "Scene::getPuzzleData looks up _puzzleData (HashMap<uint32,PuzzleData*>, scene.h:446) by tag; on miss it calls makePuzzleData(tag) and stores the result under that same tag key, so an entry's key always equals the tag its object was created with",
+          "kind": "source",
+          "line": 1826,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/state/scene.cpp"
+        },
+        {
+          "claim": "_puzzleData's only accesses are in Scene::getPuzzleData (1828-1833), Scene::synchronize (1633-1651, which uses getPuzzleData(tag)) and clearPuzzleData (2621-2625); no code inserts an object under another type's tag key",
+          "kind": "source",
+          "line": 446,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/state/scene.h"
+        }
+      ]
+    },
+    {
+      "id": "scummvm-0126-route-0019",
+      "allocated_type": "CellPhoneData",
+      "source_path": "engines/nancy/puzzledata.cpp",
+      "source_line": 805,
+      "path_evidence": "results/scummvm/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Blocked: a CellPhoneData can only be returned by makePuzzleData('CELL') and stored under that key; the sink queries key 'GMAP', which can only hold a GridMapPuzzleData.",
+      "evidence": [
+        {
+          "claim": "Each PuzzleData subclass defines a distinct constexpr 4-char tag; GridMapPuzzleData::getTag() = MKTAG('G','M','A','P') (puzzledata.h:166), CellPhoneData::getTag() = 'CELL' (puzzledata.h:262)",
+          "kind": "source",
+          "line": 166,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/puzzledata.h"
+        },
+        {
+          "claim": "makePuzzleData(tag) switches on the tag and each case allocates exactly one concrete type; line 805 allocates CellPhoneData only when tag == CellPhoneData::getTag()",
+          "kind": "source",
+          "line": 764,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/puzzledata.cpp"
+        },
+        {
+          "claim": "Scene::getPuzzleData looks up _puzzleData (HashMap<uint32,PuzzleData*>, scene.h:446) by tag; on miss it calls makePuzzleData(tag) and stores the result under that same tag key, so an entry's key always equals the tag its object was created with",
+          "kind": "source",
+          "line": 1826,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/state/scene.cpp"
+        },
+        {
+          "claim": "_puzzleData's only accesses are in Scene::getPuzzleData (1828-1833), Scene::synchronize (1633-1651, which uses getPuzzleData(tag)) and clearPuzzleData (2621-2625); no code inserts an object under another type's tag key",
+          "kind": "source",
+          "line": 446,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/state/scene.h"
+        }
+      ]
+    },
+    {
+      "id": "scummvm-0126-route-0020",
+      "allocated_type": "CellPhonePictureData",
+      "source_path": "engines/nancy/puzzledata.cpp",
+      "source_line": 807,
+      "path_evidence": "results/scummvm/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Blocked: a CellPhonePictureData can only be returned by makePuzzleData('CPIC') and stored under that key; the sink queries key 'GMAP', which can only hold a GridMapPuzzleData.",
+      "evidence": [
+        {
+          "claim": "Each PuzzleData subclass defines a distinct constexpr 4-char tag; GridMapPuzzleData::getTag() = MKTAG('G','M','A','P') (puzzledata.h:166), CellPhonePictureData::getTag() = 'CPIC' (puzzledata.h:313)",
+          "kind": "source",
+          "line": 166,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/puzzledata.h"
+        },
+        {
+          "claim": "makePuzzleData(tag) switches on the tag and each case allocates exactly one concrete type; line 807 allocates CellPhonePictureData only when tag == CellPhonePictureData::getTag()",
+          "kind": "source",
+          "line": 764,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/puzzledata.cpp"
+        },
+        {
+          "claim": "Scene::getPuzzleData looks up _puzzleData (HashMap<uint32,PuzzleData*>, scene.h:446) by tag; on miss it calls makePuzzleData(tag) and stores the result under that same tag key, so an entry's key always equals the tag its object was created with",
+          "kind": "source",
+          "line": 1826,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/state/scene.cpp"
+        },
+        {
+          "claim": "_puzzleData's only accesses are in Scene::getPuzzleData (1828-1833), Scene::synchronize (1633-1651, which uses getPuzzleData(tag)) and clearPuzzleData (2621-2625); no code inserts an object under another type's tag key",
+          "kind": "source",
+          "line": 446,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/state/scene.h"
+        }
+      ]
+    },
+    {
+      "id": "scummvm-0126-route-0021",
+      "allocated_type": "TimerData",
+      "source_path": "engines/nancy/puzzledata.cpp",
+      "source_line": 809,
+      "path_evidence": "results/scummvm/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Blocked: a TimerData can only be returned by makePuzzleData('TMRS') and stored under that key; the sink queries key 'GMAP', which can only hold a GridMapPuzzleData.",
+      "evidence": [
+        {
+          "claim": "Each PuzzleData subclass defines a distinct constexpr 4-char tag; GridMapPuzzleData::getTag() = MKTAG('G','M','A','P') (puzzledata.h:166), TimerData::getTag() = 'TMRS' (puzzledata.h:368)",
+          "kind": "source",
+          "line": 166,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/puzzledata.h"
+        },
+        {
+          "claim": "makePuzzleData(tag) switches on the tag and each case allocates exactly one concrete type; line 809 allocates TimerData only when tag == TimerData::getTag()",
+          "kind": "source",
+          "line": 764,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/puzzledata.cpp"
+        },
+        {
+          "claim": "Scene::getPuzzleData looks up _puzzleData (HashMap<uint32,PuzzleData*>, scene.h:446) by tag; on miss it calls makePuzzleData(tag) and stores the result under that same tag key, so an entry's key always equals the tag its object was created with",
+          "kind": "source",
+          "line": 1826,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/state/scene.cpp"
+        },
+        {
+          "claim": "_puzzleData's only accesses are in Scene::getPuzzleData (1828-1833), Scene::synchronize (1633-1651, which uses getPuzzleData(tag)) and clearPuzzleData (2621-2625); no code inserts an object under another type's tag key",
+          "kind": "source",
+          "line": 446,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/state/scene.h"
+        }
+      ]
+    },
+    {
+      "id": "scummvm-0126-route-0022",
+      "allocated_type": "UIResourceData",
+      "source_path": "engines/nancy/puzzledata.cpp",
+      "source_line": 811,
+      "path_evidence": "results/scummvm/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Blocked: a UIResourceData can only be returned by makePuzzleData('URES') and stored under that key; the sink queries key 'GMAP', which can only hold a GridMapPuzzleData.",
+      "evidence": [
+        {
+          "claim": "Each PuzzleData subclass defines a distinct constexpr 4-char tag; GridMapPuzzleData::getTag() = MKTAG('G','M','A','P') (puzzledata.h:166), UIResourceData::getTag() = 'URES' (puzzledata.h:381)",
+          "kind": "source",
+          "line": 166,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/puzzledata.h"
+        },
+        {
+          "claim": "makePuzzleData(tag) switches on the tag and each case allocates exactly one concrete type; line 811 allocates UIResourceData only when tag == UIResourceData::getTag()",
+          "kind": "source",
+          "line": 764,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/puzzledata.cpp"
+        },
+        {
+          "claim": "Scene::getPuzzleData looks up _puzzleData (HashMap<uint32,PuzzleData*>, scene.h:446) by tag; on miss it calls makePuzzleData(tag) and stores the result under that same tag key, so an entry's key always equals the tag its object was created with",
+          "kind": "source",
+          "line": 1826,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/state/scene.cpp"
+        },
+        {
+          "claim": "_puzzleData's only accesses are in Scene::getPuzzleData (1828-1833), Scene::synchronize (1633-1651, which uses getPuzzleData(tag)) and clearPuzzleData (2621-2625); no code inserts an object under another type's tag key",
+          "kind": "source",
+          "line": 446,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/state/scene.h"
+        }
+      ]
+    },
+    {
+      "id": "scummvm-0126-route-0023",
+      "allocated_type": "TaskbarData",
+      "source_path": "engines/nancy/puzzledata.cpp",
+      "source_line": 813,
+      "path_evidence": "results/scummvm/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Blocked: a TaskbarData can only be returned by makePuzzleData('TSKB') and stored under that key; the sink queries key 'GMAP', which can only hold a GridMapPuzzleData.",
+      "evidence": [
+        {
+          "claim": "Each PuzzleData subclass defines a distinct constexpr 4-char tag; GridMapPuzzleData::getTag() = MKTAG('G','M','A','P') (puzzledata.h:166), TaskbarData::getTag() = 'TSKB' (puzzledata.h:415)",
+          "kind": "source",
+          "line": 166,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/puzzledata.h"
+        },
+        {
+          "claim": "makePuzzleData(tag) switches on the tag and each case allocates exactly one concrete type; line 813 allocates TaskbarData only when tag == TaskbarData::getTag()",
+          "kind": "source",
+          "line": 764,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/puzzledata.cpp"
+        },
+        {
+          "claim": "Scene::getPuzzleData looks up _puzzleData (HashMap<uint32,PuzzleData*>, scene.h:446) by tag; on miss it calls makePuzzleData(tag) and stores the result under that same tag key, so an entry's key always equals the tag its object was created with",
+          "kind": "source",
+          "line": 1826,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/state/scene.cpp"
+        },
+        {
+          "claim": "_puzzleData's only accesses are in Scene::getPuzzleData (1828-1833), Scene::synchronize (1633-1651, which uses getPuzzleData(tag)) and clearPuzzleData (2621-2625); no code inserts an object under another type's tag key",
+          "kind": "source",
+          "line": 446,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/state/scene.h"
+        }
+      ]
+    },
+    {
+      "id": "scummvm-0126-route-0024",
+      "allocated_type": "PlayerCharacterData",
+      "source_path": "engines/nancy/puzzledata.cpp",
+      "source_line": 815,
+      "path_evidence": "results/scummvm/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Blocked: a PlayerCharacterData can only be returned by makePuzzleData('PCHR') and stored under that key; the sink queries key 'GMAP', which can only hold a GridMapPuzzleData.",
+      "evidence": [
+        {
+          "claim": "Each PuzzleData subclass defines a distinct constexpr 4-char tag; GridMapPuzzleData::getTag() = MKTAG('G','M','A','P') (puzzledata.h:166), PlayerCharacterData::getTag() = 'PCHR' (puzzledata.h:442)",
+          "kind": "source",
+          "line": 166,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/puzzledata.h"
+        },
+        {
+          "claim": "makePuzzleData(tag) switches on the tag and each case allocates exactly one concrete type; line 815 allocates PlayerCharacterData only when tag == PlayerCharacterData::getTag()",
+          "kind": "source",
+          "line": 764,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/puzzledata.cpp"
+        },
+        {
+          "claim": "Scene::getPuzzleData looks up _puzzleData (HashMap<uint32,PuzzleData*>, scene.h:446) by tag; on miss it calls makePuzzleData(tag) and stores the result under that same tag key, so an entry's key always equals the tag its object was created with",
+          "kind": "source",
+          "line": 1826,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/state/scene.cpp"
+        },
+        {
+          "claim": "_puzzleData's only accesses are in Scene::getPuzzleData (1828-1833), Scene::synchronize (1633-1651, which uses getPuzzleData(tag)) and clearPuzzleData (2621-2625); no code inserts an object under another type's tag key",
+          "kind": "source",
+          "line": 446,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/state/scene.h"
+        }
+      ]
+    }
+  ],
+  "finished": true,
+  "candidate_label": "blocked",
+  "summary": "All 24 incompatible routes blocked by the tag-keyed registry invariant: Scene::_puzzleData is a HashMap<uint32,PuzzleData*> populated only via getPuzzleData(tag)->makePuzzleData(tag), where makePuzzleData's switch maps each distinct constexpr 4-char tag to exactly one concrete PuzzleData subclass. The sink at lettergridpuzzle.cpp:120 queries key 'GMAP' (GridMapPuzzleData::getTag()), so any non-null result is necessarily a GridMapPuzzleData; no other allocated type can ever be stored under or returned for that key."
+}

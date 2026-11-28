@@ -1,0 +1,397 @@
+{
+  "version": 1,
+  "candidate_id": "chakracore-0020",
+  "sink": {
+    "path": "lib/Backend/Opnd.cpp",
+    "line": 272,
+    "target_type": "ListOpnd"
+  },
+  "routes": [
+    {
+      "id": "chakracore-0020-route-0001",
+      "allocated_type": "SymOpnd",
+      "source_path": "lib/Backend/Opnd.cpp",
+      "source_line": 678,
+      "path_evidence": "results/chakracore/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Blocked by a demonstrated runtime-tag invariant: the sink switches on this->m_kind (Opnd.cpp:224) and only the ListOpnd constructor ever assigns OpndKindList (Opnd.cpp:2363). A SymOpnd allocated at line 678 carries tag OpndKindSym (line 686), so it can never enter the OpndKindList case; the static_cast<ListOpnd*> is exact for every object that reaches it.",
+      "evidence": [
+        {
+          "claim": "Opnd::Free dispatches on the runtime tag this->m_kind before any cast, so the ListOpnd cast runs only when m_kind == OpndKindList",
+          "kind": "source",
+          "line": 224,
+          "path": "sources/ChakraCore-codeql-2024/lib/Backend/Opnd.cpp"
+        },
+        {
+          "claim": "The only assignment of m_kind = OpndKindList in the entire Backend is inside the ListOpnd constructor",
+          "kind": "source",
+          "line": 2363,
+          "path": "sources/ChakraCore-codeql-2024/lib/Backend/Opnd.cpp"
+        },
+        {
+          "claim": "SymOpnd::New sets m_kind = OpndKindSym on the object allocated at line 678",
+          "kind": "source",
+          "line": 686,
+          "path": "sources/ChakraCore-codeql-2024/lib/Backend/Opnd.cpp"
+        }
+      ]
+    },
+    {
+      "id": "chakracore-0020-route-0002",
+      "allocated_type": "PropertySymOpnd",
+      "source_path": "lib/Backend/Opnd.cpp",
+      "source_line": 855,
+      "path_evidence": "results/chakracore/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Blocked by the runtime-tag invariant: the sink switches on this->m_kind (Opnd.cpp:224) and only the ListOpnd constructor assigns OpndKindList (Opnd.cpp:2363). A PropertySymOpnd allocated at line 855 carries tag OpndKindSym (line 868) and can never reach the OpndKindList case.",
+      "evidence": [
+        {
+          "claim": "Opnd::Free dispatches on the runtime tag this->m_kind before any cast, so the ListOpnd cast runs only when m_kind == OpndKindList",
+          "kind": "source",
+          "line": 224,
+          "path": "sources/ChakraCore-codeql-2024/lib/Backend/Opnd.cpp"
+        },
+        {
+          "claim": "The only assignment of m_kind = OpndKindList in the entire Backend is inside the ListOpnd constructor",
+          "kind": "source",
+          "line": 2363,
+          "path": "sources/ChakraCore-codeql-2024/lib/Backend/Opnd.cpp"
+        },
+        {
+          "claim": "PropertySymOpnd::New sets m_kind = OpndKindSym on the object allocated at line 855",
+          "kind": "source",
+          "line": 868,
+          "path": "sources/ChakraCore-codeql-2024/lib/Backend/Opnd.cpp"
+        }
+      ]
+    },
+    {
+      "id": "chakracore-0020-route-0003",
+      "allocated_type": "RegOpnd",
+      "source_path": "lib/Backend/Opnd.cpp",
+      "source_line": 1148,
+      "path_evidence": "results/chakracore/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Blocked by the runtime-tag invariant: RegOpnd::New allocates via the RegOpnd constructor which assigns m_kind = OpndKindReg (Opnd.cpp:1100). The sink switch (Opnd.cpp:224) can only cast to ListOpnd when the tag is OpndKindList, assigned solely in the ListOpnd constructor (Opnd.cpp:2363).",
+      "evidence": [
+        {
+          "claim": "Opnd::Free dispatches on the runtime tag this->m_kind before any cast, so the ListOpnd cast runs only when m_kind == OpndKindList",
+          "kind": "source",
+          "line": 224,
+          "path": "sources/ChakraCore-codeql-2024/lib/Backend/Opnd.cpp"
+        },
+        {
+          "claim": "The only assignment of m_kind = OpndKindList in the entire Backend is inside the ListOpnd constructor",
+          "kind": "source",
+          "line": 2363,
+          "path": "sources/ChakraCore-codeql-2024/lib/Backend/Opnd.cpp"
+        },
+        {
+          "claim": "The RegOpnd constructor sets m_kind = OpndKindReg for objects allocated by RegOpnd::New at line 1148",
+          "kind": "source",
+          "line": 1100,
+          "path": "sources/ChakraCore-codeql-2024/lib/Backend/Opnd.cpp"
+        }
+      ]
+    },
+    {
+      "id": "chakracore-0020-route-0004",
+      "allocated_type": "RegOpnd",
+      "source_path": "lib/Backend/Opnd.cpp",
+      "source_line": 1162,
+      "path_evidence": "results/chakracore/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Blocked by the runtime-tag invariant: the RegOpnd created by CopyInternal (line 1162) gets m_kind = OpndKindReg from the RegOpnd constructor (Opnd.cpp:1100); the sink's OpndKindList case (switch at Opnd.cpp:224) requires a tag that only the ListOpnd constructor assigns (Opnd.cpp:2363).",
+      "evidence": [
+        {
+          "claim": "Opnd::Free dispatches on the runtime tag this->m_kind before any cast, so the ListOpnd cast runs only when m_kind == OpndKindList",
+          "kind": "source",
+          "line": 224,
+          "path": "sources/ChakraCore-codeql-2024/lib/Backend/Opnd.cpp"
+        },
+        {
+          "claim": "The only assignment of m_kind = OpndKindList in the entire Backend is inside the ListOpnd constructor",
+          "kind": "source",
+          "line": 2363,
+          "path": "sources/ChakraCore-codeql-2024/lib/Backend/Opnd.cpp"
+        },
+        {
+          "claim": "RegOpnd::CopyInternal allocates via a RegOpnd constructor that sets m_kind = OpndKindReg",
+          "kind": "source",
+          "line": 1100,
+          "path": "sources/ChakraCore-codeql-2024/lib/Backend/Opnd.cpp"
+        }
+      ]
+    },
+    {
+      "id": "chakracore-0020-route-0005",
+      "allocated_type": "ArrayRegOpnd",
+      "source_path": "lib/Backend/Opnd.cpp",
+      "source_line": 1403,
+      "path_evidence": "results/chakracore/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Blocked by the runtime-tag invariant: the ArrayRegOpnd allocated at line 1403 is copy-constructed from a RegOpnd, so its m_kind is copied as OpndKindReg (Opnd.h:151; also asserted at Opnd.cpp:1418). The sink's ListOpnd cast is guarded by a switch on m_kind (Opnd.cpp:224) whose OpndKindList tag is assigned only in the ListOpnd constructor (Opnd.cpp:2363).",
+      "evidence": [
+        {
+          "claim": "Opnd::Free dispatches on the runtime tag this->m_kind before any cast, so the ListOpnd cast runs only when m_kind == OpndKindList",
+          "kind": "source",
+          "line": 224,
+          "path": "sources/ChakraCore-codeql-2024/lib/Backend/Opnd.cpp"
+        },
+        {
+          "claim": "The only assignment of m_kind = OpndKindList in the entire Backend is inside the ListOpnd constructor",
+          "kind": "source",
+          "line": 2363,
+          "path": "sources/ChakraCore-codeql-2024/lib/Backend/Opnd.cpp"
+        },
+        {
+          "claim": "The Opnd copy constructor initializes m_kind by copying oldOpnd.m_kind, so an ArrayRegOpnd built from a RegOpnd inherits tag OpndKindReg, not OpndKindList",
+          "kind": "source",
+          "line": 151,
+          "path": "sources/ChakraCore-codeql-2024/lib/Backend/Opnd.h"
+        },
+        {
+          "claim": "ArrayRegOpnd::FreeInternalSub asserts m_kind == OpndKindReg, confirming ArrayRegOpnd objects carry the Reg tag",
+          "kind": "source",
+          "line": 1418,
+          "path": "sources/ChakraCore-codeql-2024/lib/Backend/Opnd.cpp"
+        }
+      ]
+    },
+    {
+      "id": "chakracore-0020-route-0006",
+      "allocated_type": "RegBVOpnd",
+      "source_path": "lib/Backend/Opnd.cpp",
+      "source_line": 1653,
+      "path_evidence": "results/chakracore/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Blocked by the runtime-tag invariant: RegBVOpnd::New tags its object OpndKindRegBV (Opnd.cpp:1658); the sink's OpndKindList case requires a tag assigned only in the ListOpnd constructor (Opnd.cpp:2363), with the switch on this->m_kind at Opnd.cpp:224.",
+      "evidence": [
+        {
+          "claim": "Opnd::Free dispatches on the runtime tag this->m_kind before any cast, so the ListOpnd cast runs only when m_kind == OpndKindList",
+          "kind": "source",
+          "line": 224,
+          "path": "sources/ChakraCore-codeql-2024/lib/Backend/Opnd.cpp"
+        },
+        {
+          "claim": "The only assignment of m_kind = OpndKindList in the entire Backend is inside the ListOpnd constructor",
+          "kind": "source",
+          "line": 2363,
+          "path": "sources/ChakraCore-codeql-2024/lib/Backend/Opnd.cpp"
+        },
+        {
+          "claim": "RegBVOpnd::New sets m_kind = OpndKindRegBV on the object allocated at line 1653",
+          "kind": "source",
+          "line": 1658,
+          "path": "sources/ChakraCore-codeql-2024/lib/Backend/Opnd.cpp"
+        }
+      ]
+    },
+    {
+      "id": "chakracore-0020-route-0007",
+      "allocated_type": "FloatConstOpnd",
+      "source_path": "lib/Backend/Opnd.cpp",
+      "source_line": 1722,
+      "path_evidence": "results/chakracore/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Blocked by the runtime-tag invariant: FloatConstOpnd::New tags its object OpndKindFloatConst (Opnd.cpp:1730); the sink's OpndKindList case requires a tag assigned only in the ListOpnd constructor (Opnd.cpp:2363), with the switch on this->m_kind at Opnd.cpp:224.",
+      "evidence": [
+        {
+          "claim": "Opnd::Free dispatches on the runtime tag this->m_kind before any cast, so the ListOpnd cast runs only when m_kind == OpndKindList",
+          "kind": "source",
+          "line": 224,
+          "path": "sources/ChakraCore-codeql-2024/lib/Backend/Opnd.cpp"
+        },
+        {
+          "claim": "The only assignment of m_kind = OpndKindList in the entire Backend is inside the ListOpnd constructor",
+          "kind": "source",
+          "line": 2363,
+          "path": "sources/ChakraCore-codeql-2024/lib/Backend/Opnd.cpp"
+        },
+        {
+          "claim": "FloatConstOpnd::New sets m_kind = OpndKindFloatConst on the object allocated at line 1722",
+          "kind": "source",
+          "line": 1730,
+          "path": "sources/ChakraCore-codeql-2024/lib/Backend/Opnd.cpp"
+        }
+      ]
+    },
+    {
+      "id": "chakracore-0020-route-0008",
+      "allocated_type": "DiagHelperCallOpnd",
+      "source_path": "lib/Backend/Opnd.cpp",
+      "source_line": 2030,
+      "path_evidence": "results/chakracore/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Blocked by the runtime-tag invariant: DiagHelperCallOpnd::New calls Init, which sets m_kind = OpndKindHelperCall (Opnd.cpp:1981, invoked at line 2031); the sink's OpndKindList case requires a tag assigned only in the ListOpnd constructor (Opnd.cpp:2363), with the switch on this->m_kind at Opnd.cpp:224.",
+      "evidence": [
+        {
+          "claim": "Opnd::Free dispatches on the runtime tag this->m_kind before any cast, so the ListOpnd cast runs only when m_kind == OpndKindList",
+          "kind": "source",
+          "line": 224,
+          "path": "sources/ChakraCore-codeql-2024/lib/Backend/Opnd.cpp"
+        },
+        {
+          "claim": "The only assignment of m_kind = OpndKindList in the entire Backend is inside the ListOpnd constructor",
+          "kind": "source",
+          "line": 2363,
+          "path": "sources/ChakraCore-codeql-2024/lib/Backend/Opnd.cpp"
+        },
+        {
+          "claim": "HelperCallOpnd::Init sets m_kind = OpndKindHelperCall; DiagHelperCallOpnd::New calls Init(fnHelper) on the object allocated at line 2030",
+          "kind": "source",
+          "line": 1981,
+          "path": "sources/ChakraCore-codeql-2024/lib/Backend/Opnd.cpp"
+        }
+      ]
+    },
+    {
+      "id": "chakracore-0020-route-0009",
+      "allocated_type": "IndirOpnd",
+      "source_path": "lib/Backend/Opnd.cpp",
+      "source_line": 2451,
+      "path_evidence": "results/chakracore/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Blocked by the runtime-tag invariant: IndirOpnd::New tags its object OpndKindIndir (Opnd.cpp:2460); the sink's OpndKindList case requires a tag assigned only in the ListOpnd constructor (Opnd.cpp:2363), with the switch on this->m_kind at Opnd.cpp:224.",
+      "evidence": [
+        {
+          "claim": "Opnd::Free dispatches on the runtime tag this->m_kind before any cast, so the ListOpnd cast runs only when m_kind == OpndKindList",
+          "kind": "source",
+          "line": 224,
+          "path": "sources/ChakraCore-codeql-2024/lib/Backend/Opnd.cpp"
+        },
+        {
+          "claim": "The only assignment of m_kind = OpndKindList in the entire Backend is inside the ListOpnd constructor",
+          "kind": "source",
+          "line": 2363,
+          "path": "sources/ChakraCore-codeql-2024/lib/Backend/Opnd.cpp"
+        },
+        {
+          "claim": "IndirOpnd::New sets m_kind = OpndKindIndir on the object allocated at line 2451",
+          "kind": "source",
+          "line": 2460,
+          "path": "sources/ChakraCore-codeql-2024/lib/Backend/Opnd.cpp"
+        }
+      ]
+    },
+    {
+      "id": "chakracore-0020-route-0010",
+      "allocated_type": "IndirOpnd",
+      "source_path": "lib/Backend/Opnd.cpp",
+      "source_line": 2525,
+      "path_evidence": "results/chakracore/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Blocked by the runtime-tag invariant: the IndirOpnd allocated at line 2525 is tagged OpndKindIndir (Opnd.cpp:2536); the sink's OpndKindList case requires a tag assigned only in the ListOpnd constructor (Opnd.cpp:2363), with the switch on this->m_kind at Opnd.cpp:224.",
+      "evidence": [
+        {
+          "claim": "Opnd::Free dispatches on the runtime tag this->m_kind before any cast, so the ListOpnd cast runs only when m_kind == OpndKindList",
+          "kind": "source",
+          "line": 224,
+          "path": "sources/ChakraCore-codeql-2024/lib/Backend/Opnd.cpp"
+        },
+        {
+          "claim": "The only assignment of m_kind = OpndKindList in the entire Backend is inside the ListOpnd constructor",
+          "kind": "source",
+          "line": 2363,
+          "path": "sources/ChakraCore-codeql-2024/lib/Backend/Opnd.cpp"
+        },
+        {
+          "claim": "The IndirOpnd::New overload that allocates at line 2525 sets m_kind = OpndKindIndir",
+          "kind": "source",
+          "line": 2536,
+          "path": "sources/ChakraCore-codeql-2024/lib/Backend/Opnd.cpp"
+        }
+      ]
+    },
+    {
+      "id": "chakracore-0020-route-0011",
+      "allocated_type": "MemRefOpnd",
+      "source_path": "lib/Backend/Opnd.cpp",
+      "source_line": 2864,
+      "path_evidence": "results/chakracore/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Blocked by the runtime-tag invariant: MemRefOpnd::New tags its object OpndKindMemRef (Opnd.cpp:2868); the sink's OpndKindList case requires a tag assigned only in the ListOpnd constructor (Opnd.cpp:2363), with the switch on this->m_kind at Opnd.cpp:224.",
+      "evidence": [
+        {
+          "claim": "Opnd::Free dispatches on the runtime tag this->m_kind before any cast, so the ListOpnd cast runs only when m_kind == OpndKindList",
+          "kind": "source",
+          "line": 224,
+          "path": "sources/ChakraCore-codeql-2024/lib/Backend/Opnd.cpp"
+        },
+        {
+          "claim": "The only assignment of m_kind = OpndKindList in the entire Backend is inside the ListOpnd constructor",
+          "kind": "source",
+          "line": 2363,
+          "path": "sources/ChakraCore-codeql-2024/lib/Backend/Opnd.cpp"
+        },
+        {
+          "claim": "MemRefOpnd::New sets m_kind = OpndKindMemRef on the object allocated at line 2864",
+          "kind": "source",
+          "line": 2868,
+          "path": "sources/ChakraCore-codeql-2024/lib/Backend/Opnd.cpp"
+        }
+      ]
+    },
+    {
+      "id": "chakracore-0020-route-0012",
+      "allocated_type": "MemRefOpnd",
+      "source_path": "lib/Backend/Opnd.cpp",
+      "source_line": 2880,
+      "path_evidence": "results/chakracore/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Blocked by the runtime-tag invariant: the MemRefOpnd allocated at line 2880 is tagged OpndKindMemRef (Opnd.cpp:2884); the sink's OpndKindList case requires a tag assigned only in the ListOpnd constructor (Opnd.cpp:2363), with the switch on this->m_kind at Opnd.cpp:224.",
+      "evidence": [
+        {
+          "claim": "Opnd::Free dispatches on the runtime tag this->m_kind before any cast, so the ListOpnd cast runs only when m_kind == OpndKindList",
+          "kind": "source",
+          "line": 224,
+          "path": "sources/ChakraCore-codeql-2024/lib/Backend/Opnd.cpp"
+        },
+        {
+          "claim": "The only assignment of m_kind = OpndKindList in the entire Backend is inside the ListOpnd constructor",
+          "kind": "source",
+          "line": 2363,
+          "path": "sources/ChakraCore-codeql-2024/lib/Backend/Opnd.cpp"
+        },
+        {
+          "claim": "The MemRefOpnd::New void* overload that allocates at line 2880 sets m_kind = OpndKindMemRef",
+          "kind": "source",
+          "line": 2884,
+          "path": "sources/ChakraCore-codeql-2024/lib/Backend/Opnd.cpp"
+        }
+      ]
+    },
+    {
+      "id": "chakracore-0020-route-0013",
+      "allocated_type": "LabelOpnd",
+      "source_path": "lib/Backend/Opnd.cpp",
+      "source_line": 2956,
+      "path_evidence": "results/chakracore/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Blocked by the runtime-tag invariant: LabelOpnd::New tags its object OpndKindLabel (Opnd.cpp:2964); the sink's OpndKindList case requires a tag assigned only in the ListOpnd constructor (Opnd.cpp:2363), with the switch on this->m_kind at Opnd.cpp:224.",
+      "evidence": [
+        {
+          "claim": "Opnd::Free dispatches on the runtime tag this->m_kind before any cast, so the ListOpnd cast runs only when m_kind == OpndKindList",
+          "kind": "source",
+          "line": 224,
+          "path": "sources/ChakraCore-codeql-2024/lib/Backend/Opnd.cpp"
+        },
+        {
+          "claim": "The only assignment of m_kind = OpndKindList in the entire Backend is inside the ListOpnd constructor",
+          "kind": "source",
+          "line": 2363,
+          "path": "sources/ChakraCore-codeql-2024/lib/Backend/Opnd.cpp"
+        },
+        {
+          "claim": "LabelOpnd::New sets m_kind = OpndKindLabel on the object allocated at line 2956",
+          "kind": "source",
+          "line": 2964,
+          "path": "sources/ChakraCore-codeql-2024/lib/Backend/Opnd.cpp"
+        }
+      ]
+    }
+  ],
+  "finished": true,
+  "candidate_label": "blocked",
+  "summary": "All 13 incompatible allocation routes are blocked by the same runtime type-tag invariant. The sink at lib/Backend/Opnd.cpp:272 is inside Opnd::Free, which switches on this->m_kind (Opnd.cpp:224) before casting to ListOpnd. The only assignment of m_kind = OpndKindList in the Backend is in the ListOpnd constructor (Opnd.cpp:2363); every other concrete Opnd subclass constructor/New factory assigns its own distinct tag (Sym/Reg/RegBV/FloatConst/HelperCall/Indir/MemRef/Label), and ArrayRegOpnd inherits OpndKindReg via the Opnd copy constructor (Opnd.h:151). Therefore no incompatible allocation can ever reach the OpndKindList case; the static_cast<ListOpnd*> is exact for every object that reaches it. No runtime confirmation was needed since the guard is a source-level invariant on the dispatch tag; dynamic confirmation would be redundant."
+}

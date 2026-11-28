@@ -1,0 +1,1151 @@
+{
+  "version": 1,
+  "candidate_id": "scummvm-0216",
+  "sink": {
+    "path": "engines/tinsel/polygons.cpp",
+    "line": 2395,
+    "target_type": "CoroContextTag"
+  },
+  "routes": [
+    {
+      "id": "scummvm-0216-route-0001",
+      "allocated_type": "CoroContextTag",
+      "source_path": "engines/tinsel/actors.cpp",
+      "source_line": 1592,
+      "path_evidence": "results/scummvm/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "The CoroContextTag allocated at actors.cpp:1592 (this function's own coroutine context) can only reach the DisableTag cast at polygons.cpp:2395 via a CoroContext reference. All such references are (a) per-process state slots, which are nulled at creation (coroutines.cpp:529), dispatched only through the process's fixed coroAddr (coroutines.cpp:228), and deleted on kill (coroutines.cpp:575); or (b) parent _subctx slots, reset to 0 by CORO_INVOKE_ARGS before each invoke (coroutines.h:219) and thereafter holding only that sub-function's own context. DisableTag is entered only via the non-allocating pass-throughs HideTag/KillTag at the same resumable OP_LIBCALL resumption point, or with the null Common::nullContext (polygons.cpp:1531). Hence the value cast at polygons.cpp:2395 is always null or a DisableTag-local allocation; the actors.cpp:1592 allocation cannot participate, so the route is blocked by a demonstrated structural invariant.",
+      "evidence": [
+        {
+          "claim": "createProcess sets the process's fixed coroAddr and clears pProc->state to nullptr, so a top-level coroutine slot starts null and is thereafter cast only by that one function",
+          "kind": "source",
+          "line": 529,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.cpp"
+        },
+        {
+          "claim": "schedule() dispatches pProc->coroAddr(pProc->state, pProc->param); killProcess deletes and re-nulls state, so no stale foreign context survives in a reused slot",
+          "kind": "source",
+          "line": 228,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.cpp"
+        },
+        {
+          "claim": "CORO_INVOKE_ARGS sets coroParam->_subctx = 0 before every sub-invocation, so a sub-context slot never carries a previous sibling function's context into a different callee",
+          "kind": "source",
+          "line": 219,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.h"
+        },
+        {
+          "claim": "DisableTag's only callers are the non-allocating pass-throughs HideTag (tinlib.cpp:1284) and KillTag (tinlib.cpp:1401) reached from CallLibraryRoutine at the same resumable OP_LIBCALL, plus polygons.cpp:1531 which passes the null Common::nullContext; none can hand DisableTag a context allocated by another function",
+          "kind": "source",
+          "line": 1401,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/tinsel/tinlib.cpp"
+        }
+      ]
+    },
+    {
+      "id": "scummvm-0216-route-0002",
+      "allocated_type": "CoroContextTag",
+      "source_path": "engines/tinsel/actors.cpp",
+      "source_line": 1630,
+      "path_evidence": "results/scummvm/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Same structural invariant as route-0001: the actors.cpp:1630 allocation lives in a slot that only its own function casts (process slot bound to fixed coroAddr at coroutines.cpp:228/529, or _subctx reset before each invoke at coroutines.h:219). DisableTag's reference is null or its own context at the cast (pass-through callers tinlib.cpp:1284/1401, nullContext at polygons.cpp:1531), so this foreign allocation can never be cast there. Blocked.",
+      "evidence": [
+        {
+          "claim": "createProcess sets the process's fixed coroAddr and clears pProc->state to nullptr, so a top-level coroutine slot starts null and is thereafter cast only by that one function",
+          "kind": "source",
+          "line": 529,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.cpp"
+        },
+        {
+          "claim": "CORO_INVOKE_ARGS sets coroParam->_subctx = 0 before every sub-invocation, so a sub-context slot never carries a previous sibling function's context into a different callee",
+          "kind": "source",
+          "line": 219,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.h"
+        },
+        {
+          "claim": "DisableTag's only callers are the non-allocating pass-throughs HideTag (tinlib.cpp:1284) and KillTag (tinlib.cpp:1401), plus polygons.cpp:1531 which passes the null Common::nullContext",
+          "kind": "source",
+          "line": 1284,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/tinsel/tinlib.cpp"
+        }
+      ]
+    },
+    {
+      "id": "scummvm-0216-route-0003",
+      "allocated_type": "CoroContextTag",
+      "source_path": "engines/tinsel/actors.cpp",
+      "source_line": 1659,
+      "path_evidence": "results/scummvm/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Same structural invariant as route-0001: the actors.cpp:1659 allocation is confined to a slot cast only by its own function; DisableTag's cast reference is null or DisableTag-local. Blocked.",
+      "evidence": [
+        {
+          "claim": "createProcess sets the process's fixed coroAddr and clears pProc->state to nullptr; schedule() dispatches only through that coroAddr (line 228) and killProcess deletes state (line 575)",
+          "kind": "source",
+          "line": 529,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.cpp"
+        },
+        {
+          "claim": "CORO_INVOKE_ARGS sets coroParam->_subctx = 0 before every sub-invocation",
+          "kind": "source",
+          "line": 219,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.h"
+        },
+        {
+          "claim": "DisableTag's only callers are the non-allocating pass-throughs HideTag (tinlib.cpp:1284) and KillTag (tinlib.cpp:1401), plus polygons.cpp:1531 which passes the null Common::nullContext",
+          "kind": "source",
+          "line": 1284,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/tinsel/tinlib.cpp"
+        }
+      ]
+    },
+    {
+      "id": "scummvm-0216-route-0004",
+      "allocated_type": "CoroContextTag",
+      "source_path": "engines/tinsel/bg.cpp",
+      "source_line": 178,
+      "path_evidence": "results/scummvm/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "The bg.cpp:178 allocation (Background::StartupBackground context) is checked against DisableTag's cast. StartupBackground's only caller is the pass-through startBackground at tinlib.cpp:652, itself a library handler reached from Interpret's OP_LIBCALL with a null-or-own slot; the slot is re-entered only at the same resumable OP_LIBCALL, so StartupBackground's context never survives into a different handler's slot. DisableTag's reference is null, its own context, or Common::nullContext. The two allocations never meet in one slot. Blocked.",
+      "evidence": [
+        {
+          "claim": "createProcess sets the process's fixed coroAddr and clears pProc->state to nullptr; schedule() dispatches only through that coroAddr (line 228)",
+          "kind": "source",
+          "line": 529,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.cpp"
+        },
+        {
+          "claim": "CORO_INVOKE_ARGS sets coroParam->_subctx = 0 before every sub-invocation",
+          "kind": "source",
+          "line": 219,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.h"
+        },
+        {
+          "claim": "StartupBackground is called only from the non-allocating pass-through startBackground (tinlib.cpp:652), and DisableTag only from HideTag/KillTag (tinlib.cpp:1284/1401) and nullContext (polygons.cpp:1531); no call chain hands one function's allocated context to the other's cast",
+          "kind": "source",
+          "line": 652,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/tinsel/tinlib.cpp"
+        }
+      ]
+    },
+    {
+      "id": "scummvm-0216-route-0005",
+      "allocated_type": "CoroContextTag",
+      "source_path": "engines/tinsel/dialogs.cpp",
+      "source_line": 5892,
+      "path_evidence": "results/scummvm/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Same structural invariant as route-0001: the dialogs.cpp:5892 allocation is confined to a slot cast only by its own function (process slot bound to fixed coroAddr, or _subctx reset before each invoke). DisableTag's cast reference is null or DisableTag-local. Blocked.",
+      "evidence": [
+        {
+          "claim": "createProcess sets the process's fixed coroAddr and clears pProc->state to nullptr; schedule() dispatches only through that coroAddr (line 228)",
+          "kind": "source",
+          "line": 529,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.cpp"
+        },
+        {
+          "claim": "CORO_INVOKE_ARGS sets coroParam->_subctx = 0 before every sub-invocation",
+          "kind": "source",
+          "line": 219,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.h"
+        },
+        {
+          "claim": "DisableTag's only callers are the non-allocating pass-throughs HideTag (tinlib.cpp:1284) and KillTag (tinlib.cpp:1401), plus polygons.cpp:1531 which passes the null Common::nullContext",
+          "kind": "source",
+          "line": 1284,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/tinsel/tinlib.cpp"
+        }
+      ]
+    },
+    {
+      "id": "scummvm-0216-route-0006",
+      "allocated_type": "CoroContextTag",
+      "source_path": "engines/tinsel/events.cpp",
+      "source_line": 664,
+      "path_evidence": "results/scummvm/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Same structural invariant as route-0001: the events.cpp:664 allocation (PolygonEvent) is confined to a slot cast only by its own function. DisableTag's cast reference is null or DisableTag-local. Blocked.",
+      "evidence": [
+        {
+          "claim": "createProcess sets the process's fixed coroAddr and clears pProc->state to nullptr; schedule() dispatches only through that coroAddr (line 228)",
+          "kind": "source",
+          "line": 529,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.cpp"
+        },
+        {
+          "claim": "CORO_INVOKE_ARGS sets coroParam->_subctx = 0 before every sub-invocation",
+          "kind": "source",
+          "line": 219,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.h"
+        },
+        {
+          "claim": "DisableTag's only callers are the non-allocating pass-throughs HideTag (tinlib.cpp:1284) and KillTag (tinlib.cpp:1401), plus polygons.cpp:1531 which passes the null Common::nullContext",
+          "kind": "source",
+          "line": 1284,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/tinsel/tinlib.cpp"
+        }
+      ]
+    },
+    {
+      "id": "scummvm-0216-route-0007",
+      "allocated_type": "CoroContextTag",
+      "source_path": "engines/tinsel/polygons.cpp",
+      "source_line": 2278,
+      "path_evidence": "results/scummvm/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "The polygons.cpp:2278 allocation is EnableTag's own coroutine context, the nearest sibling of the sink function DisableTag. Even here the slots never cross: Interpret resumes an OP_LIBCALL at the same opcode with the same handler, EnableTag completing nulls the slot via CoroContextHolder (coroutines.h:101), and DisableTag's entry slot is null, its own context, or Common::nullContext. Blocked.",
+      "evidence": [
+        {
+          "claim": "createProcess sets the process's fixed coroAddr and clears pProc->state to nullptr; schedule() dispatches only through that coroAddr (line 228)",
+          "kind": "source",
+          "line": 529,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.cpp"
+        },
+        {
+          "claim": "CORO_INVOKE_ARGS sets coroParam->_subctx = 0 before every sub-invocation",
+          "kind": "source",
+          "line": 219,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.h"
+        },
+        {
+          "claim": "EnableTag and DisableTag are separate library handlers; DisableTag's only callers are HideTag (tinlib.cpp:1284), KillTag (tinlib.cpp:1401), and nullContext (polygons.cpp:1531); an OP_LIBCALL resumes at the identical opcode, so EnableTag's context never lands in DisableTag's slot",
+          "kind": "source",
+          "line": 1401,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/tinsel/tinlib.cpp"
+        }
+      ]
+    },
+    {
+      "id": "scummvm-0216-route-0008",
+      "allocated_type": "CoroContextTag",
+      "source_path": "engines/tinsel/sched.cpp",
+      "source_line": 149,
+      "path_evidence": "results/scummvm/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Same structural invariant as route-0001: the sched.cpp:149 allocation is confined to a slot cast only by its own function. DisableTag's cast reference is null or DisableTag-local. Blocked.",
+      "evidence": [
+        {
+          "claim": "createProcess sets the process's fixed coroAddr and clears pProc->state to nullptr; schedule() dispatches only through that coroAddr (line 228)",
+          "kind": "source",
+          "line": 529,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.cpp"
+        },
+        {
+          "claim": "CORO_INVOKE_ARGS sets coroParam->_subctx = 0 before every sub-invocation",
+          "kind": "source",
+          "line": 219,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.h"
+        },
+        {
+          "claim": "DisableTag's only callers are the non-allocating pass-throughs HideTag (tinlib.cpp:1284) and KillTag (tinlib.cpp:1401), plus polygons.cpp:1531 which passes the null Common::nullContext",
+          "kind": "source",
+          "line": 1284,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/tinsel/tinlib.cpp"
+        }
+      ]
+    },
+    {
+      "id": "scummvm-0216-route-0009",
+      "allocated_type": "CoroContextTag",
+      "source_path": "engines/tinsel/sched.cpp",
+      "source_line": 252,
+      "path_evidence": "results/scummvm/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Same structural invariant as route-0001: the sched.cpp:252 allocation is confined to a slot cast only by its own function. DisableTag's cast reference is null or DisableTag-local. Blocked.",
+      "evidence": [
+        {
+          "claim": "createProcess sets the process's fixed coroAddr and clears pProc->state to nullptr; schedule() dispatches only through that coroAddr (line 228)",
+          "kind": "source",
+          "line": 529,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.cpp"
+        },
+        {
+          "claim": "CORO_INVOKE_ARGS sets coroParam->_subctx = 0 before every sub-invocation",
+          "kind": "source",
+          "line": 219,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.h"
+        },
+        {
+          "claim": "DisableTag's only callers are the non-allocating pass-throughs HideTag (tinlib.cpp:1284) and KillTag (tinlib.cpp:1401), plus polygons.cpp:1531 which passes the null Common::nullContext",
+          "kind": "source",
+          "line": 1284,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/tinsel/tinlib.cpp"
+        }
+      ]
+    },
+    {
+      "id": "scummvm-0216-route-0010",
+      "allocated_type": "CoroContextTag",
+      "source_path": "engines/tinsel/tinlib.cpp",
+      "source_line": 386,
+      "path_evidence": "results/scummvm/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Same structural invariant as route-0001: the tinlib.cpp:386 allocation (KillSelf) is confined to a slot cast only by its own function. DisableTag's cast reference is null or DisableTag-local. Blocked.",
+      "evidence": [
+        {
+          "claim": "createProcess sets the process's fixed coroAddr and clears pProc->state to nullptr; schedule() dispatches only through that coroAddr (line 228)",
+          "kind": "source",
+          "line": 529,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.cpp"
+        },
+        {
+          "claim": "CORO_INVOKE_ARGS sets coroParam->_subctx = 0 before every sub-invocation",
+          "kind": "source",
+          "line": 219,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.h"
+        },
+        {
+          "claim": "DisableTag's only callers are the non-allocating pass-throughs HideTag (tinlib.cpp:1284) and KillTag (tinlib.cpp:1401), plus polygons.cpp:1531 which passes the null Common::nullContext",
+          "kind": "source",
+          "line": 1284,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/tinsel/tinlib.cpp"
+        }
+      ]
+    },
+    {
+      "id": "scummvm-0216-route-0011",
+      "allocated_type": "CoroContextTag",
+      "source_path": "engines/tinsel/tinlib.cpp",
+      "source_line": 499,
+      "path_evidence": "results/scummvm/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Same structural invariant as route-0001: the tinlib.cpp:499 allocation (FinishWaiting) is confined to a slot cast only by its own function. DisableTag's cast reference is null or DisableTag-local. Blocked.",
+      "evidence": [
+        {
+          "claim": "createProcess sets the process's fixed coroAddr and clears pProc->state to nullptr; schedule() dispatches only through that coroAddr (line 228)",
+          "kind": "source",
+          "line": 529,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.cpp"
+        },
+        {
+          "claim": "CORO_INVOKE_ARGS sets coroParam->_subctx = 0 before every sub-invocation",
+          "kind": "source",
+          "line": 219,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.h"
+        },
+        {
+          "claim": "DisableTag's only callers are the non-allocating pass-throughs HideTag (tinlib.cpp:1284) and KillTag (tinlib.cpp:1401), plus polygons.cpp:1531 which passes the null Common::nullContext",
+          "kind": "source",
+          "line": 1284,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/tinsel/tinlib.cpp"
+        }
+      ]
+    },
+    {
+      "id": "scummvm-0216-route-0012",
+      "allocated_type": "CoroContextTag",
+      "source_path": "engines/tinsel/tinlib.cpp",
+      "source_line": 684,
+      "path_evidence": "results/scummvm/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Same structural invariant as route-0001: the tinlib.cpp:684 allocation (CdDoChange) is confined to a slot cast only by its own function. DisableTag's cast reference is null or DisableTag-local. Blocked.",
+      "evidence": [
+        {
+          "claim": "createProcess sets the process's fixed coroAddr and clears pProc->state to nullptr; schedule() dispatches only through that coroAddr (line 228)",
+          "kind": "source",
+          "line": 529,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.cpp"
+        },
+        {
+          "claim": "CORO_INVOKE_ARGS sets coroParam->_subctx = 0 before every sub-invocation",
+          "kind": "source",
+          "line": 219,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.h"
+        },
+        {
+          "claim": "DisableTag's only callers are the non-allocating pass-throughs HideTag (tinlib.cpp:1284) and KillTag (tinlib.cpp:1401), plus polygons.cpp:1531 which passes the null Common::nullContext",
+          "kind": "source",
+          "line": 1284,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/tinsel/tinlib.cpp"
+        }
+      ]
+    },
+    {
+      "id": "scummvm-0216-route-0013",
+      "allocated_type": "CoroContextTag",
+      "source_path": "engines/tinsel/tinlib.cpp",
+      "source_line": 834,
+      "path_evidence": "results/scummvm/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Same structural invariant as route-0001: the tinlib.cpp:834 allocation (Conversation) is confined to a slot cast only by its own function. DisableTag's cast reference is null or DisableTag-local. Blocked.",
+      "evidence": [
+        {
+          "claim": "createProcess sets the process's fixed coroAddr and clears pProc->state to nullptr; schedule() dispatches only through that coroAddr (line 228)",
+          "kind": "source",
+          "line": 529,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.cpp"
+        },
+        {
+          "claim": "CORO_INVOKE_ARGS sets coroParam->_subctx = 0 before every sub-invocation",
+          "kind": "source",
+          "line": 219,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.h"
+        },
+        {
+          "claim": "DisableTag's only callers are the non-allocating pass-throughs HideTag (tinlib.cpp:1284) and KillTag (tinlib.cpp:1401), plus polygons.cpp:1531 which passes the null Common::nullContext",
+          "kind": "source",
+          "line": 1284,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/tinsel/tinlib.cpp"
+        }
+      ]
+    },
+    {
+      "id": "scummvm-0216-route-0014",
+      "allocated_type": "CoroContextTag",
+      "source_path": "engines/tinsel/tinlib.cpp",
+      "source_line": 1184,
+      "path_evidence": "results/scummvm/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Same structural invariant as route-0001: the tinlib.cpp:1184 allocation (FadeMidi) is confined to a slot cast only by its own function. DisableTag's cast reference is null or DisableTag-local. Blocked.",
+      "evidence": [
+        {
+          "claim": "createProcess sets the process's fixed coroAddr and clears pProc->state to nullptr; schedule() dispatches only through that coroAddr (line 228)",
+          "kind": "source",
+          "line": 529,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.cpp"
+        },
+        {
+          "claim": "CORO_INVOKE_ARGS sets coroParam->_subctx = 0 before every sub-invocation",
+          "kind": "source",
+          "line": 219,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.h"
+        },
+        {
+          "claim": "DisableTag's only callers are the non-allocating pass-throughs HideTag (tinlib.cpp:1284) and KillTag (tinlib.cpp:1401), plus polygons.cpp:1531 which passes the null Common::nullContext",
+          "kind": "source",
+          "line": 1284,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/tinsel/tinlib.cpp"
+        }
+      ]
+    },
+    {
+      "id": "scummvm-0216-route-0015",
+      "allocated_type": "CoroContextTag",
+      "source_path": "engines/tinsel/tinlib.cpp",
+      "source_line": 1462,
+      "path_evidence": "results/scummvm/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Same structural invariant as route-0001: the tinlib.cpp:1462 allocation (NewScene) is confined to a slot cast only by its own function. DisableTag's cast reference is null or DisableTag-local. Blocked.",
+      "evidence": [
+        {
+          "claim": "createProcess sets the process's fixed coroAddr and clears pProc->state to nullptr; schedule() dispatches only through that coroAddr (line 228)",
+          "kind": "source",
+          "line": 529,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.cpp"
+        },
+        {
+          "claim": "CORO_INVOKE_ARGS sets coroParam->_subctx = 0 before every sub-invocation",
+          "kind": "source",
+          "line": 219,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.h"
+        },
+        {
+          "claim": "DisableTag's only callers are the non-allocating pass-throughs HideTag (tinlib.cpp:1284) and KillTag (tinlib.cpp:1401), plus polygons.cpp:1531 which passes the null Common::nullContext",
+          "kind": "source",
+          "line": 1284,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/tinsel/tinlib.cpp"
+        }
+      ]
+    },
+    {
+      "id": "scummvm-0216-route-0016",
+      "allocated_type": "CoroContextTag",
+      "source_path": "engines/tinsel/tinlib.cpp",
+      "source_line": 1549,
+      "path_evidence": "results/scummvm/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Same structural invariant as route-0001: the tinlib.cpp:1549 allocation is confined to a slot cast only by its own function. DisableTag's cast reference is null or DisableTag-local. Blocked.",
+      "evidence": [
+        {
+          "claim": "createProcess sets the process's fixed coroAddr and clears pProc->state to nullptr; schedule() dispatches only through that coroAddr (line 228)",
+          "kind": "source",
+          "line": 529,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.cpp"
+        },
+        {
+          "claim": "CORO_INVOKE_ARGS sets coroParam->_subctx = 0 before every sub-invocation",
+          "kind": "source",
+          "line": 219,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.h"
+        },
+        {
+          "claim": "DisableTag's only callers are the non-allocating pass-throughs HideTag (tinlib.cpp:1284) and KillTag (tinlib.cpp:1401), plus polygons.cpp:1531 which passes the null Common::nullContext",
+          "kind": "source",
+          "line": 1284,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/tinsel/tinlib.cpp"
+        }
+      ]
+    },
+    {
+      "id": "scummvm-0216-route-0017",
+      "allocated_type": "CoroContextTag",
+      "source_path": "engines/tinsel/tinlib.cpp",
+      "source_line": 1591,
+      "path_evidence": "results/scummvm/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Same structural invariant as route-0001: the tinlib.cpp:1591 allocation (Play) is confined to a slot cast only by its own function. DisableTag's cast reference is null or DisableTag-local. Blocked.",
+      "evidence": [
+        {
+          "claim": "createProcess sets the process's fixed coroAddr and clears pProc->state to nullptr; schedule() dispatches only through that coroAddr (line 228)",
+          "kind": "source",
+          "line": 529,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.cpp"
+        },
+        {
+          "claim": "CORO_INVOKE_ARGS sets coroParam->_subctx = 0 before every sub-invocation",
+          "kind": "source",
+          "line": 219,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.h"
+        },
+        {
+          "claim": "DisableTag's only callers are the non-allocating pass-throughs HideTag (tinlib.cpp:1284) and KillTag (tinlib.cpp:1401), plus polygons.cpp:1531 which passes the null Common::nullContext",
+          "kind": "source",
+          "line": 1284,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/tinsel/tinlib.cpp"
+        }
+      ]
+    },
+    {
+      "id": "scummvm-0216-route-0018",
+      "allocated_type": "CoroContextTag",
+      "source_path": "engines/tinsel/tinlib.cpp",
+      "source_line": 1658,
+      "path_evidence": "results/scummvm/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Same structural invariant as route-0001: the tinlib.cpp:1658 allocation (PlayMidi) is confined to a slot cast only by its own function. DisableTag's cast reference is null or DisableTag-local. Blocked.",
+      "evidence": [
+        {
+          "claim": "createProcess sets the process's fixed coroAddr and clears pProc->state to nullptr; schedule() dispatches only through that coroAddr (line 228)",
+          "kind": "source",
+          "line": 529,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.cpp"
+        },
+        {
+          "claim": "CORO_INVOKE_ARGS sets coroParam->_subctx = 0 before every sub-invocation",
+          "kind": "source",
+          "line": 219,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.h"
+        },
+        {
+          "claim": "DisableTag's only callers are the non-allocating pass-throughs HideTag (tinlib.cpp:1284) and KillTag (tinlib.cpp:1401), plus polygons.cpp:1531 which passes the null Common::nullContext",
+          "kind": "source",
+          "line": 1284,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/tinsel/tinlib.cpp"
+        }
+      ]
+    },
+    {
+      "id": "scummvm-0216-route-0019",
+      "allocated_type": "CoroContextTag",
+      "source_path": "engines/tinsel/tinlib.cpp",
+      "source_line": 1688,
+      "path_evidence": "results/scummvm/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Same structural invariant as route-0001: the tinlib.cpp:1688 allocation (PlayMovie) is confined to a slot cast only by its own function. DisableTag's cast reference is null or DisableTag-local. Blocked.",
+      "evidence": [
+        {
+          "claim": "createProcess sets the process's fixed coroAddr and clears pProc->state to nullptr; schedule() dispatches only through that coroAddr (line 228)",
+          "kind": "source",
+          "line": 529,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.cpp"
+        },
+        {
+          "claim": "CORO_INVOKE_ARGS sets coroParam->_subctx = 0 before every sub-invocation",
+          "kind": "source",
+          "line": 219,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.h"
+        },
+        {
+          "claim": "DisableTag's only callers are the non-allocating pass-throughs HideTag (tinlib.cpp:1284) and KillTag (tinlib.cpp:1401), plus polygons.cpp:1531 which passes the null Common::nullContext",
+          "kind": "source",
+          "line": 1284,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/tinsel/tinlib.cpp"
+        }
+      ]
+    },
+    {
+      "id": "scummvm-0216-route-0020",
+      "allocated_type": "CoroContextTag",
+      "source_path": "engines/tinsel/tinlib.cpp",
+      "source_line": 1719,
+      "path_evidence": "results/scummvm/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Same structural invariant as route-0001: the tinlib.cpp:1719 allocation (t3PlayMovie) is confined to a slot cast only by its own function. DisableTag's cast reference is null or DisableTag-local. Blocked.",
+      "evidence": [
+        {
+          "claim": "createProcess sets the process's fixed coroAddr and clears pProc->state to nullptr; schedule() dispatches only through that coroAddr (line 228)",
+          "kind": "source",
+          "line": 529,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.cpp"
+        },
+        {
+          "claim": "CORO_INVOKE_ARGS sets coroParam->_subctx = 0 before every sub-invocation",
+          "kind": "source",
+          "line": 219,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.h"
+        },
+        {
+          "claim": "DisableTag's only callers are the non-allocating pass-throughs HideTag (tinlib.cpp:1284) and KillTag (tinlib.cpp:1401), plus polygons.cpp:1531 which passes the null Common::nullContext",
+          "kind": "source",
+          "line": 1284,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/tinsel/tinlib.cpp"
+        }
+      ]
+    },
+    {
+      "id": "scummvm-0216-route-0021",
+      "allocated_type": "CoroContextTag",
+      "source_path": "engines/tinsel/tinlib.cpp",
+      "source_line": 1764,
+      "path_evidence": "results/scummvm/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Same structural invariant as route-0001: the tinlib.cpp:1764 allocation (PlaySample) is confined to a slot cast only by its own function. DisableTag's cast reference is null or DisableTag-local. Blocked.",
+      "evidence": [
+        {
+          "claim": "createProcess sets the process's fixed coroAddr and clears pProc->state to nullptr; schedule() dispatches only through that coroAddr (line 228)",
+          "kind": "source",
+          "line": 529,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.cpp"
+        },
+        {
+          "claim": "CORO_INVOKE_ARGS sets coroParam->_subctx = 0 before every sub-invocation",
+          "kind": "source",
+          "line": 219,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.h"
+        },
+        {
+          "claim": "DisableTag's only callers are the non-allocating pass-throughs HideTag (tinlib.cpp:1284) and KillTag (tinlib.cpp:1401), plus polygons.cpp:1531 which passes the null Common::nullContext",
+          "kind": "source",
+          "line": 1284,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/tinsel/tinlib.cpp"
+        }
+      ]
+    },
+    {
+      "id": "scummvm-0216-route-0022",
+      "allocated_type": "CoroContextTag",
+      "source_path": "engines/tinsel/tinlib.cpp",
+      "source_line": 1807,
+      "path_evidence": "results/scummvm/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Same structural invariant as route-0001: the tinlib.cpp:1807 allocation is confined to a slot cast only by its own function. DisableTag's cast reference is null or DisableTag-local. Blocked.",
+      "evidence": [
+        {
+          "claim": "createProcess sets the process's fixed coroAddr and clears pProc->state to nullptr; schedule() dispatches only through that coroAddr (line 228)",
+          "kind": "source",
+          "line": 529,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.cpp"
+        },
+        {
+          "claim": "CORO_INVOKE_ARGS sets coroParam->_subctx = 0 before every sub-invocation",
+          "kind": "source",
+          "line": 219,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.h"
+        },
+        {
+          "claim": "DisableTag's only callers are the non-allocating pass-throughs HideTag (tinlib.cpp:1284) and KillTag (tinlib.cpp:1401), plus polygons.cpp:1531 which passes the null Common::nullContext",
+          "kind": "source",
+          "line": 1284,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/tinsel/tinlib.cpp"
+        }
+      ]
+    },
+    {
+      "id": "scummvm-0216-route-0023",
+      "allocated_type": "CoroContextTag",
+      "source_path": "engines/tinsel/tinlib.cpp",
+      "source_line": 1968,
+      "path_evidence": "results/scummvm/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Same structural invariant as route-0001: the tinlib.cpp:1968 allocation is confined to a slot cast only by its own function. DisableTag's cast reference is null or DisableTag-local. Blocked.",
+      "evidence": [
+        {
+          "claim": "createProcess sets the process's fixed coroAddr and clears pProc->state to nullptr; schedule() dispatches only through that coroAddr (line 228)",
+          "kind": "source",
+          "line": 529,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.cpp"
+        },
+        {
+          "claim": "CORO_INVOKE_ARGS sets coroParam->_subctx = 0 before every sub-invocation",
+          "kind": "source",
+          "line": 219,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.h"
+        },
+        {
+          "claim": "DisableTag's only callers are the non-allocating pass-throughs HideTag (tinlib.cpp:1284) and KillTag (tinlib.cpp:1401), plus polygons.cpp:1531 which passes the null Common::nullContext",
+          "kind": "source",
+          "line": 1284,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/tinsel/tinlib.cpp"
+        }
+      ]
+    },
+    {
+      "id": "scummvm-0216-route-0024",
+      "allocated_type": "CoroContextTag",
+      "source_path": "engines/tinsel/tinlib.cpp",
+      "source_line": 2123,
+      "path_evidence": "results/scummvm/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Same structural invariant as route-0001: the tinlib.cpp:2123 allocation is confined to a slot cast only by its own function. DisableTag's cast reference is null or DisableTag-local. Blocked.",
+      "evidence": [
+        {
+          "claim": "createProcess sets the process's fixed coroAddr and clears pProc->state to nullptr; schedule() dispatches only through that coroAddr (line 228)",
+          "kind": "source",
+          "line": 529,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.cpp"
+        },
+        {
+          "claim": "CORO_INVOKE_ARGS sets coroParam->_subctx = 0 before every sub-invocation",
+          "kind": "source",
+          "line": 219,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.h"
+        },
+        {
+          "claim": "DisableTag's only callers are the non-allocating pass-throughs HideTag (tinlib.cpp:1284) and KillTag (tinlib.cpp:1401), plus polygons.cpp:1531 which passes the null Common::nullContext",
+          "kind": "source",
+          "line": 1284,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/tinsel/tinlib.cpp"
+        }
+      ]
+    },
+    {
+      "id": "scummvm-0216-route-0025",
+      "allocated_type": "CoroContextTag",
+      "source_path": "engines/tinsel/tinlib.cpp",
+      "source_line": 2519,
+      "path_evidence": "results/scummvm/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Same structural invariant as route-0001: the tinlib.cpp:2519 allocation (RestoreScene) is confined to a slot cast only by its own function. DisableTag's cast reference is null or DisableTag-local. Blocked.",
+      "evidence": [
+        {
+          "claim": "createProcess sets the process's fixed coroAddr and clears pProc->state to nullptr; schedule() dispatches only through that coroAddr (line 228)",
+          "kind": "source",
+          "line": 529,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.cpp"
+        },
+        {
+          "claim": "CORO_INVOKE_ARGS sets coroParam->_subctx = 0 before every sub-invocation",
+          "kind": "source",
+          "line": 219,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.h"
+        },
+        {
+          "claim": "DisableTag's only callers are the non-allocating pass-throughs HideTag (tinlib.cpp:1284) and KillTag (tinlib.cpp:1401), plus polygons.cpp:1531 which passes the null Common::nullContext",
+          "kind": "source",
+          "line": 1284,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/tinsel/tinlib.cpp"
+        }
+      ]
+    },
+    {
+      "id": "scummvm-0216-route-0026",
+      "allocated_type": "CoroContextTag",
+      "source_path": "engines/tinsel/tinlib.cpp",
+      "source_line": 2572,
+      "path_evidence": "results/scummvm/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Same structural invariant as route-0001: the tinlib.cpp:2572 allocation (SaveScene) is confined to a slot cast only by its own function. DisableTag's cast reference is null or DisableTag-local. Blocked.",
+      "evidence": [
+        {
+          "claim": "createProcess sets the process's fixed coroAddr and clears pProc->state to nullptr; schedule() dispatches only through that coroAddr (line 228)",
+          "kind": "source",
+          "line": 529,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.cpp"
+        },
+        {
+          "claim": "CORO_INVOKE_ARGS sets coroParam->_subctx = 0 before every sub-invocation",
+          "kind": "source",
+          "line": 219,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.h"
+        },
+        {
+          "claim": "DisableTag's only callers are the non-allocating pass-throughs HideTag (tinlib.cpp:1284) and KillTag (tinlib.cpp:1401), plus polygons.cpp:1531 which passes the null Common::nullContext",
+          "kind": "source",
+          "line": 1284,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/tinsel/tinlib.cpp"
+        }
+      ]
+    },
+    {
+      "id": "scummvm-0216-route-0027",
+      "allocated_type": "CoroContextTag",
+      "source_path": "engines/tinsel/tinlib.cpp",
+      "source_line": 2613,
+      "path_evidence": "results/scummvm/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Same structural invariant as route-0001: the tinlib.cpp:2613 allocation (ScrollScreen) is confined to a slot cast only by its own function. DisableTag's cast reference is null or DisableTag-local. Blocked.",
+      "evidence": [
+        {
+          "claim": "createProcess sets the process's fixed coroAddr and clears pProc->state to nullptr; schedule() dispatches only through that coroAddr (line 228)",
+          "kind": "source",
+          "line": 529,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.cpp"
+        },
+        {
+          "claim": "CORO_INVOKE_ARGS sets coroParam->_subctx = 0 before every sub-invocation",
+          "kind": "source",
+          "line": 219,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.h"
+        },
+        {
+          "claim": "DisableTag's only callers are the non-allocating pass-throughs HideTag (tinlib.cpp:1284) and KillTag (tinlib.cpp:1401), plus polygons.cpp:1531 which passes the null Common::nullContext",
+          "kind": "source",
+          "line": 1284,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/tinsel/tinlib.cpp"
+        }
+      ]
+    },
+    {
+      "id": "scummvm-0216-route-0028",
+      "allocated_type": "CoroContextTag",
+      "source_path": "engines/tinsel/tinlib.cpp",
+      "source_line": 2926,
+      "path_evidence": "results/scummvm/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Same structural invariant as route-0001: the tinlib.cpp:2926 allocation (Stand) is confined to a slot cast only by its own function. DisableTag's cast reference is null or DisableTag-local. Blocked.",
+      "evidence": [
+        {
+          "claim": "createProcess sets the process's fixed coroAddr and clears pProc->state to nullptr; schedule() dispatches only through that coroAddr (line 228)",
+          "kind": "source",
+          "line": 529,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.cpp"
+        },
+        {
+          "claim": "CORO_INVOKE_ARGS sets coroParam->_subctx = 0 before every sub-invocation",
+          "kind": "source",
+          "line": 219,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.h"
+        },
+        {
+          "claim": "DisableTag's only callers are the non-allocating pass-throughs HideTag (tinlib.cpp:1284) and KillTag (tinlib.cpp:1401), plus polygons.cpp:1531 which passes the null Common::nullContext",
+          "kind": "source",
+          "line": 1284,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/tinsel/tinlib.cpp"
+        }
+      ]
+    },
+    {
+      "id": "scummvm-0216-route-0029",
+      "allocated_type": "CoroContextTag",
+      "source_path": "engines/tinsel/tinlib.cpp",
+      "source_line": 3138,
+      "path_evidence": "results/scummvm/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Same structural invariant as route-0001: the tinlib.cpp:3138 allocation is confined to a slot cast only by its own function. DisableTag's cast reference is null or DisableTag-local. Blocked.",
+      "evidence": [
+        {
+          "claim": "createProcess sets the process's fixed coroAddr and clears pProc->state to nullptr; schedule() dispatches only through that coroAddr (line 228)",
+          "kind": "source",
+          "line": 529,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.cpp"
+        },
+        {
+          "claim": "CORO_INVOKE_ARGS sets coroParam->_subctx = 0 before every sub-invocation",
+          "kind": "source",
+          "line": 219,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.h"
+        },
+        {
+          "claim": "DisableTag's only callers are the non-allocating pass-throughs HideTag (tinlib.cpp:1284) and KillTag (tinlib.cpp:1401), plus polygons.cpp:1531 which passes the null Common::nullContext",
+          "kind": "source",
+          "line": 1284,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/tinsel/tinlib.cpp"
+        }
+      ]
+    },
+    {
+      "id": "scummvm-0216-route-0030",
+      "allocated_type": "CoroContextTag",
+      "source_path": "engines/tinsel/tinlib.cpp",
+      "source_line": 3281,
+      "path_evidence": "results/scummvm/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Same structural invariant as route-0001: the tinlib.cpp:3281 allocation is confined to a slot cast only by its own function. DisableTag's cast reference is null or DisableTag-local. Blocked.",
+      "evidence": [
+        {
+          "claim": "createProcess sets the process's fixed coroAddr and clears pProc->state to nullptr; schedule() dispatches only through that coroAddr (line 228)",
+          "kind": "source",
+          "line": 529,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.cpp"
+        },
+        {
+          "claim": "CORO_INVOKE_ARGS sets coroParam->_subctx = 0 before every sub-invocation",
+          "kind": "source",
+          "line": 219,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.h"
+        },
+        {
+          "claim": "DisableTag's only callers are the non-allocating pass-throughs HideTag (tinlib.cpp:1284) and KillTag (tinlib.cpp:1401), plus polygons.cpp:1531 which passes the null Common::nullContext",
+          "kind": "source",
+          "line": 1284,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/tinsel/tinlib.cpp"
+        }
+      ]
+    },
+    {
+      "id": "scummvm-0216-route-0031",
+      "allocated_type": "CoroContextTag",
+      "source_path": "engines/tinsel/tinlib.cpp",
+      "source_line": 3763,
+      "path_evidence": "results/scummvm/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Same structural invariant as route-0001: the tinlib.cpp:3763 allocation (TryPlaySample) is confined to a slot cast only by its own function. DisableTag's cast reference is null or DisableTag-local. Blocked.",
+      "evidence": [
+        {
+          "claim": "createProcess sets the process's fixed coroAddr and clears pProc->state to nullptr; schedule() dispatches only through that coroAddr (line 228)",
+          "kind": "source",
+          "line": 529,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.cpp"
+        },
+        {
+          "claim": "CORO_INVOKE_ARGS sets coroParam->_subctx = 0 before every sub-invocation",
+          "kind": "source",
+          "line": 219,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.h"
+        },
+        {
+          "claim": "DisableTag's only callers are the non-allocating pass-throughs HideTag (tinlib.cpp:1284) and KillTag (tinlib.cpp:1401), plus polygons.cpp:1531 which passes the null Common::nullContext",
+          "kind": "source",
+          "line": 1284,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/tinsel/tinlib.cpp"
+        }
+      ]
+    },
+    {
+      "id": "scummvm-0216-route-0032",
+      "allocated_type": "CoroContextTag",
+      "source_path": "engines/tinsel/tinlib.cpp",
+      "source_line": 3795,
+      "path_evidence": "results/scummvm/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Same structural invariant as route-0001: the tinlib.cpp:3795 allocation (WaitFrame) is confined to a slot cast only by its own function. DisableTag's cast reference is null or DisableTag-local. Blocked.",
+      "evidence": [
+        {
+          "claim": "createProcess sets the process's fixed coroAddr and clears pProc->state to nullptr; schedule() dispatches only through that coroAddr (line 228)",
+          "kind": "source",
+          "line": 529,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.cpp"
+        },
+        {
+          "claim": "CORO_INVOKE_ARGS sets coroParam->_subctx = 0 before every sub-invocation",
+          "kind": "source",
+          "line": 219,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.h"
+        },
+        {
+          "claim": "DisableTag's only callers are the non-allocating pass-throughs HideTag (tinlib.cpp:1284) and KillTag (tinlib.cpp:1401), plus polygons.cpp:1531 which passes the null Common::nullContext",
+          "kind": "source",
+          "line": 1284,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/tinsel/tinlib.cpp"
+        }
+      ]
+    },
+    {
+      "id": "scummvm-0216-route-0033",
+      "allocated_type": "CoroContextTag",
+      "source_path": "engines/tinsel/tinlib.cpp",
+      "source_line": 3817,
+      "path_evidence": "results/scummvm/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Same structural invariant as route-0001: the tinlib.cpp:3817 allocation (WaitKey) is confined to a slot cast only by its own function. DisableTag's cast reference is null or DisableTag-local. Blocked.",
+      "evidence": [
+        {
+          "claim": "createProcess sets the process's fixed coroAddr and clears pProc->state to nullptr; schedule() dispatches only through that coroAddr (line 228)",
+          "kind": "source",
+          "line": 529,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.cpp"
+        },
+        {
+          "claim": "CORO_INVOKE_ARGS sets coroParam->_subctx = 0 before every sub-invocation",
+          "kind": "source",
+          "line": 219,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.h"
+        },
+        {
+          "claim": "DisableTag's only callers are the non-allocating pass-throughs HideTag (tinlib.cpp:1284) and KillTag (tinlib.cpp:1401), plus polygons.cpp:1531 which passes the null Common::nullContext",
+          "kind": "source",
+          "line": 1284,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/tinsel/tinlib.cpp"
+        }
+      ]
+    },
+    {
+      "id": "scummvm-0216-route-0034",
+      "allocated_type": "CoroContextTag",
+      "source_path": "engines/tinsel/tinlib.cpp",
+      "source_line": 3866,
+      "path_evidence": "results/scummvm/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Same structural invariant as route-0001: the tinlib.cpp:3866 allocation (WaitScroll) is confined to a slot cast only by its own function. DisableTag's cast reference is null or DisableTag-local. Blocked.",
+      "evidence": [
+        {
+          "claim": "createProcess sets the process's fixed coroAddr and clears pProc->state to nullptr; schedule() dispatches only through that coroAddr (line 228)",
+          "kind": "source",
+          "line": 529,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.cpp"
+        },
+        {
+          "claim": "CORO_INVOKE_ARGS sets coroParam->_subctx = 0 before every sub-invocation",
+          "kind": "source",
+          "line": 219,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.h"
+        },
+        {
+          "claim": "DisableTag's only callers are the non-allocating pass-throughs HideTag (tinlib.cpp:1284) and KillTag (tinlib.cpp:1401), plus polygons.cpp:1531 which passes the null Common::nullContext",
+          "kind": "source",
+          "line": 1284,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/tinsel/tinlib.cpp"
+        }
+      ]
+    },
+    {
+      "id": "scummvm-0216-route-0035",
+      "allocated_type": "CoroContextTag",
+      "source_path": "engines/tinsel/tinlib.cpp",
+      "source_line": 3887,
+      "path_evidence": "results/scummvm/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Same structural invariant as route-0001: the tinlib.cpp:3887 allocation (WaitTime) is confined to a slot cast only by its own function. DisableTag's cast reference is null or DisableTag-local. Blocked.",
+      "evidence": [
+        {
+          "claim": "createProcess sets the process's fixed coroAddr and clears pProc->state to nullptr; schedule() dispatches only through that coroAddr (line 228)",
+          "kind": "source",
+          "line": 529,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.cpp"
+        },
+        {
+          "claim": "CORO_INVOKE_ARGS sets coroParam->_subctx = 0 before every sub-invocation",
+          "kind": "source",
+          "line": 219,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.h"
+        },
+        {
+          "claim": "DisableTag's only callers are the non-allocating pass-throughs HideTag (tinlib.cpp:1284) and KillTag (tinlib.cpp:1401), plus polygons.cpp:1531 which passes the null Common::nullContext",
+          "kind": "source",
+          "line": 1284,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/tinsel/tinlib.cpp"
+        }
+      ]
+    },
+    {
+      "id": "scummvm-0216-route-0036",
+      "allocated_type": "CoroContextTag",
+      "source_path": "engines/tinsel/tinlib.cpp",
+      "source_line": 3922,
+      "path_evidence": "results/scummvm/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Same structural invariant as route-0001: the tinlib.cpp:3922 allocation (WalkActor) is confined to a slot cast only by its own function. DisableTag's cast reference is null or DisableTag-local. Blocked.",
+      "evidence": [
+        {
+          "claim": "createProcess sets the process's fixed coroAddr and clears pProc->state to nullptr; schedule() dispatches only through that coroAddr (line 228)",
+          "kind": "source",
+          "line": 529,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.cpp"
+        },
+        {
+          "claim": "CORO_INVOKE_ARGS sets coroParam->_subctx = 0 before every sub-invocation",
+          "kind": "source",
+          "line": 219,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.h"
+        },
+        {
+          "claim": "DisableTag's only callers are the non-allocating pass-throughs HideTag (tinlib.cpp:1284) and KillTag (tinlib.cpp:1401), plus polygons.cpp:1531 which passes the null Common::nullContext",
+          "kind": "source",
+          "line": 1284,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/tinsel/tinlib.cpp"
+        }
+      ]
+    },
+    {
+      "id": "scummvm-0216-route-0037",
+      "allocated_type": "CoroContextTag",
+      "source_path": "engines/tinsel/tinlib.cpp",
+      "source_line": 4009,
+      "path_evidence": "results/scummvm/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Same structural invariant as route-0001: the tinlib.cpp:4009 allocation is confined to a slot cast only by its own function. DisableTag's cast reference is null or DisableTag-local. Blocked.",
+      "evidence": [
+        {
+          "claim": "createProcess sets the process's fixed coroAddr and clears pProc->state to nullptr; schedule() dispatches only through that coroAddr (line 228)",
+          "kind": "source",
+          "line": 529,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.cpp"
+        },
+        {
+          "claim": "CORO_INVOKE_ARGS sets coroParam->_subctx = 0 before every sub-invocation",
+          "kind": "source",
+          "line": 219,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.h"
+        },
+        {
+          "claim": "DisableTag's only callers are the non-allocating pass-throughs HideTag (tinlib.cpp:1284) and KillTag (tinlib.cpp:1401), plus polygons.cpp:1531 which passes the null Common::nullContext",
+          "kind": "source",
+          "line": 1284,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/tinsel/tinlib.cpp"
+        }
+      ]
+    },
+    {
+      "id": "scummvm-0216-route-0038",
+      "allocated_type": "CoroContextTag",
+      "source_path": "engines/tinsel/tinlib.cpp",
+      "source_line": 4112,
+      "path_evidence": "results/scummvm/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Same structural invariant as route-0001: the tinlib.cpp:4112 allocation is confined to a slot cast only by its own function. DisableTag's cast reference is null or DisableTag-local. Blocked.",
+      "evidence": [
+        {
+          "claim": "createProcess sets the process's fixed coroAddr and clears pProc->state to nullptr; schedule() dispatches only through that coroAddr (line 228)",
+          "kind": "source",
+          "line": 529,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.cpp"
+        },
+        {
+          "claim": "CORO_INVOKE_ARGS sets coroParam->_subctx = 0 before every sub-invocation",
+          "kind": "source",
+          "line": 219,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.h"
+        },
+        {
+          "claim": "DisableTag's only callers are the non-allocating pass-throughs HideTag (tinlib.cpp:1284) and KillTag (tinlib.cpp:1401), plus polygons.cpp:1531 which passes the null Common::nullContext",
+          "kind": "source",
+          "line": 1284,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/tinsel/tinlib.cpp"
+        }
+      ]
+    },
+    {
+      "id": "scummvm-0216-route-0039",
+      "allocated_type": "CoroContextTag",
+      "source_path": "engines/tinsel/tinlib.cpp",
+      "source_line": 4170,
+      "path_evidence": "results/scummvm/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Same structural invariant as route-0001: the tinlib.cpp:4170 allocation is confined to a slot cast only by its own function. DisableTag's cast reference is null or DisableTag-local. Blocked.",
+      "evidence": [
+        {
+          "claim": "createProcess sets the process's fixed coroAddr and clears pProc->state to nullptr; schedule() dispatches only through that coroAddr (line 228)",
+          "kind": "source",
+          "line": 529,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.cpp"
+        },
+        {
+          "claim": "CORO_INVOKE_ARGS sets coroParam->_subctx = 0 before every sub-invocation",
+          "kind": "source",
+          "line": 219,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.h"
+        },
+        {
+          "claim": "DisableTag's only callers are the non-allocating pass-throughs HideTag (tinlib.cpp:1284) and KillTag (tinlib.cpp:1401), plus polygons.cpp:1531 which passes the null Common::nullContext",
+          "kind": "source",
+          "line": 1284,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/tinsel/tinlib.cpp"
+        }
+      ]
+    }
+  ],
+  "finished": true,
+  "candidate_label": "blocked",
+  "summary": "Candidate scummvm-0216: sink is the CORO_END_CONTEXT downcast `(CoroContextTag *)coroParam` in DisableTag (engines/tinsel/polygons.cpp:2395). All 39 incompatible routes (function-local CoroContextTag allocations across actors.cpp, bg.cpp, dialogs.cpp, events.cpp, polygons.cpp, sched.cpp, tinlib.cpp) are blocked by a structural slot-privacy invariant of the tinsel/Common coroutine framework: (1) each top-level CoroContext reference is a PROCESS::state slot that createProcess nulls (common/coroutines.cpp:529) and that schedule() only ever passes to that process's fixed coroAddr (coroutines.cpp:228), with killProcess deleting and re-nulling it (coroutines.cpp:575); (2) each nested reference is a parent _subctx slot that CORO_INVOKE_ARGS resets to 0 before every sub-invocation (common/coroutines.h:219) and that thereafter holds only the sub-function's own context; (3) DisableTag is reached only through the non-allocating pass-throughs HideTag (tinlib.cpp:1284) and KillTag (tinlib.cpp:1401) at the same resumable OP_LIBCALL point, or with the null Common::nullContext (polygons.cpp:1531). Therefore the value cast at polygons.cpp:2395 is always null or DisableTag's own allocation; no incompatible allocation can be cast there, so no runtime confirmation is applicable. All 39 routes blocked; label computed by the ledger."
+}

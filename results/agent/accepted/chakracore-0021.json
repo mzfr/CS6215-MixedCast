@@ -1,0 +1,177 @@
+{
+  "version": 1,
+  "candidate_id": "chakracore-0021",
+  "sink": {
+    "path": "lib/Backend/Opnd.cpp",
+    "line": 276,
+    "target_type": "MemRefOpnd"
+  },
+  "routes": [
+    {
+      "id": "chakracore-0021-route-0001",
+      "allocated_type": "PropertySymOpnd",
+      "source_path": "lib/Backend/Opnd.cpp",
+      "source_line": 855,
+      "path_evidence": "results/chakracore/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Opnd::FreeInternal dispatches on this->m_kind; the MemRefOpnd cast at line 276 executes only when m_kind == OpndKindMemRef. PropertySymOpnd::New sets m_kind = OpndKindSym (Opnd.cpp:868) before the object is reachable, so this allocation always takes the OpndKindSym case. The only writes of OpndKindMemRef are in MemRefOpnd::New (Opnd.cpp:2868, 2884); no other code mutates Opnd::m_kind after construction (Opnd default ctor sets OpndKindInvalid=0, which falls into the switch default). Additionally PropertySymOpnd derives from SymOpnd (Opnd.h:589), so the Sym-case cast is itself valid. The incompatible allocation and the MemRefOpnd cast cannot co-occur.",
+      "evidence": [
+        {
+          "claim": "PropertySymOpnd::New sets m_kind = OpndKindSym immediately after allocation, before the object can be freed",
+          "kind": "source",
+          "line": 868,
+          "path": "sources/ChakraCore-codeql-2024/lib/Backend/Opnd.cpp"
+        },
+        {
+          "claim": "PropertySymOpnd derives from SymOpnd, so even the OpndKindSym case's cast to SymOpnd is type-correct",
+          "kind": "source",
+          "line": 589,
+          "path": "sources/ChakraCore-codeql-2024/lib/Backend/Opnd.h"
+        },
+        {
+          "claim": "The sink casts to MemRefOpnd only under case OpndKindMemRef",
+          "kind": "source",
+          "line": 275,
+          "path": "sources/ChakraCore-codeql-2024/lib/Backend/Opnd.cpp"
+        },
+        {
+          "claim": "The only code that sets m_kind to OpndKindMemRef is MemRefOpnd::New (lines 2868 and 2884); grep over lib/Backend found no other Opnd m_kind writes outside Opnd.cpp factories/ctors",
+          "kind": "source",
+          "line": 2868,
+          "path": "sources/ChakraCore-codeql-2024/lib/Backend/Opnd.cpp"
+        }
+      ]
+    },
+    {
+      "id": "chakracore-0021-route-0002",
+      "allocated_type": "ArrayRegOpnd",
+      "source_path": "lib/Backend/Opnd.cpp",
+      "source_line": 1403,
+      "path_evidence": "results/chakracore/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "ArrayRegOpnd derives from RegOpnd and its m_kind is OpndKindReg (set by RegOpnd::Initialize, Opnd.cpp:1100, invoked by the RegOpnd constructors used by the ArrayRegOpnd copy constructor at the allocation site). Opnd::FreeInternal reaches the MemRefOpnd cast only under case OpndKindMemRef; an ArrayRegOpnd always takes the OpndKindReg case, which itself correctly handles IsArrayRegOpnd() by casting to ArrayRegOpnd (Opnd.cpp:252-259). OpndKindMemRef is written only by MemRefOpnd::New. The incompatible allocation and cast cannot co-occur.",
+      "evidence": [
+        {
+          "claim": "RegOpnd::Initialize sets m_kind = OpndKindReg; ArrayRegOpnd construction goes through RegOpnd constructors that call Initialize",
+          "kind": "source",
+          "line": 1100,
+          "path": "sources/ChakraCore-codeql-2024/lib/Backend/Opnd.cpp"
+        },
+        {
+          "claim": "ArrayRegOpnd is a sealed subclass of RegOpnd",
+          "kind": "source",
+          "line": 1428,
+          "path": "sources/ChakraCore-codeql-2024/lib/Backend/Opnd.h"
+        },
+        {
+          "claim": "The OpndKindReg case in Opnd::FreeInternal checks IsArrayRegOpnd() and casts to ArrayRegOpnd, so an ArrayRegOpnd is freed via its correct subclass",
+          "kind": "source",
+          "line": 252,
+          "path": "sources/ChakraCore-codeql-2024/lib/Backend/Opnd.cpp"
+        },
+        {
+          "claim": "Only MemRefOpnd::New sets m_kind to OpndKindMemRef",
+          "kind": "source",
+          "line": 2868,
+          "path": "sources/ChakraCore-codeql-2024/lib/Backend/Opnd.cpp"
+        }
+      ]
+    },
+    {
+      "id": "chakracore-0021-route-0003",
+      "allocated_type": "IntConstOpnd",
+      "source_path": "lib/Backend/Opnd.cpp",
+      "source_line": 1437,
+      "path_evidence": "results/chakracore/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "IntConstOpnd::New sets m_kind = OpndKindIntConst (Opnd.cpp:1440) before the object is reachable, so Opnd::FreeInternal dispatches it to the OpndKindIntConst case, never to case OpndKindMemRef where the MemRefOpnd cast lives (Opnd.cpp:275-276). No code path rewrites an existing Opnd's m_kind after construction; OpndKindMemRef is written only by MemRefOpnd::New (Opnd.cpp:2868, 2884). The incompatible allocation and cast cannot co-occur.",
+      "evidence": [
+        {
+          "claim": "IntConstOpnd::New sets m_kind = OpndKindIntConst immediately after allocation",
+          "kind": "source",
+          "line": 1440,
+          "path": "sources/ChakraCore-codeql-2024/lib/Backend/Opnd.cpp"
+        },
+        {
+          "claim": "OpndKindIntConst is enum value 1 and OpndKindMemRef is value 12, so they are distinct; the Opnd default ctor value 0 is OpndKindInvalid which hits the switch default",
+          "kind": "source",
+          "line": 28,
+          "path": "sources/ChakraCore-codeql-2024/lib/Backend/Opnd.h"
+        },
+        {
+          "claim": "Only MemRefOpnd::New writes m_kind = OpndKindMemRef",
+          "kind": "source",
+          "line": 2868,
+          "path": "sources/ChakraCore-codeql-2024/lib/Backend/Opnd.cpp"
+        }
+      ]
+    },
+    {
+      "id": "chakracore-0021-route-0004",
+      "allocated_type": "DiagHelperCallOpnd",
+      "source_path": "lib/Backend/Opnd.cpp",
+      "source_line": 2030,
+      "path_evidence": "results/chakracore/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "DiagHelperCallOpnd::New (Opnd.cpp:2030) immediately calls HelperCallOpnd::Init, which sets m_kind = OpndKindHelperCall (Opnd.cpp:1981), before the object is reachable. Opnd::FreeInternal therefore dispatches it to the OpndKindHelperCall case, never to case OpndKindMemRef holding the MemRefOpnd cast (Opnd.cpp:275-276). No code rewrites an existing Opnd's m_kind; OpndKindMemRef is written only by MemRefOpnd::New. DiagHelperCallOpnd also derives from HelperCallOpnd (Opnd.h:521), so the HelperCall-case cast is itself valid. The incompatible allocation and cast cannot co-occur.",
+      "evidence": [
+        {
+          "claim": "DiagHelperCallOpnd::New calls HelperCallOpnd::Init on the fresh object",
+          "kind": "source",
+          "line": 2030,
+          "path": "sources/ChakraCore-codeql-2024/lib/Backend/Opnd.cpp"
+        },
+        {
+          "claim": "HelperCallOpnd::Init sets this->m_kind = OpndKindHelperCall",
+          "kind": "source",
+          "line": 1981,
+          "path": "sources/ChakraCore-codeql-2024/lib/Backend/Opnd.cpp"
+        },
+        {
+          "claim": "DiagHelperCallOpnd derives from HelperCallOpnd, so the OpndKindHelperCall case's cast to HelperCallOpnd is type-correct",
+          "kind": "source",
+          "line": 521,
+          "path": "sources/ChakraCore-codeql-2024/lib/Backend/Opnd.h"
+        },
+        {
+          "claim": "Only MemRefOpnd::New writes m_kind = OpndKindMemRef",
+          "kind": "source",
+          "line": 2868,
+          "path": "sources/ChakraCore-codeql-2024/lib/Backend/Opnd.cpp"
+        }
+      ]
+    },
+    {
+      "id": "chakracore-0021-route-0005",
+      "allocated_type": "ListOpnd",
+      "source_path": "lib/Backend/Opnd.cpp",
+      "source_line": 2344,
+      "path_evidence": "results/chakracore/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "ListOpnd::New (Opnd.cpp:2344) allocates via the ListOpnd constructor, which sets m_kind = OpndKindList (Opnd.cpp:2363) before the object is reachable. Opnd::FreeInternal dispatches it to the OpndKindList case, which casts to ListOpnd - the exact allocated type - so even the taken cast is valid. The MemRefOpnd cast at line 276 is reached only under case OpndKindMemRef, written only by MemRefOpnd::New (Opnd.cpp:2868, 2884); no code rewrites an existing Opnd's m_kind. The incompatible allocation and cast cannot co-occur.",
+      "evidence": [
+        {
+          "claim": "ListOpnd::New constructs via the ListOpnd constructor, which sets m_kind = OpndKindList",
+          "kind": "source",
+          "line": 2363,
+          "path": "sources/ChakraCore-codeql-2024/lib/Backend/Opnd.cpp"
+        },
+        {
+          "claim": "In Opnd::FreeInternal the OpndKindList case casts to ListOpnd, which is the exact allocated type, so this allocation is freed through a type-correct cast",
+          "kind": "source",
+          "line": 271,
+          "path": "sources/ChakraCore-codeql-2024/lib/Backend/Opnd.cpp"
+        },
+        {
+          "claim": "Only MemRefOpnd::New writes m_kind = OpndKindMemRef",
+          "kind": "source",
+          "line": 2868,
+          "path": "sources/ChakraCore-codeql-2024/lib/Backend/Opnd.cpp"
+        }
+      ]
+    }
+  ],
+  "finished": true,
+  "candidate_label": "blocked",
+  "summary": "All 5 incompatible routes are blocked by the Opnd::m_kind dispatch invariant in Opnd::FreeInternal (lib/Backend/Opnd.cpp:264-288). The MemRefOpnd cast at line 276 executes only under case OpndKindMemRef. Every incompatible allocation site sets its own distinct OpndKind immediately at construction before the object is reachable: PropertySymOpnd::New -> OpndKindSym (868), ArrayRegOpnd via RegOpnd::Initialize -> OpndKindReg (1100, with an explicit IsArrayRegOpnd() sub-check at 252), IntConstOpnd::New -> OpndKindIntConst (1440), DiagHelperCallOpnd::New via HelperCallOpnd::Init -> OpndKindHelperCall (1981), ListOpnd ctor -> OpndKindList (2363). The only writes of OpndKindMemRef are MemRefOpnd::New (2868, 2884); no code mutates an existing Opnd's m_kind, and the default ctor value 0 (OpndKindInvalid) falls into the switch default. Three of the routes (property, diaghelper, list) additionally dispatch to casts of their own base/exact type, so even the taken cast is type-correct. This is a CodeQL mixed-source false positive: no runtime confirmation attempted or needed since the dispatch invariant is demonstrated at source level."
+}

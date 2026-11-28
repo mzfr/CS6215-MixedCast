@@ -1,0 +1,710 @@
+{
+  "version": 1,
+  "candidate_id": "scummvm-0173",
+  "sink": {
+    "path": "engines/nancy/state/scene.cpp",
+    "line": 1657,
+    "target_type": "TableData"
+  },
+  "routes": [
+    {
+      "id": "scummvm-0173-route-0001",
+      "allocated_type": "BuildPuzzleData",
+      "source_path": "engines/nancy/puzzledata.cpp",
+      "source_line": 767,
+      "path_evidence": "results/scummvm/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Scene::getPuzzleData stores makePuzzleData(tag) under the same tag key (scene.cpp:1828-1834); makePuzzleData's switch returns the type matching the tag (puzzledata.cpp:764-819); the sink queries TableData::getTag() ('TABL', unique, puzzledata.h:227), so no incompatible allocation can be stored under that key and the cast always receives TableData or null (asserted).",
+      "evidence": [
+        {
+          "claim": "getPuzzleData returns _puzzleData[tag] if present, else lazily stores makePuzzleData(tag) under the same tag key, so the stored type always matches the key tag",
+          "kind": "source",
+          "line": 1828,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/state/scene.cpp"
+        },
+        {
+          "claim": "makePuzzleData's switch returns the type whose getTag() equals the argument; TableData::getTag() maps to new TableData(), and no other case can produce a TableData-keyed object",
+          "kind": "source",
+          "line": 803,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/puzzledata.cpp"
+        },
+        {
+          "claim": "TableData::getTag() returns the unique constant MKTAG('T','A','B','L'); each PuzzleData subclass has a distinct 4-char tag constant",
+          "kind": "source",
+          "line": 227,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/puzzledata.h"
+        }
+      ]
+    },
+    {
+      "id": "scummvm-0173-route-0002",
+      "allocated_type": "MirrorLightData",
+      "source_path": "engines/nancy/puzzledata.cpp",
+      "source_line": 769,
+      "path_evidence": "results/scummvm/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Same map invariant as route-0001: _puzzleData is keyed by the tag that produced the object, and MirrorLightData::getTag() != TableData::getTag() ('MIRL' vs 'TABL'), so the sink cast at scene.cpp:1657 can never receive a MirrorLightData allocation.",
+      "evidence": [
+        {
+          "claim": "getPuzzleData returns _puzzleData[tag] if present, else lazily stores makePuzzleData(tag) under the same tag key, so the stored type always matches the key tag",
+          "kind": "source",
+          "line": 1828,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/state/scene.cpp"
+        },
+        {
+          "claim": "makePuzzleData's switch returns the type whose getTag() equals the argument; each tag case constructs exactly that subclass, so a MirrorLightData object can only exist under MirrorLightData::getTag()",
+          "kind": "source",
+          "line": 769,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/puzzledata.cpp"
+        },
+        {
+          "claim": "TableData::getTag() returns the unique constant MKTAG('T','A','B','L'); each PuzzleData subclass has a distinct 4-char tag constant",
+          "kind": "source",
+          "line": 227,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/puzzledata.h"
+        }
+      ]
+    },
+    {
+      "id": "scummvm-0173-route-0003",
+      "allocated_type": "DrivingData",
+      "source_path": "engines/nancy/puzzledata.cpp",
+      "source_line": 771,
+      "path_evidence": "results/scummvm/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Map invariant: objects are keyed by the tag that produced them; DrivingData::getTag() ('DRVG') != TableData::getTag() ('TABL'), so the sink cast cannot receive a DrivingData allocation.",
+      "evidence": [
+        {
+          "claim": "getPuzzleData returns _puzzleData[tag] if present, else lazily stores makePuzzleData(tag) under the same tag key, so the stored type always matches the key tag",
+          "kind": "source",
+          "line": 1828,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/state/scene.cpp"
+        },
+        {
+          "claim": "DrivingData is constructed only in the DrivingData::getTag() case of makePuzzleData, so it can only be stored under 'DRVG'",
+          "kind": "source",
+          "line": 771,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/puzzledata.cpp"
+        },
+        {
+          "claim": "TableData::getTag() returns the unique constant MKTAG('T','A','B','L'); each PuzzleData subclass has a distinct 4-char tag constant",
+          "kind": "source",
+          "line": 227,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/puzzledata.h"
+        }
+      ]
+    },
+    {
+      "id": "scummvm-0173-route-0004",
+      "allocated_type": "WordFindPuzzleData",
+      "source_path": "engines/nancy/puzzledata.cpp",
+      "source_line": 773,
+      "path_evidence": "results/scummvm/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Map invariant: WordFindPuzzleData::getTag() ('WFND') != TableData::getTag() ('TABL'), so the sink cast cannot receive a WordFindPuzzleData allocation.",
+      "evidence": [
+        {
+          "claim": "getPuzzleData returns _puzzleData[tag] if present, else lazily stores makePuzzleData(tag) under the same tag key, so the stored type always matches the key tag",
+          "kind": "source",
+          "line": 1828,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/state/scene.cpp"
+        },
+        {
+          "claim": "WordFindPuzzleData is constructed only in the WordFindPuzzleData::getTag() case of makePuzzleData, so it can only be stored under 'WFND'",
+          "kind": "source",
+          "line": 773,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/puzzledata.cpp"
+        },
+        {
+          "claim": "TableData::getTag() returns the unique constant MKTAG('T','A','B','L'); each PuzzleData subclass has a distinct 4-char tag constant",
+          "kind": "source",
+          "line": 227,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/puzzledata.h"
+        }
+      ]
+    },
+    {
+      "id": "scummvm-0173-route-0005",
+      "allocated_type": "HangmanData",
+      "source_path": "engines/nancy/puzzledata.cpp",
+      "source_line": 775,
+      "path_evidence": "results/scummvm/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Map invariant: HangmanData::getTag() ('HANG') != TableData::getTag() ('TABL'), so the sink cast cannot receive a HangmanData allocation.",
+      "evidence": [
+        {
+          "claim": "getPuzzleData returns _puzzleData[tag] if present, else lazily stores makePuzzleData(tag) under the same tag key, so the stored type always matches the key tag",
+          "kind": "source",
+          "line": 1828,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/state/scene.cpp"
+        },
+        {
+          "claim": "HangmanData is constructed only in the HangmanData::getTag() case of makePuzzleData, so it can only be stored under 'HANG'",
+          "kind": "source",
+          "line": 775,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/puzzledata.cpp"
+        },
+        {
+          "claim": "TableData::getTag() returns the unique constant MKTAG('T','A','B','L'); each PuzzleData subclass has a distinct 4-char tag constant",
+          "kind": "source",
+          "line": 227,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/puzzledata.h"
+        }
+      ]
+    },
+    {
+      "id": "scummvm-0173-route-0006",
+      "allocated_type": "DecoderData",
+      "source_path": "engines/nancy/puzzledata.cpp",
+      "source_line": 777,
+      "path_evidence": "results/scummvm/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Map invariant: DecoderData::getTag() ('DCDR') != TableData::getTag() ('TABL'), so the sink cast cannot receive a DecoderData allocation.",
+      "evidence": [
+        {
+          "claim": "getPuzzleData returns _puzzleData[tag] if present, else lazily stores makePuzzleData(tag) under the same tag key, so the stored type always matches the key tag",
+          "kind": "source",
+          "line": 1828,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/state/scene.cpp"
+        },
+        {
+          "claim": "DecoderData is constructed only in the DecoderData::getTag() case of makePuzzleData, so it can only be stored under 'DCDR'",
+          "kind": "source",
+          "line": 777,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/puzzledata.cpp"
+        },
+        {
+          "claim": "TableData::getTag() returns the unique constant MKTAG('T','A','B','L'); each PuzzleData subclass has a distinct 4-char tag constant",
+          "kind": "source",
+          "line": 227,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/puzzledata.h"
+        }
+      ]
+    },
+    {
+      "id": "scummvm-0173-route-0007",
+      "allocated_type": "SliderPuzzleData",
+      "source_path": "engines/nancy/puzzledata.cpp",
+      "source_line": 779,
+      "path_evidence": "results/scummvm/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Map invariant: SliderPuzzleData::getTag() ('SLID') != TableData::getTag() ('TABL'), so the sink cast cannot receive a SliderPuzzleData allocation.",
+      "evidence": [
+        {
+          "claim": "getPuzzleData returns _puzzleData[tag] if present, else lazily stores makePuzzleData(tag) under the same tag key, so the stored type always matches the key tag",
+          "kind": "source",
+          "line": 1828,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/state/scene.cpp"
+        },
+        {
+          "claim": "SliderPuzzleData is constructed only in the SliderPuzzleData::getTag() case of makePuzzleData, so it can only be stored under 'SLID'",
+          "kind": "source",
+          "line": 779,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/puzzledata.cpp"
+        },
+        {
+          "claim": "TableData::getTag() returns the unique constant MKTAG('T','A','B','L'); each PuzzleData subclass has a distinct 4-char tag constant",
+          "kind": "source",
+          "line": 227,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/puzzledata.h"
+        }
+      ]
+    },
+    {
+      "id": "scummvm-0173-route-0008",
+      "allocated_type": "RippedLetterPuzzleData",
+      "source_path": "engines/nancy/puzzledata.cpp",
+      "source_line": 781,
+      "path_evidence": "results/scummvm/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Map invariant: RippedLetterPuzzleData::getTag() ('RIPL') != TableData::getTag() ('TABL'), so the sink cast cannot receive a RippedLetterPuzzleData allocation.",
+      "evidence": [
+        {
+          "claim": "getPuzzleData returns _puzzleData[tag] if present, else lazily stores makePuzzleData(tag) under the same tag key, so the stored type always matches the key tag",
+          "kind": "source",
+          "line": 1828,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/state/scene.cpp"
+        },
+        {
+          "claim": "RippedLetterPuzzleData is constructed only in the RippedLetterPuzzleData::getTag() case of makePuzzleData, so it can only be stored under 'RIPL'",
+          "kind": "source",
+          "line": 781,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/puzzledata.cpp"
+        },
+        {
+          "claim": "TableData::getTag() returns the unique constant MKTAG('T','A','B','L'); each PuzzleData subclass has a distinct 4-char tag constant",
+          "kind": "source",
+          "line": 227,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/puzzledata.h"
+        }
+      ]
+    },
+    {
+      "id": "scummvm-0173-route-0009",
+      "allocated_type": "TowerPuzzleData",
+      "source_path": "engines/nancy/puzzledata.cpp",
+      "source_line": 783,
+      "path_evidence": "results/scummvm/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Map invariant: TowerPuzzleData::getTag() ('TOWR') != TableData::getTag() ('TABL'), so the sink cast cannot receive a TowerPuzzleData allocation.",
+      "evidence": [
+        {
+          "claim": "getPuzzleData returns _puzzleData[tag] if present, else lazily stores makePuzzleData(tag) under the same tag key, so the stored type always matches the key tag",
+          "kind": "source",
+          "line": 1828,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/state/scene.cpp"
+        },
+        {
+          "claim": "TowerPuzzleData is constructed only in the TowerPuzzleData::getTag() case of makePuzzleData, so it can only be stored under 'TOWR'",
+          "kind": "source",
+          "line": 783,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/puzzledata.cpp"
+        },
+        {
+          "claim": "TableData::getTag() returns the unique constant MKTAG('T','A','B','L'); each PuzzleData subclass has a distinct 4-char tag constant",
+          "kind": "source",
+          "line": 227,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/puzzledata.h"
+        }
+      ]
+    },
+    {
+      "id": "scummvm-0173-route-0010",
+      "allocated_type": "RiddlePuzzleData",
+      "source_path": "engines/nancy/puzzledata.cpp",
+      "source_line": 785,
+      "path_evidence": "results/scummvm/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Map invariant: RiddlePuzzleData::getTag() ('RIDL') != TableData::getTag() ('TABL'), so the sink cast cannot receive a RiddlePuzzleData allocation.",
+      "evidence": [
+        {
+          "claim": "getPuzzleData returns _puzzleData[tag] if present, else lazily stores makePuzzleData(tag) under the same tag key, so the stored type always matches the key tag",
+          "kind": "source",
+          "line": 1828,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/state/scene.cpp"
+        },
+        {
+          "claim": "RiddlePuzzleData is constructed only in the RiddlePuzzleData::getTag() case of makePuzzleData, so it can only be stored under 'RIDL'",
+          "kind": "source",
+          "line": 785,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/puzzledata.cpp"
+        },
+        {
+          "claim": "TableData::getTag() returns the unique constant MKTAG('T','A','B','L'); each PuzzleData subclass has a distinct 4-char tag constant",
+          "kind": "source",
+          "line": 227,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/puzzledata.h"
+        }
+      ]
+    },
+    {
+      "id": "scummvm-0173-route-0011",
+      "allocated_type": "SoundEqualizerPuzzleData",
+      "source_path": "engines/nancy/puzzledata.cpp",
+      "source_line": 787,
+      "path_evidence": "results/scummvm/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Map invariant: SoundEqualizerPuzzleData::getTag() ('SEQL') != TableData::getTag() ('TABL'), so the sink cast cannot receive a SoundEqualizerPuzzleData allocation.",
+      "evidence": [
+        {
+          "claim": "getPuzzleData returns _puzzleData[tag] if present, else lazily stores makePuzzleData(tag) under the same tag key, so the stored type always matches the key tag",
+          "kind": "source",
+          "line": 1828,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/state/scene.cpp"
+        },
+        {
+          "claim": "SoundEqualizerPuzzleData is constructed only in the SoundEqualizerPuzzleData::getTag() case of makePuzzleData, so it can only be stored under 'SEQL'",
+          "kind": "source",
+          "line": 787,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/puzzledata.cpp"
+        },
+        {
+          "claim": "TableData::getTag() returns the unique constant MKTAG('T','A','B','L'); each PuzzleData subclass has a distinct 4-char tag constant",
+          "kind": "source",
+          "line": 227,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/puzzledata.h"
+        }
+      ]
+    },
+    {
+      "id": "scummvm-0173-route-0012",
+      "allocated_type": "AssemblyPuzzleData",
+      "source_path": "engines/nancy/puzzledata.cpp",
+      "source_line": 789,
+      "path_evidence": "results/scummvm/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Map invariant: AssemblyPuzzleData::getTag() ('ASMB') != TableData::getTag() ('TABL'), so the sink cast cannot receive an AssemblyPuzzleData allocation.",
+      "evidence": [
+        {
+          "claim": "getPuzzleData returns _puzzleData[tag] if present, else lazily stores makePuzzleData(tag) under the same tag key, so the stored type always matches the key tag",
+          "kind": "source",
+          "line": 1828,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/state/scene.cpp"
+        },
+        {
+          "claim": "AssemblyPuzzleData is constructed only in the AssemblyPuzzleData::getTag() case of makePuzzleData, so it can only be stored under 'ASMB'",
+          "kind": "source",
+          "line": 789,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/puzzledata.cpp"
+        },
+        {
+          "claim": "TableData::getTag() returns the unique constant MKTAG('T','A','B','L'); each PuzzleData subclass has a distinct 4-char tag constant",
+          "kind": "source",
+          "line": 227,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/puzzledata.h"
+        }
+      ]
+    },
+    {
+      "id": "scummvm-0173-route-0013",
+      "allocated_type": "QuizPuzzleData",
+      "source_path": "engines/nancy/puzzledata.cpp",
+      "source_line": 791,
+      "path_evidence": "results/scummvm/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Map invariant: QuizPuzzleData::getTag() ('QUIZ') != TableData::getTag() ('TABL'), so the sink cast cannot receive a QuizPuzzleData allocation.",
+      "evidence": [
+        {
+          "claim": "getPuzzleData returns _puzzleData[tag] if present, else lazily stores makePuzzleData(tag) under the same tag key, so the stored type always matches the key tag",
+          "kind": "source",
+          "line": 1828,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/state/scene.cpp"
+        },
+        {
+          "claim": "QuizPuzzleData is constructed only in the QuizPuzzleData::getTag() case of makePuzzleData, so it can only be stored under 'QUIZ'",
+          "kind": "source",
+          "line": 791,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/puzzledata.cpp"
+        },
+        {
+          "claim": "TableData::getTag() returns the unique constant MKTAG('T','A','B','L'); each PuzzleData subclass has a distinct 4-char tag constant",
+          "kind": "source",
+          "line": 227,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/puzzledata.h"
+        }
+      ]
+    },
+    {
+      "id": "scummvm-0173-route-0014",
+      "allocated_type": "BeadPuzzleData",
+      "source_path": "engines/nancy/puzzledata.cpp",
+      "source_line": 793,
+      "path_evidence": "results/scummvm/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Map invariant: BeadPuzzleData::getTag() ('BEAD') != TableData::getTag() ('TABL'), so the sink cast cannot receive a BeadPuzzleData allocation.",
+      "evidence": [
+        {
+          "claim": "getPuzzleData returns _puzzleData[tag] if present, else lazily stores makePuzzleData(tag) under the same tag key, so the stored type always matches the key tag",
+          "kind": "source",
+          "line": 1828,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/state/scene.cpp"
+        },
+        {
+          "claim": "BeadPuzzleData is constructed only in the BeadPuzzleData::getTag() case of makePuzzleData, so it can only be stored under 'BEAD'",
+          "kind": "source",
+          "line": 793,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/puzzledata.cpp"
+        },
+        {
+          "claim": "TableData::getTag() returns the unique constant MKTAG('T','A','B','L'); each PuzzleData subclass has a distinct 4-char tag constant",
+          "kind": "source",
+          "line": 227,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/puzzledata.h"
+        }
+      ]
+    },
+    {
+      "id": "scummvm-0173-route-0015",
+      "allocated_type": "SortPuzzleData",
+      "source_path": "engines/nancy/puzzledata.cpp",
+      "source_line": 795,
+      "path_evidence": "results/scummvm/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Map invariant: SortPuzzleData::getTag() ('SORT') != TableData::getTag() ('TABL'), so the sink cast cannot receive a SortPuzzleData allocation.",
+      "evidence": [
+        {
+          "claim": "getPuzzleData returns _puzzleData[tag] if present, else lazily stores makePuzzleData(tag) under the same tag key, so the stored type always matches the key tag",
+          "kind": "source",
+          "line": 1828,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/state/scene.cpp"
+        },
+        {
+          "claim": "SortPuzzleData is constructed only in the SortPuzzleData::getTag() case of makePuzzleData, so it can only be stored under 'SORT'",
+          "kind": "source",
+          "line": 795,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/puzzledata.cpp"
+        },
+        {
+          "claim": "TableData::getTag() returns the unique constant MKTAG('T','A','B','L'); each PuzzleData subclass has a distinct 4-char tag constant",
+          "kind": "source",
+          "line": 227,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/puzzledata.h"
+        }
+      ]
+    },
+    {
+      "id": "scummvm-0173-route-0016",
+      "allocated_type": "MagnetMazePuzzleData",
+      "source_path": "engines/nancy/puzzledata.cpp",
+      "source_line": 797,
+      "path_evidence": "results/scummvm/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Map invariant: MagnetMazePuzzleData::getTag() ('MMAZ') != TableData::getTag() ('TABL'), so the sink cast cannot receive a MagnetMazePuzzleData allocation.",
+      "evidence": [
+        {
+          "claim": "getPuzzleData returns _puzzleData[tag] if present, else lazily stores makePuzzleData(tag) under the same tag key, so the stored type always matches the key tag",
+          "kind": "source",
+          "line": 1828,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/state/scene.cpp"
+        },
+        {
+          "claim": "MagnetMazePuzzleData is constructed only in the MagnetMazePuzzleData::getTag() case of makePuzzleData, so it can only be stored under 'MMAZ'",
+          "kind": "source",
+          "line": 797,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/puzzledata.cpp"
+        },
+        {
+          "claim": "TableData::getTag() returns the unique constant MKTAG('T','A','B','L'); each PuzzleData subclass has a distinct 4-char tag constant",
+          "kind": "source",
+          "line": 227,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/puzzledata.h"
+        }
+      ]
+    },
+    {
+      "id": "scummvm-0173-route-0017",
+      "allocated_type": "GridMapPuzzleData",
+      "source_path": "engines/nancy/puzzledata.cpp",
+      "source_line": 799,
+      "path_evidence": "results/scummvm/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Map invariant: GridMapPuzzleData::getTag() ('GMAP') != TableData::getTag() ('TABL'), so the sink cast cannot receive a GridMapPuzzleData allocation.",
+      "evidence": [
+        {
+          "claim": "getPuzzleData returns _puzzleData[tag] if present, else lazily stores makePuzzleData(tag) under the same tag key, so the stored type always matches the key tag",
+          "kind": "source",
+          "line": 1828,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/state/scene.cpp"
+        },
+        {
+          "claim": "GridMapPuzzleData is constructed only in the GridMapPuzzleData::getTag() case of makePuzzleData, so it can only be stored under 'GMAP'",
+          "kind": "source",
+          "line": 799,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/puzzledata.cpp"
+        },
+        {
+          "claim": "TableData::getTag() returns the unique constant MKTAG('T','A','B','L'); each PuzzleData subclass has a distinct 4-char tag constant",
+          "kind": "source",
+          "line": 227,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/puzzledata.h"
+        }
+      ]
+    },
+    {
+      "id": "scummvm-0173-route-0018",
+      "allocated_type": "JournalData",
+      "source_path": "engines/nancy/puzzledata.cpp",
+      "source_line": 801,
+      "path_evidence": "results/scummvm/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Map invariant: JournalData::getTag() ('JOUR') != TableData::getTag() ('TABL'), so the sink cast cannot receive a JournalData allocation.",
+      "evidence": [
+        {
+          "claim": "getPuzzleData returns _puzzleData[tag] if present, else lazily stores makePuzzleData(tag) under the same tag key, so the stored type always matches the key tag",
+          "kind": "source",
+          "line": 1828,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/state/scene.cpp"
+        },
+        {
+          "claim": "JournalData is constructed only in the JournalData::getTag() case of makePuzzleData, so it can only be stored under 'JOUR'",
+          "kind": "source",
+          "line": 801,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/puzzledata.cpp"
+        },
+        {
+          "claim": "TableData::getTag() returns the unique constant MKTAG('T','A','B','L'); each PuzzleData subclass has a distinct 4-char tag constant",
+          "kind": "source",
+          "line": 227,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/puzzledata.h"
+        }
+      ]
+    },
+    {
+      "id": "scummvm-0173-route-0019",
+      "allocated_type": "CellPhoneData",
+      "source_path": "engines/nancy/puzzledata.cpp",
+      "source_line": 805,
+      "path_evidence": "results/scummvm/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Map invariant: CellPhoneData::getTag() ('CELL') != TableData::getTag() ('TABL'), so the sink cast cannot receive a CellPhoneData allocation.",
+      "evidence": [
+        {
+          "claim": "getPuzzleData returns _puzzleData[tag] if present, else lazily stores makePuzzleData(tag) under the same tag key, so the stored type always matches the key tag",
+          "kind": "source",
+          "line": 1828,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/state/scene.cpp"
+        },
+        {
+          "claim": "CellPhoneData is constructed only in the CellPhoneData::getTag() case of makePuzzleData, so it can only be stored under 'CELL'",
+          "kind": "source",
+          "line": 805,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/puzzledata.cpp"
+        },
+        {
+          "claim": "TableData::getTag() returns the unique constant MKTAG('T','A','B','L'); each PuzzleData subclass has a distinct 4-char tag constant",
+          "kind": "source",
+          "line": 227,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/puzzledata.h"
+        }
+      ]
+    },
+    {
+      "id": "scummvm-0173-route-0020",
+      "allocated_type": "CellPhonePictureData",
+      "source_path": "engines/nancy/puzzledata.cpp",
+      "source_line": 807,
+      "path_evidence": "results/scummvm/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Map invariant: CellPhonePictureData::getTag() ('CPIC') != TableData::getTag() ('TABL'), so the sink cast cannot receive a CellPhonePictureData allocation.",
+      "evidence": [
+        {
+          "claim": "getPuzzleData returns _puzzleData[tag] if present, else lazily stores makePuzzleData(tag) under the same tag key, so the stored type always matches the key tag",
+          "kind": "source",
+          "line": 1828,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/state/scene.cpp"
+        },
+        {
+          "claim": "CellPhonePictureData is constructed only in the CellPhonePictureData::getTag() case of makePuzzleData, so it can only be stored under 'CPIC'",
+          "kind": "source",
+          "line": 807,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/puzzledata.cpp"
+        },
+        {
+          "claim": "TableData::getTag() returns the unique constant MKTAG('T','A','B','L'); each PuzzleData subclass has a distinct 4-char tag constant",
+          "kind": "source",
+          "line": 227,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/puzzledata.h"
+        }
+      ]
+    },
+    {
+      "id": "scummvm-0173-route-0021",
+      "allocated_type": "TimerData",
+      "source_path": "engines/nancy/puzzledata.cpp",
+      "source_line": 809,
+      "path_evidence": "results/scummvm/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Map invariant: TimerData::getTag() ('TMRS') != TableData::getTag() ('TABL'), so the sink cast cannot receive a TimerData allocation.",
+      "evidence": [
+        {
+          "claim": "getPuzzleData returns _puzzleData[tag] if present, else lazily stores makePuzzleData(tag) under the same tag key, so the stored type always matches the key tag",
+          "kind": "source",
+          "line": 1828,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/state/scene.cpp"
+        },
+        {
+          "claim": "TimerData is constructed only in the TimerData::getTag() case of makePuzzleData, so it can only be stored under 'TMRS'",
+          "kind": "source",
+          "line": 809,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/puzzledata.cpp"
+        },
+        {
+          "claim": "TableData::getTag() returns the unique constant MKTAG('T','A','B','L'); each PuzzleData subclass has a distinct 4-char tag constant",
+          "kind": "source",
+          "line": 227,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/puzzledata.h"
+        }
+      ]
+    },
+    {
+      "id": "scummvm-0173-route-0022",
+      "allocated_type": "UIResourceData",
+      "source_path": "engines/nancy/puzzledata.cpp",
+      "source_line": 811,
+      "path_evidence": "results/scummvm/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Map invariant: UIResourceData::getTag() ('URES') != TableData::getTag() ('TABL'), so the sink cast cannot receive a UIResourceData allocation.",
+      "evidence": [
+        {
+          "claim": "getPuzzleData returns _puzzleData[tag] if present, else lazily stores makePuzzleData(tag) under the same tag key, so the stored type always matches the key tag",
+          "kind": "source",
+          "line": 1828,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/state/scene.cpp"
+        },
+        {
+          "claim": "UIResourceData is constructed only in the UIResourceData::getTag() case of makePuzzleData, so it can only be stored under 'URES'",
+          "kind": "source",
+          "line": 811,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/puzzledata.cpp"
+        },
+        {
+          "claim": "TableData::getTag() returns the unique constant MKTAG('T','A','B','L'); each PuzzleData subclass has a distinct 4-char tag constant",
+          "kind": "source",
+          "line": 227,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/puzzledata.h"
+        }
+      ]
+    },
+    {
+      "id": "scummvm-0173-route-0023",
+      "allocated_type": "TaskbarData",
+      "source_path": "engines/nancy/puzzledata.cpp",
+      "source_line": 813,
+      "path_evidence": "results/scummvm/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Map invariant: TaskbarData::getTag() ('TSKB') != TableData::getTag() ('TABL'), so the sink cast cannot receive a TaskbarData allocation.",
+      "evidence": [
+        {
+          "claim": "getPuzzleData returns _puzzleData[tag] if present, else lazily stores makePuzzleData(tag) under the same tag key, so the stored type always matches the key tag",
+          "kind": "source",
+          "line": 1828,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/state/scene.cpp"
+        },
+        {
+          "claim": "TaskbarData is constructed only in the TaskbarData::getTag() case of makePuzzleData, so it can only be stored under 'TSKB'",
+          "kind": "source",
+          "line": 813,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/puzzledata.cpp"
+        },
+        {
+          "claim": "TableData::getTag() returns the unique constant MKTAG('T','A','B','L'); each PuzzleData subclass has a distinct 4-char tag constant",
+          "kind": "source",
+          "line": 227,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/puzzledata.h"
+        }
+      ]
+    },
+    {
+      "id": "scummvm-0173-route-0024",
+      "allocated_type": "PlayerCharacterData",
+      "source_path": "engines/nancy/puzzledata.cpp",
+      "source_line": 815,
+      "path_evidence": "results/scummvm/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Map invariant: PlayerCharacterData::getTag() ('PCHR') != TableData::getTag() ('TABL'), so the sink cast cannot receive a PlayerCharacterData allocation.",
+      "evidence": [
+        {
+          "claim": "getPuzzleData returns _puzzleData[tag] if present, else lazily stores makePuzzleData(tag) under the same tag key, so the stored type always matches the key tag",
+          "kind": "source",
+          "line": 1828,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/state/scene.cpp"
+        },
+        {
+          "claim": "PlayerCharacterData is constructed only in the PlayerCharacterData::getTag() case of makePuzzleData, so it can only be stored under 'PCHR'",
+          "kind": "source",
+          "line": 815,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/puzzledata.cpp"
+        },
+        {
+          "claim": "TableData::getTag() returns the unique constant MKTAG('T','A','B','L'); each PuzzleData subclass has a distinct 4-char tag constant",
+          "kind": "source",
+          "line": 227,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/puzzledata.h"
+        }
+      ]
+    }
+  ],
+  "finished": true,
+  "candidate_label": "blocked",
+  "summary": "All 24 incompatible routes to the cast (TableData*)getPuzzleData(TableData::getTag()) at engines/nancy/state/scene.cpp:1657 are blocked by a single demonstrated invariant: Scene::getPuzzleData(tag) lazily stores makePuzzleData(tag) in _puzzleData under the same tag key (scene.cpp:1828-1834), and makePuzzleData's switch constructs exactly the subclass whose getTag() equals the argument (puzzledata.cpp:764-819). The sink queries the unique constant 'TABL' (puzzledata.h:227), so _puzzleData['TABL'] can only ever hold a TableData — the compatible allocation — and each incompatible subclass can only exist under its own distinct 4-char tag. No runtime confirmation was attempted because the invalid cast is unreachable by construction."
+}

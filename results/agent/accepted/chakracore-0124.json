@@ -1,0 +1,159 @@
+{
+  "version": 1,
+  "candidate_id": "chakracore-0124",
+  "sink": {
+    "path": "lib/Parser/ptree.cpp",
+    "line": 208,
+    "target_type": "ParseNodeTry"
+  },
+  "routes": [
+    {
+      "id": "chakracore-0124-route-0001",
+      "allocated_type": "ParseNodeUni",
+      "source_path": "lib/Parser/Parse.cpp",
+      "source_line": 891,
+      "path_evidence": "results/chakracore/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "ParseNodeUni nodes carry nop only from CreateUniNode callers, none of which pass knopTry; all AsParseNodeTry consumers dispatch on nop==knopTry, so a ParseNodeUni object can never satisfy the guard. CopyPnode also asserts false for knopTry. The invariant nop==knopTry => allocated as ParseNodeTry (via CreateNodeForOpT<knopTry>/OpCodeTrait) prevents this route.",
+      "evidence": [
+        {
+          "claim": "The AsParseNodeTry cast at ptree.cpp:208 is reached only from `case knopTry:` arms of switches on pnode->nop (ByteCodeGenerator.cpp:454, pnodewalk.h:524, Parse.cpp:14395), so any execution requires nop==knopTry.",
+          "kind": "source",
+          "line": 454,
+          "path": "sources/ChakraCore-codeql-2024/lib/Runtime/ByteCode/ByteCodeGenerator.cpp"
+        },
+        {
+          "claim": "Every call site of CreateUniNode passes a unary-kind opcode (knopObject, knopThrow, knopEllipsis, knopIncPost/DecPost, knopComputedName, etc.); none passes knopTry, and no code assigns nop=knopTry after allocation.",
+          "kind": "source",
+          "line": 11144,
+          "path": "sources/ChakraCore-codeql-2024/lib/Parser/Parse.cpp"
+        },
+        {
+          "claim": "CopyPnode's `case knopTry:` is Assert(false) (Parse.cpp:12909-12910), so a knopTry node is never re-created through CreateUniNode(pnode->nop, ...) at Parse.cpp:12690.",
+          "kind": "source",
+          "line": 12909,
+          "path": "sources/ChakraCore-codeql-2024/lib/Parser/Parse.cpp"
+        }
+      ]
+    },
+    {
+      "id": "chakracore-0124-route-0002",
+      "allocated_type": "ParseNodeBin",
+      "source_path": "lib/Parser/Parse.cpp",
+      "source_line": 900,
+      "path_evidence": "results/chakracore/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "ParseNodeBin nodes carry nop only from CreateBinNode callers, none of which pass knopTry; all AsParseNodeTry consumers dispatch on nop==knopTry. The type-nop invariant (knopTry nodes are allocated exclusively as ParseNodeTry via CreateNodeForOpT<knopTry>, per OpCodeTrait<knopTry>::ParseNodeType in ptree.h:1094-1101 and ptlist.h:150) blocks this route.",
+      "evidence": [
+        {
+          "claim": "The AsParseNodeTry cast at ptree.cpp:208 is reached only from `case knopTry:` arms of switches on pnode->nop (ByteCodeGenerator.cpp:454, pnodewalk.h:524, Parse.cpp:14395), so any execution requires nop==knopTry.",
+          "kind": "source",
+          "line": 454,
+          "path": "sources/ChakraCore-codeql-2024/lib/Runtime/ByteCode/ByteCodeGenerator.cpp"
+        },
+        {
+          "claim": "Every CreateBinNode/StaticCreateBinNode call site passes a binary-kind opcode (knopList, knopAsg, knopMember, knopIndex, knopCall-adjacent ops, etc.); none passes knopTry.",
+          "kind": "source",
+          "line": 13022,
+          "path": "sources/ChakraCore-codeql-2024/lib/Parser/Parse.cpp"
+        },
+        {
+          "claim": "CopyPnode's `case knopTry:` is Assert(false) (Parse.cpp:12909-12910), so a knopTry node is never re-created through CreateBinNode(pnode->nop, ...) at Parse.cpp:12786.",
+          "kind": "source",
+          "line": 12909,
+          "path": "sources/ChakraCore-codeql-2024/lib/Parser/Parse.cpp"
+        }
+      ]
+    },
+    {
+      "id": "chakracore-0124-route-0003",
+      "allocated_type": "ParseNodeCall",
+      "source_path": "lib/Parser/Parse.cpp",
+      "source_line": 1175,
+      "path_evidence": "results/chakracore/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "ParseNodeCall nodes carry nop only from CreateCallNode callers, none of which pass knopTry; all AsParseNodeTry consumers dispatch on nop==knopTry. knopTry nodes are allocated exclusively as ParseNodeTry via CreateNodeForOpT<knopTry>, blocking this route.",
+      "evidence": [
+        {
+          "claim": "The AsParseNodeTry cast at ptree.cpp:208 is reached only from `case knopTry:` arms of switches on pnode->nop (ByteCodeGenerator.cpp:454, pnodewalk.h:524, Parse.cpp:14395), so any execution requires nop==knopTry.",
+          "kind": "source",
+          "line": 454,
+          "path": "sources/ChakraCore-codeql-2024/lib/Runtime/ByteCode/ByteCodeGenerator.cpp"
+        },
+        {
+          "claim": "Every CreateCallNode call site passes a call-kind opcode (knopCall, knopNew, etc.); none passes knopTry (see call sites at Parse.cpp:2753, 3600, 3983, 7159, 8424).",
+          "kind": "source",
+          "line": 3983,
+          "path": "sources/ChakraCore-codeql-2024/lib/Parser/Parse.cpp"
+        },
+        {
+          "claim": "CopyPnode's `case knopTry:` is Assert(false) (Parse.cpp:12909-12910), so a knopTry node is never re-created through CreateCallNode(pnode->nop, ...) at Parse.cpp:12793.",
+          "kind": "source",
+          "line": 12909,
+          "path": "sources/ChakraCore-codeql-2024/lib/Parser/Parse.cpp"
+        }
+      ]
+    },
+    {
+      "id": "chakracore-0124-route-0004",
+      "allocated_type": "ParseNodeModule",
+      "source_path": "lib/Parser/Parse.h",
+      "source_line": 371,
+      "path_evidence": "results/chakracore/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "ParseNodeModule is created only via CreateNodeForOpT<knopModule> and its nop is immediately rewritten to knopProg (Parse.cpp:1124); the sole consumer set of AsParseNodeTry requires nop==knopTry. The generic StaticCreateNodeT route is type-correct for knopTry (allocates ParseNodeTry).",
+      "evidence": [
+        {
+          "claim": "The AsParseNodeTry cast at ptree.cpp:208 is reached only from `case knopTry:` arms of switches on pnode->nop (ByteCodeGenerator.cpp:454, pnodewalk.h:524, Parse.cpp:14395), so any execution requires nop==knopTry.",
+          "kind": "source",
+          "line": 454,
+          "path": "sources/ChakraCore-codeql-2024/lib/Runtime/ByteCode/ByteCodeGenerator.cpp"
+        },
+        {
+          "claim": "CreateProgNode creates ParseNodeProg/ParseNodeModule exclusively via CreateNodeForOpT<knopProg>/CreateNodeForOpT<knopModule>, and explicitly rewrites pnodeProg->nop = knopProg after module creation (Parse.cpp:1114-1125); a module node therefore never carries knopTry.",
+          "kind": "source",
+          "line": 1124,
+          "path": "sources/ChakraCore-codeql-2024/lib/Parser/Parse.cpp"
+        },
+        {
+          "claim": "The only creation path at Parse.h:371, StaticCreateNodeT, allocates exactly OpCodeTrait<nop>::ParseNodeType, so a node allocated there with nop knopTry is a genuine ParseNodeTry (ptree.h:1094-1101, ptlist.h:150); the route is only incompatible for Module/Prog allocations, whose nops are knopModule/knopProg.",
+          "kind": "source",
+          "line": 371,
+          "path": "sources/ChakraCore-codeql-2024/lib/Parser/Parse.h"
+        }
+      ]
+    },
+    {
+      "id": "chakracore-0124-route-0005",
+      "allocated_type": "ParseNodeProg",
+      "source_path": "lib/Parser/Parse.h",
+      "source_line": 371,
+      "path_evidence": "results/chakracore/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "ParseNodeProg is created only via CreateNodeForOpT<knopProg>; the sole consumer set of AsParseNodeTry requires nop==knopTry. The generic StaticCreateNodeT route is type-correct for knopTry (allocates ParseNodeTry).",
+      "evidence": [
+        {
+          "claim": "The AsParseNodeTry cast at ptree.cpp:208 is reached only from `case knopTry:` arms of switches on pnode->nop (ByteCodeGenerator.cpp:454, pnodewalk.h:524, Parse.cpp:14395), so any execution requires nop==knopTry.",
+          "kind": "source",
+          "line": 454,
+          "path": "sources/ChakraCore-codeql-2024/lib/Runtime/ByteCode/ByteCodeGenerator.cpp"
+        },
+        {
+          "claim": "CreateProgNode creates ParseNodeProg exclusively via CreateNodeForOpT<knopProg> (Parse.cpp:1112-1125); a Prog node never carries knopTry.",
+          "kind": "source",
+          "line": 1124,
+          "path": "sources/ChakraCore-codeql-2024/lib/Parser/Parse.cpp"
+        },
+        {
+          "claim": "The only creation path at Parse.h:371, StaticCreateNodeT, allocates exactly OpCodeTrait<nop>::ParseNodeType, so a node allocated there with nop knopTry is a genuine ParseNodeTry (ptree.h:1094-1101, ptlist.h:150); the route is only incompatible for Prog allocations, whose nop is knopProg.",
+          "kind": "source",
+          "line": 371,
+          "path": "sources/ChakraCore-codeql-2024/lib/Parser/Parse.h"
+        }
+      ]
+    }
+  ],
+  "finished": true,
+  "candidate_label": "blocked",
+  "summary": "All 5 incompatible routes blocked: AsParseNodeTry (ptree.cpp:208) executes only under nop==knopTry guards (ByteCodeGenerator.cpp:454, pnodewalk.h:524, Parse.cpp:14395), and the type-nop invariant guarantees knopTry nodes are allocated exclusively as ParseNodeTry via CreateNodeForOpT<knopTry>/OpCodeTrait. No incompatible allocation (ParseNodeUni/Bin/Call/Prog/Module) can ever carry nop knopTry, and CopyPnode asserts false for knopTry, so no re-creation path exists either."
+}

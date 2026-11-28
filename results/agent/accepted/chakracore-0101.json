@@ -1,0 +1,153 @@
+{
+  "version": 1,
+  "candidate_id": "chakracore-0101",
+  "sink": {
+    "path": "lib/Parser/ptree.cpp",
+    "line": 60,
+    "target_type": "ParseNodeRegExp"
+  },
+  "routes": [
+    {
+      "id": "chakracore-0101-route-0001",
+      "allocated_type": "ParseNodeBlock",
+      "source_path": "lib/Parser/Parse.cpp",
+      "source_line": 1011,
+      "path_evidence": "results/chakracore/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "A ParseNodeBlock is only ever allocated via StaticCreateBlockNode/StaticCreateNodeT with a block nop; every AsParseNodeRegExp caller is guarded by pnode->nop == knopRegExp (switch cases) or by membership in regex-node-only lists. The node's nop is never reassigned to knopRegExp, so the incompatible allocation and the cast cannot occur together.",
+      "evidence": [
+        {
+          "claim": "StaticCreateNodeT<Anew> derives both the allocated type and the nop from the same template OpCode, so a ParseNodeBlock is always constructed with its block nop and never knopRegExp",
+          "kind": "source",
+          "line": 371,
+          "path": "sources/ChakraCore-codeql-2024/lib/Parser/Parse.h"
+        },
+        {
+          "claim": "StaticCreateBlockNode allocates ParseNodeBlock via Anew with blockType; no code assigns knopRegExp to a block node's nop (only knopProg/knopDot/knopYieldStar/knopArrayPattern writes exist in the parser)",
+          "kind": "source",
+          "line": 1011,
+          "path": "sources/ChakraCore-codeql-2024/lib/Parser/Parse.cpp"
+        },
+        {
+          "claim": "The primary runtime call to AsParseNodeRegExp sits inside 'case knopRegExp:' of a switch on pnode->nop, unreachable for a node whose nop is a block nop",
+          "kind": "source",
+          "line": 4526,
+          "path": "sources/ChakraCore-codeql-2024/lib/Runtime/ByteCode/ByteCodeGenerator.cpp"
+        },
+        {
+          "claim": "The emitter call to AsParseNodeRegExp is likewise inside 'case knopRegExp:' of a nop switch",
+          "kind": "source",
+          "line": 11156,
+          "path": "sources/ChakraCore-codeql-2024/lib/Runtime/ByteCode/ByteCodeEmitter.cpp"
+        },
+        {
+          "claim": "The parser call sites of AsParseNodeRegExp (lines 703/721/748/774) iterate only fastScannedRegExpNodes / background RegExpNodeList entries, asserted to have nop==knopRegExp, plus a 'case knopRegExp:' dump path at line 13736",
+          "kind": "source",
+          "line": 721,
+          "path": "sources/ChakraCore-codeql-2024/lib/Parser/Parse.cpp"
+        }
+      ]
+    },
+    {
+      "id": "chakracore-0101-route-0002",
+      "allocated_type": "ParseNodeFor",
+      "source_path": "lib/Parser/Parse.h",
+      "source_line": 371,
+      "path_evidence": "results/chakracore/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "A ParseNodeFor node always carries nop=knopFor (constructed with that nop via StaticCreateNodeT; no code path rewrites a for-node's nop to knopRegExp). Since every AsParseNodeRegExp call site is reached only when the node's nop is knopRegExp or when the node came from a regex-only node list, a ParseNodeFor allocation can never be the 'this' of the reinterpret_cast at ptree.cpp:60.",
+      "evidence": [
+        {
+          "claim": "StaticCreateNodeT<knopFor> would allocate ParseNodeFor with nop=knopFor; type and nop are always consistent because both derive from the same template parameter",
+          "kind": "source",
+          "line": 371,
+          "path": "sources/ChakraCore-codeql-2024/lib/Parser/Parse.h"
+        },
+        {
+          "claim": "All production calls to ParseNode::AsParseNodeRegExp are guarded: 'case knopRegExp:' in ByteCodeGenerator.cpp:4526 and ByteCodeEmitter.cpp:11156, 'case knopRegExp:' dump in Parse.cpp:13736, and regex-list iterations in Parse.cpp:703/721/748/774 where entries are asserted pnodeBgnd->nop == knopRegExp (Parse.cpp:735)",
+          "kind": "source",
+          "line": 11156,
+          "path": "sources/ChakraCore-codeql-2024/lib/Runtime/ByteCode/ByteCodeEmitter.cpp"
+        }
+      ]
+    },
+    {
+      "id": "chakracore-0101-route-0003",
+      "allocated_type": "ParseNodeModule",
+      "source_path": "lib/Parser/Parse.h",
+      "source_line": 371,
+      "path_evidence": "results/chakracore/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "A ParseNodeModule is always created with nop=knopModule via StaticCreateNodeT, and the parser never mutates a module node's nop to knopRegExp. All callers of AsParseNodeRegExp dispatch on nop==knopRegExp or iterate lists that only ever contain regex literal nodes, so the incompatible allocation and the reinterpret_cast at ptree.cpp:60 cannot coincide.",
+      "evidence": [
+        {
+          "claim": "StaticCreateNodeT<knopModule> would allocate ParseNodeModule with nop=knopModule; the template binds the allocated type and nop together so a module node can never be tagged knopRegExp",
+          "kind": "source",
+          "line": 371,
+          "path": "sources/ChakraCore-codeql-2024/lib/Parser/Parse.h"
+        },
+        {
+          "claim": "Every AsParseNodeRegExp call site requires nop==knopRegExp: switch cases at ByteCodeGenerator.cpp:4526, ByteCodeEmitter.cpp:11156, Parse.cpp:13736, and regex-only list loops at Parse.cpp:703/721/748/774 (entries asserted pnode->nop == knopRegExp at Parse.cpp:735 and 720)",
+          "kind": "source",
+          "line": 720,
+          "path": "sources/ChakraCore-codeql-2024/lib/Parser/Parse.cpp"
+        }
+      ]
+    },
+    {
+      "id": "chakracore-0101-route-0004",
+      "allocated_type": "ParseNodeProg",
+      "source_path": "lib/Parser/Parse.h",
+      "source_line": 371,
+      "path_evidence": "results/chakracore/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "ParseNodeProg nodes are created and explicitly tagged with nop=knopProg (Parse.cpp:1125); the only nop writes in the parser target other node kinds (knopProg, knopDot, knopYieldStar, knopArrayPattern). Every AsParseNodeRegExp call requires nop==knopRegExp or membership in a regex-only list, so a program node can never be the subject of the cast at ptree.cpp:60.",
+      "evidence": [
+        {
+          "claim": "Parser::ParseProg at Parse.cpp:1125 explicitly sets pnodeProg->nop = knopProg after creating the program node, confirming program nodes are tagged knopProg, not knopRegExp",
+          "kind": "source",
+          "line": 1125,
+          "path": "sources/ChakraCore-codeql-2024/lib/Parser/Parse.cpp"
+        },
+        {
+          "claim": "StaticCreateNodeT derives both the allocated type and the nop from the same template OpCode, so a ParseNodeProg is constructed with nop=knopProg and no later write reassigns it to knopRegExp",
+          "kind": "source",
+          "line": 371,
+          "path": "sources/ChakraCore-codeql-2024/lib/Parser/Parse.h"
+        },
+        {
+          "claim": "All AsParseNodeRegExp callers are nop-guarded: 'case knopRegExp:' at ByteCodeGenerator.cpp:4526, ByteCodeEmitter.cpp:11156, Parse.cpp:13736, and regex-only node lists at Parse.cpp:703/721/748/774",
+          "kind": "source",
+          "line": 4526,
+          "path": "sources/ChakraCore-codeql-2024/lib/Runtime/ByteCode/ByteCodeGenerator.cpp"
+        }
+      ]
+    },
+    {
+      "id": "chakracore-0101-route-0005",
+      "allocated_type": "ParseNodeReturn",
+      "source_path": "lib/Parser/Parse.h",
+      "source_line": 371,
+      "path_evidence": "results/chakracore/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "A ParseNodeReturn is always constructed with nop=knopReturn via StaticCreateNodeT, and no code path rewrites a return node's nop to knopRegExp. Since AsParseNodeRegExp is only invoked under a knopRegExp dispatch or on nodes drawn from regex-only node lists, a return-node allocation can never flow into the reinterpret_cast at ptree.cpp:60.",
+      "evidence": [
+        {
+          "claim": "StaticCreateNodeT<knopReturn> would allocate ParseNodeReturn with nop=knopReturn; allocated type and nop are always consistent since both derive from the same template OpCode",
+          "kind": "source",
+          "line": 371,
+          "path": "sources/ChakraCore-codeql-2024/lib/Parser/Parse.h"
+        },
+        {
+          "claim": "All production calls to ParseNode::AsParseNodeRegExp require nop==knopRegExp: switch cases at ByteCodeGenerator.cpp:4526, ByteCodeEmitter.cpp:11156, Parse.cpp:13736, and regex-list loops at Parse.cpp:703/721/748/774 whose entries are asserted to have nop==knopRegExp (Parse.cpp:720, 735)",
+          "kind": "source",
+          "line": 735,
+          "path": "sources/ChakraCore-codeql-2024/lib/Parser/Parse.cpp"
+        }
+      ]
+    }
+  ],
+  "finished": true,
+  "candidate_label": "blocked",
+  "summary": "All 5 incompatible routes (ParseNodeBlock, ParseNodeFor, ParseNodeModule, ParseNodeProg, ParseNodeReturn allocated via StaticCreateNodeT/StaticCreateBlockNode) are blocked: each node type is created with a nop derived from the same template OpCode that selects its type, and no code path rewrites those nops to knopRegExp. Every call site of ParseNode::AsParseNodeRegExp (ptree.cpp:60 sink) is guarded by 'case knopRegExp:' switches (ByteCodeGenerator.cpp:4526, ByteCodeEmitter.cpp:11156, Parse.cpp:13736) or iterates regex-node-only lists (Parse.cpp:703/721/748/774). The allocation-to-cast confusion cannot occur."
+}

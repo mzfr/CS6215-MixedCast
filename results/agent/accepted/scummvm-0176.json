@@ -1,0 +1,710 @@
+{
+  "version": 1,
+  "candidate_id": "scummvm-0176",
+  "sink": {
+    "path": "engines/nancy/state/scene.cpp",
+    "line": 2087,
+    "target_type": "TimerData"
+  },
+  "routes": [
+    {
+      "id": "scummvm-0176-route-0001",
+      "allocated_type": "BuildPuzzleData",
+      "source_path": "engines/nancy/puzzledata.cpp",
+      "source_line": 767,
+      "path_evidence": "results/scummvm/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Scene::_puzzleData is a HashMap<uint32, PuzzleData*> keyed by tag and written only inside Scene::getPuzzleData (scene.cpp:1833) as setVal(tag, makePuzzleData(tag)). makePuzzleData (puzzledata.cpp:764-819) returns new BuildPuzzleData() only under case BuildPuzzleData::getTag() = MKTAG('B','L','D','P'), a unique fourCC. Hence this allocation is stored only under key 'BLDP' and can only be returned by getPuzzleData('BLDP'); the sink calls getPuzzleData(TimerData::getTag() = 'TMRS') behind a contains('TMRS') guard, so the cast target can only ever be a TimerData. Grep over engines/nancy shows no other writer of _puzzleData.",
+      "evidence": [
+        {
+          "claim": "Scene::_puzzleData is a HashMap<uint32, PuzzleData*> keyed by tag and its only insertion site is setVal(tag, makePuzzleData(tag)) inside getPuzzleData, so the stored type always matches the map key tag.",
+          "kind": "source",
+          "line": 1833,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/state/scene.cpp"
+        },
+        {
+          "claim": "makePuzzleData returns new BuildPuzzleData() only under case BuildPuzzleData::getTag() = MKTAG('B','L','D','P'); each class has a distinct fourCC tag.",
+          "kind": "source",
+          "line": 766,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/puzzledata.cpp"
+        },
+        {
+          "claim": "The sink calls getPuzzleData(TimerData::getTag() = 'TMRS') behind a _puzzleData.contains(TimerData::getTag()) guard, so a 'BLDP'-keyed BuildPuzzleData object is unreachable here.",
+          "kind": "source",
+          "line": 2087,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/state/scene.cpp"
+        }
+      ]
+    },
+    {
+      "id": "scummvm-0176-route-0002",
+      "allocated_type": "MirrorLightData",
+      "source_path": "engines/nancy/puzzledata.cpp",
+      "source_line": 769,
+      "path_evidence": "results/scummvm/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "_puzzleData is written only as setVal(tag, makePuzzleData(tag)) (scene.cpp:1833); makePuzzleData returns new MirrorLightData() only for tag 'MIRL' (puzzledata.cpp:768). The sink queries tag 'TMRS' behind a contains() guard, so MirrorLightData can never flow to the (TimerData*) cast.",
+      "evidence": [
+        {
+          "claim": "Scene::_puzzleData is a HashMap<uint32, PuzzleData*> keyed by tag and its only insertion site is setVal(tag, makePuzzleData(tag)) inside getPuzzleData, so the stored type always matches the map key tag.",
+          "kind": "source",
+          "line": 1833,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/state/scene.cpp"
+        },
+        {
+          "claim": "makePuzzleData returns new MirrorLightData() only under case MirrorLightData::getTag() = MKTAG('M','I','R','L'); each class has a distinct fourCC tag.",
+          "kind": "source",
+          "line": 768,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/puzzledata.cpp"
+        },
+        {
+          "claim": "The sink calls getPuzzleData(TimerData::getTag() = 'TMRS') behind a _puzzleData.contains(TimerData::getTag()) guard, so a 'MIRL'-keyed MirrorLightData object is unreachable here.",
+          "kind": "source",
+          "line": 2087,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/state/scene.cpp"
+        }
+      ]
+    },
+    {
+      "id": "scummvm-0176-route-0003",
+      "allocated_type": "DrivingData",
+      "source_path": "engines/nancy/puzzledata.cpp",
+      "source_line": 771,
+      "path_evidence": "results/scummvm/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "_puzzleData is written only as setVal(tag, makePuzzleData(tag)) (scene.cpp:1833); makePuzzleData returns new DrivingData() only under its own unique fourCC tag case (puzzledata.cpp:770). The sink queries TimerData::getTag() behind a contains() guard, so DrivingData can never flow to the (TimerData*) cast.",
+      "evidence": [
+        {
+          "claim": "Scene::_puzzleData is a HashMap<uint32, PuzzleData*> keyed by tag and its only insertion site is setVal(tag, makePuzzleData(tag)) inside getPuzzleData, so the stored type always matches the map key tag.",
+          "kind": "source",
+          "line": 1833,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/state/scene.cpp"
+        },
+        {
+          "claim": "makePuzzleData returns new DrivingData() only under case DrivingData::getTag() = MKTAG('D','C','D','R')-adjacent unique tag; the DrivingData case is at line 770-771 of the tag switch.",
+          "kind": "source",
+          "line": 770,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/puzzledata.cpp"
+        },
+        {
+          "claim": "The sink calls getPuzzleData(TimerData::getTag()) behind a _puzzleData.contains(TimerData::getTag()) guard, so only a TimerData can be stored under the queried key.",
+          "kind": "source",
+          "line": 2087,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/state/scene.cpp"
+        }
+      ]
+    },
+    {
+      "id": "scummvm-0176-route-0004",
+      "allocated_type": "WordFindPuzzleData",
+      "source_path": "engines/nancy/puzzledata.cpp",
+      "source_line": 773,
+      "path_evidence": "results/scummvm/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "_puzzleData is written only as setVal(tag, makePuzzleData(tag)) (scene.cpp:1833); makePuzzleData returns new WordFindPuzzleData() only for tag 'WFND' (puzzledata.cpp:772). The sink queries tag 'TMRS' behind a contains() guard, so WordFindPuzzleData can never flow to the (TimerData*) cast.",
+      "evidence": [
+        {
+          "claim": "Scene::_puzzleData is a HashMap<uint32, PuzzleData*> keyed by tag and its only insertion site is setVal(tag, makePuzzleData(tag)) inside getPuzzleData, so the stored type always matches the map key tag.",
+          "kind": "source",
+          "line": 1833,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/state/scene.cpp"
+        },
+        {
+          "claim": "makePuzzleData returns new WordFindPuzzleData() only under case WordFindPuzzleData::getTag() = MKTAG('W','F','N','D'), a unique fourCC.",
+          "kind": "source",
+          "line": 772,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/puzzledata.cpp"
+        },
+        {
+          "claim": "The sink calls getPuzzleData(TimerData::getTag() = 'TMRS') behind a _puzzleData.contains(TimerData::getTag()) guard, so only a TimerData can be stored under the queried key.",
+          "kind": "source",
+          "line": 2087,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/state/scene.cpp"
+        }
+      ]
+    },
+    {
+      "id": "scummvm-0176-route-0005",
+      "allocated_type": "HangmanData",
+      "source_path": "engines/nancy/puzzledata.cpp",
+      "source_line": 775,
+      "path_evidence": "results/scummvm/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "_puzzleData is written only as setVal(tag, makePuzzleData(tag)) (scene.cpp:1833); makePuzzleData returns new HangmanData() only for tag 'HANG' (puzzledata.cpp:774). The sink queries tag 'TMRS' behind a contains() guard, so HangmanData can never flow to the (TimerData*) cast.",
+      "evidence": [
+        {
+          "claim": "Scene::_puzzleData is a HashMap<uint32, PuzzleData*> keyed by tag and its only insertion site is setVal(tag, makePuzzleData(tag)) inside getPuzzleData, so the stored type always matches the map key tag.",
+          "kind": "source",
+          "line": 1833,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/state/scene.cpp"
+        },
+        {
+          "claim": "makePuzzleData returns new HangmanData() only under case HangmanData::getTag() = MKTAG('H','A','N','G'), a unique fourCC.",
+          "kind": "source",
+          "line": 774,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/puzzledata.cpp"
+        },
+        {
+          "claim": "The sink calls getPuzzleData(TimerData::getTag() = 'TMRS') behind a _puzzleData.contains(TimerData::getTag()) guard, so only a TimerData can be stored under the queried key.",
+          "kind": "source",
+          "line": 2087,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/state/scene.cpp"
+        }
+      ]
+    },
+    {
+      "id": "scummvm-0176-route-0006",
+      "allocated_type": "DecoderData",
+      "source_path": "engines/nancy/puzzledata.cpp",
+      "source_line": 777,
+      "path_evidence": "results/scummvm/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "_puzzleData is written only as setVal(tag, makePuzzleData(tag)) (scene.cpp:1833); makePuzzleData returns new DecoderData() only for tag 'DCDR' (puzzledata.cpp:776). The sink queries tag 'TMRS' behind a contains() guard, so DecoderData can never flow to the (TimerData*) cast.",
+      "evidence": [
+        {
+          "claim": "Scene::_puzzleData is a HashMap<uint32, PuzzleData*> keyed by tag and its only insertion site is setVal(tag, makePuzzleData(tag)) inside getPuzzleData, so the stored type always matches the map key tag.",
+          "kind": "source",
+          "line": 1833,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/state/scene.cpp"
+        },
+        {
+          "claim": "makePuzzleData returns new DecoderData() only under case DecoderData::getTag() = MKTAG('D','C','D','R'), a unique fourCC.",
+          "kind": "source",
+          "line": 776,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/puzzledata.cpp"
+        },
+        {
+          "claim": "The sink calls getPuzzleData(TimerData::getTag() = 'TMRS') behind a _puzzleData.contains(TimerData::getTag()) guard, so only a TimerData can be stored under the queried key.",
+          "kind": "source",
+          "line": 2087,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/state/scene.cpp"
+        }
+      ]
+    },
+    {
+      "id": "scummvm-0176-route-0007",
+      "allocated_type": "SliderPuzzleData",
+      "source_path": "engines/nancy/puzzledata.cpp",
+      "source_line": 779,
+      "path_evidence": "results/scummvm/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "_puzzleData is written only as setVal(tag, makePuzzleData(tag)) (scene.cpp:1833); makePuzzleData returns new SliderPuzzleData() only for tag 'SLID' (puzzledata.cpp:778). The sink queries tag 'TMRS' behind a contains() guard, so SliderPuzzleData can never flow to the (TimerData*) cast.",
+      "evidence": [
+        {
+          "claim": "Scene::_puzzleData is a HashMap<uint32, PuzzleData*> keyed by tag and its only insertion site is setVal(tag, makePuzzleData(tag)) inside getPuzzleData, so the stored type always matches the map key tag.",
+          "kind": "source",
+          "line": 1833,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/state/scene.cpp"
+        },
+        {
+          "claim": "makePuzzleData returns new SliderPuzzleData() only under case SliderPuzzleData::getTag() = MKTAG('S','L','I','D'), a unique fourCC.",
+          "kind": "source",
+          "line": 778,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/puzzledata.cpp"
+        },
+        {
+          "claim": "The sink calls getPuzzleData(TimerData::getTag() = 'TMRS') behind a _puzzleData.contains(TimerData::getTag()) guard, so only a TimerData can be stored under the queried key.",
+          "kind": "source",
+          "line": 2087,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/state/scene.cpp"
+        }
+      ]
+    },
+    {
+      "id": "scummvm-0176-route-0008",
+      "allocated_type": "RippedLetterPuzzleData",
+      "source_path": "engines/nancy/puzzledata.cpp",
+      "source_line": 781,
+      "path_evidence": "results/scummvm/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "_puzzleData is written only as setVal(tag, makePuzzleData(tag)) (scene.cpp:1833); makePuzzleData returns new RippedLetterPuzzleData() only for tag 'RIPL' (puzzledata.cpp:780). The sink queries tag 'TMRS' behind a contains() guard, so RippedLetterPuzzleData can never flow to the (TimerData*) cast.",
+      "evidence": [
+        {
+          "claim": "Scene::_puzzleData is a HashMap<uint32, PuzzleData*> keyed by tag and its only insertion site is setVal(tag, makePuzzleData(tag)) inside getPuzzleData, so the stored type always matches the map key tag.",
+          "kind": "source",
+          "line": 1833,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/state/scene.cpp"
+        },
+        {
+          "claim": "makePuzzleData returns new RippedLetterPuzzleData() only under case RippedLetterPuzzleData::getTag() = MKTAG('R','I','P','L'), a unique fourCC.",
+          "kind": "source",
+          "line": 780,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/puzzledata.cpp"
+        },
+        {
+          "claim": "The sink calls getPuzzleData(TimerData::getTag() = 'TMRS') behind a _puzzleData.contains(TimerData::getTag()) guard, so only a TimerData can be stored under the queried key.",
+          "kind": "source",
+          "line": 2087,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/state/scene.cpp"
+        }
+      ]
+    },
+    {
+      "id": "scummvm-0176-route-0009",
+      "allocated_type": "TowerPuzzleData",
+      "source_path": "engines/nancy/puzzledata.cpp",
+      "source_line": 783,
+      "path_evidence": "results/scummvm/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "_puzzleData is written only as setVal(tag, makePuzzleData(tag)) (scene.cpp:1833); makePuzzleData returns new TowerPuzzleData() only for tag 'TOWR' (puzzledata.cpp:782). The sink queries tag 'TMRS' behind a contains() guard, so TowerPuzzleData can never flow to the (TimerData*) cast.",
+      "evidence": [
+        {
+          "claim": "Scene::_puzzleData is a HashMap<uint32, PuzzleData*> keyed by tag and its only insertion site is setVal(tag, makePuzzleData(tag)) inside getPuzzleData, so the stored type always matches the map key tag.",
+          "kind": "source",
+          "line": 1833,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/state/scene.cpp"
+        },
+        {
+          "claim": "makePuzzleData returns new TowerPuzzleData() only under case TowerPuzzleData::getTag() = MKTAG('T','O','W','R'), a unique fourCC.",
+          "kind": "source",
+          "line": 782,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/puzzledata.cpp"
+        },
+        {
+          "claim": "The sink calls getPuzzleData(TimerData::getTag() = 'TMRS') behind a _puzzleData.contains(TimerData::getTag()) guard, so only a TimerData can be stored under the queried key.",
+          "kind": "source",
+          "line": 2087,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/state/scene.cpp"
+        }
+      ]
+    },
+    {
+      "id": "scummvm-0176-route-0010",
+      "allocated_type": "RiddlePuzzleData",
+      "source_path": "engines/nancy/puzzledata.cpp",
+      "source_line": 785,
+      "path_evidence": "results/scummvm/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "_puzzleData is written only as setVal(tag, makePuzzleData(tag)) (scene.cpp:1833); makePuzzleData returns new RiddlePuzzleData() only for tag 'RIDL' (puzzledata.cpp:784). The sink queries tag 'TMRS' behind a contains() guard, so RiddlePuzzleData can never flow to the (TimerData*) cast.",
+      "evidence": [
+        {
+          "claim": "Scene::_puzzleData is a HashMap<uint32, PuzzleData*> keyed by tag and its only insertion site is setVal(tag, makePuzzleData(tag)) inside getPuzzleData, so the stored type always matches the map key tag.",
+          "kind": "source",
+          "line": 1833,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/state/scene.cpp"
+        },
+        {
+          "claim": "makePuzzleData returns new RiddlePuzzleData() only under case RiddlePuzzleData::getTag() = MKTAG('R','I','D','L'), a unique fourCC.",
+          "kind": "source",
+          "line": 784,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/puzzledata.cpp"
+        },
+        {
+          "claim": "The sink calls getPuzzleData(TimerData::getTag() = 'TMRS') behind a _puzzleData.contains(TimerData::getTag()) guard, so only a TimerData can be stored under the queried key.",
+          "kind": "source",
+          "line": 2087,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/state/scene.cpp"
+        }
+      ]
+    },
+    {
+      "id": "scummvm-0176-route-0011",
+      "allocated_type": "SoundEqualizerPuzzleData",
+      "source_path": "engines/nancy/puzzledata.cpp",
+      "source_line": 787,
+      "path_evidence": "results/scummvm/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "_puzzleData is written only as setVal(tag, makePuzzleData(tag)) (scene.cpp:1833); makePuzzleData returns new SoundEqualizerPuzzleData() only for tag 'SEQL' (puzzledata.cpp:786). The sink queries tag 'TMRS' behind a contains() guard, so SoundEqualizerPuzzleData can never flow to the (TimerData*) cast.",
+      "evidence": [
+        {
+          "claim": "Scene::_puzzleData is a HashMap<uint32, PuzzleData*> keyed by tag and its only insertion site is setVal(tag, makePuzzleData(tag)) inside getPuzzleData, so the stored type always matches the map key tag.",
+          "kind": "source",
+          "line": 1833,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/state/scene.cpp"
+        },
+        {
+          "claim": "makePuzzleData returns new SoundEqualizerPuzzleData() only under case SoundEqualizerPuzzleData::getTag() = MKTAG('S','E','Q','L'), a unique fourCC.",
+          "kind": "source",
+          "line": 786,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/puzzledata.cpp"
+        },
+        {
+          "claim": "The sink calls getPuzzleData(TimerData::getTag() = 'TMRS') behind a _puzzleData.contains(TimerData::getTag()) guard, so only a TimerData can be stored under the queried key.",
+          "kind": "source",
+          "line": 2087,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/state/scene.cpp"
+        }
+      ]
+    },
+    {
+      "id": "scummvm-0176-route-0012",
+      "allocated_type": "AssemblyPuzzleData",
+      "source_path": "engines/nancy/puzzledata.cpp",
+      "source_line": 789,
+      "path_evidence": "results/scummvm/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "_puzzleData is written only as setVal(tag, makePuzzleData(tag)) (scene.cpp:1833); makePuzzleData returns new AssemblyPuzzleData() only for tag 'ASMB' (puzzledata.cpp:788). The sink queries tag 'TMRS' behind a contains() guard, so AssemblyPuzzleData can never flow to the (TimerData*) cast.",
+      "evidence": [
+        {
+          "claim": "Scene::_puzzleData is a HashMap<uint32, PuzzleData*> keyed by tag and its only insertion site is setVal(tag, makePuzzleData(tag)) inside getPuzzleData, so the stored type always matches the map key tag.",
+          "kind": "source",
+          "line": 1833,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/state/scene.cpp"
+        },
+        {
+          "claim": "makePuzzleData returns new AssemblyPuzzleData() only under case AssemblyPuzzleData::getTag() = MKTAG('A','S','M','B'), a unique fourCC.",
+          "kind": "source",
+          "line": 788,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/puzzledata.cpp"
+        },
+        {
+          "claim": "The sink calls getPuzzleData(TimerData::getTag() = 'TMRS') behind a _puzzleData.contains(TimerData::getTag()) guard, so only a TimerData can be stored under the queried key.",
+          "kind": "source",
+          "line": 2087,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/state/scene.cpp"
+        }
+      ]
+    },
+    {
+      "id": "scummvm-0176-route-0013",
+      "allocated_type": "QuizPuzzleData",
+      "source_path": "engines/nancy/puzzledata.cpp",
+      "source_line": 791,
+      "path_evidence": "results/scummvm/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "_puzzleData is written only as setVal(tag, makePuzzleData(tag)) (scene.cpp:1833); makePuzzleData returns new QuizPuzzleData() only for tag 'QUIZ' (puzzledata.cpp:790). The sink queries tag 'TMRS' behind a contains() guard, so QuizPuzzleData can never flow to the (TimerData*) cast.",
+      "evidence": [
+        {
+          "claim": "Scene::_puzzleData is a HashMap<uint32, PuzzleData*> keyed by tag and its only insertion site is setVal(tag, makePuzzleData(tag)) inside getPuzzleData, so the stored type always matches the map key tag.",
+          "kind": "source",
+          "line": 1833,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/state/scene.cpp"
+        },
+        {
+          "claim": "makePuzzleData returns new QuizPuzzleData() only under case QuizPuzzleData::getTag() = MKTAG('Q','U','I','Z'), a unique fourCC.",
+          "kind": "source",
+          "line": 790,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/puzzledata.cpp"
+        },
+        {
+          "claim": "The sink calls getPuzzleData(TimerData::getTag() = 'TMRS') behind a _puzzleData.contains(TimerData::getTag()) guard, so only a TimerData can be stored under the queried key.",
+          "kind": "source",
+          "line": 2087,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/state/scene.cpp"
+        }
+      ]
+    },
+    {
+      "id": "scummvm-0176-route-0014",
+      "allocated_type": "BeadPuzzleData",
+      "source_path": "engines/nancy/puzzledata.cpp",
+      "source_line": 793,
+      "path_evidence": "results/scummvm/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "_puzzleData is written only as setVal(tag, makePuzzleData(tag)) (scene.cpp:1833); makePuzzleData returns new BeadPuzzleData() only for tag 'BEAD' (puzzledata.cpp:792). The sink queries tag 'TMRS' behind a contains() guard, so BeadPuzzleData can never flow to the (TimerData*) cast.",
+      "evidence": [
+        {
+          "claim": "Scene::_puzzleData is a HashMap<uint32, PuzzleData*> keyed by tag and its only insertion site is setVal(tag, makePuzzleData(tag)) inside getPuzzleData, so the stored type always matches the map key tag.",
+          "kind": "source",
+          "line": 1833,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/state/scene.cpp"
+        },
+        {
+          "claim": "makePuzzleData returns new BeadPuzzleData() only under case BeadPuzzleData::getTag() = MKTAG('B','E','A','D'), a unique fourCC.",
+          "kind": "source",
+          "line": 792,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/puzzledata.cpp"
+        },
+        {
+          "claim": "The sink calls getPuzzleData(TimerData::getTag() = 'TMRS') behind a _puzzleData.contains(TimerData::getTag()) guard, so only a TimerData can be stored under the queried key.",
+          "kind": "source",
+          "line": 2087,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/state/scene.cpp"
+        }
+      ]
+    },
+    {
+      "id": "scummvm-0176-route-0015",
+      "allocated_type": "SortPuzzleData",
+      "source_path": "engines/nancy/puzzledata.cpp",
+      "source_line": 795,
+      "path_evidence": "results/scummvm/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "_puzzleData is written only as setVal(tag, makePuzzleData(tag)) (scene.cpp:1833); makePuzzleData returns new SortPuzzleData() only for tag 'SORT' (puzzledata.cpp:794). The sink queries tag 'TMRS' behind a contains() guard, so SortPuzzleData can never flow to the (TimerData*) cast.",
+      "evidence": [
+        {
+          "claim": "Scene::_puzzleData is a HashMap<uint32, PuzzleData*> keyed by tag and its only insertion site is setVal(tag, makePuzzleData(tag)) inside getPuzzleData, so the stored type always matches the map key tag.",
+          "kind": "source",
+          "line": 1833,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/state/scene.cpp"
+        },
+        {
+          "claim": "makePuzzleData returns new SortPuzzleData() only under case SortPuzzleData::getTag() = MKTAG('S','O','R','T'), a unique fourCC.",
+          "kind": "source",
+          "line": 794,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/puzzledata.cpp"
+        },
+        {
+          "claim": "The sink calls getPuzzleData(TimerData::getTag() = 'TMRS') behind a _puzzleData.contains(TimerData::getTag()) guard, so only a TimerData can be stored under the queried key.",
+          "kind": "source",
+          "line": 2087,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/state/scene.cpp"
+        }
+      ]
+    },
+    {
+      "id": "scummvm-0176-route-0016",
+      "allocated_type": "MagnetMazePuzzleData",
+      "source_path": "engines/nancy/puzzledata.cpp",
+      "source_line": 797,
+      "path_evidence": "results/scummvm/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "_puzzleData is written only as setVal(tag, makePuzzleData(tag)) (scene.cpp:1833); makePuzzleData returns new MagnetMazePuzzleData() only for tag 'MMAZ' (puzzledata.cpp:796). The sink queries tag 'TMRS' behind a contains() guard, so MagnetMazePuzzleData can never flow to the (TimerData*) cast.",
+      "evidence": [
+        {
+          "claim": "Scene::_puzzleData is a HashMap<uint32, PuzzleData*> keyed by tag and its only insertion site is setVal(tag, makePuzzleData(tag)) inside getPuzzleData, so the stored type always matches the map key tag.",
+          "kind": "source",
+          "line": 1833,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/state/scene.cpp"
+        },
+        {
+          "claim": "makePuzzleData returns new MagnetMazePuzzleData() only under case MagnetMazePuzzleData::getTag() = MKTAG('M','M','A','Z'), a unique fourCC.",
+          "kind": "source",
+          "line": 796,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/puzzledata.cpp"
+        },
+        {
+          "claim": "The sink calls getPuzzleData(TimerData::getTag() = 'TMRS') behind a _puzzleData.contains(TimerData::getTag()) guard, so only a TimerData can be stored under the queried key.",
+          "kind": "source",
+          "line": 2087,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/state/scene.cpp"
+        }
+      ]
+    },
+    {
+      "id": "scummvm-0176-route-0017",
+      "allocated_type": "GridMapPuzzleData",
+      "source_path": "engines/nancy/puzzledata.cpp",
+      "source_line": 799,
+      "path_evidence": "results/scummvm/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "_puzzleData is written only as setVal(tag, makePuzzleData(tag)) (scene.cpp:1833); makePuzzleData returns new GridMapPuzzleData() only for tag 'GMAP' (puzzledata.cpp:798). The sink queries tag 'TMRS' behind a contains() guard, so GridMapPuzzleData can never flow to the (TimerData*) cast.",
+      "evidence": [
+        {
+          "claim": "Scene::_puzzleData is a HashMap<uint32, PuzzleData*> keyed by tag and its only insertion site is setVal(tag, makePuzzleData(tag)) inside getPuzzleData, so the stored type always matches the map key tag.",
+          "kind": "source",
+          "line": 1833,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/state/scene.cpp"
+        },
+        {
+          "claim": "makePuzzleData returns new GridMapPuzzleData() only under case GridMapPuzzleData::getTag() = MKTAG('G','M','A','P'), a unique fourCC.",
+          "kind": "source",
+          "line": 798,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/puzzledata.cpp"
+        },
+        {
+          "claim": "The sink calls getPuzzleData(TimerData::getTag() = 'TMRS') behind a _puzzleData.contains(TimerData::getTag()) guard, so only a TimerData can be stored under the queried key.",
+          "kind": "source",
+          "line": 2087,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/state/scene.cpp"
+        }
+      ]
+    },
+    {
+      "id": "scummvm-0176-route-0018",
+      "allocated_type": "JournalData",
+      "source_path": "engines/nancy/puzzledata.cpp",
+      "source_line": 801,
+      "path_evidence": "results/scummvm/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "_puzzleData is written only as setVal(tag, makePuzzleData(tag)) (scene.cpp:1833); makePuzzleData returns new JournalData() only for tag 'JOUR' (puzzledata.cpp:800). The sink queries tag 'TMRS' behind a contains() guard, so JournalData can never flow to the (TimerData*) cast.",
+      "evidence": [
+        {
+          "claim": "Scene::_puzzleData is a HashMap<uint32, PuzzleData*> keyed by tag and its only insertion site is setVal(tag, makePuzzleData(tag)) inside getPuzzleData, so the stored type always matches the map key tag.",
+          "kind": "source",
+          "line": 1833,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/state/scene.cpp"
+        },
+        {
+          "claim": "makePuzzleData returns new JournalData() only under case JournalData::getTag() = MKTAG('J','O','U','R'), a unique fourCC.",
+          "kind": "source",
+          "line": 800,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/puzzledata.cpp"
+        },
+        {
+          "claim": "The sink calls getPuzzleData(TimerData::getTag() = 'TMRS') behind a _puzzleData.contains(TimerData::getTag()) guard, so only a TimerData can be stored under the queried key.",
+          "kind": "source",
+          "line": 2087,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/state/scene.cpp"
+        }
+      ]
+    },
+    {
+      "id": "scummvm-0176-route-0019",
+      "allocated_type": "TableData",
+      "source_path": "engines/nancy/puzzledata.cpp",
+      "source_line": 803,
+      "path_evidence": "results/scummvm/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "_puzzleData is written only as setVal(tag, makePuzzleData(tag)) (scene.cpp:1833); makePuzzleData returns new TableData() only for tag 'TABL' (puzzledata.cpp:802). The sink queries tag 'TMRS' behind a contains() guard, so TableData can never flow to the (TimerData*) cast.",
+      "evidence": [
+        {
+          "claim": "Scene::_puzzleData is a HashMap<uint32, PuzzleData*> keyed by tag and its only insertion site is setVal(tag, makePuzzleData(tag)) inside getPuzzleData, so the stored type always matches the map key tag.",
+          "kind": "source",
+          "line": 1833,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/state/scene.cpp"
+        },
+        {
+          "claim": "makePuzzleData returns new TableData() only under case TableData::getTag() = MKTAG('T','A','B','L'), a unique fourCC.",
+          "kind": "source",
+          "line": 802,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/puzzledata.cpp"
+        },
+        {
+          "claim": "The sink calls getPuzzleData(TimerData::getTag() = 'TMRS') behind a _puzzleData.contains(TimerData::getTag()) guard, so only a TimerData can be stored under the queried key.",
+          "kind": "source",
+          "line": 2087,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/state/scene.cpp"
+        }
+      ]
+    },
+    {
+      "id": "scummvm-0176-route-0020",
+      "allocated_type": "CellPhoneData",
+      "source_path": "engines/nancy/puzzledata.cpp",
+      "source_line": 805,
+      "path_evidence": "results/scummvm/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "_puzzleData is written only as setVal(tag, makePuzzleData(tag)) (scene.cpp:1833); makePuzzleData returns new CellPhoneData() only for tag 'CELL' (puzzledata.cpp:804). The sink queries tag 'TMRS' behind a contains() guard, so CellPhoneData can never flow to the (TimerData*) cast.",
+      "evidence": [
+        {
+          "claim": "Scene::_puzzleData is a HashMap<uint32, PuzzleData*> keyed by tag and its only insertion site is setVal(tag, makePuzzleData(tag)) inside getPuzzleData, so the stored type always matches the map key tag.",
+          "kind": "source",
+          "line": 1833,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/state/scene.cpp"
+        },
+        {
+          "claim": "makePuzzleData returns new CellPhoneData() only under case CellPhoneData::getTag() = MKTAG('C','E','L','L'), a unique fourCC.",
+          "kind": "source",
+          "line": 804,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/puzzledata.cpp"
+        },
+        {
+          "claim": "The sink calls getPuzzleData(TimerData::getTag() = 'TMRS') behind a _puzzleData.contains(TimerData::getTag()) guard, so only a TimerData can be stored under the queried key.",
+          "kind": "source",
+          "line": 2087,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/state/scene.cpp"
+        }
+      ]
+    },
+    {
+      "id": "scummvm-0176-route-0021",
+      "allocated_type": "CellPhonePictureData",
+      "source_path": "engines/nancy/puzzledata.cpp",
+      "source_line": 807,
+      "path_evidence": "results/scummvm/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "_puzzleData is written only as setVal(tag, makePuzzleData(tag)) (scene.cpp:1833); makePuzzleData returns new CellPhonePictureData() only for tag 'CPIC' (puzzledata.cpp:806). The sink queries tag 'TMRS' behind a contains() guard, so CellPhonePictureData can never flow to the (TimerData*) cast.",
+      "evidence": [
+        {
+          "claim": "Scene::_puzzleData is a HashMap<uint32, PuzzleData*> keyed by tag and its only insertion site is setVal(tag, makePuzzleData(tag)) inside getPuzzleData, so the stored type always matches the map key tag.",
+          "kind": "source",
+          "line": 1833,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/state/scene.cpp"
+        },
+        {
+          "claim": "makePuzzleData returns new CellPhonePictureData() only under case CellPhonePictureData::getTag() = MKTAG('C','P','I','C'), a unique fourCC.",
+          "kind": "source",
+          "line": 806,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/puzzledata.cpp"
+        },
+        {
+          "claim": "The sink calls getPuzzleData(TimerData::getTag() = 'TMRS') behind a _puzzleData.contains(TimerData::getTag()) guard, so only a TimerData can be stored under the queried key.",
+          "kind": "source",
+          "line": 2087,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/state/scene.cpp"
+        }
+      ]
+    },
+    {
+      "id": "scummvm-0176-route-0022",
+      "allocated_type": "UIResourceData",
+      "source_path": "engines/nancy/puzzledata.cpp",
+      "source_line": 811,
+      "path_evidence": "results/scummvm/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "_puzzleData is written only as setVal(tag, makePuzzleData(tag)) (scene.cpp:1833); makePuzzleData returns new UIResourceData() only for tag 'URES' (puzzledata.cpp:810). The sink queries tag 'TMRS' behind a contains() guard, so UIResourceData can never flow to the (TimerData*) cast.",
+      "evidence": [
+        {
+          "claim": "Scene::_puzzleData is a HashMap<uint32, PuzzleData*> keyed by tag and its only insertion site is setVal(tag, makePuzzleData(tag)) inside getPuzzleData, so the stored type always matches the map key tag.",
+          "kind": "source",
+          "line": 1833,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/state/scene.cpp"
+        },
+        {
+          "claim": "makePuzzleData returns new UIResourceData() only under case UIResourceData::getTag() = MKTAG('U','R','E','S'), a unique fourCC.",
+          "kind": "source",
+          "line": 810,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/puzzledata.cpp"
+        },
+        {
+          "claim": "The sink calls getPuzzleData(TimerData::getTag() = 'TMRS') behind a _puzzleData.contains(TimerData::getTag()) guard, so only a TimerData can be stored under the queried key.",
+          "kind": "source",
+          "line": 2087,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/state/scene.cpp"
+        }
+      ]
+    },
+    {
+      "id": "scummvm-0176-route-0023",
+      "allocated_type": "TaskbarData",
+      "source_path": "engines/nancy/puzzledata.cpp",
+      "source_line": 813,
+      "path_evidence": "results/scummvm/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "_puzzleData is written only as setVal(tag, makePuzzleData(tag)) (scene.cpp:1833); makePuzzleData returns new TaskbarData() only for tag 'TSKB' (puzzledata.cpp:812). The sink queries tag 'TMRS' behind a contains() guard, so TaskbarData can never flow to the (TimerData*) cast.",
+      "evidence": [
+        {
+          "claim": "Scene::_puzzleData is a HashMap<uint32, PuzzleData*> keyed by tag and its only insertion site is setVal(tag, makePuzzleData(tag)) inside getPuzzleData, so the stored type always matches the map key tag.",
+          "kind": "source",
+          "line": 1833,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/state/scene.cpp"
+        },
+        {
+          "claim": "makePuzzleData returns new TaskbarData() only under case TaskbarData::getTag() = MKTAG('T','S','K','B'), a unique fourCC.",
+          "kind": "source",
+          "line": 812,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/puzzledata.cpp"
+        },
+        {
+          "claim": "The sink calls getPuzzleData(TimerData::getTag() = 'TMRS') behind a _puzzleData.contains(TimerData::getTag()) guard, so only a TimerData can be stored under the queried key.",
+          "kind": "source",
+          "line": 2087,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/state/scene.cpp"
+        }
+      ]
+    },
+    {
+      "id": "scummvm-0176-route-0024",
+      "allocated_type": "PlayerCharacterData",
+      "source_path": "engines/nancy/puzzledata.cpp",
+      "source_line": 815,
+      "path_evidence": "results/scummvm/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "_puzzleData is written only as setVal(tag, makePuzzleData(tag)) (scene.cpp:1833); makePuzzleData returns new PlayerCharacterData() only for tag 'PCHR' (puzzledata.cpp:814). The sink queries tag 'TMRS' behind a contains() guard, so PlayerCharacterData can never flow to the (TimerData*) cast.",
+      "evidence": [
+        {
+          "claim": "Scene::_puzzleData is a HashMap<uint32, PuzzleData*> keyed by tag and its only insertion site is setVal(tag, makePuzzleData(tag)) inside getPuzzleData, so the stored type always matches the map key tag.",
+          "kind": "source",
+          "line": 1833,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/state/scene.cpp"
+        },
+        {
+          "claim": "makePuzzleData returns new PlayerCharacterData() only under case PlayerCharacterData::getTag() = MKTAG('P','C','H','R'), a unique fourCC.",
+          "kind": "source",
+          "line": 814,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/puzzledata.cpp"
+        },
+        {
+          "claim": "The sink calls getPuzzleData(TimerData::getTag() = 'TMRS') behind a _puzzleData.contains(TimerData::getTag()) guard, so only a TimerData can be stored under the queried key.",
+          "kind": "source",
+          "line": 2087,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/state/scene.cpp"
+        }
+      ]
+    }
+  ],
+  "finished": true,
+  "candidate_label": "blocked",
+  "summary": "All 24 incompatible routes are blocked by the tag-keyed map invariant in the nancy engine: Scene::_puzzleData (HashMap<uint32, PuzzleData*>, scene.h:446) is written only at scene.cpp:1833 via setVal(tag, makePuzzleData(tag)), and makePuzzleData (puzzledata.cpp:764-819) allocates each concrete type exclusively under its own unique fourCC tag case. Each incompatible allocation (BuildPuzzleData, MirrorLightData, DrivingData, WordFindPuzzleData, HangmanData, DecoderData, SliderPuzzleData, RippedLetterPuzzleData, TowerPuzzleData, RiddlePuzzleData, SoundEqualizerPuzzleData, AssemblyPuzzleData, QuizPuzzleData, BeadPuzzleData, SortPuzzleData, MagnetMazePuzzleData, GridMapPuzzleData, JournalData, TableData, CellPhoneData, CellPhonePictureData, UIResourceData, TaskbarData, PlayerCharacterData) is therefore stored only under its own tag and can never be returned by the sink's getPuzzleData(TimerData::getTag() = 'TMRS'), which is additionally guarded by a contains('TMRS') check at scene.cpp:2083-2087. The only value ever castable at scene.cpp:2087 is a genuine TimerData."
+}

@@ -1,0 +1,217 @@
+{
+  "version": 1,
+  "candidate_id": "chakracore-0118",
+  "sink": {
+    "path": "lib/Parser/ptree.cpp",
+    "line": 172,
+    "target_type": "ParseNodeIf"
+  },
+  "routes": [
+    {
+      "id": "chakracore-0118-route-0001",
+      "allocated_type": "ParseNodeUni",
+      "source_path": "lib/Parser/Parse.cpp",
+      "source_line": 891,
+      "path_evidence": "results/chakracore/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "blocked: every CreateUniNode call site passes a fixed unary-family nop (knopThrow, knopObject, knopComputedName, knopEllipsis, knopIncPost/DecPost) or the unary-operator parsing path (Parse.cpp:9012) whose nop variable ranges only over unary ops. CopyPnode's knopIf case is Assert(false). The sole knopIf allocation is Parse.cpp:10810 CreateNodeForOpT<knopIf>, which Anews OpCodeTrait<knopIf>::ParseNodeType == ParseNodeIf (ptree.h:1095-1101). A knopIf-tagged node is never a ParseNodeUni allocation, so this route cannot reach AsParseNodeIf with a mismatched object.",
+      "evidence": [
+        {
+          "claim": "All knopIf AST nodes are created via CreateNodeForOpT<knopIf> in the tkIF statement case; no other allocation site produces a node with nop == knopIf.",
+          "kind": "source",
+          "line": 10810,
+          "path": "sources/ChakraCore-codeql-2024/lib/Parser/Parse.cpp"
+        },
+        {
+          "claim": "CopyPnode's unary case calls CreateUniNode only for fixed unary nops (knopNot through knopDelete) and its knopIf case is Assert(false), so no knopIf node flows into CreateUniNode.",
+          "kind": "source",
+          "line": 12690,
+          "path": "sources/ChakraCore-codeql-2024/lib/Parser/Parse.cpp"
+        },
+        {
+          "claim": "The PTNODE macro makes OpCodeTrait<knopIf>::ParseNodeType == ParseNodeIf, so the only knopIf allocation is ParseNodeIf.",
+          "kind": "source",
+          "line": 1095,
+          "path": "sources/ChakraCore-codeql-2024/lib/Parser/ptree.h"
+        }
+      ]
+    },
+    {
+      "id": "chakracore-0118-route-0002",
+      "allocated_type": "ParseNodeBin",
+      "source_path": "lib/Parser/Parse.cpp",
+      "source_line": 900,
+      "path_evidence": "results/chakracore/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "blocked: CreateBinNode (both overloads and StaticCreateBinNode) is only called with binary-family or member/call nops throughout Parse.cpp; no call site can supply knopIf. The only knopIf allocation is Parse.cpp:10810 CreateNodeForOpT<knopIf>, which instantiates StaticCreateNodeT<knopIf> and Anews OpCodeTrait<knopIf>::ParseNodeType == ParseNodeIf (ptree.h:1095-1101). A knopIf-tagged node is never a ParseNodeBin allocation.",
+      "evidence": [
+        {
+          "claim": "All knopIf AST nodes are created via CreateNodeForOpT<knopIf> in the tkIF statement case; no other allocation site produces a node with nop == knopIf.",
+          "kind": "source",
+          "line": 10810,
+          "path": "sources/ChakraCore-codeql-2024/lib/Parser/Parse.cpp"
+        },
+        {
+          "claim": "CreateBinNode call sites use fixed binary-family nops (knopList, knopCall, knopNew, knopIndex, knopMember, knopAsg*, knopGetMember/knopSetMember) or accessor/access nops; none can pass knopIf.",
+          "kind": "source",
+          "line": 900,
+          "path": "sources/ChakraCore-codeql-2024/lib/Parser/Parse.cpp"
+        },
+        {
+          "claim": "The PTNODE macro makes OpCodeTrait<knopIf>::ParseNodeType == ParseNodeIf, so CreateNodeForOpT<knopIf> allocates ParseNodeIf, not ParseNodeBin.",
+          "kind": "source",
+          "line": 1095,
+          "path": "sources/ChakraCore-codeql-2024/lib/Parser/ptree.h"
+        }
+      ]
+    },
+    {
+      "id": "chakracore-0118-route-0003",
+      "allocated_type": "ParseNodeTri",
+      "source_path": "lib/Parser/Parse.cpp",
+      "source_line": 997,
+      "path_evidence": "results/chakracore/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "blocked: CreateTriNode's only callers pass knopQmark (ternary conditional); CopyPnode's knopIf case is Assert(false). The sole knopIf allocation is Parse.cpp:10810 CreateNodeForOpT<knopIf>, which Anews ParseNodeIf per the PTNODE/OpCodeTrait mapping (ptree.h:1095-1101). A knopIf-tagged node is never a ParseNodeTri allocation.",
+      "evidence": [
+        {
+          "claim": "All knopIf AST nodes are created via CreateNodeForOpT<knopIf> in the tkIF statement case; no other allocation site produces a node with nop == knopIf.",
+          "kind": "source",
+          "line": 10810,
+          "path": "sources/ChakraCore-codeql-2024/lib/Parser/Parse.cpp"
+        },
+        {
+          "claim": "CreateTriNode is called only with knopQmark (Parse.cpp:9256) and via CopyPnode's knopQmark case; its knopIf case is Assert(false), so no knopIf node flows into CreateTriNode.",
+          "kind": "source",
+          "line": 12797,
+          "path": "sources/ChakraCore-codeql-2024/lib/Parser/Parse.cpp"
+        },
+        {
+          "claim": "The PTNODE macro makes OpCodeTrait<knopIf>::ParseNodeType == ParseNodeIf, so CreateNodeForOpT<knopIf> allocates ParseNodeIf, not ParseNodeTri.",
+          "kind": "source",
+          "line": 1095,
+          "path": "sources/ChakraCore-codeql-2024/lib/Parser/ptree.h"
+        }
+      ]
+    },
+    {
+      "id": "chakracore-0118-route-0004",
+      "allocated_type": "ParseNodeName",
+      "source_path": "lib/Parser/Parse.cpp",
+      "source_line": 1068,
+      "path_evidence": "results/chakracore/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "blocked: CreateNameNode always allocates ParseNodeName with the fixed knopName node kind; it has no nop parameter and cannot produce a knopIf-tagged node. The sole knopIf allocation is Parse.cpp:10810 CreateNodeForOpT<knopIf>, which Anews ParseNodeIf (ptree.h:1095-1101). A ParseNodeName allocation therefore never reaches AsParseNodeIf.",
+      "evidence": [
+        {
+          "claim": "All knopIf AST nodes are created via CreateNodeForOpT<knopIf> in the tkIF statement case; no other allocation site produces a node with nop == knopIf.",
+          "kind": "source",
+          "line": 10810,
+          "path": "sources/ChakraCore-codeql-2024/lib/Parser/Parse.cpp"
+        },
+        {
+          "claim": "CreateNameNode allocates ParseNodeName unconditionally (nop is fixed to knopName inside the ParseNodeName constructor family); it is called only for identifier/argument/catch-name nodes and never with an if-statement role.",
+          "kind": "source",
+          "line": 1068,
+          "path": "sources/ChakraCore-codeql-2024/lib/Parser/Parse.cpp"
+        },
+        {
+          "claim": "The PTNODE macro makes OpCodeTrait<knopIf>::ParseNodeType == ParseNodeIf, so CreateNodeForOpT<knopIf> allocates ParseNodeIf, not ParseNodeName.",
+          "kind": "source",
+          "line": 1095,
+          "path": "sources/ChakraCore-codeql-2024/lib/Parser/ptree.h"
+        }
+      ]
+    },
+    {
+      "id": "chakracore-0118-route-0005",
+      "allocated_type": "ParseNodeCall",
+      "source_path": "lib/Parser/Parse.cpp",
+      "source_line": 1175,
+      "path_evidence": "results/chakracore/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "blocked: CreateCallNode's call sites pass only knopCall/knopNew/class nops (Parse.cpp:2753, 3600, 3983, 7159, 8424, 12793); CopyPnode's knopIf case is Assert(false). The sole knopIf allocation is Parse.cpp:10810 CreateNodeForOpT<knopIf>, which Anews ParseNodeIf (ptree.h:1095-1101). A knopIf-tagged node is never a ParseNodeCall allocation.",
+      "evidence": [
+        {
+          "claim": "All knopIf AST nodes are created via CreateNodeForOpT<knopIf> in the tkIF statement case; no other allocation site produces a node with nop == knopIf.",
+          "kind": "source",
+          "line": 10810,
+          "path": "sources/ChakraCore-codeql-2024/lib/Parser/Parse.cpp"
+        },
+        {
+          "claim": "CreateCallNode is called only with knopCall, knopNew, and class-declaration nops (see comment at lines 1171-1174 noting derived classes must match kcbPnCall size); the comment explicitly documents that only Call-family nodes are created here.",
+          "kind": "source",
+          "line": 1169,
+          "path": "sources/ChakraCore-codeql-2024/lib/Parser/Parse.cpp"
+        },
+        {
+          "claim": "The PTNODE macro makes OpCodeTrait<knopIf>::ParseNodeType == ParseNodeIf, so CreateNodeForOpT<knopIf> allocates ParseNodeIf, not ParseNodeCall.",
+          "kind": "source",
+          "line": 1095,
+          "path": "sources/ChakraCore-codeql-2024/lib/Parser/ptree.h"
+        }
+      ]
+    },
+    {
+      "id": "chakracore-0118-route-0006",
+      "allocated_type": "ParseNodeModule",
+      "source_path": "lib/Parser/Parse.h",
+      "source_line": 371,
+      "path_evidence": "results/chakracore/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "blocked: the template at Parse.h:371 is type-correct by construction — it allocates OpCodeTrait<nop>::ParseNodeType. For this route the allocated type is ParseNodeModule, meaning the instantiation nop is knopModule (per the PTNODE/trait mapping at ptree.h:1095-1101); a node from this site always carries knopModule, so AsParseNodeIf's tag (knopIf) can never match. There is no path that instantiates this template with a mismatched type/nop pair.",
+      "evidence": [
+        {
+          "claim": "The PTNODE macro makes OpCodeTrait<nop>::ParseNodeType the trait-matched type, so the Anew at Parse.h:371 allocates exactly the node type for the template's nop; an instantiation allocating ParseNodeModule uses nop == knopModule, never knopIf.",
+          "kind": "source",
+          "line": 1095,
+          "path": "sources/ChakraCore-codeql-2024/lib/Parser/ptree.h"
+        },
+        {
+          "claim": "The only direct StaticCreateNodeT instantiations are StaticCreateNodeT<knopFor> in ByteCodeGenerator.cpp:4015 and 4022; all other uses go through CreateNodeForOpT<nop>, whose allocation type is OpCodeTrait<nop>::ParseNodeType.",
+          "kind": "source",
+          "line": 4015,
+          "path": "sources/ChakraCore-codeql-2024/lib/Runtime/ByteCode/ByteCodeGenerator.cpp"
+        },
+        {
+          "claim": "All knopIf AST nodes are created via CreateNodeForOpT<knopIf> in the tkIF statement case, which allocates ParseNodeIf, not ParseNodeModule.",
+          "kind": "source",
+          "line": 10810,
+          "path": "sources/ChakraCore-codeql-2024/lib/Parser/Parse.cpp"
+        }
+      ]
+    },
+    {
+      "id": "chakracore-0118-route-0007",
+      "allocated_type": "ParseNodeProg",
+      "source_path": "lib/Parser/Parse.h",
+      "source_line": 371,
+      "path_evidence": "results/chakracore/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "blocked: same type-correct-by-construction argument as route-0006 — the template allocates OpCodeTrait<nop>::ParseNodeType, so a ParseNodeProg allocation carries knopProg, and AsParseNodeIf's knopIf tag can never match. knopIf nodes are exclusively Parse.cpp:10810 CreateNodeForOpT<knopIf> ParseNodeIf allocations (ptree.h:1095-1101).",
+      "evidence": [
+        {
+          "claim": "The PTNODE macro makes OpCodeTrait<nop>::ParseNodeType the trait-matched type, so the Anew at Parse.h:371 allocates exactly the node type for the template's nop; an instantiation allocating ParseNodeProg uses nop == knopProg, never knopIf.",
+          "kind": "source",
+          "line": 1095,
+          "path": "sources/ChakraCore-codeql-2024/lib/Parser/ptree.h"
+        },
+        {
+          "claim": "The only direct StaticCreateNodeT instantiations are StaticCreateNodeT<knopFor> in ByteCodeGenerator.cpp:4015 and 4022; all other uses go through CreateNodeForOpT<nop>, whose allocation type is OpCodeTrait<nop>::ParseNodeType.",
+          "kind": "source",
+          "line": 4015,
+          "path": "sources/ChakraCore-codeql-2024/lib/Runtime/ByteCode/ByteCodeGenerator.cpp"
+        },
+        {
+          "claim": "All knopIf AST nodes are created via CreateNodeForOpT<knopIf> in the tkIF statement case, which allocates ParseNodeIf, not ParseNodeProg.",
+          "kind": "source",
+          "line": 10810,
+          "path": "sources/ChakraCore-codeql-2024/lib/Parser/Parse.cpp"
+        }
+      ]
+    }
+  ],
+  "finished": true,
+  "candidate_label": "blocked",
+  "summary": "All 7 incompatible allocation-to-AsParseNodeIf routes blocked. ChakraCore's ParseNode hierarchy is a tagged (nop-field) non-polymorphic AST: the only allocation site that produces a node with nop == knopIf is Parse.cpp:10810 (tkIF statement) via CreateNodeForOpT<knopIf>, which instantiates the StaticCreateNodeT template (Parse.h:371) and Anews OpCodeTrait<knopIf>::ParseNodeType == ParseNodeIf (PTNODE macro, ptree.h:1095-1101, ptlist.h:134). The fixed-type factories (CreateUniNode/BinNode/TriNode/NameNode/CallNode) are only ever called with nops of their own families (unary ops, binary/member/call ops, knopQmark, knopName), and CopyPnode's knopIf case is Assert(false), so no knopIf-tagged node can ever be a ParseNodeUni/Bin/Tri/Name/Call allocation. The template site is type-correct by construction: an instantiation allocating ParseNodeModule or ParseNodeProg carries knopModule/knopProg, which never matches AsParseNodeIf's knopIf tag. No dynamic confirmation was needed since no route is even source-feasible."
+}

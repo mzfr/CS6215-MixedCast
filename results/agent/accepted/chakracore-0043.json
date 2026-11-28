@@ -1,0 +1,296 @@
+{
+  "version": 1,
+  "candidate_id": "chakracore-0043",
+  "sink": {
+    "path": "lib/Backend/Opnd.cpp",
+    "line": 384,
+    "target_type": "SymOpnd"
+  },
+  "routes": [
+    {
+      "id": "chakracore-0043-route-0001",
+      "allocated_type": "RegOpnd",
+      "source_path": "lib/Backend/Opnd.cpp",
+      "source_line": 1148,
+      "path_evidence": "results/chakracore/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Opnd::Copy dispatches on this->m_kind; the SymOpnd cast at line 384 is only reachable in case OpndKindSym. The RegOpnd allocated at line 1148 has m_kind = OpndKindReg, set in RegOpnd::Initialize (line 1100) invoked from both RegOpnd constructors, and m_kind is never reassigned after construction anywhere in the codebase. It dispatches to case OpndKindReg (line 390), so the incompatible allocation and the cast cannot occur together.",
+      "evidence": [
+        {
+          "claim": "The SymOpnd cast at line 384 executes only inside case OpndKindSym of a switch on this->m_kind in Opnd::Copy.",
+          "kind": "source",
+          "line": 363,
+          "path": "sources/ChakraCore-codeql-2024/lib/Backend/Opnd.cpp"
+        },
+        {
+          "claim": "RegOpnd::Initialize, called from both RegOpnd constructors, sets m_kind = OpndKindReg, so an object allocated at line 1148 is dispatched to case OpndKindReg (line 390) and can never reach the OpndKindSym case.",
+          "kind": "source",
+          "line": 1100,
+          "path": "sources/ChakraCore-codeql-2024/lib/Backend/Opnd.cpp"
+        },
+        {
+          "claim": "m_kind is assigned only in the Opnd base constructors (Opnd.h:137,151) and in each New/Init function with the value matching the allocated type; there is no post-construction reassignment anywhere in the codebase, so the kind invariant cannot be violated at runtime.",
+          "kind": "source",
+          "line": 1100,
+          "path": "sources/ChakraCore-codeql-2024/lib/Backend/Opnd.cpp"
+        }
+      ]
+    },
+    {
+      "id": "chakracore-0043-route-0002",
+      "allocated_type": "RegOpnd",
+      "source_path": "lib/Backend/Opnd.cpp",
+      "source_line": 1162,
+      "path_evidence": "results/chakracore/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "The RegOpnd created by RegOpnd::CopyInternal (line 1162) gets m_kind = OpndKindReg from RegOpnd::Initialize via the copy constructor (line 1100), so when Opnd::Copy is invoked on it the switch dispatches to case OpndKindReg, never to the OpndKindSym case containing the cast at line 384.",
+      "evidence": [
+        {
+          "claim": "RegOpnd::CopyInternal at line 1162 asserts m_kind == OpndKindReg and its JitAnew runs the RegOpnd copy constructor, which calls Initialize setting m_kind = OpndKindReg (line 1100).",
+          "kind": "source",
+          "line": 1161,
+          "path": "sources/ChakraCore-codeql-2024/lib/Backend/Opnd.cpp"
+        },
+        {
+          "claim": "The SymOpnd cast at line 384 executes only in case OpndKindSym of the switch on this->m_kind in Opnd::Copy; m_kind is never reassigned after construction anywhere in the codebase.",
+          "kind": "source",
+          "line": 363,
+          "path": "sources/ChakraCore-codeql-2024/lib/Backend/Opnd.cpp"
+        }
+      ]
+    },
+    {
+      "id": "chakracore-0043-route-0003",
+      "allocated_type": "ArrayRegOpnd",
+      "source_path": "lib/Backend/Opnd.cpp",
+      "source_line": 1341,
+      "path_evidence": "results/chakracore/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "The ArrayRegOpnd allocated at line 1341 inherits m_kind = OpndKindReg from RegOpnd::Initialize via its base-class constructor chain, so Opnd::Copy dispatches it to case OpndKindReg; the SymOpnd cast at line 384 is unreachable for this object.",
+      "evidence": [
+        {
+          "claim": "ArrayRegOpnd is sealed : public RegOpnd and both its constructors delegate to the RegOpnd constructors, which call Initialize setting m_kind = OpndKindReg.",
+          "kind": "source",
+          "line": 1270,
+          "path": "sources/ChakraCore-codeql-2024/lib/Backend/Opnd.cpp"
+        },
+        {
+          "claim": "In Opnd::Copy, an operand with m_kind == OpndKindReg takes case OpndKindReg (line 390), guarded by IsArrayRegOpnd() for the ArrayRegOpnd sub-branch, never case OpndKindSym.",
+          "kind": "source",
+          "line": 390,
+          "path": "sources/ChakraCore-codeql-2024/lib/Backend/Opnd.cpp"
+        }
+      ]
+    },
+    {
+      "id": "chakracore-0043-route-0004",
+      "allocated_type": "ArrayRegOpnd",
+      "source_path": "lib/Backend/Opnd.cpp",
+      "source_line": 1403,
+      "path_evidence": "results/chakracore/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "The ArrayRegOpnd created by ArrayRegOpnd::New(const RegOpnd*...) at line 1403 carries m_kind = OpndKindReg set in RegOpnd::Initialize through its constructor chain; Opnd::Copy therefore dispatches it to case OpndKindReg and the SymOpnd cast at line 384 cannot execute.",
+      "evidence": [
+        {
+          "claim": "The second ArrayRegOpnd constructor (used by the allocation at line 1403) also delegates to RegOpnd(const RegOpnd&, StackSym*), which calls Initialize setting m_kind = OpndKindReg.",
+          "kind": "source",
+          "line": 1291,
+          "path": "sources/ChakraCore-codeql-2024/lib/Backend/Opnd.cpp"
+        },
+        {
+          "claim": "The ArrayRegOpnd branch of Opnd::Copy is inside case OpndKindReg at line 391-394, guarded by IsArrayRegOpnd(); case OpndKindSym and its SymOpnd cast at line 384 are mutually exclusive with it.",
+          "kind": "source",
+          "line": 390,
+          "path": "sources/ChakraCore-codeql-2024/lib/Backend/Opnd.cpp"
+        }
+      ]
+    },
+    {
+      "id": "chakracore-0043-route-0005",
+      "allocated_type": "Simd128ConstOpnd",
+      "source_path": "lib/Backend/Opnd.cpp",
+      "source_line": 1897,
+      "path_evidence": "results/chakracore/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "The Simd128ConstOpnd allocated at line 1897 has m_kind = OpndKindSimd128Const (set at line 1902), so Opnd::Copy dispatches it to its own case; the switch cases return directly with no path from a Simd128 kind into the OpndKindSym case containing the cast at line 384.",
+      "evidence": [
+        {
+          "claim": "Simd128ConstOpnd::New sets m_kind = OpndKindSimd128Const on the object allocated at line 1897.",
+          "kind": "source",
+          "line": 1902,
+          "path": "sources/ChakraCore-codeql-2024/lib/Backend/Opnd.cpp"
+        },
+        {
+          "claim": "Opnd::Copy has no OpndKindSimd128Const fallthrough into OpndKindSym: each case returns directly, so a Simd128ConstOpnd is handled in its own case (line 415 region) and the SymOpnd cast at line 384 is unreachable for it.",
+          "kind": "source",
+          "line": 363,
+          "path": "sources/ChakraCore-codeql-2024/lib/Backend/Opnd.cpp"
+        }
+      ]
+    },
+    {
+      "id": "chakracore-0043-route-0006",
+      "allocated_type": "DiagHelperCallOpnd",
+      "source_path": "lib/Backend/Opnd.cpp",
+      "source_line": 2030,
+      "path_evidence": "results/chakracore/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "The DiagHelperCallOpnd allocated at line 2030 has m_kind = OpndKindHelperCall, so Opnd::Copy dispatches it to case OpndKindHelperCall where it correctly takes the DiagHelperCallOpnd branch (flag true, line 2033); the SymOpnd cast at line 384 in case OpndKindSym is unreachable for it.",
+      "evidence": [
+        {
+          "claim": "DiagHelperCallOpnd::New calls HelperCallOpnd::Init which sets m_kind = OpndKindHelperCall (line 1981), so the object allocated at line 2030 dispatches to case OpndKindHelperCall in Opnd::Copy, not case OpndKindSym.",
+          "kind": "source",
+          "line": 1981,
+          "path": "sources/ChakraCore-codeql-2024/lib/Backend/Opnd.cpp"
+        },
+        {
+          "claim": "Within case OpndKindHelperCall, the DiagHelperCallOpnd sub-cast is guarded by IsDiagHelperCallOpnd() which is exactly true for this object (isDiagHelperCallOpnd = true set at line 2033), so any DiagHelperCallOpnd taking this route matches its correct dynamic type rather than the SymOpnd cast.",
+          "kind": "source",
+          "line": 2033,
+          "path": "sources/ChakraCore-codeql-2024/lib/Backend/Opnd.cpp"
+        }
+      ]
+    },
+    {
+      "id": "chakracore-0043-route-0007",
+      "allocated_type": "AddrOpnd",
+      "source_path": "lib/Backend/Opnd.cpp",
+      "source_line": 2072,
+      "path_evidence": "results/chakracore/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "The AddrOpnd allocated at line 2072 has m_kind = OpndKindAddr (line 2108), so Opnd::Copy dispatches it to case OpndKindAddr which returns immediately; the SymOpnd cast at line 384 cannot execute on it.",
+      "evidence": [
+        {
+          "claim": "AddrOpnd::New sets m_kind = OpndKindAddr on the object allocated at line 2072.",
+          "kind": "source",
+          "line": 2108,
+          "path": "sources/ChakraCore-codeql-2024/lib/Backend/Opnd.cpp"
+        },
+        {
+          "claim": "In Opnd::Copy, case OpndKindAddr at line 398 returns static_cast<AddrOpnd*>(this)->CopyInternal(func) directly; switch cases never fall through into case OpndKindSym.",
+          "kind": "source",
+          "line": 398,
+          "path": "sources/ChakraCore-codeql-2024/lib/Backend/Opnd.cpp"
+        }
+      ]
+    },
+    {
+      "id": "chakracore-0043-route-0008",
+      "allocated_type": "AddrOpnd",
+      "source_path": "lib/Backend/Opnd.cpp",
+      "source_line": 2118,
+      "path_evidence": "results/chakracore/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "The AddrOpnd allocated at line 2118 carries m_kind = OpndKindAddr (line 2158), permanently; Opnd::Copy dispatches it to case OpndKindAddr and the SymOpnd cast at line 384 is unreachable.",
+      "evidence": [
+        {
+          "claim": "The second AddrOpnd::New overload sets m_kind = OpndKindAddr on the object allocated at line 2118.",
+          "kind": "source",
+          "line": 2158,
+          "path": "sources/ChakraCore-codeql-2024/lib/Backend/Opnd.cpp"
+        },
+        {
+          "claim": "m_kind is only assigned in constructors/New functions with the kind matching the allocated type; no code path mutates it afterwards, so an AddrOpnd can never present OpndKindSym to the switch in Opnd::Copy.",
+          "kind": "source",
+          "line": 332,
+          "path": "sources/ChakraCore-codeql-2024/lib/Backend/Opnd.h"
+        }
+      ]
+    },
+    {
+      "id": "chakracore-0043-route-0009",
+      "allocated_type": "ListOpnd",
+      "source_path": "lib/Backend/Opnd.cpp",
+      "source_line": 2344,
+      "path_evidence": "results/chakracore/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "The ListOpnd allocated at line 2344 has m_kind = OpndKindList (line 2363); Opnd::Copy dispatches it to case OpndKindList, so the SymOpnd cast at line 384 in case OpndKindSym cannot execute on it.",
+      "evidence": [
+        {
+          "claim": "ListOpnd::ListOpnd sets m_kind = OpndKindList, so the object allocated at line 2344 dispatches to case OpndKindList in Opnd::Copy.",
+          "kind": "source",
+          "line": 2363,
+          "path": "sources/ChakraCore-codeql-2024/lib/Backend/Opnd.cpp"
+        },
+        {
+          "claim": "Opnd::Copy's case OpndKindList returns static_cast<ListOpnd*>(this)->CopyInternal(func) directly with no fallthrough into case OpndKindSym.",
+          "kind": "source",
+          "line": 413,
+          "path": "sources/ChakraCore-codeql-2024/lib/Backend/Opnd.cpp"
+        }
+      ]
+    },
+    {
+      "id": "chakracore-0043-route-0010",
+      "allocated_type": "IndirOpnd",
+      "source_path": "lib/Backend/Opnd.cpp",
+      "source_line": 2451,
+      "path_evidence": "results/chakracore/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "The IndirOpnd allocated at line 2451 has m_kind = OpndKindIndir (line 2460); Opnd::Copy dispatches it to case OpndKindIndir, so the SymOpnd cast at line 384 is unreachable for it.",
+      "evidence": [
+        {
+          "claim": "The IndirOpnd::New overload whose allocation is at line 2451 sets m_kind = OpndKindIndir on the new object.",
+          "kind": "source",
+          "line": 2460,
+          "path": "sources/ChakraCore-codeql-2024/lib/Backend/Opnd.cpp"
+        },
+        {
+          "claim": "Opnd::Copy handles case OpndKindIndir by returning static_cast<IndirOpnd*>(this)->CopyInternal(func); cases return directly and never fall through into case OpndKindSym.",
+          "kind": "source",
+          "line": 420,
+          "path": "sources/ChakraCore-codeql-2024/lib/Backend/Opnd.cpp"
+        }
+      ]
+    },
+    {
+      "id": "chakracore-0043-route-0011",
+      "allocated_type": "IndirOpnd",
+      "source_path": "lib/Backend/Opnd.cpp",
+      "source_line": 2496,
+      "path_evidence": "results/chakracore/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "The IndirOpnd allocated at line 2496 has m_kind = OpndKindIndir (line 2505); Opnd::Copy dispatches it to case OpndKindIndir and the cast at line 384 cannot execute.",
+      "evidence": [
+        {
+          "claim": "The IndirOpnd::New overload whose allocation is at line 2496 sets m_kind = OpndKindIndir on the new object.",
+          "kind": "source",
+          "line": 2505,
+          "path": "sources/ChakraCore-codeql-2024/lib/Backend/Opnd.cpp"
+        },
+        {
+          "claim": "In Opnd::Copy each switch case returns its own subclass branch immediately; an operand with m_kind == OpndKindIndir can never execute the SymOpnd cast in case OpndKindSym at line 384.",
+          "kind": "source",
+          "line": 363,
+          "path": "sources/ChakraCore-codeql-2024/lib/Backend/Opnd.cpp"
+        }
+      ]
+    },
+    {
+      "id": "chakracore-0043-route-0012",
+      "allocated_type": "IndirOpnd",
+      "source_path": "lib/Backend/Opnd.cpp",
+      "source_line": 2525,
+      "path_evidence": "results/chakracore/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "The IndirOpnd allocated at line 2525 has m_kind = OpndKindIndir (line 2536); Opnd::Copy dispatches it to case OpndKindIndir and the SymOpnd cast at line 384 is unreachable. Additionally, the m_kind invariant (set at construction, never mutated) holds globally, closing all 12 incompatible routes.",
+      "evidence": [
+        {
+          "claim": "The IndirOpnd::New overload whose allocation is at line 2525 sets m_kind = OpndKindIndir on the new object.",
+          "kind": "source",
+          "line": 2536,
+          "path": "sources/ChakraCore-codeql-2024/lib/Backend/Opnd.cpp"
+        },
+        {
+          "claim": "Opnd::m_kind is assigned only in the base constructors (Opnd.h:137 copies, Opnd.h:151 copies from a same-typed operand) and in the New/Init functions with the kind matching the allocated type; there is no code path that mutates m_kind after construction, making the dispatch invariant in Opnd::Copy sound for all 12 incompatible allocations.",
+          "kind": "source",
+          "line": 137,
+          "path": "sources/ChakraCore-codeql-2024/lib/Backend/Opnd.h"
+        }
+      ]
+    }
+  ],
+  "finished": true,
+  "candidate_label": "blocked",
+  "summary": "All 12 incompatible routes blocked. Sink is the static_cast<SymOpnd*>(this) at lib/Backend/Opnd.cpp:384 inside case OpndKindSym of Opnd::Copy's switch on this->m_kind (line 363). Every incompatible allocation (RegOpnd x2, ArrayRegOpnd x2, Simd128ConstOpnd, DiagHelperCallOpnd, AddrOpnd x2, ListOpnd, IndirOpnd x3) receives an m_kind matching its dynamic type in its New/constructor (lines 1100, 1902, 1981, 2108, 2158, 2363, 2460, 2505, 2536), and m_kind is assigned nowhere else after construction, so the switch dispatches each object to its own case and the OpndKindSym case — and thus the cast — is reachable only by SymOpnd/PropertySymOpnd allocations. No runtime confirmation attempted since a demonstrated structural invariant makes the cast unreachable for all incompatible types."
+}

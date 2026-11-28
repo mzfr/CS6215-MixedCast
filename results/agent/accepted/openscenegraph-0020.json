@@ -1,0 +1,67 @@
+{
+  "version": 1,
+  "candidate_id": "openscenegraph-0020",
+  "sink": {
+    "path": "src/osg/NodeVisitor.cpp",
+    "line": 197,
+    "target_type": "Group"
+  },
+  "routes": [
+    {
+      "id": "openscenegraph-0020-route-0001",
+      "allocated_type": "Geometry",
+      "source_path": "src/osgPlugins/obj/ReaderWriterOBJ.cpp",
+      "source_line": 539,
+      "path_evidence": "results/openscenegraph/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Dispatch invariant: apply(OccluderNode&) is entered only from META_Node-generated OccluderNode::accept (include/osg/Node:66), whose this is statically and dynamically an OccluderNode. OccluderNode : public Group (include/osg/OccluderNode:26), so static_cast<Group&> at src/osg/NodeVisitor.cpp:197 is always valid. A Geometry (Drawable subclass, include/osg/Geometry:30) dispatches apply(Geometry&) -> apply(Drawable&) -> apply(Node&) (src/osg/NodeVisitor.cpp:87) and can never reach apply(OccluderNode&); the only other apply(OccluderNode&) definitions are virtual overrides called solely via OccluderNode::accept. The ReaderWriterOBJ Geometry is only added to a Geode and never cast. The incompatible allocation and the cast cannot occur together.",
+      "evidence": [
+        {
+          "claim": "META_Node-generated accept calls nv.apply(*this) with the static type of the concrete node class, so apply(OccluderNode&) is only invoked from OccluderNode's own accept",
+          "kind": "source",
+          "line": 66,
+          "path": "build/docker-analysis/parallel/sources/openscenegraph/include/osg/Node"
+        },
+        {
+          "claim": "OccluderNode derives from Group, so the sink's static_cast<Group&> on an OccluderNode is always well-defined",
+          "kind": "source",
+          "line": 26,
+          "path": "build/docker-analysis/parallel/sources/openscenegraph/include/osg/OccluderNode"
+        },
+        {
+          "claim": "Geometry derives from Drawable, not from Group or OccluderNode",
+          "kind": "source",
+          "line": 30,
+          "path": "build/docker-analysis/parallel/sources/openscenegraph/include/osg/Geometry"
+        },
+        {
+          "claim": "apply(Geometry&) forwards to apply(Drawable&) which forwards to apply(Node&); no dispatch path leads to apply(OccluderNode&) for a Geometry object",
+          "kind": "source",
+          "line": 87,
+          "path": "build/docker-analysis/parallel/sources/openscenegraph/src/osg/NodeVisitor.cpp"
+        },
+        {
+          "claim": "The sink cast static_cast<Group&>(node) executes only when node is an actual OccluderNode, which is a Group",
+          "kind": "source",
+          "line": 197,
+          "path": "build/docker-analysis/parallel/sources/openscenegraph/src/osg/NodeVisitor.cpp"
+        },
+        {
+          "claim": "The only other apply(OccluderNode&) definitions are virtual overrides (CollectOccludersVisitor.cpp:137, osgUtil/CullVisitor.cpp:1683) reachable solely via OccluderNode::accept virtual dispatch on a real OccluderNode",
+          "kind": "source",
+          "line": 137,
+          "path": "build/docker-analysis/parallel/sources/openscenegraph/src/osg/CollectOccludersVisitor.cpp"
+        },
+        {
+          "claim": "The Geometry allocated at line 539 is only added to a Geode via geode->addDrawable(geometry) and never cast to OccluderNode& or passed to apply(OccluderNode&)",
+          "kind": "source",
+          "line": 830,
+          "path": "build/docker-analysis/parallel/sources/openscenegraph/src/osgPlugins/obj/ReaderWriterOBJ.cpp"
+        }
+      ]
+    }
+  ],
+  "finished": true,
+  "candidate_label": "blocked",
+  "summary": "Candidate openscenegraph-0020: the incompatible allocation (new osg::Geometry at src/osgPlugins/obj/ReaderWriterOBJ.cpp:539) cannot flow into NodeVisitor::apply(OccluderNode&) at src/osg/NodeVisitor.cpp:197. apply(OccluderNode&) is only entered via META_NODE-generated OccluderNode::accept on an actual OccluderNode (include/osg/Node:66), and OccluderNode derives from Group (include/osg/OccluderNode:26), so the sink's static_cast<Group&> is always well-defined. Geometry dispatches only apply(Geometry&) -> apply(Drawable&) -> apply(Node&) (src/osg/NodeVisitor.cpp:85-88); no code casts a Drawable to OccluderNode&. No dynamic confirmation needed since the route is statically impossible."
+}

@@ -1,0 +1,188 @@
+{
+  "version": 1,
+  "candidate_id": "chakracore-0008",
+  "sink": {
+    "path": "lib/Backend/LowerMDShared.cpp",
+    "line": 3535,
+    "target_type": "RegOpnd"
+  },
+  "routes": [
+    {
+      "id": "chakracore-0008-route-0001",
+      "allocated_type": "SymOpnd",
+      "source_path": "lib/Backend/Opnd.cpp",
+      "source_line": 678,
+      "path_evidence": "results/chakracore/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "The cast at LowerMDShared.cpp:3535 operates on local s3, declared IR::RegOpnd* and assigned exactly once at line 3466 to IR::RegOpnd::New(TyInt32). Opnd::UseWithNewType calls non-virtual Opnd::Use (Opnd.inl:18), returning 'this' or this->Copy(func). Opnd::Copy dispatches on m_kind (Opnd.cpp:363); for OpndKindReg it returns RegOpnd::CopyInternal (Opnd.cpp:1159) which allocates a new IR::RegOpnd. A SymOpnd allocation at Opnd.cpp:678 (OpndKindSym) can never be the operand cast at line 3535. Route blocked.",
+      "evidence": [
+        {
+          "claim": "s3 is declared as IR::RegOpnd * in GenerateFastMul and assigned only once, at line 3466, to a fresh IR::RegOpnd::New(TyInt32, this->m_func) before the cast at line 3535.",
+          "kind": "source",
+          "line": 3466,
+          "path": "sources/ChakraCore-codeql-2024/lib/Backend/LowerMDShared.cpp"
+        },
+        {
+          "claim": "Opnd::Use is non-virtual and returns either 'this' (when not in use) or this->Copy(func); it never changes the dynamic type of the operand.",
+          "kind": "source",
+          "line": 18,
+          "path": "sources/ChakraCore-codeql-2024/lib/Backend/Opnd.inl"
+        },
+        {
+          "claim": "Opnd::Copy dispatches on m_kind; for OpndKindReg it returns RegOpnd::CopyInternal which JitAnews a new IR::RegOpnd, so a use of s3 always yields a RegOpnd.",
+          "kind": "source",
+          "line": 377,
+          "path": "sources/ChakraCore-codeql-2024/lib/Backend/Opnd.cpp"
+        }
+      ]
+    },
+    {
+      "id": "chakracore-0008-route-0002",
+      "allocated_type": "PropertySymOpnd",
+      "source_path": "lib/Backend/Opnd.cpp",
+      "source_line": 855,
+      "path_evidence": "results/chakracore/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Same blocking argument as route-0001: the operand cast at LowerMDShared.cpp:3535 is the local variable s3, declared IR::RegOpnd* and assigned only at line 3466 to IR::RegOpnd::New. Opnd::UseWithNewType routes through non-virtual Opnd::Use and Opnd::Copy, which for a RegOpnd-kind operand returns RegOpnd::CopyInternal allocating an IR::RegOpnd. A PropertySymOpnd allocation at Opnd.cpp:855 has OpndKindSym and can never flow into s3. Route blocked.",
+      "evidence": [
+        {
+          "claim": "s3 is declared as IR::RegOpnd * in GenerateFastMul and assigned only once, at line 3466, to a fresh IR::RegOpnd::New(TyInt32, this->m_func) before the cast at line 3535.",
+          "kind": "source",
+          "line": 3466,
+          "path": "sources/ChakraCore-codeql-2024/lib/Backend/LowerMDShared.cpp"
+        },
+        {
+          "claim": "Opnd::Use is non-virtual and returns either 'this' (when not in use) or this->Copy(func); it never changes the dynamic type of the operand.",
+          "kind": "source",
+          "line": 18,
+          "path": "sources/ChakraCore-codeql-2024/lib/Backend/Opnd.inl"
+        },
+        {
+          "claim": "Opnd::Copy dispatches on m_kind; for OpndKindSym when the opnd IsPropertySymOpnd it returns PropertySymOpnd::CopyInternalSub, which always allocates a PropertySymOpnd, never a RegOpnd; PropertySymOpnd-kind operands never become s3.",
+          "kind": "source",
+          "line": 377,
+          "path": "sources/ChakraCore-codeql-2024/lib/Backend/Opnd.cpp"
+        }
+      ]
+    },
+    {
+      "id": "chakracore-0008-route-0003",
+      "allocated_type": "DiagHelperCallOpnd",
+      "source_path": "lib/Backend/Opnd.cpp",
+      "source_line": 2030,
+      "path_evidence": "results/chakracore/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "The cast at LowerMDShared.cpp:3535 is applied only to the local s3 (IR::RegOpnd*, assigned once at line 3466 to IR::RegOpnd::New). HelperCallOpnd allocations at Opnd.cpp:2030 have OpndKindHelperCall and cannot flow into s3; Opnd::UseWithNewType on s3 yields either s3 itself or a RegOpnd copy from RegOpnd::CopyInternal. Route blocked.",
+      "evidence": [
+        {
+          "claim": "s3 is declared as IR::RegOpnd * in GenerateFastMul and assigned only once, at line 3466, to a fresh IR::RegOpnd::New(TyInt32, this->m_func) before the cast at line 3535.",
+          "kind": "source",
+          "line": 3466,
+          "path": "sources/ChakraCore-codeql-2024/lib/Backend/LowerMDShared.cpp"
+        },
+        {
+          "claim": "Opnd::Use is non-virtual and returns either 'this' (when not in use) or this->Copy(func); it never changes the dynamic type of the operand.",
+          "kind": "source",
+          "line": 18,
+          "path": "sources/ChakraCore-codeql-2024/lib/Backend/Opnd.inl"
+        },
+        {
+          "claim": "Opnd::Copy dispatches on m_kind; for OpndKindHelperCall it returns HelperCallOpnd::CopyInternal (or DiagHelperCallOpnd::CopyInternalSub), which allocates a HelperCallOpnd/DiagHelperCallOpnd, never a RegOpnd.",
+          "kind": "source",
+          "line": 377,
+          "path": "sources/ChakraCore-codeql-2024/lib/Backend/Opnd.cpp"
+        }
+      ]
+    },
+    {
+      "id": "chakracore-0008-route-0004",
+      "allocated_type": "AddrOpnd",
+      "source_path": "lib/Backend/Opnd.cpp",
+      "source_line": 2118,
+      "path_evidence": "results/chakracore/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "The cast at LowerMDShared.cpp:3535 is applied only to the local s3 (IR::RegOpnd*, assigned once at line 3466 to IR::RegOpnd::New). AddrOpnd allocations at Opnd.cpp:2118 (OpndKindAddr) cannot flow into s3; Opnd::UseWithNewType on s3 yields s3 itself or a RegOpnd copy from RegOpnd::CopyInternal. Route blocked.",
+      "evidence": [
+        {
+          "claim": "s3 is declared as IR::RegOpnd * in GenerateFastMul and assigned only once, at line 3466, to a fresh IR::RegOpnd::New(TyInt32, this->m_func) before the cast at line 3535.",
+          "kind": "source",
+          "line": 3466,
+          "path": "sources/ChakraCore-codeql-2024/lib/Backend/LowerMDShared.cpp"
+        },
+        {
+          "claim": "Opnd::Use is non-virtual and returns either 'this' (when not in use) or this->Copy(func); it never changes the dynamic type of the operand.",
+          "kind": "source",
+          "line": 18,
+          "path": "sources/ChakraCore-codeql-2024/lib/Backend/Opnd.inl"
+        },
+        {
+          "claim": "Opnd::Copy dispatches on m_kind and allocates only the opnd kind already present; an AddrOpnd (OpndKindAddr) copy stays an AddrOpnd and can never become s3.",
+          "kind": "source",
+          "line": 377,
+          "path": "sources/ChakraCore-codeql-2024/lib/Backend/Opnd.cpp"
+        }
+      ]
+    },
+    {
+      "id": "chakracore-0008-route-0005",
+      "allocated_type": "ListOpnd",
+      "source_path": "lib/Backend/Opnd.cpp",
+      "source_line": 2344,
+      "path_evidence": "results/chakracore/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "The cast at LowerMDShared.cpp:3535 is applied only to the local s3 (IR::RegOpnd*, assigned once at line 3466 to IR::RegOpnd::New). ListOpnd allocations at Opnd.cpp:2344 cannot flow into s3; Opnd::UseWithNewType on s3 yields s3 itself or a RegOpnd copy from RegOpnd::CopyInternal. Route blocked.",
+      "evidence": [
+        {
+          "claim": "s3 is declared as IR::RegOpnd * in GenerateFastMul and assigned only once, at line 3466, to a fresh IR::RegOpnd::New(TyInt32, this->m_func) before the cast at line 3535.",
+          "kind": "source",
+          "line": 3466,
+          "path": "sources/ChakraCore-codeql-2024/lib/Backend/LowerMDShared.cpp"
+        },
+        {
+          "claim": "Opnd::Use is non-virtual and returns either 'this' (when not in use) or this->Copy(func); it never changes the dynamic type of the operand.",
+          "kind": "source",
+          "line": 18,
+          "path": "sources/ChakraCore-codeql-2024/lib/Backend/Opnd.inl"
+        },
+        {
+          "claim": "Opnd::Copy allocates only the opnd kind already present on the operand, so a ListOpnd copy stays a ListOpnd and can never become s3.",
+          "kind": "source",
+          "line": 377,
+          "path": "sources/ChakraCore-codeql-2024/lib/Backend/Opnd.cpp"
+        }
+      ]
+    },
+    {
+      "id": "chakracore-0008-route-0006",
+      "allocated_type": "IndirOpnd",
+      "source_path": "lib/Backend/Opnd.cpp",
+      "source_line": 2451,
+      "path_evidence": "results/chakracore/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "The cast at LowerMDShared.cpp:3535 is applied only to the local s3 (IR::RegOpnd*, assigned once at line 3466 to IR::RegOpnd::New). IndirOpnd allocations at Opnd.cpp:2451 cannot flow into s3; Opnd::UseWithNewType on s3 yields s3 itself or a RegOpnd copy from RegOpnd::CopyInternal. Route blocked.",
+      "evidence": [
+        {
+          "claim": "s3 is declared as IR::RegOpnd * in GenerateFastMul and assigned only once, at line 3466, to a fresh IR::RegOpnd::New(TyInt32, this->m_func) before the cast at line 3535.",
+          "kind": "source",
+          "line": 3466,
+          "path": "sources/ChakraCore-codeql-2024/lib/Backend/LowerMDShared.cpp"
+        },
+        {
+          "claim": "Opnd::Use is non-virtual and returns either 'this' (when not in use) or this->Copy(func); it never changes the dynamic type of the operand.",
+          "kind": "source",
+          "line": 18,
+          "path": "sources/ChakraCore-codeql-2024/lib/Backend/Opnd.inl"
+        },
+        {
+          "claim": "Opnd::Copy allocates only the opnd kind already present on the operand, so an IndirOpnd copy stays an IndirOpnd and can never become s3.",
+          "kind": "source",
+          "line": 377,
+          "path": "sources/ChakraCore-codeql-2024/lib/Backend/Opnd.cpp"
+        }
+      ]
+    }
+  ],
+  "finished": true,
+  "candidate_label": "blocked",
+  "summary": "All six incompatible allocation routes (SymOpnd, PropertySymOpnd, DiagHelperCallOpnd, AddrOpnd, ListOpnd, IndirOpnd) are blocked by the same source-level invariant: the cast target IR::RegOpnd* at LowerMDShared.cpp:3535 is the local variable s3, declared IR::RegOpnd* in LowererMD::GenerateFastMul and assigned exactly once at line 3466 to IR::RegOpnd::New(TyInt32, m_func). Opnd::UseWithNewType calls non-virtual Opnd::Use (returns 'this' or this->Copy(func)), and Opnd::Copy preserves the operand kind (RegOpnd -> RegOpnd::CopyInternal, JitAnew IR::RegOpnd). No incompatible allocation can flow into s3; the cast is statically and dynamically type-correct, consistent with the official CodeQL suppression."
+}

@@ -1,0 +1,55 @@
+{
+  "version": 1,
+  "candidate_id": "chakracore-0138",
+  "sink": {
+    "path": "lib/Runtime/Language/AsmJsModule.cpp",
+    "line": 841,
+    "target_type": "AsmJsVar"
+  },
+  "routes": [
+    {
+      "id": "chakracore-0138-route-0001",
+      "allocated_type": "AsmJsArgument",
+      "source_path": "lib/Runtime/Language/AsmJsTypes.cpp",
+      "source_line": 752,
+      "path_evidence": "results/chakracore/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "The sink's call to DefineVar passes the literal isArg=false. DefineVar is non-virtual with a single definition; its AsmJsArgument allocation is reachable only inside the if (isArg) branch (AsmJsTypes.cpp:748-753). Therefore the incompatible allocation and the (AsmJsVar*) cast cannot occur together via this route; the executed allocation is the compatible AsmJsVar (line 756). The isArg=true caller (AsmJsModule.cpp:657) is a distinct site. This is a demonstrated control-flow invariant, so the route is blocked without needing runtime confirmation.",
+      "evidence": [
+        {
+          "claim": "The sink at AsmJsModule.cpp:841 calls DefineVar with the literal second argument false, so isArg is false at this call site.",
+          "kind": "source",
+          "line": 841,
+          "path": "sources/ChakraCore-codeql-2024/lib/Runtime/Language/AsmJsModule.cpp"
+        },
+        {
+          "claim": "In AsmJsFunc::DefineVar, the AsmJsArgument allocation at line 752 is guarded by the branch if (isArg) and can only execute when isArg is true.",
+          "kind": "source",
+          "line": 748,
+          "path": "sources/ChakraCore-codeql-2024/lib/Runtime/Language/AsmJsTypes.cpp"
+        },
+        {
+          "claim": "When isArg is false, DefineVar allocates AsmJsVar at line 756, which matches the AsmJsVar cast target at the sink.",
+          "kind": "source",
+          "line": 756,
+          "path": "sources/ChakraCore-codeql-2024/lib/Runtime/Language/AsmJsTypes.cpp"
+        },
+        {
+          "claim": "DefineVar is declared non-virtual in AsmJsFunc at AsmJsTypes.h:811 and there is only one definition in the codebase, so no override can change the isArg branch for this call.",
+          "kind": "source",
+          "line": 811,
+          "path": "sources/ChakraCore-codeql-2024/lib/Runtime/Language/AsmJsTypes.h"
+        },
+        {
+          "claim": "The only other DefineVar call site passes isArg=true (AsmJsModule.cpp:657) but stores the result as AsmJsVarBase*, never casting to AsmJsVar, so the incompatible allocation is never consumed by this sink.",
+          "kind": "source",
+          "line": 657,
+          "path": "sources/ChakraCore-codeql-2024/lib/Runtime/Language/AsmJsModule.cpp"
+        }
+      ]
+    }
+  ],
+  "finished": true,
+  "candidate_label": "blocked",
+  "summary": "Single incompatible route (AsmJsArgument allocation at AsmJsTypes.cpp:752) is blocked: the sink at AsmJsModule.cpp:841 calls non-virtual AsmJsFunc::DefineVar with the literal isArg=false, so only the compatible AsmJsVar allocation (line 756) can reach the (AsmJsVar*) cast. The isArg=true path is only taken from the unrelated caller at AsmJsModule.cpp:657."
+}

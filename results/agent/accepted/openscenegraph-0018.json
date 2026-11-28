@@ -1,0 +1,681 @@
+{
+  "version": 1,
+  "candidate_id": "openscenegraph-0018",
+  "sink": {
+    "path": "src/osg/NodeVisitor.cpp",
+    "line": 187,
+    "target_type": "LOD"
+  },
+  "routes": [
+    {
+      "id": "openscenegraph-0018-route-0001",
+      "allocated_type": "Geode",
+      "source_path": "src/osgPlugins/3ds/ReaderWriter3DS.cpp",
+      "source_line": 474,
+      "path_evidence": "results/openscenegraph/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Geode allocated at ReaderWriter3DS.cpp:474 can only enter NodeVisitor::apply overloads through META_Node's virtual accept(), which dispatches on the concrete type and calls apply(Geode&); it can never reach apply(PagedLOD&). No static/reinterpret downcast to PagedLOD*/LOD* exists in the tree (only dynamic_cast), and the sink cast static_cast<LOD&> is a valid upcast for every PagedLOD that reaches it.",
+      "evidence": [
+        {
+          "claim": "META_Node expands accept() as 'nv.apply(*this)' inside each concrete node class, so a Geode object dispatches to apply(Geode&) and can never reach apply(PagedLOD&) at NodeVisitor.cpp:187.",
+          "kind": "source",
+          "line": 66,
+          "path": "build/docker-analysis/parallel/sources/openscenegraph/include/osg/Node"
+        },
+        {
+          "claim": "osg::PagedLOD derives from osg::LOD, so static_cast<LOD&>(node) at NodeVisitor.cpp:187 is a valid base-class upcast for any object reaching it.",
+          "kind": "source",
+          "line": 23,
+          "path": "build/docker-analysis/parallel/sources/openscenegraph/include/osg/PagedLOD"
+        },
+        {
+          "claim": "osg::Geode derives from osg::Group, not from PagedLOD, so a Geode allocation can never be a PagedLOD under virtual dispatch.",
+          "kind": "source",
+          "line": 27,
+          "path": "build/docker-analysis/parallel/sources/openscenegraph/include/osg/Geode"
+        }
+      ]
+    },
+    {
+      "id": "openscenegraph-0018-route-0002",
+      "allocated_type": "MatrixTransform",
+      "source_path": "src/osgPlugins/3ds/ReaderWriter3DS.cpp",
+      "source_line": 577,
+      "path_evidence": "results/openscenegraph/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "MatrixTransform allocated at ReaderWriter3DS.cpp:577 dispatches via META_Node accept() to apply(MatrixTransform&); virtual dispatch plus absence of any static/reinterpret downcast to PagedLOD*/LOD* prevents it from ever reaching apply(PagedLOD&). Sink cast is a valid upcast (PagedLOD : public LOD).",
+      "evidence": [
+        {
+          "claim": "META_Node expands accept() as 'nv.apply(*this)' inside each concrete node class, so a MatrixTransform object dispatches to apply(MatrixTransform&) and can never reach apply(PagedLOD&) at NodeVisitor.cpp:187.",
+          "kind": "source",
+          "line": 66,
+          "path": "build/docker-analysis/parallel/sources/openscenegraph/include/osg/Node"
+        },
+        {
+          "claim": "osg::PagedLOD derives from osg::LOD, making static_cast<LOD&>(node) a valid upcast at the sink.",
+          "kind": "source",
+          "line": 23,
+          "path": "build/docker-analysis/parallel/sources/openscenegraph/include/osg/PagedLOD"
+        },
+        {
+          "claim": "osg::MatrixTransform derives from osg::Transform, not PagedLOD.",
+          "kind": "source",
+          "line": 25,
+          "path": "build/docker-analysis/parallel/sources/openscenegraph/include/osg/MatrixTransform"
+        }
+      ]
+    },
+    {
+      "id": "openscenegraph-0018-route-0003",
+      "allocated_type": "MatrixTransform",
+      "source_path": "src/osgPlugins/3ds/ReaderWriter3DS.cpp",
+      "source_line": 620,
+      "path_evidence": "results/openscenegraph/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "MatrixTransform allocated at ReaderWriter3DS.cpp:620 has the same shape as route-0002: virtual accept() dispatches to apply(MatrixTransform&) and no downcast to PagedLOD*/LOD* exists anywhere in the tree; the sink cast is a valid upcast.",
+      "evidence": [
+        {
+          "claim": "META_Node expands accept() as 'nv.apply(*this)' inside each concrete node class, so a MatrixTransform object dispatches to apply(MatrixTransform&) and can never reach apply(PagedLOD&) at NodeVisitor.cpp:187.",
+          "kind": "source",
+          "line": 66,
+          "path": "build/docker-analysis/parallel/sources/openscenegraph/include/osg/Node"
+        },
+        {
+          "claim": "osg::PagedLOD derives from osg::LOD, making static_cast<LOD&>(node) a valid upcast at the sink.",
+          "kind": "source",
+          "line": 23,
+          "path": "build/docker-analysis/parallel/sources/openscenegraph/include/osg/PagedLOD"
+        },
+        {
+          "claim": "osg::MatrixTransform derives from osg::Transform, not PagedLOD.",
+          "kind": "source",
+          "line": 25,
+          "path": "build/docker-analysis/parallel/sources/openscenegraph/include/osg/MatrixTransform"
+        }
+      ]
+    },
+    {
+      "id": "openscenegraph-0018-route-0004",
+      "allocated_type": "Geometry",
+      "source_path": "src/osgPlugins/obj/ReaderWriterOBJ.cpp",
+      "source_line": 539,
+      "path_evidence": "results/openscenegraph/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Geometry allocated at ReaderWriterOBJ.cpp:539 is a Drawable, not a Node in the PagedLOD hierarchy; virtual accept() dispatch can never route it into apply(PagedLOD&), and no downcast to PagedLOD*/LOD* exists in the tree. Sink cast is a valid upcast.",
+      "evidence": [
+        {
+          "claim": "META_Node expands accept() as 'nv.apply(*this)' inside each concrete node class, so a Geometry object dispatches through the Drawable/Geometry apply overloads and can never reach apply(PagedLOD&) at NodeVisitor.cpp:187.",
+          "kind": "source",
+          "line": 66,
+          "path": "build/docker-analysis/parallel/sources/openscenegraph/include/osg/Node"
+        },
+        {
+          "claim": "osg::PagedLOD derives from osg::LOD, making static_cast<LOD&>(node) a valid upcast at the sink.",
+          "kind": "source",
+          "line": 23,
+          "path": "build/docker-analysis/parallel/sources/openscenegraph/include/osg/PagedLOD"
+        },
+        {
+          "claim": "osg::Geometry derives from osg::Drawable, not PagedLOD.",
+          "kind": "source",
+          "line": 30,
+          "path": "build/docker-analysis/parallel/sources/openscenegraph/include/osg/Geometry"
+        }
+      ]
+    },
+    {
+      "id": "openscenegraph-0018-route-0005",
+      "allocated_type": "Geode",
+      "source_path": "src/osgPresentation/SlideShowConstructor.cpp",
+      "source_line": 533,
+      "path_evidence": "results/openscenegraph/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Geode allocated at SlideShowConstructor.cpp:533 dispatches to apply(Geode&); it can never reach apply(PagedLOD&) via virtual accept(), and no static/reinterpret downcast to PagedLOD*/LOD* exists in the tree. Sink cast is a valid upcast.",
+      "evidence": [
+        {
+          "claim": "META_Node expands accept() as 'nv.apply(*this)' inside each concrete node class, so a Geode object dispatches to apply(Geode&) and can never reach apply(PagedLOD&) at NodeVisitor.cpp:187.",
+          "kind": "source",
+          "line": 66,
+          "path": "build/docker-analysis/parallel/sources/openscenegraph/include/osg/Node"
+        },
+        {
+          "claim": "osg::PagedLOD derives from osg::LOD, making static_cast<LOD&>(node) a valid upcast at the sink.",
+          "kind": "source",
+          "line": 23,
+          "path": "build/docker-analysis/parallel/sources/openscenegraph/include/osg/PagedLOD"
+        },
+        {
+          "claim": "osg::Geode derives from osg::Group, not from PagedLOD.",
+          "kind": "source",
+          "line": 27,
+          "path": "build/docker-analysis/parallel/sources/openscenegraph/include/osg/Geode"
+        }
+      ]
+    },
+    {
+      "id": "openscenegraph-0018-route-0006",
+      "allocated_type": "Geode",
+      "source_path": "src/osgPresentation/SlideShowConstructor.cpp",
+      "source_line": 813,
+      "path_evidence": "results/openscenegraph/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Geode allocated at SlideShowConstructor.cpp:813 (addBullet): same invariant as route-0005 — virtual dispatch sends it to apply(Geode&); no downcast to PagedLOD*/LOD* exists in the tree; sink cast is a valid upcast.",
+      "evidence": [
+        {
+          "claim": "META_Node expands accept() as 'nv.apply(*this)' inside each concrete node class, so a Geode object dispatches to apply(Geode&) and can never reach apply(PagedLOD&) at NodeVisitor.cpp:187.",
+          "kind": "source",
+          "line": 66,
+          "path": "build/docker-analysis/parallel/sources/openscenegraph/include/osg/Node"
+        },
+        {
+          "claim": "osg::PagedLOD derives from osg::LOD, making static_cast<LOD&>(node) a valid upcast at the sink.",
+          "kind": "source",
+          "line": 23,
+          "path": "build/docker-analysis/parallel/sources/openscenegraph/include/osg/PagedLOD"
+        },
+        {
+          "claim": "osg::Geode derives from osg::Group, not from PagedLOD.",
+          "kind": "source",
+          "line": 27,
+          "path": "build/docker-analysis/parallel/sources/openscenegraph/include/osg/Geode"
+        }
+      ]
+    },
+    {
+      "id": "openscenegraph-0018-route-0007",
+      "allocated_type": "Geode",
+      "source_path": "src/osgPresentation/SlideShowConstructor.cpp",
+      "source_line": 863,
+      "path_evidence": "results/openscenegraph/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Geode allocated at SlideShowConstructor.cpp:863 (addParagraph): same invariant — virtual dispatch sends it to apply(Geode&); no downcast to PagedLOD*/LOD* exists in the tree; sink cast is a valid upcast.",
+      "evidence": [
+        {
+          "claim": "META_Node expands accept() as 'nv.apply(*this)' inside each concrete node class, so a Geode object dispatches to apply(Geode&) and can never reach apply(PagedLOD&) at NodeVisitor.cpp:187.",
+          "kind": "source",
+          "line": 66,
+          "path": "build/docker-analysis/parallel/sources/openscenegraph/include/osg/Node"
+        },
+        {
+          "claim": "osg::PagedLOD derives from osg::LOD, making static_cast<LOD&>(node) a valid upcast at the sink.",
+          "kind": "source",
+          "line": 23,
+          "path": "build/docker-analysis/parallel/sources/openscenegraph/include/osg/PagedLOD"
+        },
+        {
+          "claim": "osg::Geode derives from osg::Group, not from PagedLOD.",
+          "kind": "source",
+          "line": 27,
+          "path": "build/docker-analysis/parallel/sources/openscenegraph/include/osg/Geode"
+        }
+      ]
+    },
+    {
+      "id": "openscenegraph-0018-route-0008",
+      "allocated_type": "Billboard",
+      "source_path": "src/osgPresentation/SlideShowConstructor.cpp",
+      "source_line": 1382,
+      "path_evidence": "results/openscenegraph/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Billboard allocated at SlideShowConstructor.cpp:1382 dispatches to apply(Billboard&) via META_Node accept(); virtual dispatch plus absence of any downcast to PagedLOD*/LOD* blocks reaching apply(PagedLOD&). Sink cast is a valid upcast.",
+      "evidence": [
+        {
+          "claim": "META_Node expands accept() as 'nv.apply(*this)' inside each concrete node class, so a Billboard object dispatches to apply(Billboard&) and can never reach apply(PagedLOD&) at NodeVisitor.cpp:187.",
+          "kind": "source",
+          "line": 66,
+          "path": "build/docker-analysis/parallel/sources/openscenegraph/include/osg/Node"
+        },
+        {
+          "claim": "osg::PagedLOD derives from osg::LOD, making static_cast<LOD&>(node) a valid upcast at the sink.",
+          "kind": "source",
+          "line": 23,
+          "path": "build/docker-analysis/parallel/sources/openscenegraph/include/osg/PagedLOD"
+        },
+        {
+          "claim": "osg::Billboard derives from osg::Geode, not PagedLOD.",
+          "kind": "source",
+          "line": 26,
+          "path": "build/docker-analysis/parallel/sources/openscenegraph/include/osg/Billboard"
+        }
+      ]
+    },
+    {
+      "id": "openscenegraph-0018-route-0009",
+      "allocated_type": "Geode",
+      "source_path": "src/osgPresentation/SlideShowConstructor.cpp",
+      "source_line": 1391,
+      "path_evidence": "results/openscenegraph/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Geode allocated at SlideShowConstructor.cpp:1391 (non-autorotate picture): same invariant — virtual dispatch sends it to apply(Geode&); no downcast to PagedLOD*/LOD* exists; sink cast is a valid upcast.",
+      "evidence": [
+        {
+          "claim": "META_Node expands accept() as 'nv.apply(*this)' inside each concrete node class, so a Geode object dispatches to apply(Geode&) and can never reach apply(PagedLOD&) at NodeVisitor.cpp:187.",
+          "kind": "source",
+          "line": 66,
+          "path": "build/docker-analysis/parallel/sources/openscenegraph/include/osg/Node"
+        },
+        {
+          "claim": "osg::PagedLOD derives from osg::LOD, making static_cast<LOD&>(node) a valid upcast at the sink.",
+          "kind": "source",
+          "line": 23,
+          "path": "build/docker-analysis/parallel/sources/openscenegraph/include/osg/PagedLOD"
+        },
+        {
+          "claim": "osg::Geode derives from osg::Group, not from PagedLOD.",
+          "kind": "source",
+          "line": 27,
+          "path": "build/docker-analysis/parallel/sources/openscenegraph/include/osg/Geode"
+        }
+      ]
+    },
+    {
+      "id": "openscenegraph-0018-route-0010",
+      "allocated_type": "MatrixTransform",
+      "source_path": "src/osgPresentation/SlideShowConstructor.cpp",
+      "source_line": 1430,
+      "path_evidence": "results/openscenegraph/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "MatrixTransform allocated at SlideShowConstructor.cpp:1430 (rotation animation): virtual dispatch sends it to apply(MatrixTransform&); no downcast to PagedLOD*/LOD* exists; sink cast is a valid upcast.",
+      "evidence": [
+        {
+          "claim": "META_Node expands accept() as 'nv.apply(*this)' inside each concrete node class, so a MatrixTransform object dispatches to apply(MatrixTransform&) and can never reach apply(PagedLOD&) at NodeVisitor.cpp:187.",
+          "kind": "source",
+          "line": 66,
+          "path": "build/docker-analysis/parallel/sources/openscenegraph/include/osg/Node"
+        },
+        {
+          "claim": "osg::PagedLOD derives from osg::LOD, making static_cast<LOD&>(node) a valid upcast at the sink.",
+          "kind": "source",
+          "line": 23,
+          "path": "build/docker-analysis/parallel/sources/openscenegraph/include/osg/PagedLOD"
+        },
+        {
+          "claim": "osg::MatrixTransform derives from osg::Transform, not PagedLOD.",
+          "kind": "source",
+          "line": 25,
+          "path": "build/docker-analysis/parallel/sources/openscenegraph/include/osg/MatrixTransform"
+        }
+      ]
+    },
+    {
+      "id": "openscenegraph-0018-route-0011",
+      "allocated_type": "MatrixTransform",
+      "source_path": "src/osgPresentation/SlideShowConstructor.cpp",
+      "source_line": 1655,
+      "path_evidence": "results/openscenegraph/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "MatrixTransform allocated at SlideShowConstructor.cpp:1655 (stereo rotation animation): same invariant — virtual dispatch to apply(MatrixTransform&); no downcast to PagedLOD*/LOD* exists; sink cast is a valid upcast.",
+      "evidence": [
+        {
+          "claim": "META_Node expands accept() as 'nv.apply(*this)' inside each concrete node class, so a MatrixTransform object dispatches to apply(MatrixTransform&) and can never reach apply(PagedLOD&) at NodeVisitor.cpp:187.",
+          "kind": "source",
+          "line": 66,
+          "path": "build/docker-analysis/parallel/sources/openscenegraph/include/osg/Node"
+        },
+        {
+          "claim": "osg::PagedLOD derives from osg::LOD, making static_cast<LOD&>(node) a valid upcast at the sink.",
+          "kind": "source",
+          "line": 23,
+          "path": "build/docker-analysis/parallel/sources/openscenegraph/include/osg/PagedLOD"
+        },
+        {
+          "claim": "osg::MatrixTransform derives from osg::Transform, not PagedLOD.",
+          "kind": "source",
+          "line": 25,
+          "path": "build/docker-analysis/parallel/sources/openscenegraph/include/osg/MatrixTransform"
+        }
+      ]
+    },
+    {
+      "id": "openscenegraph-0018-route-0012",
+      "allocated_type": "Billboard",
+      "source_path": "src/osgPresentation/SlideShowConstructor.cpp",
+      "source_line": 1873,
+      "path_evidence": "results/openscenegraph/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Billboard allocated at SlideShowConstructor.cpp:1873: virtual dispatch to apply(Billboard&); no downcast to PagedLOD*/LOD* exists; sink cast is a valid upcast.",
+      "evidence": [
+        {
+          "claim": "META_Node expands accept() as 'nv.apply(*this)' inside each concrete node class, so a Billboard object dispatches to apply(Billboard&) and can never reach apply(PagedLOD&) at NodeVisitor.cpp:187.",
+          "kind": "source",
+          "line": 66,
+          "path": "build/docker-analysis/parallel/sources/openscenegraph/include/osg/Node"
+        },
+        {
+          "claim": "osg::PagedLOD derives from osg::LOD, making static_cast<LOD&>(node) a valid upcast at the sink.",
+          "kind": "source",
+          "line": 23,
+          "path": "build/docker-analysis/parallel/sources/openscenegraph/include/osg/PagedLOD"
+        },
+        {
+          "claim": "osg::Billboard derives from osg::Geode, not PagedLOD.",
+          "kind": "source",
+          "line": 26,
+          "path": "build/docker-analysis/parallel/sources/openscenegraph/include/osg/Billboard"
+        }
+      ]
+    },
+    {
+      "id": "openscenegraph-0018-route-0013",
+      "allocated_type": "Geode",
+      "source_path": "src/osgPresentation/SlideShowConstructor.cpp",
+      "source_line": 1882,
+      "path_evidence": "results/openscenegraph/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Geode allocated at SlideShowConstructor.cpp:1882: virtual dispatch to apply(Geode&); no downcast to PagedLOD*/LOD* exists; sink cast is a valid upcast.",
+      "evidence": [
+        {
+          "claim": "META_Node expands accept() as 'nv.apply(*this)' inside each concrete node class, so a Geode object dispatches to apply(Geode&) and can never reach apply(PagedLOD&) at NodeVisitor.cpp:187.",
+          "kind": "source",
+          "line": 66,
+          "path": "build/docker-analysis/parallel/sources/openscenegraph/include/osg/Node"
+        },
+        {
+          "claim": "osg::PagedLOD derives from osg::LOD, making static_cast<LOD&>(node) a valid upcast at the sink.",
+          "kind": "source",
+          "line": 23,
+          "path": "build/docker-analysis/parallel/sources/openscenegraph/include/osg/PagedLOD"
+        },
+        {
+          "claim": "osg::Geode derives from osg::Group, not from PagedLOD.",
+          "kind": "source",
+          "line": 27,
+          "path": "build/docker-analysis/parallel/sources/openscenegraph/include/osg/Geode"
+        }
+      ]
+    },
+    {
+      "id": "openscenegraph-0018-route-0014",
+      "allocated_type": "MatrixTransform",
+      "source_path": "src/osgPresentation/SlideShowConstructor.cpp",
+      "source_line": 1895,
+      "path_evidence": "results/openscenegraph/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "MatrixTransform allocated at SlideShowConstructor.cpp:1895: virtual dispatch to apply(MatrixTransform&); no downcast to PagedLOD*/LOD* exists; sink cast is a valid upcast.",
+      "evidence": [
+        {
+          "claim": "META_Node expands accept() as 'nv.apply(*this)' inside each concrete node class, so a MatrixTransform object dispatches to apply(MatrixTransform&) and can never reach apply(PagedLOD&) at NodeVisitor.cpp:187.",
+          "kind": "source",
+          "line": 66,
+          "path": "build/docker-analysis/parallel/sources/openscenegraph/include/osg/Node"
+        },
+        {
+          "claim": "osg::PagedLOD derives from osg::LOD, making static_cast<LOD&>(node) a valid upcast at the sink.",
+          "kind": "source",
+          "line": 23,
+          "path": "build/docker-analysis/parallel/sources/openscenegraph/include/osg/PagedLOD"
+        },
+        {
+          "claim": "osg::MatrixTransform derives from osg::Transform, not PagedLOD.",
+          "kind": "source",
+          "line": 25,
+          "path": "build/docker-analysis/parallel/sources/openscenegraph/include/osg/MatrixTransform"
+        }
+      ]
+    },
+    {
+      "id": "openscenegraph-0018-route-0015",
+      "allocated_type": "PositionAttitudeTransform",
+      "source_path": "src/osgPresentation/SlideShowConstructor.cpp",
+      "source_line": 1918,
+      "path_evidence": "results/openscenegraph/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "PositionAttitudeTransform allocated at SlideShowConstructor.cpp:1918: virtual dispatch to apply(PositionAttitudeTransform&); no downcast to PagedLOD*/LOD* exists; sink cast is a valid upcast.",
+      "evidence": [
+        {
+          "claim": "META_Node expands accept() as 'nv.apply(*this)' inside each concrete node class, so a PositionAttitudeTransform object dispatches to apply(PositionAttitudeTransform&) and can never reach apply(PagedLOD&) at NodeVisitor.cpp:187.",
+          "kind": "source",
+          "line": 66,
+          "path": "build/docker-analysis/parallel/sources/openscenegraph/include/osg/Node"
+        },
+        {
+          "claim": "osg::PagedLOD derives from osg::LOD, making static_cast<LOD&>(node) a valid upcast at the sink.",
+          "kind": "source",
+          "line": 23,
+          "path": "build/docker-analysis/parallel/sources/openscenegraph/include/osg/PagedLOD"
+        },
+        {
+          "claim": "osg::PositionAttitudeTransform derives from osg::Transform, not PagedLOD.",
+          "kind": "source",
+          "line": 28,
+          "path": "build/docker-analysis/parallel/sources/openscenegraph/include/osg/PositionAttitudeTransform"
+        }
+      ]
+    },
+    {
+      "id": "openscenegraph-0018-route-0016",
+      "allocated_type": "HUDTransform",
+      "source_path": "src/osgPresentation/SlideShowConstructor.cpp",
+      "source_line": 1936,
+      "path_evidence": "results/openscenegraph/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "HUDTransform allocated at SlideShowConstructor.cpp:1936: derives from osg::Transform; virtual dispatch never reaches apply(PagedLOD&); no downcast to PagedLOD*/LOD* exists; sink cast is a valid upcast.",
+      "evidence": [
+        {
+          "claim": "META_Node expands accept() as 'nv.apply(*this)' inside each concrete node class, so a HUDTransform object dispatches to its Transform-family apply overload and can never reach apply(PagedLOD&) at NodeVisitor.cpp:187.",
+          "kind": "source",
+          "line": 66,
+          "path": "build/docker-analysis/parallel/sources/openscenegraph/include/osg/Node"
+        },
+        {
+          "claim": "osg::PagedLOD derives from osg::LOD, making static_cast<LOD&>(node) a valid upcast at the sink.",
+          "kind": "source",
+          "line": 23,
+          "path": "build/docker-analysis/parallel/sources/openscenegraph/include/osg/PagedLOD"
+        },
+        {
+          "claim": "osgPresentation::HUDTransform derives from osg::Transform, not PagedLOD.",
+          "kind": "source",
+          "line": 46,
+          "path": "build/docker-analysis/parallel/sources/openscenegraph/include/osgPresentation/SlideShowConstructor"
+        }
+      ]
+    },
+    {
+      "id": "openscenegraph-0018-route-0017",
+      "allocated_type": "MatrixTransform",
+      "source_path": "src/osgPresentation/SlideShowConstructor.cpp",
+      "source_line": 2156,
+      "path_evidence": "results/openscenegraph/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "MatrixTransform allocated at SlideShowConstructor.cpp:2156 (PDF placement transform): virtual dispatch to apply(MatrixTransform&); no downcast to PagedLOD*/LOD* exists; sink cast is a valid upcast.",
+      "evidence": [
+        {
+          "claim": "META_Node expands accept() as 'nv.apply(*this)' inside each concrete node class, so a MatrixTransform object dispatches to apply(MatrixTransform&) and can never reach apply(PagedLOD&) at NodeVisitor.cpp:187.",
+          "kind": "source",
+          "line": 66,
+          "path": "build/docker-analysis/parallel/sources/openscenegraph/include/osg/Node"
+        },
+        {
+          "claim": "osg::PagedLOD derives from osg::LOD, making static_cast<LOD&>(node) a valid upcast at the sink.",
+          "kind": "source",
+          "line": 23,
+          "path": "build/docker-analysis/parallel/sources/openscenegraph/include/osg/PagedLOD"
+        },
+        {
+          "claim": "osg::MatrixTransform derives from osg::Transform, not PagedLOD.",
+          "kind": "source",
+          "line": 25,
+          "path": "build/docker-analysis/parallel/sources/openscenegraph/include/osg/MatrixTransform"
+        }
+      ]
+    },
+    {
+      "id": "openscenegraph-0018-route-0018",
+      "allocated_type": "MatrixTransform",
+      "source_path": "src/osgPresentation/SlideShowConstructor.cpp",
+      "source_line": 2176,
+      "path_evidence": "results/openscenegraph/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "MatrixTransform allocated at SlideShowConstructor.cpp:2176 (non-PDF placement transform): virtual dispatch to apply(MatrixTransform&); no downcast to PagedLOD*/LOD* exists; sink cast is a valid upcast.",
+      "evidence": [
+        {
+          "claim": "META_Node expands accept() as 'nv.apply(*this)' inside each concrete node class, so a MatrixTransform object dispatches to apply(MatrixTransform&) and can never reach apply(PagedLOD&) at NodeVisitor.cpp:187.",
+          "kind": "source",
+          "line": 66,
+          "path": "build/docker-analysis/parallel/sources/openscenegraph/include/osg/Node"
+        },
+        {
+          "claim": "osg::PagedLOD derives from osg::LOD, making static_cast<LOD&>(node) a valid upcast at the sink.",
+          "kind": "source",
+          "line": 23,
+          "path": "build/docker-analysis/parallel/sources/openscenegraph/include/osg/PagedLOD"
+        },
+        {
+          "claim": "osg::MatrixTransform derives from osg::Transform, not PagedLOD.",
+          "kind": "source",
+          "line": 25,
+          "path": "build/docker-analysis/parallel/sources/openscenegraph/include/osg/MatrixTransform"
+        }
+      ]
+    },
+    {
+      "id": "openscenegraph-0018-route-0019",
+      "allocated_type": "MatrixTransform",
+      "source_path": "src/osgPresentation/SlideShowConstructor.cpp",
+      "source_line": 2193,
+      "path_evidence": "results/openscenegraph/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "MatrixTransform allocated at SlideShowConstructor.cpp:2193 (model placement transform): virtual dispatch to apply(MatrixTransform&); no downcast to PagedLOD*/LOD* exists; sink cast is a valid upcast.",
+      "evidence": [
+        {
+          "claim": "META_Node expands accept() as 'nv.apply(*this)' inside each concrete node class, so a MatrixTransform object dispatches to apply(MatrixTransform&) and can never reach apply(PagedLOD&) at NodeVisitor.cpp:187.",
+          "kind": "source",
+          "line": 66,
+          "path": "build/docker-analysis/parallel/sources/openscenegraph/include/osg/Node"
+        },
+        {
+          "claim": "osg::PagedLOD derives from osg::LOD, making static_cast<LOD&>(node) a valid upcast at the sink.",
+          "kind": "source",
+          "line": 23,
+          "path": "build/docker-analysis/parallel/sources/openscenegraph/include/osg/PagedLOD"
+        },
+        {
+          "claim": "osg::MatrixTransform derives from osg::Transform, not PagedLOD.",
+          "kind": "source",
+          "line": 25,
+          "path": "build/docker-analysis/parallel/sources/openscenegraph/include/osg/MatrixTransform"
+        }
+      ]
+    },
+    {
+      "id": "openscenegraph-0018-route-0020",
+      "allocated_type": "PositionAttitudeTransform",
+      "source_path": "src/osgPresentation/SlideShowConstructor.cpp",
+      "source_line": 2278,
+      "path_evidence": "results/openscenegraph/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "PositionAttitudeTransform allocated at SlideShowConstructor.cpp:2278 (model animation): virtual dispatch to apply(PositionAttitudeTransform&); no downcast to PagedLOD*/LOD* exists; sink cast is a valid upcast.",
+      "evidence": [
+        {
+          "claim": "META_Node expands accept() as 'nv.apply(*this)' inside each concrete node class, so a PositionAttitudeTransform object dispatches to apply(PositionAttitudeTransform&) and can never reach apply(PagedLOD&) at NodeVisitor.cpp:187.",
+          "kind": "source",
+          "line": 66,
+          "path": "build/docker-analysis/parallel/sources/openscenegraph/include/osg/Node"
+        },
+        {
+          "claim": "osg::PagedLOD derives from osg::LOD, making static_cast<LOD&>(node) a valid upcast at the sink.",
+          "kind": "source",
+          "line": 23,
+          "path": "build/docker-analysis/parallel/sources/openscenegraph/include/osg/PagedLOD"
+        },
+        {
+          "claim": "osg::PositionAttitudeTransform derives from osg::Transform, not PagedLOD.",
+          "kind": "source",
+          "line": 28,
+          "path": "build/docker-analysis/parallel/sources/openscenegraph/include/osg/PositionAttitudeTransform"
+        }
+      ]
+    },
+    {
+      "id": "openscenegraph-0018-route-0021",
+      "allocated_type": "SpecularHighlights",
+      "source_path": "src/osgPresentation/SlideShowConstructor.cpp",
+      "source_line": 2303,
+      "path_evidence": "results/openscenegraph/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "osgFX::SpecularHighlights allocated at SlideShowConstructor.cpp:2303: derives from osgFX::Effect : osg::Group; virtual dispatch never reaches apply(PagedLOD&); no downcast to PagedLOD*/LOD* exists; sink cast is a valid upcast.",
+      "evidence": [
+        {
+          "claim": "META_Node expands accept() as 'nv.apply(*this)' inside each concrete node class, so an osgFX::SpecularHighlights object dispatches to its Group/Effect-family apply overload and can never reach apply(PagedLOD&) at NodeVisitor.cpp:187.",
+          "kind": "source",
+          "line": 66,
+          "path": "build/docker-analysis/parallel/sources/openscenegraph/include/osg/Node"
+        },
+        {
+          "claim": "osg::PagedLOD derives from osg::LOD, making static_cast<LOD&>(node) a valid upcast at the sink.",
+          "kind": "source",
+          "line": 23,
+          "path": "build/docker-analysis/parallel/sources/openscenegraph/include/osg/PagedLOD"
+        },
+        {
+          "claim": "osgFX::Effect derives from osg::Group (SpecularHighlights : Effect), not PagedLOD.",
+          "kind": "source",
+          "line": 66,
+          "path": "build/docker-analysis/parallel/sources/openscenegraph/include/osgFX/Effect"
+        }
+      ]
+    },
+    {
+      "id": "openscenegraph-0018-route-0022",
+      "allocated_type": "Camera",
+      "source_path": "src/osgSim/Impostor.cpp",
+      "source_line": 393,
+      "path_evidence": "results/openscenegraph/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Camera allocated at Impostor.cpp:393 is owned by an ImpostorSprite for rendering; derives from osg::Transform, not PagedLOD; virtual dispatch never reaches apply(PagedLOD&); no downcast to PagedLOD*/LOD* exists; sink cast is a valid upcast.",
+      "evidence": [
+        {
+          "claim": "META_Node expands accept() as 'nv.apply(*this)' inside each concrete node class, so an osg::Camera object dispatches to apply(Camera&)/Group-family overload and can never reach apply(PagedLOD&) at NodeVisitor.cpp:187.",
+          "kind": "source",
+          "line": 66,
+          "path": "build/docker-analysis/parallel/sources/openscenegraph/include/osg/Node"
+        },
+        {
+          "claim": "osg::PagedLOD derives from osg::LOD, making static_cast<LOD&>(node) a valid upcast at the sink.",
+          "kind": "source",
+          "line": 23,
+          "path": "build/docker-analysis/parallel/sources/openscenegraph/include/osg/PagedLOD"
+        },
+        {
+          "claim": "osg::Camera derives from osg::Transform and CullSettings, not PagedLOD.",
+          "kind": "source",
+          "line": 44,
+          "path": "build/docker-analysis/parallel/sources/openscenegraph/include/osg/Camera"
+        }
+      ]
+    },
+    {
+      "id": "openscenegraph-0018-route-0023",
+      "allocated_type": "Geode",
+      "source_path": "src/osgViewer/HelpHandler.cpp",
+      "source_line": 137,
+      "path_evidence": "results/openscenegraph/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Geode allocated at HelpHandler.cpp:137 (help text geode): virtual dispatch to apply(Geode&); no downcast to PagedLOD*/LOD* exists; sink cast is a valid upcast.",
+      "evidence": [
+        {
+          "claim": "META_Node expands accept() as 'nv.apply(*this)' inside each concrete node class, so a Geode object dispatches to apply(Geode&) and can never reach apply(PagedLOD&) at NodeVisitor.cpp:187.",
+          "kind": "source",
+          "line": 66,
+          "path": "build/docker-analysis/parallel/sources/openscenegraph/include/osg/Node"
+        },
+        {
+          "claim": "osg::PagedLOD derives from osg::LOD, making static_cast<LOD&>(node) a valid upcast at the sink.",
+          "kind": "source",
+          "line": 23,
+          "path": "build/docker-analysis/parallel/sources/openscenegraph/include/osg/PagedLOD"
+        },
+        {
+          "claim": "osg::Geode derives from osg::Group, not from PagedLOD.",
+          "kind": "source",
+          "line": 27,
+          "path": "build/docker-analysis/parallel/sources/openscenegraph/include/osg/Geode"
+        }
+      ]
+    }
+  ],
+  "finished": true,
+  "candidate_label": "blocked",
+  "summary": "All 23 incompatible routes blocked. Sink NodeVisitor.cpp:187 static_cast<LOD&>(node) inside apply(PagedLOD&) is reachable only through META_Node's accept() (nv.apply(*this)) on a PagedLOD-or-derived object; none of the 23 allocated types derives from PagedLOD and no static/reinterpret downcast to PagedLOD*/LOD* exists in the tree; PagedLOD : public LOD makes the cast a valid upcast."
+}

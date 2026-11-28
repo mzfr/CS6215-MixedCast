@@ -1,0 +1,413 @@
+{
+  "version": 1,
+  "candidate_id": "chakracore-0110",
+  "sink": {
+    "path": "lib/Parser/ptree.cpp",
+    "line": 122,
+    "target_type": "ParseNodeCall"
+  },
+  "routes": [
+    {
+      "id": "chakracore-0110-route-0001",
+      "allocated_type": "ParseNodeTri",
+      "source_path": "lib/Parser/Parse.cpp",
+      "source_line": 997,
+      "path_evidence": "results/chakracore/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "ParseNodeTri is allocated only with knopQmark (Parse.cpp:9256 guarded by `nop == knopQmark`, and CopyPnode case knopQmark at Parse.cpp:12797). AsParseNodeCall sites are all guarded by knopCall/knopNew nop dispatch, and nop is never reassigned to knopCall/knopNew anywhere in lib/. A ParseNodeTri therefore can never co-occur with the cast at ptree.cpp:122.",
+      "evidence": [
+        {
+          "claim": "CreateTriNode is called only from Parse.cpp:9256 inside `if (nop == knopQmark)` and from CopyPnode's case knopQmark (Parse.cpp:12797), so every ParseNodeTri carries knopQmark, never knopCall/knopNew",
+          "kind": "source",
+          "line": 9256,
+          "path": "sources/ChakraCore-codeql-2024/lib/Parser/Parse.cpp"
+        },
+        {
+          "claim": "The AsParseNodeCall site in pnodewalk.h is reached only under `case knopCall: case knopNew:` of the nop switch",
+          "kind": "source",
+          "line": 434,
+          "path": "sources/ChakraCore-codeql-2024/lib/Parser/pnodewalk.h"
+        },
+        {
+          "claim": "The nop field is never reassigned to knopCall/knopNew after allocation; the only reassignments in lib/ set knopProg (Parse.cpp:1125), knopDot (Parse.cpp:4159), and knopArrayPattern (Parse.cpp:13033)",
+          "kind": "source",
+          "line": 1125,
+          "path": "sources/ChakraCore-codeql-2024/lib/Parser/Parse.cpp"
+        }
+      ]
+    },
+    {
+      "id": "chakracore-0110-route-0002",
+      "allocated_type": "ParseNodeBlock",
+      "source_path": "lib/Parser/Parse.cpp",
+      "source_line": 1011,
+      "path_evidence": "results/chakracore/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "ParseNodeBlock's constructor hardcodes knopBlock (ptree.cpp:506-507), so block nodes can never carry knopCall/knopNew. All AsParseNodeCall sites are nop-guarded and nop is never mutated to a call opcode, making the route impossible.",
+      "evidence": [
+        {
+          "claim": "The ParseNodeBlock constructor hardcodes the tag to knopBlock (`ParseNodeStmt(knopBlock, ichMin, ichLim)`), so every ParseNodeBlock allocation carries knopBlock, never knopCall/knopNew",
+          "kind": "source",
+          "line": 506,
+          "path": "sources/ChakraCore-codeql-2024/lib/Parser/ptree.cpp"
+        },
+        {
+          "claim": "Every AsParseNodeCall call site dispatches on nop==knopCall/knopNew before casting, e.g. pnodewalk.h case knopCall/knopNew",
+          "kind": "source",
+          "line": 434,
+          "path": "sources/ChakraCore-codeql-2024/lib/Parser/pnodewalk.h"
+        },
+        {
+          "claim": "nop is never reassigned to knopCall/knopNew after allocation; the only reassignments set knopProg, knopDot, and knopArrayPattern (Parse.cpp:1125/4159/13033)",
+          "kind": "source",
+          "line": 1125,
+          "path": "sources/ChakraCore-codeql-2024/lib/Parser/Parse.cpp"
+        }
+      ]
+    },
+    {
+      "id": "chakracore-0110-route-0003",
+      "allocated_type": "ParseNodeName",
+      "source_path": "lib/Parser/Parse.cpp",
+      "source_line": 1068,
+      "path_evidence": "results/chakracore/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "ParseNodeName's constructor hardcodes knopName (ptree.cpp:365-366), so name nodes never carry knopCall/knopNew, and all AsParseNodeCall sites dispatch on nop==knopCall/knopNew first. The route cannot execute.",
+      "evidence": [
+        {
+          "claim": "The ParseNodeName constructor hardcodes the tag to knopName (`ParseNode(knopName, ichMin, ichLim)`), so every ParseNodeName allocation (both CreateNameNode overloads at Parse.cpp:1068 and 1075) carries knopName",
+          "kind": "source",
+          "line": 365,
+          "path": "sources/ChakraCore-codeql-2024/lib/Parser/ptree.cpp"
+        },
+        {
+          "claim": "AsParseNodeCall in ByteCodeGenerator.cpp is reached only after `case knopCall:` sets isCallNode, guarded by switch on pnode->nop",
+          "kind": "source",
+          "line": 2254,
+          "path": "sources/ChakraCore-codeql-2024/lib/Runtime/ByteCode/ByteCodeGenerator.cpp"
+        }
+      ]
+    },
+    {
+      "id": "chakracore-0110-route-0004",
+      "allocated_type": "ParseNodeName",
+      "source_path": "lib/Parser/Parse.cpp",
+      "source_line": 1075,
+      "path_evidence": "results/chakracore/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Same invariant as route-0003: ParseNodeName allocations always carry the hardcoded knopName tag (ptree.cpp:365), and the cast sites require knopCall/knopNew dispatch. Impossible route.",
+      "evidence": [
+        {
+          "claim": "The ParseNodeName constructor hardcodes the tag to knopName, so both CreateNameNode overloads (Parse.cpp:1068 and Parse.cpp:1075) produce nodes with nop == knopName, never knopCall/knopNew",
+          "kind": "source",
+          "line": 365,
+          "path": "sources/ChakraCore-codeql-2024/lib/Parser/ptree.cpp"
+        },
+        {
+          "claim": "AsParseNodeCall in ByteCodeEmitter.cpp:11547 is inside `case knopCall:` of the emitter's nop switch",
+          "kind": "source",
+          "line": 11543,
+          "path": "sources/ChakraCore-codeql-2024/lib/Runtime/ByteCode/ByteCodeEmitter.cpp"
+        }
+      ]
+    },
+    {
+      "id": "chakracore-0110-route-0005",
+      "allocated_type": "ParseNodeSuperReference",
+      "source_path": "lib/Parser/Parse.cpp",
+      "source_line": 1106,
+      "path_evidence": "results/chakracore/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "ParseNodeSuperReference is created only with knopDot/knopIndex (asserted at the sole allocation site Parse.cpp:1104-1106). All AsParseNodeCall sites are nop-guarded, so this allocation type can never reach the cast.",
+      "evidence": [
+        {
+          "claim": "CreateSuperReferenceNode asserts `nop == knopDot || nop == knopIndex` (Parse.cpp:1104) and ParseNodeSuperReference is allocated only there, so super-reference nodes never carry knopCall/knopNew",
+          "kind": "source",
+          "line": 1104,
+          "path": "sources/ChakraCore-codeql-2024/lib/Parser/Parse.cpp"
+        },
+        {
+          "claim": "AsParseNodeCall in FuncInfo.cpp is reached only under `case knopCall: case knopNew:` of the nop switch",
+          "kind": "source",
+          "line": 313,
+          "path": "sources/ChakraCore-codeql-2024/lib/Runtime/ByteCode/FuncInfo.cpp"
+        }
+      ]
+    },
+    {
+      "id": "chakracore-0110-route-0006",
+      "allocated_type": "ParseNodeVar",
+      "source_path": "lib/Parser/Parse.cpp",
+      "source_line": 12803,
+      "path_evidence": "results/chakracore/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "ParseNodeVar nodes always carry knopVarDecl/knopConstDecl/knopLetDecl/knopTemp (enforced by the constructor assert at ptree.cpp:396-398); the referenced allocation passes knopVarDecl. AsParseNodeCall requires knopCall/knopNew dispatch, so the route cannot occur.",
+      "evidence": [
+        {
+          "claim": "The ParseNodeVar constructor asserts `nop == knopVarDecl || knopConstDecl || knopLetDecl || knopTemp`; the CopyPnode allocation at Parse.cpp:12803 passes knopVarDecl, so ParseNodeVar never carries knopCall/knopNew",
+          "kind": "source",
+          "line": 394,
+          "path": "sources/ChakraCore-codeql-2024/lib/Parser/ptree.cpp"
+        },
+        {
+          "claim": "The ParseNodeVar allocation at Parse.cpp:12803 is itself inside `case knopVarDecl:` of CopyPnode and passes knopVarDecl as the nop",
+          "kind": "source",
+          "line": 12803,
+          "path": "sources/ChakraCore-codeql-2024/lib/Parser/Parse.cpp"
+        }
+      ]
+    },
+    {
+      "id": "chakracore-0110-route-0007",
+      "allocated_type": "ParseNodeArrLit",
+      "source_path": "lib/Parser/Parse.h",
+      "source_line": 371,
+      "path_evidence": "results/chakracore/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "ParseNodeArrLit is only produced by StaticCreateNodeT instantiations where the template nop constant is the array-literal opcode (type and tag are paired via the PTNODE/OpCodeTrait table); it can never be allocated with knopCall/knopNew, and the cast sites are nop-guarded.",
+      "evidence": [
+        {
+          "claim": "StaticCreateNodeT returns `OpCodeTrait<nop>::ParseNodeType*` allocated with the same template nop constant, and the PTNODE macro defines OpCodeTrait<nop>::ParseNodeType from the ptlist.h table, so allocation type and nop tag are always paired",
+          "kind": "source",
+          "line": 371,
+          "path": "sources/ChakraCore-codeql-2024/lib/Parser/Parse.h"
+        },
+        {
+          "claim": "In ptlist.h the call opcodes map to Call nodes (`PTNODE(knopCall, ..., Call, ...)` and `PTNODE(knopNew, ..., Call, ...)`), so no StaticCreateNodeT instantiation can create a ParseNodeArrLit with knopCall/knopNew",
+          "kind": "source",
+          "line": 81,
+          "path": "sources/ChakraCore-codeql-2024/lib/Parser/ptlist.h"
+        },
+        {
+          "claim": "AsParseNodeCall sites are reached only under knopCall/knopNew switch cases (e.g. pnodewalk.h:432-434)",
+          "kind": "source",
+          "line": 434,
+          "path": "sources/ChakraCore-codeql-2024/lib/Parser/pnodewalk.h"
+        }
+      ]
+    },
+    {
+      "id": "chakracore-0110-route-0008",
+      "allocated_type": "ParseNodeClass",
+      "source_path": "lib/Parser/Parse.h",
+      "source_line": 371,
+      "path_evidence": "results/chakracore/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "ParseNodeClass can only be created via the type/nop-paired StaticCreateNodeT template (or CreateClassNode with knopClassDecl); it never carries knopCall/knopNew and nop is never mutated to a call opcode. The guarded cast is unreachable for this allocation type.",
+      "evidence": [
+        {
+          "claim": "StaticCreateNodeT (Parse.h:371) pairs the allocation type with the template nop via the PTNODE/OpCodeTrait table in ptlist.h, so a ParseNodeClass is only ever allocated with the class-declaration opcode",
+          "kind": "source",
+          "line": 371,
+          "path": "sources/ChakraCore-codeql-2024/lib/Parser/Parse.h"
+        },
+        {
+          "claim": "knopCall/knopNew map to ParseNodeCall in the PTNODE table (ptlist.h:81,95), so no template instantiation yields ParseNodeClass with a call opcode",
+          "kind": "source",
+          "line": 81,
+          "path": "sources/ChakraCore-codeql-2024/lib/Parser/ptlist.h"
+        },
+        {
+          "claim": "nop is never reassigned to knopCall/knopNew after allocation; reassignments only set knopProg, knopDot, knopArrayPattern (Parse.cpp:1125/4159/13033)",
+          "kind": "source",
+          "line": 1125,
+          "path": "sources/ChakraCore-codeql-2024/lib/Parser/Parse.cpp"
+        }
+      ]
+    },
+    {
+      "id": "chakracore-0110-route-0009",
+      "allocated_type": "ParseNodeFnc",
+      "source_path": "lib/Parser/Parse.h",
+      "source_line": 371,
+      "path_evidence": "results/chakracore/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "ParseNodeFnc nodes are created only with the function-declaration opcodes via the type/nop-paired template; they never carry knopCall/knopNew and nop is never reassigned to a call opcode. All AsParseNodeCall sites are nop-guarded, so the route is impossible.",
+      "evidence": [
+        {
+          "claim": "StaticCreateNodeT (Parse.h:371) pairs allocation type with the template nop constant through the PTNODE/OpCodeTrait table, so ParseNodeFnc is only allocated with its function-declaration opcode (knopFncDecl family)",
+          "kind": "source",
+          "line": 371,
+          "path": "sources/ChakraCore-codeql-2024/lib/Parser/Parse.h"
+        },
+        {
+          "claim": "ptlist.h maps knopCall and knopNew to ParseNodeCall (lines 81 and 95), so ParseNodeFnc can never be created with a call opcode",
+          "kind": "source",
+          "line": 81,
+          "path": "sources/ChakraCore-codeql-2024/lib/Parser/ptlist.h"
+        },
+        {
+          "claim": "The only post-allocation nop reassignments in lib/ set knopProg, knopDot, and knopArrayPattern (Parse.cpp:1125, 4159, 13033)",
+          "kind": "source",
+          "line": 4159,
+          "path": "sources/ChakraCore-codeql-2024/lib/Parser/Parse.cpp"
+        }
+      ]
+    },
+    {
+      "id": "chakracore-0110-route-0010",
+      "allocated_type": "ParseNodeFor",
+      "source_path": "lib/Parser/Parse.h",
+      "source_line": 371,
+      "path_evidence": "results/chakracore/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "ParseNodeFor is only allocated as StaticCreateNodeT<knopFor> (ByteCodeGenerator.cpp:4015/4022), so it always carries knopFor. AsParseNodeCall sites require knopCall/knopNew dispatch; the route cannot execute.",
+      "evidence": [
+        {
+          "claim": "ParseNodeFor is allocated by StaticCreateNodeT<knopFor> (ByteCodeGenerator.cpp:4015 and 4022), where the template pairs the type with the nop constant via the PTNODE/OpCodeTrait table",
+          "kind": "source",
+          "line": 4015,
+          "path": "sources/ChakraCore-codeql-2024/lib/Runtime/ByteCode/ByteCodeGenerator.cpp"
+        },
+        {
+          "claim": "AsParseNodeCall in ByteCodeEmitter.cpp:11547 is inside `case knopCall:` of the nop switch, so for nodes (knopFor) never reach the cast",
+          "kind": "source",
+          "line": 11543,
+          "path": "sources/ChakraCore-codeql-2024/lib/Runtime/ByteCode/ByteCodeEmitter.cpp"
+        }
+      ]
+    },
+    {
+      "id": "chakracore-0110-route-0011",
+      "allocated_type": "ParseNodeModule",
+      "source_path": "lib/Parser/Parse.h",
+      "source_line": 371,
+      "path_evidence": "results/chakracore/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "ParseNodeModule nodes carry the module/prog opcode family via the type/nop-paired creation templates; they never carry knopCall/knopNew, and all AsParseNodeCall sites are nop-guarded. Route impossible.",
+      "evidence": [
+        {
+          "claim": "The ParseNodeModule constructor is invoked with the module opcode, and the module node's nop differs from knopProg only for sizing purposes; module nodes are prog-like and never knopCall/knopNew",
+          "kind": "source",
+          "line": 765,
+          "path": "sources/ChakraCore-codeql-2024/lib/Parser/ptree.h"
+        },
+        {
+          "claim": "StaticCreateNodeT (Parse.h:371) pairs allocation type with the template nop via the PTNODE table, so ParseNodeModule is only created with the module opcode",
+          "kind": "source",
+          "line": 371,
+          "path": "sources/ChakraCore-codeql-2024/lib/Parser/Parse.h"
+        },
+        {
+          "claim": "AsParseNodeCall sites are reached only under knopCall/knopNew nop dispatch (e.g. ByteCodeGenerator.cpp:2254-2256)",
+          "kind": "source",
+          "line": 2254,
+          "path": "sources/ChakraCore-codeql-2024/lib/Runtime/ByteCode/ByteCodeGenerator.cpp"
+        }
+      ]
+    },
+    {
+      "id": "chakracore-0110-route-0012",
+      "allocated_type": "ParseNodeObjLit",
+      "source_path": "lib/Parser/Parse.h",
+      "source_line": 371,
+      "path_evidence": "results/chakracore/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "ParseNodeObjLit is only created with object-literal/pattern opcodes through the type/nop-paired template; it never carries knopCall/knopNew and nop is never mutated to a call opcode. The nop-guarded cast is unreachable for this type.",
+      "evidence": [
+        {
+          "claim": "StaticCreateNodeT (Parse.h:371) pairs allocation type with the template nop via the PTNODE/OpCodeTrait table, so ParseNodeObjLit is only allocated with the object-literal/pattern opcodes",
+          "kind": "source",
+          "line": 371,
+          "path": "sources/ChakraCore-codeql-2024/lib/Parser/Parse.h"
+        },
+        {
+          "claim": "ptlist.h maps knopCall/knopNew to ParseNodeCall (lines 81/95), so no template instantiation creates ParseNodeObjLit with a call opcode",
+          "kind": "source",
+          "line": 81,
+          "path": "sources/ChakraCore-codeql-2024/lib/Parser/ptlist.h"
+        },
+        {
+          "claim": "nop is never reassigned to knopCall/knopNew after allocation; reassignments only set knopProg, knopDot, knopArrayPattern (Parse.cpp:1125/4159/13033)",
+          "kind": "source",
+          "line": 13033,
+          "path": "sources/ChakraCore-codeql-2024/lib/Parser/Parse.cpp"
+        }
+      ]
+    },
+    {
+      "id": "chakracore-0110-route-0013",
+      "allocated_type": "ParseNodeProg",
+      "source_path": "lib/Parser/Parse.h",
+      "source_line": 371,
+      "path_evidence": "results/chakracore/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "ParseNodeProg's nop is fixed to knopProg at every creation site (Parse.cpp:1125 and CreateNodeForOpT<knopProg>), so a prog node can never satisfy the knopCall/knopNew guard at the AsParseNodeCall sites. Route impossible.",
+      "evidence": [
+        {
+          "claim": "CreateProgNode explicitly assigns `pnodeProg->nop = knopProg;` in the module branch, and the non-module branch uses CreateNodeForOpT<knopProg>, so ParseNodeProg always carries knopProg",
+          "kind": "source",
+          "line": 1125,
+          "path": "sources/ChakraCore-codeql-2024/lib/Parser/Parse.cpp"
+        },
+        {
+          "claim": "AsParseNodeCall in FuncInfo.cpp is reached only under `case knopCall: case knopNew:`",
+          "kind": "source",
+          "line": 313,
+          "path": "sources/ChakraCore-codeql-2024/lib/Runtime/ByteCode/FuncInfo.cpp"
+        }
+      ]
+    },
+    {
+      "id": "chakracore-0110-route-0014",
+      "allocated_type": "ParseNodeReturn",
+      "source_path": "lib/Parser/Parse.h",
+      "source_line": 371,
+      "path_evidence": "results/chakracore/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "ParseNodeReturn nodes always carry knopReturn via the type/nop-paired creation template; nop is never mutated to knopCall/knopNew and the cast sites are nop-guarded. Route impossible.",
+      "evidence": [
+        {
+          "claim": "StaticCreateNodeT (Parse.h:371) pairs allocation type with the template nop via the PTNODE/OpCodeTrait table, so ParseNodeReturn is only allocated with knopReturn",
+          "kind": "source",
+          "line": 371,
+          "path": "sources/ChakraCore-codeql-2024/lib/Parser/Parse.h"
+        },
+        {
+          "claim": "nop is never reassigned to knopCall/knopNew after allocation; the only reassignments set knopProg, knopDot, and knopArrayPattern (Parse.cpp:1125/4159/13033)",
+          "kind": "source",
+          "line": 1125,
+          "path": "sources/ChakraCore-codeql-2024/lib/Parser/Parse.cpp"
+        },
+        {
+          "claim": "AsParseNodeCall sites are reached only under knopCall/knopNew switch cases (e.g. pnodewalk.h:432-434)",
+          "kind": "source",
+          "line": 434,
+          "path": "sources/ChakraCore-codeql-2024/lib/Parser/pnodewalk.h"
+        }
+      ]
+    },
+    {
+      "id": "chakracore-0110-route-0015",
+      "allocated_type": "ParseNodeStrTemplate",
+      "source_path": "lib/Parser/Parse.h",
+      "source_line": 371,
+      "path_evidence": "results/chakracore/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "ParseNodeStrTemplate nodes are created only with template-literal opcodes via the type/nop-paired template; they never carry knopCall/knopNew and the cast sites are nop-guarded. Route impossible.",
+      "evidence": [
+        {
+          "claim": "StaticCreateNodeT (Parse.h:371) pairs allocation type with the template nop via the PTNODE/OpCodeTrait table, so ParseNodeStrTemplate is only allocated with the template-literal opcodes",
+          "kind": "source",
+          "line": 371,
+          "path": "sources/ChakraCore-codeql-2024/lib/Parser/Parse.h"
+        },
+        {
+          "claim": "ptlist.h maps knopCall/knopNew to ParseNodeCall (lines 81/95), so no template instantiation creates ParseNodeStrTemplate with a call opcode",
+          "kind": "source",
+          "line": 81,
+          "path": "sources/ChakraCore-codeql-2024/lib/Parser/ptlist.h"
+        },
+        {
+          "claim": "AsParseNodeCall sites are reached only under knopCall/knopNew nop dispatch (e.g. ByteCodeEmitter.cpp:11543-11547, FuncInfo.cpp:313, ByteCodeGenerator.cpp:2254)",
+          "kind": "source",
+          "line": 11543,
+          "path": "sources/ChakraCore-codeql-2024/lib/Runtime/ByteCode/ByteCodeEmitter.cpp"
+        }
+      ]
+    }
+  ],
+  "finished": true,
+  "candidate_label": "blocked",
+  "summary": "Sink ParseNode::AsParseNodeCall (lib/Parser/ptree.cpp:122) is a reinterpret_cast inside ChakraCore's nop-tagged parse-node union; in release builds the Assert guard is compiled out, but the tag invariant holds structurally. All 15 incompatible allocation routes (ParseNodeTri, ParseNodeBlock, ParseNodeName x2, ParseNodeSuperReference, ParseNodeVar, and 9 StaticCreateNodeT-instantiated types) are blocked: each allocation type is created only with its own matching nop constant, nop is never reassigned to knopCall/knopNew anywhere in lib/, and every AsParseNodeCall call site is nop-guarded. Label: blocked."
+}

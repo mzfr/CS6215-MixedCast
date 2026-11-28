@@ -1,0 +1,259 @@
+{
+  "version": 1,
+  "candidate_id": "chakracore-0123",
+  "sink": {
+    "path": "lib/Parser/ptree.cpp",
+    "line": 202,
+    "target_type": "ParseNodeTryCatch"
+  },
+  "routes": [
+    {
+      "id": "chakracore-0123-route-0001",
+      "allocated_type": "ParseNodeUni",
+      "source_path": "lib/Parser/Parse.cpp",
+      "source_line": 891,
+      "path_evidence": "results/chakracore/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Allocation of ParseNodeUni (Parse.cpp:891) can never reach AsParseNodeTryCatch: both call sites dispatch on nop==knopTryCatch, and every node carrying knopTryCatch is allocated as ParseNodeTryCatch via CreateNodeForOpT<knopTryCatch> (Parse.cpp:9783/10151). No nop rewrite to knopTryCatch exists, so the incompatible allocation and the cast cannot co-occur.",
+      "evidence": [
+        {
+          "claim": "AsParseNodeTryCatch asserts nop == knopTryCast before the reinterpret_cast",
+          "kind": "source",
+          "line": 201,
+          "path": "sources/ChakraCore-codeql-2024/lib/Parser/ptree.cpp"
+        },
+        {
+          "claim": "The only AST-walk caller of AsParseNodeTryCatch is inside a switch dispatch on pnode->nop with case knopTryCatch, so the cast only executes for nodes whose nop is knopTryCatch",
+          "kind": "source",
+          "line": 520,
+          "path": "sources/ChakraCore-codeql-2024/lib/Parser/pnodewalk.h"
+        },
+        {
+          "claim": "Nodes with nop knopTryCatch are created exclusively via CreateNodeForOpT<knopTryCatch>, which through OpCodeTrait<knopTryCatch>::ParseNodeType allocates exactly ParseNodeTryCatch, never ParseNodeUni",
+          "kind": "source",
+          "line": 9783,
+          "path": "sources/ChakraCore-codeql-2024/lib/Parser/Parse.cpp"
+        },
+        {
+          "claim": "The only in-place nop rewrites in lib/ set knopProg, knopDot, knopYieldStar/knopYieldLeaf, and knopArrayPattern; no code ever rewrites a node's nop to knopTryCatch",
+          "kind": "source",
+          "line": 13033,
+          "path": "sources/ChakraCore-codeql-2024/lib/Parser/Parse.cpp"
+        }
+      ]
+    },
+    {
+      "id": "chakracore-0123-route-0002",
+      "allocated_type": "ParseNodeBin",
+      "source_path": "lib/Parser/Parse.cpp",
+      "source_line": 900,
+      "path_evidence": "results/chakracore/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Allocation of ParseNodeBin (Parse.cpp:900) cannot flow to AsParseNodeTryCatch: the only two call sites are guarded by nop==knopTryCatch dispatch, TryCatch-nop nodes are only ever allocated as ParseNodeTryCatch, CopyPnode refuses knopTryCatch (Assert(false)), and no code rewrites nop to knopTryCatch.",
+      "evidence": [
+        {
+          "claim": "AsParseNodeTryCatch asserts nop == knopTryCatch before the reinterpret_cast",
+          "kind": "source",
+          "line": 201,
+          "path": "sources/ChakraCore-codeql-2024/lib/Parser/ptree.cpp"
+        },
+        {
+          "claim": "The printer caller of AsParseNodeTryCatch is inside a switch on pnode->nop with case knopTryCatch, so the cast only executes for nodes whose nop is knopTryCatch",
+          "kind": "source",
+          "line": 14388,
+          "path": "sources/ChakraCore-codeql-2024/lib/Parser/Parse.cpp"
+        },
+        {
+          "claim": "CopyPnode has case knopTryCatch: Assert(false) and breaks, so a TryCatch node is never rebuilt over other storage; all TryCatch nodes come from CreateNodeForOpT<knopTryCatch> which allocates OpCodeTrait<knopTryCatch>::ParseNodeType = ParseNodeTryCatch (ptlist.h:147 maps knopTryCatch to kind TryCatch)",
+          "kind": "source",
+          "line": 12905,
+          "path": "sources/ChakraCore-codeql-2024/lib/Parser/Parse.cpp"
+        },
+        {
+          "claim": "ParseNodeBin nodes are created by CreateBinNode/StaticCreateBinNode for bin-op nops, whose VerifyNodeSize(nop, sizeof(ParseNodeBin)) in Debug builds asserts the nop's table size matches ParseNodeBin, not ParseNodeTryCatch",
+          "kind": "source",
+          "line": 899,
+          "path": "sources/ChakraCore-codeql-2024/lib/Parser/Parse.cpp"
+        }
+      ]
+    },
+    {
+      "id": "chakracore-0123-route-0003",
+      "allocated_type": "ParseNodeTri",
+      "source_path": "lib/Parser/Parse.cpp",
+      "source_line": 997,
+      "path_evidence": "results/chakracore/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Allocation of ParseNodeTri (Parse.cpp:997) cannot co-occur with the cast: AsParseNodeTryCatch is reachable only with nop==knopTryCatch, and every node with that nop is allocated as ParseNodeTryCatch at the two CreateNodeForOpT<knopTryCatch> sites; no mutation ever sets nop to knopTryCatch.",
+      "evidence": [
+        {
+          "claim": "AsParseNodeTryCatch asserts nop == knopTryCatch before the reinterpret_cast",
+          "kind": "source",
+          "line": 201,
+          "path": "sources/ChakraCore-codeql-2024/lib/Parser/ptree.cpp"
+        },
+        {
+          "claim": "Both call sites of AsParseNodeTryCatch (pnodewalk.h:520 and Parse.cpp:14388) are in switch dispatches with case knopTryCatch, so the cast runs only on nodes whose nop is knopTryCatch",
+          "kind": "source",
+          "line": 520,
+          "path": "sources/ChakraCore-codeql-2024/lib/Parser/pnodewalk.h"
+        },
+        {
+          "claim": "The second TryCatch node creation site also uses CreateNodeForOpT<knopTryCatch>, allocating OpCodeTrait<knopTryCatch>::ParseNodeType, i.e. ParseNodeTryCatch, so a ParseNodeTri allocation can never carry nop knopTryCatch",
+          "kind": "source",
+          "line": 10151,
+          "path": "sources/ChakraCore-codeql-2024/lib/Parser/Parse.cpp"
+        },
+        {
+          "claim": "No nop rewrite to knopTryCatch exists anywhere in lib/: the only in-place nop writes set knopProg, knopDot, knopYield*, and knopArrayPattern",
+          "kind": "source",
+          "line": 1125,
+          "path": "sources/ChakraCore-codeql-2024/lib/Parser/Parse.cpp"
+        }
+      ]
+    },
+    {
+      "id": "chakracore-0123-route-0004",
+      "allocated_type": "ParseNodeName",
+      "source_path": "lib/Parser/Parse.cpp",
+      "source_line": 1068,
+      "path_evidence": "results/chakracore/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Allocation of ParseNodeName (Parse.cpp:1068) is disjoint from the cast target: reaching AsParseNodeTryCatch requires nop==knopTryCatch, which only ParseNodeTryCatch-allocated nodes have; nothing converts a ParseNodeName into a TryCatch node.",
+      "evidence": [
+        {
+          "claim": "AsParseNodeTryCatch asserts nop == knopTryCatch before the reinterpret_cast",
+          "kind": "source",
+          "line": 201,
+          "path": "sources/ChakraCore-codeql-2024/lib/Parser/ptree.cpp"
+        },
+        {
+          "claim": "AsParseNodeTryCatch is called only from pnodewalk.h:520 (WalkNode switch, case knopTryCatch) and Parse.cpp:14388 (PrintPnode switch, case knopTryCatch), both dispatching on the node's nop, which must equal knopTryCatch",
+          "kind": "source",
+          "line": 14388,
+          "path": "sources/ChakraCore-codeql-2024/lib/Parser/Parse.cpp"
+        },
+        {
+          "claim": "ptlist.h maps knopTryCatch to node kind TryCatch, and ptree.h's PTNODE macro makes OpCodeTrait<knopTryCatch>::ParseNodeType = ParseNodeTryCatch; CreateNodeForOpT/StaticCreateNodeT allocate exactly that type, so a ParseNodeName allocation can never carry nop knopTryCatch",
+          "kind": "source",
+          "line": 1093,
+          "path": "sources/ChakraCore-codeql-2024/lib/Parser/ptree.h"
+        },
+        {
+          "claim": "ParseNodeName nodes are only created at CreateNameNode (Parse.cpp:1068/1073) as identifier/name nodes and are never retyped; the only nop rewrites in the parser set other opcodes",
+          "kind": "source",
+          "line": 1068,
+          "path": "sources/ChakraCore-codeql-2024/lib/Parser/Parse.cpp"
+        }
+      ]
+    },
+    {
+      "id": "chakracore-0123-route-0005",
+      "allocated_type": "ParseNodeCall",
+      "source_path": "lib/Parser/Parse.cpp",
+      "source_line": 1175,
+      "path_evidence": "results/chakracore/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Allocation of ParseNodeCall (Parse.cpp:1175) cannot reach AsParseNodeTryCatch: the cast requires nop==knopTryCatch, that nop is only ever produced on ParseNodeTryCatch allocations, and no rewrite ever changes a node's nop to knopTryCatch.",
+      "evidence": [
+        {
+          "claim": "AsParseNodeTryCatch asserts nop == knopTryCatch before the reinterpret_cast",
+          "kind": "source",
+          "line": 201,
+          "path": "sources/ChakraCore-codeql-2024/lib/Parser/ptree.cpp"
+        },
+        {
+          "claim": "Both AsParseNodeTryCatch call sites dispatch on pnode->nop == knopTryCatch before casting (pnodewalk.h:520 and Parse.cpp:14388)",
+          "kind": "source",
+          "line": 520,
+          "path": "sources/ChakraCore-codeql-2024/lib/Parser/pnodewalk.h"
+        },
+        {
+          "claim": "TryCatch-nop nodes are created only at Parse.cpp:9783 and Parse.cpp:10151 via CreateNodeForOpT<knopTryCatch>, which allocates OpCodeTrait<knopTryCatch>::ParseNodeType = ParseNodeTryCatch, not ParseNodeCall",
+          "kind": "source",
+          "line": 9783,
+          "path": "sources/ChakraCore-codeql-2024/lib/Parser/Parse.cpp"
+        },
+        {
+          "claim": "No code assigns knopTryCatch to a node's nop field; a grep of lib/ shows nop writes only to knopProg, knopDot, knopYieldStar/knopYieldLeaf, and knopArrayPattern",
+          "kind": "source",
+          "line": 4159,
+          "path": "sources/ChakraCore-codeql-2024/lib/Parser/Parse.cpp"
+        }
+      ]
+    },
+    {
+      "id": "chakracore-0123-route-0006",
+      "allocated_type": "ParseNodeModule",
+      "source_path": "lib/Parser/Parse.h",
+      "source_line": 371,
+      "path_evidence": "results/chakracore/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "StaticCreateNodeT<nop> (Parse.h:371) allocates OpCodeTrait<nop>::ParseNodeType, so a 'ParseNodeModule allocation' from this template is actually typed by the template's nop; a node with nop==knopTryCatch (required at the cast) is allocated as ParseNodeTryCatch, not ParseNodeModule, so the route cannot co-occur.",
+      "evidence": [
+        {
+          "claim": "AsParseNodeTryCatch asserts nop == knopTryCatch before the reinterpret_cast",
+          "kind": "source",
+          "line": 201,
+          "path": "sources/ChakraCore-codeql-2024/lib/Parser/ptree.cpp"
+        },
+        {
+          "claim": "StaticCreateNodeT<nop> allocates typename OpCodeTrait<nop>::ParseNodeType, so when it is instantiated for a Module/Prog nop it allocates ParseNodeModule/ParseNodeProg; CodeQL treated the template as allocating these types, but the allocated type is always the trait of the template nop",
+          "kind": "source",
+          "line": 371,
+          "path": "sources/ChakraCore-codeql-2024/lib/Parser/Parse.h"
+        },
+        {
+          "claim": "Both AsParseNodeTryCatch call sites are switch dispatches with case knopTryCatch, so the cast executes only on nodes whose nop is knopTryCatch, for which OpCodeTrait maps to ParseNodeTryCatch (ptree.h:1093-1100, ptlist.h:147), never ParseNodeModule",
+          "kind": "source",
+          "line": 1093,
+          "path": "sources/ChakraCore-codeql-2024/lib/Parser/ptree.h"
+        },
+        {
+          "claim": "The only Prog/Module node nop write sets knopProg on an already-ParseNodeProg node; no rewrite to knopTryCatch exists",
+          "kind": "source",
+          "line": 1125,
+          "path": "sources/ChakraCore-codeql-2024/lib/Parser/Parse.cpp"
+        }
+      ]
+    },
+    {
+      "id": "chakracore-0123-route-0007",
+      "allocated_type": "ParseNodeProg",
+      "source_path": "lib/Parser/Parse.h",
+      "source_line": 371,
+      "path_evidence": "results/chakracore/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Same template-typing argument as route 0006: StaticCreateNodeT<nop> allocates OpCodeTrait<nop>::ParseNodeType, so a node reaching AsParseNodeTryCatch (nop==knopTryCatch) was necessarily allocated as ParseNodeTryCatch, never as ParseNodeProg. No nop rewrite to knopTryCatch exists.",
+      "evidence": [
+        {
+          "claim": "AsParseNodeTryCatch asserts nop == knopTryCatch before the reinterpret_cast",
+          "kind": "source",
+          "line": 201,
+          "path": "sources/ChakraCore-codeql-2024/lib/Parser/ptree.cpp"
+        },
+        {
+          "claim": "StaticCreateNodeT<nop> allocates typename OpCodeTrait<nop>::ParseNodeType, so the 'ParseNodeProg allocation' is actually the trait type for whichever nop the template is instantiated with; for nop==knopTryCatch it allocates ParseNodeTryCatch (ptree.h:1093-1100 maps kind TryCatch)",
+          "kind": "source",
+          "line": 371,
+          "path": "sources/ChakraCore-codeql-2024/lib/Parser/Parse.h"
+        },
+        {
+          "claim": "The only two AsParseNodeTryCatch call sites guard the cast with switch case knopTryCatch on the node's nop (pnodewalk.h:520, Parse.cpp:14388), and the only creation sites for such nodes are CreateNodeForOpT<knopTryCatch> (Parse.cpp:9783, Parse.cpp:10151)",
+          "kind": "source",
+          "line": 9783,
+          "path": "sources/ChakraCore-codeql-2024/lib/Parser/Parse.cpp"
+        },
+        {
+          "claim": "No code assigns knopTryCatch to an existing node's nop; the only nop rewrites set knopProg, knopDot, knopYieldStar/knopYieldLeaf, or knopArrayPattern",
+          "kind": "source",
+          "line": 13033,
+          "path": "sources/ChakraCore-codeql-2024/lib/Parser/Parse.cpp"
+        }
+      ]
+    }
+  ],
+  "finished": true,
+  "candidate_label": "blocked",
+  "summary": "All 7 incompatible routes to reinterpret_cast<ParseNodeTryCatch*>(this) at lib/Parser/ptree.cpp:202 are blocked by a demonstrated invariant: AsParseNodeTryCatch executes only when the node's nop equals knopTryCatch (assert at ptree.cpp:201; sole callers pnodewalk.h:520 and Parse.cpp:14388 are switch dispatches with case knopTryCatch). Every node carrying knopTryCatch is allocated as ParseNodeTryCatch via CreateNodeForOpT<knopTryCatch> -> StaticCreateNodeT -> OpCodeTrait<knopTryCatch>::ParseNodeType (Parse.cpp:9783, 10151; trait mapping ptree.h:1093-1100 with ptlist.h:147). CopyPnode refuses knopTryCatch (Parse.cpp:12905 Assert(false)), and no code ever rewrites an existing node's nop to knopTryCatch (only rewrites set knopProg, knopDot, knopYield*, knopArrayPattern). For the template allocation at Parse.h:371, the allocated type is OpCodeTrait<nop>::ParseNodeType, so the CodeQL 'ParseNodeModule/ParseNodeProg' allocations are already trait-typed and cannot co-occur with the cast. No dynamic confirmation was needed since every route is excluded by source-level invariants."
+}

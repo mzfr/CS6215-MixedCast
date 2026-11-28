@@ -1,0 +1,264 @@
+{
+  "version": 1,
+  "candidate_id": "chakracore-0024",
+  "sink": {
+    "path": "lib/Backend/Opnd.cpp",
+    "line": 309,
+    "target_type": "IntConstOpnd"
+  },
+  "routes": [
+    {
+      "id": "chakracore-0024-route-0001",
+      "allocated_type": "PropertySymOpnd",
+      "source_path": "lib/Backend/Opnd.cpp",
+      "source_line": 855,
+      "path_evidence": "results/chakracore/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Blocked: the cast at Opnd.cpp:309 executes only under switch case OpndKindIntConst on this->m_kind. PropertySymOpnd::New (Opnd.cpp:855/868) sets m_kind = OpndKindSym and no code ever rewrites m_kind afterwards (the only OpndKindIntConst assignment is IntConstOpnd::New at Opnd.cpp:1440; the copy ctor at Opnd.h:151 copies from a same-typed Opnd). Therefore a PropertySymOpnd allocated at line 855 can never reach the IntConstOpnd cast.",
+      "evidence": [
+        {
+          "claim": "Opnd's default constructor sets m_kind to (OpndKind)0, i.e. OpndKindInvalid, so a fresh allocation never carries an int-const kind tag.",
+          "kind": "source",
+          "line": 137,
+          "path": "sources/ChakraCore-codeql-2024/lib/Backend/Opnd.h"
+        },
+        {
+          "claim": "The sink cast to IntConstOpnd at line 309 is guarded by 'case OpndKindIntConst' on this->m_kind, so it executes only when m_kind equals OpndKindIntConst.",
+          "kind": "source",
+          "line": 309,
+          "path": "sources/ChakraCore-codeql-2024/lib/Backend/Opnd.cpp"
+        },
+        {
+          "claim": "PropertySymOpnd::New sets m_kind = OpndKindSym immediately after the JitAnew allocation at line 855, so a PropertySymOpnd never has m_kind == OpndKindIntConst.",
+          "kind": "source",
+          "line": 868,
+          "path": "sources/ChakraCore-codeql-2024/lib/Backend/Opnd.cpp"
+        },
+        {
+          "claim": "The only assignment of OpndKindIntConst to m_kind in the entire backend is IntConstOpnd::New at line 1440, so no other allocation site can produce an operand whose kind dispatches to the line-309 cast.",
+          "kind": "source",
+          "line": 1440,
+          "path": "sources/ChakraCore-codeql-2024/lib/Backend/Opnd.cpp"
+        }
+      ]
+    },
+    {
+      "id": "chakracore-0024-route-0002",
+      "allocated_type": "ArrayRegOpnd",
+      "source_path": "lib/Backend/Opnd.cpp",
+      "source_line": 1403,
+      "path_evidence": "results/chakracore/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Blocked: the JitAnew at Opnd.cpp:1403 creates an ArrayRegOpnd whose m_kind is OpndKindReg (set by the RegOpnd base constructor via RegOpnd::Initialize at Opnd.cpp:1100). The sink cast static_cast<IntConstOpnd*>(this) at line 309 runs only under case OpndKindIntConst, so an ArrayRegOpnd can never take that branch, and m_kind is never reassigned after construction.",
+      "evidence": [
+        {
+          "claim": "The sink cast to IntConstOpnd at line 309 is guarded by 'case OpndKindIntConst' on this->m_kind, so it executes only when m_kind equals OpndKindIntConst.",
+          "kind": "source",
+          "line": 309,
+          "path": "sources/ChakraCore-codeql-2024/lib/Backend/Opnd.cpp"
+        },
+        {
+          "claim": "ArrayRegOpnd's constructors derive from RegOpnd (line 1270 initializes the RegOpnd base), and RegOpnd::Initialize sets m_kind = OpndKindReg at line 1100, so every ArrayRegOpnd allocation carries OpndKindReg.",
+          "kind": "source",
+          "line": 1100,
+          "path": "sources/ChakraCore-codeql-2024/lib/Backend/Opnd.cpp"
+        },
+        {
+          "claim": "ArrayRegOpnd::FreeInternalSub asserts m_kind == OpndKindReg for ArrayRegOpnd instances, confirming the runtime kind tag of this type is OpndKindReg, not OpndKindIntConst.",
+          "kind": "source",
+          "line": 1418,
+          "path": "sources/ChakraCore-codeql-2024/lib/Backend/Opnd.cpp"
+        },
+        {
+          "claim": "The only assignment of OpndKindIntConst to m_kind in the backend is IntConstOpnd::New at line 1440; no code rewrites m_kind on an existing ArrayRegOpnd.",
+          "kind": "source",
+          "line": 1440,
+          "path": "sources/ChakraCore-codeql-2024/lib/Backend/Opnd.cpp"
+        }
+      ]
+    },
+    {
+      "id": "chakracore-0024-route-0003",
+      "allocated_type": "RegBVOpnd",
+      "source_path": "lib/Backend/Opnd.cpp",
+      "source_line": 1653,
+      "path_evidence": "results/chakracore/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Blocked: RegBVOpnd::New (Opnd.cpp:1653/1658) sets m_kind = OpndKindRegBV. The IntConstOpnd cast at line 309 is reachable only via case OpndKindIntConst, which a RegBVOpnd cannot satisfy; m_kind is never rewritten post-construction.",
+      "evidence": [
+        {
+          "claim": "The sink cast to IntConstOpnd at line 309 is guarded by 'case OpndKindIntConst' on this->m_kind, so it executes only when m_kind equals OpndKindIntConst.",
+          "kind": "source",
+          "line": 309,
+          "path": "sources/ChakraCore-codeql-2024/lib/Backend/Opnd.cpp"
+        },
+        {
+          "claim": "RegBVOpnd::New sets regBVOpnd->m_kind = OpndKindRegBV at line 1658 immediately after the JitAnew at line 1653, so a RegBVOpnd never has m_kind == OpndKindIntConst.",
+          "kind": "source",
+          "line": 1658,
+          "path": "sources/ChakraCore-codeql-2024/lib/Backend/Opnd.cpp"
+        },
+        {
+          "claim": "The only assignment of OpndKindIntConst to m_kind in the backend is IntConstOpnd::New at line 1440; m_kind is not modified after a New function returns.",
+          "kind": "source",
+          "line": 1440,
+          "path": "sources/ChakraCore-codeql-2024/lib/Backend/Opnd.cpp"
+        }
+      ]
+    },
+    {
+      "id": "chakracore-0024-route-0004",
+      "allocated_type": "FloatConstOpnd",
+      "source_path": "lib/Backend/Opnd.cpp",
+      "source_line": 1722,
+      "path_evidence": "results/chakracore/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Blocked: FloatConstOpnd::New (Opnd.cpp:1722/1730) sets m_kind = OpndKindFloatConst. The cast at line 309 runs only under case OpndKindIntConst, so a FloatConstOpnd can never be the 'this' of that cast; m_kind is never rewritten post-construction.",
+      "evidence": [
+        {
+          "claim": "The sink cast to IntConstOpnd at line 309 is guarded by 'case OpndKindIntConst' on this->m_kind, so it executes only when m_kind equals OpndKindIntConst.",
+          "kind": "source",
+          "line": 309,
+          "path": "sources/ChakraCore-codeql-2024/lib/Backend/Opnd.cpp"
+        },
+        {
+          "claim": "FloatConstOpnd::New sets floatConstOpnd->m_kind = OpndKindFloatConst at line 1730 after the JitAnew at line 1722, so a FloatConstOpnd never has m_kind == OpndKindIntConst.",
+          "kind": "source",
+          "line": 1730,
+          "path": "sources/ChakraCore-codeql-2024/lib/Backend/Opnd.cpp"
+        },
+        {
+          "claim": "The only assignment of OpndKindIntConst to m_kind in the backend is IntConstOpnd::New at line 1440; m_kind is not modified after a New function returns.",
+          "kind": "source",
+          "line": 1440,
+          "path": "sources/ChakraCore-codeql-2024/lib/Backend/Opnd.cpp"
+        }
+      ]
+    },
+    {
+      "id": "chakracore-0024-route-0005",
+      "allocated_type": "HelperCallOpnd",
+      "source_path": "lib/Backend/Opnd.cpp",
+      "source_line": 1968,
+      "path_evidence": "results/chakracore/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Blocked: HelperCallOpnd::New (Opnd.cpp:1968) calls Init which sets m_kind = OpndKindHelperCall (Opnd.cpp:1981). The cast at line 309 executes only under case OpndKindIntConst, so a HelperCallOpnd can never be the 'this' of that cast; m_kind is never rewritten post-construction.",
+      "evidence": [
+        {
+          "claim": "The sink cast to IntConstOpnd at line 309 is guarded by 'case OpndKindIntConst' on this->m_kind, so it executes only when m_kind equals OpndKindIntConst.",
+          "kind": "source",
+          "line": 309,
+          "path": "sources/ChakraCore-codeql-2024/lib/Backend/Opnd.cpp"
+        },
+        {
+          "claim": "HelperCallOpnd::Init, called from HelperCallOpnd::New right after the JitAnew at line 1968, sets this->m_kind = OpndKindHelperCall at line 1981, so a HelperCallOpnd never has m_kind == OpndKindIntConst.",
+          "kind": "source",
+          "line": 1981,
+          "path": "sources/ChakraCore-codeql-2024/lib/Backend/Opnd.cpp"
+        },
+        {
+          "claim": "The only assignment of OpndKindIntConst to m_kind in the backend is IntConstOpnd::New at line 1440; m_kind is not modified after a New/Init returns.",
+          "kind": "source",
+          "line": 1440,
+          "path": "sources/ChakraCore-codeql-2024/lib/Backend/Opnd.cpp"
+        }
+      ]
+    },
+    {
+      "id": "chakracore-0024-route-0006",
+      "allocated_type": "DiagHelperCallOpnd",
+      "source_path": "lib/Backend/Opnd.cpp",
+      "source_line": 2030,
+      "path_evidence": "results/chakracore/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Blocked: DiagHelperCallOpnd::New (Opnd.cpp:2030/2031) uses HelperCallOpnd::Init which sets m_kind = OpndKindHelperCall (Opnd.cpp:1981). The cast at line 309 executes only under case OpndKindIntConst, so a DiagHelperCallOpnd can never be the 'this' of that cast; m_kind is never rewritten post-construction.",
+      "evidence": [
+        {
+          "claim": "The sink cast to IntConstOpnd at line 309 is guarded by 'case OpndKindIntConst' on this->m_kind, so it executes only when m_kind equals OpndKindIntConst.",
+          "kind": "source",
+          "line": 309,
+          "path": "sources/ChakraCore-codeql-2024/lib/Backend/Opnd.cpp"
+        },
+        {
+          "claim": "DiagHelperCallOpnd::New calls HelperCallOpnd::Init(fnHelper) right after the JitAnew, and Init sets m_kind = OpndKindHelperCall at line 1981, so a DiagHelperCallOpnd never has m_kind == OpndKindIntConst.",
+          "kind": "source",
+          "line": 1981,
+          "path": "sources/ChakraCore-codeql-2024/lib/Backend/Opnd.cpp"
+        },
+        {
+          "claim": "DiagHelperCallOpnd::CopyInternalSub asserts m_kind == OpndKindHelperCall for DiagHelperCallOpnd instances, confirming the runtime kind tag of this type.",
+          "kind": "source",
+          "line": 2036,
+          "path": "sources/ChakraCore-codeql-2024/lib/Backend/Opnd.cpp"
+        },
+        {
+          "claim": "The only assignment of OpndKindIntConst to m_kind in the backend is IntConstOpnd::New at line 1440; m_kind is not modified after a New/Init returns.",
+          "kind": "source",
+          "line": 1440,
+          "path": "sources/ChakraCore-codeql-2024/lib/Backend/Opnd.cpp"
+        }
+      ]
+    },
+    {
+      "id": "chakracore-0024-route-0007",
+      "allocated_type": "MemRefOpnd",
+      "source_path": "lib/Backend/Opnd.cpp",
+      "source_line": 2864,
+      "path_evidence": "results/chakracore/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Blocked: MemRefOpnd::New sets m_kind = OpndKindMemRef (Opnd.cpp:2884). The cast at line 309 executes only under case OpndKindIntConst, so a MemRefOpnd can never be the 'this' of that cast; m_kind is never rewritten post-construction.",
+      "evidence": [
+        {
+          "claim": "The sink cast to IntConstOpnd at line 309 is guarded by 'case OpndKindIntConst' on this->m_kind, so it executes only when m_kind equals OpndKindIntConst.",
+          "kind": "source",
+          "line": 309,
+          "path": "sources/ChakraCore-codeql-2024/lib/Backend/Opnd.cpp"
+        },
+        {
+          "claim": "MemRefOpnd::New sets memRefOpnd->m_kind = OpndKindMemRef at line 2884 after the JitAnew, so a MemRefOpnd never has m_kind == OpndKindIntConst.",
+          "kind": "source",
+          "line": 2884,
+          "path": "sources/ChakraCore-codeql-2024/lib/Backend/Opnd.cpp"
+        },
+        {
+          "claim": "The only assignment of OpndKindIntConst to m_kind in the backend is IntConstOpnd::New at line 1440; m_kind is not modified after a New function returns.",
+          "kind": "source",
+          "line": 1440,
+          "path": "sources/ChakraCore-codeql-2024/lib/Backend/Opnd.cpp"
+        }
+      ]
+    },
+    {
+      "id": "chakracore-0024-route-0008",
+      "allocated_type": "LabelOpnd",
+      "source_path": "lib/Backend/Opnd.cpp",
+      "source_line": 2956,
+      "path_evidence": "results/chakracore/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Blocked: LabelOpnd::New sets m_kind = OpndKindLabel (Opnd.cpp:2964). The cast at line 309 executes only under case OpndKindIntConst, so a LabelOpnd can never be the 'this' of that cast; m_kind is never rewritten post-construction.",
+      "evidence": [
+        {
+          "claim": "The sink cast to IntConstOpnd at line 309 is guarded by 'case OpndKindIntConst' on this->m_kind, so it executes only when m_kind equals OpndKindIntConst.",
+          "kind": "source",
+          "line": 309,
+          "path": "sources/ChakraCore-codeql-2024/lib/Backend/Opnd.cpp"
+        },
+        {
+          "claim": "LabelOpnd::New sets labelOpnd->m_kind = OpndKindLabel at line 2964 after construction, so a LabelOpnd never has m_kind == OpndKindIntConst.",
+          "kind": "source",
+          "line": 2964,
+          "path": "sources/ChakraCore-codeql-2024/lib/Backend/Opnd.cpp"
+        },
+        {
+          "claim": "The only assignment of OpndKindIntConst to m_kind in the backend is IntConstOpnd::New at line 1440; m_kind is not modified after a New function returns.",
+          "kind": "source",
+          "line": 1440,
+          "path": "sources/ChakraCore-codeql-2024/lib/Backend/Opnd.cpp"
+        }
+      ]
+    }
+  ],
+  "finished": true,
+  "candidate_label": "blocked",
+  "summary": "All 8 incompatible allocation-to-cast routes for chakracore-0024 are blocked by the Opnd::m_kind kind-tag invariant. Opnd::IsEqual (lib/Backend/Opnd.cpp:304) dispatches on this->m_kind, and the static_cast<IntConstOpnd*>(this) at line 309 executes only under case OpndKindIntConst. Each concrete Opnd subclass's New function assigns a unique m_kind right after JitAnew (PropertySymOpnd->OpndKindSym at 868, ArrayRegOpnd via RegOpnd base->OpndKindReg at 1100, RegBVOpnd->OpndKindRegBV at 1658, FloatConstOpnd->OpndKindFloatConst at 1730, HelperCallOpnd/DiagHelperCallOpnd->OpndKindHelperCall via Init at 1981, MemRefOpnd->OpndKindMemRef at 2884, LabelOpnd->OpndKindLabel at 2964), the base constructor initializes m_kind to OpndKindInvalid (Opnd.h:137), the copy constructor copies m_kind only from a same-typed Opnd (Opnd.h:151), and the sole assignment of OpndKindIntConst anywhere in the backend is IntConstOpnd::New (Opnd.cpp:1440), which is the compatible source. Hence no incompatible allocation can ever reach the line-309 cast with the required kind tag; no runtime confirmation was needed because the blocking invariant is a source-level type-system invariant on the tag itself."
+}

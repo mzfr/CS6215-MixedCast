@@ -1,0 +1,710 @@
+{
+  "version": 1,
+  "candidate_id": "scummvm-0169",
+  "sink": {
+    "path": "engines/nancy/state/scene.cpp",
+    "line": 1332,
+    "target_type": "PlayerCharacterData"
+  },
+  "routes": [
+    {
+      "id": "scummvm-0169-route-0001",
+      "allocated_type": "BuildPuzzleData",
+      "source_path": "engines/nancy/puzzledata.cpp",
+      "source_line": 767,
+      "path_evidence": "results/scummvm/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "The map _puzzleData is keyed by tag and its sole insertion point stores makePuzzleData(tag)'s result under that same tag; the factory switch allocates the type matching the tag and all 25 tags are distinct, so getPuzzleData(PlayerCharacterData::getTag()) can only return a PlayerCharacterData (allocated at puzzledata.cpp:815, the compatible source) or nullptr. The BuildPuzzleData allocation and the cast can never co-occur.",
+      "evidence": [
+        {
+          "claim": "makePuzzleData(tag) switches on the tag and allocates the class matching that tag; BuildPuzzleData is allocated only for its own tag, never for 'PCHR'",
+          "kind": "source",
+          "line": 767,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/puzzledata.cpp"
+        },
+        {
+          "claim": "Scene::getPuzzleData(tag) returns _puzzleData[tag] if present, otherwise stores makePuzzleData(tag) under key tag; the sink at scene.cpp:1332 calls it with PlayerCharacterData::getTag(), so the returned pointer was necessarily created for that same tag",
+          "kind": "source",
+          "line": 1828,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/state/scene.cpp"
+        },
+        {
+          "claim": "The only insertion into _puzzleData is setVal(tag, newData) inside getPuzzleData, and all getTag() MKTAG constants in puzzledata.h are pairwise distinct (sort|uniq -d finds no duplicates), so a BuildPuzzleData can never be stored under the PlayerCharacterData tag",
+          "kind": "source",
+          "line": 446,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/state/scene.h"
+        }
+      ]
+    },
+    {
+      "id": "scummvm-0169-route-0002",
+      "allocated_type": "MirrorLightData",
+      "source_path": "engines/nancy/puzzledata.cpp",
+      "source_line": 769,
+      "path_evidence": "results/scummvm/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Tag-keyed map invariant: _puzzleData (scene.h:446) is only populated at scene.cpp:1833 with makePuzzleData(tag)'s result under the same tag; the factory returns the type matching the tag and tags are unique, so the sink cast at scene.cpp:1332 can only observe PlayerCharacterData or nullptr, never MirrorLightData.",
+      "evidence": [
+        {
+          "claim": "MirrorLightData is allocated in makePuzzleData only under case MirrorLightData::getTag(); the switch is tag-dispatched",
+          "kind": "source",
+          "line": 769,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/puzzledata.cpp"
+        },
+        {
+          "claim": "Scene::getPuzzleData(tag) stores makePuzzleData(tag)'s result under key tag in _puzzleData and returns only entries keyed by the requested tag; sink scene.cpp:1332 requests PlayerCharacterData::getTag()",
+          "kind": "source",
+          "line": 1831,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/state/scene.cpp"
+        },
+        {
+          "claim": "All getTag() MKTAG constants in puzzledata.h are pairwise distinct (checked with sort|uniq -d), so no tag aliases another type",
+          "kind": "command",
+          "line": 48,
+          "path": "engines/nancy/puzzledata.h"
+        }
+      ]
+    },
+    {
+      "id": "scummvm-0169-route-0003",
+      "allocated_type": "DrivingData",
+      "source_path": "engines/nancy/puzzledata.cpp",
+      "source_line": 771,
+      "path_evidence": "results/scummvm/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Tag-keyed map invariant: _puzzleData is only populated with makePuzzleData(tag)'s result under the same tag; factory tag dispatch plus unique tags mean the sink cast can only observe PlayerCharacterData or nullptr, never DrivingData.",
+      "evidence": [
+        {
+          "claim": "DrivingData is allocated in makePuzzleData only under case DrivingData::getTag(); the switch is tag-dispatched",
+          "kind": "source",
+          "line": 771,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/puzzledata.cpp"
+        },
+        {
+          "claim": "Scene::getPuzzleData(tag) stores makePuzzleData(tag)'s result under key tag in _puzzleData and returns only entries keyed by the requested tag; sink scene.cpp:1332 requests PlayerCharacterData::getTag()",
+          "kind": "source",
+          "line": 1831,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/state/scene.cpp"
+        },
+        {
+          "claim": "All getTag() MKTAG constants in puzzledata.h are pairwise distinct (checked with sort|uniq -d)",
+          "kind": "command",
+          "line": 48,
+          "path": "engines/nancy/puzzledata.h"
+        }
+      ]
+    },
+    {
+      "id": "scummvm-0169-route-0004",
+      "allocated_type": "WordFindPuzzleData",
+      "source_path": "engines/nancy/puzzledata.cpp",
+      "source_line": 773,
+      "path_evidence": "results/scummvm/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Tag-keyed map invariant: _puzzleData is only populated with makePuzzleData(tag)'s result under the same tag; factory tag dispatch plus unique tags mean the sink cast can only observe PlayerCharacterData or nullptr, never WordFindPuzzleData.",
+      "evidence": [
+        {
+          "claim": "WordFindPuzzleData is allocated in makePuzzleData only under case WordFindPuzzleData::getTag(); the switch is tag-dispatched",
+          "kind": "source",
+          "line": 773,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/puzzledata.cpp"
+        },
+        {
+          "claim": "Scene::getPuzzleData(tag) stores makePuzzleData(tag)'s result under key tag in _puzzleData and returns only entries keyed by the requested tag; sink scene.cpp:1332 requests PlayerCharacterData::getTag()",
+          "kind": "source",
+          "line": 1831,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/state/scene.cpp"
+        },
+        {
+          "claim": "All getTag() MKTAG constants in puzzledata.h are pairwise distinct (checked with sort|uniq -d)",
+          "kind": "command",
+          "line": 48,
+          "path": "engines/nancy/puzzledata.h"
+        }
+      ]
+    },
+    {
+      "id": "scummvm-0169-route-0005",
+      "allocated_type": "HangmanData",
+      "source_path": "engines/nancy/puzzledata.cpp",
+      "source_line": 775,
+      "path_evidence": "results/scummvm/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Tag-keyed map invariant: _puzzleData is only populated with makePuzzleData(tag)'s result under the same tag; factory tag dispatch plus unique tags mean the sink cast can only observe PlayerCharacterData or nullptr, never HangmanData.",
+      "evidence": [
+        {
+          "claim": "HangmanData is allocated in makePuzzleData only under case HangmanData::getTag(); the switch is tag-dispatched",
+          "kind": "source",
+          "line": 775,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/puzzledata.cpp"
+        },
+        {
+          "claim": "Scene::getPuzzleData(tag) stores makePuzzleData(tag)'s result under key tag in _puzzleData and returns only entries keyed by the requested tag; sink scene.cpp:1332 requests PlayerCharacterData::getTag()",
+          "kind": "source",
+          "line": 1831,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/state/scene.cpp"
+        },
+        {
+          "claim": "All getTag() MKTAG constants in puzzledata.h are pairwise distinct (checked with sort|uniq -d)",
+          "kind": "command",
+          "line": 48,
+          "path": "engines/nancy/puzzledata.h"
+        }
+      ]
+    },
+    {
+      "id": "scummvm-0169-route-0006",
+      "allocated_type": "DecoderData",
+      "source_path": "engines/nancy/puzzledata.cpp",
+      "source_line": 777,
+      "path_evidence": "results/scummvm/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Tag-keyed map invariant: _puzzleData is only populated with makePuzzleData(tag)'s result under the same tag; factory tag dispatch plus unique tags mean the sink cast can only observe PlayerCharacterData or nullptr, never DecoderData.",
+      "evidence": [
+        {
+          "claim": "DecoderData is allocated in makePuzzleData only under case DecoderData::getTag(); the switch is tag-dispatched",
+          "kind": "source",
+          "line": 777,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/puzzledata.cpp"
+        },
+        {
+          "claim": "Scene::getPuzzleData(tag) stores makePuzzleData(tag)'s result under key tag in _puzzleData and returns only entries keyed by the requested tag; sink scene.cpp:1332 requests PlayerCharacterData::getTag()",
+          "kind": "source",
+          "line": 1831,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/state/scene.cpp"
+        },
+        {
+          "claim": "All getTag() MKTAG constants in puzzledata.h are pairwise distinct (checked with sort|uniq -d)",
+          "kind": "command",
+          "line": 48,
+          "path": "engines/nancy/puzzledata.h"
+        }
+      ]
+    },
+    {
+      "id": "scummvm-0169-route-0007",
+      "allocated_type": "SliderPuzzleData",
+      "source_path": "engines/nancy/puzzledata.cpp",
+      "source_line": 779,
+      "path_evidence": "results/scummvm/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Tag-keyed map invariant: _puzzleData is only populated with makePuzzleData(tag)'s result under the same tag; factory tag dispatch plus unique tags mean the sink cast can only observe PlayerCharacterData or nullptr, never SliderPuzzleData.",
+      "evidence": [
+        {
+          "claim": "SliderPuzzleData is allocated in makePuzzleData only under case SliderPuzzleData::getTag(); the switch is tag-dispatched",
+          "kind": "source",
+          "line": 779,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/puzzledata.cpp"
+        },
+        {
+          "claim": "Scene::getPuzzleData(tag) stores makePuzzleData(tag)'s result under key tag in _puzzleData and returns only entries keyed by the requested tag; sink scene.cpp:1332 requests PlayerCharacterData::getTag()",
+          "kind": "source",
+          "line": 1831,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/state/scene.cpp"
+        },
+        {
+          "claim": "All getTag() MKTAG constants in puzzledata.h are pairwise distinct (checked with sort|uniq -d)",
+          "kind": "command",
+          "line": 48,
+          "path": "engines/nancy/puzzledata.h"
+        }
+      ]
+    },
+    {
+      "id": "scummvm-0169-route-0008",
+      "allocated_type": "RippedLetterPuzzleData",
+      "source_path": "engines/nancy/puzzledata.cpp",
+      "source_line": 781,
+      "path_evidence": "results/scummvm/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Tag-keyed map invariant: _puzzleData is only populated with makePuzzleData(tag)'s result under the same tag; factory tag dispatch plus unique tags mean the sink cast can only observe PlayerCharacterData or nullptr, never RippedLetterPuzzleData.",
+      "evidence": [
+        {
+          "claim": "RippedLetterPuzzleData is allocated in makePuzzleData only under case RippedLetterPuzzleData::getTag(); the switch is tag-dispatched",
+          "kind": "source",
+          "line": 781,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/puzzledata.cpp"
+        },
+        {
+          "claim": "Scene::getPuzzleData(tag) stores makePuzzleData(tag)'s result under key tag in _puzzleData and returns only entries keyed by the requested tag; sink scene.cpp:1332 requests PlayerCharacterData::getTag()",
+          "kind": "source",
+          "line": 1831,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/state/scene.cpp"
+        },
+        {
+          "claim": "All getTag() MKTAG constants in puzzledata.h are pairwise distinct (checked with sort|uniq -d)",
+          "kind": "command",
+          "line": 48,
+          "path": "engines/nancy/puzzledata.h"
+        }
+      ]
+    },
+    {
+      "id": "scummvm-0169-route-0009",
+      "allocated_type": "TowerPuzzleData",
+      "source_path": "engines/nancy/puzzledata.cpp",
+      "source_line": 783,
+      "path_evidence": "results/scummvm/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Tag-keyed map invariant: _puzzleData is only populated with makePuzzleData(tag)'s result under the same tag; factory tag dispatch plus unique tags mean the sink cast can only observe PlayerCharacterData or nullptr, never TowerPuzzleData.",
+      "evidence": [
+        {
+          "claim": "TowerPuzzleData is allocated in makePuzzleData only under case TowerPuzzleData::getTag(); the switch is tag-dispatched",
+          "kind": "source",
+          "line": 783,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/puzzledata.cpp"
+        },
+        {
+          "claim": "Scene::getPuzzleData(tag) stores makePuzzleData(tag)'s result under key tag in _puzzleData and returns only entries keyed by the requested tag; sink scene.cpp:1332 requests PlayerCharacterData::getTag()",
+          "kind": "source",
+          "line": 1831,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/state/scene.cpp"
+        },
+        {
+          "claim": "All getTag() MKTAG constants in puzzledata.h are pairwise distinct (checked with sort|uniq -d)",
+          "kind": "command",
+          "line": 48,
+          "path": "engines/nancy/puzzledata.h"
+        }
+      ]
+    },
+    {
+      "id": "scummvm-0169-route-0010",
+      "allocated_type": "RiddlePuzzleData",
+      "source_path": "engines/nancy/puzzledata.cpp",
+      "source_line": 785,
+      "path_evidence": "results/scummvm/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Tag-keyed map invariant: _puzzleData is only populated with makePuzzleData(tag)'s result under the same tag; factory tag dispatch plus unique tags mean the sink cast can only observe PlayerCharacterData or nullptr, never RiddlePuzzleData.",
+      "evidence": [
+        {
+          "claim": "RiddlePuzzleData is allocated in makePuzzleData only under case RiddlePuzzleData::getTag(); the switch is tag-dispatched",
+          "kind": "source",
+          "line": 785,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/puzzledata.cpp"
+        },
+        {
+          "claim": "Scene::getPuzzleData(tag) stores makePuzzleData(tag)'s result under key tag in _puzzleData and returns only entries keyed by the requested tag; sink scene.cpp:1332 requests PlayerCharacterData::getTag()",
+          "kind": "source",
+          "line": 1831,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/state/scene.cpp"
+        },
+        {
+          "claim": "All getTag() MKTAG constants in puzzledata.h are pairwise distinct (checked with sort|uniq -d)",
+          "kind": "command",
+          "line": 48,
+          "path": "engines/nancy/puzzledata.h"
+        }
+      ]
+    },
+    {
+      "id": "scummvm-0169-route-0011",
+      "allocated_type": "SoundEqualizerPuzzleData",
+      "source_path": "engines/nancy/puzzledata.cpp",
+      "source_line": 787,
+      "path_evidence": "results/scummvm/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Tag-keyed map invariant: _puzzleData is only populated with makePuzzleData(tag)'s result under the same tag; factory tag dispatch plus unique tags mean the sink cast can only observe PlayerCharacterData or nullptr, never SoundEqualizerPuzzleData.",
+      "evidence": [
+        {
+          "claim": "SoundEqualizerPuzzleData is allocated in makePuzzleData only under case SoundEqualizerPuzzleData::getTag(); the switch is tag-dispatched",
+          "kind": "source",
+          "line": 787,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/puzzledata.cpp"
+        },
+        {
+          "claim": "Scene::getPuzzleData(tag) stores makePuzzleData(tag)'s result under key tag in _puzzleData and returns only entries keyed by the requested tag; sink scene.cpp:1332 requests PlayerCharacterData::getTag()",
+          "kind": "source",
+          "line": 1831,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/state/scene.cpp"
+        },
+        {
+          "claim": "All getTag() MKTAG constants in puzzledata.h are pairwise distinct (checked with sort|uniq -d)",
+          "kind": "command",
+          "line": 48,
+          "path": "engines/nancy/puzzledata.h"
+        }
+      ]
+    },
+    {
+      "id": "scummvm-0169-route-0012",
+      "allocated_type": "AssemblyPuzzleData",
+      "source_path": "engines/nancy/puzzledata.cpp",
+      "source_line": 789,
+      "path_evidence": "results/scummvm/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Tag-keyed map invariant: _puzzleData is only populated with makePuzzleData(tag)'s result under the same tag; factory tag dispatch plus unique tags mean the sink cast can only observe PlayerCharacterData or nullptr, never AssemblyPuzzleData.",
+      "evidence": [
+        {
+          "claim": "AssemblyPuzzleData is allocated in makePuzzleData only under case AssemblyPuzzleData::getTag(); the switch is tag-dispatched",
+          "kind": "source",
+          "line": 789,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/puzzledata.cpp"
+        },
+        {
+          "claim": "Scene::getPuzzleData(tag) stores makePuzzleData(tag)'s result under key tag in _puzzleData and returns only entries keyed by the requested tag; sink scene.cpp:1332 requests PlayerCharacterData::getTag()",
+          "kind": "source",
+          "line": 1831,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/state/scene.cpp"
+        },
+        {
+          "claim": "All getTag() MKTAG constants in puzzledata.h are pairwise distinct (checked with sort|uniq -d)",
+          "kind": "command",
+          "line": 48,
+          "path": "engines/nancy/puzzledata.h"
+        }
+      ]
+    },
+    {
+      "id": "scummvm-0169-route-0013",
+      "allocated_type": "QuizPuzzleData",
+      "source_path": "engines/nancy/puzzledata.cpp",
+      "source_line": 791,
+      "path_evidence": "results/scummvm/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Tag-keyed map invariant: _puzzleData is only populated with makePuzzleData(tag)'s result under the same tag; factory tag dispatch plus unique tags mean the sink cast can only observe PlayerCharacterData or nullptr, never QuizPuzzleData.",
+      "evidence": [
+        {
+          "claim": "QuizPuzzleData is allocated in makePuzzleData only under case QuizPuzzleData::getTag(); the switch is tag-dispatched",
+          "kind": "source",
+          "line": 791,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/puzzledata.cpp"
+        },
+        {
+          "claim": "Scene::getPuzzleData(tag) stores makePuzzleData(tag)'s result under key tag in _puzzleData and returns only entries keyed by the requested tag; sink scene.cpp:1332 requests PlayerCharacterData::getTag()",
+          "kind": "source",
+          "line": 1831,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/state/scene.cpp"
+        },
+        {
+          "claim": "All getTag() MKTAG constants in puzzledata.h are pairwise distinct (checked with sort|uniq -d)",
+          "kind": "command",
+          "line": 48,
+          "path": "engines/nancy/puzzledata.h"
+        }
+      ]
+    },
+    {
+      "id": "scummvm-0169-route-0014",
+      "allocated_type": "BeadPuzzleData",
+      "source_path": "engines/nancy/puzzledata.cpp",
+      "source_line": 793,
+      "path_evidence": "results/scummvm/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Tag-keyed map invariant: _puzzleData is only populated with makePuzzleData(tag)'s result under the same tag; factory tag dispatch plus unique tags mean the sink cast can only observe PlayerCharacterData or nullptr, never BeadPuzzleData.",
+      "evidence": [
+        {
+          "claim": "BeadPuzzleData is allocated in makePuzzleData only under case BeadPuzzleData::getTag(); the switch is tag-dispatched",
+          "kind": "source",
+          "line": 793,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/puzzledata.cpp"
+        },
+        {
+          "claim": "Scene::getPuzzleData(tag) stores makePuzzleData(tag)'s result under key tag in _puzzleData and returns only entries keyed by the requested tag; sink scene.cpp:1332 requests PlayerCharacterData::getTag()",
+          "kind": "source",
+          "line": 1831,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/state/scene.cpp"
+        },
+        {
+          "claim": "All getTag() MKTAG constants in puzzledata.h are pairwise distinct (checked with sort|uniq -d)",
+          "kind": "command",
+          "line": 48,
+          "path": "engines/nancy/puzzledata.h"
+        }
+      ]
+    },
+    {
+      "id": "scummvm-0169-route-0015",
+      "allocated_type": "SortPuzzleData",
+      "source_path": "engines/nancy/puzzledata.cpp",
+      "source_line": 795,
+      "path_evidence": "results/scummvm/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Tag-keyed map invariant: _puzzleData is only populated with makePuzzleData(tag)'s result under the same tag; factory tag dispatch plus unique tags mean the sink cast can only observe PlayerCharacterData or nullptr, never SortPuzzleData.",
+      "evidence": [
+        {
+          "claim": "SortPuzzleData is allocated in makePuzzleData only under case SortPuzzleData::getTag(); the switch is tag-dispatched",
+          "kind": "source",
+          "line": 795,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/puzzledata.cpp"
+        },
+        {
+          "claim": "Scene::getPuzzleData(tag) stores makePuzzleData(tag)'s result under key tag in _puzzleData and returns only entries keyed by the requested tag; sink scene.cpp:1332 requests PlayerCharacterData::getTag()",
+          "kind": "source",
+          "line": 1831,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/state/scene.cpp"
+        },
+        {
+          "claim": "All getTag() MKTAG constants in puzzledata.h are pairwise distinct (checked with sort|uniq -d)",
+          "kind": "command",
+          "line": 48,
+          "path": "engines/nancy/puzzledata.h"
+        }
+      ]
+    },
+    {
+      "id": "scummvm-0169-route-0016",
+      "allocated_type": "MagnetMazePuzzleData",
+      "source_path": "engines/nancy/puzzledata.cpp",
+      "source_line": 797,
+      "path_evidence": "results/scummvm/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Tag-keyed map invariant: _puzzleData is only populated with makePuzzleData(tag)'s result under the same tag; factory tag dispatch plus unique tags mean the sink cast can only observe PlayerCharacterData or nullptr, never MagnetMazePuzzleData.",
+      "evidence": [
+        {
+          "claim": "MagnetMazePuzzleData is allocated in makePuzzleData only under case MagnetMazePuzzleData::getTag(); the switch is tag-dispatched",
+          "kind": "source",
+          "line": 797,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/puzzledata.cpp"
+        },
+        {
+          "claim": "Scene::getPuzzleData(tag) stores makePuzzleData(tag)'s result under key tag in _puzzleData and returns only entries keyed by the requested tag; sink scene.cpp:1332 requests PlayerCharacterData::getTag()",
+          "kind": "source",
+          "line": 1831,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/state/scene.cpp"
+        },
+        {
+          "claim": "All getTag() MKTAG constants in puzzledata.h are pairwise distinct (checked with sort|uniq -d)",
+          "kind": "command",
+          "line": 48,
+          "path": "engines/nancy/puzzledata.h"
+        }
+      ]
+    },
+    {
+      "id": "scummvm-0169-route-0017",
+      "allocated_type": "GridMapPuzzleData",
+      "source_path": "engines/nancy/puzzledata.cpp",
+      "source_line": 799,
+      "path_evidence": "results/scummvm/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Tag-keyed map invariant: _puzzleData is only populated with makePuzzleData(tag)'s result under the same tag; factory tag dispatch plus unique tags mean the sink cast can only observe PlayerCharacterData or nullptr, never GridMapPuzzleData.",
+      "evidence": [
+        {
+          "claim": "GridMapPuzzleData is allocated in makePuzzleData only under case GridMapPuzzleData::getTag(); the switch is tag-dispatched",
+          "kind": "source",
+          "line": 799,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/puzzledata.cpp"
+        },
+        {
+          "claim": "Scene::getPuzzleData(tag) stores makePuzzleData(tag)'s result under key tag in _puzzleData and returns only entries keyed by the requested tag; sink scene.cpp:1332 requests PlayerCharacterData::getTag()",
+          "kind": "source",
+          "line": 1831,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/state/scene.cpp"
+        },
+        {
+          "claim": "All getTag() MKTAG constants in puzzledata.h are pairwise distinct (checked with sort|uniq -d)",
+          "kind": "command",
+          "line": 48,
+          "path": "engines/nancy/puzzledata.h"
+        }
+      ]
+    },
+    {
+      "id": "scummvm-0169-route-0018",
+      "allocated_type": "JournalData",
+      "source_path": "engines/nancy/puzzledata.cpp",
+      "source_line": 801,
+      "path_evidence": "results/scummvm/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Tag-keyed map invariant: _puzzleData is only populated with makePuzzleData(tag)'s result under the same tag; factory tag dispatch plus unique tags mean the sink cast can only observe PlayerCharacterData or nullptr, never JournalData.",
+      "evidence": [
+        {
+          "claim": "JournalData is allocated in makePuzzleData only under case JournalData::getTag(); the switch is tag-dispatched",
+          "kind": "source",
+          "line": 801,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/puzzledata.cpp"
+        },
+        {
+          "claim": "Scene::getPuzzleData(tag) stores makePuzzleData(tag)'s result under key tag in _puzzleData and returns only entries keyed by the requested tag; sink scene.cpp:1332 requests PlayerCharacterData::getTag()",
+          "kind": "source",
+          "line": 1831,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/state/scene.cpp"
+        },
+        {
+          "claim": "All getTag() MKTAG constants in puzzledata.h are pairwise distinct (checked with sort|uniq -d)",
+          "kind": "command",
+          "line": 48,
+          "path": "engines/nancy/puzzledata.h"
+        }
+      ]
+    },
+    {
+      "id": "scummvm-0169-route-0019",
+      "allocated_type": "TableData",
+      "source_path": "engines/nancy/puzzledata.cpp",
+      "source_line": 803,
+      "path_evidence": "results/scummvm/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Tag-keyed map invariant: _puzzleData is only populated with makePuzzleData(tag)'s result under the same tag; factory tag dispatch plus unique tags mean the sink cast can only observe PlayerCharacterData or nullptr, never TableData.",
+      "evidence": [
+        {
+          "claim": "TableData is allocated in makePuzzleData only under case TableData::getTag(); the switch is tag-dispatched",
+          "kind": "source",
+          "line": 803,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/puzzledata.cpp"
+        },
+        {
+          "claim": "Scene::getPuzzleData(tag) stores makePuzzleData(tag)'s result under key tag in _puzzleData and returns only entries keyed by the requested tag; sink scene.cpp:1332 requests PlayerCharacterData::getTag()",
+          "kind": "source",
+          "line": 1831,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/state/scene.cpp"
+        },
+        {
+          "claim": "All getTag() MKTAG constants in puzzledata.h are pairwise distinct (checked with sort|uniq -d)",
+          "kind": "command",
+          "line": 48,
+          "path": "engines/nancy/puzzledata.h"
+        }
+      ]
+    },
+    {
+      "id": "scummvm-0169-route-0020",
+      "allocated_type": "CellPhoneData",
+      "source_path": "engines/nancy/puzzledata.cpp",
+      "source_line": 805,
+      "path_evidence": "results/scummvm/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Tag-keyed map invariant: _puzzleData is only populated with makePuzzleData(tag)'s result under the same tag; factory tag dispatch plus unique tags mean the sink cast can only observe PlayerCharacterData or nullptr, never CellPhoneData.",
+      "evidence": [
+        {
+          "claim": "CellPhoneData is allocated in makePuzzleData only under case CellPhoneData::getTag(); the switch is tag-dispatched",
+          "kind": "source",
+          "line": 805,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/puzzledata.cpp"
+        },
+        {
+          "claim": "Scene::getPuzzleData(tag) stores makePuzzleData(tag)'s result under key tag in _puzzleData and returns only entries keyed by the requested tag; sink scene.cpp:1332 requests PlayerCharacterData::getTag()",
+          "kind": "source",
+          "line": 1831,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/state/scene.cpp"
+        },
+        {
+          "claim": "All getTag() MKTAG constants in puzzledata.h are pairwise distinct (checked with sort|uniq -d)",
+          "kind": "command",
+          "line": 48,
+          "path": "engines/nancy/puzzledata.h"
+        }
+      ]
+    },
+    {
+      "id": "scummvm-0169-route-0021",
+      "allocated_type": "CellPhonePictureData",
+      "source_path": "engines/nancy/puzzledata.cpp",
+      "source_line": 807,
+      "path_evidence": "results/scummvm/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Tag-keyed map invariant: _puzzleData is only populated with makePuzzleData(tag)'s result under the same tag; factory tag dispatch plus unique tags mean the sink cast can only observe PlayerCharacterData or nullptr, never CellPhonePictureData.",
+      "evidence": [
+        {
+          "claim": "CellPhonePictureData is allocated in makePuzzleData only under case CellPhonePictureData::getTag(); the switch is tag-dispatched",
+          "kind": "source",
+          "line": 807,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/puzzledata.cpp"
+        },
+        {
+          "claim": "Scene::getPuzzleData(tag) stores makePuzzleData(tag)'s result under key tag in _puzzleData and returns only entries keyed by the requested tag; sink scene.cpp:1332 requests PlayerCharacterData::getTag()",
+          "kind": "source",
+          "line": 1831,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/state/scene.cpp"
+        },
+        {
+          "claim": "All getTag() MKTAG constants in puzzledata.h are pairwise distinct (checked with sort|uniq -d)",
+          "kind": "command",
+          "line": 48,
+          "path": "engines/nancy/puzzledata.h"
+        }
+      ]
+    },
+    {
+      "id": "scummvm-0169-route-0022",
+      "allocated_type": "TimerData",
+      "source_path": "engines/nancy/puzzledata.cpp",
+      "source_line": 809,
+      "path_evidence": "results/scummvm/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Tag-keyed map invariant: _puzzleData is only populated with makePuzzleData(tag)'s result under the same tag; factory tag dispatch plus unique tags mean the sink cast can only observe PlayerCharacterData or nullptr, never TimerData.",
+      "evidence": [
+        {
+          "claim": "TimerData is allocated in makePuzzleData only under case TimerData::getTag(); the switch is tag-dispatched",
+          "kind": "source",
+          "line": 809,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/puzzledata.cpp"
+        },
+        {
+          "claim": "Scene::getPuzzleData(tag) stores makePuzzleData(tag)'s result under key tag in _puzzleData and returns only entries keyed by the requested tag; sink scene.cpp:1332 requests PlayerCharacterData::getTag()",
+          "kind": "source",
+          "line": 1831,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/state/scene.cpp"
+        },
+        {
+          "claim": "All getTag() MKTAG constants in puzzledata.h are pairwise distinct (checked with sort|uniq -d)",
+          "kind": "command",
+          "line": 48,
+          "path": "engines/nancy/puzzledata.h"
+        }
+      ]
+    },
+    {
+      "id": "scummvm-0169-route-0023",
+      "allocated_type": "UIResourceData",
+      "source_path": "engines/nancy/puzzledata.cpp",
+      "source_line": 811,
+      "path_evidence": "results/scummvm/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Tag-keyed map invariant: _puzzleData is only populated with makePuzzleData(tag)'s result under the same tag; factory tag dispatch plus unique tags mean the sink cast can only observe PlayerCharacterData or nullptr, never UIResourceData.",
+      "evidence": [
+        {
+          "claim": "UIResourceData is allocated in makePuzzleData only under case UIResourceData::getTag(); the switch is tag-dispatched",
+          "kind": "source",
+          "line": 811,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/puzzledata.cpp"
+        },
+        {
+          "claim": "Scene::getPuzzleData(tag) stores makePuzzleData(tag)'s result under key tag in _puzzleData and returns only entries keyed by the requested tag; sink scene.cpp:1332 requests PlayerCharacterData::getTag()",
+          "kind": "source",
+          "line": 1831,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/state/scene.cpp"
+        },
+        {
+          "claim": "All getTag() MKTAG constants in puzzledata.h are pairwise distinct (checked with sort|uniq -d)",
+          "kind": "command",
+          "line": 48,
+          "path": "engines/nancy/puzzledata.h"
+        }
+      ]
+    },
+    {
+      "id": "scummvm-0169-route-0024",
+      "allocated_type": "TaskbarData",
+      "source_path": "engines/nancy/puzzledata.cpp",
+      "source_line": 813,
+      "path_evidence": "results/scummvm/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Tag-keyed map invariant: _puzzleData is only populated with makePuzzleData(tag)'s result under the same tag; factory tag dispatch plus unique tags mean the sink cast can only observe PlayerCharacterData or nullptr, never TaskbarData.",
+      "evidence": [
+        {
+          "claim": "TaskbarData is allocated in makePuzzleData only under case TaskbarData::getTag(); the switch is tag-dispatched",
+          "kind": "source",
+          "line": 813,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/puzzledata.cpp"
+        },
+        {
+          "claim": "Scene::getPuzzleData(tag) stores makePuzzleData(tag)'s result under key tag in _puzzleData and returns only entries keyed by the requested tag; sink scene.cpp:1332 requests PlayerCharacterData::getTag()",
+          "kind": "source",
+          "line": 1831,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/nancy/state/scene.cpp"
+        },
+        {
+          "claim": "All getTag() MKTAG constants in puzzledata.h are pairwise distinct (checked with sort|uniq -d)",
+          "kind": "command",
+          "line": 48,
+          "path": "engines/nancy/puzzledata.h"
+        }
+      ]
+    }
+  ],
+  "finished": true,
+  "candidate_label": "blocked",
+  "summary": "All 24 incompatible routes blocked by one demonstrated invariant: Scene::_puzzleData (scene.h:446) is keyed by uint32 tag and its only insertion point is Scene::getPuzzleData(tag) at scene.cpp:1831-1833, which stores makePuzzleData(tag)'s result under the same tag it was queried with. makePuzzleData (puzzledata.cpp:764-816) is a tag-dispatched switch that allocates the class whose getTag() equals the case constant, and all 25 getTag() MKTAG constants in puzzledata.h are pairwise distinct (verified via sort|uniq -d). The sink at scene.cpp:1332 queries getPuzzleData(PlayerCharacterData::getTag()), so the returned pointer can only be the PlayerCharacterData allocated at puzzledata.cpp:815 (the CodeQL-compatible source) or nullptr; the null case is guarded at scene.cpp:1333-1335. No dynamic confirmation was needed since the type identity is statically determined by the map key."
+}

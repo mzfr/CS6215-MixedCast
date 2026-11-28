@@ -1,0 +1,49 @@
+{
+  "version": 1,
+  "candidate_id": "scummvm-0058",
+  "sink": {
+    "path": "engines/hpl1/engine/impl/MeshLoaderColladaLoader.cpp",
+    "line": 668,
+    "target_type": "TiXmlElement"
+  },
+  "routes": [
+    {
+      "id": "scummvm-0058-route-0001",
+      "allocated_type": "TiXmlText",
+      "source_path": "engines/hpl1/engine/impl/tinyXML/tinyxml.cpp",
+      "source_line": 1074,
+      "path_evidence": "results/scummvm/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "The sink at MeshLoaderColladaLoader.cpp:668 is the CreateXMLChild macro: static_cast<TiXmlElement*>(parent->InsertEndChild(TiXmlElement(name))). Inside TiXmlNode::InsertEndChild (tinyxml.cpp:152) the clone is produced by addThis.Clone(), where addThis is a freshly constructed, statically-typed TiXmlElement temporary. Virtual dispatch therefore resolves to TiXmlElement::Clone, which allocates new TiXmlElement at tinyxml.cpp:655 — the compatible source. The incompatible TiXmlText allocation at tinyxml.cpp:1074 is inside TiXmlText::Clone, which only executes when InsertEndChild is passed a TiXmlText (the CreateXMLTextChild macro, cast to TiXmlText*, not this sink). No subclass of TiXmlElement or Clone override exists anywhere in the tree, so the dispatch is fixed and the incompatible allocation cannot co-occur with this cast. The route is blocked by a demonstrated invariant.",
+      "evidence": [
+        {
+          "claim": "CreateXMLChild is a macro casting the result of parent->InsertEndChild(TiXmlElement(name)) to TiXmlElement*, so the addThis argument entering InsertEndChild at the line-668 sink is a statically-typed TiXmlElement temporary",
+          "kind": "source",
+          "line": 286,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/hpl1/engine/impl/MeshLoaderColladaLoader.cpp"
+        },
+        {
+          "claim": "InsertEndChild clones via addThis.Clone(); since addThis is exactly TiXmlElement at this call site, virtual dispatch resolves to TiXmlElement::Clone, not TiXmlText::Clone",
+          "kind": "source",
+          "line": 152,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/hpl1/engine/impl/tinyXML/tinyxml.cpp"
+        },
+        {
+          "claim": "TiXmlElement::Clone allocates new TiXmlElement(Value()) — the compatible source — and no class in the hpl1 tree derives from TiXmlElement or overrides its Clone (grep over engines/hpl1 finds Clone definitions only in tinyxml.cpp itself), so no other Clone implementation can be reached from this call site",
+          "kind": "source",
+          "line": 655,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/hpl1/engine/impl/tinyXML/tinyxml.cpp"
+        },
+        {
+          "claim": "The incompatible TiXmlText allocation lives inside TiXmlText::Clone, which is only reached from InsertEndChild calls whose addThis is a TiXmlText (the CreateXMLTextChild macro, which casts to TiXmlText*, a different target type), never from the CreateXMLChild macro site feeding the line-668 TiXmlElement cast",
+          "kind": "source",
+          "line": 1074,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/hpl1/engine/impl/tinyXML/tinyxml.cpp"
+        }
+      ]
+    }
+  ],
+  "finished": true,
+  "candidate_label": "blocked",
+  "summary": "scummvm-0058: single incompatible route (TiXmlText allocation in TiXmlText::Clone, tinyxml.cpp:1074) is blocked. The sink cast static_cast<TiXmlElement*> at MeshLoaderColladaLoader.cpp:668 is fed only by TiXmlNode::InsertEndChild(TiXmlElement(name)) from the CreateXMLChild macro; InsertEndChild calls addThis.Clone() on that statically-typed TiXmlElement temporary, dispatching to TiXmlElement::Clone which allocates the compatible TiXmlElement at tinyxml.cpp:655. No TiXmlElement subclass or Clone override exists in the tree, so the incompatible TiXmlText allocation can never reach this cast (it only serves CreateXMLTextChild casts to TiXmlText*). No dynamic confirmation was needed since the source-level invariant fully blocks the route."
+}

@@ -1,0 +1,269 @@
+{
+  "version": 1,
+  "candidate_id": "chakracore-0014",
+  "sink": {
+    "path": "lib/Backend/Opnd.cpp",
+    "line": 251,
+    "target_type": "SymOpnd"
+  },
+  "routes": [
+    {
+      "id": "chakracore-0014-route-0001",
+      "allocated_type": "RegOpnd",
+      "source_path": "lib/Backend/Opnd.cpp",
+      "source_line": 1148,
+      "path_evidence": "results/chakracore/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "RegOpnd::New (Opnd.cpp:1148) allocates IR::RegOpnd whose Initialize sets m_kind = OpndKindReg (Opnd.cpp:1100). Opnd::Free dispatches on m_kind, so the object can only enter `case OpndKindReg`, never `case OpndKindSym` where the SymOpnd cast at line 251 lives. No code assigns OpndKindSym to an existing Opnd outside SymOpnd::New/PropertySymOpnd::New.",
+      "evidence": [
+        {
+          "claim": "The SymOpnd cast at line 251 executes only inside `case OpndKindSym:` of `switch(this->m_kind)` in Opnd::Free.",
+          "kind": "source",
+          "line": 250,
+          "path": "sources/ChakraCore-codeql-2024/lib/Backend/Opnd.cpp"
+        },
+        {
+          "claim": "RegOpnd::Initialize sets m_kind = OpndKindReg for every RegOpnd allocated at Opnd.cpp:1148.",
+          "kind": "source",
+          "line": 1100,
+          "path": "sources/ChakraCore-codeql-2024/lib/Backend/Opnd.cpp"
+        },
+        {
+          "claim": "Only SymOpnd::New (line 686) and PropertySymOpnd::New (line 868) assign m_kind = OpndKindSym; no other assignment of OpndKindSym exists in lib/Backend.",
+          "kind": "source",
+          "line": 686,
+          "path": "sources/ChakraCore-codeql-2024/lib/Backend/Opnd.cpp"
+        }
+      ]
+    },
+    {
+      "id": "chakracore-0014-route-0002",
+      "allocated_type": "RegOpnd",
+      "source_path": "lib/Backend/Opnd.cpp",
+      "source_line": 1162,
+      "path_evidence": "results/chakracore/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "RegOpnd::CopyInternal (Opnd.cpp:1159-1163) is a RegOpnd method (Assert(m_kind == OpndKindReg) at line 1161) that allocates another IR::RegOpnd with m_kind = OpndKindReg (Opnd.cpp:1100). Opnd::Free dispatches on m_kind, so this object can never reach `case OpndKindSym` where the SymOpnd cast sits.",
+      "evidence": [
+        {
+          "claim": "The SymOpnd cast at line 251 executes only inside `case OpndKindSym:` of `switch(this->m_kind)` in Opnd::Free.",
+          "kind": "source",
+          "line": 250,
+          "path": "sources/ChakraCore-codeql-2024/lib/Backend/Opnd.cpp"
+        },
+        {
+          "claim": "RegOpnd::CopyInternal asserts m_kind == OpndKindReg and allocates IR::RegOpnd, which Initialize sets to m_kind = OpndKindReg (line 1100).",
+          "kind": "source",
+          "line": 1161,
+          "path": "sources/ChakraCore-codeql-2024/lib/Backend/Opnd.cpp"
+        }
+      ]
+    },
+    {
+      "id": "chakracore-0014-route-0003",
+      "allocated_type": "ArrayRegOpnd",
+      "source_path": "lib/Backend/Opnd.cpp",
+      "source_line": 1403,
+      "path_evidence": "results/chakracore/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "ArrayRegOpnd::New (Opnd.cpp:1403) allocates IR::ArrayRegOpnd, a sealed subclass of RegOpnd (Opnd.h:1428) whose kind stays OpndKindReg from RegOpnd::Initialize (Opnd.cpp:1100). Opnd::Free dispatches m_kind == OpndKindReg to case OpndKindReg (lines 254-261) and never reaches case OpndKindSym where the SymOpnd cast lives.",
+      "evidence": [
+        {
+          "claim": "ArrayRegOpnd is `sealed : public RegOpnd` (Opnd.h:1428), inheriting the m_kind = OpndKindReg set in RegOpnd::Initialize (Opnd.cpp:1100).",
+          "kind": "source",
+          "line": 1428,
+          "path": "sources/ChakraCore-codeql-2024/lib/Backend/Opnd.h"
+        },
+        {
+          "claim": "The SymOpnd cast at line 251 executes only inside `case OpndKindSym:` of `switch(this->m_kind)` in Opnd::Free.",
+          "kind": "source",
+          "line": 250,
+          "path": "sources/ChakraCore-codeql-2024/lib/Backend/Opnd.cpp"
+        },
+        {
+          "claim": "In Opnd::Free, an ArrayRegOpnd (m_kind == OpndKindReg with IsArrayRegOpnd true) is handled by case OpndKindReg via FreeInternalSub, never case OpndKindSym.",
+          "kind": "source",
+          "line": 254,
+          "path": "sources/ChakraCore-codeql-2024/lib/Backend/Opnd.cpp"
+        }
+      ]
+    },
+    {
+      "id": "chakracore-0014-route-0004",
+      "allocated_type": "DiagHelperCallOpnd",
+      "source_path": "lib/Backend/Opnd.cpp",
+      "source_line": 2030,
+      "path_evidence": "results/chakracore/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "DiagHelperCallOpnd::New (Opnd.cpp:2030) allocates IR::DiagHelperCallOpnd and calls Init(fnHelper) (line 2031), which sets m_kind = OpndKindHelperCall (Opnd.cpp:1981). Opnd::Free dispatches such objects to case OpndKindHelperCall and never reaches case OpndKindSym where the SymOpnd cast sits.",
+      "evidence": [
+        {
+          "claim": "DiagHelperCallOpnd is `class DiagHelperCallOpnd: public HelperCallOpnd` (Opnd.h:521), inheriting m_kind = OpndKindHelperCall set by HelperCallOpnd::Init (Opnd.cpp:1981), which DiagHelperCallOpnd::New calls at Opnd.cpp:2031.",
+          "kind": "source",
+          "line": 1981,
+          "path": "sources/ChakraCore-codeql-2024/lib/Backend/Opnd.cpp"
+        },
+        {
+          "claim": "The SymOpnd cast at line 251 executes only inside `case OpndKindSym:` of `switch(this->m_kind)` in Opnd::Free.",
+          "kind": "source",
+          "line": 250,
+          "path": "sources/ChakraCore-codeql-2024/lib/Backend/Opnd.cpp"
+        },
+        {
+          "claim": "In Opnd::Free, m_kind == OpndKindHelperCall dispatches to case OpndKindHelperCall (line 246-248), not case OpndKindSym.",
+          "kind": "source",
+          "line": 246,
+          "path": "sources/ChakraCore-codeql-2024/lib/Backend/Opnd.cpp"
+        }
+      ]
+    },
+    {
+      "id": "chakracore-0014-route-0005",
+      "allocated_type": "AddrOpnd",
+      "source_path": "lib/Backend/Opnd.cpp",
+      "source_line": 2072,
+      "path_evidence": "results/chakracore/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "AddrOpnd::New (Opnd.cpp:2072) allocates IR::AddrOpnd and sets m_kind = OpndKindAddr (Opnd.cpp:2108). Opnd::Free dispatches such objects to case OpndKindAddr and never reaches case OpndKindSym where the SymOpnd cast sits.",
+      "evidence": [
+        {
+          "claim": "AddrOpnd::New(intptr_t,...) sets m_kind = OpndKindAddr (Opnd.cpp:2108) for the object allocated at Opnd.cpp:2072.",
+          "kind": "source",
+          "line": 2108,
+          "path": "sources/ChakraCore-codeql-2024/lib/Backend/Opnd.cpp"
+        },
+        {
+          "claim": "The SymOpnd cast at line 251 executes only inside `case OpndKindSym:` of `switch(this->m_kind)` in Opnd::Free.",
+          "kind": "source",
+          "line": 250,
+          "path": "sources/ChakraCore-codeql-2024/lib/Backend/Opnd.cpp"
+        },
+        {
+          "claim": "In Opnd::Free, m_kind == OpndKindAddr dispatches to case OpndKindAddr (line 263), not case OpndKindSym.",
+          "kind": "source",
+          "line": 263,
+          "path": "sources/ChakraCore-codeql-2024/lib/Backend/Opnd.cpp"
+        }
+      ]
+    },
+    {
+      "id": "chakracore-0014-route-0006",
+      "allocated_type": "AddrOpnd",
+      "source_path": "lib/Backend/Opnd.cpp",
+      "source_line": 2118,
+      "path_evidence": "results/chakracore/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "AddrOpnd::New(Js::Var,...) (Opnd.cpp:2118) allocates IR::AddrOpnd and sets m_kind = OpndKindAddr (Opnd.cpp:2158). Opnd::Free dispatches such objects to case OpndKindAddr and never reaches case OpndKindSym where the SymOpnd cast sits.",
+      "evidence": [
+        {
+          "claim": "AddrOpnd::New(Js::Var,...) sets m_kind = OpndKindAddr (Opnd.cpp:2158) for the object allocated at Opnd.cpp:2118.",
+          "kind": "source",
+          "line": 2158,
+          "path": "sources/ChakraCore-codeql-2024/lib/Backend/Opnd.cpp"
+        },
+        {
+          "claim": "The SymOpnd cast at line 251 executes only inside `case OpndKindSym:` of `switch(this->m_kind)` in Opnd::Free.",
+          "kind": "source",
+          "line": 250,
+          "path": "sources/ChakraCore-codeql-2024/lib/Backend/Opnd.cpp"
+        },
+        {
+          "claim": "In Opnd::Free, m_kind == OpndKindAddr dispatches to case OpndKindAddr (line 263), not case OpndKindSym.",
+          "kind": "source",
+          "line": 263,
+          "path": "sources/ChakraCore-codeql-2024/lib/Backend/Opnd.cpp"
+        }
+      ]
+    },
+    {
+      "id": "chakracore-0014-route-0007",
+      "allocated_type": "ListOpnd",
+      "source_path": "lib/Backend/Opnd.cpp",
+      "source_line": 2344,
+      "path_evidence": "results/chakracore/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "ListOpnd::New (Opnd.cpp:2344) allocates IR::ListOpnd whose constructor sets m_kind = OpndKindList (Opnd.cpp:2363). Opnd::Free dispatches such objects to case OpndKindList and never reaches case OpndKindSym where the SymOpnd cast sits.",
+      "evidence": [
+        {
+          "claim": "The ListOpnd constructor sets m_kind = OpndKindList (Opnd.cpp:2363) for the object allocated at Opnd.cpp:2344.",
+          "kind": "source",
+          "line": 2363,
+          "path": "sources/ChakraCore-codeql-2024/lib/Backend/Opnd.cpp"
+        },
+        {
+          "claim": "The SymOpnd cast at line 251 executes only inside `case OpndKindSym:` of `switch(this->m_kind)` in Opnd::Free.",
+          "kind": "source",
+          "line": 250,
+          "path": "sources/ChakraCore-codeql-2024/lib/Backend/Opnd.cpp"
+        },
+        {
+          "claim": "In Opnd::Free, m_kind == OpndKindList dispatches to case OpndKindList (line 268), not case OpndKindSym.",
+          "kind": "source",
+          "line": 268,
+          "path": "sources/ChakraCore-codeql-2024/lib/Backend/Opnd.cpp"
+        }
+      ]
+    },
+    {
+      "id": "chakracore-0014-route-0008",
+      "allocated_type": "IndirOpnd",
+      "source_path": "lib/Backend/Opnd.cpp",
+      "source_line": 2451,
+      "path_evidence": "results/chakracore/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "IndirOpnd::New (Opnd.cpp:2451) allocates IR::IndirOpnd and sets m_kind = OpndKindIndir (Opnd.cpp:2460). Opnd::Free dispatches such objects to case OpndKindIndir and never reaches case OpndKindSym where the SymOpnd cast sits.",
+      "evidence": [
+        {
+          "claim": "IndirOpnd::New(RegOpnd*,RegOpnd*,...) sets m_kind = OpndKindIndir (Opnd.cpp:2460) for the object allocated at Opnd.cpp:2451.",
+          "kind": "source",
+          "line": 2460,
+          "path": "sources/ChakraCore-codeql-2024/lib/Backend/Opnd.cpp"
+        },
+        {
+          "claim": "The SymOpnd cast at line 251 executes only inside `case OpndKindSym:` of `switch(this->m_kind)` in Opnd::Free.",
+          "kind": "source",
+          "line": 250,
+          "path": "sources/ChakraCore-codeql-2024/lib/Backend/Opnd.cpp"
+        },
+        {
+          "claim": "In Opnd::Free, m_kind == OpndKindIndir dispatches to case OpndKindIndir (line 272), not case OpndKindSym.",
+          "kind": "source",
+          "line": 272,
+          "path": "sources/ChakraCore-codeql-2024/lib/Backend/Opnd.cpp"
+        }
+      ]
+    },
+    {
+      "id": "chakracore-0014-route-0009",
+      "allocated_type": "IndirOpnd",
+      "source_path": "lib/Backend/Opnd.cpp",
+      "source_line": 2525,
+      "path_evidence": "results/chakracore/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "IndirOpnd::New(RegOpnd*,int32,...) (Opnd.cpp:2525) allocates IR::IndirOpnd and sets m_kind = OpndKindIndir (Opnd.cpp:2536). Opnd::Free dispatches such objects to case OpndKindIndir and never reaches case OpndKindSym where the SymOpnd cast sits.",
+      "evidence": [
+        {
+          "claim": "IndirOpnd::New(RegOpnd*,int32,...) sets m_kind = OpndKindIndir (Opnd.cpp:2536) for the object allocated at Opnd.cpp:2525.",
+          "kind": "source",
+          "line": 2536,
+          "path": "sources/ChakraCore-codeql-2024/lib/Backend/Opnd.cpp"
+        },
+        {
+          "claim": "The SymOpnd cast at line 251 executes only inside `case OpndKindSym:` of `switch(this->m_kind)` in Opnd::Free.",
+          "kind": "source",
+          "line": 250,
+          "path": "sources/ChakraCore-codeql-2024/lib/Backend/Opnd.cpp"
+        },
+        {
+          "claim": "In Opnd::Free, m_kind == OpndKindIndir dispatches to case OpndKindIndir (line 272), not case OpndKindSym.",
+          "kind": "source",
+          "line": 272,
+          "path": "sources/ChakraCore-codeql-2024/lib/Backend/Opnd.cpp"
+        }
+      ]
+    }
+  ],
+  "finished": true,
+  "candidate_label": "blocked",
+  "summary": "The sink at lib/Backend/Opnd.cpp:251 is `static_cast<SymOpnd*>(this)->FreeInternal(func)` inside `case OpndKindSym:` of the m_kind dispatch switch in Opnd::Free (lines 239-263). All 9 incompatible allocations (RegOpnd x2, ArrayRegOpnd, DiagHelperCallOpnd, AddrOpnd x2, ListOpnd, IndirOpnd x2) produce objects whose m_kind is OpndKindReg, OpndKindHelperCall, OpndKindAddr, OpndKindList, or OpndKindIndir respectively, and no code assigns OpndKindSym to an existing Opnd outside SymOpnd::New/PropertySymOpnd::New. Every route is therefore blocked by the runtime kind dispatch; no dynamic confirmation was needed."
+}

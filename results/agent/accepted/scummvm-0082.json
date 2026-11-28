@@ -1,0 +1,43 @@
+{
+  "version": 1,
+  "candidate_id": "scummvm-0082",
+  "sink": {
+    "path": "engines/hpl1/engine/system/SerializeClass.cpp",
+    "line": 168,
+    "target_type": "TiXmlElement"
+  },
+  "routes": [
+    {
+      "id": "scummvm-0082-route-0001",
+      "allocated_type": "TiXmlText",
+      "source_path": "engines/hpl1/engine/impl/tinyXML/tinyxml.cpp",
+      "source_line": 1074,
+      "path_evidence": "results/scummvm/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "The sink at SerializeClass.cpp:168 casts pXmlDoc.InsertEndChild(XmlRoot) to TiXmlElement*. The argument XmlRoot is a stack-allocated TiXmlElement (line 167). InsertEndChild(const TiXmlNode&) returns addThis.Clone(), so the only allocation that can flow into this cast is TiXmlElement::Clone's `new TiXmlElement(Value())` at tinyxml.cpp:655, which is the compatible source. The incompatible allocation `new TiXmlText(\"\")` at tinyxml.cpp:1074 is inside TiXmlText::Clone and can only reach the sink if a TiXmlText node were passed as the argument, which the demonstrated invariant (XmlRoot is statically and dynamically a TiXmlElement) prevents. Therefore the incompatible allocation and the cast can never occur together on this route.",
+      "evidence": [
+        {
+          "claim": "The sink call passes XmlRoot, declared as TiXmlElement XmlRoot(asRoot.c_str()) on line 167, so InsertEndChild is invoked on a TiXmlElement argument",
+          "kind": "source",
+          "line": 167,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/hpl1/engine/system/SerializeClass.cpp"
+        },
+        {
+          "claim": "TiXmlElement::Clone allocates only `new TiXmlElement(Value())`, which is the compatible source; no TiXmlText is created on this path",
+          "kind": "source",
+          "line": 655,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/hpl1/engine/impl/tinyXML/tinyxml.cpp"
+        },
+        {
+          "claim": "The incompatible TiXmlText allocation lives inside TiXmlText::Clone, reachable only when a TiXmlText node is cloned; the only caller reaching the sink clones XmlRoot, which is not a TiXmlText",
+          "kind": "source",
+          "line": 1074,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/hpl1/engine/impl/tinyXML/tinyxml.cpp"
+        }
+      ]
+    }
+  ],
+  "finished": true,
+  "candidate_label": "blocked",
+  "summary": "The single incompatible route (TiXmlText allocation at tinyxml.cpp:1074) is blocked: the sink at SerializeClass.cpp:168 casts pXmlDoc.InsertEndChild(XmlRoot), and XmlRoot is a stack-allocated TiXmlElement (line 167). InsertEndChild(const TiXmlNode&) returns addThis.Clone(), so the only allocation that can flow into this static_cast is TiXmlElement::Clone's `new TiXmlElement(Value())` at tinyxml.cpp:655 — the compatible source CodeQL used to suppress the alert. The incompatible TiXmlText allocation is inside TiXmlText::Clone and can only reach the sink if a TiXmlText node were passed as the argument, which cannot happen here. No runtime confirmation needed; route is statically impossible."
+}

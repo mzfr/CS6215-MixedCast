@@ -1,0 +1,49 @@
+{
+  "version": 1,
+  "candidate_id": "chakracore-0078",
+  "sink": {
+    "path": "lib/Backend/ValueInfo.cpp",
+    "line": 491,
+    "target_type": "FloatConstantValueInfo"
+  },
+  "routes": [
+    {
+      "id": "chakracore-0078-route-0001",
+      "allocated_type": "IntRangeValueInfo",
+      "source_path": "lib/Backend/ValueInfo.h",
+      "source_line": 417,
+      "path_evidence": "results/chakracore/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Blocked by the immutable const structureKind tag: the IntRangeValueInfo constructor (ValueInfo.h:401-402) sets structureKind = ValueStructureKind::IntRange, and structureKind is a const member (ValueInfo.h:33) never reassigned anywhere. IsFloatConstant() (ValueInfo.cpp:484) requires structureKind == FloatConstant, so an IntRangeValueInfo object can never satisfy the guard on AsFloatConstant's cast at ValueInfo.cpp:491; in release the cast is unreachable for such objects, and in debug the Assert fires first. No IntRangeValueInfo subclass overrides the kind (FloatConstantValueInfo derives directly from ValueInfo and sets FloatConstant at ValueInfo.h:443).",
+      "evidence": [
+        {
+          "kind": "source",
+          "claim": "ValueInfo::IsFloatConstant() (ValueInfo.cpp:484) requires IsFloat() && structureKind == ValueStructureKind::FloatConstant; AsFloatConstant's cast at line 491 executes only under that guard.",
+          "line": 484,
+          "path": "sources/ChakraCore-codeql-2024/lib/Backend/ValueInfo.cpp"
+        },
+        {
+          "kind": "source",
+          "claim": "ValueInfo::structureKind is a const member (ValueInfo.h:33) initialized only in the constructors; no assignment to structureKind exists in the codebase, so an object's structure kind is fixed at allocation.",
+          "line": 33,
+          "path": "sources/ChakraCore-codeql-2024/lib/Backend/ValueInfo.h"
+        },
+        {
+          "kind": "source",
+          "claim": "IntRangeValueInfo's constructor (ValueInfo.h:401-402) initializes structureKind to ValueStructureKind::IntRange (default parameter at line 401), and both IntRangeValueInfo::New (line 417) and its Copy (line 428) use this constructor.",
+          "line": 401,
+          "path": "sources/ChakraCore-codeql-2024/lib/Backend/ValueInfo.h"
+        },
+        {
+          "kind": "source",
+          "claim": "Only FloatConstantValueInfo's constructor (ValueInfo.h:443) sets structureKind = ValueStructureKind::FloatConstant, and FloatConstantValueInfo derives directly from ValueInfo, not from IntRangeValueInfo; no subclass of IntRangeValueInfo exists with a FloatConstant structure kind.",
+          "line": 443,
+          "path": "sources/ChakraCore-codeql-2024/lib/Backend/ValueInfo.h"
+        }
+      ]
+    }
+  ],
+  "finished": true,
+  "candidate_label": "blocked",
+  "summary": "Single incompatible route (IntRangeValueInfo at ValueInfo.h:417 -> static_cast in AsFloatConstant at ValueInfo.cpp:491) is blocked by the const structureKind dispatch invariant: an IntRangeValueInfo always carries ValueStructureKind::IntRange (ValueInfo.h:401-402), which never satisfies IsFloatConstant() (ValueInfo.cpp:484), so the cast is unreachable for such objects."
+}

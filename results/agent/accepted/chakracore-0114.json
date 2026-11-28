@@ -1,0 +1,222 @@
+{
+  "version": 1,
+  "candidate_id": "chakracore-0114",
+  "sink": {
+    "path": "lib/Parser/ptree.cpp",
+    "line": 148,
+    "target_type": "ParseNodeStmt"
+  },
+  "routes": [
+    {
+      "id": "chakracore-0114-route-0001",
+      "allocated_type": "ParseNodeUni",
+      "source_path": "lib/Parser/Parse.cpp",
+      "source_line": 891,
+      "path_evidence": "results/chakracore/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "A ParseNodeUni can only be created with an opcode whose PTNODE kind is Uni (enforced by VerifyNodeSize debug assert over the g_mpnopcbNode table at Parse.cpp:857). All three call sites of AsParseNodeStmt dispatch on node nop and only reach the cast for the 17 statement opcodes, every one of which maps to a ParseNodeStmt-derived kind in ptlist.h. So a Uni-allocated node can never simultaneously reach the cast with a statement nop; the asserted invariant holds and the route is blocked.",
+      "evidence": [
+        {
+          "claim": "AsParseNodeStmt is only called from three sites; at line 541 the cast executes only after a switch on pnode->nop matched one of the 17 stmt opcodes (knopBlock..knopForAwaitOf), which is exactly the opcode set asserted in AsParseNodeStmt itself.",
+          "kind": "source",
+          "line": 541,
+          "path": "sources/ChakraCore-codeql-2024/lib/Runtime/ByteCode/ByteCodeGenerator.cpp"
+        },
+        {
+          "claim": "VerifyNodeSize (DBG) asserts g_mpnopcbNode[nop] == size, where the table maps each opcode to sizeof(ParseNode<PTNODE kind>); so CreateUniNode can only be invoked with opcodes whose PTNODE kind is Uni, and no stmt opcode (knopBlock, knopIf, knopReturn, knopWhile, knopFor, etc. per ptlist.h lines 123-153) maps to kind Uni.",
+          "kind": "source",
+          "line": 857,
+          "path": "sources/ChakraCore-codeql-2024/lib/Parser/Parse.cpp"
+        },
+        {
+          "claim": "PTNODE table: knopVarDecl maps to kind Var and all statement opcodes (knopFor, knopWhile, knopDoWhile, knopForIn/Of/AwaitOf, knopBlock, knopWith, knopBreak, knopContinue, knopSwitch, knopCase, knopTryCatch, knopCatch, knopReturn, knopTry, knopFinally, knopTryFinally, knopIf) map to ParseNodeStmt-derived kinds (For, While, Block, With, Jump, Switch, Case, TryCatch, Catch, Return, Try, Finally, TryFinally, If); no statement opcode maps to kind Uni.",
+          "kind": "source",
+          "line": 133,
+          "path": "sources/ChakraCore-codeql-2024/lib/Parser/ptlist.h"
+        }
+      ]
+    },
+    {
+      "id": "chakracore-0114-route-0002",
+      "allocated_type": "ParseNodeBin",
+      "source_path": "lib/Parser/Parse.cpp",
+      "source_line": 900,
+      "path_evidence": "results/chakracore/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "The ParseNodeBin allocation is reachable only with Bin-kind opcodes (VerifyNodeSize table assert), and no statement opcode has kind Bin in ptlist.h. The only AsParseNodeStmt call sites dispatch on nop and cast only statement-typed nodes. Hence a Bin allocation cannot co-occur with the statement cast; blocked.",
+      "evidence": [
+        {
+          "claim": "CreateBinNode at line 900 carries DebugOnly(VerifyNodeSize(nop, sizeof(ParseNodeBin))), which asserts the opcode's PTNODE table entry equals sizeof(ParseNodeBin); therefore only opcodes of kind Bin reach this allocation.",
+          "kind": "source",
+          "line": 899,
+          "path": "sources/ChakraCore-codeql-2024/lib/Parser/Parse.cpp"
+        },
+        {
+          "claim": "PTNODE table: all statement opcodes (knopFor, knopWhile, knopBlock, knopWith, knopBreak, knopContinue, knopSwitch, knopCase, knopTryCatch, knopCatch, knopReturn, knopTry, knopFinally, knopTryFinally, knopIf) map to ParseNodeStmt-derived kinds; none has kind Bin, so no statement-nop node is ever a ParseNodeBin.",
+          "kind": "source",
+          "line": 133,
+          "path": "sources/ChakraCore-codeql-2024/lib/Parser/ptlist.h"
+        },
+        {
+          "claim": "IsJump casts via AsParseNodeStmt at line 541 only after the enclosing switch on pnode->nop matched one of the 17 statement opcodes; expression nodes such as Bin nodes (knopComma, knopAsg, etc.) fall to the default case returning false without any cast.",
+          "kind": "source",
+          "line": 541,
+          "path": "sources/ChakraCore-codeql-2024/lib/Runtime/ByteCode/ByteCodeGenerator.cpp"
+        }
+      ]
+    },
+    {
+      "id": "chakracore-0114-route-0003",
+      "allocated_type": "ParseNodeTri",
+      "source_path": "lib/Parser/Parse.cpp",
+      "source_line": 997,
+      "path_evidence": "results/chakracore/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Tri-kind opcodes never overlap with the statement opcode set accepted by AsParseNodeStmt, and every call site of the cast guards on nop (or receives a parent already known to be a statement node from the Visit dispatch switch). The ParseNodeTri allocation therefore cannot reach the cast; blocked.",
+      "evidence": [
+        {
+          "claim": "CreateTriNode at line 997 carries DebugOnly(VerifyNodeSize(nop, sizeof(ParseNodeTri))); the g_mpnopcbNode table built from ptlist.h asserts the opcode's node kind is Tri, and its only callers (e.g. knopQmark copy at Parse.cpp:12796) use non-statement opcodes.",
+          "kind": "source",
+          "line": 996,
+          "path": "sources/ChakraCore-codeql-2024/lib/Parser/Parse.cpp"
+        },
+        {
+          "claim": "No statement opcode in the PTNODE table maps to kind Tri; statement opcodes map to For, While, Block, With, Jump, Switch, Case, TryCatch, Catch, Return, Try, Finally, TryFinally, If — all ParseNodeStmt-derived allocation types.",
+          "kind": "source",
+          "line": 133,
+          "path": "sources/ChakraCore-codeql-2024/lib/Parser/ptlist.h"
+        },
+        {
+          "claim": "The three AsParseNodeStmt call sites (ByteCodeGenerator.cpp lines 541, 552, 4496) all execute the cast only under explicit nop dispatch on statement opcodes or on parents passed from the statement cases of the Visit switch (lines 355-463 pass pnode from For/If/While/With/Block/Case/Try/Catch cases).",
+          "kind": "source",
+          "line": 355,
+          "path": "sources/ChakraCore-codeql-2024/lib/Runtime/ByteCode/ByteCodeGenerator.cpp"
+        }
+      ]
+    },
+    {
+      "id": "chakracore-0114-route-0004",
+      "allocated_type": "ParseNodeName",
+      "source_path": "lib/Parser/Parse.cpp",
+      "source_line": 1068,
+      "path_evidence": "results/chakracore/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "A ParseNodeName is only created for Name-kind identifier opcodes, which are never among the statement opcodes that guard the AsParseNodeStmt cast at its three call sites. The dispatch-on-nop invariant prevents a name node from being cast to ParseNodeStmt; blocked.",
+      "evidence": [
+        {
+          "claim": "CreateNameNode at line 1068 allocates a ParseNodeName with no explicit nop override; ParseNodeName is created for identifier/name opcodes (kind Name in the PTNODE table), and no statement opcode has kind Name in ptlist.h (statement opcodes map to For/While/Block/With/Jump/Switch/Case/TryCatch/Catch/Return/Try/Finally/TryFinally/If).",
+          "kind": "source",
+          "line": 1068,
+          "path": "sources/ChakraCore-codeql-2024/lib/Parser/Parse.cpp"
+        },
+        {
+          "claim": "At ByteCodeGenerator.cpp line 541 the AsParseNodeStmt cast is reached only inside case labels for the 17 statement opcodes of IsJump's switch on pnode->nop; name/expression nodes take the default path with no cast.",
+          "kind": "source",
+          "line": 541,
+          "path": "sources/ChakraCore-codeql-2024/lib/Runtime/ByteCode/ByteCodeGenerator.cpp"
+        }
+      ]
+    },
+    {
+      "id": "chakracore-0114-route-0005",
+      "allocated_type": "ParseNodeCall",
+      "source_path": "lib/Parser/Parse.cpp",
+      "source_line": 1175,
+      "path_evidence": "results/chakracore/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Call-kind opcodes are disjoint from the statement opcodes guarded at all three AsParseNodeStmt call sites (nop switch in IsJump, statement-parent invariant in PropagateFlags, try/case dispatch before AddTargetStmt). A ParseNodeCall allocation can never be cast to ParseNodeStmt; blocked.",
+      "evidence": [
+        {
+          "claim": "CreateCallNode at line 1175 carries DebugOnly(VerifyNodeSize(nop, sizeof(ParseNodeCall))), asserting the opcode's PTNODE table size equals sizeof(ParseNodeCall); its callers use call/new-class opcodes (e.g. knopCall/knopNew copy at Parse.cpp:12791), none of which is a statement opcode.",
+          "kind": "source",
+          "line": 1174,
+          "path": "sources/ChakraCore-codeql-2024/lib/Parser/Parse.cpp"
+        },
+        {
+          "claim": "In the PTNODE table (ptlist.h) no statement opcode maps to kind Call; the 17 statement opcodes accepted by AsParseNodeStmt map to ParseNodeStmt-derived kinds, so Call-allocated nodes never carry a statement nop.",
+          "kind": "source",
+          "line": 133,
+          "path": "sources/ChakraCore-codeql-2024/lib/Parser/ptlist.h"
+        },
+        {
+          "claim": "The AddTargetStmt call site casts via AsParseNodeStmt at line 4496 only under case knopTryFinally/knopTryCatch of the Bind switch on pnode->nop, so only TryFinally/TryCatch nodes (allocated as TryFinally/TryCatch kinds, ParseNodeStmt-derived) are cast.",
+          "kind": "source",
+          "line": 4496,
+          "path": "sources/ChakraCore-codeql-2024/lib/Runtime/ByteCode/ByteCodeGenerator.cpp"
+        }
+      ]
+    },
+    {
+      "id": "chakracore-0114-route-0006",
+      "allocated_type": "ParseNodeVar",
+      "source_path": "lib/Parser/Parse.cpp",
+      "source_line": 12803,
+      "path_evidence": "results/chakracore/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "ParseNodeVar nodes only ever carry declaration opcodes (knopVarDecl and siblings), which are outside the statement opcode set that guards every AsParseNodeStmt call site. The nops are disjoint, so the var-allocated node cannot reach the cast; blocked.",
+      "evidence": [
+        {
+          "claim": "The ParseNodeVar allocation at line 12803 is inside CopyPnode's case knopVarDecl, hardcoding knopVarDecl as the nop; knopVarDecl maps to kind Var (ptlist.h line 123) and is not among the 17 statement opcodes accepted by AsParseNodeStmt.",
+          "kind": "source",
+          "line": 12803,
+          "path": "sources/ChakraCore-codeql-2024/lib/Parser/Parse.cpp"
+        },
+        {
+          "claim": "CreateDeclNode (the general ParseNodeVar factory) creates nodes with decl opcodes knopVarDecl/knopConstDecl/knopLet (fnopNotExprStmt, kind Var), none of which appear in AsParseNodeStmt's accepted opcode list or in the guarding switches at ByteCodeGenerator.cpp lines 541-562 and 4496.",
+          "kind": "source",
+          "line": 123,
+          "path": "sources/ChakraCore-codeql-2024/lib/Parser/ptlist.h"
+        }
+      ]
+    },
+    {
+      "id": "chakracore-0114-route-0007",
+      "allocated_type": "ParseNodeModule",
+      "source_path": "lib/Parser/Parse.h",
+      "source_line": 371,
+      "path_evidence": "results/chakracore/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "A ParseNodeModule allocation via StaticCreateNodeT is tied by the OpCodeTrait/PTNODE tables to knopModule, which is outside the statement opcode set that guards every AsParseNodeStmt call site. The nops are disjoint, so a module node can never be cast to ParseNodeStmt; blocked.",
+      "evidence": [
+        {
+          "claim": "At Parse.h line 371, StaticCreateNodeT<nop> allocates Anew(alloc, typename OpCodeTrait<nop>::ParseNodeType, ...), so a ParseNodeModule is created only when the template parameter nop is an opcode whose PTNODE kind is Module, i.e. knopModule (ptlist.h line 130).",
+          "kind": "source",
+          "line": 371,
+          "path": "sources/ChakraCore-codeql-2024/lib/Parser/Parse.h"
+        },
+        {
+          "claim": "knopModule maps to kind Module (ptlist.h line 130) and is not among the statement opcodes listed in AsParseNodeStmt's assert (ptree.cpp lines 145-147) nor in the guard switches at ByteCodeGenerator.cpp lines 522-545 and the Bind case dispatch before line 4496.",
+          "kind": "source",
+          "line": 130,
+          "path": "sources/ChakraCore-codeql-2024/lib/Parser/ptlist.h"
+        }
+      ]
+    },
+    {
+      "id": "chakracore-0114-route-0008",
+      "allocated_type": "ParseNodeProg",
+      "source_path": "lib/Parser/Parse.h",
+      "source_line": 371,
+      "path_evidence": "results/chakracore/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "ParseNodeProg allocations are tied by the OpCodeTrait/PTNODE tables to knopProg, which is not a statement opcode; all AsParseNodeStmt call sites only cast nodes whose nop is one of the 17 statement opcodes. The nops are disjoint, so a prog node can never reach the cast; blocked.",
+      "evidence": [
+        {
+          "claim": "At Parse.h line 371, StaticCreateNodeT<nop> allocates Anew(alloc, typename OpCodeTrait<nop>::ParseNodeType, ...), so a ParseNodeProg is created only for an opcode whose PTNODE kind is Prog, i.e. knopProg (ptlist.h line 129); CreateProgNode likewise only builds the program root node.",
+          "kind": "source",
+          "line": 371,
+          "path": "sources/ChakraCore-codeql-2024/lib/Parser/Parse.h"
+        },
+        {
+          "claim": "knopProg maps to kind Prog (ptlist.h line 129) and is absent from AsParseNodeStmt's accepted opcode list (ptree.cpp lines 145-147) and from all guard switches at the cast's three call sites (ByteCodeGenerator.cpp lines 522-545, 552, 4496).",
+          "kind": "source",
+          "line": 129,
+          "path": "sources/ChakraCore-codeql-2024/lib/Parser/ptlist.h"
+        }
+      ]
+    }
+  ],
+  "finished": true,
+  "candidate_label": "blocked",
+  "summary": "All 8 incompatible routes blocked: the ChakraCore AST is opcode-tagged. ParseNodeUni/Bin/Tri/Name/Call/Var allocations are only reachable with opcodes whose PTNODE kind matches their type (enforced by VerifyNodeSize's g_mpnopcbNode table assert and by fixed case labels in CopyPnode), and ParseNodeModule/ParseNodeProg allocations via StaticCreateNodeT are tied to knopModule/knopProg by the OpCodeTrait table. No statement opcode (the 17 opcodes accepted by AsParseNodeStmt) maps to any of these kinds — statement opcodes all map to ParseNodeStmt-derived kinds in lib/Parser/ptlist.h. The only three AsParseNodeStmt call sites (ByteCodeGenerator.cpp lines 541, 552, 4496) cast exclusively under explicit nop dispatch to statement opcodes or on parents passed from the statement cases of the Visit switch. Allocation opcode set and cast-guard opcode set are disjoint, so no incompatible allocation can reach the cast."
+}

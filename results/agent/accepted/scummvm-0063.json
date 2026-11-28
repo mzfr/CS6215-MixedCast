@@ -1,0 +1,56 @@
+{
+  "version": 1,
+  "candidate_id": "scummvm-0063",
+  "sink": {
+    "path": "engines/hpl1/engine/impl/MeshLoaderColladaLoader.cpp",
+    "line": 707,
+    "target_type": "TiXmlElement"
+  },
+  "routes": [
+    {
+      "id": "scummvm-0063-route-0001",
+      "allocated_type": "TiXmlText",
+      "source_path": "engines/hpl1/engine/impl/tinyXML/tinyxml.cpp",
+      "source_line": 1074,
+      "path_evidence": "results/scummvm/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Virtual dispatch invariant: InsertEndChild returns addThis.Clone(), and at the only sink (MeshLoaderColladaLoader.cpp:707 via the CreateXMLChild macro at line 286) the argument is a TiXmlElement temporary, so Clone() always binds to TiXmlElement::Clone (tinyxml.cpp:655), never the incompatible TiXmlText::Clone (tinyxml.cpp:1074). TiXmlText temporaries occur only at CreateXMLTextChild sites (line 288) whose cast target is TiXmlText (compatible). Runtime harness under UBSan/vptr in the candidate workspace confirms the returned clone's dynamic type at the sink pattern is TiXmlElement with no vptr diagnostic.",
+      "evidence": [
+        {
+          "kind": "source",
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/hpl1/engine/impl/MeshLoaderColladaLoader.cpp",
+          "line": 286,
+          "claim": "CreateXMLChild casts the result of parent->InsertEndChild(TiXmlElement(name)) to TiXmlElement, so the argument at the sink is a TiXmlElement temporary"
+        },
+        {
+          "kind": "source",
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/hpl1/engine/impl/MeshLoaderColladaLoader.cpp",
+          "line": 707,
+          "claim": "The sink uses CreateXMLChild(pExtraVertexVecElem, \"ExtraNum\"), which passes a TiXmlElement temporary; TiXmlText arguments occur only at CreateXMLTextChild sites (line 288) whose cast target is TiXmlText (compatible)"
+        },
+        {
+          "kind": "source",
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/hpl1/engine/impl/tinyXML/tinyxml.cpp",
+          "line": 151,
+          "claim": "InsertEndChild returns addThis.Clone(); Clone() is virtual (tinyxml.h line 643), so the returned allocation's dynamic type is determined by the argument's dynamic type, never by the caller"
+        },
+        {
+          "kind": "source",
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/hpl1/engine/impl/tinyXML/tinyxml.cpp",
+          "line": 1074,
+          "claim": "The incompatible TiXmlText allocation lives in TiXmlText::Clone, which can only be reached from an argument of dynamic type TiXmlText; no cast-to-TiXmlElement InsertEndChild site in the engine passes such an argument"
+        },
+        {
+          "kind": "runtime",
+          "path": "$PROJECT_ROOT/agent/runs/final-corrected-497-glm/workspaces/scummvm-0063/artifacts/run_log.txt",
+          "line": 1,
+          "artifact": "agent/runs/final-corrected-497-glm/workspaces/scummvm-0063/artifacts/run_log.txt",
+          "claim": "Harness reproducing the exact line-707 CreateXMLChild/InsertEndChild pattern, built from the real tinyxml sources with -fsanitize=undefined,vptr, shows the clone at the TiXmlElement cast site has dynamic type TiXmlElement and the TiXmlText clone appears only at the TiXmlText cast; exit 0, no vptr/UBSan diagnostic"
+        }
+      ]
+    }
+  ],
+  "finished": true,
+  "candidate_label": "blocked",
+  "summary": "Candidate scummvm-0063 (sink: static_cast<TiXmlElement*> of InsertEndChild result at MeshLoaderColladaLoader.cpp:707, CreateXMLChild macro) has one incompatible route: the TiXmlText allocation in TiXmlText::Clone (tinyxml.cpp:1074). Blocked by virtual-dispatch invariant: InsertEndChild returns addThis.Clone() (tinyxml.cpp:151), and the only sink passes a TiXmlElement temporary via the CreateXMLChild macro (line 286), so Clone() always dispatches to TiXmlElement::Clone; TiXmlText temporaries appear only at CreateXMLTextChild sites cast to TiXmlText (compatible). Runtime harness (artifacts/run_log.txt, -fsanitize=undefined,vptr, exit 0, no diagnostics) confirms the clone at the sink cast has dynamic type TiXmlElement."
+}

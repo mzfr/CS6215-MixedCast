@@ -1,0 +1,1619 @@
+{
+  "version": 1,
+  "candidate_id": "scummvm-0220",
+  "sink": {
+    "path": "engines/tinsel/tinlib.cpp",
+    "line": 497,
+    "target_type": "CoroContextTag"
+  },
+  "routes": [
+    {
+      "id": "scummvm-0220-route-0001",
+      "allocated_type": "CoroContextTag",
+      "source_path": "engines/tinsel/actors.cpp",
+      "source_line": 1592,
+      "path_evidence": "results/scummvm/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "FinishWaiting's coroParam can only be null or FinishWaiting's own context: the scheduler re-enters processes with their own state, CORO_INVOKE zeroes _subctx before each sub-call, and the RES_1/resumeCode guard at each FinishWaiting call site ensures any non-null context was allocated by FinishWaiting on a prior resume. ActorEvent's locally allocated context is only consumed by ActorEvent's own cast, so this incompatible type cannot reach the sink cast at tinlib.cpp:497.",
+      "evidence": [
+        {
+          "claim": "ActorEvent's CORO_BEGIN_CODE at actors.cpp:1592 allocates its own function-local CoroContextTag only when the incoming coroParam is null; the pointer is written back into the caller's context slot and is consumed only by ActorEvent's own CORO_END_CONTEXT cast",
+          "kind": "source",
+          "line": 1592,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/tinsel/actors.cpp"
+        },
+        {
+          "claim": "CORO_BEGIN_CODE allocates new CoroContextTag (the invoking function's own local type) only if the passed context is null; CORO_END_CONTEXT casts coroParam to that same function-local type",
+          "kind": "source",
+          "line": 149,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.h"
+        },
+        {
+          "claim": "CORO_INVOKE_ARGS passes coroParam->_subctx, which it resets to 0 before every invocation, so sub-coroutines entered via CORO_INVOKE always start with a null context and allocate their own type",
+          "kind": "source",
+          "line": 217,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.h"
+        },
+        {
+          "claim": "Every FinishWaiting call in CallLibraryRoutine is guarded by (*pResumeState == RES_1 && pic->resumeCode == RES_WAITING); RES_1 is only set immediately after a FinishWaiting call or by RestoreInterpretContext on a freshly restored process",
+          "kind": "source",
+          "line": 5449,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/tinsel/tinlib.cpp"
+        },
+        {
+          "claim": "The scheduler dispatches each process function with pProc->state, the context that same process function allocated, so process-level coroutine contexts are re-entered with their own type",
+          "kind": "source",
+          "line": 229,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.cpp"
+        },
+        {
+          "claim": "FinishWaiting's sink cast CORO_END_CONTEXT(_ctx) therefore only receives null (triggering its own allocation) or a context FinishWaiting itself allocated on a prior resume",
+          "kind": "source",
+          "line": 497,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/tinsel/tinlib.cpp"
+        }
+      ]
+    },
+    {
+      "id": "scummvm-0220-route-0002",
+      "allocated_type": "CoroContextTag",
+      "source_path": "engines/tinsel/actors.cpp",
+      "source_line": 1630,
+      "path_evidence": "results/scummvm/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Same proxy-chain invariant as route-0001: ShowActor's locally allocated context never reaches FinishWaiting's cast, which only sees null or FinishWaiting's own context.",
+      "evidence": [
+        {
+          "claim": "ShowActor's CORO_BEGIN_CODE at actors.cpp:1630 allocates its own function-local CoroContextTag only when the incoming coroParam is null; the pointer is written back into the caller's context slot and consumed only by ShowActor's own CORO_END_CONTEXT cast",
+          "kind": "source",
+          "line": 1630,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/tinsel/actors.cpp"
+        },
+        {
+          "claim": "CORO_INVOKE_ARGS passes coroParam->_subctx, which it resets to 0 before every invocation, so sub-coroutines entered via CORO_INVOKE always start with a null context and allocate their own type",
+          "kind": "source",
+          "line": 217,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.h"
+        },
+        {
+          "claim": "Every FinishWaiting call in CallLibraryRoutine is guarded by (*pResumeState == RES_1 && pic->resumeCode == RES_WAITING); RES_1 is only set immediately after a FinishWaiting call or by RestoreInterpretContext on a freshly restored process",
+          "kind": "source",
+          "line": 5449,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/tinsel/tinlib.cpp"
+        },
+        {
+          "claim": "The scheduler dispatches each process function with pProc->state, the context that same process function allocated",
+          "kind": "source",
+          "line": 229,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.cpp"
+        },
+        {
+          "claim": "FinishWaiting's sink cast CORO_END_CONTEXT(_ctx) only receives null (triggering its own allocation) or a context FinishWaiting itself allocated on a prior resume",
+          "kind": "source",
+          "line": 497,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/tinsel/tinlib.cpp"
+        }
+      ]
+    },
+    {
+      "id": "scummvm-0220-route-0003",
+      "allocated_type": "CoroContextTag",
+      "source_path": "engines/tinsel/actors.cpp",
+      "source_line": 1659,
+      "path_evidence": "results/scummvm/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Same proxy-chain invariant: HideActor's locally allocated context never reaches FinishWaiting's cast.",
+      "evidence": [
+        {
+          "claim": "HideActor's CORO_BEGIN_CODE at actors.cpp:1659 allocates its own function-local CoroContextTag only when the incoming coroParam is null; the pointer is written back into the caller's context slot and consumed only by HideActor's own CORO_END_CONTEXT cast",
+          "kind": "source",
+          "line": 1659,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/tinsel/actors.cpp"
+        },
+        {
+          "claim": "CORO_INVOKE_ARGS passes coroParam->_subctx, which it resets to 0 before every invocation, so sub-coroutines entered via CORO_INVOKE always start with a null context and allocate their own type",
+          "kind": "source",
+          "line": 217,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.h"
+        },
+        {
+          "claim": "Every FinishWaiting call in CallLibraryRoutine is guarded by (*pResumeState == RES_1 && pic->resumeCode == RES_WAITING); RES_1 is only set immediately after a FinishWaiting call or by RestoreInterpretContext on a freshly restored process",
+          "kind": "source",
+          "line": 5449,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/tinsel/tinlib.cpp"
+        },
+        {
+          "claim": "The scheduler dispatches each process function with pProc->state, the context that same process function allocated",
+          "kind": "source",
+          "line": 229,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.cpp"
+        },
+        {
+          "claim": "FinishWaiting's sink cast CORO_END_CONTEXT(_ctx) only receives null (triggering its own allocation) or a context FinishWaiting itself allocated on a prior resume",
+          "kind": "source",
+          "line": 497,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/tinsel/tinlib.cpp"
+        }
+      ]
+    },
+    {
+      "id": "scummvm-0220-route-0004",
+      "allocated_type": "CoroContextTag",
+      "source_path": "engines/tinsel/bg.cpp",
+      "source_line": 178,
+      "path_evidence": "results/scummvm/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Same proxy-chain invariant: StartupBackground's locally allocated context never reaches FinishWaiting's cast.",
+      "evidence": [
+        {
+          "claim": "Background::StartupBackground's CORO_BEGIN_CODE at bg.cpp:178 allocates its own function-local CoroContextTag only when the incoming coroParam is null; the pointer is written back into the caller's context slot and consumed only by StartupBackground's own CORO_END_CONTEXT cast",
+          "kind": "source",
+          "line": 178,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/tinsel/bg.cpp"
+        },
+        {
+          "claim": "CORO_INVOKE_ARGS passes coroParam->_subctx, which it resets to 0 before every invocation, so sub-coroutines entered via CORO_INVOKE always start with a null context and allocate their own type",
+          "kind": "source",
+          "line": 217,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.h"
+        },
+        {
+          "claim": "Every FinishWaiting call in CallLibraryRoutine is guarded by (*pResumeState == RES_1 && pic->resumeCode == RES_WAITING); RES_1 is only set immediately after a FinishWaiting call or by RestoreInterpretContext on a freshly restored process",
+          "kind": "source",
+          "line": 5449,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/tinsel/tinlib.cpp"
+        },
+        {
+          "claim": "The scheduler dispatches each process function with pProc->state, the context that same process function allocated",
+          "kind": "source",
+          "line": 229,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.cpp"
+        },
+        {
+          "claim": "FinishWaiting's sink cast CORO_END_CONTEXT(_ctx) only receives null (triggering its own allocation) or a context FinishWaiting itself allocated on a prior resume",
+          "kind": "source",
+          "line": 497,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/tinsel/tinlib.cpp"
+        }
+      ]
+    },
+    {
+      "id": "scummvm-0220-route-0005",
+      "allocated_type": "CoroContextTag",
+      "source_path": "engines/tinsel/dialogs.cpp",
+      "source_line": 5892,
+      "path_evidence": "results/scummvm/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Same proxy-chain invariant: ObjectEvent's locally allocated context never reaches FinishWaiting's cast.",
+      "evidence": [
+        {
+          "claim": "ObjectEvent's CORO_BEGIN_CODE at dialogs.cpp:5892 allocates its own function-local CoroContextTag only when the incoming coroParam is null; the pointer is written back into the caller's context slot and consumed only by ObjectEvent's own CORO_END_CONTEXT cast",
+          "kind": "source",
+          "line": 5892,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/tinsel/dialogs.cpp"
+        },
+        {
+          "claim": "CORO_INVOKE_ARGS passes coroParam->_subctx, which it resets to 0 before every invocation, so sub-coroutines entered via CORO_INVOKE always start with a null context and allocate their own type",
+          "kind": "source",
+          "line": 217,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.h"
+        },
+        {
+          "claim": "Every FinishWaiting call in CallLibraryRoutine is guarded by (*pResumeState == RES_1 && pic->resumeCode == RES_WAITING); RES_1 is only set immediately after a FinishWaiting call or by RestoreInterpretContext on a freshly restored process",
+          "kind": "source",
+          "line": 5449,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/tinsel/tinlib.cpp"
+        },
+        {
+          "claim": "The scheduler dispatches each process function with pProc->state, the context that same process function allocated",
+          "kind": "source",
+          "line": 229,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.cpp"
+        },
+        {
+          "claim": "FinishWaiting's sink cast CORO_END_CONTEXT(_ctx) only receives null (triggering its own allocation) or a context FinishWaiting itself allocated on a prior resume",
+          "kind": "source",
+          "line": 497,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/tinsel/tinlib.cpp"
+        }
+      ]
+    },
+    {
+      "id": "scummvm-0220-route-0006",
+      "allocated_type": "CoroContextTag",
+      "source_path": "engines/tinsel/events.cpp",
+      "source_line": 664,
+      "path_evidence": "results/scummvm/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Same proxy-chain invariant: PolygonEvent's locally allocated context never reaches FinishWaiting's cast.",
+      "evidence": [
+        {
+          "claim": "PolygonEvent's CORO_BEGIN_CODE at events.cpp:664 allocates its own function-local CoroContextTag only when the incoming coroParam is null; the pointer is written back into the caller's context slot and consumed only by PolygonEvent's own CORO_END_CONTEXT cast",
+          "kind": "source",
+          "line": 664,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/tinsel/events.cpp"
+        },
+        {
+          "claim": "CORO_INVOKE_ARGS passes coroParam->_subctx, which it resets to 0 before every invocation, so sub-coroutines entered via CORO_INVOKE always start with a null context and allocate their own type",
+          "kind": "source",
+          "line": 217,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.h"
+        },
+        {
+          "claim": "Every FinishWaiting call in CallLibraryRoutine is guarded by (*pResumeState == RES_1 && pic->resumeCode == RES_WAITING); RES_1 is only set immediately after a FinishWaiting call or by RestoreInterpretContext on a freshly restored process",
+          "kind": "source",
+          "line": 5449,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/tinsel/tinlib.cpp"
+        },
+        {
+          "claim": "The scheduler dispatches each process function with pProc->state, the context that same process function allocated",
+          "kind": "source",
+          "line": 229,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.cpp"
+        },
+        {
+          "claim": "FinishWaiting's sink cast CORO_END_CONTEXT(_ctx) only receives null (triggering its own allocation) or a context FinishWaiting itself allocated on a prior resume",
+          "kind": "source",
+          "line": 497,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/tinsel/tinlib.cpp"
+        }
+      ]
+    },
+    {
+      "id": "scummvm-0220-route-0007",
+      "allocated_type": "CoroContextTag",
+      "source_path": "engines/tinsel/polygons.cpp",
+      "source_line": 2278,
+      "path_evidence": "results/scummvm/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Same proxy-chain invariant: EnableTag's locally allocated context never reaches FinishWaiting's cast.",
+      "evidence": [
+        {
+          "claim": "EnableTag's CORO_BEGIN_CODE at polygons.cpp:2278 allocates its own function-local CoroContextTag only when the incoming coroParam is null; the pointer is written back into the caller's context slot and consumed only by EnableTag's own CORO_END_CONTEXT cast",
+          "kind": "source",
+          "line": 2278,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/tinsel/polygons.cpp"
+        },
+        {
+          "claim": "CORO_INVOKE_ARGS passes coroParam->_subctx, which it resets to 0 before every invocation, so sub-coroutines entered via CORO_INVOKE always start with a null context and allocate their own type",
+          "kind": "source",
+          "line": 217,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.h"
+        },
+        {
+          "claim": "Every FinishWaiting call in CallLibraryRoutine is guarded by (*pResumeState == RES_1 && pic->resumeCode == RES_WAITING); RES_1 is only set immediately after a FinishWaiting call or by RestoreInterpretContext on a freshly restored process",
+          "kind": "source",
+          "line": 5449,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/tinsel/tinlib.cpp"
+        },
+        {
+          "claim": "The scheduler dispatches each process function with pProc->state, the context that same process function allocated",
+          "kind": "source",
+          "line": 229,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.cpp"
+        },
+        {
+          "claim": "FinishWaiting's sink cast CORO_END_CONTEXT(_ctx) only receives null (triggering its own allocation) or a context FinishWaiting itself allocated on a prior resume",
+          "kind": "source",
+          "line": 497,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/tinsel/tinlib.cpp"
+        }
+      ]
+    },
+    {
+      "id": "scummvm-0220-route-0008",
+      "allocated_type": "CoroContextTag",
+      "source_path": "engines/tinsel/polygons.cpp",
+      "source_line": 2397,
+      "path_evidence": "results/scummvm/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Same proxy-chain invariant: DisableTag's locally allocated context never reaches FinishWaiting's cast.",
+      "evidence": [
+        {
+          "claim": "DisableTag's CORO_BEGIN_CODE at polygons.cpp:2397 allocates its own function-local CoroContextTag only when the incoming coroParam is null; the pointer is written back into the caller's context slot and consumed only by DisableTag's own CORO_END_CONTEXT cast",
+          "kind": "source",
+          "line": 2397,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/tinsel/polygons.cpp"
+        },
+        {
+          "claim": "CORO_INVOKE_ARGS passes coroParam->_subctx, which it resets to 0 before every invocation, so sub-coroutines entered via CORO_INVOKE always start with a null context and allocate their own type",
+          "kind": "source",
+          "line": 217,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.h"
+        },
+        {
+          "claim": "Every FinishWaiting call in CallLibraryRoutine is guarded by (*pResumeState == RES_1 && pic->resumeCode == RES_WAITING); RES_1 is only set immediately after a FinishWaiting call or by RestoreInterpretContext on a freshly restored process",
+          "kind": "source",
+          "line": 5449,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/tinsel/tinlib.cpp"
+        },
+        {
+          "claim": "The scheduler dispatches each process function with pProc->state, the context that same process function allocated",
+          "kind": "source",
+          "line": 229,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.cpp"
+        },
+        {
+          "claim": "FinishWaiting's sink cast CORO_END_CONTEXT(_ctx) only receives null (triggering its own allocation) or a context FinishWaiting itself allocated on a prior resume",
+          "kind": "source",
+          "line": 497,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/tinsel/tinlib.cpp"
+        }
+      ]
+    },
+    {
+      "id": "scummvm-0220-route-0009",
+      "allocated_type": "CoroContextTag",
+      "source_path": "engines/tinsel/sched.cpp",
+      "source_line": 149,
+      "path_evidence": "results/scummvm/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Same proxy-chain invariant: SceneProcessEvent's locally allocated context never reaches FinishWaiting's cast.",
+      "evidence": [
+        {
+          "claim": "SceneProcessEvent's CORO_BEGIN_CODE at sched.cpp:149 allocates its own function-local CoroContextTag only when the incoming coroParam is null; the pointer is written back into the caller's context slot and consumed only by SceneProcessEvent's own CORO_END_CONTEXT cast",
+          "kind": "source",
+          "line": 149,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/tinsel/sched.cpp"
+        },
+        {
+          "claim": "CORO_INVOKE_ARGS passes coroParam->_subctx, which it resets to 0 before every invocation, so sub-coroutines entered via CORO_INVOKE always start with a null context and allocate their own type",
+          "kind": "source",
+          "line": 217,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.h"
+        },
+        {
+          "claim": "Every FinishWaiting call in CallLibraryRoutine is guarded by (*pResumeState == RES_1 && pic->resumeCode == RES_WAITING); RES_1 is only set immediately after a FinishWaiting call or by RestoreInterpretContext on a freshly restored process",
+          "kind": "source",
+          "line": 5449,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/tinsel/tinlib.cpp"
+        },
+        {
+          "claim": "The scheduler dispatches each process function with pProc->state, the context that same process function allocated",
+          "kind": "source",
+          "line": 229,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.cpp"
+        },
+        {
+          "claim": "FinishWaiting's sink cast CORO_END_CONTEXT(_ctx) only receives null (triggering its own allocation) or a context FinishWaiting itself allocated on a prior resume",
+          "kind": "source",
+          "line": 497,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/tinsel/tinlib.cpp"
+        }
+      ]
+    },
+    {
+      "id": "scummvm-0220-route-0010",
+      "allocated_type": "CoroContextTag",
+      "source_path": "engines/tinsel/sched.cpp",
+      "source_line": 252,
+      "path_evidence": "results/scummvm/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Same proxy-chain invariant: GlobalProcessEvent's locally allocated context never reaches FinishWaiting's cast.",
+      "evidence": [
+        {
+          "claim": "GlobalProcessEvent's CORO_BEGIN_CODE at sched.cpp:252 allocates its own function-local CoroContextTag only when the incoming coroParam is null; the pointer is written back into the caller's context slot and consumed only by GlobalProcessEvent's own CORO_END_CONTEXT cast",
+          "kind": "source",
+          "line": 252,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/tinsel/sched.cpp"
+        },
+        {
+          "claim": "CORO_INVOKE_ARGS passes coroParam->_subctx, which it resets to 0 before every invocation, so sub-coroutines entered via CORO_INVOKE always start with a null context and allocate their own type",
+          "kind": "source",
+          "line": 217,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.h"
+        },
+        {
+          "claim": "Every FinishWaiting call in CallLibraryRoutine is guarded by (*pResumeState == RES_1 && pic->resumeCode == RES_WAITING); RES_1 is only set immediately after a FinishWaiting call or by RestoreInterpretContext on a freshly restored process",
+          "kind": "source",
+          "line": 5449,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/tinsel/tinlib.cpp"
+        },
+        {
+          "claim": "The scheduler dispatches each process function with pProc->state, the context that same process function allocated",
+          "kind": "source",
+          "line": 229,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.cpp"
+        },
+        {
+          "claim": "FinishWaiting's sink cast CORO_END_CONTEXT(_ctx) only receives null (triggering its own allocation) or a context FinishWaiting itself allocated on a prior resume",
+          "kind": "source",
+          "line": 497,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/tinsel/tinlib.cpp"
+        }
+      ]
+    },
+    {
+      "id": "scummvm-0220-route-0011",
+      "allocated_type": "CoroContextTag",
+      "source_path": "engines/tinsel/tinlib.cpp",
+      "source_line": 386,
+      "path_evidence": "results/scummvm/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Same proxy-chain invariant: KillSelf's locally allocated context never reaches FinishWaiting's cast.",
+      "evidence": [
+        {
+          "claim": "KillSelf's CORO_BEGIN_CODE at tinlib.cpp:386 allocates its own function-local CoroContextTag only when the incoming coroParam is null; the pointer is written back into the caller's context slot and consumed only by KillSelf's own CORO_END_CONTEXT cast",
+          "kind": "source",
+          "line": 386,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/tinsel/tinlib.cpp"
+        },
+        {
+          "claim": "CORO_INVOKE_ARGS passes coroParam->_subctx, which it resets to 0 before every invocation, so sub-coroutines entered via CORO_INVOKE always start with a null context and allocate their own type",
+          "kind": "source",
+          "line": 217,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.h"
+        },
+        {
+          "claim": "Every FinishWaiting call in CallLibraryRoutine is guarded by (*pResumeState == RES_1 && pic->resumeCode == RES_WAITING); RES_1 is only set immediately after a FinishWaiting call or by RestoreInterpretContext on a freshly restored process",
+          "kind": "source",
+          "line": 5449,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/tinsel/tinlib.cpp"
+        },
+        {
+          "claim": "The scheduler dispatches each process function with pProc->state, the context that same process function allocated",
+          "kind": "source",
+          "line": 229,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.cpp"
+        },
+        {
+          "claim": "FinishWaiting's sink cast CORO_END_CONTEXT(_ctx) only receives null (triggering its own allocation) or a context FinishWaiting itself allocated on a prior resume",
+          "kind": "source",
+          "line": 497,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/tinsel/tinlib.cpp"
+        }
+      ]
+    },
+    {
+      "id": "scummvm-0220-route-0012",
+      "allocated_type": "CoroContextTag",
+      "source_path": "engines/tinsel/tinlib.cpp",
+      "source_line": 684,
+      "path_evidence": "results/scummvm/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Same proxy-chain invariant: CdDoChange's locally allocated context never reaches FinishWaiting's cast.",
+      "evidence": [
+        {
+          "claim": "CdDoChange's CORO_BEGIN_CODE at tinlib.cpp:684 allocates its own function-local CoroContextTag only when the incoming coroParam is null; the pointer is written back into the caller's context slot and consumed only by CdDoChange's own CORO_END_CONTEXT cast",
+          "kind": "source",
+          "line": 684,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/tinsel/tinlib.cpp"
+        },
+        {
+          "claim": "CORO_INVOKE_ARGS passes coroParam->_subctx, which it resets to 0 before every invocation, so sub-coroutines entered via CORO_INVOKE always start with a null context and allocate their own type",
+          "kind": "source",
+          "line": 217,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.h"
+        },
+        {
+          "claim": "Every FinishWaiting call in CallLibraryRoutine is guarded by (*pResumeState == RES_1 && pic->resumeCode == RES_WAITING); RES_1 is only set immediately after a FinishWaiting call or by RestoreInterpretContext on a freshly restored process",
+          "kind": "source",
+          "line": 5449,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/tinsel/tinlib.cpp"
+        },
+        {
+          "claim": "The scheduler dispatches each process function with pProc->state, the context that same process function allocated",
+          "kind": "source",
+          "line": 229,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.cpp"
+        },
+        {
+          "claim": "FinishWaiting's sink cast CORO_END_CONTEXT(_ctx) only receives null (triggering its own allocation) or a context FinishWaiting itself allocated on a prior resume",
+          "kind": "source",
+          "line": 497,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/tinsel/tinlib.cpp"
+        }
+      ]
+    },
+    {
+      "id": "scummvm-0220-route-0013",
+      "allocated_type": "CoroContextTag",
+      "source_path": "engines/tinsel/tinlib.cpp",
+      "source_line": 834,
+      "path_evidence": "results/scummvm/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Same proxy-chain invariant: Conversation's locally allocated context never reaches FinishWaiting's cast.",
+      "evidence": [
+        {
+          "claim": "Conversation's CORO_BEGIN_CODE at tinlib.cpp:834 allocates its own function-local CoroContextTag only when the incoming coroParam is null; the pointer is written back into the caller's context slot and consumed only by Conversation's own CORO_END_CONTEXT cast",
+          "kind": "source",
+          "line": 834,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/tinsel/tinlib.cpp"
+        },
+        {
+          "claim": "CORO_INVOKE_ARGS passes coroParam->_subctx, which it resets to 0 before every invocation, so sub-coroutines entered via CORO_INVOKE always start with a null context and allocate their own type",
+          "kind": "source",
+          "line": 217,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.h"
+        },
+        {
+          "claim": "Every FinishWaiting call in CallLibraryRoutine is guarded by (*pResumeState == RES_1 && pic->resumeCode == RES_WAITING); RES_1 is only set immediately after a FinishWaiting call or by RestoreInterpretContext on a freshly restored process",
+          "kind": "source",
+          "line": 5449,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/tinsel/tinlib.cpp"
+        },
+        {
+          "claim": "The scheduler dispatches each process function with pProc->state, the context that same process function allocated",
+          "kind": "source",
+          "line": 229,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.cpp"
+        },
+        {
+          "claim": "FinishWaiting's sink cast CORO_END_CONTEXT(_ctx) only receives null (triggering its own allocation) or a context FinishWaiting itself allocated on a prior resume",
+          "kind": "source",
+          "line": 497,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/tinsel/tinlib.cpp"
+        }
+      ]
+    },
+    {
+      "id": "scummvm-0220-route-0014",
+      "allocated_type": "CoroContextTag",
+      "source_path": "engines/tinsel/tinlib.cpp",
+      "source_line": 1184,
+      "path_evidence": "results/scummvm/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Same proxy-chain invariant: FadeMidi's locally allocated context never reaches FinishWaiting's cast.",
+      "evidence": [
+        {
+          "claim": "FadeMidi's CORO_BEGIN_CODE at tinlib.cpp:1184 allocates its own function-local CoroContextTag only when the incoming coroParam is null; the pointer is written back into the caller's context slot and consumed only by FadeMidi's own CORO_END_CONTEXT cast",
+          "kind": "source",
+          "line": 1184,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/tinsel/tinlib.cpp"
+        },
+        {
+          "claim": "CORO_INVOKE_ARGS passes coroParam->_subctx, which it resets to 0 before every invocation, so sub-coroutines entered via CORO_INVOKE always start with a null context and allocate their own type",
+          "kind": "source",
+          "line": 217,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.h"
+        },
+        {
+          "claim": "Every FinishWaiting call in CallLibraryRoutine is guarded by (*pResumeState == RES_1 && pic->resumeCode == RES_WAITING); RES_1 is only set immediately after a FinishWaiting call or by RestoreInterpretContext on a freshly restored process",
+          "kind": "source",
+          "line": 5449,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/tinsel/tinlib.cpp"
+        },
+        {
+          "claim": "The scheduler dispatches each process function with pProc->state, the context that same process function allocated",
+          "kind": "source",
+          "line": 229,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.cpp"
+        },
+        {
+          "claim": "FinishWaiting's sink cast CORO_END_CONTEXT(_ctx) only receives null (triggering its own allocation) or a context FinishWaiting itself allocated on a prior resume",
+          "kind": "source",
+          "line": 497,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/tinsel/tinlib.cpp"
+        }
+      ]
+    },
+    {
+      "id": "scummvm-0220-route-0015",
+      "allocated_type": "CoroContextTag",
+      "source_path": "engines/tinsel/tinlib.cpp",
+      "source_line": 1462,
+      "path_evidence": "results/scummvm/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Same proxy-chain invariant: NewScene's locally allocated context never reaches FinishWaiting's cast.",
+      "evidence": [
+        {
+          "claim": "NewScene's CORO_BEGIN_CODE at tinlib.cpp:1462 allocates its own function-local CoroContextTag only when the incoming coroParam is null; the pointer is written back into the caller's context slot and consumed only by NewScene's own CORO_END_CONTEXT cast",
+          "kind": "source",
+          "line": 1462,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/tinsel/tinlib.cpp"
+        },
+        {
+          "claim": "CORO_INVOKE_ARGS passes coroParam->_subctx, which it resets to 0 before every invocation, so sub-coroutines entered via CORO_INVOKE always start with a null context and allocate their own type",
+          "kind": "source",
+          "line": 217,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.h"
+        },
+        {
+          "claim": "Every FinishWaiting call in CallLibraryRoutine is guarded by (*pResumeState == RES_1 && pic->resumeCode == RES_WAITING); RES_1 is only set immediately after a FinishWaiting call or by RestoreInterpretContext on a freshly restored process",
+          "kind": "source",
+          "line": 5449,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/tinsel/tinlib.cpp"
+        },
+        {
+          "claim": "The scheduler dispatches each process function with pProc->state, the context that same process function allocated",
+          "kind": "source",
+          "line": 229,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.cpp"
+        },
+        {
+          "claim": "FinishWaiting's sink cast CORO_END_CONTEXT(_ctx) only receives null (triggering its own allocation) or a context FinishWaiting itself allocated on a prior resume",
+          "kind": "source",
+          "line": 497,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/tinsel/tinlib.cpp"
+        }
+      ]
+    },
+    {
+      "id": "scummvm-0220-route-0016",
+      "allocated_type": "CoroContextTag",
+      "source_path": "engines/tinsel/tinlib.cpp",
+      "source_line": 1549,
+      "path_evidence": "results/scummvm/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Same proxy-chain invariant: Play's locally allocated context never reaches FinishWaiting's cast.",
+      "evidence": [
+        {
+          "claim": "Play's first overload CORO_BEGIN_CODE at tinlib.cpp:1549 allocates its own function-local CoroContextTag only when the incoming coroParam is null; the pointer is written back into the caller's context slot and consumed only by that Play overload's own CORO_END_CONTEXT cast",
+          "kind": "source",
+          "line": 1549,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/tinsel/tinlib.cpp"
+        },
+        {
+          "claim": "CORO_INVOKE_ARGS passes coroParam->_subctx, which it resets to 0 before every invocation, so sub-coroutines entered via CORO_INVOKE always start with a null context and allocate their own type",
+          "kind": "source",
+          "line": 217,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.h"
+        },
+        {
+          "claim": "Every FinishWaiting call in CallLibraryRoutine is guarded by (*pResumeState == RES_1 && pic->resumeCode == RES_WAITING); RES_1 is only set immediately after a FinishWaiting call or by RestoreInterpretContext on a freshly restored process",
+          "kind": "source",
+          "line": 5449,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/tinsel/tinlib.cpp"
+        },
+        {
+          "claim": "The scheduler dispatches each process function with pProc->state, the context that same process function allocated",
+          "kind": "source",
+          "line": 229,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.cpp"
+        },
+        {
+          "claim": "FinishWaiting's sink cast CORO_END_CONTEXT(_ctx) only receives null (triggering its own allocation) or a context FinishWaiting itself allocated on a prior resume",
+          "kind": "source",
+          "line": 497,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/tinsel/tinlib.cpp"
+        }
+      ]
+    },
+    {
+      "id": "scummvm-0220-route-0017",
+      "allocated_type": "CoroContextTag",
+      "source_path": "engines/tinsel/tinlib.cpp",
+      "source_line": 1591,
+      "path_evidence": "results/scummvm/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Same proxy-chain invariant: the second Play overload's locally allocated context never reaches FinishWaiting's cast.",
+      "evidence": [
+        {
+          "claim": "Play's second overload CORO_BEGIN_CODE at tinlib.cpp:1591 allocates its own function-local CoroContextTag only when the incoming coroParam is null; the pointer is written back into the caller's context slot and consumed only by that Play overload's own CORO_END_CONTEXT cast",
+          "kind": "source",
+          "line": 1591,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/tinsel/tinlib.cpp"
+        },
+        {
+          "claim": "CORO_INVOKE_ARGS passes coroParam->_subctx, which it resets to 0 before every invocation, so sub-coroutines entered via CORO_INVOKE always start with a null context and allocate their own type",
+          "kind": "source",
+          "line": 217,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.h"
+        },
+        {
+          "claim": "Every FinishWaiting call in CallLibraryRoutine is guarded by (*pResumeState == RES_1 && pic->resumeCode == RES_WAITING); RES_1 is only set immediately after a FinishWaiting call or by RestoreInterpretContext on a freshly restored process",
+          "kind": "source",
+          "line": 5449,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/tinsel/tinlib.cpp"
+        },
+        {
+          "claim": "The scheduler dispatches each process function with pProc->state, the context that same process function allocated",
+          "kind": "source",
+          "line": 229,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.cpp"
+        },
+        {
+          "claim": "FinishWaiting's sink cast CORO_END_CONTEXT(_ctx) only receives null (triggering its own allocation) or a context FinishWaiting itself allocated on a prior resume",
+          "kind": "source",
+          "line": 497,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/tinsel/tinlib.cpp"
+        }
+      ]
+    },
+    {
+      "id": "scummvm-0220-route-0018",
+      "allocated_type": "CoroContextTag",
+      "source_path": "engines/tinsel/tinlib.cpp",
+      "source_line": 1658,
+      "path_evidence": "results/scummvm/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Same proxy-chain invariant: PlayMidi's locally allocated context never reaches FinishWaiting's cast.",
+      "evidence": [
+        {
+          "claim": "PlayMidi's CORO_BEGIN_CODE at tinlib.cpp:1658 allocates its own function-local CoroContextTag only when the incoming coroParam is null; the pointer is written back into the caller's context slot and consumed only by PlayMidi's own CORO_END_CONTEXT cast",
+          "kind": "source",
+          "line": 1658,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/tinsel/tinlib.cpp"
+        },
+        {
+          "claim": "CORO_INVOKE_ARGS passes coroParam->_subctx, which it resets to 0 before every invocation, so sub-coroutines entered via CORO_INVOKE always start with a null context and allocate their own type",
+          "kind": "source",
+          "line": 217,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.h"
+        },
+        {
+          "claim": "Every FinishWaiting call in CallLibraryRoutine is guarded by (*pResumeState == RES_1 && pic->resumeCode == RES_WAITING); RES_1 is only set immediately after a FinishWaiting call or by RestoreInterpretContext on a freshly restored process",
+          "kind": "source",
+          "line": 5449,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/tinsel/tinlib.cpp"
+        },
+        {
+          "claim": "The scheduler dispatches each process function with pProc->state, the context that same process function allocated",
+          "kind": "source",
+          "line": 229,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.cpp"
+        },
+        {
+          "claim": "FinishWaiting's sink cast CORO_END_CONTEXT(_ctx) only receives null (triggering its own allocation) or a context FinishWaiting itself allocated on a prior resume",
+          "kind": "source",
+          "line": 497,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/tinsel/tinlib.cpp"
+        }
+      ]
+    },
+    {
+      "id": "scummvm-0220-route-0019",
+      "allocated_type": "CoroContextTag",
+      "source_path": "engines/tinsel/tinlib.cpp",
+      "source_line": 1688,
+      "path_evidence": "results/scummvm/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Same proxy-chain invariant: PlayMovie's locally allocated context never reaches FinishWaiting's cast.",
+      "evidence": [
+        {
+          "claim": "PlayMovie's CORO_BEGIN_CODE at tinlib.cpp:1688 allocates its own function-local CoroContextTag only when the incoming coroParam is null; the pointer is written back into the caller's context slot and consumed only by PlayMovie's own CORO_END_CONTEXT cast",
+          "kind": "source",
+          "line": 1688,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/tinsel/tinlib.cpp"
+        },
+        {
+          "claim": "CORO_INVOKE_ARGS passes coroParam->_subctx, which it resets to 0 before every invocation, so sub-coroutines entered via CORO_INVOKE always start with a null context and allocate their own type",
+          "kind": "source",
+          "line": 217,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.h"
+        },
+        {
+          "claim": "Every FinishWaiting call in CallLibraryRoutine is guarded by (*pResumeState == RES_1 && pic->resumeCode == RES_WAITING); RES_1 is only set immediately after a FinishWaiting call or by RestoreInterpretContext on a freshly restored process",
+          "kind": "source",
+          "line": 5449,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/tinsel/tinlib.cpp"
+        },
+        {
+          "claim": "The scheduler dispatches each process function with pProc->state, the context that same process function allocated",
+          "kind": "source",
+          "line": 229,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.cpp"
+        },
+        {
+          "claim": "FinishWaiting's sink cast CORO_END_CONTEXT(_ctx) only receives null (triggering its own allocation) or a context FinishWaiting itself allocated on a prior resume",
+          "kind": "source",
+          "line": 497,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/tinsel/tinlib.cpp"
+        }
+      ]
+    },
+    {
+      "id": "scummvm-0220-route-0020",
+      "allocated_type": "CoroContextTag",
+      "source_path": "engines/tinsel/tinlib.cpp",
+      "source_line": 1719,
+      "path_evidence": "results/scummvm/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Same proxy-chain invariant: t3PlayMovie's locally allocated context never reaches FinishWaiting's cast.",
+      "evidence": [
+        {
+          "claim": "t3PlayMovie's CORO_BEGIN_CODE at tinlib.cpp:1719 allocates its own function-local CoroContextTag only when the incoming coroParam is null; the pointer is written back into the caller's context slot and consumed only by t3PlayMovie's own CORO_END_CONTEXT cast",
+          "kind": "source",
+          "line": 1719,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/tinsel/tinlib.cpp"
+        },
+        {
+          "claim": "CORO_INVOKE_ARGS passes coroParam->_subctx, which it resets to 0 before every invocation, so sub-coroutines entered via CORO_INVOKE always start with a null context and allocate their own type",
+          "kind": "source",
+          "line": 217,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.h"
+        },
+        {
+          "claim": "Every FinishWaiting call in CallLibraryRoutine is guarded by (*pResumeState == RES_1 && pic->resumeCode == RES_WAITING); RES_1 is only set immediately after a FinishWaiting call or by RestoreInterpretContext on a freshly restored process",
+          "kind": "source",
+          "line": 5449,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/tinsel/tinlib.cpp"
+        },
+        {
+          "claim": "The scheduler dispatches each process function with pProc->state, the context that same process function allocated",
+          "kind": "source",
+          "line": 229,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.cpp"
+        },
+        {
+          "claim": "FinishWaiting's sink cast CORO_END_CONTEXT(_ctx) only receives null (triggering its own allocation) or a context FinishWaiting itself allocated on a prior resume",
+          "kind": "source",
+          "line": 497,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/tinsel/tinlib.cpp"
+        }
+      ]
+    },
+    {
+      "id": "scummvm-0220-route-0021",
+      "allocated_type": "CoroContextTag",
+      "source_path": "engines/tinsel/tinlib.cpp",
+      "source_line": 1764,
+      "path_evidence": "results/scummvm/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Same proxy-chain invariant: PlaySample's locally allocated context never reaches FinishWaiting's cast.",
+      "evidence": [
+        {
+          "claim": "PlaySample's first overload CORO_BEGIN_CODE at tinlib.cpp:1764 allocates its own function-local CoroContextTag only when the incoming coroParam is null; the pointer is written back into the caller's context slot and consumed only by that PlaySample overload's own CORO_END_CONTEXT cast",
+          "kind": "source",
+          "line": 1764,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/tinsel/tinlib.cpp"
+        },
+        {
+          "claim": "CORO_INVOKE_ARGS passes coroParam->_subctx, which it resets to 0 before every invocation, so sub-coroutines entered via CORO_INVOKE always start with a null context and allocate their own type",
+          "kind": "source",
+          "line": 217,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.h"
+        },
+        {
+          "claim": "Every FinishWaiting call in CallLibraryRoutine is guarded by (*pResumeState == RES_1 && pic->resumeCode == RES_WAITING); RES_1 is only set immediately after a FinishWaiting call or by RestoreInterpretContext on a freshly restored process",
+          "kind": "source",
+          "line": 5449,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/tinsel/tinlib.cpp"
+        },
+        {
+          "claim": "The scheduler dispatches each process function with pProc->state, the context that same process function allocated",
+          "kind": "source",
+          "line": 229,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.cpp"
+        },
+        {
+          "claim": "FinishWaiting's sink cast CORO_END_CONTEXT(_ctx) only receives null (triggering its own allocation) or a context FinishWaiting itself allocated on a prior resume",
+          "kind": "source",
+          "line": 497,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/tinsel/tinlib.cpp"
+        }
+      ]
+    },
+    {
+      "id": "scummvm-0220-route-0022",
+      "allocated_type": "CoroContextTag",
+      "source_path": "engines/tinsel/tinlib.cpp",
+      "source_line": 1807,
+      "path_evidence": "results/scummvm/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Same proxy-chain invariant: the second PlaySample overload's locally allocated context never reaches FinishWaiting's cast.",
+      "evidence": [
+        {
+          "claim": "PlaySample's second overload CORO_BEGIN_CODE at tinlib.cpp:1807 allocates its own function-local CoroContextTag only when the incoming coroParam is null; the pointer is written back into the caller's context slot and consumed only by that PlaySample overload's own CORO_END_CONTEXT cast",
+          "kind": "source",
+          "line": 1807,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/tinsel/tinlib.cpp"
+        },
+        {
+          "claim": "CORO_INVOKE_ARGS passes coroParam->_subctx, which it resets to 0 before every invocation, so sub-coroutines entered via CORO_INVOKE always start with a null context and allocate their own type",
+          "kind": "source",
+          "line": 217,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.h"
+        },
+        {
+          "claim": "Every FinishWaiting call in CallLibraryRoutine is guarded by (*pResumeState == RES_1 && pic->resumeCode == RES_WAITING); RES_1 is only set immediately after a FinishWaiting call or by RestoreInterpretContext on a freshly restored process",
+          "kind": "source",
+          "line": 5449,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/tinsel/tinlib.cpp"
+        },
+        {
+          "claim": "The scheduler dispatches each process function with pProc->state, the context that same process function allocated",
+          "kind": "source",
+          "line": 229,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.cpp"
+        },
+        {
+          "claim": "FinishWaiting's sink cast CORO_END_CONTEXT(_ctx) only receives null (triggering its own allocation) or a context FinishWaiting itself allocated on a prior resume",
+          "kind": "source",
+          "line": 497,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/tinsel/tinlib.cpp"
+        }
+      ]
+    },
+    {
+      "id": "scummvm-0220-route-0023",
+      "allocated_type": "CoroContextTag",
+      "source_path": "engines/tinsel/tinlib.cpp",
+      "source_line": 1968,
+      "path_evidence": "results/scummvm/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Same proxy-chain invariant: Print's locally allocated context never reaches FinishWaiting's cast.",
+      "evidence": [
+        {
+          "claim": "Print's CORO_BEGIN_CODE at tinlib.cpp:1968 allocates its own function-local CoroContextTag only when the incoming coroParam is null; the pointer is written back into the caller's context slot and consumed only by Print's own CORO_END_CONTEXT cast",
+          "kind": "source",
+          "line": 1968,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/tinsel/tinlib.cpp"
+        },
+        {
+          "claim": "CORO_INVOKE_ARGS passes coroParam->_subctx, which it resets to 0 before every invocation, so sub-coroutines entered via CORO_INVOKE always start with a null context and allocate their own type",
+          "kind": "source",
+          "line": 217,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.h"
+        },
+        {
+          "claim": "Every FinishWaiting call in CallLibraryRoutine is guarded by (*pResumeState == RES_1 && pic->resumeCode == RES_WAITING); RES_1 is only set immediately after a FinishWaiting call or by RestoreInterpretContext on a freshly restored process",
+          "kind": "source",
+          "line": 5449,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/tinsel/tinlib.cpp"
+        },
+        {
+          "claim": "The scheduler dispatches each process function with pProc->state, the context that same process function allocated",
+          "kind": "source",
+          "line": 229,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.cpp"
+        },
+        {
+          "claim": "FinishWaiting's sink cast CORO_END_CONTEXT(_ctx) only receives null (triggering its own allocation) or a context FinishWaiting itself allocated on a prior resume",
+          "kind": "source",
+          "line": 497,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/tinsel/tinlib.cpp"
+        }
+      ]
+    },
+    {
+      "id": "scummvm-0220-route-0024",
+      "allocated_type": "CoroContextTag",
+      "source_path": "engines/tinsel/tinlib.cpp",
+      "source_line": 2123,
+      "path_evidence": "results/scummvm/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Same proxy-chain invariant: PrintObj's locally allocated context never reaches FinishWaiting's cast.",
+      "evidence": [
+        {
+          "claim": "PrintObj's CORO_BEGIN_CODE at tinlib.cpp:2123 allocates its own function-local CoroContextTag only when the incoming coroParam is null; the pointer is written back into the caller's context slot and consumed only by PrintObj's own CORO_END_CONTEXT cast",
+          "kind": "source",
+          "line": 2123,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/tinsel/tinlib.cpp"
+        },
+        {
+          "claim": "CORO_INVOKE_ARGS passes coroParam->_subctx, which it resets to 0 before every invocation, so sub-coroutines entered via CORO_INVOKE always start with a null context and allocate their own type",
+          "kind": "source",
+          "line": 217,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.h"
+        },
+        {
+          "claim": "Every FinishWaiting call in CallLibraryRoutine is guarded by (*pResumeState == RES_1 && pic->resumeCode == RES_WAITING); RES_1 is only set immediately after a FinishWaiting call or by RestoreInterpretContext on a freshly restored process",
+          "kind": "source",
+          "line": 5449,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/tinsel/tinlib.cpp"
+        },
+        {
+          "claim": "The scheduler dispatches each process function with pProc->state, the context that same process function allocated",
+          "kind": "source",
+          "line": 229,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.cpp"
+        },
+        {
+          "claim": "FinishWaiting's sink cast CORO_END_CONTEXT(_ctx) only receives null (triggering its own allocation) or a context FinishWaiting itself allocated on a prior resume",
+          "kind": "source",
+          "line": 497,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/tinsel/tinlib.cpp"
+        }
+      ]
+    },
+    {
+      "id": "scummvm-0220-route-0025",
+      "allocated_type": "CoroContextTag",
+      "source_path": "engines/tinsel/tinlib.cpp",
+      "source_line": 2519,
+      "path_evidence": "results/scummvm/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Same proxy-chain invariant: RestoreScene's locally allocated context never reaches FinishWaiting's cast.",
+      "evidence": [
+        {
+          "claim": "RestoreScene's CORO_BEGIN_CODE at tinlib.cpp:2519 allocates its own function-local CoroContextTag only when the incoming coroParam is null; the pointer is written back into the caller's context slot and consumed only by RestoreScene's own CORO_END_CONTEXT cast",
+          "kind": "source",
+          "line": 2519,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/tinsel/tinlib.cpp"
+        },
+        {
+          "claim": "CORO_INVOKE_ARGS passes coroParam->_subctx, which it resets to 0 before every invocation, so sub-coroutines entered via CORO_INVOKE always start with a null context and allocate their own type",
+          "kind": "source",
+          "line": 217,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.h"
+        },
+        {
+          "claim": "Every FinishWaiting call in CallLibraryRoutine is guarded by (*pResumeState == RES_1 && pic->resumeCode == RES_WAITING); RES_1 is only set immediately after a FinishWaiting call or by RestoreInterpretContext on a freshly restored process",
+          "kind": "source",
+          "line": 5449,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/tinsel/tinlib.cpp"
+        },
+        {
+          "claim": "The scheduler dispatches each process function with pProc->state, the context that same process function allocated",
+          "kind": "source",
+          "line": 229,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.cpp"
+        },
+        {
+          "claim": "FinishWaiting's sink cast CORO_END_CONTEXT(_ctx) only receives null (triggering its own allocation) or a context FinishWaiting itself allocated on a prior resume",
+          "kind": "source",
+          "line": 497,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/tinsel/tinlib.cpp"
+        }
+      ]
+    },
+    {
+      "id": "scummvm-0220-route-0026",
+      "allocated_type": "CoroContextTag",
+      "source_path": "engines/tinsel/tinlib.cpp",
+      "source_line": 2572,
+      "path_evidence": "results/scummvm/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Same proxy-chain invariant: SaveScene's locally allocated context never reaches FinishWaiting's cast.",
+      "evidence": [
+        {
+          "claim": "SaveScene's CORO_BEGIN_CODE at tinlib.cpp:2572 allocates its own function-local CoroContextTag only when the incoming coroParam is null; the pointer is written back into the caller's context slot and consumed only by SaveScene's own CORO_END_CONTEXT cast",
+          "kind": "source",
+          "line": 2572,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/tinsel/tinlib.cpp"
+        },
+        {
+          "claim": "CORO_INVOKE_ARGS passes coroParam->_subctx, which it resets to 0 before every invocation, so sub-coroutines entered via CORO_INVOKE always start with a null context and allocate their own type",
+          "kind": "source",
+          "line": 217,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.h"
+        },
+        {
+          "claim": "Every FinishWaiting call in CallLibraryRoutine is guarded by (*pResumeState == RES_1 && pic->resumeCode == RES_WAITING); RES_1 is only set immediately after a FinishWaiting call or by RestoreInterpretContext on a freshly restored process",
+          "kind": "source",
+          "line": 5449,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/tinsel/tinlib.cpp"
+        },
+        {
+          "claim": "The scheduler dispatches each process function with pProc->state, the context that same process function allocated",
+          "kind": "source",
+          "line": 229,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.cpp"
+        },
+        {
+          "claim": "FinishWaiting's sink cast CORO_END_CONTEXT(_ctx) only receives null (triggering its own allocation) or a context FinishWaiting itself allocated on a prior resume",
+          "kind": "source",
+          "line": 497,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/tinsel/tinlib.cpp"
+        }
+      ]
+    },
+    {
+      "id": "scummvm-0220-route-0027",
+      "allocated_type": "CoroContextTag",
+      "source_path": "engines/tinsel/tinlib.cpp",
+      "source_line": 2613,
+      "path_evidence": "results/scummvm/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Same proxy-chain invariant: ScrollScreen's locally allocated context never reaches FinishWaiting's cast.",
+      "evidence": [
+        {
+          "claim": "ScrollScreen's CORO_BEGIN_CODE at tinlib.cpp:2613 allocates its own function-local CoroContextTag only when the incoming coroParam is null; the pointer is written back into the caller's context slot and consumed only by ScrollScreen's own CORO_END_CONTEXT cast",
+          "kind": "source",
+          "line": 2613,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/tinsel/tinlib.cpp"
+        },
+        {
+          "claim": "CORO_INVOKE_ARGS passes coroParam->_subctx, which it resets to 0 before every invocation, so sub-coroutines entered via CORO_INVOKE always start with a null context and allocate their own type",
+          "kind": "source",
+          "line": 217,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.h"
+        },
+        {
+          "claim": "Every FinishWaiting call in CallLibraryRoutine is guarded by (*pResumeState == RES_1 && pic->resumeCode == RES_WAITING); RES_1 is only set immediately after a FinishWaiting call or by RestoreInterpretContext on a freshly restored process",
+          "kind": "source",
+          "line": 5449,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/tinsel/tinlib.cpp"
+        },
+        {
+          "claim": "The scheduler dispatches each process function with pProc->state, the context that same process function allocated",
+          "kind": "source",
+          "line": 229,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.cpp"
+        },
+        {
+          "claim": "FinishWaiting's sink cast CORO_END_CONTEXT(_ctx) only receives null (triggering its own allocation) or a context FinishWaiting itself allocated on a prior resume",
+          "kind": "source",
+          "line": 497,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/tinsel/tinlib.cpp"
+        }
+      ]
+    },
+    {
+      "id": "scummvm-0220-route-0028",
+      "allocated_type": "CoroContextTag",
+      "source_path": "engines/tinsel/tinlib.cpp",
+      "source_line": 2926,
+      "path_evidence": "results/scummvm/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Same proxy-chain invariant: Stand's locally allocated context never reaches FinishWaiting's cast.",
+      "evidence": [
+        {
+          "claim": "Stand's CORO_BEGIN_CODE at tinlib.cpp:2926 allocates its own function-local CoroContextTag only when the incoming coroParam is null; the pointer is written back into the caller's context slot and consumed only by Stand's own CORO_END_CONTEXT cast",
+          "kind": "source",
+          "line": 2926,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/tinsel/tinlib.cpp"
+        },
+        {
+          "claim": "CORO_INVOKE_ARGS passes coroParam->_subctx, which it resets to 0 before every invocation, so sub-coroutines entered via CORO_INVOKE always start with a null context and allocate their own type",
+          "kind": "source",
+          "line": 217,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.h"
+        },
+        {
+          "claim": "Every FinishWaiting call in CallLibraryRoutine is guarded by (*pResumeState == RES_1 && pic->resumeCode == RES_WAITING); RES_1 is only set immediately after a FinishWaiting call or by RestoreInterpretContext on a freshly restored process",
+          "kind": "source",
+          "line": 5449,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/tinsel/tinlib.cpp"
+        },
+        {
+          "claim": "The scheduler dispatches each process function with pProc->state, the context that same process function allocated",
+          "kind": "source",
+          "line": 229,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.cpp"
+        },
+        {
+          "claim": "FinishWaiting's sink cast CORO_END_CONTEXT(_ctx) only receives null (triggering its own allocation) or a context FinishWaiting itself allocated on a prior resume",
+          "kind": "source",
+          "line": 497,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/tinsel/tinlib.cpp"
+        }
+      ]
+    },
+    {
+      "id": "scummvm-0220-route-0029",
+      "allocated_type": "CoroContextTag",
+      "source_path": "engines/tinsel/tinlib.cpp",
+      "source_line": 3138,
+      "path_evidence": "results/scummvm/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Same proxy-chain invariant: Swalk's locally allocated context never reaches FinishWaiting's cast.",
+      "evidence": [
+        {
+          "claim": "Swalk's CORO_BEGIN_CODE at tinlib.cpp:3138 allocates its own function-local CoroContextTag only when the incoming coroParam is null; the pointer is written back into the caller's context slot and consumed only by Swalk's own CORO_END_CONTEXT cast",
+          "kind": "source",
+          "line": 3138,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/tinsel/tinlib.cpp"
+        },
+        {
+          "claim": "CORO_INVOKE_ARGS passes coroParam->_subctx, which it resets to 0 before every invocation, so sub-coroutines entered via CORO_INVOKE always start with a null context and allocate their own type",
+          "kind": "source",
+          "line": 217,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.h"
+        },
+        {
+          "claim": "Every FinishWaiting call in CallLibraryRoutine is guarded by (*pResumeState == RES_1 && pic->resumeCode == RES_WAITING); RES_1 is only set immediately after a FinishWaiting call or by RestoreInterpretContext on a freshly restored process",
+          "kind": "source",
+          "line": 5449,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/tinsel/tinlib.cpp"
+        },
+        {
+          "claim": "The scheduler dispatches each process function with pProc->state, the context that same process function allocated",
+          "kind": "source",
+          "line": 229,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.cpp"
+        },
+        {
+          "claim": "FinishWaiting's sink cast CORO_END_CONTEXT(_ctx) only receives null (triggering its own allocation) or a context FinishWaiting itself allocated on a prior resume",
+          "kind": "source",
+          "line": 497,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/tinsel/tinlib.cpp"
+        }
+      ]
+    },
+    {
+      "id": "scummvm-0220-route-0030",
+      "allocated_type": "CoroContextTag",
+      "source_path": "engines/tinsel/tinlib.cpp",
+      "source_line": 3281,
+      "path_evidence": "results/scummvm/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Same proxy-chain invariant: TalkOrSay's locally allocated context never reaches FinishWaiting's cast.",
+      "evidence": [
+        {
+          "claim": "TalkOrSay's CORO_BEGIN_CODE at tinlib.cpp:3281 allocates its own function-local CoroContextTag only when the incoming coroParam is null; the pointer is written back into the caller's context slot and consumed only by TalkOrSay's own CORO_END_CONTEXT cast",
+          "kind": "source",
+          "line": 3281,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/tinsel/tinlib.cpp"
+        },
+        {
+          "claim": "CORO_INVOKE_ARGS passes coroParam->_subctx, which it resets to 0 before every invocation, so sub-coroutines entered via CORO_INVOKE always start with a null context and allocate their own type",
+          "kind": "source",
+          "line": 217,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.h"
+        },
+        {
+          "claim": "Every FinishWaiting call in CallLibraryRoutine is guarded by (*pResumeState == RES_1 && pic->resumeCode == RES_WAITING); RES_1 is only set immediately after a FinishWaiting call or by RestoreInterpretContext on a freshly restored process",
+          "kind": "source",
+          "line": 5449,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/tinsel/tinlib.cpp"
+        },
+        {
+          "claim": "The scheduler dispatches each process function with pProc->state, the context that same process function allocated",
+          "kind": "source",
+          "line": 229,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.cpp"
+        },
+        {
+          "claim": "FinishWaiting's sink cast CORO_END_CONTEXT(_ctx) only receives null (triggering its own allocation) or a context FinishWaiting itself allocated on a prior resume",
+          "kind": "source",
+          "line": 497,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/tinsel/tinlib.cpp"
+        }
+      ]
+    },
+    {
+      "id": "scummvm-0220-route-0031",
+      "allocated_type": "CoroContextTag",
+      "source_path": "engines/tinsel/tinlib.cpp",
+      "source_line": 3763,
+      "path_evidence": "results/scummvm/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Same proxy-chain invariant: TryPlaySample's locally allocated context never reaches FinishWaiting's cast.",
+      "evidence": [
+        {
+          "claim": "TryPlaySample's CORO_BEGIN_CODE at tinlib.cpp:3763 allocates its own function-local CoroContextTag only when the incoming coroParam is null; the pointer is written back into the caller's context slot and consumed only by TryPlaySample's own CORO_END_CONTEXT cast",
+          "kind": "source",
+          "line": 3763,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/tinsel/tinlib.cpp"
+        },
+        {
+          "claim": "CORO_INVOKE_ARGS passes coroParam->_subctx, which it resets to 0 before every invocation, so sub-coroutines entered via CORO_INVOKE always start with a null context and allocate their own type",
+          "kind": "source",
+          "line": 217,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.h"
+        },
+        {
+          "claim": "Every FinishWaiting call in CallLibraryRoutine is guarded by (*pResumeState == RES_1 && pic->resumeCode == RES_WAITING); RES_1 is only set immediately after a FinishWaiting call or by RestoreInterpretContext on a freshly restored process",
+          "kind": "source",
+          "line": 5449,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/tinsel/tinlib.cpp"
+        },
+        {
+          "claim": "The scheduler dispatches each process function with pProc->state, the context that same process function allocated",
+          "kind": "source",
+          "line": 229,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.cpp"
+        },
+        {
+          "claim": "FinishWaiting's sink cast CORO_END_CONTEXT(_ctx) only receives null (triggering its own allocation) or a context FinishWaiting itself allocated on a prior resume",
+          "kind": "source",
+          "line": 497,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/tinsel/tinlib.cpp"
+        }
+      ]
+    },
+    {
+      "id": "scummvm-0220-route-0032",
+      "allocated_type": "CoroContextTag",
+      "source_path": "engines/tinsel/tinlib.cpp",
+      "source_line": 3795,
+      "path_evidence": "results/scummvm/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Same proxy-chain invariant: WaitFrame's locally allocated context never reaches FinishWaiting's cast.",
+      "evidence": [
+        {
+          "claim": "WaitFrame's CORO_BEGIN_CODE at tinlib.cpp:3795 allocates its own function-local CoroContextTag only when the incoming coroParam is null; the pointer is written back into the caller's context slot and consumed only by WaitFrame's own CORO_END_CONTEXT cast",
+          "kind": "source",
+          "line": 3795,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/tinsel/tinlib.cpp"
+        },
+        {
+          "claim": "CORO_INVOKE_ARGS passes coroParam->_subctx, which it resets to 0 before every invocation, so sub-coroutines entered via CORO_INVOKE always start with a null context and allocate their own type",
+          "kind": "source",
+          "line": 217,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.h"
+        },
+        {
+          "claim": "Every FinishWaiting call in CallLibraryRoutine is guarded by (*pResumeState == RES_1 && pic->resumeCode == RES_WAITING); RES_1 is only set immediately after a FinishWaiting call or by RestoreInterpretContext on a freshly restored process",
+          "kind": "source",
+          "line": 5449,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/tinsel/tinlib.cpp"
+        },
+        {
+          "claim": "The scheduler dispatches each process function with pProc->state, the context that same process function allocated",
+          "kind": "source",
+          "line": 229,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.cpp"
+        },
+        {
+          "claim": "FinishWaiting's sink cast CORO_END_CONTEXT(_ctx) only receives null (triggering its own allocation) or a context FinishWaiting itself allocated on a prior resume",
+          "kind": "source",
+          "line": 497,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/tinsel/tinlib.cpp"
+        }
+      ]
+    },
+    {
+      "id": "scummvm-0220-route-0033",
+      "allocated_type": "CoroContextTag",
+      "source_path": "engines/tinsel/tinlib.cpp",
+      "source_line": 3817,
+      "path_evidence": "results/scummvm/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Same proxy-chain invariant: WaitKey's locally allocated context never reaches FinishWaiting's cast.",
+      "evidence": [
+        {
+          "claim": "WaitKey's CORO_BEGIN_CODE at tinlib.cpp:3817 allocates its own function-local CoroContextTag only when the incoming coroParam is null; the pointer is written back into the caller's context slot and consumed only by WaitKey's own CORO_END_CONTEXT cast",
+          "kind": "source",
+          "line": 3817,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/tinsel/tinlib.cpp"
+        },
+        {
+          "claim": "CORO_INVOKE_ARGS passes coroParam->_subctx, which it resets to 0 before every invocation, so sub-coroutines entered via CORO_INVOKE always start with a null context and allocate their own type",
+          "kind": "source",
+          "line": 217,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.h"
+        },
+        {
+          "claim": "Every FinishWaiting call in CallLibraryRoutine is guarded by (*pResumeState == RES_1 && pic->resumeCode == RES_WAITING); RES_1 is only set immediately after a FinishWaiting call or by RestoreInterpretContext on a freshly restored process",
+          "kind": "source",
+          "line": 5449,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/tinsel/tinlib.cpp"
+        },
+        {
+          "claim": "The scheduler dispatches each process function with pProc->state, the context that same process function allocated",
+          "kind": "source",
+          "line": 229,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.cpp"
+        },
+        {
+          "claim": "FinishWaiting's sink cast CORO_END_CONTEXT(_ctx) only receives null (triggering its own allocation) or a context FinishWaiting itself allocated on a prior resume",
+          "kind": "source",
+          "line": 497,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/tinsel/tinlib.cpp"
+        }
+      ]
+    },
+    {
+      "id": "scummvm-0220-route-0034",
+      "allocated_type": "CoroContextTag",
+      "source_path": "engines/tinsel/tinlib.cpp",
+      "source_line": 3866,
+      "path_evidence": "results/scummvm/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Same proxy-chain invariant: WaitScroll's locally allocated context never reaches FinishWaiting's cast.",
+      "evidence": [
+        {
+          "claim": "WaitScroll's CORO_BEGIN_CODE at tinlib.cpp:3866 allocates its own function-local CoroContextTag only when the incoming coroParam is null; the pointer is written back into the caller's context slot and consumed only by WaitScroll's own CORO_END_CONTEXT cast",
+          "kind": "source",
+          "line": 3866,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/tinsel/tinlib.cpp"
+        },
+        {
+          "claim": "CORO_INVOKE_ARGS passes coroParam->_subctx, which it resets to 0 before every invocation, so sub-coroutines entered via CORO_INVOKE always start with a null context and allocate their own type",
+          "kind": "source",
+          "line": 217,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.h"
+        },
+        {
+          "claim": "Every FinishWaiting call in CallLibraryRoutine is guarded by (*pResumeState == RES_1 && pic->resumeCode == RES_WAITING); RES_1 is only set immediately after a FinishWaiting call or by RestoreInterpretContext on a freshly restored process",
+          "kind": "source",
+          "line": 5449,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/tinsel/tinlib.cpp"
+        },
+        {
+          "claim": "The scheduler dispatches each process function with pProc->state, the context that same process function allocated",
+          "kind": "source",
+          "line": 229,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.cpp"
+        },
+        {
+          "claim": "FinishWaiting's sink cast CORO_END_CONTEXT(_ctx) only receives null (triggering its own allocation) or a context FinishWaiting itself allocated on a prior resume",
+          "kind": "source",
+          "line": 497,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/tinsel/tinlib.cpp"
+        }
+      ]
+    },
+    {
+      "id": "scummvm-0220-route-0035",
+      "allocated_type": "CoroContextTag",
+      "source_path": "engines/tinsel/tinlib.cpp",
+      "source_line": 3887,
+      "path_evidence": "results/scummvm/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Same proxy-chain invariant: WaitTime's locally allocated context never reaches FinishWaiting's cast.",
+      "evidence": [
+        {
+          "claim": "WaitTime's CORO_BEGIN_CODE at tinlib.cpp:3887 allocates its own function-local CoroContextTag only when the incoming coroParam is null; the pointer is written back into the caller's context slot and consumed only by WaitTime's own CORO_END_CONTEXT cast",
+          "kind": "source",
+          "line": 3887,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/tinsel/tinlib.cpp"
+        },
+        {
+          "claim": "CORO_INVOKE_ARGS passes coroParam->_subctx, which it resets to 0 before every invocation, so sub-coroutines entered via CORO_INVOKE always start with a null context and allocate their own type",
+          "kind": "source",
+          "line": 217,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.h"
+        },
+        {
+          "claim": "Every FinishWaiting call in CallLibraryRoutine is guarded by (*pResumeState == RES_1 && pic->resumeCode == RES_WAITING); RES_1 is only set immediately after a FinishWaiting call or by RestoreInterpretContext on a freshly restored process",
+          "kind": "source",
+          "line": 5449,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/tinsel/tinlib.cpp"
+        },
+        {
+          "claim": "The scheduler dispatches each process function with pProc->state, the context that same process function allocated",
+          "kind": "source",
+          "line": 229,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.cpp"
+        },
+        {
+          "claim": "FinishWaiting's sink cast CORO_END_CONTEXT(_ctx) only receives null (triggering its own allocation) or a context FinishWaiting itself allocated on a prior resume",
+          "kind": "source",
+          "line": 497,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/tinsel/tinlib.cpp"
+        }
+      ]
+    },
+    {
+      "id": "scummvm-0220-route-0036",
+      "allocated_type": "CoroContextTag",
+      "source_path": "engines/tinsel/tinlib.cpp",
+      "source_line": 3922,
+      "path_evidence": "results/scummvm/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Same proxy-chain invariant: Walk's locally allocated context never reaches FinishWaiting's cast.",
+      "evidence": [
+        {
+          "claim": "Walk's CORO_BEGIN_CODE at tinlib.cpp:3922 allocates its own function-local CoroContextTag only when the incoming coroParam is null; the pointer is written back into the caller's context slot and consumed only by Walk's own CORO_END_CONTEXT cast",
+          "kind": "source",
+          "line": 3922,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/tinsel/tinlib.cpp"
+        },
+        {
+          "claim": "CORO_INVOKE_ARGS passes coroParam->_subctx, which it resets to 0 before every invocation, so sub-coroutines entered via CORO_INVOKE always start with a null context and allocate their own type",
+          "kind": "source",
+          "line": 217,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.h"
+        },
+        {
+          "claim": "Every FinishWaiting call in CallLibraryRoutine is guarded by (*pResumeState == RES_1 && pic->resumeCode == RES_WAITING); RES_1 is only set immediately after a FinishWaiting call or by RestoreInterpretContext on a freshly restored process",
+          "kind": "source",
+          "line": 5449,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/tinsel/tinlib.cpp"
+        },
+        {
+          "claim": "The scheduler dispatches each process function with pProc->state, the context that same process function allocated",
+          "kind": "source",
+          "line": 229,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.cpp"
+        },
+        {
+          "claim": "FinishWaiting's sink cast CORO_END_CONTEXT(_ctx) only receives null (triggering its own allocation) or a context FinishWaiting itself allocated on a prior resume",
+          "kind": "source",
+          "line": 497,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/tinsel/tinlib.cpp"
+        }
+      ]
+    },
+    {
+      "id": "scummvm-0220-route-0037",
+      "allocated_type": "CoroContextTag",
+      "source_path": "engines/tinsel/tinlib.cpp",
+      "source_line": 4009,
+      "path_evidence": "results/scummvm/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Same proxy-chain invariant: Walked's locally allocated context never reaches FinishWaiting's cast.",
+      "evidence": [
+        {
+          "claim": "Walked's CORO_BEGIN_CODE at tinlib.cpp:4009 allocates its own function-local CoroContextTag only when the incoming coroParam is null; the pointer is written back into the caller's context slot and consumed only by Walked's own CORO_END_CONTEXT cast",
+          "kind": "source",
+          "line": 4009,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/tinsel/tinlib.cpp"
+        },
+        {
+          "claim": "CORO_INVOKE_ARGS passes coroParam->_subctx, which it resets to 0 before every invocation, so sub-coroutines entered via CORO_INVOKE always start with a null context and allocate their own type",
+          "kind": "source",
+          "line": 217,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.h"
+        },
+        {
+          "claim": "Every FinishWaiting call in CallLibraryRoutine is guarded by (*pResumeState == RES_1 && pic->resumeCode == RES_WAITING); RES_1 is only set immediately after a FinishWaiting call or by RestoreInterpretContext on a freshly restored process",
+          "kind": "source",
+          "line": 5449,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/tinsel/tinlib.cpp"
+        },
+        {
+          "claim": "The scheduler dispatches each process function with pProc->state, the context that same process function allocated",
+          "kind": "source",
+          "line": 229,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.cpp"
+        },
+        {
+          "claim": "FinishWaiting's sink cast CORO_END_CONTEXT(_ctx) only receives null (triggering its own allocation) or a context FinishWaiting itself allocated on a prior resume",
+          "kind": "source",
+          "line": 497,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/tinsel/tinlib.cpp"
+        }
+      ]
+    },
+    {
+      "id": "scummvm-0220-route-0038",
+      "allocated_type": "CoroContextTag",
+      "source_path": "engines/tinsel/tinlib.cpp",
+      "source_line": 4112,
+      "path_evidence": "results/scummvm/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Same proxy-chain invariant: WalkPoly's locally allocated context never reaches FinishWaiting's cast.",
+      "evidence": [
+        {
+          "claim": "WalkPoly's CORO_BEGIN_CODE at tinlib.cpp:4112 allocates its own function-local CoroContextTag only when the incoming coroParam is null; the pointer is written back into the caller's context slot and consumed only by WalkPoly's own CORO_END_CONTEXT cast",
+          "kind": "source",
+          "line": 4112,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/tinsel/tinlib.cpp"
+        },
+        {
+          "claim": "CORO_INVOKE_ARGS passes coroParam->_subctx, which it resets to 0 before every invocation, so sub-coroutines entered via CORO_INVOKE always start with a null context and allocate their own type",
+          "kind": "source",
+          "line": 217,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.h"
+        },
+        {
+          "claim": "Every FinishWaiting call in CallLibraryRoutine is guarded by (*pResumeState == RES_1 && pic->resumeCode == RES_WAITING); RES_1 is only set immediately after a FinishWaiting call or by RestoreInterpretContext on a freshly restored process",
+          "kind": "source",
+          "line": 5449,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/tinsel/tinlib.cpp"
+        },
+        {
+          "claim": "The scheduler dispatches each process function with pProc->state, the context that same process function allocated",
+          "kind": "source",
+          "line": 229,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.cpp"
+        },
+        {
+          "claim": "FinishWaiting's sink cast CORO_END_CONTEXT(_ctx) only receives null (triggering its own allocation) or a context FinishWaiting itself allocated on a prior resume",
+          "kind": "source",
+          "line": 497,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/tinsel/tinlib.cpp"
+        }
+      ]
+    },
+    {
+      "id": "scummvm-0220-route-0039",
+      "allocated_type": "CoroContextTag",
+      "source_path": "engines/tinsel/tinlib.cpp",
+      "source_line": 4170,
+      "path_evidence": "results/scummvm/mixed-paths.bqrs",
+      "state": "blocked",
+      "reason": "Same proxy-chain invariant: WalkTag's locally allocated context never reaches FinishWaiting's cast.",
+      "evidence": [
+        {
+          "claim": "WalkTag's CORO_BEGIN_CODE at tinlib.cpp:4170 allocates its own function-local CoroContextTag only when the incoming coroParam is null; the pointer is written back into the caller's context slot and consumed only by WalkTag's own CORO_END_CONTEXT cast",
+          "kind": "source",
+          "line": 4170,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/tinsel/tinlib.cpp"
+        },
+        {
+          "claim": "CORO_INVOKE_ARGS passes coroParam->_subctx, which it resets to 0 before every invocation, so sub-coroutines entered via CORO_INVOKE always start with a null context and allocate their own type",
+          "kind": "source",
+          "line": 217,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.h"
+        },
+        {
+          "claim": "Every FinishWaiting call in CallLibraryRoutine is guarded by (*pResumeState == RES_1 && pic->resumeCode == RES_WAITING); RES_1 is only set immediately after a FinishWaiting call or by RestoreInterpretContext on a freshly restored process",
+          "kind": "source",
+          "line": 5449,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/tinsel/tinlib.cpp"
+        },
+        {
+          "claim": "The scheduler dispatches each process function with pProc->state, the context that same process function allocated",
+          "kind": "source",
+          "line": 229,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/common/coroutines.cpp"
+        },
+        {
+          "claim": "FinishWaiting's sink cast CORO_END_CONTEXT(_ctx) only receives null (triggering its own allocation) or a context FinishWaiting itself allocated on a prior resume",
+          "kind": "source",
+          "line": 497,
+          "path": "build/docker-analysis/replacement2/sources/scummvm/engines/tinsel/tinlib.cpp"
+        }
+      ]
+    }
+  ],
+  "finished": true,
+  "candidate_label": "blocked",
+  "summary": "Sink is FinishWaiting's CORO_END_CONTEXT cast at engines/tinsel/tinlib.cpp:497, which casts coroParam to FinishWaiting's function-local CoroContextTag. All 39 incompatible allocation sites are CORO_BEGIN_CODE 'new CoroContextTag()' expansions in other tinsel coroutine functions, each allocating its own function-local type. Blocked by the ScummVM coroutine protocol: (1) the scheduler re-enters each process with pProc->state, the context that same process function allocated (common/coroutines.cpp:229); (2) sub-coroutines invoked via CORO_INVOKE_ARGS receive coroParam->_subctx, zeroed before every invocation, so they start null and allocate their own type (common/coroutines.h:217); (3) FinishWaiting is called only from CallLibraryRoutine under the guard (*pResumeState == RES_1 && pic->resumeCode == RES_WAITING) (tinlib.cpp:5449), and RES_1 is only set immediately after a FinishWaiting call or by RestoreInterpretContext on a fresh restored context (pcode.cpp:507). Therefore FinishWaiting's cast only ever receives null (triggering its own allocation of the same local type) or its own previously allocated context; foreign allocations can never flow to the sink."
+}
